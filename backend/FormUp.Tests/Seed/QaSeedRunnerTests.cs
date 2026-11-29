@@ -452,6 +452,21 @@ public class QaSeedRunnerTests(QaSeedRunnerFactory factory)
         (await mongo.MealLogs.CountDocumentsAsync(l => l.ClientId == QaSeedRunner.ClientDuoUserId, cancellationToken: ct))
             .Should().BeGreaterThan(0);
 
+        // QA Split — single-role coach fixture, nothing doubled on re-seed.
+        (await db.Users.CountAsync(u => u.Email == QaSeedRunner.ClientSplitEmail, ct)).Should().Be(1);
+        (await db.ClientProfessionalLinks.CountAsync(l => l.ClientProfile.UserId == QaSeedRunner.ClientSplitUserId, ct)).Should().Be(2);
+        (await mongo.NutritionPlans.CountDocumentsAsync(p => p.ClientId == QaSeedRunner.ClientSplitUserId, cancellationToken: ct)).Should().Be(2);
+        (await mongo.TrainingPlans.CountDocumentsAsync(p => p.ClientId == QaSeedRunner.ClientSplitUserId, cancellationToken: ct)).Should().Be(1);
+        (await mongo.MealLogs.CountDocumentsAsync(l => l.ClientId == QaSeedRunner.ClientSplitUserId, cancellationToken: ct)).Should().Be(14);
+        (await mongo.NutritionPlanTemplates.CountDocumentsAsync(
+                t => t.ExternalId == QaSeedRunner.QaSplitNutritionTemplateExternalId, cancellationToken: ct))
+            .Should().Be(1);
+        (await db.PlanPhotos.CountAsync(p => p.PublicId == QaSeedRunner.QaSplitFoodPhotoPublicId, ct)).Should().Be(1);
+        (await db.PlanPhotoViewers.CountAsync(v => v.PlanPhoto.PublicId == QaSeedRunner.QaSplitFoodPhotoPublicId, ct)).Should().Be(1);
+        _factory.BlobStorage.UploadCalls.Count(k => k == QaSeedRunner.QaSplitFoodPhotoBlobKey)
+            .Should().Be(1, "the Split food photo blob must be uploaded exactly once");
+        (await db.ClientOnboardingData.CountAsync(o => o.ClientProfile.UserId == QaSeedRunner.ClientSplitUserId, ct)).Should().Be(1);
+
         // #879 — dual-placement completion execution.
         (await mongo.SessionExecutions.CountDocumentsAsync(
                 Builders<SessionExecution>.Filter.Eq(e => e.ExternalId, QaSeedRunner.QaDualPlacementSessionExecutionId),
@@ -506,10 +521,11 @@ public class QaSeedRunnerTests(QaSeedRunnerFactory factory)
 
         // Total links: 2 trainer↔client (#474) + 1 nutritionist↔client (#720) + 1 qa.trainer↔client3 (#1095)
         // + 1 ended qa.trainer↔former-client (#1101) + 1 qa.coach↔QA Duo (#1311)
-        // + 1 live qa.trainer↔QA Ending + (cap + 1) links for each of the two cap coaches.
+        // + 1 live qa.trainer↔QA Ending + 2 links of QA Split (qa.trainer and qa.nutri)
+        // + (cap + 1) links for each of the two cap coaches.
         var freeCap = await FreePlanCapAsync(db, ct);
         (await db.ClientProfessionalLinks.CountAsync(ct))
-            .Should().Be(7 + 2 * (freeCap + 1), "no duplicate links on re-seed");
+            .Should().Be(9 + 2 * (freeCap + 1), "no duplicate links on re-seed");
 
         // Cap coaches: one user, subscription and over-cap plan each, nothing doubled on re-seed.
         var capCoachIds = new[] { QaSeedRunner.LapsedCoachUserId, QaSeedRunner.GiftCoachUserId };
@@ -1530,6 +1546,70 @@ public class QaSeedRunnerTests(QaSeedRunnerFactory factory)
         (await mongo.TrainingPlans.CountDocumentsAsync(
                 p => p.TrainerId == QaSeedRunner.CoachUserId && p.ClientId == QaSeedRunner.ClientUserId, cancellationToken: ct))
             .Should().Be(0);
+    }
+
+    /// <summary>
+    /// QA Split — linked to qa.trainer and qa.nutri with both capability flags each, one active
+    /// plan per coach, a past plan, a private template, a Food photo with its viewer row, and the
+    /// onboarding fields the nutrition tab shows.
+    /// </summary>
+    [Fact]
+    public async Task SeedAsync_Split_SingleRoleCoachesAndNutritionTabFixtures()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await _factory.EnsureDefaultSeedAsync();
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+
+        var links = await db.ClientProfessionalLinks
+            .Where(l => l.ClientProfile.UserId == QaSeedRunner.ClientSplitUserId)
+            .Select(l => new { l.ProfessionalProfile.UserId, l.ProfessionalRole, l.ConnectionState, l.CanViewNutritionPlans, l.CanViewTrainingPlans })
+            .ToListAsync(ct);
+        links.Should().HaveCount(2);
+        links.Should().OnlyContain(l => l.CanViewNutritionPlans && l.CanViewTrainingPlans && l.ConnectionState != ConnectionState.Ended);
+        links.Single(l => l.UserId == QaSeedRunner.TrainerUserId).ProfessionalRole.Should().Be(UserRole.Trainer);
+        links.Single(l => l.UserId == QaSeedRunner.NutriUserId).ProfessionalRole.Should().Be(UserRole.Nutritionist);
+
+        var active = await mongo.NutritionPlans.Find(p => p.ExternalId == QaSeedRunner.QaSplitNutritionPlanExternalId).FirstAsync(ct);
+        active.NutritionistId.Should().Be(QaSeedRunner.NutriUserId);
+        active.Status.Should().Be(NutritionPlanStatus.Active);
+        active.StartDate!.Value.Date.Should().BeOnOrBefore(DateTime.UtcNow.Date);
+        active.StartDate.Value.Date.AddDays(active.Weeks.Count * 7).Should().BeAfter(DateTime.UtcNow.Date);
+
+        var past = await mongo.NutritionPlans.Find(p => p.ExternalId == QaSeedRunner.QaSplitPastNutritionPlanExternalId).FirstAsync(ct);
+        past.Status.Should().Be(NutritionPlanStatus.Completed);
+        past.DateCompleted.Should().NotBeNull().And.Subject!.Value.Should().BeBefore(DateTime.UtcNow);
+
+        var training = await mongo.TrainingPlans.Find(p => p.ExternalId == QaSeedRunner.QaSplitTrainingPlanExternalId).FirstAsync(ct);
+        training.TrainerId.Should().Be(QaSeedRunner.TrainerUserId);
+        training.ClientId.Should().Be(QaSeedRunner.ClientSplitUserId);
+        training.Status.Should().Be(TrainingPlanStatus.Active);
+
+        var template = await mongo.NutritionPlanTemplates
+            .Find(t => t.ExternalId == QaSeedRunner.QaSplitNutritionTemplateExternalId).FirstAsync(ct);
+        template.OwnerId.Should().Be(QaSeedRunner.NutriUserId);
+        template.Visibility.Should().Be(LibraryVisibility.Private);
+
+        var photo = await db.PlanPhotos.SingleAsync(p => p.PublicId == QaSeedRunner.QaSplitFoodPhotoPublicId, ct);
+        photo.Category.Should().Be(PlanPhotoCategory.Food);
+        photo.PlanId.Should().Be(QaSeedRunner.QaSplitNutritionPlanExternalId);
+        photo.TakenAt.Date.Should().Be(DateTime.UtcNow.Date);
+        (await db.PlanPhotoViewers.Where(v => v.PlanPhotoId == photo.Id).Select(v => v.ProfessionalUserId).ToListAsync(ct))
+            .Should().Equal(QaSeedRunner.NutriUserId);
+
+        var onboarding = await db.ClientOnboardingData
+            .Include(o => o.NutritionTargets)
+            .SingleAsync(o => o.ClientProfile.UserId == QaSeedRunner.ClientSplitUserId, ct);
+        onboarding.Dislikes.Should().NotBeEmpty();
+        onboarding.Habits.Should().NotBeEmpty();
+        onboarding.NutritionTargets!.FibreGrams.Should().Be(30m);
+
+        // qa.client keeps its single plan and no past plan.
+        (await mongo.NutritionPlans.CountDocumentsAsync(p => p.ClientId == QaSeedRunner.ClientUserId, cancellationToken: ct))
+            .Should().Be(1);
     }
 
     /// <summary>
