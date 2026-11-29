@@ -1967,6 +1967,10 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("previous_plan_code");
 
+                    b.Property<long?>("PromotionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("promotion_id");
+
                     b.HasKey("Id")
                         .HasName("pk_coach_events");
 
@@ -1979,6 +1983,9 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                     b.HasIndex("IdempotencyKey")
                         .IsUnique()
                         .HasDatabaseName("ix_coach_events_idempotency_key");
+
+                    b.HasIndex("PromotionId")
+                        .HasDatabaseName("ix_coach_events_promotion_id");
 
                     b.HasIndex("EventType", "OccurredAt")
                         .HasDatabaseName("ix_coach_events_event_type_occurred_at");
@@ -4728,6 +4735,12 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                         .HasForeignKey("CoachUserId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_coach_events_users_coach_user_id");
+
+                    b.HasOne("FormUp.Application.Domain.Entities.Promotion", null)
+                        .WithMany()
+                        .HasForeignKey("PromotionId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_coach_events_promotions_promotion_id");
                 });
 
             modelBuilder.Entity("FormUp.Application.Domain.Entities.CoachPackage", b =>

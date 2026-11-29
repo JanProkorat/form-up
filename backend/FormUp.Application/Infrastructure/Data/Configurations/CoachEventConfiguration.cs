@@ -40,5 +40,13 @@ public class CoachEventConfiguration : IEntityTypeConfiguration<CoachEvent>
             .WithMany()
             .HasForeignKey(e => e.CoachUserId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        // Deleting a promotion keeps the event for the totals and drops the link.
+        builder.HasOne<Promotion>()
+            .WithMany()
+            .HasForeignKey(e => e.PromotionId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasIndex(e => e.PromotionId);
     }
 }
