@@ -36433,8 +36433,10 @@ export interface AdminReportPlanChangesDto {
     cancelled?: AdminReportPlanChangeDto;
     /** Distinct coaches with a failed payment. */
     paymentFailedCoaches?: number;
-    /** Promotion codes applied. A count only; the names are not returned. */
+    /** Promotion codes applied in total, including events recorded before the promotion was stored. */
     promotionCodesApplied?: number;
+    /** Promotion codes applied per promotion, most used first. */
+    promotions?: AdminReportPromotionUsageDto[];
 }
 
 /** One kind of plan change. */
@@ -36443,6 +36445,14 @@ export interface AdminReportPlanChangeDto {
     count?: number;
     /** Summed change of monthly revenue after promotions per currency (negative for a cancellation). */
     revenueEffect?: AdminReportCurrencyAmountDto[];
+}
+
+/** How often one promotion code was applied in the period. */
+export interface AdminReportPromotionUsageDto {
+    /** Admin name of the promotion. */
+    name?: string;
+    /** Times the promotion was applied in the period. */
+    count?: number;
 }
 
 /** Monthly recurring revenue of one snapshot day. */
