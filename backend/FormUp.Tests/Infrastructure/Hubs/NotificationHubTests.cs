@@ -125,9 +125,9 @@ public class NotificationHubTests
     }
 
     private static (NotificationHub Hub, ConcurrentDictionary<string, IClientProxy> Proxies) CreateHubFor(
-        Guid callerId, string role, IServiceScopeFactory scopeFactory)
+        Guid callerId, string role, IServiceScopeFactory scopeFactory, PresenceTracker? presence = null)
     {
-        var hub = new NotificationHub(new PresenceTracker(), scopeFactory);
+        var hub = new NotificationHub(presence ?? new PresenceTracker(), scopeFactory);
         var proxies = new ConcurrentDictionary<string, IClientProxy>();
 
         var context = Substitute.For<HubCallerContext>();
@@ -236,5 +236,37 @@ public class NotificationHubTests
         await hub.OnConnectedAsync();
 
         Received(proxies, scenario.ClientId, "userPresence").Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Connect_AsCoach_MarksOnlyThatUserOnline()
+    {
+        var scenario = BuildScenario(Relation.LiveLink);
+        var presence = new PresenceTracker();
+        var (hub, _) = CreateHubFor(scenario.TrainerId, AppRoles.Trainer, scenario.ScopeFactory, presence);
+
+        await hub.OnConnectedAsync();
+
+        presence.IsOnline(scenario.TrainerId).Should().BeTrue();
+        presence.IsOnline(scenario.ClientId).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Disconnect_WithTwoConnections_StaysOnlineUntilLastDisconnect()
+    {
+        var scenario = BuildScenario(Relation.LiveLink);
+        var presence = new PresenceTracker();
+        var (first, _) = CreateHubFor(scenario.TrainerId, AppRoles.Trainer, scenario.ScopeFactory, presence);
+        var (second, _) = CreateHubFor(scenario.TrainerId, AppRoles.Trainer, scenario.ScopeFactory, presence);
+
+        await first.OnConnectedAsync();
+        await second.OnConnectedAsync();
+        await first.OnDisconnectedAsync(null);
+
+        presence.IsOnline(scenario.TrainerId).Should().BeTrue();
+
+        await second.OnDisconnectedAsync(null);
+
+        presence.IsOnline(scenario.TrainerId).Should().BeFalse();
     }
 }
