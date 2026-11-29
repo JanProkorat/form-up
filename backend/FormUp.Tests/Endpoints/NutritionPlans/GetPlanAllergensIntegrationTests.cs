@@ -10,7 +10,6 @@ using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Builders;
 using FormUp.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-using MongoDB.Driver;
 
 namespace FormUp.Tests.Endpoints.NutritionPlans;
 
