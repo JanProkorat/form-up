@@ -3758,7 +3758,7 @@ public static class QaSeedRunner
                 CarbsGrams           = 238m,
                 FatGrams             = 69m,
                 FibreGrams           = fibreGrams,
-                MealDistribution    = "{\"breakfast\":25,\"snack1\":10,\"lunch\":30,\"snack2\":10,\"dinner\":25}",
+                MealDistribution     = "{\"breakfast\":25,\"snack1\":10,\"lunch\":30,\"snack2\":10,\"dinner\":25}",
                 DateCreated          = now,
             },
         });
@@ -3962,7 +3962,7 @@ public static class QaSeedRunner
     }
 
     /// <summary>
-    /// #1311 — qa.coach's one-week training plan for QA Duo: three sessions this week. Session A
+    /// #1311 — a one-week training plan (QA Duo by qa.coach; QA Split by qa.trainer): three sessions this week. Session A
     /// sits on the seed-time weekday (so its completed execution can be dated today); B and C sit
     /// two and four weekdays later, wrapping inside the Monday-Sunday week.
     /// </summary>
