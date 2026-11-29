@@ -40,7 +40,7 @@ npm run e2e:down                    # docker compose down -v
 **Swagger docs (dev):** http://localhost:5000/swagger (HTTP) or https://localhost:5001/swagger (HTTPS)
 **E2E Swagger:** https://localhost:5101/swagger (compose harness, dev cert; runs alongside dev API)
 **E2E fixture credentials:** see `docs/testing/e2e-fixtures.md`
-**API type generation:** `npm run generate-api` in `/web` (not set up yet in the fresh `/mobile`)
+**API type generation:** `npm run generate-api` in `/web` and in `/mobile` (mobile uses `backend/nswag.mobile.json`; pinned NSwag 14.6.3)
 
 ---
 
@@ -188,27 +188,39 @@ src/
 ## Mobile App (`/mobile`)
 
 Client app (iOS + Android), restarted from a fresh `create-expo-app`
-project in #1160 for the Form Up redesign. No features yet — screens are
-rebuilt against the `Glass*` (client) and `Coach*` (coach) boards. The old
-app is in git history before #1160.
+project in #1160 for the Form Up redesign; screens are built against the
+`Glass*` (client) and `Coach*` (coach) boards. The old app is in git
+history before #1160.
 
 ### Structure
 
 ```
-src/app/         — Expo Router screens (`_layout.tsx` + `index.tsx` only)
+src/app/         — Expo Router routes: (tabs)/ (today, training, nutrition,
+                   messages), sign-in/register/onboarding flows, chat/,
+                   coach/, nutrition/, profile/, questionnaire/, …
+src/api/         — NSwag client (generated.ts, write-locked) + one wrapper per area
+src/components/  — shared UI (Screen, Text, Button, Card, …) + per-feature folders
+src/hooks/       — TanStack Query hooks per feature (useX)
+src/stores/      — Zustand stores (auth, connectivity, outbox, preferences)
+src/lib/         — query client, session/token refresh, offline outbox
+src/realtime/    — SignalR provider and event hooks
+src/i18n/        — i18next setup + locales/{cs,en,de}.json
+src/theme/       — design tokens (colors, spacing, typography, glass, motion) + useTheme()
+native-locales/  — localized native strings (cs, en, de)
 assets/          — icons and splash images
 scripts/         — trust-dev-cert.sh (simulator trusts the .NET dev cert)
 AGENTS.md        — Expo's own guidance for this SDK (read before Expo APIs)
 ```
 
-Non-route code (components, hooks, stores, API) goes under `src/`, outside
-`src/app/`. i18n, the API client, design tokens and state management are not
-set up yet — each lands with the first screen that needs it.
+Non-route code goes under `src/`, outside `src/app/`. Server state lives in
+TanStack Query, app state in Zustand; tokens in `expo-secure-store`.
 
 ### Key conventions
 
 - TypeScript strict mode, no `any`
-- Never hardcode colors, fonts or spacing — use the design tokens once they exist
+- Never hardcode colors, fonts or spacing — use the tokens from `src/theme` (`useTheme()`)
+- Copy goes through i18next in all three locales; never edit `src/api/generated.ts` —
+  regenerate with `npm run generate-api`
 - `StyleSheet.create` for layout styles; inline only for small tweaks
 - Add packages with `npx expo install`, and discuss new dependencies first
 - Verify: `npm run typecheck` and `npm run expo-doctor`

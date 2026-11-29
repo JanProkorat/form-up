@@ -42,74 +42,80 @@ Depends on whether the issue is part of an epic — see
 - Short description is kebab-case, ≤60 chars, derived from the issue title.
 - The issue number is **mandatory** — it's how `pr-reviewer`,
   `qa-tester`, and `notion-docs` correlate work across the lifecycle.
-- Dev sub-agents create the branch as their first step on an issue.
-  The orchestrator tells them which base to root from (`develop` for
-  standalone work; the epic branch name for sub-issues).
+- The session that owns the issue creates the branch as its first step,
+  in its own worktree: off `origin/develop` for standalone work, off
+  `origin/<epic-branch>` for an epic task (the task session's brief
+  names the epic branch). The app may cut the worktree from another
+  base, so the session always creates the branch explicitly
+  (`git switch -c <branch> origin/<base>`). Dev agents work on that
+  branch; they don't create their own.
 - Without an issue (ad-hoc spike), use `spike/<date>-<desc>` and don't
   open a PR.
-- The epic branch itself is created by the orchestrator at epic
-  kickoff (not by a dev sub-agent) and pushed to `origin` immediately
-  so all sub-issue worktrees can branch off `origin/<epic-branch>`.
+- The epic branch itself is created by the epic coordinator at epic
+  kickoff (not by a task session) and pushed to `origin` immediately
+  so every task session can branch off `origin/<epic-branch>`.
 
 ## Validation by pr-reviewer
 
 `pr-reviewer` validates **branch format** AND **base branch** on first
 PR creation (PRs into `develop`). For task PRs into an epic branch,
-which `pr-reviewer` does not see, the main thread checks both before
+which `pr-reviewer` does not see, the task session checks both before
 `gh pr create`:
 
-- Branch-name mismatch → bounce back to dev sub-agent for rename.
+- Branch-name mismatch → rename the branch before opening the PR.
 - Wrong base (e.g. a task PR opened against `develop` when an epic
   branch exists) → fix the base before merging.
 
 ## Parallel sub-agents — one branch each
 
-When the orchestrator dispatches two or more sub-agents in **parallel**
-(an epic fan-out, two backend-dotnet instances on different issues),
-each sub-agent works on its own branch in its own working tree. Never
-share a checkout — commits will interleave, one will stomp the other's
+Parallel work runs as parallel **sessions**, one per issue or epic
+task, each in its own app worktree on its own branch (an epic:
+coordinator + one task session per task, see
+`.claude/skills/ship-epic/SKILL.md` → "Session layout"). Never share a
+checkout — commits will interleave, one will stomp the other's
 `git add`, and PRs will mix unrelated diffs.
 
 ### Worktree pattern
 
-The orchestrator (or the sub-agent itself) creates a throwaway worktree
-rooted at `.worktrees/<issue-number>-<short>/`. The base ref depends
-on whether the issue is part of an epic:
+The app creates the session's worktree when the session starts
+(`use_worktree: true`). The session creates **no second worktree** —
+no `.worktrees/<N>-<short>`, and no work in the main checkout. In that
+worktree it creates its branch from the right base:
 
 **Standalone issue** (no parent epic):
 ```
-git worktree add .worktrees/123-nutrition-publish \
-    -b feature/123-nutrition-plan-publish origin/develop
+git fetch origin
+git switch -c feature/123-nutrition-plan-publish origin/develop
 ```
 
-**Sub-issue of epic #66** (epic branch already pushed as
+**Task of epic #66** (epic branch already pushed as
 `feature/66-photos-epic`):
 ```
 git fetch origin feature/66-photos-epic
-git worktree add .worktrees/142-mobile-profile-photos \
-    -b feature/142-mobile-profile-photos origin/feature/66-photos-epic
+git switch -c feature/142-mobile-profile-photos origin/feature/66-photos-epic
 ```
 
-The sub-agent works inside that path, pushes its branch, opens the PR
-against the correct base, and hands back. After merge, `pr-reviewer`
-removes the worktree (`git worktree remove .worktrees/<issue>-<short>`).
-`.worktrees/` is gitignored.
+The session's dev agents work in that worktree. The session pushes the
+branch and opens the PR against the correct base. The app owns the
+worktree and cleans it up; the session does not remove it.
 
 ### Serial dispatch
 
-If two sub-agents run sequentially (backend finishes → web starts), the
-second can reuse the main working tree — but **check out the right
-base** first. For standalone work that's `develop`; for sub-issue work
-it's the epic branch (`git checkout <epic-branch> && git pull --ff-only`).
+Dev agents a session runs one after another (backend finishes → web
+starts) reuse that session's own working tree and branch — for a task
+session, its app worktree. They never use the shared main checkout.
+Each re-pulls the branch before editing.
 
-Worktrees are the fix for *concurrent* work, not a blanket ritual.
+Two dev agents writing code at the same time inside one session would
+share a tree; don't do that — give the second piece its own session.
 
 ### Cross-package PRs stay on one branch
 
 A single GitHub issue requiring backend + web + mobile changes ends up
-on **one branch with one PR** — sub-agents run sequentially on the same
-branch (each re-pulls before editing). Parallel fan-out is for
-*different issues*, never for splitting one issue across packages.
+on **one branch with one PR** — its session runs the dev agents
+sequentially on that branch (see [#serial-dispatch](#serial-dispatch)).
+Parallel sessions are for *different issues*, never for splitting one
+issue across packages.
 
 ## One-branch-per-PR enforcement
 
