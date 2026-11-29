@@ -196,7 +196,7 @@ history before #1160.
 
 ```
 src/app/         — Expo Router routes: (tabs)/ (today, training, nutrition,
-                   messages), sign-in/register/onboarding flows, chat/,
+                   messages), login/register/onboarding flows, chat/,
                    coach/, nutrition/, profile/, questionnaire/, …
 src/api/         — NSwag client (generated.ts, write-locked) + one wrapper per area
 src/components/  — shared UI (Screen, Text, Button, Card, …) + per-feature folders
