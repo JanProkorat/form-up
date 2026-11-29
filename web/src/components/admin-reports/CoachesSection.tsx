@@ -77,9 +77,13 @@ function ChangeRow({ label, change, language }: ChangeRowProps) {
   );
 }
 
+const MAX_PROMOTION_NAMES = 3;
+
 function PlanChangesPanel({ changes, period }: { changes: AdminReportPlanChangesDto; period: AdminReportPeriod }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
+  const names = (changes.promotions ?? []).map((p) => p.name ?? '').filter((n) => n !== '');
+  const hiddenCount = names.length - MAX_PROMOTION_NAMES;
 
   return (
     <ReportPanel
@@ -96,8 +100,15 @@ function PlanChangesPanel({ changes, period }: { changes: AdminReportPlanChanges
           <span className="w-9 text-right font-semibold text-ink">{changes.paymentFailedCoaches ?? 0}</span>
         </div>
         <div className="flex items-center gap-2.5 py-2.5 text-body">
-          <span className="text-ink-2">{t('adminReports.changes.promotionCodes')}</span>
-          <span className="ml-auto w-9 text-right font-semibold text-ink">{changes.promotionCodesApplied ?? 0}</span>
+          <span className="shrink-0 text-ink-2">{t('adminReports.changes.promotionCodes')}</span>
+          {names.length > 0 && (
+            <span className="ml-auto min-w-0 truncate text-muted-foreground" title={names.join(' · ')}>
+              {[...names.slice(0, MAX_PROMOTION_NAMES), ...(hiddenCount > 0 ? [t('adminReports.changes.promotionsMore', { count: hiddenCount })] : [])].join(' · ')}
+            </span>
+          )}
+          <span className={`w-9 shrink-0 text-right font-semibold text-ink${names.length > 0 ? '' : ' ml-auto'}`}>
+            {changes.promotionCodesApplied ?? 0}
+          </span>
         </div>
       </div>
     </ReportPanel>
