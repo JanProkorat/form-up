@@ -265,6 +265,25 @@ public class GetPlanResponse
     public List<SupplementDto> Supplements { get; set; } = [];
 
     /// <summary>
+    /// Allergens the client declared in onboarding, distinct and in enum order. Empty when the client
+    /// has no onboarding row or declared none. Populated by the get endpoint only; never stored.
+    /// </summary>
+    public List<Allergen> ClientAllergens { get; set; } = [];
+
+    /// <summary>
+    /// Allergens of each food used in the plan, keyed by <c>MealFood.FoodExternalId</c>. A food whose
+    /// document no longer exists is absent. Populated by the get endpoint only; never stored.
+    /// </summary>
+    public Dictionary<Guid, List<Allergen>> FoodAllergens { get; set; } = [];
+
+    /// <summary>
+    /// Allergens of each recipe used in the plan (union of its ingredient foods), keyed by
+    /// <c>MealRecipe.RecipeId</c>. A recipe whose document no longer exists is absent. Populated by the
+    /// get endpoint only; never stored.
+    /// </summary>
+    public Dictionary<Guid, List<Allergen>> RecipeAllergens { get; set; } = [];
+
+    /// <summary>
     /// Maps a <see cref="NutritionPlan"/> document to a detailed response DTO.
     /// </summary>
     /// <param name="plan">The nutrition plan document.</param>

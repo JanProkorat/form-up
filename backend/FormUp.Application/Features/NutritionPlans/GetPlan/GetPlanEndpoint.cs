@@ -8,6 +8,7 @@ using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
+using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
 
 namespace FormUp.Application.Features.NutritionPlans.GetPlan;
@@ -127,8 +128,81 @@ public class GetPlanEndpoint(
             })
             .ToList();
 
+        await PopulateAllergensAsync(plan, response, ct);
+
         await Send.OkAsync(response, ct);
     }
+
+    /// <summary>
+    /// Fills the client's declared allergens plus the allergens of every food and recipe in the plan.
+    /// </summary>
+    /// <remarks>
+    /// Lookups are keyed on ids already inside the caller's own link-gated plan and expose allergen tags
+    /// only, so no public-or-owned visibility filter is applied: a food or recipe made private since it
+    /// was added must still flag its allergens, since hiding one would be a safety regression.
+    /// </remarks>
+    private async Task PopulateAllergensAsync(NutritionPlan plan, GetPlanResponse response, CancellationToken ct)
+    {
+        var storedAllergies = await db.ClientProfiles
+            .AsNoTracking()
+            .Where(profile => profile.UserId == plan.ClientId)
+            .Select(profile => profile.OnboardingData != null ? profile.OnboardingData.Allergies : null)
+            .FirstOrDefaultAsync(ct);
+
+        response.ClientAllergens = ClientAllergyMapping.Map(storedAllergies).ToList();
+
+        var meals = plan.Weeks.SelectMany(week => week.Days).SelectMany(day => day.Meals).ToList();
+        var planFoodIds = meals.SelectMany(meal => meal.Foods).Select(food => food.FoodExternalId).ToHashSet();
+        var recipeIds = meals.SelectMany(meal => meal.Recipes).Select(recipe => recipe.RecipeId).ToHashSet();
+
+        var recipes = new List<Recipe>();
+
+        if (recipeIds.Count > 0)
+        {
+            var recipeCursor = await mongo.Recipes.FindAsync(
+                Builders<Recipe>.Filter.In(recipe => recipe.ExternalId, recipeIds), cancellationToken: ct);
+            recipes = await recipeCursor.ToListAsync(ct);
+        }
+
+        var foodIds = recipes
+            .SelectMany(recipe => recipe.Foods)
+            .Select(food => food.FoodExternalId)
+            .Concat(planFoodIds)
+            .ToHashSet();
+
+        var foodsById = new Dictionary<Guid, Food>();
+
+        if (foodIds.Count > 0)
+        {
+            var foodCursor = await mongo.Foods.FindAsync(
+                Builders<Food>.Filter.In(food => food.ExternalId, foodIds), cancellationToken: ct);
+            foodsById = (await foodCursor.ToListAsync(ct))
+                .GroupBy(food => food.ExternalId)
+                .ToDictionary(group => group.Key, group => group.First());
+        }
+
+        response.FoodAllergens = planFoodIds
+            .Where(foodsById.ContainsKey)
+            .ToDictionary(id => id, id => ParseAllergens(foodsById[id]));
+        response.RecipeAllergens = recipes
+            .GroupBy(recipe => recipe.ExternalId)
+            .ToDictionary(group => group.Key, group => DeriveRecipeAllergens(group.First(), foodsById));
+    }
+
+    private static List<Allergen> ParseAllergens(Food food) =>
+        FoodEnumListMapping.ParseStoredNames<Allergen>(food.Allergens).Distinct().Order().ToList();
+
+    /// <summary>
+    /// Union of the allergens of the recipe's ingredient foods, in enum order; ingredients whose food
+    /// is missing contribute nothing.
+    /// </summary>
+    private static List<Allergen> DeriveRecipeAllergens(Recipe recipe, IReadOnlyDictionary<Guid, Food> foodsById) =>
+        recipe.Foods
+            .Where(ingredient => foodsById.ContainsKey(ingredient.FoodExternalId))
+            .SelectMany(ingredient => ParseAllergens(foodsById[ingredient.FoodExternalId]))
+            .Distinct()
+            .Order()
+            .ToList();
 
     private static MealLockConflictDto ToConflictDto(OfflineSyncConflict conflict, int currentPlanVersion, PlanMeal? coachMeal) => new()
     {
