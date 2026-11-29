@@ -52,6 +52,8 @@ main
   branch off `develop` directly with PR base = `develop`. The
   epic-branch model does not apply.
 
+<a id="branch-merge-flow"></a>
+
 ## Branch & merge flow
 
 An epic runs as one **coordinator session** plus one **task session**

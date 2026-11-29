@@ -23,7 +23,7 @@ dotnet run                          # http://localhost:5000
 dotnet run -- --seed                # seed exercise/food databases
 
 # Web portal
-cd web[progress.md](progress.md)
+cd web
 npm install
 npm run dev                         # http://localhost:5173
 

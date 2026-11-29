@@ -66,6 +66,8 @@ which `pr-reviewer` does not see, the task session checks both before
 - Wrong base (e.g. a task PR opened against `develop` when an epic
   branch exists) → fix the base before merging.
 
+<a id="parallel-sub-agents-one-branch-each"></a>
+
 ## Parallel sub-agents — one branch each
 
 Parallel work runs as parallel **sessions**, one per issue or epic
