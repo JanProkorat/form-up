@@ -10,7 +10,7 @@ namespace FormUp.Tests.Infrastructure;
 /// Proves the test-wide resolver in <see cref="ValidatorPropertyNames"/> names properties exactly like the one a booted
 /// host installs, so validator tests get the same names before and after the first boot.
 /// </summary>
-[Collection(TestCollection.Shard2)]
+[Collection(TestCollection.Name)]
 public class ValidatorPropertyNamesContractTests(FitnessApiFactory factory)
 {
     /// <summary>
@@ -21,6 +21,7 @@ public class ValidatorPropertyNamesContractTests(FitnessApiFactory factory)
     {
         _ = factory.Services;
         var booted = ValidatorOptions.Global.PropertyNameResolver;
+        booted.Method.DeclaringType.Should().NotBe(typeof(ValidatorPropertyNames), "the host boot must install its own resolver");
         Expression<Func<UpdateQuestionnaireRequest, object?>> member = x => x.PublicId;
         Expression<Func<UpdateQuestionnaireRequest, object?>> nested = x => x.Questions.Count;
         Expression<Func<UpdateQuestionnaireRequest, object?>> whole = x => x;
