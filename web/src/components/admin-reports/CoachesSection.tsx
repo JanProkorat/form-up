@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
   AdminReportFunnelDto,
@@ -6,6 +7,7 @@ import type {
   AdminReportPlanChangesDto,
 } from '@/api/generated';
 import { ReportPanel, SectionHeader } from '@/components/admin-reports/ReportCard';
+import { useFitsOneLine } from '@/components/admin-reports/useFitsOneLine';
 import { signedReportMoney, stepShare } from '@/components/admin-reports/reportFormat';
 
 const FUNNEL_STEPS = ['signedUp', 'emailVerified', 'chosePlan', 'startedPaidPlan'] as const;
@@ -79,6 +81,41 @@ function ChangeRow({ label, change, language }: ChangeRowProps) {
 
 const MAX_PROMOTION_NAMES = 3;
 
+function PromotionNames({ names, hiddenCount }: { names: string[]; hiddenCount: number }) {
+  const { t, i18n } = useTranslation();
+  const slotRef = useRef<HTMLSpanElement>(null);
+  const copyRef = useRef<HTMLSpanElement>(null);
+  const items = [
+    ...names.slice(0, MAX_PROMOTION_NAMES),
+    ...(hiddenCount > 0 ? [t('adminReports.changes.promotionsMore', { count: hiddenCount })] : []),
+  ];
+  const joined = items.join(' · ');
+  const fits = useFitsOneLine(slotRef, copyRef, `${i18n.language}|${joined}`);
+
+  return (
+    <span
+      ref={slotRef}
+      className="relative order-last min-w-0 basis-full break-words text-muted-foreground lg:order-none lg:flex-1 lg:text-right"
+      title={names.join(' · ')}
+    >
+      <span aria-hidden="true" className="pointer-events-none invisible absolute inset-0 overflow-hidden">
+        <span ref={copyRef} className="block w-max whitespace-nowrap">
+          {joined}
+        </span>
+      </span>
+      <span data-testid="promotion-names">
+        {fits
+          ? joined
+          : items.map((item, index) => (
+              <span key={`${index}-${item}`} className="block">
+                {item}
+              </span>
+            ))}
+      </span>
+    </span>
+  );
+}
+
 function PlanChangesPanel({ changes, period }: { changes: AdminReportPlanChangesDto; period: AdminReportPeriod }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -99,16 +136,9 @@ function PlanChangesPanel({ changes, period }: { changes: AdminReportPlanChanges
           <span className="ml-auto text-muted-foreground">{t('adminReports.changes.paymentFailedNote')}</span>
           <span className="w-9 text-right font-semibold text-ink">{changes.paymentFailedCoaches ?? 0}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 py-2.5 text-body lg:flex-nowrap">
+        <div className="flex flex-wrap items-start gap-x-2.5 gap-y-1 py-2.5 text-body lg:flex-nowrap">
           <span className="shrink-0 text-ink-2">{t('adminReports.changes.promotionCodes')}</span>
-          {names.length > 0 && (
-            <span
-              className="order-last min-w-0 basis-full break-words text-muted-foreground lg:order-none lg:ml-auto lg:basis-auto lg:text-right"
-              title={names.join(' · ')}
-            >
-              {[...names.slice(0, MAX_PROMOTION_NAMES), ...(hiddenCount > 0 ? [t('adminReports.changes.promotionsMore', { count: hiddenCount })] : [])].join(' · ')}
-            </span>
-          )}
+          {names.length > 0 && <PromotionNames names={names} hiddenCount={hiddenCount} />}
           <span className={`w-9 shrink-0 text-right ml-auto font-semibold text-ink${names.length > 0 ? ' lg:ml-0' : ''}`}>
             {changes.promotionCodesApplied ?? 0}
           </span>
