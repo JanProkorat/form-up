@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Infrastructure.Data;
+using FormUp.Application.Infrastructure.Services;
 using FormUp.Tests.Builders;
 using FormUp.Tests.Infrastructure;
 using FluentAssertions;
@@ -12,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FormUp.Tests.Endpoints.Professionals;
 
 /// <summary>
-/// Search and public-profile discovery flags: Online, AcceptNewClients, the online filter, and the
+/// Search and public-profile discovery flags: Online (derived from SignalR presence), AcceptNewClients, the online filter, and the
 /// invite-gated bypass of a hidden (ShowInSearch=false) profile.
 /// </summary>
 [Collection(TestCollection.Shard4)]
@@ -26,13 +27,34 @@ public class ProfessionalDiscoveryFlagsTests(FitnessApiFactory factory)
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private async Task<Actor> CoachAsync(string lastName, bool online = false, bool accepting = true, bool showInSearch = true)
+    /// <summary>Marks a user as connected to the presence tracker until disposed.</summary>
+    private sealed class PresenceConnection : IDisposable
+    {
+        private readonly PresenceTracker _presence;
+        private readonly string _userId;
+
+        /// <summary>Registers one live connection for the user.</summary>
+        public PresenceConnection(PresenceTracker presence, Guid userId)
+        {
+            _presence = presence;
+            _userId = userId.ToString();
+            _presence.UserConnected(_userId);
+        }
+
+        /// <inheritdoc />
+        public void Dispose() => _presence.UserDisconnected(_userId);
+    }
+
+    private PresenceConnection Connect(Actor actor) =>
+        new(factory.Services.GetRequiredService<PresenceTracker>(), actor.UserId);
+
+    private async Task<Actor> CoachAsync(string lastName, bool storedOnline = false, bool accepting = true, bool showInSearch = true)
     {
         var coach = await TestActors.Trainer(factory).WithName("Disc", lastName).CreateAsync(Ct);
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var profile = await db.ProfessionalProfiles.FirstAsync(p => p.Id == coach.ProfileId, Ct);
-        profile.Online = online;
+        profile.Online = storedOnline;
         profile.AcceptNewClients = accepting;
         profile.ShowInSearch = showInSearch;
         await db.SaveChangesAsync(Ct);
@@ -64,8 +86,9 @@ public class ProfessionalDiscoveryFlagsTests(FitnessApiFactory factory)
     public async Task Search_IncludesWaitlistedCoach_AndReturnsOnlineAndAcceptNewClients()
     {
         var lastName = $"Wait{Guid.NewGuid():N}";
-        var coach = await CoachAsync(lastName, online: true, accepting: false);
+        var coach = await CoachAsync(lastName, accepting: false);
         var client = await TestActors.Client(factory).CreateAsync(Ct);
+        using var connection = Connect(coach);
 
         var items = await SearchAsync(client, $"search={lastName}");
 
@@ -75,12 +98,13 @@ public class ProfessionalDiscoveryFlagsTests(FitnessApiFactory factory)
     }
 
     [Fact]
-    public async Task Search_OnlineFilter_NarrowsToMatchingFlag()
+    public async Task Search_OnlineFilter_NarrowsToPresence()
     {
         var lastName = $"Onl{Guid.NewGuid():N}";
-        var online = await CoachAsync(lastName, online: true);
-        var offline = await CoachAsync(lastName, online: false);
+        var online = await CoachAsync(lastName);
+        var offline = await CoachAsync(lastName);
         var client = await TestActors.Client(factory).CreateAsync(Ct);
+        using var connection = Connect(online);
 
         (await SearchAsync(client, $"search={lastName}&online=true")).Select(i => i.PublicId)
             .Should().Equal(online.PublicId);
@@ -93,8 +117,9 @@ public class ProfessionalDiscoveryFlagsTests(FitnessApiFactory factory)
     [Fact]
     public async Task GetPublicProfile_ReturnsOnlineAndAcceptNewClients()
     {
-        var coach = await CoachAsync($"Prof{Guid.NewGuid():N}", online: true, accepting: false);
+        var coach = await CoachAsync($"Prof{Guid.NewGuid():N}", accepting: false);
         var client = await TestActors.Client(factory).CreateAsync(Ct);
+        using var connection = Connect(coach);
 
         var response = await client.Http.GetAsync($"/professionals/{coach.PublicId}", Ct);
 
@@ -102,6 +127,50 @@ public class ProfessionalDiscoveryFlagsTests(FitnessApiFactory factory)
         var body = await response.Content.ReadFromJsonAsync<ProfileResult>(cancellationToken: Ct);
         body!.Online.Should().BeTrue();
         body.AcceptNewClients.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Search_AndProfile_CoachNotConnected_ReturnOffline()
+    {
+        var lastName = $"Off{Guid.NewGuid():N}";
+        var coach = await CoachAsync(lastName);
+        var client = await TestActors.Client(factory).CreateAsync(Ct);
+
+        (await SearchAsync(client, $"search={lastName}")).Should()
+            .ContainSingle(i => i.PublicId == coach.PublicId).Which.Online.Should().BeFalse();
+        var body = await (await client.Http.GetAsync($"/professionals/{coach.PublicId}", Ct))
+            .Content.ReadFromJsonAsync<ProfileResult>(cancellationToken: Ct);
+        body!.Online.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Search_AndProfile_StoredColumnTrueButNotConnected_ReturnOffline()
+    {
+        var lastName = $"Stale{Guid.NewGuid():N}";
+        var coach = await CoachAsync(lastName, storedOnline: true);
+        var client = await TestActors.Client(factory).CreateAsync(Ct);
+
+        (await SearchAsync(client, $"search={lastName}&online=true")).Should().BeEmpty();
+        (await SearchAsync(client, $"search={lastName}")).Should()
+            .ContainSingle(i => i.PublicId == coach.PublicId).Which.Online.Should().BeFalse();
+        var body = await (await client.Http.GetAsync($"/professionals/{coach.PublicId}", Ct))
+            .Content.ReadFromJsonAsync<ProfileResult>(cancellationToken: Ct);
+        body!.Online.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Search_AndProfile_OnlyClientConnected_CoachStaysOffline()
+    {
+        var lastName = $"Cli{Guid.NewGuid():N}";
+        var coach = await CoachAsync(lastName);
+        var client = await TestActors.Client(factory).CreateAsync(Ct);
+        using var connection = Connect(client);
+
+        (await SearchAsync(client, $"search={lastName}")).Should()
+            .ContainSingle(i => i.PublicId == coach.PublicId).Which.Online.Should().BeFalse();
+        var body = await (await client.Http.GetAsync($"/professionals/{coach.PublicId}", Ct))
+            .Content.ReadFromJsonAsync<ProfileResult>(cancellationToken: Ct);
+        body!.Online.Should().BeFalse();
     }
 
     [Fact]

@@ -29,6 +29,7 @@ public class ProfessionalSummaryDto
     public string? CollaborationType { get; set; }
     public List<string> Languages { get; set; } = [];
     public List<string> Roles { get; set; } = [];
+    /// <summary>True while the coach has a live connection to the app.</summary>
     public bool Online { get; set; }
     public bool AcceptNewClients { get; set; }
     public string? AvatarBlobUrl { get; set; }

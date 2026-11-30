@@ -9354,7 +9354,7 @@ export class ApiClient {
      * @param specialization (optional) 
      * @param role (optional) 
      * @param search (optional) 
-     * @param online (optional) When set, only professionals whose online flag matches are returned.
+     * @param online (optional) When set, only professionals whose live online state (connected to the app) matches are returned.
      * @return Success
      */
     searchProfessionalsEndpoint(page: number, pageSize: number, city?: string | null | undefined, specialization?: string | null | undefined, role?: string | null | undefined, search?: string | null | undefined, online?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchProfessionalsResponse> {
@@ -30431,6 +30431,7 @@ export interface ProfessionalSummaryDto {
     collaborationType?: string | undefined;
     languages?: string[];
     roles?: string[];
+    /** True while the coach has a live connection to the app. */
     online?: boolean;
     acceptNewClients?: boolean;
     avatarBlobUrl?: string | undefined;
@@ -30469,6 +30470,7 @@ export interface GetPublicProfileResponse {
     roles?: string[];
     hasPendingRequest?: boolean;
     isLinked?: boolean;
+    /** True while the coach has a live connection to the app. */
     online?: boolean;
     acceptNewClients?: boolean;
     avatarBlobUrl?: string | undefined;

@@ -7,17 +7,43 @@ paths:
 
 The merge gate has two sub-rules depending on the PR's base branch.
 
-- **Task PR into an epic branch** — the main thread merges it itself
-  once CI is green. No QA, no review, no user pause — see
+- **Task PR into an epic branch** — the task session that owns the
+  task merges it itself once CI is green. No QA, no review, no user
+  pause — see
   [#task-merge-into-the-epic-branch](#task-merge-into-the-epic-branch).
 - **PR into `develop`** (epic PR or standalone PR) — `pr-reviewer`
   **clears** the merge (CI on the exact head, base current, exclusion
   list, stacked PRs) and hands back a pinned
   `gh pr merge … --match-head-commit <sha>` command; the main thread
-  runs it after explicit user authorization.
+  of the owning session (the epic coordinator, or the standalone
+  issue's session) runs it after explicit user authorization.
 
 `deny-subagent-merge.py` blocks `gh pr merge` and `git push` for every
-subagent, by design. Dev agents never merge.
+subagent, by design. Dev agents never merge. A task session is a
+top-level session, not a subagent, so it can push and merge.
+
+## Branch protection
+
+`develop` is the repository's default branch. One ruleset,
+`Development Protection`, targets `~DEFAULT_BRANCH` (so: `develop`),
+has no bypass actors, and holds four rules:
+
+| Rule | Effect |
+|---|---|
+| `deletion` | `develop` cannot be deleted. |
+| `non_fast_forward` | No force-push to `develop`. |
+| `pull_request` | Every change reaches `develop` through a PR — a direct `git push origin develop` is rejected (`GH013`). Required approvals: 0; stale reviews are dismissed on push. |
+| `copilot_code_review` | GitHub requests an automatic Copilot review when a non-draft PR opens (not on each push). |
+
+So doc-only and chore changes go through a PR too; there is no direct
+path to `develop`.
+
+`main` (the release line) has **no ruleset and no branch protection**.
+This is a known gap, kept visible on purpose: `main` is protected by
+convention only — the [#exclusion-list](#exclusion-list) makes every PR
+into `main` a human merge, and agents never push to it. Adding a
+ruleset to `main` is a repo-settings change the maintainer makes by
+hand, not something a PR can do.
 
 ## Strategy mapping
 
@@ -41,30 +67,38 @@ A task PR (base = an **epic branch**, not `develop`, not `main`) gets
 on the whole epic, before the epic PR merges to `develop` — see
 [`epic-branch.md#branch-merge-flow`](epic-branch.md#branch-merge-flow).
 
-- The **main thread** opens the PR and merges it itself — no
-  `pr-reviewer` dispatch, no user authorization. Burdening the user
-  with N approvals for N tasks defeats the consolidation; the user
-  authorizes the epic merge once at the end.
-- **Gate: the dev sub-agent's own verify skill passed, and CI is
+- The **task session** (one per task, see
+  `.claude/skills/ship-epic/SKILL.md` → "Session layout") opens the PR
+  and merges it itself — no `pr-reviewer` dispatch, no user
+  authorization. Burdening the user with N approvals for N tasks
+  defeats the consolidation; the user authorizes the epic merge once
+  at the end.
+- **Gate: the dev agent's own verify skill passed, and CI is
   green.** `gh pr checks <N>` must show every required check as `pass`.
-  CI failures route to the owning dev sub-agent. Pending checks are
-  polled every ~30s up to 10 min, then escalated.
+  CI failures route back to the task session's dev agent. Pending
+  checks are polled every ~30s up to 10 min, then escalated.
+- Right before its merge, the task session merges the latest
+  epic-branch tip into its own branch (merge + normal push — never
+  rebase and force-push) and waits for CI to go green again.
 - Command: `gh pr merge <N> --squash --delete-branch --match-head-commit <sha>`.
 - The [#exclusion-list](#exclusion-list) does **not** apply at this
   tier. A task touching migrations or Mongo data scripts merges into
   the epic branch like any other. The epic PR that carries a Mongo data
   script to `develop` is still excluded and merged by the user; one that
   carries only EF migrations goes through the normal authorized merge.
-- After the merge, the orchestrator fast-forwards the local epic branch
-  (`git pull --ff-only`, never a hard reset), deletes the task branch
-  best-effort, tears down its compose harness, removes its worktree,
-  and merges the fresh epic-branch tip into any in-flight sibling task
-  branches (merge + normal push — never rebase and force-push).
+- After the merge, the task session stops any compose harness it
+  started and reports the merge to the coordinator. The app owns the
+  session's worktree; the session does not remove it. The coordinator
+  checks the merge landed (`gh pr view <n> --json state,mergeCommit`)
+  and tells every in-flight sibling task session (`SendMessage`); each
+  sibling merges the fresh epic-branch tip into its own branch (merge +
+  normal push — never rebase and force-push).
 - **Leave the task issue open.** It is not done until the epic's QA
   passes. The epic PR body carries one `Fixes #<task>.` line per task,
   so the tasks close when the epic merges to `develop`.
 - `notion-docs` is **not** dispatched per task. It runs once after the
-  epic ships to `develop` (main thread; see Merge dispatch step 5).
+  epic ships to `develop` (coordinator's main thread; see Merge
+  dispatch step 5).
 
 ## Authorized merge
 
@@ -150,6 +184,9 @@ knows a schema change is landing.
 
 ## Skip-merge-gate scenarios
 
-Skip this gate only if no PR was produced (doc-only commits pushed
-directly, out-of-band infra tweaks). The agent never merges to
+Skip this gate only when no protected branch is targeted — the change
+lands somewhere other than `develop`, `main` or an epic branch (a
+`spike/` branch, a local-only artifact). Size or kind never qualifies:
+a one-line doc fix to `develop` still goes through a PR (see
+[#branch-protection](#branch-protection)). The agent never merges to
 `develop` or `main` without a fresh, in-turn go-ahead.

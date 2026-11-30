@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
+using FormUp.Application.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,10 +18,12 @@ namespace FormUp.Application.Features.Professionals.SearchProfessionals;
 /// <param name="db">Database context.</param>
 /// <param name="userManager">ASP.NET Identity user manager.</param>
 /// <param name="entitlementService">Resolves subscription entitlements.</param>
+/// <param name="presence">Tracks live SignalR connections; a coach is online while connected.</param>
 public class SearchProfessionalsEndpoint(
     IApplicationDbContext db,
     UserManager<ApplicationUser> userManager,
-    EntitlementService entitlementService)
+    EntitlementService entitlementService,
+    PresenceTracker presence)
     : Endpoint<SearchProfessionalsRequest, SearchProfessionalsResponse>
 {
     /// <inheritdoc />
@@ -31,7 +34,7 @@ public class SearchProfessionalsEndpoint(
         Summary(s =>
         {
             s.Summary = "Search professionals";
-            s.Description = "Returns a paginated list of professionals visible in the marketplace, including those not accepting new clients. Optionally filtered by online status.";
+            s.Description = "Returns a paginated list of professionals visible in the marketplace, including those not accepting new clients. A professional is online while they have a live connection to the app. Optionally filtered by online status.";
         });
     }
 
@@ -46,12 +49,6 @@ public class SearchProfessionalsEndpoint(
             .Include(p => p.User)
             .Where(p => p.ShowInSearch)
             .AsQueryable();
-
-        if (req.Online.HasValue)
-        {
-            var online = req.Online.Value;
-            query = query.Where(p => p.Online == online);
-        }
 
         // Filter by city (case-insensitive contains)
         if (!string.IsNullOrWhiteSpace(req.City))
@@ -107,6 +104,14 @@ public class SearchProfessionalsEndpoint(
                 continue;
             }
 
+            // Online is derived from live presence, so the filter runs here rather than in SQL.
+            var isOnline = presence.IsOnline(profile.UserId);
+
+            if (req.Online.HasValue && req.Online.Value != isOnline)
+            {
+                continue;
+            }
+
             FromPrice? fromPrice = fromPrices.TryGetValue(profile.Id, out var found) ? found : null;
 
             items.Add(new ProfessionalSummaryDto
@@ -124,7 +129,7 @@ public class SearchProfessionalsEndpoint(
                 CollaborationType = profile.CollaborationType,
                 Languages = ParseJsonArray(profile.Languages),
                 Roles = professionalRoles,
-                Online = profile.Online,
+                Online = isOnline,
                 AcceptNewClients = profile.AcceptNewClients,
                 // Fall back to the underlying user's avatar when the
                 // professional-profile-specific one hasn't been set. Most

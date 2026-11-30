@@ -10,9 +10,9 @@ const MACROS = [
 ] as const;
 
 const SHOPPING = [
-  { item: 'chickenBreast', amount: '900 g', tick: 'hm-s-1' },
-  { item: 'basmatiRice', amount: '500 g', tick: 'hm-s-2' },
-  { item: 'greekYogurt', amount: '1.2 kg', tick: 'hm-s-3' },
+  { item: 'chickenBreast', amount: 900, unit: 'g', tick: 'hm-s-1' },
+  { item: 'basmatiRice', amount: 500, unit: 'g', tick: 'hm-s-2' },
+  { item: 'greekYogurt', amount: 1.2, unit: 'kg', tick: 'hm-s-3' },
 ] as const;
 
 const DAY_TARGET = 2100;
@@ -84,7 +84,7 @@ function NutritionMockup() {
               <span className="flex-1 text-body font-semibold text-ink">
                 {t(`home.mock.shopping.${entry.item}`)}
               </span>
-              <span className="text-caption text-muted-foreground">{entry.amount}</span>
+              <span className="text-caption text-muted-foreground">{format(entry.amount)} {entry.unit}</span>
             </Row>
           ))}
         </div>

@@ -7,6 +7,7 @@ using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
+using FormUp.Application.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,12 +22,14 @@ namespace FormUp.Application.Features.Professionals.GetPublicProfile;
 /// <param name="entitlementService">Resolves subscription entitlements.</param>
 /// <param name="timeProvider">Clock used to judge invite expiry.</param>
 /// <param name="linkAuthorizationService">Resolves whether the caller has a live link to the professional.</param>
+/// <param name="presence">Tracks live SignalR connections; a coach is online while connected.</param>
 public class GetPublicProfileEndpoint(
     IApplicationDbContext db,
     UserManager<ApplicationUser> userManager,
     EntitlementService entitlementService,
     TimeProvider timeProvider,
-    IClientLinkAuthorizationService linkAuthorizationService)
+    IClientLinkAuthorizationService linkAuthorizationService,
+    PresenceTracker presence)
     : Endpoint<GetPublicProfileRequest, GetPublicProfileResponse>
 {
     /// <inheritdoc />
@@ -143,7 +146,7 @@ public class GetPublicProfileEndpoint(
             Roles = professionalRoles,
             HasPendingRequest = hasPendingRequest,
             IsLinked = isLinked,
-            Online = profile.Online,
+            Online = presence.IsOnline(profile.UserId),
             AcceptNewClients = profile.AcceptNewClients,
             // Mirror the discover-list fallback (SearchProfessionalsEndpoint):
             // use the professional-profile avatar when set, otherwise the
