@@ -372,6 +372,8 @@ builder.Services.AddScoped<AutomationAfterCommitQueue>();
 builder.Services.AddSingleton<NotificationEmailGroupingScheduler>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<NotificationEmailGroupingScheduler>());
 builder.Services.AddScoped<NotificationEmailGroupProcessor>();
+builder.Services.AddSingleton<ExpoPushReceiptPoller>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<ExpoPushReceiptPoller>());
 builder.Services.AddScoped<AutomationReconciler>();
 builder.Services.AddScoped<AutomationEventPoller>();
 builder.Services.AddScoped<AutomationAnswerSweeper>();

@@ -5,6 +5,7 @@ using FormUp.Application.Domain.Entities;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
@@ -26,9 +27,9 @@ public class ExpoPushNotificationServiceTests(NotificationServiceContainerFixtur
 
     private static string NewToken() => $"ExponentPushToken[{Guid.NewGuid():N}]";
 
-    private async Task InsertUserAsync(Guid userId)
+    internal static async Task InsertUserAsync(string connectionString, Guid userId)
     {
-        await using var conn = new NpgsqlConnection(containerFixture.ConnectionString);
+        await using var conn = new NpgsqlConnection(connectionString);
         await conn.OpenAsync(TestContext.Current.CancellationToken);
 
         await using var cmd = conn.CreateCommand();
@@ -58,7 +59,7 @@ public class ExpoPushNotificationServiceTests(NotificationServiceContainerFixtur
 
     private async Task SeedAsync(Guid userId, params string[] tokens)
     {
-        await InsertUserAsync(userId);
+        await InsertUserAsync(containerFixture.ConnectionString, userId);
 
         foreach (var token in tokens)
         {
@@ -77,8 +78,17 @@ public class ExpoPushNotificationServiceTests(NotificationServiceContainerFixtur
             .ToListAsync(TestContext.Current.CancellationToken);
     }
 
+    private IServiceScopeFactory ScopeFactory() => BuildScopeFactory(containerFixture.ConnectionString);
+
+    /// <summary>Scope factory whose scopes hand out their own <see cref="IApplicationDbContext"/> on the test database.</summary>
+    internal static IServiceScopeFactory BuildScopeFactory(string connectionString) =>
+        new ServiceCollection()
+            .AddScoped<IApplicationDbContext>(_ => NotificationServiceContainerFixture.BuildDbContext(connectionString))
+            .BuildServiceProvider()
+            .GetRequiredService<IServiceScopeFactory>();
+
     private ExpoPushNotificationService BuildService(HttpStatusCode status, string responseJson, CapturingLogger logger) =>
-        new(new StubHttpClientFactory(new StubHandler(status, _ => responseJson)), _db, logger);
+        new(new StubHttpClientFactory(new StubHandler(status, _ => responseJson)), _db, ScopeFactory(), logger);
 
     [Fact]
     public async Task SendAsync_DeviceNotRegisteredTicket_PrunesOnlyThatToken()
@@ -100,12 +110,47 @@ public class ExpoPushNotificationServiceTests(NotificationServiceContainerFixtur
                 return $$"""{"data":[{{string.Join(",", tickets)}}]}""";
             })),
             _db,
+            ScopeFactory(),
             logger);
 
         await service.SendAsync(userId, "title", "body", ct: TestContext.Current.CancellationToken);
 
         (await TokensOfAsync(userId)).Should().Equal(healthy);
         logger.Text.Should().NotContain(stale).And.NotContain(healthy);
+    }
+
+    [Fact]
+    public async Task SendAsync_OkTickets_StoresReceiptIdsPairedWithTheirTokens()
+    {
+        var userId = Guid.NewGuid();
+        var first = NewToken();
+        var second = NewToken();
+        await SeedAsync(userId, first, second);
+        var receiptByToken = new Dictionary<string, string>
+        {
+            [first] = Guid.NewGuid().ToString(),
+            [second] = Guid.NewGuid().ToString(),
+        };
+        var service = new ExpoPushNotificationService(
+            new StubHttpClientFactory(new StubHandler(HttpStatusCode.OK, requestBody =>
+            {
+                using var sent = System.Text.Json.JsonDocument.Parse(requestBody);
+                var tickets = sent.RootElement.EnumerateArray().Select(
+                    message => $$"""{"status":"ok","id":"{{receiptByToken[message.GetProperty("to").GetString()!]}}"}""");
+                return $$"""{"data":[{{string.Join(",", tickets)}}]}""";
+            })),
+            _db,
+            ScopeFactory(),
+            new CapturingLogger());
+
+        await service.SendAsync(userId, "title", "body", ct: TestContext.Current.CancellationToken);
+
+        await using var verifyDb = NotificationServiceContainerFixture.BuildDbContext(containerFixture.ConnectionString);
+        var stored = await verifyDb.ExpoPushReceipts
+            .Where(r => receiptByToken.Values.Contains(r.ReceiptId))
+            .Select(r => new { r.ReceiptId, r.DevicePushToken.Token })
+            .ToListAsync(TestContext.Current.CancellationToken);
+        stored.Should().BeEquivalentTo(receiptByToken.Select(pair => new { ReceiptId = pair.Value, Token = pair.Key }));
     }
 
     [Fact]
@@ -155,7 +200,7 @@ public class ExpoPushNotificationServiceTests(NotificationServiceContainerFixtur
         logger.Text.Should().Contain("VALIDATION_ERROR").And.NotContain(token);
     }
 
-    private sealed class StubHandler(HttpStatusCode status, Func<string, string> respond) : HttpMessageHandler
+    internal sealed class StubHandler(HttpStatusCode status, Func<string, string> respond) : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -167,7 +212,7 @@ public class ExpoPushNotificationServiceTests(NotificationServiceContainerFixtur
         }
     }
 
-    private sealed class StubHttpClientFactory(HttpMessageHandler handler) : IHttpClientFactory
+    internal sealed class StubHttpClientFactory(HttpMessageHandler handler) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) => new(handler, disposeHandler: false);
     }

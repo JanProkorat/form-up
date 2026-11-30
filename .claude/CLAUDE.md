@@ -152,8 +152,9 @@ canvas (`HFzM8WqykBxJvkLdiqU85h`) is frozen; do not use it.
 
 5.6. **Epic tasks skip QA and review.** A task PR into an epic branch
    gets no `qa-tester` (rule 6) and no `pr-reviewer` (rule 7). Its gate
-   is the dev agent's own verify skill plus green CI, then the main
-   thread merges it without asking (rule 8). Rules 6 and 7 run once on
+   is the dev agent's own verify skill plus green CI, then the task
+   session (one per task, its own worktree) merges it without asking
+   (rule 8). Rules 6 and 7 run once on
    the whole epic: `qa-tester` on the epic branch with the epic and all
    task numbers, then `pr-reviewer` on the epic PR to `develop`. See
    [`rules/epic-branch.md#branch-merge-flow`](rules/epic-branch.md#branch-merge-flow).
@@ -224,13 +225,15 @@ canvas (`HFzM8WqykBxJvkLdiqU85h`) is frozen; do not use it.
       Stop and surface to the user when the same finding (file:line +
       rule) survives two rework rounds, or a round fixes nothing from the
       last fix list.
-   e. READY FOR MERGE → hand off to the merge gate (rule 8). Skip only for
-      tasks that don't produce a PR (doc-only commits, infra-only tweaks
-      the user explicitly merges out-of-band).
+   e. READY FOR MERGE → hand off to the merge gate (rule 8). Skip only
+      when no protected branch is targeted (a `spike/` branch, a
+      local-only artifact). Doc-only changes to `develop` still go
+      through a PR — `develop` takes no direct pushes
+      ([`rules/merge-strategy.md#branch-protection`](rules/merge-strategy.md#branch-protection)).
 8. **Merge gate.** Subagents can't merge; the main thread always runs the
    merge command. Behaviour depends on the PR's base branch:
-   - **Task PR (base = epic branch)** → once CI is green, the main thread
-     merges it itself, without `pr-reviewer` and without asking, per
+   - **Task PR (base = epic branch)** → once CI is green, the task
+     session merges it itself, without `pr-reviewer` and without asking, per
      [`rules/merge-strategy.md#task-merge-into-the-epic-branch`](rules/merge-strategy.md#task-merge-into-the-epic-branch).
      The task issue stays open until the epic merges.
    - **Epic PR / standalone PR (base = `develop`)** → `pr-reviewer` clears
@@ -314,8 +317,10 @@ testing strategy → the stack `*-verify` skills; anything else → do it inline
 4. **Stop between phases and wait for confirmation.** If a genuine blocker
    appears and the user has declared AFK mode in the current turn, invoke
    `ask-user-async`. In-session questions still use `AskUserQuestion`.
-5. Task of an epic → push, open the PR against the epic branch, merge it
-   yourself on green CI (no QA, no review, no user pause). Next task.
+5. Task of an epic → runs in its own task session (`ship-epic` →
+   "Session layout"): push, open the PR against the epic branch, merge
+   it on green CI (no QA, no review, no user pause), report to the
+   coordinator.
 6. Standalone issue, or an epic once all its tasks have merged → dispatch
    `qa-tester`, loop dev → qa until PASS, then `pr-reviewer` with base
    `develop`. Loop dev → (qa ∥ review, delta-only — routing rule 7d) until

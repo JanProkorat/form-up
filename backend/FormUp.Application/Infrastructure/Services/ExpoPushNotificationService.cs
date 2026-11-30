@@ -2,7 +2,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Infrastructure.Data;
+using FormUp.Application.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace FormUp.Application.Infrastructure.Services;
@@ -13,6 +15,7 @@ namespace FormUp.Application.Infrastructure.Services;
 public class ExpoPushNotificationService(
     IHttpClientFactory httpClientFactory,
     IApplicationDbContext db,
+    IServiceScopeFactory scopeFactory,
     ILogger<ExpoPushNotificationService> logger) : IPushNotificationService
 {
     private const string ExpoPushUrl = "https://exp.host/--/api/v2/push/send";
@@ -23,7 +26,7 @@ public class ExpoPushNotificationService(
         var tokens = await db.DevicePushTokens
             .AsNoTracking()
             .Where(t => t.UserId == userId)
-            .Select(t => t.Token)
+            .Select(t => new PushTokenRow(t.Id, t.Token))
             .ToListAsync(ct);
 
         if (tokens.Count == 0) return;
@@ -32,7 +35,7 @@ public class ExpoPushNotificationService(
 
         var messages = tokens.Select(token => new
         {
-            to = token,
+            to = token.Token,
             title,
             body,
             sound = "default",
@@ -53,19 +56,21 @@ public class ExpoPushNotificationService(
                 return;
             }
 
-            var staleTokens = FindUnregisteredTokens(tokens, responseBody);
+            var outcome = ReadTickets(tokens, responseBody);
 
-            if (staleTokens is null)
+            if (outcome is null)
             {
                 // The push was accepted; an unreadable body only means there are no tickets to act on.
                 logger.LogWarning("Expo push response for user {UserId} was not valid JSON; skipping ticket handling", userId);
                 return;
             }
 
-            if (staleTokens.Count > 0)
+            if (outcome.StaleTokens.Count > 0)
             {
-                await PruneTokensAsync(userId, staleTokens, ct);
+                await PruneTokensAsync(userId, outcome.StaleTokens, ct);
             }
+
+            await StoreReceiptsAsync(userId, outcome.Receipts, ct);
         }
         catch (Exception ex)
         {
@@ -74,13 +79,13 @@ public class ExpoPushNotificationService(
     }
 
     /// <summary>
-    /// Returns the tokens whose ticket reports <c>details.error == DeviceNotRegistered</c>. Expo returns
-    /// <c>data</c> tickets in the order the messages were sent (one object for a single message).
-    /// Returns <c>null</c> when the body is not valid JSON.
+    /// Reads the tickets: the tokens reported as <c>DeviceNotRegistered</c> and the ids of accepted tickets, whose
+    /// receipts are fetched later. Expo returns <c>data</c> tickets in the order the messages were sent (one object
+    /// for a single message). Returns <c>null</c> when the body is not valid JSON.
     /// </summary>
-    private static List<string>? FindUnregisteredTokens(IReadOnlyList<string> tokens, string responseBody)
+    private static TicketOutcome? ReadTickets(IReadOnlyList<PushTokenRow> tokens, string responseBody)
     {
-        var stale = new List<string>();
+        var outcome = new TicketOutcome([], []);
 
         JsonDocument document;
 
@@ -98,7 +103,7 @@ public class ExpoPushNotificationService(
         if (document.RootElement.ValueKind != JsonValueKind.Object
             || !document.RootElement.TryGetProperty("data", out var data))
         {
-            return stale;
+            return outcome;
         }
 
         var tickets = data.ValueKind == JsonValueKind.Array
@@ -109,18 +114,31 @@ public class ExpoPushNotificationService(
         {
             var ticket = tickets[i];
 
-            if (ticket.ValueKind == JsonValueKind.Object
-                && ticket.TryGetProperty("details", out var details)
+            if (ticket.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            if (ticket.TryGetProperty("details", out var details)
                 && details.ValueKind == JsonValueKind.Object
                 && details.TryGetProperty("error", out var error)
                 && error.ValueKind == JsonValueKind.String
                 && error.GetString() == DeviceNotRegisteredError)
             {
-                stale.Add(tokens[i]);
+                outcome.StaleTokens.Add(tokens[i].Token);
+            }
+            else if (ticket.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && status.GetString() == "ok"
+                && ticket.TryGetProperty("id", out var id)
+                && id.ValueKind == JsonValueKind.String
+                && !string.IsNullOrEmpty(id.GetString()))
+            {
+                outcome.Receipts.Add((tokens[i].Id, id.GetString()!));
             }
         }
 
-        return stale;
+        return outcome;
     }
 
     private static List<string> ReadRequestErrorCodes(string responseBody)
@@ -165,4 +183,35 @@ public class ExpoPushNotificationService(
             "Pruned {Count} push token(s) reported as {Error} for user {UserId}",
             deleted, DeviceNotRegisteredError, userId);
     }
+
+    private async Task StoreReceiptsAsync(Guid userId, List<(long TokenId, string ReceiptId)> receipts, CancellationToken ct)
+    {
+        if (receipts.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            // A fresh scope: SaveChanges on the caller's injected context would flush the caller's pending changes.
+            using var scope = scopeFactory.CreateScope();
+            var receiptDb = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+
+            foreach (var (tokenId, receiptId) in receipts)
+            {
+                receiptDb.ExpoPushReceipts.Add(new ExpoPushReceipt { DevicePushTokenId = tokenId, ReceiptId = receiptId });
+            }
+
+            await receiptDb.SaveChangesAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Best effort: a lost receipt id only means a late DeviceNotRegistered goes unnoticed.
+            logger.LogWarning(ex, "Failed to store {Count} Expo push receipt id(s) for user {UserId}", receipts.Count, userId);
+        }
+    }
+
+    private sealed record PushTokenRow(long Id, string Token);
+
+    private sealed record TicketOutcome(List<string> StaleTokens, List<(long TokenId, string ReceiptId)> Receipts);
 }
