@@ -109,13 +109,13 @@
     },
     "privacy": {
       "title": "Soukromí",
-      "historyShared": "Historie sdílená s poradci",
+      "historyShared": "Historie sdílená s trenéry / poradci",
       "none": "Nikdo",
       "sheetTitle": "Sdílet mou historii",
-      "explanation": "Váš poradce uvidí vaše měření, záznamy, rekordy a fotky z doby před začátkem spolupráce. Plány od jiných poradců se nikdy nesdílejí.",
+      "explanation": "Váš trenér / poradce uvidí vaše měření, záznamy, rekordy a fotky z doby před začátkem spolupráce. Plány od jiných trenérů / poradců se nikdy nesdílejí.",
       "switchLabel": "Sdílet mou historii: {{name}}",
       "roles": { "Trainer": "Trenér", "Nutritionist": "Nutriční poradce" },
-      "loadError": "Vaše poradce se nepodařilo načíst. Klepnutím to zkusíte znovu.",
+      "loadError": "Vaše trenéry / poradce se nepodařilo načíst. Klepnutím to zkusíte znovu.",
       "saveError": "Změnu se nepodařilo uložit. Zkuste to prosím znovu."
     },
     "delete": {
@@ -251,7 +251,7 @@
     },
     "own": {
       "title": "Začněte sami",
-      "subtitle": "Tuto historii můžete svému poradci zpřístupnit.",
+      "subtitle": "Tuto historii můžete zpřístupnit svému trenérovi / poradci.",
       "logWeight": "Zapsat váhu",
       "addPhoto": "Přidat fotku"
     },

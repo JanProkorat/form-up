@@ -69,7 +69,6 @@ export default function AboutSection({ request, clientName }: Props) {
         <p data-testid="invite-review-history" className="flex items-center gap-2 text-body text-muted-foreground">
           <History className="size-4 shrink-0 text-success" aria-hidden="true" />
           {t('inviteReview.history', {
-            plans: t('inviteReview.historyPlans', { count: history.planCount ?? 0 }),
             measurements: t('inviteReview.historyMeasurements', { count: history.measurementCount ?? 0 }),
             photos: t('inviteReview.historyPhotos', { count: history.photoCount ?? 0 }),
           })}
