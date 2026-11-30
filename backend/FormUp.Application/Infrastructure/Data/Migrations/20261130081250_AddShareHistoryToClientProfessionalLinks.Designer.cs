@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FormUp.Application.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261130070757_AddShareHistoryToClientProfessionalLinks")]
+    [Migration("20261130081250_AddShareHistoryToClientProfessionalLinks")]
     partial class AddShareHistoryToClientProfessionalLinks
     {
         /// <inheritdoc />
@@ -2597,6 +2597,49 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                     b.ToTable("email_verification_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("FormUp.Application.Domain.Entities.ExpoPushReceipt", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("date_created");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("date_updated");
+
+                    b.Property<long>("DevicePushTokenId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("device_push_token_id");
+
+                    b.Property<string>("ReceiptId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("receipt_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_expo_push_receipts");
+
+                    b.HasIndex("DateCreated")
+                        .HasDatabaseName("ix_expo_push_receipts_date_created");
+
+                    b.HasIndex("DevicePushTokenId")
+                        .HasDatabaseName("ix_expo_push_receipts_device_push_token_id");
+
+                    b.HasIndex("ReceiptId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_expo_push_receipts_receipt_id");
+
+                    b.ToTable("expo_push_receipts", (string)null);
+                });
+
             modelBuilder.Entity("FormUp.Application.Domain.Entities.InvitationToken", b =>
                 {
                     b.Property<long>("Id")
@@ -4965,6 +5008,18 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                         .HasConstraintName("fk_email_verification_tokens_users_user_id");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FormUp.Application.Domain.Entities.ExpoPushReceipt", b =>
+                {
+                    b.HasOne("FormUp.Application.Domain.Entities.DevicePushToken", "DevicePushToken")
+                        .WithMany()
+                        .HasForeignKey("DevicePushTokenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_expo_push_receipts_device_push_tokens_device_push_token_id");
+
+                    b.Navigation("DevicePushToken");
                 });
 
             modelBuilder.Entity("FormUp.Application.Domain.Entities.InvitationToken", b =>
