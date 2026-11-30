@@ -3475,6 +3475,10 @@
         "mobile/src/components/profile/SectionHeader.tsx",
         "mobile/src/components/settings/OptionSheet.tsx",
         "mobile/src/components/settings/SettingsRow.tsx",
+        "mobile/src/components/settings/ShareHistorySheet.tsx",
+        "mobile/src/api/collaborations.ts",
+        "mobile/src/hooks/useCollaborations.ts",
+        "mobile/src/hooks/useShareHistory.ts",
         "mobile/src/hooks/useDeleteAccount.ts",
         "mobile/src/hooks/useNotificationPreferences.ts",
         "mobile/src/hooks/useProfile.ts",
@@ -3484,11 +3488,14 @@
         "GET /users/me",
         "GET /users/me/notification-preferences",
         "PUT /users/me/notification-preferences",
+        "GET /client/collaborations",
+        "PUT /client/collaborations/{publicId}/share-history",
         "DELETE /users/me"
       ],
       "board": "GlassSettings",
       "shots": [
         { "name": "default", "steps": "tap Settings on Profile" },
+        { "name": "share-history", "steps": "tap History shared with coaches in the Privacy section to open the per-coach switches" },
         { "name": "delete-account", "steps": "tap Delete account to open the confirmation" }
       ],
       "notionPageId": null
