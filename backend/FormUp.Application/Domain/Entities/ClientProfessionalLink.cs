@@ -36,6 +36,19 @@ public class ClientProfessionalLink : PublicTimestampableEntity
     public DateTime? ActivatedAtUtc { get; set; }
 
     /// <summary>
+    /// When this client and professional were first linked (UTC): set once, never reset on reactivation.
+    /// Marks the start of "before the link" for history visibility. Null on links that predate the column;
+    /// <see cref="TimestampableEntity.DateCreated"/> stands in for it.
+    /// </summary>
+    public DateTime? FirstActivatedAtUtc { get; set; }
+
+    /// <summary>
+    /// True when the client lets this professional see data from before the link was first made
+    /// (measurements, meal logs, workouts, records, body and free-form photos). Defaults to false.
+    /// </summary>
+    public bool SharesHistory { get; set; }
+
+    /// <summary>
     /// Whether this professional can view the client's nutrition plans.
     /// Default true for Nutritionists, false for Trainers.
     /// </summary>

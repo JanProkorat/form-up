@@ -140,7 +140,7 @@ public class AcceptInvitationEndpoint(
             db, userManager, clientProfile.Id, invitation.ProfessionalProfile,
             invitation.RequestedScope ?? pendingInvite?.RequestedScope,
             pendingInvite?.QuestionnaireId,
-            pendingInvite?.SkipOnboardingForm ?? false, ct);
+            pendingInvite?.SkipOnboardingForm ?? false, shareHistory: false, ct);
 
         if (activation.Outcome == ClientLinkActivationOutcome.CoachRoleRemoved)
         {

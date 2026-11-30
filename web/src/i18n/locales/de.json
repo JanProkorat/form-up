@@ -3207,6 +3207,28 @@
       "resetToProfile": "auf Profil zurücksetzen",
       "startedFromTemplate": "Aus Vorlage {{name}} erstellt",
       "outsidePlan": "{{name}} liegt außerhalb Ihres Tarifs. Bearbeiten und Veröffentlichen schaltet ein höherer Tarif frei.",
+      "allergyBanner": {
+        "count_one": "{{count}} Mahlzeit enthält {{allergen}}",
+        "count_other": "{{count}} Mahlzeiten enthalten {{allergen}}",
+        "suffix": "in den Allergien von {{name}} angegeben",
+        "suffix_noName": "in den Allergien des Klienten angegeben",
+        "allergen": {
+          "Gluten": "Gluten",
+          "Crustaceans": "Krebstiere",
+          "Eggs": "Eier",
+          "Fish": "Fisch",
+          "Peanuts": "Erdnüsse",
+          "Soy": "Soja",
+          "Milk": "Milch",
+          "TreeNuts": "Schalenfrüchte",
+          "Celery": "Sellerie",
+          "Mustard": "Senf",
+          "Sesame": "Sesam",
+          "Sulphites": "Sulfite",
+          "Lupin": "Lupinen",
+          "Molluscs": "Weichtiere"
+        }
+      },
       "about": {
         "heading": "Über {{name}}",
         "goal": "Ziel",

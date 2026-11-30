@@ -34,8 +34,24 @@ public class ClientVerdictService(
         decimal? targetWeightKg,
         LinkCapabilities capabilities,
         CancellationToken ct,
-        Guid? planAuthorUserId = null)
+        Guid? planAuthorUserId = null,
+        ClientHistoryWindow? historyWindow = null)
     {
+        // A coach's view hides rows from before the link unless the client shares history; logs on the
+        // coach's own plans stay. No window (background jobs) reads everything.
+        IReadOnlyCollection<Guid> ownPlanIds = historyWindow is not null && planAuthorUserId is { } coachUserId
+            ? await historyWindow.LoadOwnPlanIdsAsync(mongo, coachUserId, clientUserId, ct)
+            : [];
+        var executionVisibility = historyWindow?.SessionExecutionFilter(ownPlanIds)
+                                  ?? FilterDefinition<SessionExecution>.Empty;
+        var mealVisibility = historyWindow?.MealLogFilter(ownPlanIds) ?? FilterDefinition<MealLog>.Empty;
+        var recordVisibility = historyWindow?.PersonalRecordFilter() ?? FilterDefinition<PersonalRecord>.Empty;
+
+        IQueryable<BodyMeasurement> VisibleMeasurements() =>
+            historyWindow is null
+                ? db.BodyMeasurements.AsNoTracking()
+                : historyWindow.ApplyTo(db.BodyMeasurements.AsNoTracking());
+
         // ── EF queries — must be serialized (DbContext is not thread-safe) ──
         // Fold both BodyMeasurements usages into a single query that serves:
         //   - ComputeWeightSignal: top-2 measurements with WeightKg != null
@@ -44,8 +60,7 @@ public class ClientVerdictService(
         // Both filters share the clientProfileId predicate so one round-trip suffices.
 
         // Take the 2 most recent measurements that have a weight reading.
-        var recentWeightMeasurements = await db.BodyMeasurements
-            .AsNoTracking()
+        var recentWeightMeasurements = await VisibleMeasurements()
             .Where(bm => bm.ClientProfileId == clientProfileId && bm.WeightKg != null)
             .OrderByDescending(bm => bm.MeasuredAt)
             .Select(bm => new { bm.WeightKg, bm.MeasuredAt })
@@ -54,8 +69,7 @@ public class ClientVerdictService(
 
         // Also take the single most recent measurement regardless of whether WeightKg is set,
         // to capture lastActiveAt from a non-weight measurement (e.g. body-fat only).
-        var latestAnyMeasurementDate = await db.BodyMeasurements
-            .AsNoTracking()
+        var latestAnyMeasurementDate = await VisibleMeasurements()
             .Where(bm => bm.ClientProfileId == clientProfileId)
             .OrderByDescending(bm => bm.MeasuredAt)
             .Select(bm => (DateTime?)bm.MeasuredAt)
@@ -73,14 +87,14 @@ public class ClientVerdictService(
             ? ComputeComplianceAsync(clientUserId, planAuthorUserId, ct)
             : Task.FromResult<(decimal? compliancePercent, bool hasActivePlan)>((null, false));
         var trainingTask = capabilities.CanViewTrainingPlans
-            ? ComputeTrainingFrequencyAsync(clientUserId, planAuthorUserId, ct)
+            ? ComputeTrainingFrequencyAsync(clientUserId, planAuthorUserId, executionVisibility, ct)
             : Task.FromResult<(int? actual, int? prescribed, bool hasActivePlan)>((null, null, false));
-        var latestWorkoutTask = FetchLatestWorkoutCompletedAtAsync(clientUserId, ct);
-        var latestMealTask = FetchLatestMealLogTimestampAsync(clientUserId, ct);
+        var latestWorkoutTask = FetchLatestWorkoutCompletedAtAsync(clientUserId, executionVisibility, ct);
+        var latestMealTask = FetchLatestMealLogTimestampAsync(clientUserId, mealVisibility, ct);
         // The record count feeds nothing but its own response field, so there is no reason to read
         // a client's personal records for a caller who may not see them.
         var prCountTask = capabilities.CanViewTrainingPlans
-            ? ComputePrCountThisMonthAsync(clientUserId, ct)
+            ? ComputePrCountThisMonthAsync(clientUserId, recordVisibility, ct)
             : Task.FromResult(0);
 
         await Task.WhenAll(complianceTask, trainingTask, latestWorkoutTask, latestMealTask, prCountTask);
@@ -248,7 +262,7 @@ public class ClientVerdictService(
     }
 
     private async Task<(int? actual, int? prescribed, bool hasActivePlan)> ComputeTrainingFrequencyAsync(
-        Guid clientUserId, Guid? planAuthorUserId, CancellationToken ct)
+        Guid clientUserId, Guid? planAuthorUserId, FilterDefinition<SessionExecution> visibility, CancellationToken ct)
     {
         // Check for an active training plan.
         var trainingPlanFilter = Builders<TrainingPlan>.Filter.Eq(p => p.ClientId, clientUserId)
@@ -287,7 +301,8 @@ public class ClientVerdictService(
             & Builders<SessionExecution>.Filter.Eq(w => w.Status, SessionExecutionStatus.Completed)
             & Builders<SessionExecution>.Filter.Exists(w => w.Performance)
             & Builders<SessionExecution>.Filter.Gte(w => w.Performance!.CompletedAt, (DateTime?)weekStart)
-            & Builders<SessionExecution>.Filter.Lt(w => w.Performance!.CompletedAt, (DateTime?)weekEnd);
+            & Builders<SessionExecution>.Filter.Lt(w => w.Performance!.CompletedAt, (DateTime?)weekEnd)
+            & visibility;
 
         using var workoutCursor = await mongo.SessionExecutions.FindAsync(workoutFilter, cancellationToken: ct);
         var completedLogs = await workoutCursor.ToListAsync(ct);
@@ -296,11 +311,13 @@ public class ClientVerdictService(
         return (actual, prescribed, true);
     }
 
-    private async Task<DateTime?> FetchLatestWorkoutCompletedAtAsync(Guid clientUserId, CancellationToken ct)
+    private async Task<DateTime?> FetchLatestWorkoutCompletedAtAsync(
+        Guid clientUserId, FilterDefinition<SessionExecution> visibility, CancellationToken ct)
     {
         var workoutFilter = Builders<SessionExecution>.Filter.Eq(w => w.ClientId, clientUserId)
             & Builders<SessionExecution>.Filter.Eq(w => w.Status, SessionExecutionStatus.Completed)
-            & Builders<SessionExecution>.Filter.Exists(w => w.Performance);
+            & Builders<SessionExecution>.Filter.Exists(w => w.Performance)
+            & visibility;
 
         using var workoutCursor = await mongo.SessionExecutions.FindAsync(
             workoutFilter,
@@ -311,12 +328,14 @@ public class ClientVerdictService(
         return latestWorkout?.Performance?.CompletedAt;
     }
 
-    private async Task<DateTime?> FetchLatestMealLogTimestampAsync(Guid clientUserId, CancellationToken ct)
+    private async Task<DateTime?> FetchLatestMealLogTimestampAsync(
+        Guid clientUserId, FilterDefinition<MealLog> visibility, CancellationToken ct)
     {
         // Sort by EatenAt descending so the comparison field matches the sort field.
         // A backdated or edited entry cannot produce a stale lastActiveAt at the boundary.
         var mealFilter = Builders<MealLog>.Filter.Eq(l => l.ClientId, clientUserId)
-            & Builders<MealLog>.Filter.Ne(l => l.EatenAt, (DateTime?)null);
+            & Builders<MealLog>.Filter.Ne(l => l.EatenAt, (DateTime?)null)
+            & visibility;
 
         using var mealCursor = await mongo.MealLogs.FindAsync(
             mealFilter,
@@ -328,7 +347,7 @@ public class ClientVerdictService(
             return latestMealLog.EatenAt;
 
         // Fall back: any meal log without EatenAt, sorted by LogDate.
-        var fallbackFilter = Builders<MealLog>.Filter.Eq(l => l.ClientId, clientUserId);
+        var fallbackFilter = Builders<MealLog>.Filter.Eq(l => l.ClientId, clientUserId) & visibility;
         using var fallbackCursor = await mongo.MealLogs.FindAsync(
             fallbackFilter,
             new FindOptions<MealLog> { Sort = Builders<MealLog>.Sort.Descending(l => l.LogDate), Limit = 1 },
@@ -358,7 +377,7 @@ public class ClientVerdictService(
 
     /// <summary>
     /// Latest meal-log time per client, in one aggregation: the latest <c>EatenAt</c>, or when the client has
-    /// none, the latest <c>LogDate</c> — the same rule as <see cref="FetchLatestMealLogTimestampAsync(Guid, CancellationToken)"/>.
+    /// none, the latest <c>LogDate</c> — the same rule as <see cref="FetchLatestMealLogTimestampAsync(Guid, FilterDefinition{MealLog}, CancellationToken)"/>.
     /// </summary>
     private async Task<Dictionary<Guid, DateTime>> FetchLatestMealLogTimestampAsync(
         List<Guid> clientUserIds, CancellationToken ct)
@@ -377,7 +396,8 @@ public class ClientVerdictService(
         return latest.ToDictionary(entry => entry.ClientId, entry => entry.EatenAt ?? entry.LogDate);
     }
 
-    private async Task<int> ComputePrCountThisMonthAsync(Guid clientUserId, CancellationToken ct)
+    private async Task<int> ComputePrCountThisMonthAsync(
+        Guid clientUserId, FilterDefinition<PersonalRecord> visibility, CancellationToken ct)
     {
         var now = DateTime.UtcNow;
         var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -386,7 +406,8 @@ public class ClientVerdictService(
         // PersonalRecord.ClientId is the client's ApplicationUser.Id (same as clientUserId).
         var prFilter = Builders<PersonalRecord>.Filter.Eq(r => r.ClientId, clientUserId)
             & Builders<PersonalRecord>.Filter.Gte(r => r.AchievedAt, monthStart)
-            & Builders<PersonalRecord>.Filter.Lt(r => r.AchievedAt, monthEnd);
+            & Builders<PersonalRecord>.Filter.Lt(r => r.AchievedAt, monthEnd)
+            & visibility;
 
         using var prCursor = await mongo.PersonalRecords.FindAsync(prFilter, cancellationToken: ct);
         var prs = await prCursor.ToListAsync(ct);

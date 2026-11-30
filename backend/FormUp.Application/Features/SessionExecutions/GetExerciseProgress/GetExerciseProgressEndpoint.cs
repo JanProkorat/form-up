@@ -4,6 +4,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using Microsoft.EntityFrameworkCore;
@@ -69,10 +70,16 @@ public class GetExerciseProgressEndpoint(
             return;
         }
 
+        // Executions from before the pair was first linked are visible only when the client shares
+        // history; executions on the trainer's own plans are visible either way.
+        var historyWindow = await ClientHistoryWindow.ResolveAsync(db, trainerId, clientProfile.Id, ct);
+        var ownPlanIds = await historyWindow.LoadOwnPlanIdsAsync(mongo, trainerId, clientProfile.UserId, ct);
+
         // Find all completed session executions (that carry Performance data) for this client
         var filter = Builders<SessionExecution>.Filter.Eq(w => w.ClientId, clientProfile.UserId)
                      & Builders<SessionExecution>.Filter.Eq(w => w.Status, SessionExecutionStatus.Completed)
-                     & Builders<SessionExecution>.Filter.Exists(w => w.Performance);
+                     & Builders<SessionExecution>.Filter.Exists(w => w.Performance)
+                     & historyWindow.SessionExecutionFilter(ownPlanIds);
 
         var options = new FindOptions<SessionExecution>
         {

@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { firstName } from '@/api/collaborations';
 import { PROFILE_QUERY_KEY } from '@/api/profile';
 import { ListCard } from '@/components/profile/ListCard';
 import { SectionHeader } from '@/components/profile/SectionHeader';
@@ -12,7 +13,9 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { OptionSheet } from '@/components/settings/OptionSheet';
 import type { SheetOption } from '@/components/settings/OptionSheet';
 import { SettingsRow } from '@/components/settings/SettingsRow';
+import { ShareHistorySheet } from '@/components/settings/ShareHistorySheet';
 import { Text } from '@/components/Text';
+import { useCollaborations } from '@/hooks/useCollaborations';
 import { useDeleteAccount } from '@/hooks/useDeleteAccount';
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
 import { useProfile } from '@/hooks/useProfile';
@@ -22,7 +25,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-type OpenSheet = 'language' | 'appearance' | null;
+type OpenSheet = 'language' | 'appearance' | 'shareHistory' | null;
 
 /** Account, language, appearance, message notifications, sign-out and account deletion. */
 export default function SettingsScreen() {
@@ -38,6 +41,16 @@ export default function SettingsScreen() {
   const setAppearance = usePreferencesStore((state) => state.setAppearance);
   const setLanguage = usePreferencesStore((state) => state.setLanguage);
   const [sheet, setSheet] = useState<OpenSheet>(null);
+  const collaborations = useCollaborations();
+  const activeCollaborations = collaborations.data ?? [];
+  const hasCollaborations = activeCollaborations.length > 0;
+  const collaborationsLoading = collaborations.isPending;
+  const sharedWith =
+    activeCollaborations
+      .filter((collaboration) => collaboration.sharesHistory === true)
+      .map((collaboration) => firstName(collaboration.professionalName))
+      .filter((name) => name !== '')
+      .join(', ') || t('settings.privacy.none');
 
   const language: Language = isLanguage(i18n.language) ? i18n.language : 'cs';
   const languageOptions: SheetOption<Language>[] = SUPPORTED_LANGUAGES.map((value) => ({
@@ -151,6 +164,43 @@ export default function SettingsScreen() {
         ) : null}
       </View>
 
+      {hasCollaborations ? (
+        <View style={styles.section}>
+          <SectionHeader title={t('settings.privacy.title')} />
+          <ListCard>
+            <SettingsRow
+              label={t('settings.privacy.historyShared')}
+              value={sharedWith}
+              onPress={() => setSheet('shareHistory')}
+            />
+          </ListCard>
+        </View>
+      ) : null}
+      {collaborationsLoading ? (
+        <View style={styles.section}>
+          <SectionHeader title={t('settings.privacy.title')} />
+          <ListCard>
+            <SettingsRow
+              label={t('settings.privacy.historyShared')}
+              trailing={<ActivityIndicator color={theme.colors.accent} />}
+            />
+          </ListCard>
+        </View>
+      ) : null}
+      {collaborations.isError && !collaborations.data ? (
+        <View style={styles.section}>
+          <SectionHeader title={t('settings.privacy.title')} />
+          <Text
+            variant="label"
+            color="error"
+            accessibilityRole="alert"
+            onPress={() => void collaborations.refetch()}
+          >
+            {t('settings.privacy.loadError')}
+          </Text>
+        </View>
+      ) : null}
+
       <View style={styles.section}>
         <ListCard>
           <SettingsRow
@@ -171,6 +221,11 @@ export default function SettingsScreen() {
         ) : null}
       </View>
 
+      <ShareHistorySheet
+        visible={sheet === 'shareHistory'}
+        collaborations={activeCollaborations}
+        onClose={() => setSheet(null)}
+      />
       <OptionSheet
         visible={sheet === 'language'}
         title={t('settings.preferences.language')}

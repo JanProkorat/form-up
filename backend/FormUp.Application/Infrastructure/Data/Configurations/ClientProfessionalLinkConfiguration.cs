@@ -28,5 +28,8 @@ public class ClientProfessionalLinkConfiguration : IEntityTypeConfiguration<Clie
 
         builder.Property(cpl => cpl.CanViewTrainingPlans)
             .HasDefaultValue(false);
+
+        builder.Property(cpl => cpl.SharesHistory)
+            .HasDefaultValue(false);
     }
 }

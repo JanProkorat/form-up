@@ -3208,6 +3208,28 @@
       "resetToProfile": "reset to profile",
       "startedFromTemplate": "Started from template {{name}}",
       "outsidePlan": "{{name}} is outside your plan. Editing and publishing unlock on a higher plan.",
+      "allergyBanner": {
+        "count_one": "{{count}} meal contains {{allergen}}",
+        "count_other": "{{count}} meals contain {{allergen}}",
+        "suffix": "in {{name}}'s allergies",
+        "suffix_noName": "in the client's allergies",
+        "allergen": {
+          "Gluten": "gluten",
+          "Crustaceans": "crustaceans",
+          "Eggs": "eggs",
+          "Fish": "fish",
+          "Peanuts": "peanuts",
+          "Soy": "soy",
+          "Milk": "milk",
+          "TreeNuts": "tree nuts",
+          "Celery": "celery",
+          "Mustard": "mustard",
+          "Sesame": "sesame",
+          "Sulphites": "sulphites",
+          "Lupin": "lupin",
+          "Molluscs": "molluscs"
+        }
+      },
       "about": {
         "heading": "About {{name}}",
         "goal": "Goal",

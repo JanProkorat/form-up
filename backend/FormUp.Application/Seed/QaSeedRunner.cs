@@ -1135,6 +1135,9 @@ public static class QaSeedRunner
             CanViewNutritionPlans = canViewNutritionPlans,
             DateCreated = DateTime.UtcNow,
             ActivatedAtUtc = activatedAtUtc,
+            FirstActivatedAtUtc = activatedAtUtc,
+            // Demo data is seeded in one pass, so keep it all visible to the seeded coach.
+            SharesHistory = true,
         };
 
         db.ClientProfessionalLinks.Add(link);
@@ -2860,6 +2863,7 @@ public static class QaSeedRunner
                 CanViewNutritionPlans = true,
                 CanViewTrainingPlans  = false,
                 DateCreated           = DateTime.UtcNow,
+                SharesHistory         = true,
             };
 
             db.ClientProfessionalLinks.Add(nutriLink);

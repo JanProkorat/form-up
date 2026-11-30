@@ -24,6 +24,7 @@ public static class ClientLinkActivator
     /// <param name="requestedScope">Scope stored on the invite, or null for every active role.</param>
     /// <param name="questionnaireId">Questionnaire from the invite; overwrites the old value even when null.</param>
     /// <param name="skipOnboardingForm">The invite's "no onboarding form" choice; set on create and reactivate, left alone on an active link.</param>
+    /// <param name="shareHistory">Whether the client shares pre-link history with the professional; set on create and reactivate, left alone on an active link.</param>
     /// <param name="ct">Cancellation token.</param>
     public static async Task<ClientLinkActivationResult> ActivateAsync(
         IApplicationDbContext db,
@@ -33,6 +34,7 @@ public static class ClientLinkActivator
         LinkCapabilityScope? requestedScope,
         long? questionnaireId,
         bool skipOnboardingForm,
+        bool shareHistory,
         CancellationToken ct)
     {
         var link = await db.ClientProfessionalLinks
@@ -74,6 +76,8 @@ public static class ClientLinkActivator
         {
             link.ConnectionState = ConnectionState.Connected;
             link.ActivatedAtUtc = DateTime.UtcNow;
+            link.FirstActivatedAtUtc ??= link.DateCreated;
+            link.SharesHistory = shareHistory;
             link.ProfessionalRole = professionalRole;
             link.CanViewNutritionPlans = canViewNutritionPlans;
             link.CanViewTrainingPlans = canViewTrainingPlans;
@@ -85,13 +89,16 @@ public static class ClientLinkActivator
                 ClientLinkActivationResult.ScopeOf(canViewNutritionPlans, canViewTrainingPlans));
         }
 
+        var activatedAtUtc = DateTime.UtcNow;
         link = new ClientProfessionalLink
         {
             ClientProfileId = clientProfileId,
             ProfessionalProfileId = professional.Id,
             ProfessionalRole = professionalRole,
             ConnectionState = ConnectionState.Connected,
-            ActivatedAtUtc = DateTime.UtcNow,
+            ActivatedAtUtc = activatedAtUtc,
+            FirstActivatedAtUtc = activatedAtUtc,
+            SharesHistory = shareHistory,
             CanViewNutritionPlans = canViewNutritionPlans,
             CanViewTrainingPlans = canViewTrainingPlans,
             QuestionnaireId = questionnaireId,

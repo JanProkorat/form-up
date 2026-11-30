@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Services;
 
 namespace FormUp.Application.Domain.Interfaces;
 
@@ -32,6 +33,10 @@ public interface IClientVerdictService
     /// <param name="planAuthorUserId">
     /// When set, only plans written by this professional count toward the verdict; null reads all coaches' plans.
     /// </param>
+    /// <param name="historyWindow">
+    /// A coach's view of the client's history: measurements, workouts, meal logs and records from before the
+    /// link are left out unless the client shares them. Null reads everything (background jobs).
+    /// </param>
     /// <returns>
     /// A <see cref="ClientVerdictResult"/> reduced to the domains <paramref name="capabilities"/>
     /// grants. The itemised signals (training frequency, personal-record count, nutrition
@@ -50,7 +55,8 @@ public interface IClientVerdictService
         decimal? targetWeightKg,
         LinkCapabilities capabilities,
         CancellationToken ct,
-        Guid? planAuthorUserId = null);
+        Guid? planAuthorUserId = null,
+        ClientHistoryWindow? historyWindow = null);
 
     /// <summary>
     /// The most recent activity of a client across workouts, meals and body measurements, or null
