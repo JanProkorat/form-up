@@ -527,16 +527,8 @@
 }
 
 /* Mockup zoom: the width ladder sets --mz, the window height caps it. */
-@utility home-zoom-card {
-  zoom: min(var(--mz, 1), var(--home-cap-card));
-}
-
 @utility home-zoom-mock {
   zoom: min(var(--mz, 1), var(--home-cap-mock));
-}
-
-@utility home-zoom-phones {
-  zoom: min(var(--mz, 1), var(--home-cap-phones));
 }
 
 /* Vertical padding of a full-screen home section on desktop: shrinks with the window height. */
