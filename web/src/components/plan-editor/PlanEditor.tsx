@@ -53,6 +53,13 @@ import PlanEditorHeader from '@/components/plan-editor/PlanEditorHeader';
 import RemoveMealRowDialog, { type PendingRowRemoval } from '@/components/plan-editor/RemoveMealRowDialog';
 import RemoveWeekDialog from '@/components/plan-editor/RemoveWeekDialog';
 import TemplateInfoPanel, { type PlanUsage } from '@/components/plan-editor/TemplateInfoPanel';
+import {
+  MealHighlightContext,
+  type MealHighlightControl,
+  type MealHighlightHost,
+  type MealHighlightModel,
+  type MealLocation,
+} from '@/components/plan-editor/MealHighlightContext';
 import SyncConflictPopoverBody from '@/components/plan-editor/sync-conflicts/SyncConflictPopoverBody';
 import SyncConflictStrip from '@/components/plan-editor/sync-conflicts/SyncConflictStrip';
 import {
@@ -171,6 +178,8 @@ export interface InfoPanelContext {
   weekNumber: number;
   readOnly: boolean;
   onEdit: PlanEditorState['edit'];
+  /** Present when the host passed `mealHighlight`; only the info panel gets it. */
+  highlight?: MealHighlightControl;
 }
 
 /** A third library tab; `render` sees the document and the selected week, so it can read and edit the plan. */
@@ -236,6 +245,8 @@ interface Props {
   allowWeekRemoval?: boolean;
   /** Unreviewed offline-sync conflicts of this plan; only the client plan editor passes them. */
   syncConflicts?: PlanEditorSyncConflicts;
+  /** Lets the info panel mark meals by key and step through them (the client plan editor's allergy banner). */
+  mealHighlight?: MealHighlightHost;
   /** The server's lock verdicts of a client plan; only the client plan editor passes them. */
   mealLocks?: PlanMealLocks | null;
   /** The tile a refused save named; outlined until the coach changes that meal. Only the client plan editor passes it. */
@@ -421,6 +432,7 @@ export default function PlanEditor({
   renderBanner,
   allowWeekRemoval,
   syncConflicts,
+  mealHighlight,
   mealLocks,
   lockRejection = null,
   onClearLockRejection,
@@ -583,6 +595,8 @@ export default function PlanEditor({
   const [announcement, setAnnouncement] = useState('');
   const [openGhostId, setOpenGhostId] = useState<string | null>(null);
   const pendingConflictScroll = useRef<string | null>(null);
+  const [highlight, setHighlight] = useState<{ key: string; activeMealId: string; index: number } | null>(null);
+  const pendingHighlightScroll = useRef(false);
   const dragActive = useRef(false);
   const pendingFocus = useRef<{ dayOfWeek: number; mealId: string } | null>(null);
   const pendingLabelFocus = useRef<{ axis: LabelAxis; index: number } | null>(null);
@@ -606,6 +620,64 @@ export default function PlanEditor({
         openConflictDay,
       )
     : null;
+
+  // The marked meals come from the current document on every render, so a save or a delete never leaves a stale list.
+  const highlightLocations = mealHighlight && highlight ? mealHighlight.locate(doc, highlight.key) : [];
+  if (mealHighlight && highlight && highlightLocations.length === 0) {
+    // Nothing left to show: drop the state so a later matching meal does not bring the marks back on its own.
+    setHighlight(null);
+  }
+  const foundIndex = highlight ? highlightLocations.findIndex((item) => item.mealId === highlight.activeMealId) : -1;
+  const highlightIndex =
+    highlight && highlightLocations.length > 0
+      ? foundIndex >= 0
+        ? foundIndex
+        : Math.min(highlight.index, highlightLocations.length - 1)
+      : -1;
+  const highlightActive = highlightIndex >= 0 ? highlightLocations[highlightIndex] : undefined;
+  const highlightModel: MealHighlightModel | null =
+    mealHighlight && highlight && highlightActive
+      ? {
+          description: mealHighlight.describe(highlight.key),
+          marked: new Set(highlightLocations.map((item) => item.mealId)),
+          activeMealId: highlightActive.mealId,
+        }
+      : null;
+  const highlightActiveMeal = highlightActive
+    ? doc.weeks[highlightActive.weekIndex]?.days
+        .find((day) => day.dayOfWeek === highlightActive.dayOfWeek)
+        ?.meals.find((meal) => meal.mealId === highlightActive.mealId)
+    : undefined;
+  const highlightControl: MealHighlightControl | undefined =
+    mealHighlight === undefined
+      ? undefined
+      : {
+          activeKey: highlightModel && highlight ? highlight.key : null,
+          activeIndex: highlightIndex,
+          total: highlightModel ? highlightLocations.length : 0,
+          activeMeal:
+            highlightActive && highlightActiveMeal
+              ? {
+                  day: t(`planEditor.daysLong.${highlightActive.dayOfWeek}`),
+                  meal: t(`planEditor.rows.${mealKindLabelKey(highlightActiveMeal.kind)}`),
+                  weekNumber: highlightActive.weekIndex + 1,
+                }
+              : null,
+          show: (key) => {
+            const first = mealHighlight.locate(doc, key)[0];
+            if (first) {
+              showHighlighted(key, first, 0);
+            }
+          },
+          step: (delta) => {
+            if (!highlight || highlightIndex < 0) {
+              return;
+            }
+            const next = (highlightIndex + delta + highlightLocations.length) % highlightLocations.length;
+            showHighlighted(highlight.key, highlightLocations[next], next);
+          },
+          hide: () => setHighlight(null),
+        };
 
   // The drag listeners outlive a render, so they read what changes between renders through this.
   const latest = useRef({ doc, currentIndex, range });
@@ -763,6 +835,26 @@ export default function PlanEditor({
     if (panel) {
       pendingConflictScroll.current = null;
       panel.scrollIntoView({ block: 'nearest' });
+    }
+  });
+
+  /** Marks the key's meals, moves to the week (and, in the Day view, the day) of one of them and scrolls it into view. */
+  function showHighlighted(key: string, location: MealLocation, index: number) {
+    setHighlight({ key, activeMealId: location.mealId, index });
+    navigate({ week: location.weekIndex, day: range === 'day' ? location.dayOfWeek : undefined });
+    setView('meals');
+    pendingHighlightScroll.current = true;
+  }
+
+  // After "Show them" or a step the active tile scrolls into view once its week has rendered.
+  useEffect(() => {
+    if (!pendingHighlightScroll.current || !scrollArea) {
+      return;
+    }
+    const tile = scrollArea.querySelector<HTMLElement>('[data-highlight="active"]');
+    if (tile) {
+      pendingHighlightScroll.current = false;
+      tile.scrollIntoView({ block: 'nearest' });
     }
   });
 
@@ -1629,7 +1721,14 @@ export default function PlanEditor({
       label: infoTabLabel ?? t('planEditor.info.tab'),
       icon: Info,
       content: renderInfoPanel ? (
-        renderInfoPanel({ doc, week, weekNumber: currentIndex + 1, readOnly, onEdit: edit })
+        renderInfoPanel({
+          doc,
+          week,
+          weekNumber: currentIndex + 1,
+          readOnly,
+          onEdit: edit,
+          highlight: highlightControl,
+        })
       ) : (
         <TemplateInfoPanel
           doc={doc}
@@ -1672,6 +1771,7 @@ export default function PlanEditor({
 
   return (
     <SyncConflictsContext.Provider value={conflictsModel}>
+    <MealHighlightContext.Provider value={highlightModel}>
     <MealLocksContext.Provider value={locks}>
     <LockRejectionContext.Provider value={lockRejection}>
     <LockConflictsContext.Provider value={lockConflicts}>
@@ -2127,6 +2227,7 @@ export default function PlanEditor({
     </LockConflictsContext.Provider>
     </LockRejectionContext.Provider>
     </MealLocksContext.Provider>
+    </MealHighlightContext.Provider>
     </SyncConflictsContext.Provider>
   );
 }
