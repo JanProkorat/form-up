@@ -79,7 +79,7 @@ export function useMealHighlight(mealId: string | undefined): MealHighlight {
         <span
           aria-hidden="true"
           data-testid="meal-highlight-badge"
-          className="pointer-events-none absolute right-2 bottom-2 flex size-5 items-center justify-center rounded-full bg-marker-solid text-card"
+          className="pointer-events-none absolute -top-2 -left-2 flex size-5 items-center justify-center rounded-full bg-marker-solid text-card ring-2 ring-card"
         >
           <TriangleAlert className="size-3" />
         </span>
