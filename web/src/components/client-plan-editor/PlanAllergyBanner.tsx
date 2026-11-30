@@ -23,7 +23,7 @@ export default function PlanAllergyBanner({ doc, clientFirstName, ...lookups }: 
     <div
       data-testid="allergen-banner"
       role="status"
-      className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2.5 text-meta leading-snug text-error"
+      className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2.5 text-meta leading-snug text-marker-text"
     >
       <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <div className="flex flex-col gap-1">
