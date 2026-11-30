@@ -185,6 +185,22 @@ describe('AdminReportsPage', () => {
     expect(within(row).getByTitle('Promo A · Promo B · Promo C · Promo D · Promo E')).toBeInTheDocument();
   });
 
+  it('never truncates a long promotion name and gives the names their own line on narrow screens', async () => {
+    const longName = 'Stovka dolů für Neukunden 2026';
+    const base = adminReportsPayload();
+    const payload = adminReportsPayload({
+      planChanges: { ...base.planChanges, promotions: [{ name: longName, count: 3 }] },
+    });
+    serveAdminReports({ [AdminReportPeriod.Days30]: payload });
+    renderAdminReports();
+
+    const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;
+    const names = within(row).getByTitle(longName);
+    expect(names).toHaveTextContent(longName);
+    expect(names.className).not.toMatch(/(^|\s)(\S+:)*truncate(\s|$)/);
+    expect(names).toHaveClass('basis-full');
+  });
+
   it('shows no promotion names when the list is empty', async () => {
     const base = adminReportsPayload();
     const payload = adminReportsPayload({ planChanges: { ...base.planChanges, promotions: [] } });

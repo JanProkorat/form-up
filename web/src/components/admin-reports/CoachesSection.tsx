@@ -99,14 +99,17 @@ function PlanChangesPanel({ changes, period }: { changes: AdminReportPlanChanges
           <span className="ml-auto text-muted-foreground">{t('adminReports.changes.paymentFailedNote')}</span>
           <span className="w-9 text-right font-semibold text-ink">{changes.paymentFailedCoaches ?? 0}</span>
         </div>
-        <div className="flex items-center gap-2.5 py-2.5 text-body">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 py-2.5 text-body lg:flex-nowrap">
           <span className="shrink-0 text-ink-2">{t('adminReports.changes.promotionCodes')}</span>
           {names.length > 0 && (
-            <span className="ml-auto min-w-0 truncate text-muted-foreground" title={names.join(' · ')}>
+            <span
+              className="order-last min-w-0 basis-full break-words text-muted-foreground lg:order-none lg:ml-auto lg:basis-auto lg:text-right"
+              title={names.join(' · ')}
+            >
               {[...names.slice(0, MAX_PROMOTION_NAMES), ...(hiddenCount > 0 ? [t('adminReports.changes.promotionsMore', { count: hiddenCount })] : [])].join(' · ')}
             </span>
           )}
-          <span className={`w-9 shrink-0 text-right font-semibold text-ink${names.length > 0 ? '' : ' ml-auto'}`}>
+          <span className={`w-9 shrink-0 text-right ml-auto font-semibold text-ink${names.length > 0 ? ' lg:ml-0' : ''}`}>
             {changes.promotionCodesApplied ?? 0}
           </span>
         </div>
