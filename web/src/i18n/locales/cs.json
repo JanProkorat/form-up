@@ -7846,6 +7846,7 @@
     "markReviewedError": "Check-in se nepodařilo označit jako posouzený.",
     "week": {
       "group": "Týden",
+      "current": "Tento týden",
       "previous": "Předchozí týden",
       "next": "Další týden",
       "label": "Týden {{week}} · {{range}}"

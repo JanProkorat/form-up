@@ -276,6 +276,36 @@ describe('CheckInsPage', () => {
     expect(router.state.historyAction).toBe('REPLACE');
   });
 
+  it('jumps back to the current week with "This week", which is disabled while it is shown', async () => {
+    serveCheckIns(newCheckInsState({ rows: [checkIn({ clientName: 'Eva Svobodová' })] }));
+    const { user, router } = renderCheckInsPage();
+    await screen.findByText('Week 43 · 19–25 Oct');
+    const thisWeek = screen.getByRole('button', { name: 'This week' });
+    expect(thisWeek).toHaveAttribute('aria-disabled', 'true');
+    await user.click(thisWeek);
+    expect(router.state.location.search).toBe('');
+
+    await user.click(screen.getByRole('button', { name: 'Previous week' }));
+    expect(await screen.findByText('Week 42 · 12–18 Oct')).toBeInTheDocument();
+    expect(thisWeek).toHaveAttribute('aria-disabled', 'false');
+
+    // Keyboard jump: focus stays on the button once it turns disabled.
+    thisWeek.focus();
+    await user.keyboard('{Enter}');
+    expect(await screen.findByText('Week 43 · 19–25 Oct')).toBeInTheDocument();
+    expect(thisWeek).toHaveAttribute('aria-disabled', 'true');
+    expect(thisWeek).toHaveFocus();
+  });
+
+  it('"This week" drops only the week param from the URL', async () => {
+    serveCheckIns(newCheckInsState({ rows: [checkIn({ clientName: 'Eva Svobodová' })] }));
+    const { user, router } = renderCheckInsPage('?week=2026-10-12&status=waiting');
+    await screen.findByText('Week 42 · 12–18 Oct');
+
+    await user.click(screen.getByRole('button', { name: 'This week' }));
+    expect(router.state.location.search).toBe('?status=waiting');
+  });
+
   it('falls back to the Monday of a non-Monday week param', async () => {
     serveCheckIns(newCheckInsState());
     renderCheckInsPage('?week=2026-10-15');
