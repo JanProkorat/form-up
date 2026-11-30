@@ -25,6 +25,7 @@ function block(label: string): HTMLElement {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 describe('AdminReportsPage', () => {
@@ -164,7 +165,8 @@ describe('AdminReportsPage', () => {
     renderAdminReports();
 
     const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;
-    expect(row).toHaveTextContent(/^Promotion codes usedLaunch 2026 · Black Friday · Friends6$/);
+    expect(within(row).getByTestId('promotion-names')).toHaveTextContent(/^Launch 2026 · Black Friday · Friends$/);
+    expect(row.lastElementChild).toHaveTextContent('6');
     expect(within(row).queryByText(/more/)).not.toBeInTheDocument();
   });
 
@@ -181,7 +183,8 @@ describe('AdminReportsPage', () => {
     renderAdminReports();
 
     const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;
-    expect(row).toHaveTextContent(/^Promotion codes usedPromo A · Promo B · Promo C · \+2 more9$/);
+    expect(within(row).getByTestId('promotion-names')).toHaveTextContent(/^Promo A · Promo B · Promo C · \+2 more$/);
+    expect(row.lastElementChild).toHaveTextContent('9');
     expect(within(row).getByTitle('Promo A · Promo B · Promo C · Promo D · Promo E')).toBeInTheDocument();
   });
 
@@ -196,9 +199,33 @@ describe('AdminReportsPage', () => {
 
     const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;
     const names = within(row).getByTitle(longName);
-    expect(names).toHaveTextContent(longName);
+    expect(within(names).getByTestId('promotion-names')).toHaveTextContent(longName);
     expect(names.className).not.toMatch(/(^|\s)(\S+:)*truncate(\s|$)/);
     expect(names).toHaveClass('basis-full');
+  });
+
+  it('puts each promotion name on its own line, without separators, when they do not fit one line', async () => {
+    const base = adminReportsPayload();
+    const payload = adminReportsPayload({
+      planChanges: {
+        ...base.planChanges,
+        promotions: ['A', 'B', 'C', 'D', 'E'].map((name, i) => ({ name: `Promo ${name}`, count: 5 - i })),
+      },
+    });
+    serveAdminReports({ [AdminReportPeriod.Days30]: payload });
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200);
+    renderAdminReports();
+
+    const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;
+    const names = within(row).getByTestId('promotion-names');
+    expect(Array.from(names.children).map((child) => child.textContent)).toEqual([
+      'Promo A',
+      'Promo B',
+      'Promo C',
+      '+2 more',
+    ]);
+    expect(names).not.toHaveTextContent('·');
   });
 
   it('shows no promotion names when the list is empty', async () => {
@@ -208,6 +235,7 @@ describe('AdminReportsPage', () => {
     renderAdminReports();
 
     const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;
+    expect(within(row).queryByTestId('promotion-names')).not.toBeInTheDocument();
     expect(row).toHaveTextContent(/^Promotion codes used6$/);
   });
 
