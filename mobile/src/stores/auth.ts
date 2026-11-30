@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 
 import { isOfflineFailure } from '@/api/errors';
+import { revokeSession } from '@/api/revokeSession';
 import { clearPersistedCache } from '@/lib/persistence';
 import { queryClient } from '@/lib/queryClient';
 import {
@@ -44,9 +45,10 @@ interface AuthState {
   ) => Promise<boolean>;
   /**
    * Ends the session. The user's unsent offline writes stay on the device for their next sign-in, unless
-   * `discardOutbox` is set (the account no longer exists).
+   * `discardOutbox` is set (the account no longer exists). The refresh token is revoked on the server in the
+   * background unless `revokeOnServer` is false (default true).
    */
-  logout: (options?: { discardOutbox?: boolean }) => Promise<void>;
+  logout: (options?: { discardOutbox?: boolean; revokeOnServer?: boolean }) => Promise<void>;
   restoreSession: () => Promise<void>;
 }
 
@@ -124,7 +126,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async (options) => {
-    const endingUserId = get().sessionUserId;
+    const { sessionUserId: endingUserId, accessToken: endingAccessToken, refreshToken: endingRefreshToken } = get();
+    // Fire and forget: sign-out never waits for, or fails on, the server.
+    if (options?.revokeOnServer !== false) {
+      void revokeSession(endingAccessToken, endingRefreshToken);
+    }
     set((state) => ({
       accessToken: null,
       refreshToken: null,

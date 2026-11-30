@@ -1,11 +1,17 @@
 import axios from 'axios';
 import type { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
+import { getProblemCode } from '@/api/errors';
 import { ApiClient } from '@/api/generated';
+import type { GetProfileResponse } from '@/api/generated';
+import { PROFILE_QUERY_KEY } from '@/api/queryKeys';
 import i18n from '@/i18n';
 import { API_BASE_URL, API_TIMEOUT_MS } from '@/lib/config';
+import { queryClient } from '@/lib/queryClient';
 import { executeRefresh } from '@/lib/refresh';
 import { useAuthStore } from '@/stores/auth';
+
+const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
@@ -31,9 +37,34 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
+/**
+ * Marks the cached profile unverified when the gate answers EMAIL_NOT_VERIFIED, so the auth phase moves to
+ * check-email. The body is raw text (see transformResponse above).
+ */
+function handleEmailNotVerified(raw: unknown): void {
+  if (typeof raw !== 'string') return;
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (getProblemCode(body) !== EMAIL_NOT_VERIFIED) return;
+  const profile = queryClient.getQueryData<GetProfileResponse>(PROFILE_QUERY_KEY);
+  if (!profile) {
+    void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+  } else if (profile.emailConfirmed) {
+    queryClient.setQueryData<GetProfileResponse>(PROFILE_QUERY_KEY, { ...profile, emailConfirmed: false });
+  }
+}
+
 http.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
+    if (error.response?.status === 403) {
+      handleEmailNotVerified(error.response.data);
+      return Promise.reject(error);
+    }
     const original = error.config as RetriableConfig | undefined;
     if (error.response?.status !== 401 || !original || original._retry) {
       return Promise.reject(error);
