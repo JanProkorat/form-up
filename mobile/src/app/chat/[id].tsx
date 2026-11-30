@@ -39,6 +39,7 @@ export default function ChatScreen() {
 
   const conversations = useConversations();
   const messagesQuery = useConversationMessages(id);
+  const { messages, firstPageIds, loadOlder, isFetchingNextPage } = messagesQuery;
   const refreshMessages = useRefreshConversationMessages(id);
   const markRead = useMarkConversationRead(id);
   const send = useSendMessage(id);
@@ -46,7 +47,6 @@ export default function ChatScreen() {
 
   const conversation = conversations.data?.find((candidate) => candidate.id === id);
   const participantId = conversation?.participant?.id;
-  const messages = messagesQuery.data;
 
   // The open chat re-reads the thread rather than appending: the push carries no event status.
   const refreshOpenChat = useCallback(() => {
@@ -145,8 +145,9 @@ export default function ChatScreen() {
   const renderItem = ({ item }: { item: ChatItem }) => {
     const own = item.message.senderId !== participantId;
     const messageId = item.message.id;
-    // Only rows that arrived after the first page was shown animate in.
-    const isNew = knownIds !== null && !!messageId && !knownIds.has(messageId);
+    // Only newest-page rows that arrived after the first page was shown animate in; older pages do not.
+    const isNew =
+      knownIds !== null && !!messageId && firstPageIds.has(messageId) && !knownIds.has(messageId);
     return (
       <Animated.View
         entering={
@@ -236,6 +237,11 @@ export default function ChatScreen() {
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
+          onEndReached={loadOlder}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? <ActivityIndicator color={theme.colors.accent} style={styles.pageLoader} /> : null
+          }
           ListEmptyComponent={
             <Text variant="bodyLarge" color="muted" style={[styles.centerText, styles.empty]}>
               {t('chat.empty')}
@@ -302,6 +308,9 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
     },
     centerText: {
       textAlign: 'center',
+    },
+    pageLoader: {
+      padding: theme.spacing.md,
     },
     empty: {
       // The list is inverted, so the empty note is flipped back upright.
