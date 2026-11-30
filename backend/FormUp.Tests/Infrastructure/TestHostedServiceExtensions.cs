@@ -83,6 +83,7 @@ public static class TestHostedServiceExtensions
         typeof(AutomationScheduler),
         typeof(NotificationEmailGroupingScheduler),
         typeof(UnverifiedAccountCleanupService),
+        typeof(ExpoPushReceiptPoller),
     ];
 
     /// <summary>
