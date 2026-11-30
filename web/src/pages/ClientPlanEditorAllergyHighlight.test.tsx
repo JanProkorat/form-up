@@ -165,6 +165,21 @@ describe('allergy banner "Show them"', () => {
     expect(screen.getByText('1 of 2')).toBeInTheDocument();
     expect(tile('m-thu')?.getAttribute('data-highlight') ?? null).toBeNull();
     expect(tile('m-tue')).toHaveAttribute('data-highlight', 'active');
+
+    // Removing every match ends the highlight for good: bringing one back (undo) must not re-mark it by itself.
+    await user.click(tile('m-tue')!);
+    await user.click(await screen.findByRole('button', { name: /Remove yogurt/i }));
+    await user.click(await screen.findByRole('tab', { name: /Week 2/ }));
+    await user.click(tile('m-next')!);
+    await user.click(await screen.findByRole('button', { name: /Remove yogurt/i }));
+    expect(marked()).toEqual([]);
+
+    await user.keyboard('{Control>}z{/Control}');
+
+    expect(tile('m-next')).toBeInTheDocument();
+    expect(marked()).toEqual([]);
+    expect(screen.queryByTestId('allergen-stepper')).not.toBeInTheDocument();
+    expect(showButtons()[0]).toBeInTheDocument();
   });
 
   it('works on a read-only plan', async () => {

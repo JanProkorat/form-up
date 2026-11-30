@@ -623,6 +623,10 @@ export default function PlanEditor({
 
   // The marked meals come from the current document on every render, so a save or a delete never leaves a stale list.
   const highlightLocations = mealHighlight && highlight ? mealHighlight.locate(doc, highlight.key) : [];
+  if (mealHighlight && highlight && highlightLocations.length === 0) {
+    // Nothing left to show: drop the state so a later matching meal does not bring the marks back on its own.
+    setHighlight(null);
+  }
   const foundIndex = highlight ? highlightLocations.findIndex((item) => item.mealId === highlight.activeMealId) : -1;
   const highlightIndex =
     highlight && highlightLocations.length > 0
