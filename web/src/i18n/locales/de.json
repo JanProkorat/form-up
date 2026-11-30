@@ -7570,6 +7570,7 @@
     "markReviewedError": "Der Check-in konnte nicht als geprüft markiert werden.",
     "week": {
       "group": "Woche",
+      "current": "Diese Woche",
       "previous": "Vorherige Woche",
       "next": "Nächste Woche",
       "label": "Woche {{week}} · {{range}}"

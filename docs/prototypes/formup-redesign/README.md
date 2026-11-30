@@ -121,6 +121,12 @@ v87): the client's avatar (initials, 64 px) sits between the back button and the
 `PageAdminCoachProfile`. `PageClientNutrition` also gains ‹ › arrows, a "Today" button and the visible
 range label in the Plan timeline title row. Web PNGs re-rendered; other exports unchanged.
 
+**Web re-sync, 2026-11-30 (#1368, #2441):** every web portal and email board re-exported from web portal
+1796044599-0bc7 (canvas v93). `PageClientNutrition` (C and D) no longer has "Preview as client";
+`PageSidebarAccountCard` (C and D) added on the Start here page as the #2441 proposal, not yet approved.
+No other board changed between canvas v87 and v93; the other diffs are re-render churn. Web and email PNGs
+re-rendered (280); client-app and coach-app exports unchanged.
+
 | Path | Contents |
 |---|---|
 | `index.html` | Gallery of every board, grouped by app and module |

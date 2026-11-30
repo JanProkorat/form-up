@@ -7565,6 +7565,7 @@
     "markReviewedError": "Could not mark the check-in as reviewed.",
     "week": {
       "group": "Week",
+      "current": "This week",
       "previous": "Previous week",
       "next": "Next week",
       "label": "Week {{week}} · {{range}}"
