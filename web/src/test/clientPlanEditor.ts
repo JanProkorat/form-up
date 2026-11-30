@@ -16,6 +16,7 @@ import {
   WeekStatus,
 } from '@/api/generated';
 import type {
+  Allergen,
   EatenMealItem,
   GetClientOfflineSyncConflictsResponse,
   GetPlanResponse,
@@ -82,6 +83,22 @@ export interface PlanEditorState {
   version: number;
   /** Status of week 1 as the plan GET returns it. */
   weekStatus: WeekStatus;
+  /** Number of weeks the plan GET returns; every week has the seven days. */
+  weekCount: number;
+  /** Extra meals (one food each) added next to the Monday breakfast; see `allergyMeal`. */
+  extraMeals: ExtraMeal[];
+  /** The client's listed allergens and the allergens of foods, as the plan GET returns them. */
+  clientAllergens: Allergen[];
+  foodAllergens: { [foodExternalId: string]: Allergen[] };
+}
+
+/** One extra meal of the plan: a single food on a weekday of a week. */
+export interface ExtraMeal {
+  weekNumber: number;
+  dayOfWeek: number;
+  mealId: string;
+  kind: MealKind;
+  foodExternalId: string;
 }
 
 export function newPlanEditorState(overrides: Partial<PlanEditorState> = {}): PlanEditorState {
@@ -97,6 +114,10 @@ export function newPlanEditorState(overrides: Partial<PlanEditorState> = {}): Pl
     saves: 0,
     version: 3,
     weekStatus: WeekStatus.Draft,
+    weekCount: 1,
+    extraMeals: [],
+    clientAllergens: [],
+    foodAllergens: {},
     ...overrides,
   };
 }
@@ -117,35 +138,58 @@ export function editorPlan(state: PlanEditorState): GetPlanResponse {
     mealLogs: [],
     supplements: [],
     mealLocks: state.locks,
-    weeks: [
-      {
-        weekNumber: 1,
-        status: state.weekStatus,
-        days: Array.from({ length: 7 }, (_, index) => ({
+    clientAllergens: state.clientAllergens,
+    foodAllergens: state.foodAllergens,
+    weeks: Array.from({ length: state.weekCount }, (_, weekIndex) => ({
+      weekNumber: weekIndex + 1,
+      status: state.weekStatus,
+      days: Array.from({ length: 7 }, (_day, index) => {
+        const extras = state.extraMeals.filter(
+          (extra) => extra.weekNumber === weekIndex + 1 && extra.dayOfWeek === index + 1,
+        );
+        const own =
+          weekIndex === 0 && index === 0
+            ? [
+                {
+                  mealId: MEAL_ID,
+                  kind: MealKind.Breakfast,
+                  order: 1,
+                  recipes: [],
+                  foods: [
+                    {
+                      itemId: FOOD_ITEM_ID,
+                      foodExternalId: FOOD_ID,
+                      foodName: FOOD_NAME,
+                      amountGrams: 100,
+                      nutrientValuePer100Grams: { kcal: 52, protein: 0.3, carbs: 14, fat: 0.2 },
+                    },
+                  ],
+                },
+              ]
+            : [];
+        return {
           dayOfWeek: index + 1,
-          meals:
-            index === 0
-              ? [
-                  {
-                    mealId: MEAL_ID,
-                    kind: MealKind.Breakfast,
-                    order: 1,
-                    recipes: [],
-                    foods: [
-                      {
-                        itemId: FOOD_ITEM_ID,
-                        foodExternalId: FOOD_ID,
-                        foodName: FOOD_NAME,
-                        amountGrams: 100,
-                        nutrientValuePer100Grams: { kcal: 52, protein: 0.3, carbs: 14, fat: 0.2 },
-                      },
-                    ],
-                  },
-                ]
-              : [],
-        })),
-      },
-    ],
+          meals: [
+            ...own,
+            ...extras.map((extra, extraIndex) => ({
+              mealId: extra.mealId,
+              kind: extra.kind,
+              order: own.length + extraIndex + 1,
+              recipes: [],
+              foods: [
+                {
+                  itemId: `item-${extra.mealId}`,
+                  foodExternalId: extra.foodExternalId,
+                  foodName: extra.foodExternalId,
+                  amountGrams: 100,
+                  nutrientValuePer100Grams: { kcal: 52, protein: 0.3, carbs: 14, fat: 0.2 },
+                },
+              ],
+            })),
+          ],
+        };
+      }),
+    })),
   };
 }
 

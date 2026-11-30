@@ -42,12 +42,23 @@ describe('planAllergyMatches', () => {
 
   it('counts a meal once even when two foods carry the allergen', () => {
     const result = planAllergyMatches(docOf(meal(1, [food('yogurt'), food('cheese')])), lookups);
-    expect(result).toEqual([{ allergen: Allergen.Milk, mealCount: 1 }]);
+    expect(result).toEqual([
+      { allergen: Allergen.Milk, mealCount: 1, locations: [{ weekIndex: 0, dayOfWeek: 1, mealId: 'meal-1' }] },
+    ]);
   });
 
   it('counts a recipe match and one meal per matching meal', () => {
     const result = planAllergyMatches(docOf(meal(1, [food('yogurt')]), meal(2, [], [recipe('pancakes')])), lookups);
-    expect(result).toEqual([{ allergen: Allergen.Milk, mealCount: 2 }]);
+    expect(result).toEqual([
+      {
+        allergen: Allergen.Milk,
+        mealCount: 2,
+        locations: [
+          { weekIndex: 0, dayOfWeek: 1, mealId: 'meal-1' },
+          { weekIndex: 0, dayOfWeek: 1, mealId: 'meal-2' },
+        ],
+      },
+    ]);
   });
 
   it('ignores allergens the client did not list and ids missing from the lookups', () => {
@@ -90,6 +101,13 @@ describe('PlanAllergyBanner', () => {
       <PlanAllergyBanner doc={docOf(meal(1, [food('yogurt')]), meal(2, [food('yogurt')]))} clientFirstName="Eva" {...lookups} />,
     );
     expect(screen.getByTestId('allergen-banner')).toHaveTextContent("2 meals contain milk — in Eva's allergies");
+  });
+
+  it('has no "Show them" action when the editor offers none', () => {
+    renderWithProviders(
+      <PlanAllergyBanner doc={docOf(meal(1, [food('yogurt')]))} clientFirstName="Eva" {...lookups} />,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('shows one line per matched allergen', () => {

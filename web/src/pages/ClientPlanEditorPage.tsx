@@ -19,6 +19,8 @@ import PlanActionsMenu, {
 } from '@/components/client-plan-editor/PlanActionsMenu';
 import PlanEndedBanner from '@/components/client-plan-editor/PlanEndedBanner';
 import TemplatesLibraryTab from '@/components/client-plan-editor/TemplatesLibraryTab';
+import { planAllergyMatches } from '@/components/client-plan-editor/planAllergyMatches';
+import type { MealHighlightHost } from '@/components/plan-editor/MealHighlightContext';
 import PlanEditor from '@/components/plan-editor/PlanEditor';
 import { buildPlanMealLocks } from '@/components/plan-editor/meal-locks';
 import CopyMealsDialog from '@/components/plan-templates/CopyMealsDialog';
@@ -100,6 +102,23 @@ function LoadedClientPlanEditor({
     addToast(t(kind === 'one' ? 'planEditor.syncConflicts.reviewError' : 'planEditor.syncConflicts.reviewAllError'), 'error'),
   );
 
+  // The tiles of an allergen are found with the same lookups as the banner, on whatever the editor holds right now.
+  const mealHighlight = useMemo<MealHighlightHost>(
+    () => ({
+      locate: (doc, key) =>
+        planAllergyMatches(doc, {
+          clientAllergens: plan.clientAllergens,
+          foodAllergens: plan.foodAllergens,
+          recipeAllergens: plan.recipeAllergens,
+        }).find((match) => match.allergen === key)?.locations ?? [],
+      describe: (key) =>
+        t('clientPlanEditor.info.allergyBanner.contains', {
+          allergen: t(`clientPlanEditor.info.allergyBanner.allergen.${key}`),
+        }),
+    }),
+    [plan.clientAllergens, plan.foodAllergens, plan.recipeAllergens, t],
+  );
+
   const clientFirstName = firstName || clientName;
   const formsQuery = useClientForms(clientId);
   const hasNewForm = selectPlanEditorForms(formsQuery.data?.current).some((item) => item.isNew);
@@ -142,6 +161,7 @@ function LoadedClientPlanEditor({
           onApply={slot.onApply}
         />
       )}
+      mealHighlight={mealHighlight}
       mealLocks={mealLocks}
       readOnly={isClosedPlan(plan)}
       sidePanelWhenReadOnly
