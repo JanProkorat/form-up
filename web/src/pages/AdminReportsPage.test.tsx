@@ -159,8 +159,36 @@ describe('AdminReportsPage', () => {
     expect(block('Monthly revenue')).not.toHaveTextContent('%');
   });
 
-  it('counts promotion codes without naming them', async () => {
+  it('names the promotion codes in server order next to the total', async () => {
     serveAdminReports({ [AdminReportPeriod.Days30]: adminReportsPayload() });
+    renderAdminReports();
+
+    const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;
+    expect(row).toHaveTextContent(/^Promotion codes usedLaunch 2026 · Black Friday · Friends6$/);
+    expect(within(row).queryByText(/more/)).not.toBeInTheDocument();
+  });
+
+  it('shows three promotion names and "+N more" with every name in the title', async () => {
+    const base = adminReportsPayload();
+    const payload = adminReportsPayload({
+      planChanges: {
+        ...base.planChanges,
+        promotionCodesApplied: 9,
+        promotions: ['A', 'B', 'C', 'D', 'E'].map((name, i) => ({ name: `Promo ${name}`, count: 5 - i })),
+      },
+    });
+    serveAdminReports({ [AdminReportPeriod.Days30]: payload });
+    renderAdminReports();
+
+    const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;
+    expect(row).toHaveTextContent(/^Promotion codes usedPromo A · Promo B · Promo C · \+2 more9$/);
+    expect(within(row).getByTitle('Promo A · Promo B · Promo C · Promo D · Promo E')).toBeInTheDocument();
+  });
+
+  it('shows no promotion names when the list is empty', async () => {
+    const base = adminReportsPayload();
+    const payload = adminReportsPayload({ planChanges: { ...base.planChanges, promotions: [] } });
+    serveAdminReports({ [AdminReportPeriod.Days30]: payload });
     renderAdminReports();
 
     const row = (await screen.findByText('Promotion codes used')).parentElement as HTMLElement;

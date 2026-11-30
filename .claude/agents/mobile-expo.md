@@ -114,12 +114,12 @@ for ≤2 known files (single exemplar pattern — see the global `CLAUDE.md`
 
 ## Branch discipline (parallel safety)
 
-- Your first action on any issue-driven task is to create the branch
-  (`<type>/<issue>-<kebab>`) — see `.claude/CLAUDE.md` → Branch & PR
-  conventions for the format.
-- If the orchestrator spawned you in parallel with another sub-agent, you
-  will be dispatched inside a `.worktrees/<issue>-<short>/` directory.
-  **Stay there.** Do not `cd` to the repo root, do not `git checkout` a
+- Work on the branch your brief names (`<type>/<issue>-<kebab>`). The
+  session that dispatched you creates it in its own worktree — see
+  `rules/branch-and-pr.md#format-rules`. Create it yourself only if the
+  brief says it does not exist yet.
+- You work in the worktree your brief names (for a session, its app
+  worktree under `.claude/worktrees/`). **Stay there.** Do not `cd` to the repo root, do not `git checkout` a
   different branch, do not `git stash` to borrow another worktree's state.
 
 ### Confirm your workspace before your first edit (mandatory)

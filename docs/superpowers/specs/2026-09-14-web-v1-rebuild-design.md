@@ -242,7 +242,7 @@ A page is not done until every line below is true.
 5. Acceptance-criteria gate (`qa-tester`) — loop until PASS.
 6. Two-pass code review (`pr-reviewer`) — loop until READY FOR MERGE.
 7. Auto-merge into `feature/ui-redesign` — no per-page authorization,
-   per `rules/merge-strategy.md#sub-issue-auto-merge`.
+   per `rules/merge-strategy.md#task-merge-into-the-epic-branch`.
 8. **Stop and wait for the user** before starting the next page. After
    page 7 this is not a pause but a hard stop — see §5.1.
 

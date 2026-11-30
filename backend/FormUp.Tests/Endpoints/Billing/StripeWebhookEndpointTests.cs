@@ -1839,6 +1839,7 @@ public class StripeWebhookEndpointTests(FitnessApiFactory factory)
 
         var recorded = (await PromotionEventsAsync(scenario.Coach)).Should().ContainSingle().Subject;
         recorded.IdempotencyKey.Should().Be($"promo:{scenario.Coach.ProfileId}:{promotion.Id}");
+        recorded.PromotionId.Should().Be(promotion.Id);
         recorded.PlanCode.Should().Be(scenario.PlanCode);
         recorded.DiscountedMonthlyRevenueEffectMinorUnits.Should().BeLessThan(recorded.FullMonthlyRevenueEffectMinorUnits);
     }

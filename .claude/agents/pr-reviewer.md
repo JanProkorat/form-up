@@ -180,8 +180,8 @@ same skill, so an oversized diff takes out both of them at once.
 >
 > The `review` skill resolves paths against the **session's working
 > directory**, not against the PR's branch or worktree. When the PR under
-> review lives in a `.worktrees/<issue>-<slug>/` checkout — which is the
-> norm for any parallel dispatch (`rules/branch-and-pr.md#parallel-sub-agents-one-branch-each`)
+> review lives in its own worktree (a session's `.claude/worktrees/<name>/`)
+> — which is the norm for every parallel session (`rules/branch-and-pr.md#parallel-sub-agents-one-branch-each`)
 > — the skill reads the MAIN checkout instead. The main checkout is
 > routinely on a different branch and routinely carries another issue's
 > uncommitted work.
@@ -269,8 +269,9 @@ to what a real external reviewer would have:
 - The repo's code-review skill name (`review`) and its location.
 - The merge exclusion list (so the sub-reviewer can flag issues that
   would block merge).
-- **The PR's checkout path** — the `.worktrees/<issue>-<slug>/` directory
-  if the branch lives in one, otherwise the repo root. This is not
+- **The PR's checkout path** — the worktree directory (e.g.
+  `.claude/worktrees/<name>/`) if the branch lives in one, otherwise the
+  repo root. This is not
   orchestrator context and does not compromise the blind read; it is the
   address of the code under review. Withholding it is what causes the
   wrong-tree failure (see the worktree hazard in step 3a).

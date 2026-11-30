@@ -1030,9 +1030,13 @@ public class GetClientsEndpointTests(FitnessApiFactory factory)
     }
 
 
-    private static async Task<GetClientsResponseDto?> Deserialize(HttpResponseMessage response) =>
-        await response.Content.ReadFromJsonAsync<GetClientsResponseDto>(
-            JsonOptions, TestContext.Current.CancellationToken);
+    /// <summary>Asserts 200 (with the body in the failure message), then parses the list response.</summary>
+    private static async Task<GetClientsResponseDto?> Deserialize(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK, $"Body: {body}");
+        return JsonSerializer.Deserialize<GetClientsResponseDto>(body, JsonOptions);
+    }
 
     private sealed class GetClientsResponseDto
     {

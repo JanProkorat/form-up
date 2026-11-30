@@ -9354,7 +9354,7 @@ export class ApiClient {
      * @param specialization (optional) 
      * @param role (optional) 
      * @param search (optional) 
-     * @param online (optional) When set, only professionals whose online flag matches are returned.
+     * @param online (optional) When set, only professionals whose live online state (connected to the app) matches are returned.
      * @return Success
      */
     searchProfessionalsEndpoint(page: number, pageSize: number, city?: string | null | undefined, specialization?: string | null | undefined, role?: string | null | undefined, search?: string | null | undefined, online?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchProfessionalsResponse> {
@@ -30431,6 +30431,7 @@ export interface ProfessionalSummaryDto {
     collaborationType?: string | undefined;
     languages?: string[];
     roles?: string[];
+    /** True while the coach has a live connection to the app. */
     online?: boolean;
     acceptNewClients?: boolean;
     avatarBlobUrl?: string | undefined;
@@ -30469,6 +30470,7 @@ export interface GetPublicProfileResponse {
     roles?: string[];
     hasPendingRequest?: boolean;
     isLinked?: boolean;
+    /** True while the coach has a live connection to the app. */
     online?: boolean;
     acceptNewClients?: boolean;
     avatarBlobUrl?: string | undefined;
@@ -36433,8 +36435,10 @@ export interface AdminReportPlanChangesDto {
     cancelled?: AdminReportPlanChangeDto;
     /** Distinct coaches with a failed payment. */
     paymentFailedCoaches?: number;
-    /** Promotion codes applied. A count only; the names are not returned. */
+    /** Promotion codes applied in total, including events recorded before the promotion was stored. */
     promotionCodesApplied?: number;
+    /** Promotion codes applied per promotion, most used first. */
+    promotions?: AdminReportPromotionUsageDto[];
 }
 
 /** One kind of plan change. */
@@ -36443,6 +36447,14 @@ export interface AdminReportPlanChangeDto {
     count?: number;
     /** Summed change of monthly revenue after promotions per currency (negative for a cancellation). */
     revenueEffect?: AdminReportCurrencyAmountDto[];
+}
+
+/** How often one promotion code was applied in the period. */
+export interface AdminReportPromotionUsageDto {
+    /** Admin name of the promotion. */
+    name?: string;
+    /** Times the promotion was applied in the period. */
+    count?: number;
 }
 
 /** Monthly recurring revenue of one snapshot day. */

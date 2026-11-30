@@ -24,7 +24,8 @@ public sealed class CoachEventRecorder(IApplicationDbContext db, ICoachRevenueSe
         string? planCode = null,
         string? previousPlanCode = null,
         CoachRevenueAmount? before = null,
-        CoachRevenueAmount? after = null)
+        CoachRevenueAmount? after = null,
+        long? promotionId = null)
     {
         if (db.CoachEvents.Local.Any(e => e.IdempotencyKey == idempotencyKey)
             || await db.CoachEvents.AnyAsync(e => e.IdempotencyKey == idempotencyKey, ct))
@@ -47,6 +48,7 @@ public sealed class CoachEventRecorder(IApplicationDbContext db, ICoachRevenueSe
             Currency = currency.Length > 0 ? currency : null,
             FullMonthlyRevenueEffectMinorUnits = later.FullMonthlyMinorUnits - earlier.FullMonthlyMinorUnits,
             DiscountedMonthlyRevenueEffectMinorUnits = later.DiscountedMonthlyMinorUnits - earlier.DiscountedMonthlyMinorUnits,
+            PromotionId = promotionId,
         });
 
         return true;
@@ -172,7 +174,8 @@ public sealed class CoachEventRecorder(IApplicationDbContext db, ICoachRevenueSe
             before.PlanCode,
             before.PlanCode,
             before.Amount,
-            after);
+            after,
+            promotion.Id);
     }
 
     /// <inheritdoc />
