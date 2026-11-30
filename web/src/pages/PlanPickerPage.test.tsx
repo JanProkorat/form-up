@@ -586,6 +586,18 @@ describe('PlanPickerPage selecting a plan', () => {
     expect(billingCalls).toEqual([]);
   });
 
+  it('every unselected choose button is the default variant; the current plan button stays outline and disabled', async () => {
+    servePlanScreens();
+
+    renderPicker();
+    const pro = await screen.findByRole('article', { name: 'Pro' });
+    expect(within(pro).getByRole('button', { name: 'Select Pro' })).toHaveAttribute('data-variant', 'default');
+    const free = screen.getByRole('article', { name: 'Free' });
+    const current = within(free).getByRole('button', { name: 'Your plan' });
+    expect(current).toBeDisabled();
+    expect(current).toHaveAttribute('data-variant', 'outline');
+  });
+
   it('the current plan is not selectable and the bar spells out the promotion price', async () => {
     pinNow();
     servePlanScreens({ taxMode: BillingTaxMode.Vat21, plans: plansUnderOffer('all'), promotion: LAUNCH_OFFER });
