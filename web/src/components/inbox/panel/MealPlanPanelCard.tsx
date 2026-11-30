@@ -36,7 +36,7 @@ export default function MealPlanPanelCard({ clientPublicId, plan, canView, isPen
       kind="nutrition"
       eyebrow={t('inbox.panel.mealPlan.eyebrow')}
       caption={t('clientDetail.overview.mealPlan.heading')}
-      openTo={showPlan ? `/clients/${clientPublicId}` : undefined}
+      openTo={showPlan && plan.planId ? `/clients/${clientPublicId}/nutrition/plans/${plan.planId}` : undefined}
     >
       {isPending && <Skeleton className="h-11 w-full" />}
 
