@@ -7356,7 +7356,9 @@
       "cancelled": "Cancellations",
       "paymentFailed": "Payment failed",
       "paymentFailedNote": "Stripe is retrying",
-      "promotionCodes": "Promotion codes used"
+      "promotionCodes": "Promotion codes used",
+      "promotionsMore_one": "+{{count}} more",
+      "promotionsMore_other": "+{{count}} more"
     },
     "usage": {
       "title": "Usage",

@@ -7639,7 +7639,11 @@
       "cancelled": "Zrušení",
       "paymentFailed": "Platba selhala",
       "paymentFailedNote": "Stripe to zkouší znovu",
-      "promotionCodes": "Použité slevové kódy"
+      "promotionCodes": "Použité slevové kódy",
+      "promotionsMore_one": "+{{count}} další",
+      "promotionsMore_few": "+{{count}} další",
+      "promotionsMore_many": "+{{count}} dalšího",
+      "promotionsMore_other": "+{{count}} dalších"
     },
     "usage": {
       "title": "Využití",

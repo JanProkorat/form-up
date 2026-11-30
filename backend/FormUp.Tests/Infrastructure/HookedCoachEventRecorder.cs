@@ -33,8 +33,9 @@ public sealed class HookedCoachEventRecorder(ICoachEventRecorder inner, CoachEve
         string? planCode = null,
         string? previousPlanCode = null,
         CoachRevenueAmount? before = null,
-        CoachRevenueAmount? after = null) =>
-        inner.RecordAsync(type, coachUserId, idempotencyKey, ct, planCode, previousPlanCode, before, after);
+        CoachRevenueAmount? after = null,
+        long? promotionId = null) =>
+        inner.RecordAsync(type, coachUserId, idempotencyKey, ct, planCode, previousPlanCode, before, after, promotionId);
 
     /// <inheritdoc />
     public async Task RecordSubscriptionChangeAsync(
