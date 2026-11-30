@@ -4,7 +4,7 @@ import type { GetClientProfileSummaryResponse, GetProfileResponse } from '@/api/
 export type Profile = GetProfileResponse;
 export type ProfileSummary = GetClientProfileSummaryResponse;
 
-export const PROFILE_QUERY_KEY = ['me'] as const;
+export { PROFILE_QUERY_KEY } from '@/api/queryKeys';
 export const PROFILE_SUMMARY_QUERY_KEY = ['profile', 'summary'] as const;
 
 /** Loads the client's Profile headline numbers (GET /client/profile/summary). */
