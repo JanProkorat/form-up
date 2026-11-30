@@ -204,6 +204,8 @@ public class AcceptClientRequestEndpoint(
         {
             link.ConnectionState = ConnectionState.Connected;
             link.ActivatedAtUtc = DateTime.UtcNow;
+            link.FirstActivatedAtUtc ??= link.DateCreated;
+            link.SharesHistory = clientRequest.ShareHistory;
             link.ProfessionalRole = professionalRole;
             link.CanViewNutritionPlans = canViewNutritionPlans;
             link.CanViewTrainingPlans = canViewTrainingPlans;
@@ -211,13 +213,16 @@ public class AcceptClientRequestEndpoint(
         }
         else
         {
+            var activatedAtUtc = DateTime.UtcNow;
             link = new ClientProfessionalLink
             {
                 ClientProfileId = clientRequest.ClientProfileId,
                 ProfessionalProfileId = professionalProfile.Id,
                 ProfessionalRole = professionalRole,
                 ConnectionState = ConnectionState.Connected,
-                ActivatedAtUtc = DateTime.UtcNow,
+                ActivatedAtUtc = activatedAtUtc,
+                FirstActivatedAtUtc = activatedAtUtc,
+                SharesHistory = clientRequest.ShareHistory,
                 CanViewNutritionPlans = canViewNutritionPlans,
                 CanViewTrainingPlans = canViewTrainingPlans,
                 SkipOnboardingForm = req.SkipOnboardingForm

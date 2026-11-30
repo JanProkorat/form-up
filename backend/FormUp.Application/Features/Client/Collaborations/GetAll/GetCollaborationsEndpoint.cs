@@ -59,6 +59,7 @@ public class GetCollaborationsEndpoint(
                 Role = l.ProfessionalRole.ToString(),
                 CoveredType = CoachRoleStatus.ScopeFromGrant(l.CanViewNutritionPlans, l.CanViewTrainingPlans),
                 Since = l.DateCreated,
+                SharesHistory = l.SharesHistory,
                 // Same fallback as SearchProfessionals / GetPublicProfile:
                 // surface the personal user avatar when the pro-profile one
                 // hasn't been set (most trainers upload only one photo today).
@@ -266,6 +267,10 @@ public class CollaborationDto
     public LinkCapabilityScope? CoveredType { get; set; }
 
     public DateTime Since { get; set; }
+
+    /// <summary>Whether the client lets this professional see data from before the link was made.</summary>
+    public bool SharesHistory { get; set; }
+
     /// <summary>
     /// Professional's avatar URL. Falls back to the underlying user's
     /// personal avatar when the professional-profile-specific one isn't set.

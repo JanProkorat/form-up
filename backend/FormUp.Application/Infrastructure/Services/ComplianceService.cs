@@ -266,11 +266,22 @@ public class ComplianceService : IComplianceService
 
     /// <inheritdoc />
     public async Task<NutrientTotals> CalculateAverageMacrosAsync(
-        Guid clientId, DateTime from, DateTime to, CancellationToken ct)
+        Guid clientId, DateTime from, DateTime to, CancellationToken ct,
+        ClientHistoryWindow? historyWindow = null, Guid? planAuthorUserId = null)
     {
         var logFilter = Builders<MealLog>.Filter.Eq(l => l.ClientId, clientId)
             & Builders<MealLog>.Filter.Gte(l => l.EatenAt, from)
             & Builders<MealLog>.Filter.Lt(l => l.EatenAt, to.AddDays(1));
+
+        // A coach's view leaves out logs from before the link unless the client shares history;
+        // logs on the coach's own plans always count.
+        if (historyWindow is not null)
+        {
+            IReadOnlyCollection<Guid> ownPlanIds = planAuthorUserId is { } coachUserId
+                ? await historyWindow.LoadOwnPlanIdsAsync(_mongo, coachUserId, clientId, ct)
+                : [];
+            logFilter &= historyWindow.MealLogFilter(ownPlanIds);
+        }
 
         using var logCursor = await _mongo.MealLogs.FindAsync(logFilter, cancellationToken: ct);
         var logs = await logCursor.ToListAsync(ct);

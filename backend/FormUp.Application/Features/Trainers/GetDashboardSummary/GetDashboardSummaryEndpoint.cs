@@ -112,11 +112,28 @@ public class GetDashboardSummaryEndpoint(
         // is Mongo-only and safe to run concurrently — same reasoning as
         // ListClientPlansEndpoint's Task.WhenAll (#536).
         var clientProfileIds = links.Select(l => l.ClientProfile.Id).ToList();
+        // A measurement written before the pair was first linked counts only when that client shares
+        // history, so each row is compared with its own link's cutoff.
+        var professionalProfileId = professionalProfile.Id;
         var lastMeasurementByProfileId = await db.BodyMeasurements
             .AsNoTracking()
             .Where(m => clientProfileIds.Contains(m.ClientProfileId))
-            .GroupBy(m => m.ClientProfileId)
-            .Select(g => new { ClientProfileId = g.Key, LastMeasuredAt = g.Max(m => m.MeasuredAt) })
+            .Join(
+                db.ClientProfessionalLinks.Where(l => l.ProfessionalProfileId == professionalProfileId
+                                                      && l.ConnectionState != ConnectionState.Ended),
+                m => m.ClientProfileId,
+                l => l.ClientProfileId,
+                (m, l) => new
+                {
+                    m.ClientProfileId,
+                    m.MeasuredAt,
+                    m.DateCreated,
+                    l.SharesHistory,
+                    LinkStart = l.FirstActivatedAtUtc ?? l.DateCreated,
+                })
+            .Where(row => row.SharesHistory || row.DateCreated >= row.LinkStart)
+            .GroupBy(row => row.ClientProfileId)
+            .Select(g => new { ClientProfileId = g.Key, LastMeasuredAt = g.Max(row => row.MeasuredAt) })
             .ToDictionaryAsync(x => x.ClientProfileId, x => x.LastMeasuredAt, ct);
 
         // Parallelize the per-client roster work with a bounded degree of
@@ -180,8 +197,10 @@ public class GetDashboardSummaryEndpoint(
 
         // Average daily kcal (last 7 days) — nutrition domain, so skipped outright for a link that
         // denies it rather than computed and then dropped.
+        var historyWindow = ClientHistoryWindow.FromLink(link);
         var avgMacros = capabilities.CanViewNutritionPlans
-            ? await complianceService.CalculateAverageMacrosAsync(clientUserId, sevenDaysAgo, now, ct)
+            ? await complianceService.CalculateAverageMacrosAsync(
+                clientUserId, sevenDaysAgo, now, ct, historyWindow, trainerUserId)
             : null;
 
         // Today's training progress — planned vs completed for today only,
@@ -344,9 +363,11 @@ public class GetDashboardSummaryEndpoint(
         // #841: Performance.StartedAt is the equivalent of the retired WorkoutLog.StartedAt —
         // scoped to executions that carry Performance data (checkbox-only completions never
         // appeared in the old WorkoutLogs collection either).
+        // Only a timestamp, so the own-plan exemption is skipped: a pre-link workout is hidden unless shared.
         var lastWorkout = await mongo.SessionExecutions
             .Find(Builders<SessionExecution>.Filter.Eq(w => w.ClientId, clientUserId)
-                & Builders<SessionExecution>.Filter.Exists(w => w.Performance))
+                & Builders<SessionExecution>.Filter.Exists(w => w.Performance)
+                & historyWindow.SessionExecutionFilter([]))
             .SortByDescending(w => w.Performance!.StartedAt)
             .Project(w => w.Performance!.StartedAt)
             .FirstOrDefaultAsync(ct);

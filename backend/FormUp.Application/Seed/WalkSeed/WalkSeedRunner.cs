@@ -384,6 +384,8 @@ internal sealed class WalkSeedRunner(
             link.CanViewTrainingPlans = true;
             link.CanViewNutritionPlans = false;
             link.ActivatedAtUtc ??= now;
+            link.FirstActivatedAtUtc ??= link.ActivatedAtUtc;
+            link.SharesHistory = true;
         }
 
         // Clients a walk linked on top of the seeded ones would break "exactly 3".
@@ -533,6 +535,8 @@ internal sealed class WalkSeedRunner(
             link.CanViewTrainingPlans = true;
             link.CanViewNutritionPlans = false;
             link.ActivatedAtUtc = now.AddDays(-7 * WalkCheckInData.LinkedWeeks);
+            link.FirstActivatedAtUtc ??= link.ActivatedAtUtc;
+            link.SharesHistory = true;
             await db.SaveChangesAsync(ct);
 
             clients.Add(new WalkCheckInClient(account.Key, clientUser, clientProfile, link));

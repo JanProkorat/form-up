@@ -1404,6 +1404,10 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("date_updated");
 
+                    b.Property<DateTime?>("FirstActivatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_activated_at_utc");
+
                     b.Property<long>("ProfessionalProfileId")
                         .HasColumnType("bigint")
                         .HasColumnName("professional_profile_id");
@@ -1419,6 +1423,12 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                     b.Property<long?>("QuestionnaireId")
                         .HasColumnType("bigint")
                         .HasColumnName("questionnaire_id");
+
+                    b.Property<bool>("SharesHistory")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("shares_history");
 
                     b.Property<bool>("SkipOnboardingForm")
                         .HasColumnType("boolean")

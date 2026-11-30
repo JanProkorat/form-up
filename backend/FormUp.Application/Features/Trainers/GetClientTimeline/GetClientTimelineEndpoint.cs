@@ -162,6 +162,11 @@ public class GetClientTimelineEndpoint(
         // QuestionnaireResponse.ClientId is an EF entity keyed on UserId too.
         var clientUserId = clientProfile.UserId;
 
+        // Rows from before the pair was first linked are visible only when the client shares history;
+        // logs on the caller's own plans stay visible either way.
+        var historyWindow = ClientHistoryWindow.FromLink(link);
+        var ownPlanIds = await historyWindow.LoadOwnPlanIdsAsync(mongo, trainerUserId, clientUserId, ct);
+
         // Look back up to 90 days; we'll take the top `Limit` overall.
         var from = DateTime.UtcNow.Date.AddDays(-90);
 
@@ -174,7 +179,8 @@ public class GetClientTimelineEndpoint(
             // Rows are selected by LogDate (EatenAt for legacy rows): a partly eaten row has no EatenAt.
             var lastDay = DateTime.UtcNow.Date.AddDays(1);
             var mealFilter = MealLogDayFilter.BuildClientRange(
-                clientUserId, null, from, lastDay, from, lastDay.AddDays(1));
+                clientUserId, null, from, lastDay, from, lastDay.AddDays(1))
+                & historyWindow.MealLogFilter(ownPlanIds);
 
             using var cursor = await mongo.MealLogs.FindAsync(mealFilter, cancellationToken: ct);
             var logs = (await cursor.ToListAsync(ct)).Where(l => MealLogMerger.DayOf(l) >= from).ToList();
@@ -229,7 +235,8 @@ public class GetClientTimelineEndpoint(
             var workoutFilter = Builders<SessionExecution>.Filter.Eq(l => l.ClientId, clientUserId)
                 & Builders<SessionExecution>.Filter.Exists(l => l.Performance)
                 & Builders<SessionExecution>.Filter.Gte(l => l.Performance!.StartedAt, from)
-                & Builders<SessionExecution>.Filter.Eq(l => l.Status, SessionExecutionStatus.Completed);
+                & Builders<SessionExecution>.Filter.Eq(l => l.Status, SessionExecutionStatus.Completed)
+                & historyWindow.SessionExecutionFilter(ownPlanIds);
 
             using var cursor = await mongo.SessionExecutions.FindAsync(workoutFilter, cancellationToken: ct);
             var logs = await cursor.ToListAsync(ct);
@@ -271,9 +278,9 @@ public class GetClientTimelineEndpoint(
         // ── 3. Body measurements — dual-readable standalone entries (not attached to a
         //      nutrition or training item), so they stay visible to any caller holding
         //      at least one capability flag. See #916 classification rule. ──
-        var measurements = await db.BodyMeasurements
+        var measurements = await historyWindow.ApplyTo(db.BodyMeasurements
             .AsNoTracking()
-            .Where(bm => bm.ClientProfileId == clientProfile.Id && bm.MeasuredAt >= from)
+            .Where(bm => bm.ClientProfileId == clientProfile.Id && bm.MeasuredAt >= from))
             .OrderByDescending(bm => bm.MeasuredAt)
             .Select(bm => new { bm.PublicId, bm.MeasuredAt, bm.WeightKg, bm.BodyFatPercentage })
             .ToListAsync(ct);
@@ -410,7 +417,8 @@ public class GetClientTimelineEndpoint(
         if (effective.CanViewTrainingPlans)
         {
             var prFilter = Builders<PersonalRecord>.Filter.Eq(r => r.ClientId, clientUserId)
-                & Builders<PersonalRecord>.Filter.Gte(r => r.AchievedAt, from);
+                & Builders<PersonalRecord>.Filter.Gte(r => r.AchievedAt, from)
+                & historyWindow.PersonalRecordFilter();
 
             using var cursor = await mongo.PersonalRecords.FindAsync(prFilter, cancellationToken: ct);
             var records = await cursor.ToListAsync(ct);

@@ -4,6 +4,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Extensions;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.ClientMeasurements.GetMeasurements;
 using FormUp.Application.Features.ClientMeasurements.Shared;
 using FormUp.Application.Infrastructure.Data;
@@ -78,8 +79,11 @@ public class GetClientMeasurementsEndpoint(
             return;
         }
 
-        var query = db.BodyMeasurements
-            .Where(m => m.ClientProfileId == clientProfile.Id);
+        // Measurements from before the pair was linked are visible only when the client shares history.
+        var historyWindow = await ClientHistoryWindow.ResolveAsync(db, trainerId, clientProfile.Id, ct);
+
+        var query = historyWindow.ApplyTo(db.BodyMeasurements
+            .Where(m => m.ClientProfileId == clientProfile.Id));
 
         if (req.From.HasValue)
         {
