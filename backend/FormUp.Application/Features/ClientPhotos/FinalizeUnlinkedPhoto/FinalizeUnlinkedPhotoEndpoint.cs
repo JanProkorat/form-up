@@ -50,7 +50,7 @@ public class FinalizeUnlinkedPhotoEndpoint(
                 + "the photo answers that photo diary request: it must belong to the caller and be Accepted or "
                 + "InProgress, and the first upload moves an Accepted request to InProgress.";
             s.Response<PlanPhotoResponse>(StatusCodes.Status201Created, "Progress photo finalized");
-            s.Response(StatusCodes.Status400BadRequest, "Invalid request, or blob URL not under the caller's unlinked prefix");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request, or blob URL not under the caller's unlinked prefix");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status404NotFound,
                 "Caller has no client profile, or the diary request is unknown or not the caller's");

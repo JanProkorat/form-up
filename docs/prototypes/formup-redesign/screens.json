@@ -48,6 +48,12 @@
   "h": 600
  },
  {
+  "html": "web/01-04-page-sidebar-account-card-c.html",
+  "png": "web/01-04-page-sidebar-account-card-c.png",
+  "w": 1160,
+  "h": 520
+ },
+ {
   "html": "web/02-01-page-account-menu-d.html",
   "png": "web/02-01-page-account-menu-d.png",
   "w": 860,
@@ -64,6 +70,12 @@
   "png": "web/02-03-page-notifications-offline-sync-d.png",
   "w": 860,
   "h": 600
+ },
+ {
+  "html": "web/02-04-page-sidebar-account-card-d.html",
+  "png": "web/02-04-page-sidebar-account-card-d.png",
+  "w": 1160,
+  "h": 520
  },
  {
   "html": "web/03-01-page-home-c.html",

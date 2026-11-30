@@ -45,6 +45,8 @@ interface Props {
     onSelect: () => void;
     /** Button text while not selected, already translated. */
     selectLabel: string;
+    /** Button variant while not selected; defaults to outline. */
+    unselectedVariant?: 'default' | 'outline';
   };
 }
 
@@ -145,7 +147,7 @@ export default function PlanCard({
       {selection ? (
         <Button
           type="button"
-          variant={selected ? 'default' : 'outline'}
+          variant={selected ? 'default' : (selection.unselectedVariant ?? 'outline')}
           size="lg"
           className="px-3.5 font-semibold"
           aria-pressed={selected}
