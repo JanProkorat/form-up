@@ -125,27 +125,29 @@ export default function AccountMenu({ onNavigate, collapsed = false }: Props) {
           title={collapsed ? t('accountMenu.trigger') : undefined}
           className={cn(
             'flex w-full items-center rounded-field text-left outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-sidebar-text/60',
-            collapsed ? 'justify-center p-1.5' : 'gap-2.5 py-1.75 pr-1.5 pl-2.75',
+            collapsed ? 'justify-center p-1.5' : 'gap-2.5 py-2 pr-1.5 pl-2.5',
           )}
         >
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-active text-meta font-semibold text-sidebar-text"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-line text-label font-semibold text-sidebar-text"
           >
             {initials}
           </span>
           {!collapsed && (
             <>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-meta font-semibold text-sidebar-text">
+                <span className="truncate text-body font-semibold text-sidebar-text">
                   {user.firstName} {user.lastName}
                 </span>
-                {roleLabel && <span className="text-label leading-snug text-sidebar-muted">{roleLabel}</span>}
+                {roleLabel && <span className="truncate text-label leading-snug text-sidebar-muted">{roleLabel}</span>}
               </span>
-              <ChevronUp
-                className={cn('size-4 shrink-0 text-sidebar-text transition-transform', !open && 'rotate-180')}
-                aria-hidden="true"
-              />
+              <span className="flex size-8 shrink-0 items-center justify-center">
+                <ChevronUp
+                  className={cn('size-4 text-sidebar-text transition-transform', open && 'rotate-180')}
+                  aria-hidden="true"
+                />
+              </span>
             </>
           )}
         </button>

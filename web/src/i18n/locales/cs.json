@@ -530,9 +530,12 @@
       "overrideLocked": "Úprava tohoto check-inu pro jednoho klienta je součástí vyššího tarifu."
     },
     "sidebar": {
-      "plan": "Tarif {{plan}}",
+      "planLabel": "Tarif",
       "usage": "{{used}} z {{limit}} klientů",
-      "unlimited": "Klienti: {{count}} · bez limitu",
+      "clientCount_one": "{{count}} klient",
+      "clientCount_few": "{{count}} klienti",
+      "clientCount_many": "{{count}} klienta",
+      "clientCount_other": "{{count}} klientů",
       "aria": "Tarif {{plan}}, {{detail}}. Otevřít tarif a platby",
       "ariaLapsed": "Tarif {{plan}}, {{detail}}. Vybrat klienty k ponechání"
     },
