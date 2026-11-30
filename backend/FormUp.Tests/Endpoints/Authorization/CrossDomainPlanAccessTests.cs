@@ -88,6 +88,7 @@ public class CrossDomainPlanAccessTests(FitnessApiFactory factory)
         await TestActors.Link(factory, professionalProfileId, clientProfileId)
             .CanViewNutritionPlans(canViewNutritionPlans)
             .CanViewTrainingPlans(canViewTrainingPlans)
+            .WithFirstActivatedAtUtc(DateTime.UtcNow.AddDays(-120))
             .CreateAsync(TestContext.Current.CancellationToken);
 
     /// <summary>

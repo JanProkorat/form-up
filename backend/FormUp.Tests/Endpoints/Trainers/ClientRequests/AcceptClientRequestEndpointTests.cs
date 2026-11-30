@@ -156,6 +156,98 @@ public class AcceptClientRequestEndpointTests
     }
 
     /// <summary>
+    /// A new link takes the history-sharing choice the client made on the request, and starts its
+    /// "before the link" window at the moment of activation.
+    /// </summary>
+    [Fact]
+    public async Task Accept_NewLink_CopiesShareHistoryAndSetsFirstActivation()
+    {
+        var professionalUser = CreateProfessionalUser();
+        var professionalProfile = EntityBuilder.ProfessionalProfile.WithId(1).WithUser(professionalUser).Build();
+        var clientUser = EntityBuilder.User.WithEmail("client-share@test.com")
+            .WithFirstName("C").WithLastName("Lient").Build();
+        var clientProfile = EntityBuilder.ClientProfile.WithId(1).WithUser(clientUser).Build();
+        var clientRequest = new ClientRequest
+        {
+            PublicId = Guid.NewGuid(),
+            ClientProfileId = clientProfile.Id,
+            ClientProfile = clientProfile,
+            ProfessionalProfileId = professionalProfile.Id,
+            ProfessionalProfile = professionalProfile,
+            Status = ClientRequestStatus.Pending,
+            ShareHistory = true,
+        };
+        var db = new MockDbBuilder()
+            .With(professionalUser)
+            .With(professionalProfile)
+            .With(clientProfile)
+            .With(clientRequest)
+            .Build();
+
+        var ep = CreateEndpoint(db, AppRoles.Trainer);
+
+        await ep.HandleAsync(
+            new AcceptClientRequestRequest { PublicId = clientRequest.PublicId },
+            TestContext.Current.CancellationToken);
+
+        db.ClientProfessionalLinks.Received(1).Add(Arg.Is<ClientProfessionalLink>(
+            l => l.SharesHistory && l.FirstActivatedAtUtc == l.ActivatedAtUtc && l.FirstActivatedAtUtc != null));
+    }
+
+    /// <summary>
+    /// A returning client's reactivated link takes the new request's choice, and keeps the original
+    /// first-activation time so earlier collaboration data stays "after the link".
+    /// </summary>
+    [Fact]
+    public async Task Accept_ReactivatedLink_CopiesNewChoiceAndKeepsFirstActivation()
+    {
+        var professionalUser = CreateProfessionalUser();
+        var professionalProfile = EntityBuilder.ProfessionalProfile.WithId(1).WithUser(professionalUser).Build();
+        var clientUser = EntityBuilder.User.WithEmail("client-back@test.com")
+            .WithFirstName("C").WithLastName("Lient").Build();
+        var clientProfile = EntityBuilder.ClientProfile.WithId(1).WithUser(clientUser).Build();
+        var firstActivation = DateTime.UtcNow.AddDays(-90);
+        var endedLink = EntityBuilder.ClientProfessionalLink
+            .WithClientProfile(clientProfile)
+            .WithProfessionalProfile(professionalProfile)
+            .WithProfessionalRole(UserRole.Trainer)
+            .WithCanViewTrainingPlans(true)
+            .Build();
+        endedLink.ConnectionState = ConnectionState.Ended;
+        endedLink.SharesHistory = true;
+        endedLink.FirstActivatedAtUtc = firstActivation;
+        endedLink.ActivatedAtUtc = firstActivation;
+        var clientRequest = new ClientRequest
+        {
+            PublicId = Guid.NewGuid(),
+            ClientProfileId = clientProfile.Id,
+            ClientProfile = clientProfile,
+            ProfessionalProfileId = professionalProfile.Id,
+            ProfessionalProfile = professionalProfile,
+            Status = ClientRequestStatus.Pending,
+            ShareHistory = false,
+        };
+        var db = new MockDbBuilder()
+            .With(professionalUser)
+            .With(professionalProfile)
+            .With(clientProfile)
+            .With(endedLink)
+            .With(clientRequest)
+            .Build();
+
+        var ep = CreateEndpoint(db, AppRoles.Trainer);
+
+        await ep.HandleAsync(
+            new AcceptClientRequestRequest { PublicId = clientRequest.PublicId },
+            TestContext.Current.CancellationToken);
+
+        endedLink.ConnectionState.Should().Be(ConnectionState.Connected);
+        endedLink.SharesHistory.Should().BeFalse("the new request's choice replaces the old one");
+        endedLink.FirstActivatedAtUtc.Should().Be(firstActivation);
+        endedLink.ActivatedAtUtc.Should().BeAfter(firstActivation);
+    }
+
+    /// <summary>
     /// Dual-role professional explicitly narrows the new link to nutrition only, even
     /// though they also hold the Trainer role — the explicit scope wins over the
     /// full-held-role default.

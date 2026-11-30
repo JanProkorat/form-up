@@ -44,7 +44,8 @@ public class GetDashboardSummaryEndpointTests
             .Returns(0);
 
         svc.CalculateAverageMacrosAsync(
-                Arg.Any<Guid>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+                Arg.Any<Guid>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(),
+                Arg.Any<FormUp.Application.Domain.Services.ClientHistoryWindow?>(), Arg.Any<Guid?>())
             .Returns(new NutrientTotals { Kcal = 0m });
 
         return svc;
@@ -273,6 +274,12 @@ public class GetDashboardSummaryEndpointTests
         var linkC = EntityBuilder.ClientProfessionalLink
             .WithClientProfile(clientCProfile).WithProfessionalProfile(trainerProfile).Build();
 
+        // The collaborations began before any seeded measurement was written.
+        var firstActivation = new DateTime(2025, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+        linkA.FirstActivatedAtUtc = firstActivation;
+        linkB.FirstActivatedAtUtc = firstActivation;
+        linkC.FirstActivatedAtUtc = firstActivation;
+
         // Client A: two measurements — the later one must win.
         var clientAOlderMeasurement = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var clientANewerMeasurement = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc);
@@ -288,9 +295,18 @@ public class GetDashboardSummaryEndpointTests
             .With(linkA)
             .With(linkB)
             .With(linkC)
-            .With(new BodyMeasurement { ClientProfileId = clientAProfile.Id, MeasuredAt = clientAOlderMeasurement })
-            .With(new BodyMeasurement { ClientProfileId = clientAProfile.Id, MeasuredAt = clientANewerMeasurement })
-            .With(new BodyMeasurement { ClientProfileId = clientBProfile.Id, MeasuredAt = clientBMeasurement })
+            .With(new BodyMeasurement
+            {
+                ClientProfileId = clientAProfile.Id, MeasuredAt = clientAOlderMeasurement, DateCreated = clientAOlderMeasurement,
+            })
+            .With(new BodyMeasurement
+            {
+                ClientProfileId = clientAProfile.Id, MeasuredAt = clientANewerMeasurement, DateCreated = clientANewerMeasurement,
+            })
+            .With(new BodyMeasurement
+            {
+                ClientProfileId = clientBProfile.Id, MeasuredAt = clientBMeasurement, DateCreated = clientBMeasurement,
+            })
             .Build();
 
         // Keyed on ApplicationUser.Id (#840) — GetDashboardSummaryEndpoint resolves each
@@ -325,7 +341,8 @@ public class GetDashboardSummaryEndpointTests
                 Arg.Any<Guid>(), Arg.Any<ComplianceDiscipline>(), Arg.Any<CancellationToken>(), Arg.Any<Guid?>())
             .Returns(0);
         complianceSvc.CalculateAverageMacrosAsync(
-                Arg.Any<Guid>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+                Arg.Any<Guid>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(),
+                Arg.Any<FormUp.Application.Domain.Services.ClientHistoryWindow?>(), Arg.Any<Guid?>())
             .Returns(new NutrientTotals { Kcal = 0m });
 
         var ep = CreateEndpoint(db, compliance: complianceSvc);

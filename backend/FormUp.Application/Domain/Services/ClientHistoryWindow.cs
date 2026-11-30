@@ -35,10 +35,21 @@ public sealed record ClientHistoryWindow(bool SharesHistory, DateTime LinkStartU
     public static async Task<ClientHistoryWindow> ResolveAsync(
         IApplicationDbContext db, Guid coachUserId, long clientProfileId, CancellationToken ct)
     {
+        var professionalProfileId = await db.ProfessionalProfiles
+            .AsNoTracking()
+            .Where(profile => profile.UserId == coachUserId)
+            .Select(profile => (long?)profile.Id)
+            .FirstOrDefaultAsync(ct);
+
+        if (professionalProfileId is null)
+        {
+            return Closed;
+        }
+
         var link = await db.ClientProfessionalLinks
             .AsNoTracking()
             .Where(l => l.ClientProfileId == clientProfileId
-                        && l.ProfessionalProfile.UserId == coachUserId
+                        && l.ProfessionalProfileId == professionalProfileId
                         && l.ConnectionState != ConnectionState.Ended)
             .FirstOrDefaultAsync(ct);
 
@@ -140,7 +151,13 @@ public sealed record ClientHistoryWindow(bool SharesHistory, DateTime LinkStartU
             return builder.Empty;
         }
 
-        var written = builder.Gte(log => log.LogDate, DateTime.SpecifyKind(from.Date, DateTimeKind.Utc));
+        // A legacy row has no LogDate (the default value) and is dated by EatenAt instead.
+        var firstDay = DateTime.SpecifyKind(from.Date, DateTimeKind.Utc);
+        var written = builder.Or(
+            builder.Gte(log => log.LogDate, firstDay),
+            builder.And(
+                builder.Lt(log => log.LogDate, new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc)),
+                builder.Gte(log => log.EatenAt, firstDay)));
 
         return ownPlanIds.Count == 0
             ? written

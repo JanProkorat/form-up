@@ -125,6 +125,9 @@ public class GetClientTimelineEndpointTests(FitnessApiFactory factory)
             CanViewTrainingPlans = canViewTrainingPlans,
             CanViewNutritionPlans = canViewNutritionPlans,
             DateCreated = DateTime.UtcNow,
+            // An established collaboration: the seeded history sits after the first activation, so the
+            // history-sharing window leaves it visible.
+            FirstActivatedAtUtc = DateTime.UtcNow.AddDays(-120),
         });
 
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);

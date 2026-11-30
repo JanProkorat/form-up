@@ -32,22 +32,23 @@ public class AcceptClientRequestProposalTests(FitnessApiFactory factory)
         return coach;
     }
 
-    private static async Task<Guid> SendRequestAsync(Actor coach, Actor client)
+    private static async Task<Guid> SendRequestAsync(Actor coach, Actor client, bool shareHistory = false)
     {
-        var response = await client.Http.PostAsJsonAsync("/client/requests", new { ProfessionalPublicId = coach.PublicId }, Ct);
+        var response = await client.Http.PostAsJsonAsync(
+            "/client/requests", new { ProfessionalPublicId = coach.PublicId, ShareHistory = shareHistory }, Ct);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
 
         return (await response.Content.ReadFromJsonAsync<RequestCreated>(Ct))!.PublicId;
     }
 
-    private async Task<Proposal> ProposedAsync(Actor? existingClient = null)
+    private async Task<Proposal> ProposedAsync(Actor? existingClient = null, bool shareHistory = false)
     {
         var coach = await CoachWithPaymentsAsync();
         var client = existingClient ?? await TestActors.Client(factory).CreateAsync(Ct);
         var packageId = await CreatePackageAsync(coach, 2500m);
         var discountId = await CreateDiscountAsync(coach, 30m);
         var formId = await CreateFormAsync(coach.UserId);
-        var requestId = await SendRequestAsync(coach, client);
+        var requestId = await SendRequestAsync(coach, client, shareHistory);
 
         var proposed = await coach.Http.PostAsJsonAsync(
             $"/trainer/client-requests/{requestId}/propose-package",
@@ -108,6 +109,23 @@ public class AcceptClientRequestProposalTests(FitnessApiFactory factory)
             .Where(t => t.ClientPaymentAssignment.ProfessionalProfileId == coach.ProfileId
                 && t.ClientPaymentAssignment.ClientProfileId == client.ProfileId)
             .ToListAsync(Ct);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Accept_OpenProposal_CopiesTheRequestsHistoryChoiceToTheLink(bool shareHistory)
+    {
+        var proposal = await ProposedAsync(shareHistory: shareHistory);
+
+        (await AcceptAsync(proposal.Client, proposal.RequestId)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var link = await db.ClientProfessionalLinks.AsNoTracking().SingleAsync(
+            l => l.ClientProfileId == proposal.Client.ProfileId && l.ProfessionalProfileId == proposal.Coach.ProfileId, Ct);
+        link.SharesHistory.Should().Be(shareHistory);
+        link.FirstActivatedAtUtc.Should().NotBeNull();
     }
 
     [Fact]

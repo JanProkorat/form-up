@@ -80,6 +80,35 @@ public class AcceptClientInviteEndpointTests
     }
 
     [Fact]
+    public async Task Accept_NewLink_StartsPrivateWithFirstActivation()
+    {
+        var clientId = Guid.NewGuid();
+        var inviteId = Guid.NewGuid();
+        var clientUser = CreateUser(clientId, "client-private@example.com");
+        var professionalProfile = new ProfessionalProfile { Id = 1, PublicId = Guid.NewGuid(), UserId = Guid.NewGuid() };
+        var invite = new PendingInvite
+        {
+            PublicId = inviteId,
+            ProfessionalProfileId = professionalProfile.Id,
+            ProfessionalProfile = professionalProfile,
+            Email = "client-private@example.com",
+            Status = PendingInviteStatus.Pending
+        };
+        var db = new MockDbBuilder()
+            .With(clientUser)
+            .With(professionalProfile)
+            .With(invite)
+            .Build();
+
+        var ep = CreateEndpoint(clientId, db);
+
+        await ep.HandleAsync(new AcceptClientInviteRequest { Id = inviteId }, TestContext.Current.CancellationToken);
+
+        db.ClientProfessionalLinks.Received(1).Add(Arg.Is<ClientProfessionalLink>(
+            link => !link.SharesHistory && link.FirstActivatedAtUtc != null));
+    }
+
+    [Fact]
     public async Task Accept_ByNonRecipient_Returns404_AndDoesNotAcceptOrNotify()
     {
         // Arrange — attacker knows the invite GUID but the invite belongs to a different email.

@@ -89,7 +89,8 @@ public class GetClientProgressEndpointTests
             .Returns(4);
 
         _complianceService.CalculateAverageMacrosAsync(
-                _clientUserId, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+                _clientUserId, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(),
+                Arg.Any<FormUp.Application.Domain.Services.ClientHistoryWindow?>(), Arg.Any<Guid?>())
             .Returns(new NutrientTotals
             {
                 Kcal = 1800,
