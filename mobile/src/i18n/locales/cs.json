@@ -107,6 +107,17 @@
       "loadError": "Nastavení oznámení se nepodařilo načíst. Klepnutím to zkusíte znovu.",
       "saveError": "Změnu se nepodařilo uložit. Zkuste to prosím znovu."
     },
+    "privacy": {
+      "title": "Soukromí",
+      "historyShared": "Historie sdílená s poradci",
+      "none": "Nikdo",
+      "sheetTitle": "Sdílet mou historii",
+      "explanation": "Váš poradce uvidí vaše měření, záznamy, rekordy a fotky z doby před začátkem spolupráce. Plány od jiných poradců se nikdy nesdílejí.",
+      "switchLabel": "Sdílet mou historii: {{name}}",
+      "roles": { "Trainer": "Trenér", "Nutritionist": "Nutriční poradce" },
+      "loadError": "Vaše poradce se nepodařilo načíst. Klepnutím to zkusíte znovu.",
+      "saveError": "Změnu se nepodařilo uložit. Zkuste to prosím znovu."
+    },
     "delete": {
       "row": "Smazat účet",
       "title": "Smazat účet?",
@@ -240,7 +251,7 @@
     },
     "own": {
       "title": "Začněte sami",
-      "subtitle": "Váš poradce uvidí tuto historii od prvního dne.",
+      "subtitle": "Tuto historii můžete svému poradci zpřístupnit.",
       "logWeight": "Zapsat váhu",
       "addPhoto": "Přidat fotku"
     },
@@ -1011,9 +1022,9 @@
     "messagePlaceholder": "Napište, na čem chcete pracovat",
     "historyLabel": "Sdílet mou historii",
     "historyHint": {
-      "Trainer": "Dřívější plány, měření a fotky z doby před spoluprací s tímto trenérem.",
-      "Nutritionist": "Dřívější plány, měření a fotky z doby před spoluprací s tímto nutričním poradcem.",
-      "Any": "Dřívější plány, měření a fotky z doby před touto spoluprací."
+      "Trainer": "Měření, záznamy, rekordy a fotky z doby před spoluprací s tímto trenérem.",
+      "Nutritionist": "Měření, záznamy, rekordy a fotky z doby před spoluprací s tímto nutričním poradcem.",
+      "Any": "Měření, záznamy, rekordy a fotky z doby před touto spoluprací."
     },
     "onboardingCaption": "Odpovědi z vašeho úvodního dotazníku uvidí {{name}} a podle nich se připraví.",
     "submit": "Odeslat žádost",

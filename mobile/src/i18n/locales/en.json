@@ -107,6 +107,17 @@
       "loadError": "Couldn't load your notification settings. Tap to try again.",
       "saveError": "Couldn't save the change. Please try again."
     },
+    "privacy": {
+      "title": "Privacy",
+      "historyShared": "History shared with coaches",
+      "none": "No one",
+      "sheetTitle": "Share my history",
+      "explanation": "Your coach sees your measurements, logs, records and photos from before you started working together. Plans from other coaches are never shared.",
+      "switchLabel": "Share my history with {{name}}",
+      "roles": { "Trainer": "Trainer", "Nutritionist": "Nutritionist" },
+      "loadError": "Couldn't load your coaches. Tap to try again.",
+      "saveError": "Couldn't save the change. Please try again."
+    },
     "delete": {
       "row": "Delete account",
       "title": "Delete your account?",
@@ -236,7 +247,7 @@
     },
     "own": {
       "title": "Start on your own",
-      "subtitle": "Your coach sees this history from day one.",
+      "subtitle": "You can choose to share this history with a coach.",
       "logWeight": "Log weight",
       "addPhoto": "Add photo"
     },
@@ -974,9 +985,9 @@
     "messagePlaceholder": "Tell them what you want to work on",
     "historyLabel": "Share my history",
     "historyHint": {
-      "Trainer": "Past plans, measurements and photos from before working with this trainer.",
-      "Nutritionist": "Past plans, measurements and photos from before working with this nutritionist.",
-      "Any": "Past plans, measurements and photos from before this collaboration."
+      "Trainer": "Measurements, logs, records and photos from before working with this trainer.",
+      "Nutritionist": "Measurements, logs, records and photos from before working with this nutritionist.",
+      "Any": "Measurements, logs, records and photos from before this collaboration."
     },
     "onboardingCaption": "Your onboarding answers are shared with {{name}} so they can prepare.",
     "submit": "Send request",
