@@ -107,6 +107,17 @@
       "loadError": "Die Benachrichtigungseinstellungen konnten nicht geladen werden. Tippen Sie, um es erneut zu versuchen.",
       "saveError": "Die Änderung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
     },
+    "privacy": {
+      "title": "Datenschutz",
+      "historyShared": "Verlauf geteilt mit Coaches",
+      "none": "Niemand",
+      "sheetTitle": "Meinen Verlauf teilen",
+      "explanation": "Ihr Coach sieht Ihre Messungen, Protokolle, Rekorde und Fotos aus der Zeit vor Beginn der Zusammenarbeit. Pläne anderer Coaches werden nie geteilt.",
+      "switchLabel": "Meinen Verlauf mit {{name}} teilen",
+      "roles": { "Trainer": "Trainer", "Nutritionist": "Ernährungsberater" },
+      "loadError": "Ihre Coaches konnten nicht geladen werden. Tippen Sie, um es erneut zu versuchen.",
+      "saveError": "Die Änderung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+    },
     "delete": {
       "row": "Konto löschen",
       "title": "Konto löschen?",
@@ -236,7 +247,7 @@
     },
     "own": {
       "title": "Selbst starten",
-      "subtitle": "Ihr Coach sieht diesen Verlauf von Anfang an.",
+      "subtitle": "Sie können diesen Verlauf mit einem Coach teilen.",
       "logWeight": "Gewicht eintragen",
       "addPhoto": "Foto hinzufügen"
     },
@@ -974,9 +985,9 @@
     "messagePlaceholder": "Schreiben Sie, woran Sie arbeiten möchten",
     "historyLabel": "Meinen Verlauf teilen",
     "historyHint": {
-      "Trainer": "Frühere Pläne, Messungen und Fotos aus der Zeit vor der Zusammenarbeit mit diesem Trainer.",
-      "Nutritionist": "Frühere Pläne, Messungen und Fotos aus der Zeit vor der Zusammenarbeit mit diesem Ernährungsberater.",
-      "Any": "Frühere Pläne, Messungen und Fotos aus der Zeit vor dieser Zusammenarbeit."
+      "Trainer": "Messungen, Protokolle, Rekorde und Fotos aus der Zeit vor der Zusammenarbeit mit diesem Trainer.",
+      "Nutritionist": "Messungen, Protokolle, Rekorde und Fotos aus der Zeit vor der Zusammenarbeit mit diesem Ernährungsberater.",
+      "Any": "Messungen, Protokolle, Rekorde und Fotos aus der Zeit vor dieser Zusammenarbeit."
     },
     "onboardingCaption": "Ihre Antworten aus dem Einstiegsfragebogen sieht {{name}}, um sich vorzubereiten.",
     "submit": "Anfrage senden",

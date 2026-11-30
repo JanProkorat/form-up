@@ -57,8 +57,10 @@ public class GetClientMeasurementsEndpointTests
             PublicId = Guid.NewGuid(),
             ClientProfileId = 2,
             MeasuredAt = DateTime.UtcNow,
+            DateCreated = DateTime.UtcNow,
             WeightKg = 75m
         };
+        link.FirstActivatedAtUtc = DateTime.UtcNow.AddDays(-1);
 
         var db = new MockDbBuilder()
             .With(trainerProfile)

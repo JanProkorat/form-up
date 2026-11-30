@@ -4,6 +4,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -107,7 +108,8 @@ public class GetClientVerdictEndpoint(
             targetWeightKg: targetWeightKg,
             capabilities: capabilities.Value,
             ct: ct,
-            planAuthorUserId: trainerUserId);
+            planAuthorUserId: trainerUserId,
+            historyWindow: await ClientHistoryWindow.ResolveAsync(db, trainerUserId, clientProfile.Id, ct));
 
         await Send.OkAsync(new GetClientVerdictResponse
         {

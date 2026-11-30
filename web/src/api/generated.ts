@@ -22436,6 +22436,81 @@ export class ApiClient {
     }
 
     /**
+     * Set history sharing for a collaboration
+     * @param publicId Route parameter: the collaboration's public id, matching {PublicId} in the route.
+     * @return The choice was saved
+     */
+    setCollaborationShareHistoryEndpoint(publicId: string, setCollaborationShareHistoryRequest: SetCollaborationShareHistoryRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/client/collaborations/{publicId}/share-history";
+        if (publicId === undefined || publicId === null)
+            throw new globalThis.Error("The parameter 'publicId' must be defined.");
+        url_ = url_.replace("{publicId}", encodeURIComponent("" + publicId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(setCollaborationShareHistoryRequest);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "PUT",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processSetCollaborationShareHistoryEndpoint(_response);
+        });
+    }
+
+    protected processSetCollaborationShareHistoryEndpoint(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 204) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("shareHistory is missing", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("The collaboration does not exist, is not the caller\'s, or has ended", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
      * Get active collaborations
      * @return The client's active collaborations
      */
@@ -35473,6 +35548,12 @@ export interface GetClientAppConfigResponse {
     showPaymentsOnAndroid?: boolean;
 }
 
+/** Request for changing whether the client shares pre-link history with one professional. */
+export interface SetCollaborationShareHistoryRequest {
+    /** True to let the professional see data from before the link; false to hide it. Required. */
+    shareHistory: boolean;
+}
+
 export interface GetCollaborationsResponse {
     collaborations?: CollaborationDto[];
 }
@@ -35486,6 +35567,8 @@ export interface CollaborationDto {
     /** Collaboration type the link covers, or null when it grants no plan view. */
     coveredType?: LinkCapabilityScope | undefined;
     since?: string;
+    /** Whether the client lets this professional see data from before the link was made. */
+    sharesHistory?: boolean;
     /** Professional's avatar URL. Falls back to the underlying user's
 personal avatar when the professional-profile-specific one isn't set.
 Null when neither is uploaded. */

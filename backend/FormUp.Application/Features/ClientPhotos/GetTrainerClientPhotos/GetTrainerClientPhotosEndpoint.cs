@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.ClientPhotos.Shared;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
@@ -104,11 +105,10 @@ public class GetTrainerClientPhotosEndpoint(
             return;
         }
 
-        // Build base query scoped to this client
-        var query = db.PlanPhotos
-            .AsNoTracking()
-            .Where(p => p.ClientProfileId == clientProfile.Id
-                && db.PlanPhotoViewers.Any(v => v.PlanPhotoId == p.Id && v.ProfessionalUserId == trainerUserId));
+        // Build base query scoped to this client. Viewer rows are written at upload time, so photos from
+        // before the link are opened here, and only when the client shares history (Body and FreeForm only).
+        var historyWindow = await ClientHistoryWindow.ResolveAsync(db, trainerUserId, clientProfile.Id, ct);
+        var query = historyWindow.VisiblePhotos(db, trainerUserId, clientProfile.Id);
 
         // Domain scoping, keyed on Category alone — deliberately NOT on PlanType.
         //

@@ -67,6 +67,7 @@ public class ClientDisciplineRoleGateIntegrationTests(FitnessApiFactory factory)
         await TestActors.Link(factory, coach, client)
             .CanViewNutritionPlans(nutrition)
             .CanViewTrainingPlans(training)
+            .WithFirstActivatedAtUtc(DateTime.UtcNow.AddDays(-30))
             .CreateAsync(TestContext.Current.CancellationToken);
 
         return client;

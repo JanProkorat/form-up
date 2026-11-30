@@ -2960,7 +2960,7 @@ export class ApiClient {
      * @param weekNumber Week number to publish.
      * @return The plan with the week published
      */
-    publishTrainingWeekEndpoint(planId: string, weekNumber: number, publishTrainingWeekRequest: PublishTrainingWeekRequest, signal?: AbortSignal): Promise<GetTrainingPlanResponse> {
+    publishTrainingWeekEndpoint(planId: string, weekNumber: number, signal?: AbortSignal): Promise<GetTrainingPlanResponse> {
         let url_ = this.baseUrl + "/training/plans/{planId}/weeks/{weekNumber}/publish";
         if (planId === undefined || planId === null)
             throw new globalThis.Error("The parameter 'planId' must be defined.");
@@ -2970,14 +2970,10 @@ export class ApiClient {
         url_ = url_.replace("{weekNumber}", encodeURIComponent("" + weekNumber));
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(publishTrainingWeekRequest);
-
         let options_: AxiosRequestConfig = {
-            data: content_,
             method: "POST",
             url: url_,
             headers: {
-                "Content-Type": "application/json",
                 "Accept": "application/json"
             },
             signal
@@ -9358,7 +9354,7 @@ export class ApiClient {
      * @param specialization (optional) 
      * @param role (optional) 
      * @param search (optional) 
-     * @param online (optional) When set, only professionals whose online flag matches are returned.
+     * @param online (optional) When set, only professionals whose live online state (connected to the app) matches are returned.
      * @return Success
      */
     searchProfessionalsEndpoint(page: number, pageSize: number, city?: string | null | undefined, specialization?: string | null | undefined, role?: string | null | undefined, search?: string | null | undefined, online?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchProfessionalsResponse> {
@@ -11538,12 +11534,95 @@ export class ApiClient {
     }
 
     /**
+     * Unpublish a week of a nutrition plan
+     * @param planId Plan identifier.
+     * @param weekNumber Week number to unpublish.
+     * @return The plan with the week unpublished
+     */
+    unpublishNutritionWeekEndpoint(planId: string, weekNumber: number, signal?: AbortSignal): Promise<GetPlanResponse> {
+        let url_ = this.baseUrl + "/nutrition/plans/{planId}/weeks/{weekNumber}/unpublish";
+        if (planId === undefined || planId === null)
+            throw new globalThis.Error("The parameter 'planId' must be defined.");
+        url_ = url_.replace("{planId}", encodeURIComponent("" + planId));
+        if (weekNumber === undefined || weekNumber === null)
+            throw new globalThis.Error("The parameter 'weekNumber' must be defined.");
+        url_ = url_.replace("{weekNumber}", encodeURIComponent("" + weekNumber));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "POST",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processUnpublishNutritionWeekEndpoint(_response);
+        });
+    }
+
+    protected processUnpublishNutritionWeekEndpoint(response: AxiosResponse): Promise<GetPlanResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<GetPlanResponse>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("The week is missing or not published, or the plan is not Active", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("The caller\'s coach role was removed (COACH_ROLE_REMOVED)", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Plan not found, or not editable by the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("The week has already started (WEEK_ALREADY_STARTED), the client logged meals in it (WEEK_HAS_MEAL_LOGS), or the plan was changed concurrently (PLAN_VERSION_CONFLICT)", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<GetPlanResponse>(null as any);
+    }
+
+    /**
      * Publish a week of a nutrition plan
      * @param planId Plan identifier.
      * @param weekNumber Week number to publish.
      * @return The plan with the week published
      */
-    publishWeekEndpoint(planId: string, weekNumber: number, publishWeekRequest: PublishWeekRequest, signal?: AbortSignal): Promise<GetPlanResponse> {
+    publishWeekEndpoint(planId: string, weekNumber: number, signal?: AbortSignal): Promise<GetPlanResponse> {
         let url_ = this.baseUrl + "/nutrition/plans/{planId}/weeks/{weekNumber}/publish";
         if (planId === undefined || planId === null)
             throw new globalThis.Error("The parameter 'planId' must be defined.");
@@ -11553,14 +11632,10 @@ export class ApiClient {
         url_ = url_.replace("{weekNumber}", encodeURIComponent("" + weekNumber));
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(publishWeekRequest);
-
         let options_: AxiosRequestConfig = {
-            data: content_,
             method: "POST",
             url: url_,
             headers: {
-                "Content-Type": "application/json",
                 "Accept": "application/json"
             },
             signal
@@ -22361,6 +22436,81 @@ export class ApiClient {
     }
 
     /**
+     * Set history sharing for a collaboration
+     * @param publicId Route parameter: the collaboration's public id, matching {PublicId} in the route.
+     * @return The choice was saved
+     */
+    setCollaborationShareHistoryEndpoint(publicId: string, setCollaborationShareHistoryRequest: SetCollaborationShareHistoryRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/client/collaborations/{publicId}/share-history";
+        if (publicId === undefined || publicId === null)
+            throw new globalThis.Error("The parameter 'publicId' must be defined.");
+        url_ = url_.replace("{publicId}", encodeURIComponent("" + publicId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(setCollaborationShareHistoryRequest);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "PUT",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processSetCollaborationShareHistoryEndpoint(_response);
+        });
+    }
+
+    protected processSetCollaborationShareHistoryEndpoint(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 204) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("shareHistory is missing", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("The collaboration does not exist, is not the caller\'s, or has ended", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
      * Get active collaborations
      * @return The client's active collaborations
      */
@@ -23756,7 +23906,7 @@ export class ApiClient {
 
     /**
      * List automation rules
-     * @return The caller's global rules and linked check-ins
+     * @return The caller's global rules
      */
     getAutomationRulesEndpoint(signal?: AbortSignal): Promise<GetAutomationRulesResponse> {
         let url_ = this.baseUrl + "/trainer/automations/rules";
@@ -25976,20 +26126,27 @@ export interface CreateWorkoutTemplateSetRequest {
     restSeconds?: number | undefined;
 }
 
+/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
+    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
+/** the error details object */
 export interface ProblemDetails_Error {
+    /** the name of the error or property of the dto that caused the error */
     name?: string;
+    /** the reason for the error */
     reason?: string;
+    /** the code of the error */
     code?: string | undefined;
+    /** the severity of the error */
     severity?: string | undefined;
 }
 
@@ -27386,8 +27543,6 @@ export interface RelockTrainingSessionRequest {
 
 /** Request to publish a specific week of a training plan. */
 export interface PublishTrainingWeekRequest {
-    /** Optimistic concurrency version. */
-    version?: number;
 }
 
 /** Request to link or unlink a questionnaire response to/from a training plan. */
@@ -28473,6 +28628,9 @@ endpoints — it differs from ClientPublicId. */
     /** True when the client is outside the plan in force (over its client cap): visible to the
 coach but not workable. Same source as the CLIENT_OVER_PLAN_LIMIT gate. */
     isOutsidePlan?: boolean;
+    /** The client's avatar, if uploaded. Read straight off ApplicationUser.AvatarBlobUrl —
+same as GetClientsResponse, no presigning at this layer. */
+    avatarBlobUrl?: string | undefined;
     /** Derived Active/Paused/Archived status — computed by
 Classify, the same derivation
 GetClientsEndpoint uses, so this value always agrees with the caller's clients-list
@@ -30021,6 +30179,9 @@ export interface QuestionnaireSummaryDto {
     questionCount?: number;
     /** Distinct clients with a non-cancelled response to this form. */
     usedForClientCount?: number;
+    /** Share of last week's check-ins that clients submitted, as a whole percent. Null for a form that is
+not a check-in or has no check-ins for last week. */
+    lastWeekAnswerRatePercent?: number | undefined;
     dateCreated?: string;
     /** Last edit time: the update timestamp, or the creation time when never edited. */
     editedAt?: string;
@@ -30345,6 +30506,7 @@ export interface ProfessionalSummaryDto {
     collaborationType?: string | undefined;
     languages?: string[];
     roles?: string[];
+    /** True while the coach has a live connection to the app. */
     online?: boolean;
     acceptNewClients?: boolean;
     avatarBlobUrl?: string | undefined;
@@ -30383,6 +30545,7 @@ export interface GetPublicProfileResponse {
     roles?: string[];
     hasPendingRequest?: boolean;
     isLinked?: boolean;
+    /** True while the coach has a live connection to the app. */
     online?: boolean;
     acceptNewClients?: boolean;
     avatarBlobUrl?: string | undefined;
@@ -31411,10 +31574,12 @@ When empty, the endpoint generates a new Guid. */
     notes?: string | undefined;
 }
 
+/** Request to unpublish a specific week of a nutrition plan. Route-bound only; no body. */
+export interface UnpublishNutritionWeekRequest {
+}
+
 /** Request to publish a specific week of a nutrition plan. */
 export interface PublishWeekRequest {
-    /** Optimistic concurrency version. */
-    version?: number;
 }
 
 /** Request to link or unlink a questionnaire response to/from a nutrition plan. */
@@ -35373,6 +35538,12 @@ export interface GetClientAppConfigResponse {
     showPaymentsOnAndroid?: boolean;
 }
 
+/** Request for changing whether the client shares pre-link history with one professional. */
+export interface SetCollaborationShareHistoryRequest {
+    /** True to let the professional see data from before the link; false to hide it. Required. */
+    shareHistory: boolean;
+}
+
 export interface GetCollaborationsResponse {
     collaborations?: CollaborationDto[];
 }
@@ -35386,6 +35557,8 @@ export interface CollaborationDto {
     /** Collaboration type the link covers, or null when it grants no plan view. */
     coveredType?: LinkCapabilityScope | undefined;
     since?: string;
+    /** Whether the client lets this professional see data from before the link was made. */
+    sharesHistory?: boolean;
     /** Professional's avatar URL. Falls back to the underlying user's
 personal avatar when the professional-profile-specific one isn't set.
 Null when neither is uploaded. */
@@ -35811,15 +35984,13 @@ export interface GetClientAutomationsResponse {
 
 /** One row of a client's effective rule list. */
 export interface ClientAutomationItem {
-    /** Public id of the rule; null for a linked check-in row. */
+    /** Public id of the rule. */
     ruleId?: string | undefined;
     /** Where the row comes from. */
     source?: AutomationRuleSource;
-    /** Rule name; null for a linked check-in row. */
+    /** Rule name. */
     name?: string | undefined;
-    /** Training or Nutrition for a linked check-in row; null for rules. */
-    profession?: string | undefined;
-    /** What the rule asks of the client; null for a linked check-in row. */
+    /** What the rule asks of the client. */
     actionType?: AutomationActionType | undefined;
     /** Public id of the questionnaire a SendForm rule sends. */
     questionnaireId?: string | undefined;
@@ -35829,7 +36000,7 @@ export interface ClientAutomationItem {
     checkInQuestionnaireName?: string | undefined;
     /** Effective message. */
     message?: string | undefined;
-    /** Effective trigger kind; null for a linked check-in row. */
+    /** Effective trigger kind. */
     triggerKind?: AutomationTriggerKind | undefined;
     /** Effective schedule interval. */
     scheduleInterval?: number | undefined;
@@ -35933,18 +36104,6 @@ export interface GetClientAutomationsRequest {
 export interface GetAutomationRulesResponse {
     /** Global rules, oldest first. */
     rules?: AutomationRuleDto[];
-    /** Always empty: the weekly check-in is an ordinary rule now. Kept so the generated clients keep compiling. */
-    linkedCheckIns?: AutomationLinkedCheckInDto[];
-}
-
-/** The weekly check-in of one profession as a linked, read-only entry among the global rules. It names no weekday and no time. */
-export interface AutomationLinkedCheckInDto {
-    /** The profession the check-in belongs to. */
-    profession?: Profession;
-    /** Whether the coach's check-in is enabled. */
-    enabled?: boolean;
-    /** Covered clients with the check-in enabled, after per-client overrides. */
-    clientCount?: number;
 }
 
 /** Request for one automation rule. */
@@ -36359,8 +36518,10 @@ export interface AdminReportPlanChangesDto {
     cancelled?: AdminReportPlanChangeDto;
     /** Distinct coaches with a failed payment. */
     paymentFailedCoaches?: number;
-    /** Promotion codes applied. A count only; the names are not returned. */
+    /** Promotion codes applied in total, including events recorded before the promotion was stored. */
     promotionCodesApplied?: number;
+    /** Promotion codes applied per promotion, most used first. */
+    promotions?: AdminReportPromotionUsageDto[];
 }
 
 /** One kind of plan change. */
@@ -36369,6 +36530,14 @@ export interface AdminReportPlanChangeDto {
     count?: number;
     /** Summed change of monthly revenue after promotions per currency (negative for a cancellation). */
     revenueEffect?: AdminReportCurrencyAmountDto[];
+}
+
+/** How often one promotion code was applied in the period. */
+export interface AdminReportPromotionUsageDto {
+    /** Admin name of the promotion. */
+    name?: string;
+    /** Times the promotion was applied in the period. */
+    count?: number;
 }
 
 /** Monthly recurring revenue of one snapshot day. */

@@ -116,22 +116,21 @@ public class GetClientDashboardEndpoint(
             return;
         }
 
-        // Count body measurements and progress photos
-        var totalMeasurements = await db.BodyMeasurements
-            .AsNoTracking()
-            .CountAsync(bm => bm.ClientProfileId == clientProfile.Id, ct);
+        // Count body measurements and progress photos. The client's history window decides whether
+        // rows from before the link are visible: only when the client shares.
+        var historyWindow = ClientHistoryWindow.FromLink(link);
+        var visibleMeasurements = historyWindow.ApplyTo(
+            db.BodyMeasurements.AsNoTracking().Where(bm => bm.ClientProfileId == clientProfile.Id));
+
+        var totalMeasurements = await visibleMeasurements.CountAsync(ct);
 
         var callerUserId = Guid.Parse(userId);
-        var totalProgressPhotos = await db.PlanPhotos
-            .AsNoTracking()
-            .CountAsync(pp => pp.ClientProfileId == clientProfile.Id
-                && pp.Category == PlanPhotoCategory.Body
-                && db.PlanPhotoViewers.Any(v => v.PlanPhotoId == pp.Id && v.ProfessionalUserId == callerUserId), ct);
+        var totalProgressPhotos = await historyWindow
+            .VisiblePhotos(db, callerUserId, clientProfile.Id)
+            .CountAsync(pp => pp.Category == PlanPhotoCategory.Body, ct);
 
         // Get the latest body measurement
-        var latestMeasurement = await db.BodyMeasurements
-            .AsNoTracking()
-            .Where(bm => bm.ClientProfileId == clientProfile.Id)
+        var latestMeasurement = await visibleMeasurements
             .OrderByDescending(bm => bm.MeasuredAt)
             .Select(bm => new LatestMeasurementDto
             {

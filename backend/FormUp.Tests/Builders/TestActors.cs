@@ -294,6 +294,22 @@ public sealed class LinkBuilder(FitnessApiFactory factory, long professionalProf
     private DateTime? _activatedAtUtc;
     private bool _skipOnboardingForm;
     private long? _questionnaireId;
+    private bool _sharesHistory;
+    private DateTime? _firstActivatedAtUtc;
+
+    /// <summary>
+    /// Marks the link as one whose client shares pre-link history (defaults to false).
+    /// </summary>
+    public LinkBuilder SharingHistory(bool value = true) { _sharesHistory = value; return this; }
+
+    /// <summary>
+    /// Sets when the pair was first linked (defaults to null, a legacy link that falls back to its creation time).
+    /// </summary>
+    public LinkBuilder WithFirstActivatedAtUtc(DateTime firstActivatedAtUtc)
+    {
+        _firstActivatedAtUtc = firstActivatedAtUtc;
+        return this;
+    }
 
     /// <summary>
     /// The link's public id, pre-generated so callers can read it without a second DB round
@@ -365,6 +381,8 @@ public sealed class LinkBuilder(FitnessApiFactory factory, long professionalProf
             CanViewTrainingPlans = _canViewTrainingPlans,
             DateCreated = _dateCreated,
             ActivatedAtUtc = _activatedAtUtc,
+            FirstActivatedAtUtc = _firstActivatedAtUtc,
+            SharesHistory = _sharesHistory,
             SkipOnboardingForm = _skipOnboardingForm,
             QuestionnaireId = _questionnaireId,
         };

@@ -30,7 +30,8 @@ public class ClientRequest : PublicTimestampableEntity
     public bool SkipOnboardingForm { get; set; }
 
     /// <summary>
-    /// Whether the client agreed to share their history with the professional. Stored only; not enforced yet.
+    /// Whether the client agreed to share their history with the professional when sending the request.
+    /// Accepting the request copies it to <see cref="ClientProfessionalLink.SharesHistory"/>, which is what the reads enforce.
     /// </summary>
     public bool ShareHistory { get; set; }
 

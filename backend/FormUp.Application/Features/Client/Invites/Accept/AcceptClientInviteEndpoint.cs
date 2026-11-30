@@ -118,7 +118,7 @@ public class AcceptClientInviteEndpoint(
         var activation = await ClientLinkActivator.ActivateAsync(
             db, userManager, clientProfile.Id, invite.ProfessionalProfile,
             invite.RequestedScope, invite.QuestionnaireId,
-            invite.SkipOnboardingForm, ct);
+            invite.SkipOnboardingForm, shareHistory: false, ct);
 
         if (activation.Outcome == ClientLinkActivationOutcome.CoachRoleRemoved)
         {

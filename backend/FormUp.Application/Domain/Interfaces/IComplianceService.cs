@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Services;
 
 namespace FormUp.Application.Domain.Interfaces;
 
@@ -26,7 +27,7 @@ public interface IComplianceService
 
     /// <summary>
     /// Calculates the current streak of consecutive compliant days for both nutrition and training plans.
-    /// Equivalent to calling <see cref="CalculateStreakAsync(Guid, ComplianceDiscipline, CancellationToken)"/>
+    /// Equivalent to calling <see cref="CalculateStreakAsync(Guid, ComplianceDiscipline, CancellationToken, Guid?)"/>
     /// with <see cref="ComplianceDiscipline.Both"/>.
     /// </summary>
     /// <param name="clientId">The client's ApplicationUser.Id.</param>
@@ -60,6 +61,7 @@ public interface IComplianceService
     /// <param name="clientId">The client's ApplicationUser.Id.</param>
     /// <param name="today">The client's resolved local calendar date to anchor the walk-back on.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <param name="planAuthorUserId">When set, only plans written by this professional count; null reads all coaches' plans.</param>
     /// <returns>Number of consecutive compliant days.</returns>
     Task<int> CalculateStreakAsync(
         Guid clientId, DateOnly today, CancellationToken ct, Guid? planAuthorUserId = null);
@@ -71,8 +73,13 @@ public interface IComplianceService
     /// <param name="from">Start date (inclusive).</param>
     /// <param name="to">End date (inclusive).</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <param name="historyWindow">A coach's view of the client's history: logs from before the link are left out unless
+    /// shared. Null for the client's own reads, which see everything.</param>
+    /// <param name="planAuthorUserId">The coach whose own plans stay visible whatever the window says.</param>
     /// <returns>Average daily nutrient totals.</returns>
-    Task<NutrientTotals> CalculateAverageMacrosAsync(Guid clientId, DateTime from, DateTime to, CancellationToken ct);
+    Task<NutrientTotals> CalculateAverageMacrosAsync(
+        Guid clientId, DateTime from, DateTime to, CancellationToken ct,
+        ClientHistoryWindow? historyWindow = null, Guid? planAuthorUserId = null);
 }
 
 /// <summary>

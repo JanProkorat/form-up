@@ -3,6 +3,7 @@ using FastEndpoints;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -99,7 +100,9 @@ public class GetClientProgressEndpoint(
         // Not computed at all unless the caller may see it — the averages are derived from the
         // client's meal logs and nutrition plan.
         var averageMacros = capabilities.Value.CanViewNutritionPlans
-            ? await complianceService.CalculateAverageMacrosAsync(clientUserId, from, to, ct)
+            ? await complianceService.CalculateAverageMacrosAsync(
+                clientUserId, from, to, ct,
+                await ClientHistoryWindow.ResolveAsync(db, trainerUserId, clientProfile.Id, ct), trainerUserId)
             : null;
 
         // Audit: trainer accessing client health/progress data

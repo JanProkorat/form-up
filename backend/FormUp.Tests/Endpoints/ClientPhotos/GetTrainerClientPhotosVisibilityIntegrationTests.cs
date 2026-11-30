@@ -88,6 +88,42 @@ public class GetTrainerClientPhotosVisibilityIntegrationTests(FitnessApiFactory 
     }
 
     [Fact]
+    public async Task GetPhotos_HistoryNotShared_PreLinkBodyPhotoStaysHiddenAndOwnPlanFoodPhotoShows()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var client = await TestActors.Client(factory).CreateAsync(ct);
+        var coach = await TestActors.Nutritionist(factory).CreateAsync(ct);
+        var preLinkBodyId = await UploadAsync(client, PlanPhotoCategory.Body, creator: null);
+
+        await TestActors.Link(factory, coach, client).CreateAsync(ct);
+        var ownPlanFoodId = await UploadAsync(client, PlanPhotoCategory.Food, coach.UserId, Guid.NewGuid());
+
+        var visible = await ListPhotoIdsAsync(coach, client);
+
+        visible.Should().Contain(ownPlanFoodId).And.NotContain(preLinkBodyId);
+    }
+
+    [Fact]
+    public async Task GetPhotos_HistoryShared_PreLinkBodyAndFreeFormPhotosShowButOthersPlansFoodDoesNot()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var client = await TestActors.Client(factory).CreateAsync(ct);
+        var earlierCoach = await TestActors.Nutritionist(factory).CreateAsync(ct);
+        var coach = await TestActors.Nutritionist(factory).CreateAsync(ct);
+        var preLinkBodyId = await UploadAsync(client, PlanPhotoCategory.Body, creator: null);
+        var preLinkFreeFormId = await UploadAsync(client, PlanPhotoCategory.FreeForm, creator: null);
+        var earlierCoachFoodId = await UploadAsync(client, PlanPhotoCategory.Food, earlierCoach.UserId, Guid.NewGuid());
+
+        await TestActors.Link(factory, coach, client).SharingHistory().CreateAsync(ct);
+        var ownPlanFoodId = await UploadAsync(client, PlanPhotoCategory.Food, coach.UserId, Guid.NewGuid());
+
+        var visible = await ListPhotoIdsAsync(coach, client);
+
+        visible.Should().Contain([preLinkBodyId, preLinkFreeFormId, ownPlanFoodId]);
+        visible.Should().NotContain(earlierCoachFoodId);
+    }
+
+    [Fact]
     public async Task GetPhotos_FoodAndTrainingPhotosWithViewerRow_StillHiddenWithoutCapability()
     {
         var ct = TestContext.Current.CancellationToken;
