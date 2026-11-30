@@ -335,6 +335,39 @@ public class GetAdminReportsEndpointTests(FitnessApiFactory factory)
         report.PlanChanges.PromotionCodesApplied.Should().Be(2);
     }
 
+    [Fact]
+    public async Task Get_PromotionCodesApplied_ListsPerPromotionByCountThenName_AndTotalKeepsLegacyEvents()
+    {
+        await ResetReportingTablesAsync();
+        var suffix = Guid.NewGuid().ToString("N")[..6];
+        var popular = await PromotionBuilder.CreateAsync(factory, ["pro"], configure: p => p.Name = $"Launch {suffix}");
+        var rare = await PromotionBuilder.CreateAsync(factory, ["pro"], configure: p => p.Name = $"Alpha {suffix}");
+        var coach = await CoachIdAsync();
+        var promoEvent = (long promotionId, DateTimeOffset at) =>
+        {
+            var promoted = Event(CoachEventType.PromotionCodeApplied, at, coach);
+            promoted.PromotionId = promotionId;
+
+            return promoted;
+        };
+        await SeedAsync(
+            promoEvent(popular.Id, Now.AddDays(-3)),
+            promoEvent(popular.Id, Now.AddDays(-2)),
+            promoEvent(rare.Id, Now.AddDays(-1)),
+            promoEvent(rare.Id, Now.AddDays(-45)),
+            Event(CoachEventType.PromotionCodeApplied, Now.AddDays(-4), coach));
+
+        var report = await GetReportAsync();
+
+        report.PlanChanges.PromotionCodesApplied.Should().Be(4);
+        report.PlanChanges.Promotions.Should().BeEquivalentTo(
+            [
+                new AdminReportPromotionUsageDto { Name = $"Launch {suffix}", Count = 2 },
+                new AdminReportPromotionUsageDto { Name = $"Alpha {suffix}", Count = 1 },
+            ],
+            options => options.WithStrictOrdering());
+    }
+
     /// <summary>
     /// Seeds one coach's events, then deletes the account through the real endpoint. Returns the deleted coach's user id.
     /// </summary>

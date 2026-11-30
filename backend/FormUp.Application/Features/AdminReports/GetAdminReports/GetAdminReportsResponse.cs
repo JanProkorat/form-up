@@ -240,8 +240,23 @@ public class AdminReportPlanChangesDto
     /// <summary>Distinct coaches with a failed payment.</summary>
     public int PaymentFailedCoaches { get; set; }
 
-    /// <summary>Promotion codes applied. A count only; the names are not returned.</summary>
+    /// <summary>Promotion codes applied in total, including events recorded before the promotion was stored.</summary>
     public int PromotionCodesApplied { get; set; }
+
+    /// <summary>Promotion codes applied per promotion, most used first.</summary>
+    public List<AdminReportPromotionUsageDto> Promotions { get; set; } = [];
+}
+
+/// <summary>
+/// How often one promotion code was applied in the period.
+/// </summary>
+public class AdminReportPromotionUsageDto
+{
+    /// <summary>Admin name of the promotion.</summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Times the promotion was applied in the period.</summary>
+    public int Count { get; set; }
 }
 
 /// <summary>

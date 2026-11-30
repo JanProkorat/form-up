@@ -54,6 +54,11 @@ export function adminReportsPayload(overrides: Partial<GetAdminReportsResponse> 
       cancelled: { count: 3, revenueEffect: [{ currency: 'CZK', amountMinorUnits: -119600 }] },
       paymentFailedCoaches: 2,
       promotionCodesApplied: 6,
+      promotions: [
+        { name: 'Launch 2026', count: 3 },
+        { name: 'Black Friday', count: 2 },
+        { name: 'Friends', count: 1 },
+      ],
     },
     mrrSeries: [
       {
