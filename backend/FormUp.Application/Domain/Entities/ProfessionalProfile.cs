@@ -82,7 +82,8 @@ public class ProfessionalProfile : PublicTimestampableEntity
     public bool AcceptNewClients { get; set; } = true;
 
     /// <summary>
-    /// Whether the professional is currently online (available for live contact).
+    /// Legacy stored column, no longer read: online is derived from SignalR presence
+    /// (<c>PresenceTracker</c>). Drop pending a follow-up.
     /// </summary>
     public bool Online { get; set; }
 

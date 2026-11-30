@@ -35,10 +35,11 @@ SCOPE — deliberately narrow, to avoid false denials
   handoff JSONs under `.pipeline/state/`, plus `.qa-artifacts/`. Those are
   untouched.
 
-  The guard only engages while at least one `.worktrees/*` exists. When no
-  worktrees are in play, rules/branch-and-pr.md#serial-dispatch explicitly
-  permits a sequential agent to reuse the main working tree, so denying
-  would be wrong.
+  The guard only engages while at least one legacy `.worktrees/*` exists.
+  Sessions now run in app worktrees under `.claude/worktrees/`, which this
+  guard does not watch: a session's subagents work in that session's own
+  tree (rules/branch-and-pr.md#serial-dispatch), and for a session started
+  in the main checkout that tree is main, so denying there would be wrong.
 
 ESCAPE HATCH
   Set FP_ALLOW_MAIN_TREE_EDITS=1 to disable. Intended for a deliberate
@@ -141,8 +142,8 @@ def deny(file_path: str, pkg: str, agent_label: str, worktrees: list[str]) -> in
     reason = (
         f"Blocked: '{file_path}' is package source in the MAIN checkout "
         f"('{pkg}/'), but {len(worktrees)} worktree(s) are active ({shown}).\n\n"
-        "You were dispatched to work inside your own worktree under "
-        ".worktrees/<issue>-<slug>/. Editing the main checkout instead means "
+        "You were dispatched to work inside your own worktree (the path "
+        "your brief names). Editing the main checkout instead means "
         "your commits can land on the wrong branch, your build/test runs may "
         "measure code you did not change, and your stray files leak into "
         "unrelated agents' reviews.\n\n"

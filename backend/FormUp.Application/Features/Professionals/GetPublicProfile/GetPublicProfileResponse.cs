@@ -39,6 +39,7 @@ public class GetPublicProfileResponse
     public List<string> Roles { get; set; } = [];
     public bool HasPendingRequest { get; set; }
     public bool IsLinked { get; set; }
+    /// <summary>True while the coach has a live connection to the app.</summary>
     public bool Online { get; set; }
     public bool AcceptNewClients { get; set; }
     public string? AvatarBlobUrl { get; set; }
