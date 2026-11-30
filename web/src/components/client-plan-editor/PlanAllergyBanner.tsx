@@ -62,7 +62,7 @@ export default function PlanAllergyBanner({ doc, clientFirstName, highlight, ...
   return (
     <div
       data-testid="allergen-banner"
-      className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2.5 text-meta leading-snug text-marker-text"
+      className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2.5 text-meta leading-snug text-marker-text-on-soft"
     >
       <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <div className="flex min-w-0 flex-col gap-1">
@@ -87,7 +87,7 @@ export default function PlanAllergyBanner({ doc, clientFirstName, highlight, ...
                     pendingFocus.current = { key: allergen, target: mealCount > 1 ? 'next' : 'hide' };
                     highlight.show(allergen);
                   }}
-                  className="cursor-pointer rounded-xs font-semibold text-marker-text underline underline-offset-2 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="cursor-pointer rounded-xs font-semibold text-marker-text-on-soft underline underline-offset-2 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {t('clientPlanEditor.info.allergyBanner.show')}
                 </button>
