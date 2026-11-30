@@ -59,6 +59,7 @@ docker ps --format '{{.Names}}'
 | Ending client "QA Ending" | `qa.client.ending@formup.test` | `10101010-1010-1010-1010-101010101010` |
 | Coach (trainer + nutritionist) | `qa.coach@formup.test` | `99999999-9999-9999-9999-999999999999` |
 | Client "QA Duo" | `qa.client.both@formup.test` | `44444444-4444-4444-4444-444444444444` |
+| Client "QA Split" | `qa.client.split@formup.test` | `50505050-5050-5050-5050-505050505050` — see [QA Split](#seeded-single-role-coaches-client-qa-split-1327-1367) |
 | Lapsed coach (trainer) | `qa.coach.lapsed@formup.test` | prefix `20202020` — see [lapsed and gift coaches](#seeded-lapsed-and-gift-ended-coaches-2051) |
 | Gift-ended coach (trainer) | `qa.coach.gift@formup.test` | prefix `30303030` — see [lapsed and gift coaches](#seeded-lapsed-and-gift-ended-coaches-2051) |
 | Admin | `walk.admin@formup.test` | `40404040-4040-4040-4040-404040404040` |
@@ -715,6 +716,34 @@ Both accounts use `QA_SEED_PASSWORD`.
 
 The training plan covers one week from the reset Monday, so like the other
 fixtures it goes stale a week after `/test/reset`.
+
+## Seeded single-role coaches' client "QA Split" (#1327, #1367)
+
+One client linked to **both** `qa.trainer` (Trainer only) and `qa.nutri`
+(Nutritionist only), each link granting `CanViewNutritionPlans` and
+`CanViewTrainingPlans`. Rich seed only; password `QA_SEED_PASSWORD`. Neither coach
+holds the other role, so the effective dashboard flags differ from the link flags:
+a gate bypass would show the other discipline's data to each coach. QA Client's data
+is not touched: other specs pin "Past plans: none yet" and exactly one plan for it.
+
+| Fixture | Ids / shape | Serves |
+|---|---|---|
+| Client | `qa.client.split@formup.test`, "QA Split", profile PublicId `50505050-5050-5050-aaaa-000000000001` | both |
+| Links | qa.trainer → Split (role Trainer) and qa.nutri → Split (role Nutritionist), both flags true on each | #1327 single-role gate specs |
+| Nutrition plan | `50505050-5050-5050-eeee-000000000001`, "QA Split Nutrition Plan", author qa.nutri, Active, starts last Monday, 2 weeks, meal ids prefix `50505050-5050-5050-1111` | #1327, #1367 |
+| Training plan | `50505050-5050-5050-dddd-000000000001`, "QA Split Training Plan", author qa.trainer, Active, starts this Monday, sessions on the reset weekday, +2 and +4 days | #1327 |
+| Meal logs | 14 eaten-meal logs on days −1 … −6 against the active nutrition plan | A gate bypass would show meal-day items in the trainer's Recent activity |
+| Past nutrition plan | `50505050-5050-5050-eeee-000000000002`, "QA Split Past Nutrition Plan", author qa.nutri, Completed, started 5 weeks back, 2 weeks long | #1367 Past plans |
+| Nutrition plan template | `50505050-5050-5050-ffff-000000000001`, "QA Split Template", owner qa.nutri, Private, 1 empty week | #1367 |
+| Food photo | PlanPhoto `50505050-5050-5050-aabb-000000000001`, Food, taken today on the active plan, viewer row for qa.nutri only, blob `diary/<photoId>/<photoId>.png` | #1367 nutrition-tab photos |
+| Onboarding extras | Dislikes "Mushrooms", "Olives"; habits "Skips breakfast", "Late-night snacking"; fibre target 30 g; other answers as QA Client's | #1367 |
+
+The plans are windowed to the reset date, so they go stale a week after `/test/reset`.
+
+**Hunger score and note: not seeded.** The #1367 bullet asks for a weekly check-in
+hunger score and a note. Weekly check-ins carry no hunger score since #2321
+(`GetClientCheckInHistoryEndpoint` returns `HungerScore = null`), and no seeded
+check-in has answers, so there is nothing to show; both halves are skipped.
 
 ## Seeded lapsed and gift-ended coaches (#2051)
 

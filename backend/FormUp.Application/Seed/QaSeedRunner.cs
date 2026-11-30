@@ -329,6 +329,39 @@ public static class QaSeedRunner
     public static readonly Guid QaDuoTrainingPlanExternalId  = new("44444444-4444-4444-dddd-000000000001");
 
     // -------------------------------------------------------------------------
+    // Single-role coach fixture (Rich seed only): "QA Split" is linked to BOTH qa.trainer
+    // (role Trainer) and qa.nutri (role Nutritionist), each link granting both capability flags.
+    // Each coach holds one profession only, so the effective dashboard flags differ from the link
+    // flags: it proves a single-role coach never sees the other discipline's data. The #1367
+    // nutrition-tab data (past plan, template, food photo, dislikes, habits, fibre) lives here
+    // too, because qa.client's "no past plans" state is pinned by other specs.
+    // -------------------------------------------------------------------------
+    public static readonly Guid ClientSplitUserId          = new("50505050-5050-5050-5050-505050505050");
+    public static readonly Guid ClientSplitProfilePublicId = new("50505050-5050-5050-aaaa-000000000001");
+    public const string ClientSplitEmail = "qa.client.split@formup.test";
+
+    public static readonly Guid QaSplitNutritionPlanExternalId     = new("50505050-5050-5050-eeee-000000000001");
+    public static readonly Guid QaSplitPastNutritionPlanExternalId = new("50505050-5050-5050-eeee-000000000002");
+    public static readonly Guid QaSplitTrainingPlanExternalId      = new("50505050-5050-5050-dddd-000000000001");
+    public static readonly Guid QaSplitNutritionTemplateExternalId = new("50505050-5050-5050-ffff-000000000001");
+    public static readonly Guid QaSplitFoodPhotoPublicId           = new("50505050-5050-5050-aabb-000000000001");
+
+    /// <summary>Meal id prefix of qa.nutri's active plan for QA Split.</summary>
+    private const string SplitMealIdPrefix = "50505050-5050-5050-1111";
+
+    /// <summary>Meal id prefix of qa.nutri's completed plan for QA Split.</summary>
+    private const string SplitPastMealIdPrefix = "50505050-5050-5050-1112";
+
+    /// <summary>Id prefix (first three GUID groups) of the QA Split training plan's sessions and exercises.</summary>
+    private const string SplitTrainingIdPrefix = "50505050-5050-5050";
+
+    /// <summary>Id prefix (first three GUID groups) of the Duo training plan's sessions and exercises.</summary>
+    private const string DuoTrainingIdPrefix = "44444444-4444-4444";
+
+    /// <summary>Blob key of the QA Split food photo; the file name is the photo's public id.</summary>
+    public static readonly string QaSplitFoodPhotoBlobKey = $"diary/{QaSplitFoodPhotoPublicId}/{QaSplitFoodPhotoPublicId}.png";
+
+    // -------------------------------------------------------------------------
     // Free-plan cap fixtures (both seed kinds for users, profiles, subscriptions and links; Rich
     // only for the training plans). Two coaches, each with cap+1 NEW clients (cap is read from the
     // Free plan row). Client n is activated (7 x (cap + 1 - n + 1)) days ago, so the oldest clients
@@ -683,7 +716,8 @@ public static class QaSeedRunner
 
             await EnsureNutritionPlanAsync(mongo, ClientDuoUserId, CoachUserId, logger,
                 QaDuoNutritionPlanExternalId, "QA Duo Nutrition Plan", DuoMealIdPrefix);
-            await EnsureDuoTrainingPlanAsync(mongo, logger);
+            await EnsureDuoTrainingPlanAsync(mongo, logger, QaDuoTrainingPlanExternalId, ClientDuoUserId,
+                CoachUserId, "QA Duo Training Plan", DuoTrainingIdPrefix);
 
             await EnsureClientOverviewProfileAsync(db, clientDuoProfile, logger,
                 heightCm: 175m, weightKg: 70.0m, targetWeightKg: 66m);
@@ -695,6 +729,9 @@ public static class QaSeedRunner
             await EnsureDuoPersonalRecordAsync(mongo, logger);
             await EnsureOverviewCheckInsAsync(db, logger, ClientDuoUserId, CoachUserId, QaDuoCheckInIds);
 
+            await EnsureSplitClientFixtureAsync(userManager, db, mongo, sp.GetRequiredService<IBlobStorageService>(),
+                logger, trainerProfile, nutriProfile);
+
             // Over-cap clients of the cap coaches: the lapsed coach's plan already ended (read-only after
             // the last week), the gift coach's plan is still running.
             await EnsureCapClientPlanAsync(mongo, logger, LapsedGuidPrefix, "Lapsed", LapsedCoachUserId,
@@ -705,6 +742,7 @@ public static class QaSeedRunner
             // Image blobs in MinIO — idempotent, bucket created if absent.
             await EnsureAvatarAsync(sp, logger);
             await EnsureFoodImageAsync(sp, logger);
+            await EnsureSplitFoodPhotoBlobAsync(sp, logger);
             await EnsureQuestionnaireFilesAsync(sp, logger);
         }
         else
@@ -2465,7 +2503,9 @@ public static class QaSeedRunner
         ILogger logger,
         Guid? planExternalId = null,
         string planName = "QA Test Nutrition Plan",
-        string mealIdPrefix = DefaultMealIdPrefix)
+        string mealIdPrefix = DefaultMealIdPrefix,
+        NutritionPlanStatus status = NutritionPlanStatus.Active,
+        int startWeeksAgo = 1)
     {
         var externalId = planExternalId ?? QaNutritionPlanExternalId;
 
@@ -2487,7 +2527,7 @@ public static class QaSeedRunner
         // earlier so the last seven days of meal logs fall inside it: the window is
         // [last Monday, next Monday), so it still covers today for 7 days after seeding.
         // POST /test/reset drops the Mongo collections and re-seeds.
-        var startDate = MondayOfWeek(now).AddDays(-7);
+        var startDate = MondayOfWeek(now).AddDays(-7 * startWeeksAgo);
 
         var plan = new NutritionPlan
         {
@@ -2495,8 +2535,9 @@ public static class QaSeedRunner
             ClientId       = clientUserId,
             NutritionistId = nutriUserId,
             Name           = planName,
-            Status         = NutritionPlanStatus.Active,
+            Status         = status,
             StartDate      = startDate,
+            DateCompleted  = status == NutritionPlanStatus.Completed ? startDate.AddDays(14) : null,
             DateCreated    = now,
             Version        = 1,
             // #1094 — 190/250/82.222g would round to non-exact percentages; these
@@ -3045,6 +3086,138 @@ public static class QaSeedRunner
         }
     }
 
+    /// <summary>
+    /// Seeds "QA Split": one client with a live link to qa.trainer (Trainer) and one to qa.nutri
+    /// (Nutritionist), both granting both capability flags, an active plan from each coach, and
+    /// the nutrition-tab data a single client detail page needs (past plan, template, food photo,
+    /// dislikes, habits, fibre target). Meal logs make a gate bypass visible in Recent activity.
+    /// </summary>
+    private static async Task EnsureSplitClientFixtureAsync(
+        UserManager<ApplicationUser> userManager,
+        ApplicationDbContext db,
+        IMongoContext mongo,
+        IBlobStorageService blobStorage,
+        ILogger logger,
+        ProfessionalProfile trainerProfile,
+        ProfessionalProfile nutriProfile)
+    {
+        await EnsureUserAsync(userManager, ClientSplitUserId, ClientSplitEmail, "QA", "Split", UserRole.Client, logger);
+        var splitProfile = await EnsureClientProfileAsync(db, ClientSplitUserId, ClientSplitProfilePublicId, logger);
+
+        await EnsureTrainerClientLinkAsync(db, trainerProfile, splitProfile, logger,
+            professionalRole: UserRole.Trainer, canViewNutritionPlans: true, canViewTrainingPlans: true);
+        await EnsureTrainerClientLinkAsync(db, nutriProfile, splitProfile, logger,
+            professionalRole: UserRole.Nutritionist, canViewNutritionPlans: true, canViewTrainingPlans: true);
+
+        await EnsureNutritionPlanAsync(mongo, ClientSplitUserId, NutriUserId, logger,
+            QaSplitNutritionPlanExternalId, "QA Split Nutrition Plan", SplitMealIdPrefix);
+        await EnsureNutritionPlanAsync(mongo, ClientSplitUserId, NutriUserId, logger,
+            QaSplitPastNutritionPlanExternalId, "QA Split Past Nutrition Plan", SplitPastMealIdPrefix,
+            NutritionPlanStatus.Completed, startWeeksAgo: 5);
+        await EnsureDuoTrainingPlanAsync(mongo, logger, QaSplitTrainingPlanExternalId, ClientSplitUserId,
+            TrainerUserId, "QA Split Training Plan", SplitTrainingIdPrefix);
+        await EnsureMealLogsAsync(mongo, logger, ClientSplitUserId, QaSplitNutritionPlanExternalId, SplitMealIdPrefix);
+
+        await EnsureSplitNutritionTemplateAsync(mongo, logger);
+        await EnsureClientOverviewProfileAsync(db, splitProfile, logger,
+            dislikes: ["Mushrooms", "Olives"],
+            habits: ["Skips breakfast", "Late-night snacking"],
+            fibreGrams: 30m);
+        await EnsureSplitFoodPhotoAsync(db, blobStorage, splitProfile, logger);
+    }
+
+    /// <summary>Seeds qa.nutri's private one-week, empty nutrition plan template.</summary>
+    private static async Task EnsureSplitNutritionTemplateAsync(IMongoContext mongo, ILogger logger)
+    {
+        var existing = await mongo.NutritionPlanTemplates
+            .Find(t => t.ExternalId == QaSplitNutritionTemplateExternalId)
+            .FirstOrDefaultAsync();
+
+        if (existing is not null)
+        {
+            logger.LogInformation("QA Split nutrition template already present.");
+            return;
+        }
+
+        await mongo.NutritionPlanTemplates.InsertOneAsync(new NutritionPlanTemplate
+        {
+            ExternalId  = QaSplitNutritionTemplateExternalId,
+            OwnerId     = NutriUserId,
+            Name        = "QA Split Template",
+            Visibility  = LibraryVisibility.Private,
+            WeekCount   = 1,
+            Weeks       =
+            [
+                new TemplateWeek
+                {
+                    WeekNumber = 1,
+                    Days = Enumerable.Range(1, 7)
+                        .Select(dayOfWeek => new PlanDay { DayOfWeek = dayOfWeek, Meals = [] })
+                        .ToList(),
+                },
+            ],
+            Version     = 1,
+            DateCreated = DateTime.UtcNow,
+        });
+
+        logger.LogInformation("QA Split nutrition template created.");
+    }
+
+    /// <summary>
+    /// Seeds one Food photo taken today on the active Split plan, with the viewer row that lets
+    /// the plan's creator (qa.nutri) see it. The viewer row is written in the same save as the photo.
+    /// </summary>
+    private static async Task EnsureSplitFoodPhotoAsync(
+        ApplicationDbContext db,
+        IBlobStorageService blobStorage,
+        ClientProfile splitProfile,
+        ILogger logger)
+    {
+        if (await db.PlanPhotos.AnyAsync(p => p.PublicId == QaSplitFoodPhotoPublicId))
+        {
+            logger.LogInformation("QA Split food photo already present.");
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var photo = new PlanPhoto
+        {
+            PublicId         = QaSplitFoodPhotoPublicId,
+            ClientProfileId  = splitProfile.Id,
+            PlanId           = QaSplitNutritionPlanExternalId,
+            PlanType         = PlanPhotoType.Nutrition,
+            LinkId           = QaSplitNutritionPlanExternalId,
+            Category         = PlanPhotoCategory.Food,
+            BlobUrl          = blobStorage.BuildPublicUrl(QaSplitFoodPhotoBlobKey),
+            Description      = "QA Split lunch",
+            TakenAt          = now,
+            UploadedByUserId = ClientSplitUserId,
+            DateCreated      = now,
+            DateUpdated      = now,
+        };
+
+        db.PlanPhotos.Add(photo);
+        await PlanPhotoVisibilityWriter.AddViewersAsync(db, logger, [photo], NutriUserId, CancellationToken.None);
+        await db.SaveChangesAsync();
+
+        logger.LogInformation("QA Split food photo created: publicId={PublicId}", QaSplitFoodPhotoPublicId);
+    }
+
+    private static async Task EnsureSplitFoodPhotoBlobAsync(IServiceProvider sp, ILogger logger)
+    {
+        var blobStorage = sp.GetRequiredService<IBlobStorageService>();
+
+        if (await blobStorage.ObjectExistsAsync(QaSplitFoodPhotoBlobKey, CancellationToken.None))
+        {
+            logger.LogInformation("QA Split food photo blob already present at {Key}, skipping.", QaSplitFoodPhotoBlobKey);
+            return;
+        }
+
+        var bytes = LoadEmbeddedAsset("qa-food.png");
+        await blobStorage.UploadAsync(QaSplitFoodPhotoBlobKey, bytes, "image/png", CancellationToken.None);
+        logger.LogInformation("QA Split food photo blob uploaded to {Key} ({Bytes} bytes).", QaSplitFoodPhotoBlobKey, bytes.Length);
+    }
+
     private static byte[] LoadEmbeddedAsset(string fileName)
     {
         var asm = typeof(QaSeedRunner).Assembly;
@@ -3526,7 +3699,10 @@ public static class QaSeedRunner
         ILogger logger,
         decimal heightCm = 182m,
         decimal weightKg = 80.5m,
-        decimal targetWeightKg = 76m)
+        decimal targetWeightKg = 76m,
+        string[]? dislikes = null,
+        string[]? habits = null,
+        decimal? fibreGrams = null)
     {
         var now = DateTime.UtcNow;
 
@@ -3569,6 +3745,8 @@ public static class QaSeedRunner
             DietaryStyle             = DietaryStyle.Standard,
             Allergies                = "lactose,nuts",
             DietRating               = 3,
+            Dislikes                 = [.. dislikes ?? []],
+            Habits                   = [.. habits ?? []],
             PlanExperience           = PlanExperience.TriedFailed,
             PastBlockers             = "time,motivation",
             PrimaryMotivation        = PrimaryMotivation.Health,
@@ -3583,6 +3761,7 @@ public static class QaSeedRunner
                 ProteinGrams         = 161m,
                 CarbsGrams           = 238m,
                 FatGrams             = 69m,
+                FibreGrams           = fibreGrams,
                 MealDistribution     = "{\"breakfast\":25,\"snack1\":10,\"lunch\":30,\"snack2\":10,\"dinner\":25}",
                 DateCreated          = now,
             },
@@ -3787,21 +3966,32 @@ public static class QaSeedRunner
     }
 
     /// <summary>
-    /// #1311 — qa.coach's one-week training plan for QA Duo: three sessions this week. Session A
+    /// #1311 — a one-week training plan (QA Duo by qa.coach; QA Split by qa.trainer): three sessions this week. Session A
     /// sits on the seed-time weekday (so its completed execution can be dated today); B and C sit
     /// two and four weekdays later, wrapping inside the Monday-Sunday week.
     /// </summary>
-    private static async Task EnsureDuoTrainingPlanAsync(IMongoContext mongo, ILogger logger)
+    private static async Task EnsureDuoTrainingPlanAsync(
+        IMongoContext mongo,
+        ILogger logger,
+        Guid planExternalId,
+        Guid clientUserId,
+        Guid trainerUserId,
+        string planName,
+        string idPrefix)
     {
         var existing = await mongo.TrainingPlans
-            .Find(p => p.ExternalId == QaDuoTrainingPlanExternalId)
+            .Find(p => p.ExternalId == planExternalId)
             .FirstOrDefaultAsync();
 
         if (existing is not null)
         {
-            logger.LogInformation("QA Duo TrainingPlan already present: externalId={ExternalId}", QaDuoTrainingPlanExternalId);
+            logger.LogInformation("QA training plan already present: externalId={ExternalId}", planExternalId);
             return;
         }
+
+        // The Duo prefix reproduces the QaDuoSession*/QaDuo*InstanceId constants exactly.
+        Guid SessionId(int index) => new($"{idPrefix}-bbbb-{index:D12}");
+        Guid InstanceId(int index) => new($"{idPrefix}-cccc-{index:D12}");
 
         var now = DateTime.UtcNow;
         var todayDayOfWeek = (int)now.DayOfWeek == 0 ? 7 : (int)now.DayOfWeek;
@@ -3823,16 +4013,16 @@ public static class QaSeedRunner
             [
                 new TrainingSession
                 {
-                    SessionId = QaDuoSessionAId,
+                    SessionId = SessionId(1),
                     Name      = "QA Duo Strength A",
                     Order     = 1,
                     Workouts  = [],
                     StandaloneExercises =
                     [
-                        Exercise(QaDuoSquatInstanceId, StandardExercise1Id, "QA Squat", 1,
+                        Exercise(InstanceId(1), StandardExercise1Id, "QA Squat", 1,
                             new ExerciseSet { SetNumber = 1, Type = SetType.Normal, Reps = 8, WeightKg = 70m },
                             new ExerciseSet { SetNumber = 2, Type = SetType.Normal, Reps = 8, WeightKg = 70m }),
-                        Exercise(QaDuoDeadliftInstanceId, StandardExercise2Id, "QA Deadlift", 2,
+                        Exercise(InstanceId(2), StandardExercise2Id, "QA Deadlift", 2,
                             new ExerciseSet { SetNumber = 1, Type = SetType.Normal, Reps = 5, WeightKg = 90m }),
                     ],
                 },
@@ -3841,32 +4031,32 @@ public static class QaSeedRunner
             [
                 new TrainingSession
                 {
-                    SessionId = QaDuoSessionBId,
+                    SessionId = SessionId(2),
                     Name      = "QA Duo Core B",
                     Order     = 1,
                     Workouts  = [],
-                    StandaloneExercises = [Exercise(QaDuoPlankInstanceId, QaStandaloneOnlyExerciseId, "QA Plank", 1)],
+                    StandaloneExercises = [Exercise(InstanceId(3), QaStandaloneOnlyExerciseId, "QA Plank", 1)],
                 },
             ],
             [WeekdayOffsetBy(4)] =
             [
                 new TrainingSession
                 {
-                    SessionId = QaDuoSessionCId,
+                    SessionId = SessionId(3),
                     Name      = "QA Duo Pull C",
                     Order     = 1,
                     Workouts  = [],
-                    StandaloneExercises = [Exercise(QaDuoPullUpInstanceId, AmrapExercise1Id, "QA Pull-up", 1)],
+                    StandaloneExercises = [Exercise(InstanceId(4), AmrapExercise1Id, "QA Pull-up", 1)],
                 },
             ],
         };
 
         await mongo.TrainingPlans.InsertOneAsync(new TrainingPlan
         {
-            ExternalId  = QaDuoTrainingPlanExternalId,
-            ClientId    = ClientDuoUserId,
-            TrainerId   = CoachUserId,
-            Name        = "QA Duo Training Plan",
+            ExternalId  = planExternalId,
+            ClientId    = clientUserId,
+            TrainerId   = trainerUserId,
+            Name        = planName,
             Status      = TrainingPlanStatus.Active,
             StartDate   = MondayOfWeek(now),
             DateCreated = now,
@@ -3883,7 +4073,7 @@ public static class QaSeedRunner
             ],
         });
 
-        logger.LogInformation("QA Duo TrainingPlan created: externalId={ExternalId}", QaDuoTrainingPlanExternalId);
+        logger.LogInformation("QA training plan created: externalId={ExternalId}", planExternalId);
     }
 
     /// <summary>

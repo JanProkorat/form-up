@@ -95,7 +95,9 @@ const CASES: PrimitiveCase[] = [
   {
     label: 'HoverCard',
     open: async (page) => {
-      await page.getByRole('button', { name: '1 active plan' }).hover();
+      // Scoped to the QA Client row: QA Split also shows "1 active plan" on this coach's list.
+      const row = page.getByRole('row').filter({ has: page.getByRole('link', { name: 'QA Client', exact: true }) });
+      await row.getByRole('button', { name: '1 active plan' }).hover();
       await expect(page.locator("[data-slot='hover-card-content']")).toBeVisible();
     },
     close: async (page) => {
