@@ -257,7 +257,9 @@
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/ClientLimitDialog.tsx",
         "web/src/components/subscription/planLinks.ts",
-        "web/src/components/subscription/UsageBar.tsx"
+        "web/src/components/subscription/UsageBar.tsx",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/clients",
@@ -310,7 +312,9 @@
         "web/src/components/subscription/ClientLimitDialog.tsx",
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/UsageBar.tsx",
-        "web/src/hooks/useSubscriptionQueries.ts"
+        "web/src/hooks/useSubscriptionQueries.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "POST /trainer/pending-invites",
@@ -355,7 +359,9 @@
         "web/src/components/client-detail/OutsidePlanPaywall.tsx",
         "web/src/components/subscription/planLinks.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
-        "web/src/hooks/useMeasurementsGate.ts"
+        "web/src/hooks/useMeasurementsGate.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/clients/{clientId}",
@@ -407,7 +413,9 @@
         "web/src/components/client-detail/OutsidePlanPaywall.tsx",
         "web/src/components/subscription/planLinks.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
-        "web/src/hooks/useMeasurementsGate.ts"
+        "web/src/hooks/useMeasurementsGate.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/clients",
@@ -435,6 +443,56 @@
       ]
     },
     {
+      "id": "web.clients.detail-photos",
+      "app": "web",
+      "area": "Clients",
+      "title": "Client detail — Photos",
+      "route": "/clients/:clientId/photos",
+      "roles": ["Trainer", "Nutritionist"],
+      "files": [
+        "web/src/pages/ClientDetailPage.tsx",
+        "web/src/components/client-detail/**",
+        "web/src/components/clients/ClientAvatar.tsx",
+        "web/src/components/clients/HorizontalDumbbellIcon.tsx",
+        "web/src/lib/client-header-facts.ts",
+        "web/src/lib/client-metrics.ts",
+        "web/src/lib/clientDetailNavigation.ts",
+        "web/src/lib/subscriptionErrors.ts",
+        "web/src/lib/api-errors.ts",
+        "web/src/api/client-photos.ts",
+        "web/src/api/diary-requests.ts",
+        "web/src/api/client-plans.ts",
+        "web/src/api/measurements.ts",
+        "web/src/api/subscription.ts",
+        "web/src/api/profile.ts",
+        "web/src/components/subscription/PaywallPanel.tsx",
+        "web/src/components/subscription/PaywallCard.tsx",
+        "web/src/components/subscription/planPricing.ts",
+        "web/src/components/subscription/OutsidePlanBanner.tsx",
+        "web/src/components/client-detail/OutsidePlanPaywall.tsx",
+        "web/src/components/subscription/planLinks.ts",
+        "web/src/hooks/useSubscriptionQueries.ts",
+        "web/src/hooks/useMeasurementsGate.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /trainer/clients/{clientId}",
+        "GET /trainer/clients/{clientId}/plans",
+        "GET /trainer/clients/{clientId}/photos",
+        "GET /trainer/clients/{clientId}/measurements",
+        "GET /trainer/photo-diary-requests",
+        "POST /trainer/photo-diary-requests",
+        "POST /trainer/photo-diary-requests/{id}/cancel",
+        "GET /users/me/subscription"
+      ],
+      "board": "PageClientPhotos",
+      "shots": [
+        { "name": "default", "steps": "sign in as the trainer, open /clients, click 'QA Client', click the tab 'Fotky' and wait for the Photos tab to load (board PageClientPhotos)" },
+        { "name": "request-drawer", "steps": "on the Photos tab click the header button 'Vyžádat fotky' and wait for the drawer to open (board PageClientPhotosRequest)" }
+      ]
+    },
+    {
       "id": "web.clients.detail-automations",
       "app": "web",
       "area": "Clients",
@@ -450,7 +508,9 @@
         "web/src/api/automations.ts",
         "web/src/components/subscription/OutsidePlanBanner.tsx",
         "web/src/components/subscription/planLinks.ts",
-        "web/src/hooks/useSubscriptionQueries.ts"
+        "web/src/hooks/useSubscriptionQueries.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/clients/{clientId}/automations",
@@ -490,7 +550,9 @@
         "web/src/components/subscription/PaywallCard.tsx",
         "web/src/components/subscription/PaywallDialog.tsx",
         "web/src/components/subscription/planLinks.ts",
-        "web/src/lib/subscriptionErrors.ts"
+        "web/src/lib/subscriptionErrors.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/clients/{clientPublicId}/forms",
@@ -527,7 +589,9 @@
         "web/src/lib/money.ts",
         "web/src/components/subscription/OutsidePlanBanner.tsx",
         "web/src/hooks/useSubscriptionQueries.ts",
-        "web/src/components/subscription/planLinks.ts"
+        "web/src/components/subscription/planLinks.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /payments/clients/{clientId}/summary",
@@ -569,7 +633,9 @@
         "web/src/components/paywall/FeaturePaywall.tsx",
         "web/src/hooks/usePaymentSettingsQueries.ts",
         "web/src/api/payment-settings.ts",
-        "web/src/api/profile.ts"
+        "web/src/api/profile.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /payments/settings",
@@ -667,7 +733,9 @@
         "web/src/components/client-detail/OutsidePlanPaywallDialog.tsx",
         "web/src/components/subscription/planLinks.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
-        "web/src/lib/subscriptionErrors.ts"
+        "web/src/lib/subscriptionErrors.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/clients/{clientId}",
@@ -728,7 +796,9 @@
         "web/src/api/food-tags.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/lib/subscriptionErrors.ts",
-        "web/src/components/subscription/PaywallPanel.tsx"
+        "web/src/components/subscription/PaywallPanel.tsx",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /foods/search",
@@ -769,7 +839,9 @@
         "web/src/components/tags/TagFormDialog.tsx",
         "web/src/hooks/useIngredientsQueries.ts",
         "web/src/api/foods.ts",
-        "web/src/api/food-tags.ts"
+        "web/src/api/food-tags.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /foods/{foodId}",
@@ -837,7 +909,9 @@
         "web/src/api/food-tags.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/lib/subscriptionErrors.ts",
-        "web/src/components/subscription/PaywallPanel.tsx"
+        "web/src/components/subscription/PaywallPanel.tsx",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /recipes",
@@ -886,7 +960,9 @@
         "web/src/lib/recipe-nutrition.ts",
         "web/src/api/recipes.ts",
         "web/src/api/foods.ts",
-        "web/src/api/food-tags.ts"
+        "web/src/api/food-tags.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /recipes/{recipeId}",
@@ -931,7 +1007,9 @@
         "web/src/api/nutrition-plan-templates.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/lib/subscriptionErrors.ts",
-        "web/src/components/subscription/PaywallPanel.tsx"
+        "web/src/components/subscription/PaywallPanel.tsx",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /nutrition/plan-templates",
@@ -956,7 +1034,9 @@
       "files": [
         "web/src/components/plan-templates/NewPlanTemplateSheet.tsx",
         "web/src/hooks/usePlanTemplatesQueries.ts",
-        "web/src/api/nutrition-plan-templates.ts"
+        "web/src/api/nutrition-plan-templates.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "POST /nutrition/plan-templates"
@@ -990,7 +1070,9 @@
         "web/src/api/recipes.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/lib/subscriptionErrors.ts",
-        "web/src/components/subscription/PaywallPanel.tsx"
+        "web/src/components/subscription/PaywallPanel.tsx",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /nutrition/plan-templates",
@@ -1021,7 +1103,9 @@
         "web/src/api/profile.ts",
         "web/src/api/avatar.ts",
         "web/src/components/layout/UnsavedChangesDialog.tsx",
-        "web/src/hooks/useUnsavedChangesBlocker.ts"
+        "web/src/hooks/useUnsavedChangesBlocker.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /users/me",
@@ -1066,7 +1150,9 @@
         "web/src/components/subscription/UpgradePaymentNotice.tsx",
         "web/src/components/subscription/usePlanSelection.ts",
         "web/src/api/subscription.ts",
-        "web/src/lib/api-errors.ts"
+        "web/src/lib/api-errors.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /users/me",
@@ -1108,7 +1194,9 @@
         "web/src/hooks/useQuestionnaireQueries.ts",
         "web/src/api/questionnaires.ts",
         "web/src/components/subscription/PaywallCard.tsx",
-        "web/src/hooks/useSubscriptionQueries.ts"
+        "web/src/hooks/useSubscriptionQueries.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/questionnaires",
@@ -1139,7 +1227,9 @@
         "web/src/components/subscription/PaywallDialog.tsx",
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/PaywallCard.tsx",
-        "web/src/hooks/useSubscriptionQueries.ts"
+        "web/src/hooks/useSubscriptionQueries.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/automations/rules",
@@ -1170,7 +1260,9 @@
         "web/src/lib/client-metrics.ts",
         "web/src/lib/api-errors.ts",
         "web/src/components/subscription/PaywallCard.tsx",
-        "web/src/hooks/useSubscriptionQueries.ts"
+        "web/src/hooks/useSubscriptionQueries.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/weekly-check-ins",
@@ -1199,7 +1291,9 @@
         "web/src/lib/money.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/lib/subscriptionErrors.ts",
-        "web/src/components/subscription/PaywallPanel.tsx"
+        "web/src/components/subscription/PaywallPanel.tsx",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /payments/packages",
@@ -1234,7 +1328,9 @@
         "web/src/components/admin-reports/useAdminReportsQuery.ts",
         "web/src/components/admin-reports/reportFormat.ts",
         "web/src/components/admin-coaches/coachFormat.ts",
-        "web/src/lib/landing.ts"
+        "web/src/lib/landing.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /admin/overview/attention",
@@ -1261,7 +1357,9 @@
         "web/src/components/automations/automationFormParts.tsx",
         "web/src/api/admin-subscription-plans.ts",
         "web/src/lib/money.ts",
-        "web/src/components/subscription/planFeatures.ts"
+        "web/src/components/subscription/planFeatures.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /admin/subscription-plans",
@@ -1288,7 +1386,9 @@
         "web/src/components/automations/automationFormParts.tsx",
         "web/src/api/admin-subscription-plans.ts",
         "web/src/lib/money.ts",
-        "web/src/components/subscription/planFeatures.ts"
+        "web/src/components/subscription/planFeatures.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /admin/subscription-plans",
@@ -1322,7 +1422,9 @@
         "web/src/components/subscription/promotionText.ts",
         "web/src/api/admin-promotions.ts",
         "web/src/lib/api-errors.ts",
-        "web/src/lib/money.ts"
+        "web/src/lib/money.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /admin/promotions",
@@ -1348,7 +1450,9 @@
         "web/src/components/admin-coaches/*",
         "web/src/api/admin-coaches.ts",
         "web/src/components/subscription/planFeatures.ts",
-        "web/src/hooks/useScrollEdgeFade.ts"
+        "web/src/hooks/useScrollEdgeFade.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /admin/coaches"
@@ -1375,7 +1479,9 @@
         "web/src/hooks/useScrollEdgeFade.ts",
         "web/src/hooks/useSignalR.ts",
         "web/src/lib/config.ts",
-        "web/src/components/admin-reports/reportFormat.ts"
+        "web/src/components/admin-reports/reportFormat.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /admin/coaches/{coachId}",
@@ -1404,7 +1510,9 @@
         "web/src/components/admin-reports/*",
         "web/src/components/admin-coaches/coachFormat.ts",
         "web/src/lib/money.ts",
-        "web/src/lib/config.ts"
+        "web/src/lib/config.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /admin/reports"
@@ -1470,7 +1578,9 @@
         "web/src/pages/LapseKeepClientsPage.tsx",
         "web/src/components/subscription/KeepClientsTable.tsx",
         "web/src/hooks/useSubscriptionQueries.ts",
-        "web/src/lib/subscriptionErrors.ts"
+        "web/src/lib/subscriptionErrors.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /users/me/subscription",
@@ -1511,7 +1621,9 @@
         "web/src/hooks/useActiveRoles.ts",
         "web/src/api/subscription.ts",
         "web/src/api/profile.ts",
-        "web/src/lib/api-errors.ts"
+        "web/src/lib/api-errors.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /users/me/subscription",
@@ -1615,7 +1727,9 @@
         "web/src/hooks/useQuestionnaireQueries.ts",
         "web/src/api/questionnaires.ts",
         "web/src/components/layout/UnsavedChangesDialog.tsx",
-        "web/src/hooks/useUnsavedChangesBlocker.ts"
+        "web/src/hooks/useUnsavedChangesBlocker.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /trainer/questionnaires/{publicId}",
@@ -1654,7 +1768,8 @@
         "web/src/hooks/useScrollEdgeFade.ts",
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/components/subscription/UsageBar.tsx",
-        "web/src/components/subscription/planLinks.ts"
+        "web/src/components/subscription/planLinks.ts",
+        "web/src/components/layout/**"
       ],
       "endpoints": [
         "GET /client/notifications",
@@ -1718,7 +1833,9 @@
         "web/src/components/subscription/PaywallPanel.tsx",
         "web/src/components/subscription/PaywallDialog.tsx",
         "web/src/components/client-detail/LockedFeatureCard.tsx",
-        "web/src/hooks/useMeasurementsGate.ts"
+        "web/src/hooks/useMeasurementsGate.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
       ],
       "endpoints": [
         "GET /conversations",
