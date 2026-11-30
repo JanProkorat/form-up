@@ -124,6 +124,11 @@ public interface IApplicationDbContext
     DbSet<DevicePushToken> DevicePushTokens { get; set; }
 
     /// <summary>
+    /// Expo push ticket ids awaiting a delivery receipt.
+    /// </summary>
+    DbSet<ExpoPushReceipt> ExpoPushReceipts { get; set; }
+
+    /// <summary>
     /// Saved per-user email and push choices for notification events.
     /// </summary>
     DbSet<NotificationPreference> NotificationPreferences { get; set; }
