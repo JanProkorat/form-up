@@ -243,6 +243,37 @@ public class GetMyPhotosEndpointTests
         photos.Single(p => p.Id == free.PublicId).DiaryRequestId.Should().BeNull();
     }
 
+    [Fact]
+    public async Task HandleAsync_GroupByMonthPageSize100_ReturnsEveryPhotoBeyondHundred()
+    {
+        var clientProfile = EntityBuilder.ClientProfile.WithUserId(_clientUserId).WithId(10).Build();
+        var diaryRequestId = Guid.NewGuid();
+        var builder = new MockDbBuilder().With(clientProfile);
+        for (var i = 0; i < 150; i++)
+        {
+            builder.With(EntityBuilder.PlanPhoto.ForClient(10, _clientUserId).AnsweringRequest(diaryRequestId).Build());
+        }
+
+        for (var i = 0; i < 120; i++)
+        {
+            builder.With(EntityBuilder.PlanPhoto.ForClient(10, _clientUserId).Build());
+        }
+
+        var ep = Factory.Create<GetMyPhotosEndpoint>(
+            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
+                new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(_clientUserId, AppRoles.Client))),
+            builder.Build(),
+            new FakeBlobStorageService());
+
+        await ep.HandleAsync(
+            new GetMyPhotosRequest { GroupByMonth = true, Page = 1, PageSize = 100 },
+            TestContext.Current.CancellationToken);
+
+        var photos = ep.Response.Groups!.SelectMany(g => g.Photos).ToList();
+        photos.Should().HaveCount(270);
+        photos.Count(p => p.DiaryRequestId == diaryRequestId).Should().Be(150);
+    }
+
     // ── Pagination ────────────────────────────────────────────────────────────
 
     [Fact]
