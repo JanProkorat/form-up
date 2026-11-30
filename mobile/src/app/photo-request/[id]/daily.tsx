@@ -375,66 +375,66 @@ export default function PhotoRequestDailyScreen() {
 
   return (
     <>
-    <FlowFrame
-      header={{ onBack: leave, title: t('photoRequest.daily.title') }}
-      contentStyle={styles.content}
-      footer={
-        isToday ? (
-          <>
-            {notice ? (
-              <Text variant="label" color="error" accessibilityRole="alert" style={styles.centered}>
-                {notice}
+      <FlowFrame
+        header={{ onBack: leave, title: t('photoRequest.daily.title') }}
+        contentStyle={styles.content}
+        footer={
+          isToday ? (
+            <>
+              {notice ? (
+                <Text variant="label" color="error" accessibilityRole="alert" style={styles.centered}>
+                  {notice}
+                </Text>
+              ) : null}
+              {rows.length > 0 ? (
+                <Button
+                  label={sending ? t('photoRequest.once.sending') : sendLabel}
+                  onPress={() => void send()}
+                  disabled={busy || pending.length === 0}
+                  icon={
+                    sending ? (
+                      <ActivityIndicator color={theme.colors.onPrimary} />
+                    ) : (
+                      <SymbolView name="arrow.up" weight="semibold" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
+                    )
+                  }
+                />
+              ) : full ? null : (
+                <Button label={addLabel} onPress={askSource} disabled={busy} icon={addIcon} />
+              )}
+            </>
+          ) : null
+        }
+      >
+        <Card style={styles.card}>
+          <View style={styles.heading}>
+            <Text variant="subtitle" accessibilityRole="header">
+              {t('photoRequest.daily.dayOf', { day: progress.day, total: progress.total })}
+            </Text>
+            {summary ? (
+              <Text variant="caption" color="muted" style={styles.aside}>
+                {summary}
               </Text>
             ) : null}
-            {rows.length > 0 ? (
-              <Button
-                label={sending ? t('photoRequest.once.sending') : sendLabel}
-                onPress={() => void send()}
-                disabled={busy || pending.length === 0}
-                icon={
-                  sending ? (
-                    <ActivityIndicator color={theme.colors.onPrimary} />
-                  ) : (
-                    <SymbolView name="arrow.up" weight="semibold" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
-                  )
-                }
-              />
-            ) : full ? null : (
-              <Button label={addLabel} onPress={askSource} disabled={busy} icon={addIcon} />
-            )}
-          </>
-        ) : null
-      }
-    >
-      <Card style={styles.card}>
-        <View style={styles.heading}>
-          <Text variant="subtitle" accessibilityRole="header">
-            {t('photoRequest.daily.dayOf', { day: progress.day, total: progress.total })}
-          </Text>
-          {summary ? (
-            <Text variant="caption" color="muted" style={styles.aside}>
-              {summary}
-            </Text>
-          ) : null}
-        </View>
-        <DayStrip cells={progress.cells} selected={shown} onSelect={selectDay} />
-      </Card>
+          </View>
+          <DayStrip cells={progress.cells} selected={shown} onSelect={selectDay} />
+        </Card>
 
-      <GestureDetector gesture={swipe.gesture}>
-        <Reanimated.View accessibilityLabel={pageLabel} style={[styles.page, swipe.style]}>
-          {isToday ? todayPage : pastPage}
-        </Reanimated.View>
-      </GestureDetector>
-    </FlowFrame>
-    <PhotoViewer
-      photos={dayPhotos}
-      selectedId={viewerId}
-      canDelete={isOwnPhoto}
-      deleting={remove.isPending}
-      onSelect={setViewerId}
-      onClose={() => setViewerId(null)}
-      onDelete={deleteViewed}
-    />
+        <GestureDetector gesture={swipe.gesture}>
+          <Reanimated.View accessibilityLabel={pageLabel} style={[styles.page, swipe.style]}>
+            {isToday ? todayPage : pastPage}
+          </Reanimated.View>
+        </GestureDetector>
+      </FlowFrame>
+      <PhotoViewer
+        photos={dayPhotos}
+        selectedId={viewerId}
+        canDelete={isOwnPhoto}
+        deleting={remove.isPending}
+        onSelect={setViewerId}
+        onClose={() => setViewerId(null)}
+        onDelete={deleteViewed}
+      />
     </>
   );
 }

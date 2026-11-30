@@ -2380,6 +2380,22 @@
    "x": 0,
    "y": 840
   },
+  "PageSidebarAccountCardC.dc.html": {
+   "h": 520,
+   "page": "web",
+   "title": "C · Sidebar account card (#2441 proposal)",
+   "w": 1160,
+   "x": 3500,
+   "y": 0
+  },
+  "PageSidebarAccountCardD.dc.html": {
+   "h": 520,
+   "page": "web",
+   "title": "D · Sidebar account card (#2441 proposal)",
+   "w": 1160,
+   "x": 3500,
+   "y": 840
+  },
   "PageNotificationsOfflineSyncC.dc.html": {
    "h": 600,
    "page": "web",
@@ -5568,6 +5584,8 @@
   "PageAccountMenuC.dc.html",
   "PageSettingsD.dc.html",
   "PageAccountMenuD.dc.html",
+  "PageSidebarAccountCardC.dc.html",
+  "PageSidebarAccountCardD.dc.html",
   "PageResetPasswordFlowC.dc.html",
   "PageResetPasswordFlowD.dc.html",
   "PageTemplateCardDropC.dc.html",

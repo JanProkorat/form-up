@@ -36,6 +36,10 @@ function parseWeekParam(value: string | null): Date {
   return mondayOf(new Date());
 }
 
+function isCurrentWeek(date: Date): boolean {
+  return toDateKey(date) === toDateKey(mondayOf(new Date()));
+}
+
 function parseFilterParam(value: string | null): CheckInFilter {
   return FILTERS.find((candidate) => candidate === value) ?? 'all';
 }
@@ -67,7 +71,7 @@ export default function CheckInsPage() {
     const next = new URLSearchParams(searchParams);
     next.delete('week');
     next.delete('status');
-    if (toDateKey(nextMonday) !== toDateKey(mondayOf(new Date()))) {
+    if (!isCurrentWeek(nextMonday)) {
       next.set('week', toDateKey(nextMonday));
     }
     if (nextFilter !== 'all') {
@@ -99,6 +103,7 @@ export default function CheckInsPage() {
     });
   };
 
+  const onCurrentWeek = isCurrentWeek(monday);
   const weekLabel = t('checkIns.week.label', {
     week: weekNumberOf(monday),
     range: weekRangeLabel(monday, i18n.language),
@@ -113,6 +118,21 @@ export default function CheckInsPage() {
         </div>
         {!locked && (
           <div role="group" aria-label={t('checkIns.week.group')} className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              // aria-disabled instead of disabled: a keyboard user who jumps back keeps focus on the button.
+              className="h-9 aria-disabled:cursor-default aria-disabled:opacity-50"
+              aria-disabled={onCurrentWeek}
+              onClick={() => {
+                if (!onCurrentWeek) {
+                  updateView(mondayOf(new Date()), filter);
+                }
+              }}
+            >
+              {t('checkIns.week.current')}
+            </Button>
             <Button
               type="button"
               variant="outline"
