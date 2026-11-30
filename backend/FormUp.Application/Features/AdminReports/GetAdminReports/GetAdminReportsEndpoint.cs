@@ -374,6 +374,20 @@ internal sealed class GetAdminReportsEndpoint(IApplicationDbContext db, TimeProv
             PromotionCodesApplied = await db.CoachEvents
                 .AsNoTracking()
                 .CountAsync(e => e.EventType == CoachEventType.PromotionCodeApplied && e.OccurredAt >= from && e.OccurredAt <= to, ct),
+            Promotions = await db.CoachEvents
+                .AsNoTracking()
+                .Where(e => e.EventType == CoachEventType.PromotionCodeApplied && e.OccurredAt >= from && e.OccurredAt <= to
+                    && e.PromotionId != null)
+                .GroupBy(e => e.PromotionId!.Value)
+                .Select(group => new { PromotionId = group.Key, Count = group.Count() })
+                .Join(
+                    db.Promotions.AsNoTracking(),
+                    usage => usage.PromotionId,
+                    promotion => promotion.Id,
+                    (usage, promotion) => new AdminReportPromotionUsageDto { Name = promotion.Name, Count = usage.Count })
+                .OrderByDescending(usage => usage.Count)
+                .ThenBy(usage => usage.Name)
+                .ToListAsync(ct),
         };
 
     private static AdminReportPlanChangeDto ToPlanChange(List<EventTotal> totals) =>

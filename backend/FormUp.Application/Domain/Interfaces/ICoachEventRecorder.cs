@@ -23,6 +23,7 @@ public interface ICoachEventRecorder
     /// <param name="previousPlanCode">The plan before the event, where it applies.</param>
     /// <param name="before">Revenue before the event; null counts as none.</param>
     /// <param name="after">Revenue after the event; null counts as none.</param>
+    /// <param name="promotionId">Internal id of the promotion, for a PromotionCodeApplied event.</param>
     /// <returns>True when a row was added.</returns>
     Task<bool> RecordAsync(
         CoachEventType type,
@@ -32,7 +33,8 @@ public interface ICoachEventRecorder
         string? planCode = null,
         string? previousPlanCode = null,
         CoachRevenueAmount? before = null,
-        CoachRevenueAmount? after = null);
+        CoachRevenueAmount? after = null,
+        long? promotionId = null);
 
     /// <summary>
     /// Compares a subscription row the webhook has just updated with its captured earlier state and adds the event it

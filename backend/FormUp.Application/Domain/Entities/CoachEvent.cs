@@ -65,4 +65,9 @@ public class CoachEvent : TimestampableEntity
     /// Change in the coach's monthly revenue after promotions, in minor units, measured like the full-price effect.
     /// </summary>
     public long DiscountedMonthlyRevenueEffectMinorUnits { get; set; }
+
+    /// <summary>
+    /// The promotion of a PromotionCodeApplied event; null for other types and for events recorded before #2285.
+    /// </summary>
+    public long? PromotionId { get; set; }
 }

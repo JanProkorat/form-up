@@ -7339,7 +7339,9 @@
       "cancelled": "Kündigungen",
       "paymentFailed": "Zahlung fehlgeschlagen",
       "paymentFailedNote": "Stripe versucht es erneut",
-      "promotionCodes": "Verwendete Rabattcodes"
+      "promotionCodes": "Verwendete Rabattcodes",
+      "promotionsMore_one": "+{{count}} weiterer",
+      "promotionsMore_other": "+{{count}} weitere"
     },
     "usage": {
       "title": "Nutzung",
