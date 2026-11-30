@@ -114,6 +114,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public virtual DbSet<DevicePushToken> DevicePushTokens { get; set; } = null!;
 
     /// <inheritdoc />
+    public virtual DbSet<ExpoPushReceipt> ExpoPushReceipts { get; set; } = null!;
+
+    /// <inheritdoc />
     public virtual DbSet<NotificationPreference> NotificationPreferences { get; set; } = null!;
 
     /// <inheritdoc />
