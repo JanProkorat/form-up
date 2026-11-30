@@ -162,6 +162,9 @@ function LoadedClientPlanEditor({
           savedStartDate={savedStartDate}
           sourceTemplateId={plan.sourceTemplateId}
           outsidePlanNote={outsidePlan !== undefined}
+          clientAllergens={plan.clientAllergens}
+          foodAllergens={plan.foodAllergens}
+          recipeAllergens={plan.recipeAllergens}
         />
       )}
       infoTabLabel={t('clientPlanEditor.info.tab')}

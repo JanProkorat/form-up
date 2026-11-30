@@ -3340,6 +3340,30 @@
       "resetToProfile": "obnovit z profilu",
       "startedFromTemplate": "Vytvořeno ze šablony {{name}}",
       "outsidePlan": "{{name}} je mimo váš tarif. Úpravy a zveřejnění odemkne vyšší tarif.",
+      "allergyBanner": {
+        "count_one": "{{count}} jídlo obsahuje {{allergen}}",
+        "count_few": "{{count}} jídla obsahují {{allergen}}",
+        "count_many": "{{count}} jídla obsahuje {{allergen}}",
+        "count_other": "{{count}} jídel obsahuje {{allergen}}",
+        "suffix": "{{name}} to má v alergiích",
+        "suffix_noName": "klient to má v alergiích",
+        "allergen": {
+          "Gluten": "lepek",
+          "Crustaceans": "korýše",
+          "Eggs": "vejce",
+          "Fish": "ryby",
+          "Peanuts": "arašídy",
+          "Soy": "sóju",
+          "Milk": "mléko",
+          "TreeNuts": "skořápkové plody",
+          "Celery": "celer",
+          "Mustard": "hořčici",
+          "Sesame": "sezam",
+          "Sulphites": "siřičitany",
+          "Lupin": "vlčí bob",
+          "Molluscs": "měkkýše"
+        }
+      },
       "about": {
         "heading": "O klientovi {{name}}",
         "goal": "Cíl",

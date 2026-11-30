@@ -6,6 +6,8 @@ import { PLAN_BILLING_PATH } from '@/components/subscription/planLinks';
 import type { OnboardingDataDto } from '@/api/generated';
 import AboutClientCard from '@/components/client-plan-editor/AboutClientCard';
 import { formatCalendarDate, planEndDate, startHasArrived } from '@/components/client-plan-editor/clientPlanDates';
+import PlanAllergyBanner from '@/components/client-plan-editor/PlanAllergyBanner';
+import type { PlanAllergens } from '@/components/client-plan-editor/planAllergyMatches';
 import StartDatePicker from '@/components/client-plan-editor/StartDatePicker';
 import type { InfoPanelContext } from '@/components/plan-editor/PlanEditor';
 import type { PlanTargets } from '@/components/plan-editor/plan-editor-types';
@@ -92,7 +94,7 @@ function TargetField({ id, label, unit, value, max, disabled, onChange }: Target
   );
 }
 
-interface Props extends InfoPanelContext {
+interface Props extends InfoPanelContext, PlanAllergens {
   clientId: string;
   clientFirstName: string;
   /** From the client dashboard; undefined until the client has onboarding answers. */
@@ -118,6 +120,9 @@ export default function ClientPlanInfoPanel({
   savedStartDate,
   sourceTemplateId,
   outsidePlanNote = false,
+  clientAllergens,
+  foodAllergens,
+  recipeAllergens,
 }: Props) {
   const { t, i18n } = useTranslation();
   const baseId = useId();
@@ -171,6 +176,13 @@ export default function ClientPlanInfoPanel({
             </span>
           </p>
         )}
+        <PlanAllergyBanner
+          doc={doc}
+          clientFirstName={clientFirstName}
+          clientAllergens={clientAllergens}
+          foodAllergens={foodAllergens}
+          recipeAllergens={recipeAllergens}
+        />
         <div className="flex flex-col gap-1">
           <Label htmlFor={nameId}>
             {t('clientPlanEditor.info.name')} <span className="text-destructive">*</span>

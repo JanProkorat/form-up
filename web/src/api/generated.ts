@@ -31235,6 +31235,16 @@ Populated by the get endpoint only. */
     mealLocks?: MealLockDto[];
     /** Supplement recommendations attached to this plan. */
     supplements?: SupplementDto[];
+    /** Allergens the client declared in onboarding, distinct and in enum order. Empty when the client
+has no onboarding row or declared none. Populated by the get endpoint only; never stored. */
+    clientAllergens?: Allergen[];
+    /** Allergens of each food used in the plan, keyed by MealFood.FoodExternalId. A food whose
+document no longer exists is absent. Populated by the get endpoint only; never stored. */
+    foodAllergens?: { [key: string]: Allergen[]; };
+    /** Allergens of each recipe used in the plan (union of its ingredient foods), keyed by
+MealRecipe.RecipeId. A recipe whose document no longer exists is absent. Populated by the
+get endpoint only; never stored. */
+    recipeAllergens?: { [key: string]: Allergen[]; };
 }
 
 /** A single week within a nutrition plan. */
