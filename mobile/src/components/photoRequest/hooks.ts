@@ -97,7 +97,7 @@ export function useRequestProgress(request: PhotoRequest | undefined, options?: 
   return { progress, photos };
 }
 
-export type RequestCoach ={ name: string; first: string; role: CoachRole | undefined };
+export type RequestCoach = { name: string; first: string; role: CoachRole | undefined };
 
 /**
  * The coach behind a request: the name and role the request itself carries. A request without them (the role is

@@ -18460,7 +18460,10 @@ export class ApiClient {
 
         } else if (status === 400) {
             const _responseText = response.data;
-            return throwException("Invalid request, or blob URL not under the caller\'s unlinked prefix", status, _responseText, _headers);
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid request, or blob URL not under the caller\'s unlinked prefix", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
