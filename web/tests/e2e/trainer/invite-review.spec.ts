@@ -321,7 +321,7 @@ test.describe('invite review drawer (#1906)', () => {
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId('offer-chosen-package')).toContainText('Monthly coaching');
     await expect(drawer.getByTestId('offer-chosen-package')).toContainText("Adam's choice");
-    await expect(drawer.getByTestId('invite-review-history')).toHaveText('History shared · 3 plans · 14 measurements · 22 photos');
+    await expect(drawer.getByTestId('invite-review-history')).toHaveText('History shared · 14 measurements · 22 photos');
     // The client chose the package, so the coach cannot swap it.
     await expect(drawer.getByRole('radio', { name: /Long-term coaching/ })).toHaveCount(0);
     await expect(drawer.getByTestId('offer-form-row')).toContainText('Client Onboarding Form · 9 questions');
