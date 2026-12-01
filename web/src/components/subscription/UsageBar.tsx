@@ -10,6 +10,10 @@ interface Props {
   sizeClassName?: string;
   /** Forces the failure colour, e.g. for a payment problem. */
   danger?: boolean;
+  /** Fill colour while healthy. */
+  fillClassName?: string;
+  /** Fill colour when full or forced by `danger`. */
+  dangerFillClassName?: string;
   className?: string;
 }
 
@@ -20,6 +24,8 @@ export default function UsageBar({
   trackClassName = 'bg-sunken',
   sizeClassName = 'h-2 rounded-full',
   danger = false,
+  fillClassName = 'bg-training-bright',
+  dangerFillClassName = 'bg-error',
   className,
 }: Props) {
   const percent = limit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
@@ -28,7 +34,7 @@ export default function UsageBar({
   return (
     <span aria-hidden="true" className={cn('block overflow-hidden', sizeClassName, trackClassName, className)}>
       <span
-        className={cn('block h-full rounded-[inherit]', danger || full ? 'bg-error' : 'bg-training-bright')}
+        className={cn('block h-full rounded-[inherit]', danger || full ? dangerFillClassName : fillClassName)}
         style={{ width: `${percent}%` }}
       />
     </span>

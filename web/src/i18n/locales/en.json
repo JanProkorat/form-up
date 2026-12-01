@@ -524,9 +524,10 @@
       "overrideLocked": "Changing this check-in for one client comes with a higher plan."
     },
     "sidebar": {
-      "plan": "{{plan}} plan",
+      "planLabel": "Plan",
       "usage": "{{used}} of {{limit}} clients",
-      "unlimited": "Clients: {{count}} · no limit",
+      "clientCount_one": "{{count}} client",
+      "clientCount_other": "{{count}} clients",
       "aria": "{{plan}} plan, {{detail}}. Open plan and billing",
       "ariaLapsed": "{{plan}} plan, {{detail}}. Choose the clients to keep"
     },

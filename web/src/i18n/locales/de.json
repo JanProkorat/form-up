@@ -524,9 +524,10 @@
       "overrideLocked": "Diesen Check-in für einen einzelnen Klienten anzupassen, gehört zu einem höheren Tarif."
     },
     "sidebar": {
-      "plan": "Tarif {{plan}}",
+      "planLabel": "Tarif",
       "usage": "{{used}} von {{limit}} Klienten",
-      "unlimited": "Klienten: {{count}} · ohne Limit",
+      "clientCount_one": "{{count}} Klient",
+      "clientCount_other": "{{count}} Klienten",
       "aria": "Tarif {{plan}}, {{detail}}. Tarif und Abrechnung öffnen",
       "ariaLapsed": "Tarif {{plan}}, {{detail}}. Klienten zum Behalten auswählen"
     },
