@@ -55,7 +55,7 @@ public class ResendVerificationEndpoint(
             return;
         }
 
-        if (user.VerificationEmailsSent >= 4)
+        if (user.VerificationEmailsSent >= ApplicationUser.MaxVerificationEmails)
         {
             this.ThrowErrorWithCode(ErrorCodes.VerificationResendLimitReached, "Maximum number of verification emails reached.");
             return;
@@ -67,7 +67,7 @@ public class ResendVerificationEndpoint(
         await Send.OkAsync(new
         {
             message = "Verification email sent.",
-            remainingResends = 4 - user.VerificationEmailsSent
+            remainingResends = ApplicationUser.MaxVerificationEmails - user.VerificationEmailsSent
         }, ct);
     }
 }

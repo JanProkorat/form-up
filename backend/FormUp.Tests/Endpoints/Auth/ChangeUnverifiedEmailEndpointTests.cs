@@ -19,6 +19,7 @@ namespace FormUp.Tests.Endpoints.Auth;
 public class ChangeUnverifiedEmailEndpointTests(FitnessApiFactory factory)
 {
     private const string Route = "/auth/email";
+    private const string Password = "TestPass1!";
 
     private FakeEmailService EmailService => factory.Services.GetRequiredService<FakeEmailService>();
 
@@ -44,7 +45,7 @@ public class ChangeUnverifiedEmailEndpointTests(FitnessApiFactory factory)
     [Fact]
     public async Task Change_UnverifiedClient_UpdatesEmail_InvalidatesOldToken_AndSendsNewOne()
     {
-        var actor = await TestActors.Client(factory).Unverified().CreateAsync(TestContext.Current.CancellationToken);
+        var actor = await TestActors.Client(factory).Unverified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
         const string oldToken = "OLD-TOKEN-FOR-CHANGE-EMAIL-TEST";
 
         using (var scope = factory.Services.CreateScope())
@@ -62,7 +63,7 @@ public class ChangeUnverifiedEmailEndpointTests(FitnessApiFactory factory)
         var newEmail = UniqueEmail();
 
         var response = await actor.Http.PutAsJsonAsync(
-            Route, new { NewEmail = newEmail }, TestContext.Current.CancellationToken);
+            Route, new { NewEmail = newEmail, CurrentPassword = Password }, TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<ChangeUnverifiedEmailResponse>(
@@ -100,10 +101,10 @@ public class ChangeUnverifiedEmailEndpointTests(FitnessApiFactory factory)
     [Fact]
     public async Task Change_VerifiedAccount_Returns400_EmailAlreadyVerified()
     {
-        var actor = await TestActors.Client(factory).Verified().CreateAsync(TestContext.Current.CancellationToken);
+        var actor = await TestActors.Client(factory).Verified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
 
         var response = await actor.Http.PutAsJsonAsync(
-            Route, new { NewEmail = UniqueEmail() }, TestContext.Current.CancellationToken);
+            Route, new { NewEmail = UniqueEmail(), CurrentPassword = Password }, TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
@@ -113,11 +114,11 @@ public class ChangeUnverifiedEmailEndpointTests(FitnessApiFactory factory)
     [Fact]
     public async Task Change_AddressOfAnotherAccount_Returns400_EmailAlreadyInUse_AndKeepsEmail()
     {
-        var actor = await TestActors.Client(factory).Unverified().CreateAsync(TestContext.Current.CancellationToken);
-        var other = await TestActors.Client(factory).Unverified().CreateAsync(TestContext.Current.CancellationToken);
+        var actor = await TestActors.Client(factory).Unverified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
+        var other = await TestActors.Client(factory).Unverified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
 
         var response = await actor.Http.PutAsJsonAsync(
-            Route, new { NewEmail = other.Email.ToUpperInvariant() }, TestContext.Current.CancellationToken);
+            Route, new { NewEmail = other.Email.ToUpperInvariant(), CurrentPassword = Password }, TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
@@ -130,10 +131,10 @@ public class ChangeUnverifiedEmailEndpointTests(FitnessApiFactory factory)
     [Fact]
     public async Task Change_SameAddressInOtherCase_Returns400_EmailUnchanged()
     {
-        var actor = await TestActors.Client(factory).Unverified().CreateAsync(TestContext.Current.CancellationToken);
+        var actor = await TestActors.Client(factory).Unverified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
 
         var response = await actor.Http.PutAsJsonAsync(
-            Route, new { NewEmail = actor.Email.ToUpperInvariant() }, TestContext.Current.CancellationToken);
+            Route, new { NewEmail = actor.Email.ToUpperInvariant(), CurrentPassword = Password }, TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
@@ -143,12 +144,12 @@ public class ChangeUnverifiedEmailEndpointTests(FitnessApiFactory factory)
     [Fact]
     public async Task Change_LifetimeCapReached_Returns400_AndKeepsEmail_NoMailSent()
     {
-        var actor = await TestActors.Client(factory).Unverified().CreateAsync(TestContext.Current.CancellationToken);
+        var actor = await TestActors.Client(factory).Unverified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
         await SetVerificationEmailsSentAsync(actor.UserId, 4);
         var newEmail = UniqueEmail();
 
         var response = await actor.Http.PutAsJsonAsync(
-            Route, new { NewEmail = newEmail }, TestContext.Current.CancellationToken);
+            Route, new { NewEmail = newEmail, CurrentPassword = Password }, TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
@@ -161,11 +162,59 @@ public class ChangeUnverifiedEmailEndpointTests(FitnessApiFactory factory)
     [Fact]
     public async Task Change_InvalidAddress_Returns400()
     {
+        var actor = await TestActors.Client(factory).Unverified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
+
+        var response = await actor.Http.PutAsJsonAsync(
+            Route, new { NewEmail = "not-an-email", CurrentPassword = Password }, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Change_MissingPassword_Returns400_ReauthPasswordRequired_AndKeepsEmail()
+    {
+        var actor = await TestActors.Client(factory).Unverified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
+        var newEmail = UniqueEmail();
+
+        var response = await actor.Http.PutAsJsonAsync(
+            Route, new { NewEmail = newEmail }, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
+            .Should().Contain(ErrorCodes.ReauthPasswordRequired);
+
+        var user = await LoadUserAsync(actor.UserId);
+        user.Email.Should().Be(actor.Email);
+        user.VerificationEmailsSent.Should().Be(0);
+        EmailService.SentVerifications.Should().NotContain(v => v.Email == newEmail);
+    }
+
+    [Fact]
+    public async Task Change_WrongPassword_Returns400_InvalidCurrentPassword_EvenWhenAddressInUse()
+    {
+        var actor = await TestActors.Client(factory).Unverified().WithPassword(Password).CreateAsync(TestContext.Current.CancellationToken);
+        var other = await TestActors.Client(factory).Unverified().CreateAsync(TestContext.Current.CancellationToken);
+
+        var response = await actor.Http.PutAsJsonAsync(
+            Route, new { NewEmail = other.Email, CurrentPassword = "WrongPass1!" }, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        body.Should().Contain(ErrorCodes.InvalidCurrentPassword);
+        body.Should().NotContain(ErrorCodes.EmailAlreadyInUse);
+        (await LoadUserAsync(actor.UserId)).Email.Should().Be(actor.Email);
+    }
+
+    [Fact]
+    public async Task Change_AccountWithoutPassword_Returns400_PasswordNotSet()
+    {
         var actor = await TestActors.Client(factory).Unverified().CreateAsync(TestContext.Current.CancellationToken);
 
         var response = await actor.Http.PutAsJsonAsync(
-            Route, new { NewEmail = "not-an-email" }, TestContext.Current.CancellationToken);
+            Route, new { NewEmail = UniqueEmail(), CurrentPassword = Password }, TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
+            .Should().Contain(ErrorCodes.PasswordNotSet);
     }
 }

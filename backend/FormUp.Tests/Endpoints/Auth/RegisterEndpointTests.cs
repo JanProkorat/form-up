@@ -1,5 +1,6 @@
 using FastEndpoints;
 using FluentAssertions;
+using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Features.Auth.Register;
@@ -63,7 +64,11 @@ public class RegisterEndpointTests
     public async Task HandleAsync_DuplicateEmail_ThrowsValidationError()
     {
         _userManager.CreateAsync(Arg.Any<ApplicationUser>(), Arg.Any<string>())
-            .Returns(IdentityResult.Failed(new IdentityError { Description = "Email already taken." }));
+            .Returns(IdentityResult.Failed(new IdentityError
+            {
+                Code = nameof(IdentityErrorDescriber.DuplicateEmail),
+                Description = "Email already taken.",
+            }));
 
         var ep = Factory.Create<RegisterEndpoint>(_userManager, _db, _audit, _tokenService, _logger, _coachEvents, TimeProvider.System);
 
@@ -80,7 +85,38 @@ public class RegisterEndpointTests
 
         var act = () => ep.HandleAsync(req, CancellationToken.None);
 
-        await act.Should().ThrowAsync<ValidationFailureException>();
+        var thrown = await act.Should().ThrowAsync<ValidationFailureException>();
+        thrown.Which.Failures.Should().ContainSingle(f => f.ErrorCode == ErrorCodes.EmailAlreadyInUse);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OtherIdentityError_KeepsDescriptionWithoutCode()
+    {
+        _userManager.CreateAsync(Arg.Any<ApplicationUser>(), Arg.Any<string>())
+            .Returns(IdentityResult.Failed(new IdentityError
+            {
+                Code = nameof(IdentityErrorDescriber.PasswordTooShort),
+                Description = "Password too short.",
+            }));
+
+        var ep = Factory.Create<RegisterEndpoint>(_userManager, _db, _audit, _tokenService, _logger, _coachEvents, TimeProvider.System);
+
+        var req = new RegisterRequest
+        {
+            Email = "short@example.com",
+            Password = "x",
+            ConfirmPassword = "x",
+            FirstName = "John",
+            LastName = "Doe",
+            Roles = new List<string> { "Client" },
+            GdprConsent = true
+        };
+
+        var act = () => ep.HandleAsync(req, CancellationToken.None);
+
+        var thrown = await act.Should().ThrowAsync<ValidationFailureException>();
+        thrown.Which.Failures.Should().ContainSingle(f => f.ErrorMessage == "Password too short.");
+        thrown.Which.Failures.Should().NotContain(f => f.ErrorCode == ErrorCodes.EmailAlreadyInUse);
     }
 
     [Fact]

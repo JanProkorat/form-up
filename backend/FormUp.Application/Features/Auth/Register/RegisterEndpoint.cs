@@ -71,6 +71,13 @@ public class RegisterEndpoint(
 
         if (!result.Succeeded)
         {
+            if (result.Errors.Any(e => e.Code is nameof(IdentityErrorDescriber.DuplicateEmail)
+                                           or nameof(IdentityErrorDescriber.DuplicateUserName)))
+            {
+                this.ThrowErrorWithCode(ErrorCodes.EmailAlreadyInUse, "Email address is already in use.");
+                return;
+            }
+
             foreach (var error in result.Errors)
             {
                 AddError(error.Description);

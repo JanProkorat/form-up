@@ -38,7 +38,7 @@ public class AuthFlowTests(FitnessApiFactory factory)
     }
 
     [Fact]
-    public async Task Register_WithDuplicateEmail_Returns400()
+    public async Task Register_WithDuplicateEmail_Returns400_EmailAlreadyInUse()
     {
         var client = factory.CreateClient();
         var email = UniqueEmail();
@@ -48,6 +48,8 @@ public class AuthFlowTests(FitnessApiFactory factory)
         var response = await TestHelpers.RegisterAsync(client, email, "TestPass1!", "Jane", "Doe", "Client");
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
+            .Should().Contain("EMAIL_ALREADY_IN_USE");
     }
 
     [Fact]
