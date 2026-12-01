@@ -62,7 +62,8 @@ export default function WeekTabs({ weekCount, current, readOnly, weekStatus, onS
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex min-w-56 flex-1 items-center gap-2">
       <Button
         type="button"
         variant="outline"
@@ -148,8 +149,9 @@ export default function WeekTabs({ weekCount, current, readOnly, weekStatus, onS
           {addLocked ? <Lock aria-hidden="true" /> : <Plus aria-hidden="true" />}
         </Button>
       )}
+      </div>
       {weekStatus && weekCount > 0 && (
-        <div className="flex shrink-0 items-center gap-3 text-meta whitespace-nowrap text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground [&>*]:whitespace-nowrap">
           {empty > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <StatusDot status="empty" />
