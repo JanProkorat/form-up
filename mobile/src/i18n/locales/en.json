@@ -1,7 +1,4 @@
 {
-  "app": {
-    "placeholder": "The app is getting ready"
-  },
   "launch": {
     "tagline": "Your plan. Together.",
     "a11yLabel": "Form Up. Your plan. Together."

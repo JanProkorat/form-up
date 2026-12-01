@@ -1,7 +1,4 @@
 {
-  "app": {
-    "placeholder": "Aplikace se připravuje"
-  },
   "launch": {
     "tagline": "Váš plán. Společně.",
     "a11yLabel": "Form Up. Váš plán. Společně."
