@@ -1892,8 +1892,8 @@ export default function PlanEditor({
               />
 
             {(range === 'week' || rows.length === 0) && (
-              <div className="flex items-center gap-4 px-6 py-3">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3">
+                <div className="flex-1">
                 <WeekTabs
                   weekCount={doc.weeks.length}
                   current={currentIndex}

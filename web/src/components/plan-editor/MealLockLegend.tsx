@@ -17,15 +17,15 @@ export default function MealLockLegend() {
     <ul
       data-testid="meal-lock-legend"
       aria-label={t('planEditor.locks.legend.label')}
-      className="flex shrink-0 items-center gap-3 text-meta whitespace-nowrap text-muted-foreground"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground"
     >
       {SWATCHES.map(({ state, key }) => (
-        <li key={key} className="flex items-center gap-1.5">
+        <li key={key} className="flex items-center gap-1.5 whitespace-nowrap">
           <span className={cn('size-3 rounded-xs border', lockedTileSurfaceClass(state))} aria-hidden="true" />
           {t(`planEditor.locks.legend.${key}`)}
         </li>
       ))}
-      <li className="flex items-center gap-1.5">
+      <li className="flex items-center gap-1.5 whitespace-nowrap">
         <Lock className="size-3" aria-hidden="true" />
         {t('planEditor.locks.legend.locked')}
       </li>
