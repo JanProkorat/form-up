@@ -18,8 +18,10 @@ export default function VerifiedScreen() {
   const styles = makeStyles(theme);
   const { data: profile } = useProfile();
   const name = profile?.firstName?.trim();
-  // Coaches get the same confirmation but not the client-only next steps.
+  // Coaches and clients who already finished onboarding get the same confirmation
+  // but not the new-account next steps.
   const isClient = profile ? isClientProfile(profile) : true;
+  const showNextSteps = isClient && !profile?.isOnboardingComplete;
 
   return (
     <Screen contentStyle={styles.content}>
@@ -33,10 +35,10 @@ export default function VerifiedScreen() {
             {name ? t('verified.welcome', { name }) : t('verified.welcomeAnonymous')}
           </Text>
         </View>
-        {isClient ? <VerifiedNextSteps /> : null}
+        {showNextSteps ? <VerifiedNextSteps /> : null}
       </View>
       <Button
-        label={isClient ? t('verified.cta') : t('verified.continue')}
+        label={showNextSteps ? t('verified.cta') : t('verified.continue')}
         onPress={() => useAuthStore.getState().acknowledgeVerified()}
       />
     </Screen>
