@@ -989,7 +989,11 @@ public class StripeWebhookEndpointTests(FitnessApiFactory factory)
         return scenario;
     }
 
-    private static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    /// <summary>The test's clock instant in Unix seconds, read once on first use (#2459).</summary>
+    private long? frozenNow;
+
+    /// <summary>The test's clock instant in Unix seconds, read once on first use so every read in one test agrees (#2459).</summary>
+    private long Now => frozenNow ??= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
     private async Task AssertBoughtPlanReplacedGiftAsync(Scenario scenario)
     {
