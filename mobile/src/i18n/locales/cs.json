@@ -1207,8 +1207,10 @@
     "explainStart": "Přesuneme váš účet na novou adresu a pošleme nový odkaz. Odkaz odeslaný na",
     "explainEnd": "přestane fungovat.",
     "newEmail": "Nová e-mailová adresa",
+    "password": "Vaše heslo",
     "submit": "Poslat nový odkaz",
     "errors": {
+      "wrongPassword": "Heslo není správné.",
       "alreadyInUse": "Tato e-mailová adresa se už používá.",
       "unchanged": "Tuto adresu už máme. Zadejte jinou.",
       "limitReached": "Dosáhli jste limitu ověřovacích e-mailů. Podívejte se do složky se spamem.",
@@ -1236,6 +1238,11 @@
       "network": "Server není dostupný. Zkontrolujte připojení a zkuste to znovu.",
       "rateLimited": "Příliš mnoho pokusů. Zkuste to za chvíli znovu.",
       "generic": "Něco se pokazilo. Zkuste to prosím znovu."
+    },
+    "profileError": {
+      "title": "Váš e-mail je ověřen",
+      "body": "Nepodařilo se načíst váš účet, abychom vše dokončili. Zkontrolujte připojení a zkuste to znovu.",
+      "retry": "Zkusit znovu"
     },
     "emailLabel": "E-mail",
     "emailPlaceholder": "jmeno@example.com",

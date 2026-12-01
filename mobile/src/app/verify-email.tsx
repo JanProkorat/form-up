@@ -42,7 +42,9 @@ type VerifyOutcome =
 type ViewState =
   | { step: 'verifying' }
   | { step: 'confirmed'; account: VerifiedAccount; endsOtherSession: boolean }
-  | { step: 'failed'; failure: VerifyFailure };
+  | { step: 'failed'; failure: VerifyFailure }
+  /** Verified while signed in, but the session's profile could not be loaded to tell whose link it was. */
+  | { step: 'profileError' };
 
 /** One request per token for the lifetime of the app, so remounts and StrictMode never repeat it. */
 const verifications = new Map<string, Promise<VerifyOutcome>>();
@@ -104,7 +106,9 @@ async function settle(outcome: VerifyOutcome, queryClient: QueryClient): Promise
 
   if (signedIn) {
     const profile = await loadProfile(queryClient, false);
-    if (sameAddress(profile?.email, outcome.account.email)) {
+    // Without the profile we cannot tell whose link this was; never treat that as another account.
+    if (!profile) return { step: 'profileError' };
+    if (sameAddress(profile.email, outcome.account.email)) {
       await queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
       return { step: 'verifying' };
     }
@@ -143,6 +147,12 @@ export default function VerifyEmailScreen() {
 
   const retry = () => {
     verifications.delete(token);
+    setState({ step: 'verifying' });
+    setAttempt((current) => current + 1);
+  };
+
+  // The token was already consumed: keep the cached verification and only re-run settle.
+  const retryProfile = () => {
     setState({ step: 'verifying' });
     setAttempt((current) => current + 1);
   };
@@ -193,6 +203,28 @@ export default function VerifyEmailScreen() {
           {account.roles.includes(ROLE_CLIENT) ? <VerifiedNextSteps /> : null}
         </View>
         <Button label={t('verifyLink.signIn')} onPress={() => void goToSignIn()} />
+      </Screen>
+    );
+  }
+
+  if (view.step === 'profileError') {
+    return (
+      <Screen scroll contentStyle={styles.scrollContent}>
+        <View style={styles.topBar}>
+          <BackButton label={t('checkEmail.backSignOut')} onPress={leave} />
+        </View>
+        <View style={styles.main}>
+          <View style={styles.hero}>
+            <HeroIcon symbol="checkmark" tone="success" />
+            <Text variant="title" accessibilityRole="header" style={styles.centered}>
+              {t('verifyLink.profileError.title')}
+            </Text>
+            <Text variant="body" color="ink2" style={styles.centered}>
+              {t('verifyLink.profileError.body')}
+            </Text>
+          </View>
+        </View>
+        <Button label={t('verifyLink.profileError.retry')} onPress={retryProfile} />
       </Screen>
     );
   }
