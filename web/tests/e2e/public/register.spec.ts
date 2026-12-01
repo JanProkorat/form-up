@@ -227,12 +227,9 @@ test('a successful registration reaches the check-your-email state, shows the ad
 test('a duplicate email surfaces a localized message and never the raw "already taken" string', async ({
   page,
 }) => {
-  // Regression: RegisterEndpoint has no machine-readable code for a
-  // duplicate email — it pipes ASP.NET Identity's raw English reason
-  // ("Email 'x' is already taken.") straight through. RegisterForm must
-  // pattern-match that reason and render a translated field error instead
-  // of leaking the untranslated string into the DOM (design-review finding,
-  // #1058).
+  // Regression: a duplicate email must render a translated field error, never
+  // the server's raw English reason (#1058). The backend sends
+  // EMAIL_ALREADY_IN_USE since #1529.
   await page.goto('/register');
   await fillValidRegisterForm(page, DUPLICATE_EMAIL);
   await page.getByRole('checkbox').check();

@@ -32,13 +32,7 @@ interface RegisterFormValues {
   healthDataConsent: boolean;
 }
 
-/**
- * RegisterEndpoint has no machine-readable code for a duplicate email — it
- * pipes ASP.NET Identity's IdentityResult errors through as a bare English
- * `errors[].reason` (e.g. "Email 'x' is already taken."). Match it
- * heuristically rather than looking up an `apiErrors.*` translation key
- * (see `api/auth.ts#register`).
- */
+/** Error code RegisterEndpoint returns for an address that already has an account. */
 const DUPLICATE_EMAIL_CODE = 'EMAIL_ALREADY_IN_USE';
 
 /**
