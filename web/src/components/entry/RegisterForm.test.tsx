@@ -130,6 +130,27 @@ describe('RegisterForm invite link', () => {
     expect(bodies[0]).not.toHaveProperty('inviteToken');
   });
 
+  it('shows the localized duplicate-email error on the email field for EMAIL_ALREADY_IN_USE', async () => {
+    server.use(
+      http.post(apiUrl('/auth/register'), () =>
+        HttpResponse.json(
+          {
+            statusCode: 400,
+            message: 'One or more errors occurred!',
+            errors: [{ name: 'generalErrors', reason: 'EMAIL_ALREADY_IN_USE' }],
+          },
+          { status: 400 },
+        ),
+      ),
+    );
+    const { user } = renderWithProviders(<RegisterForm />, { initialEntries: ['/register?role=client'] });
+
+    await fillAndSubmit(user, 'taken@example.com');
+
+    expect(await screen.findByText('This email is already registered.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('does not resolve anything without an invite parameter', () => {
     const resolveCalls = serveResolve('ok');
     renderWithProviders(<RegisterForm />, { initialEntries: ['/register'] });

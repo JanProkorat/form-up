@@ -39,7 +39,7 @@ interface RegisterFormValues {
  * heuristically rather than looking up an `apiErrors.*` translation key
  * (see `api/auth.ts#register`).
  */
-const DUPLICATE_EMAIL_PATTERN = /already taken|already registered/i;
+const DUPLICATE_EMAIL_CODE = 'EMAIL_ALREADY_IN_USE';
 
 /**
  * Grows/fades its children in and out while staying mounted. Collapsed it is
@@ -195,7 +195,7 @@ export default function RegisterForm() {
     onError: (error) => {
       if (axios.isAxiosError(error) && error.response?.status === 400) {
         const reason = getErrorCode(error) ?? '';
-        if (DUPLICATE_EMAIL_PATTERN.test(reason)) {
+        if (reason === DUPLICATE_EMAIL_CODE) {
           setError('email', {
             type: 'server',
             message: t('entry.register.errors.duplicateEmail'),
@@ -208,7 +208,7 @@ export default function RegisterForm() {
   const resolveBannerErrorMessage = (error: unknown): string | null => {
     if (axios.isAxiosError(error)) {
       const reason = getErrorCode(error) ?? '';
-      if (error.response?.status === 400 && DUPLICATE_EMAIL_PATTERN.test(reason)) {
+      if (error.response?.status === 400 && reason === DUPLICATE_EMAIL_CODE) {
         // Rendered on the email field instead — see registerMutation.onError above.
         return null;
       }

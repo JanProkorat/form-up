@@ -211,13 +211,15 @@ export async function resetPassword(payload: ResetPasswordRequest): Promise<void
  * as a per-request `Authorization: Bearer` header. `lib/api.ts` attachToken
  * overrides that header when the auth store holds a token, so this throws if
  * the store has one. Failure codes (`getErrorCode`): EMAIL_ALREADY_IN_USE,
- * EMAIL_UNCHANGED, EMAIL_ALREADY_VERIFIED, VERIFICATION_RESEND_LIMIT_REACHED.
+ * EMAIL_UNCHANGED, EMAIL_ALREADY_VERIFIED, VERIFICATION_RESEND_LIMIT_REACHED,
+ * REAUTH_PASSWORD_REQUIRED, INVALID_CURRENT_PASSWORD, PASSWORD_NOT_SET.
  */
 export async function changeUnverifiedEmail(
   accessToken: string,
-  newEmail: string
+  newEmail: string,
+  currentPassword: string
 ): Promise<ChangeUnverifiedEmailResponse> {
-  const payload: ChangeUnverifiedEmailRequest = { newEmail };
+  const payload: ChangeUnverifiedEmailRequest = { newEmail, currentPassword };
   const { data } = await api.put<ChangeUnverifiedEmailResponse>(
     '/auth/email',
     payload,
