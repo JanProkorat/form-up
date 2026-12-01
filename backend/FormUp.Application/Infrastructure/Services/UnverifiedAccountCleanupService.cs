@@ -19,7 +19,8 @@ namespace FormUp.Application.Infrastructure.Services;
 /// <summary>
 /// Deletes accounts whose email was never verified within the retention window, together with everything
 /// they own (links, chats, photos, and for coaches their plans, templates and notes). Admins are never
-/// touched. Each user is removed in its own scope so one failure leaves no dirty state.
+/// touched. Each user is removed in its own scope. Mongo data is deleted before the Postgres transaction, so a
+/// failed Postgres step leaves the account without its Mongo data until the next weekly run.
 ///
 /// <para>Runs once a week, never at startup. Keys: <c>Auth:UnverifiedAccountRetentionDays</c> (7),
 /// <c>Auth:UnverifiedAccountCleanupDay</c> (Sunday), <c>Auth:UnverifiedAccountCleanupTime</c> (01:00) and

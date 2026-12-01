@@ -44,7 +44,7 @@ export function ChangeEmailSheet({ visible, ...rest }: ChangeEmailSheetProps) {
   );
 }
 
-const FIELD_FAILURES: ChangeEmailFailure[] = ['alreadyInUse', 'invalid'];
+const EMAIL_FAILURES: ChangeEmailFailure[] = ['alreadyInUse', 'invalid'];
 
 function SheetContent({
   currentEmail,
@@ -58,9 +58,11 @@ function SheetContent({
   const insets = useSafeAreaInsets();
   const styles = makeStyles(theme, insets);
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   const mutation = useMutation({
-    mutationFn: changeUnverifiedEmail,
+    mutationFn: (input: { newEmail: string; currentPassword: string }) =>
+      changeUnverifiedEmail(input.newEmail, input.currentPassword),
     onSuccess: onChanged,
     onError: (error) => {
       const failure = classifyChangeEmailError(error);
@@ -74,11 +76,13 @@ function SheetContent({
 
   const address = email.trim();
   const canSubmit =
-    EMAIL_PATTERN.test(address) && normalize(address) !== normalize(currentEmail);
+    EMAIL_PATTERN.test(address) &&
+    normalize(address) !== normalize(currentEmail) &&
+    password.length > 0;
 
   const submit = () => {
     if (mutation.isPending || mutation.isSuccess || !canSubmit) return;
-    mutation.mutate(address);
+    mutation.mutate({ newEmail: address, currentPassword: password });
   };
 
   return (
@@ -118,7 +122,7 @@ function SheetContent({
             setEmail(value);
             if (mutation.isError) mutation.reset();
           }}
-          invalid={failure !== null && FIELD_FAILURES.includes(failure)}
+          invalid={failure !== null && EMAIL_FAILURES.includes(failure)}
           autoFocus
           keyboardType="email-address"
           autoCapitalize="none"
@@ -126,6 +130,22 @@ function SheetContent({
           autoComplete="email"
           textContentType="emailAddress"
           maxLength={100}
+          returnKeyType="next"
+        />
+        <Input
+          label={t('changeEmail.password')}
+          value={password}
+          onChangeText={(value) => {
+            setPassword(value);
+            if (mutation.isError) mutation.reset();
+          }}
+          invalid={failure === 'wrongPassword'}
+          secureTextEntry
+          maxLength={100}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="current-password"
+          textContentType="password"
           returnKeyType="send"
           onSubmitEditing={submit}
         />

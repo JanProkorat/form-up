@@ -14,6 +14,13 @@ import { Label } from '@/components/ui/label';
 /** Mirrors the server validator's cap on the new address. */
 const MAX_EMAIL_LENGTH = 100;
 
+/** Re-authentication failures of the change call: shown as the generic banner. */
+const REAUTH_CODES: ReadonlySet<string> = new Set([
+  'REAUTH_PASSWORD_REQUIRED',
+  'INVALID_CURRENT_PASSWORD',
+  'PASSWORD_NOT_SET',
+]);
+
 interface ChangeEmailFormProps {
   /** Address the account currently has (the one the dead link went to). */
   email: string;
@@ -86,7 +93,7 @@ export default function ChangeEmailForm({
         throw new SignInFailedError(null);
       }
       try {
-        await changeUnverifiedEmail(session.accessToken, newEmail);
+        await changeUnverifiedEmail(session.accessToken, newEmail, password);
       } finally {
         if (session.refreshToken) {
           // Best effort, also after a failed change: never masks the change result.
@@ -103,6 +110,7 @@ export default function ChangeEmailForm({
       if (code === 'VERIFICATION_RESEND_LIMIT_REACHED' || code === 'EMAIL_ALREADY_VERIFIED') {
         return; // shown as a banner
       }
+      if (REAUTH_CODES.has(code ?? '')) return; // generic banner, not a field error
       const key =
         code === 'EMAIL_ALREADY_IN_USE'
           ? 'taken'
@@ -127,6 +135,9 @@ export default function ChangeEmailForm({
         (code === 'VERIFICATION_RESEND_LIMIT_REACHED' || code === 'EMAIL_ALREADY_VERIFIED')
       ) {
         return getApiErrorMessage(cause, 'entry.register.changeEmail.generic');
+      }
+      if (cause.response.status === 400 && REAUTH_CODES.has(code ?? '')) {
+        return t('entry.register.changeEmail.generic');
       }
       if (cause.response.status === 400) return null; // inline on the field
     }

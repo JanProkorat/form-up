@@ -1157,8 +1157,10 @@
     "explainStart": "We'll move your account to the new address and send a fresh link. The link sent to",
     "explainEnd": "stops working.",
     "newEmail": "New email address",
+    "password": "Your password",
     "submit": "Send new link",
     "errors": {
+      "wrongPassword": "That password isn't correct.",
       "alreadyInUse": "This email address is already in use.",
       "unchanged": "That's the address we already have. Enter a different one.",
       "limitReached": "You've reached the limit of verification emails. Check your spam folder.",
@@ -1186,6 +1188,11 @@
       "network": "Can't reach the server. Check your connection and try again.",
       "rateLimited": "Too many attempts. Please try again in a moment.",
       "generic": "Something went wrong. Please try again."
+    },
+    "profileError": {
+      "title": "Your email is verified",
+      "body": "We couldn't load your account to finish up. Check your connection and try again.",
+      "retry": "Try again"
     },
     "emailLabel": "Email",
     "emailPlaceholder": "you@example.com",

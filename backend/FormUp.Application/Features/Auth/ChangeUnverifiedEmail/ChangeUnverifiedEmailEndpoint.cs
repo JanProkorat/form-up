@@ -24,8 +24,6 @@ public class ChangeUnverifiedEmailEndpoint(
     ILogger<ChangeUnverifiedEmailEndpoint> logger)
     : Endpoint<ChangeUnverifiedEmailRequest, ChangeUnverifiedEmailResponse>
 {
-    private const int MaxVerificationEmails = 4;
-
     /// <inheritdoc />
     public override void Configure()
     {
@@ -39,7 +37,10 @@ public class ChangeUnverifiedEmailEndpoint(
             s.Response<ChangeUnverifiedEmailResponse>(StatusCodes.Status200OK, "Email changed, verification email sent");
             s.Response<ProblemDetails>(
                 StatusCodes.Status400BadRequest,
-                "Invalid address, already verified, unchanged, in use, or resend limit reached");
+                "Invalid address, already verified (EMAIL_ALREADY_VERIFIED), no password set (PASSWORD_NOT_SET), "
+                + "password missing (REAUTH_PASSWORD_REQUIRED) or wrong (INVALID_CURRENT_PASSWORD), "
+                + "unchanged (EMAIL_UNCHANGED), in use (EMAIL_ALREADY_IN_USE), or resend limit reached "
+                + "(VERIFICATION_RESEND_LIMIT_REACHED)");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status404NotFound, "Caller's account no longer exists");
             s.Response(StatusCodes.Status429TooManyRequests, "Rate limit exceeded");
@@ -68,7 +69,7 @@ public class ChangeUnverifiedEmailEndpoint(
         var newEmail = req.NewEmail.Trim();
         var oldEmail = user.Email;
 
-        await EnsureChangeAllowedAsync(user, newEmail);
+        await EnsureChangeAllowedAsync(user, newEmail, req.CurrentPassword);
 
         user.Email = newEmail;
         user.UserName = newEmail;
@@ -118,15 +119,31 @@ public class ChangeUnverifiedEmailEndpoint(
         await Send.OkAsync(new ChangeUnverifiedEmailResponse
         {
             Email = newEmail,
-            RemainingResends = Math.Max(0, MaxVerificationEmails - user.VerificationEmailsSent),
+            RemainingResends = Math.Max(0, ApplicationUser.MaxVerificationEmails - user.VerificationEmailsSent),
         }, ct);
     }
 
-    private async Task EnsureChangeAllowedAsync(ApplicationUser user, string newEmail)
+    private async Task EnsureChangeAllowedAsync(ApplicationUser user, string newEmail, string currentPassword)
     {
         if (user.EmailConfirmed)
         {
             this.ThrowErrorWithCode(ErrorCodes.EmailAlreadyVerified, "Email is already verified.");
+        }
+
+        // Re-authenticate before any lookup so a token without the password cannot probe which addresses exist.
+        if (user.PasswordHash is null)
+        {
+            this.ThrowErrorWithCode(ErrorCodes.PasswordNotSet, "This account has no password set.");
+        }
+
+        if (string.IsNullOrEmpty(currentPassword))
+        {
+            this.ThrowErrorWithCode(ErrorCodes.ReauthPasswordRequired, "The current password is required.");
+        }
+
+        if (!await userManager.CheckPasswordAsync(user, currentPassword))
+        {
+            this.ThrowErrorWithCode(ErrorCodes.InvalidCurrentPassword, "Current password is incorrect.");
         }
 
         if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
@@ -141,7 +158,7 @@ public class ChangeUnverifiedEmailEndpoint(
             this.ThrowErrorWithCode(ErrorCodes.EmailAlreadyInUse, "Email address is already in use.");
         }
 
-        if (user.VerificationEmailsSent >= MaxVerificationEmails)
+        if (user.VerificationEmailsSent >= ApplicationUser.MaxVerificationEmails)
         {
             this.ThrowErrorWithCode(
                 ErrorCodes.VerificationResendLimitReached, "Maximum number of verification emails reached.");

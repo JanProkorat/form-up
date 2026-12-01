@@ -151,7 +151,7 @@ describe('RegisterForm change email', () => {
       method: 'PUT',
       path: '/auth/email',
       auth: 'Bearer throwaway-access',
-      body: { newEmail: 'jan@coaching.com' },
+      body: { newEmail: 'jan@coaching.com', currentPassword: PASSWORD },
     });
     expect(logout).toMatchObject({
       method: 'POST',
@@ -243,6 +243,19 @@ describe('RegisterForm change email', () => {
     expect(await within(await screen.findByRole('alert')).findByText(message)).toBeInTheDocument();
     expect(screen.getByLabelText('New email address')).not.toHaveAttribute('aria-invalid', 'true');
   });
+
+  it.each(['REAUTH_PASSWORD_REQUIRED', 'INVALID_CURRENT_PASSWORD', 'PASSWORD_NOT_SET'])(
+    'shows %s as the generic banner, not a field error',
+    async (code) => {
+      serveBackend({ put: [{ status: 400, code }] });
+      const { user } = renderWithProviders(<RegisterForm />, { initialEntries: ['/register?role=client'] });
+      await registerAndOpenChange(user);
+      await change(user, 'other@example.com');
+
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      expect(screen.getByLabelText('New email address')).not.toHaveAttribute('aria-invalid', 'true');
+    }
+  );
 
   it('shows the rate-limit message on a 429 from the change request and does not retry', async () => {
     const backend = serveBackend({ put: [{ status: 429 }] });

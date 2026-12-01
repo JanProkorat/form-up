@@ -4,12 +4,7 @@ import type { RegisterRequest } from '@/api/generated';
 import { getErrorStatus, getProblemCode, isNetworkError } from '@/api/errors';
 import { ROLE_CLIENT } from '@/api/profile';
 
-/**
- * RegisterEndpoint has no machine-readable code for a duplicate email: it passes ASP.NET
- * Identity's English description through as `errors[].reason`.
- */
-const DUPLICATE_EMAIL_PATTERN = /already taken|already registered/i;
-
+const EMAIL_ALREADY_IN_USE = 'EMAIL_ALREADY_IN_USE';
 const VERIFICATION_RESEND_LIMIT_REACHED = 'VERIFICATION_RESEND_LIMIT_REACHED';
 const EMAIL_ALREADY_VERIFIED = 'EMAIL_ALREADY_VERIFIED';
 const INVALID_VERIFICATION_TOKEN = 'INVALID_VERIFICATION_TOKEN';
@@ -93,10 +88,8 @@ export function classifyRegisterError(error: unknown): RegisterFailure {
   if (isNetworkError(error)) return { kind: 'network' };
   const status = getErrorStatus(error);
   if (status === 429) return { kind: 'rateLimited' };
+  if (readResendCode(error) === EMAIL_ALREADY_IN_USE) return { kind: 'duplicateEmail' };
   const entries = readProblemEntries(error);
-  if (entries.some((entry) => DUPLICATE_EMAIL_PATTERN.test(entry.reason))) {
-    return { kind: 'duplicateEmail' };
-  }
   if (status === 400) {
     const fields = entries
       .map((entry) => FIELD_BY_NAME[entry.name.toLowerCase()])
@@ -180,11 +173,13 @@ export function classifyResendError(error: unknown): ResendFailure {
   }
 }
 
-const EMAIL_ALREADY_IN_USE = 'EMAIL_ALREADY_IN_USE';
 const EMAIL_UNCHANGED = 'EMAIL_UNCHANGED';
+const INVALID_CURRENT_PASSWORD = 'INVALID_CURRENT_PASSWORD';
+const REAUTH_PASSWORD_REQUIRED = 'REAUTH_PASSWORD_REQUIRED';
 
 export type ChangeEmailFailure =
   | 'alreadyInUse'
+  | 'wrongPassword'
   | 'unchanged'
   | 'alreadyVerified'
   | 'limitReached'
@@ -197,8 +192,11 @@ export type ChangeEmailFailure =
 export type ChangedEmail = { email: string | undefined; remainingResends: number | undefined };
 
 /** Moves the unverified account to a new address and sends a fresh verification link (PUT /auth/email). */
-export async function changeUnverifiedEmail(newEmail: string): Promise<ChangedEmail> {
-  const response = await api.changeUnverifiedEmailEndpoint({ newEmail });
+export async function changeUnverifiedEmail(
+  newEmail: string,
+  currentPassword: string,
+): Promise<ChangedEmail> {
+  const response = await api.changeUnverifiedEmailEndpoint({ newEmail, currentPassword });
   return { email: response.email, remainingResends: response.remainingResends };
 }
 
@@ -220,6 +218,9 @@ export function classifyChangeEmailError(error: unknown): ChangeEmailFailure {
   switch (readResendCode(error)) {
     case EMAIL_ALREADY_IN_USE:
       return 'alreadyInUse';
+    case INVALID_CURRENT_PASSWORD:
+    case REAUTH_PASSWORD_REQUIRED:
+      return 'wrongPassword';
     case EMAIL_UNCHANGED:
       return 'unchanged';
     case EMAIL_ALREADY_VERIFIED:

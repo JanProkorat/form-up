@@ -24887,7 +24887,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid address, already verified, unchanged, in use, or resend limit reached", status, _responseText, _headers, result400);
+            return throwException("Invalid address, already verified (EMAIL_ALREADY_VERIFIED), no password set (PASSWORD_NOT_SET), password missing (REAUTH_PASSWORD_REQUIRED) or wrong (INVALID_CURRENT_PASSWORD), unchanged (EMAIL_UNCHANGED), in use (EMAIL_ALREADY_IN_USE), or resend limit reached (VERIFICATION_RESEND_LIMIT_REACHED)", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -36347,6 +36347,8 @@ export interface ChangeUnverifiedEmailResponse {
 export interface ChangeUnverifiedEmailRequest {
     /** The corrected email address. */
     newEmail: string;
+    /** The account's current password, required to change the address. */
+    currentPassword?: string;
 }
 
 /** Response model for an anonymous resend-verification request. Deliberately generic — the same message is returned regardless of whether the email is registered, already verified, or has hit its resend cap, so the response body never becomes an account-existence oracle. */

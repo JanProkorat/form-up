@@ -1157,8 +1157,10 @@
     "explainStart": "Wir verschieben Ihr Konto auf die neue Adresse und senden einen neuen Link. Der Link an",
     "explainEnd": "funktioniert dann nicht mehr.",
     "newEmail": "Neue E-Mail-Adresse",
+    "password": "Ihr Passwort",
     "submit": "Neuen Link senden",
     "errors": {
+      "wrongPassword": "Dieses Passwort ist nicht korrekt.",
       "alreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet.",
       "unchanged": "Diese Adresse haben wir bereits. Geben Sie eine andere ein.",
       "limitReached": "Sie haben das Limit für Bestätigungs-E-Mails erreicht. Schauen Sie in Ihren Spam-Ordner.",
@@ -1186,6 +1188,11 @@
       "network": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "rateLimited": "Zu viele Versuche. Bitte versuchen Sie es gleich noch einmal.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    },
+    "profileError": {
+      "title": "Ihre E-Mail ist bestätigt",
+      "body": "Wir konnten Ihr Konto nicht laden, um den Vorgang abzuschließen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "retry": "Erneut versuchen"
     },
     "emailLabel": "E-Mail",
     "emailPlaceholder": "name@example.com",

@@ -67,6 +67,9 @@ public class ApplicationUser : IdentityUser<Guid>
     /// </summary>
     public ClientProfile? ClientProfile { get; set; }
 
+    /// <summary>Lifetime cap on verification emails per account, including the original.</summary>
+    public const int MaxVerificationEmails = 4;
+
     /// <summary>
     /// Number of verification emails sent to this user (including the original). Max 4.
     /// </summary>
