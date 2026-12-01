@@ -738,866 +738,1238 @@
   "h": 1200
  },
  {
-  "html": "web/35-01-page-inbox-c.html",
-  "png": "web/35-01-page-inbox-c.png",
+  "html": "web/35-01-page-client-training-c.html",
+  "png": "web/35-01-page-client-training-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-02-page-inbox-request-c.html",
-  "png": "web/35-02-page-inbox-request-c.png",
+  "html": "web/35-02-page-client-training-empty-c.html",
+  "png": "web/35-02-page-client-training-empty-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-03-page-inbox-invite-c.html",
-  "png": "web/35-03-page-inbox-invite-c.png",
+  "html": "web/35-03-page-client-training-blank-c.html",
+  "png": "web/35-03-page-client-training-blank-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-04-page-inbox-invite-states-c.html",
-  "png": "web/35-04-page-inbox-invite-states-c.png",
+  "html": "web/35-04-page-client-training-editor-c.html",
+  "png": "web/35-04-page-client-training-editor-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-05-page-client-training-day-c.html",
+  "png": "web/35-05-page-client-training-day-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-06-page-client-training-info-c.html",
+  "png": "web/35-06-page-client-training-info-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-07-page-client-training-start-over-c.html",
+  "png": "web/35-07-page-client-training-start-over-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-08-page-client-training-week-locked-c.html",
+  "png": "web/35-08-page-client-training-week-locked-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-09-page-client-training-end-c.html",
+  "png": "web/35-09-page-client-training-end-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-10-page-client-training-closed-c.html",
+  "png": "web/35-10-page-client-training-closed-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-01-page-client-training-d.html",
+  "png": "web/36-01-page-client-training-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-02-page-client-training-empty-d.html",
+  "png": "web/36-02-page-client-training-empty-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-03-page-client-training-blank-d.html",
+  "png": "web/36-03-page-client-training-blank-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-04-page-client-training-editor-d.html",
+  "png": "web/36-04-page-client-training-editor-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-05-page-client-training-day-d.html",
+  "png": "web/36-05-page-client-training-day-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-06-page-client-training-info-d.html",
+  "png": "web/36-06-page-client-training-info-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-07-page-client-training-start-over-d.html",
+  "png": "web/36-07-page-client-training-start-over-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-08-page-client-training-week-locked-d.html",
+  "png": "web/36-08-page-client-training-week-locked-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-09-page-client-training-end-d.html",
+  "png": "web/36-09-page-client-training-end-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-10-page-client-training-closed-d.html",
+  "png": "web/36-10-page-client-training-closed-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/37-01-page-inbox-c.html",
+  "png": "web/37-01-page-inbox-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/37-02-page-inbox-request-c.html",
+  "png": "web/37-02-page-inbox-request-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/37-03-page-inbox-invite-c.html",
+  "png": "web/37-03-page-inbox-invite-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/37-04-page-inbox-invite-states-c.html",
+  "png": "web/37-04-page-inbox-invite-states-c.png",
   "w": 860,
   "h": 600
  },
  {
-  "html": "web/36-01-page-inbox-d.html",
-  "png": "web/36-01-page-inbox-d.png",
+  "html": "web/38-01-page-inbox-d.html",
+  "png": "web/38-01-page-inbox-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-02-page-inbox-request-d.html",
-  "png": "web/36-02-page-inbox-request-d.png",
+  "html": "web/38-02-page-inbox-request-d.html",
+  "png": "web/38-02-page-inbox-request-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-03-page-inbox-invite-d.html",
-  "png": "web/36-03-page-inbox-invite-d.png",
+  "html": "web/38-03-page-inbox-invite-d.html",
+  "png": "web/38-03-page-inbox-invite-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-04-page-inbox-invite-states-d.html",
-  "png": "web/36-04-page-inbox-invite-states-d.png",
+  "html": "web/38-04-page-inbox-invite-states-d.html",
+  "png": "web/38-04-page-inbox-invite-states-d.png",
   "w": 860,
   "h": 600
  },
  {
-  "html": "web/37-01-page-invite-review-c.html",
-  "png": "web/37-01-page-invite-review-c.png",
+  "html": "web/39-01-page-invite-review-c.html",
+  "png": "web/39-01-page-invite-review-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/37-02-page-invite-no-package-c.html",
-  "png": "web/37-02-page-invite-no-package-c.png",
+  "html": "web/39-02-page-invite-no-package-c.html",
+  "png": "web/39-02-page-invite-no-package-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/37-03-page-invite-proposal-sent-c.html",
-  "png": "web/37-03-page-invite-proposal-sent-c.png",
+  "html": "web/39-03-page-invite-proposal-sent-c.html",
+  "png": "web/39-03-page-invite-proposal-sent-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/37-04-page-invite-discount-c.html",
-  "png": "web/37-04-page-invite-discount-c.png",
+  "html": "web/39-04-page-invite-discount-c.html",
+  "png": "web/39-04-page-invite-discount-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/37-05-page-invite-form-menu-c.html",
-  "png": "web/37-05-page-invite-form-menu-c.png",
+  "html": "web/39-05-page-invite-form-menu-c.html",
+  "png": "web/39-05-page-invite-form-menu-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/38-01-page-invite-review-d.html",
-  "png": "web/38-01-page-invite-review-d.png",
+  "html": "web/40-01-page-invite-review-d.html",
+  "png": "web/40-01-page-invite-review-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/38-02-page-invite-no-package-d.html",
-  "png": "web/38-02-page-invite-no-package-d.png",
+  "html": "web/40-02-page-invite-no-package-d.html",
+  "png": "web/40-02-page-invite-no-package-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/38-03-page-invite-proposal-sent-d.html",
-  "png": "web/38-03-page-invite-proposal-sent-d.png",
+  "html": "web/40-03-page-invite-proposal-sent-d.html",
+  "png": "web/40-03-page-invite-proposal-sent-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/38-04-page-invite-discount-d.html",
-  "png": "web/38-04-page-invite-discount-d.png",
+  "html": "web/40-04-page-invite-discount-d.html",
+  "png": "web/40-04-page-invite-discount-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/38-05-page-invite-form-menu-d.html",
-  "png": "web/38-05-page-invite-form-menu-d.png",
+  "html": "web/40-05-page-invite-form-menu-d.html",
+  "png": "web/40-05-page-invite-form-menu-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/39-01-page-check-ins-c.html",
-  "png": "web/39-01-page-check-ins-c.png",
+  "html": "web/41-01-page-check-ins-c.html",
+  "png": "web/41-01-page-check-ins-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/40-01-page-check-ins-d.html",
-  "png": "web/40-01-page-check-ins-d.png",
+  "html": "web/42-01-page-check-ins-d.html",
+  "png": "web/42-01-page-check-ins-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/41-01-page-forms-c.html",
-  "png": "web/41-01-page-forms-c.png",
+  "html": "web/43-01-page-forms-c.html",
+  "png": "web/43-01-page-forms-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/41-02-page-form-onboarding-c.html",
-  "png": "web/41-02-page-form-onboarding-c.png",
+  "html": "web/43-02-page-form-onboarding-c.html",
+  "png": "web/43-02-page-form-onboarding-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/41-03-page-form-check-in-c.html",
-  "png": "web/41-03-page-form-check-in-c.png",
+  "html": "web/43-03-page-form-check-in-c.html",
+  "png": "web/43-03-page-form-check-in-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/42-01-page-forms-d.html",
-  "png": "web/42-01-page-forms-d.png",
+  "html": "web/44-01-page-forms-d.html",
+  "png": "web/44-01-page-forms-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/42-02-page-form-onboarding-d.html",
-  "png": "web/42-02-page-form-onboarding-d.png",
+  "html": "web/44-02-page-form-onboarding-d.html",
+  "png": "web/44-02-page-form-onboarding-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/42-03-page-form-check-in-d.html",
-  "png": "web/42-03-page-form-check-in-d.png",
+  "html": "web/44-03-page-form-check-in-d.html",
+  "png": "web/44-03-page-form-check-in-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/43-01-page-recipes-c.html",
-  "png": "web/43-01-page-recipes-c.png",
+  "html": "web/45-01-page-recipes-c.html",
+  "png": "web/45-01-page-recipes-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/43-02-page-recipes-table-c.html",
-  "png": "web/43-02-page-recipes-table-c.png",
+  "html": "web/45-02-page-recipes-table-c.html",
+  "png": "web/45-02-page-recipes-table-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/43-03-page-recipe-drawer-tabs-c.html",
-  "png": "web/43-03-page-recipe-drawer-tabs-c.png",
+  "html": "web/45-03-page-recipe-drawer-tabs-c.html",
+  "png": "web/45-03-page-recipe-drawer-tabs-c.png",
   "w": 5940,
   "h": 928
  },
  {
-  "html": "web/44-01-page-recipes-d.html",
-  "png": "web/44-01-page-recipes-d.png",
+  "html": "web/46-01-page-recipes-d.html",
+  "png": "web/46-01-page-recipes-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/44-02-page-recipes-table-d.html",
-  "png": "web/44-02-page-recipes-table-d.png",
+  "html": "web/46-02-page-recipes-table-d.html",
+  "png": "web/46-02-page-recipes-table-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/44-03-page-recipe-drawer-tabs-d.html",
-  "png": "web/44-03-page-recipe-drawer-tabs-d.png",
+  "html": "web/46-03-page-recipe-drawer-tabs-d.html",
+  "png": "web/46-03-page-recipe-drawer-tabs-d.png",
   "w": 5940,
   "h": 928
  },
  {
-  "html": "web/45-01-page-ingredients-c.html",
-  "png": "web/45-01-page-ingredients-c.png",
+  "html": "web/47-01-page-ingredients-c.html",
+  "png": "web/47-01-page-ingredients-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/45-02-page-ingredient-drawer-c.html",
-  "png": "web/45-02-page-ingredient-drawer-c.png",
+  "html": "web/47-02-page-ingredient-drawer-c.html",
+  "png": "web/47-02-page-ingredient-drawer-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/46-01-page-ingredients-d.html",
-  "png": "web/46-01-page-ingredients-d.png",
+  "html": "web/48-01-page-ingredients-d.html",
+  "png": "web/48-01-page-ingredients-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/46-02-page-ingredient-drawer-d.html",
-  "png": "web/46-02-page-ingredient-drawer-d.png",
+  "html": "web/48-02-page-ingredient-drawer-d.html",
+  "png": "web/48-02-page-ingredient-drawer-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-01-page-templates-c.html",
-  "png": "web/47-01-page-templates-c.png",
+  "html": "web/49-01-page-templates-c.html",
+  "png": "web/49-01-page-templates-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-02-page-template-new-c.html",
-  "png": "web/47-02-page-template-new-c.png",
+  "html": "web/49-02-page-template-new-c.html",
+  "png": "web/49-02-page-template-new-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-03-page-template-editor-empty-c.html",
-  "png": "web/47-03-page-template-editor-empty-c.png",
+  "html": "web/49-03-page-template-editor-empty-c.html",
+  "png": "web/49-03-page-template-editor-empty-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-04-page-template-editor-c.html",
-  "png": "web/47-04-page-template-editor-c.png",
+  "html": "web/49-04-page-template-editor-c.html",
+  "png": "web/49-04-page-template-editor-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-05-page-template-meal-c.html",
-  "png": "web/47-05-page-template-meal-c.png",
+  "html": "web/49-05-page-template-meal-c.html",
+  "png": "web/49-05-page-template-meal-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-06-page-template-nutrition-c.html",
-  "png": "web/47-06-page-template-nutrition-c.png",
+  "html": "web/49-06-page-template-nutrition-c.html",
+  "png": "web/49-06-page-template-nutrition-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-07-page-template-day-c.html",
-  "png": "web/47-07-page-template-day-c.png",
+  "html": "web/49-07-page-template-day-c.html",
+  "png": "web/49-07-page-template-day-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-08-page-template-day-add-meal-c.html",
-  "png": "web/47-08-page-template-day-add-meal-c.png",
+  "html": "web/49-08-page-template-day-add-meal-c.html",
+  "png": "web/49-08-page-template-day-add-meal-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-09-page-template-card-drop-c.html",
-  "png": "web/47-09-page-template-card-drop-c.png",
+  "html": "web/49-09-page-template-card-drop-c.html",
+  "png": "web/49-09-page-template-card-drop-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-10-page-template-library-info-c.html",
-  "png": "web/47-10-page-template-library-info-c.png",
+  "html": "web/49-10-page-template-library-info-c.html",
+  "png": "web/49-10-page-template-library-info-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-11-page-template-info-c.html",
-  "png": "web/47-11-page-template-info-c.png",
+  "html": "web/49-11-page-template-info-c.html",
+  "png": "web/49-11-page-template-info-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/47-12-page-template-library-filters-c.html",
-  "png": "web/47-12-page-template-library-filters-c.png",
+  "html": "web/49-12-page-template-library-filters-c.html",
+  "png": "web/49-12-page-template-library-filters-c.png",
   "w": 2940,
   "h": 928
  },
  {
-  "html": "web/47-13-page-template-row-remove-c.html",
-  "png": "web/47-13-page-template-row-remove-c.png",
+  "html": "web/49-13-page-template-row-remove-c.html",
+  "png": "web/49-13-page-template-row-remove-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-01-page-templates-d.html",
-  "png": "web/48-01-page-templates-d.png",
+  "html": "web/50-01-page-templates-d.html",
+  "png": "web/50-01-page-templates-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-02-page-template-new-d.html",
-  "png": "web/48-02-page-template-new-d.png",
+  "html": "web/50-02-page-template-new-d.html",
+  "png": "web/50-02-page-template-new-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-03-page-template-editor-empty-d.html",
-  "png": "web/48-03-page-template-editor-empty-d.png",
+  "html": "web/50-03-page-template-editor-empty-d.html",
+  "png": "web/50-03-page-template-editor-empty-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-04-page-template-editor-d.html",
-  "png": "web/48-04-page-template-editor-d.png",
+  "html": "web/50-04-page-template-editor-d.html",
+  "png": "web/50-04-page-template-editor-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-05-page-template-meal-d.html",
-  "png": "web/48-05-page-template-meal-d.png",
+  "html": "web/50-05-page-template-meal-d.html",
+  "png": "web/50-05-page-template-meal-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-06-page-template-nutrition-d.html",
-  "png": "web/48-06-page-template-nutrition-d.png",
+  "html": "web/50-06-page-template-nutrition-d.html",
+  "png": "web/50-06-page-template-nutrition-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-07-page-template-day-d.html",
-  "png": "web/48-07-page-template-day-d.png",
+  "html": "web/50-07-page-template-day-d.html",
+  "png": "web/50-07-page-template-day-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-08-page-template-day-add-meal-d.html",
-  "png": "web/48-08-page-template-day-add-meal-d.png",
+  "html": "web/50-08-page-template-day-add-meal-d.html",
+  "png": "web/50-08-page-template-day-add-meal-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-09-page-template-card-drop-d.html",
-  "png": "web/48-09-page-template-card-drop-d.png",
+  "html": "web/50-09-page-template-card-drop-d.html",
+  "png": "web/50-09-page-template-card-drop-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-10-page-template-library-info-d.html",
-  "png": "web/48-10-page-template-library-info-d.png",
+  "html": "web/50-10-page-template-library-info-d.html",
+  "png": "web/50-10-page-template-library-info-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-11-page-template-info-d.html",
-  "png": "web/48-11-page-template-info-d.png",
+  "html": "web/50-11-page-template-info-d.html",
+  "png": "web/50-11-page-template-info-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/48-12-page-template-library-filters-d.html",
-  "png": "web/48-12-page-template-library-filters-d.png",
+  "html": "web/50-12-page-template-library-filters-d.html",
+  "png": "web/50-12-page-template-library-filters-d.png",
   "w": 2940,
   "h": 928
  },
  {
-  "html": "web/48-13-page-template-row-remove-d.html",
-  "png": "web/48-13-page-template-row-remove-d.png",
+  "html": "web/50-13-page-template-row-remove-d.html",
+  "png": "web/50-13-page-template-row-remove-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/49-01-page-packages-c.html",
-  "png": "web/49-01-page-packages-c.png",
+  "html": "web/51-01-page-exercises-c.html",
+  "png": "web/51-01-page-exercises-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/51-02-page-exercise-drawer-c.html",
+  "png": "web/51-02-page-exercise-drawer-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/52-01-page-exercises-d.html",
+  "png": "web/52-01-page-exercises-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/52-02-page-exercise-drawer-d.html",
+  "png": "web/52-02-page-exercise-drawer-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/53-01-page-workouts-c.html",
+  "png": "web/53-01-page-workouts-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/53-02-page-workouts-table-c.html",
+  "png": "web/53-02-page-workouts-table-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/53-03-page-workout-new-c.html",
+  "png": "web/53-03-page-workout-new-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/53-04-page-workout-new-formats-c.html",
+  "png": "web/53-04-page-workout-new-formats-c.png",
+  "w": 5940,
+  "h": 928
+ },
+ {
+  "html": "web/53-05-page-workout-editor-c.html",
+  "png": "web/53-05-page-workout-editor-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/53-06-page-workout-editor-formats-c.html",
+  "png": "web/53-06-page-workout-editor-formats-c.png",
+  "w": 7440,
+  "h": 928
+ },
+ {
+  "html": "web/54-01-page-workouts-d.html",
+  "png": "web/54-01-page-workouts-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/54-02-page-workouts-table-d.html",
+  "png": "web/54-02-page-workouts-table-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/54-03-page-workout-new-d.html",
+  "png": "web/54-03-page-workout-new-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/54-04-page-workout-new-formats-d.html",
+  "png": "web/54-04-page-workout-new-formats-d.png",
+  "w": 5940,
+  "h": 928
+ },
+ {
+  "html": "web/54-05-page-workout-editor-d.html",
+  "png": "web/54-05-page-workout-editor-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/54-06-page-workout-editor-formats-d.html",
+  "png": "web/54-06-page-workout-editor-formats-d.png",
+  "w": 7440,
+  "h": 928
+ },
+ {
+  "html": "web/55-01-page-sessions-c.html",
+  "png": "web/55-01-page-sessions-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/55-02-page-session-new-c.html",
+  "png": "web/55-02-page-session-new-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/55-03-page-session-editor-c.html",
+  "png": "web/55-03-page-session-editor-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/55-04-page-session-editor-states-c.html",
+  "png": "web/55-04-page-session-editor-states-c.png",
+  "w": 2940,
+  "h": 928
+ },
+ {
+  "html": "web/56-01-page-sessions-d.html",
+  "png": "web/56-01-page-sessions-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/56-02-page-session-new-d.html",
+  "png": "web/56-02-page-session-new-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/56-03-page-session-editor-d.html",
+  "png": "web/56-03-page-session-editor-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/56-04-page-session-editor-states-d.html",
+  "png": "web/56-04-page-session-editor-states-d.png",
+  "w": 2940,
+  "h": 928
+ },
+ {
+  "html": "web/57-01-page-training-templates-c.html",
+  "png": "web/57-01-page-training-templates-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/57-02-page-training-template-new-c.html",
+  "png": "web/57-02-page-training-template-new-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/57-03-page-training-template-editor-empty-c.html",
+  "png": "web/57-03-page-training-template-editor-empty-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/57-04-page-training-template-editor-c.html",
+  "png": "web/57-04-page-training-template-editor-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/57-05-page-training-template-session-c.html",
+  "png": "web/57-05-page-training-template-session-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/57-06-page-training-template-drop-c.html",
+  "png": "web/57-06-page-training-template-drop-c.png",
+  "w": 2940,
+  "h": 928
+ },
+ {
+  "html": "web/57-07-page-training-template-custom-session-c.html",
+  "png": "web/57-07-page-training-template-custom-session-c.png",
+  "w": 2940,
+  "h": 928
+ },
+ {
+  "html": "web/57-08-page-training-template-add-week-c.html",
+  "png": "web/57-08-page-training-template-add-week-c.png",
+  "w": 2940,
+  "h": 928
+ },
+ {
+  "html": "web/57-09-page-training-template-info-c.html",
+  "png": "web/57-09-page-training-template-info-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/58-01-page-training-templates-d.html",
+  "png": "web/58-01-page-training-templates-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/58-02-page-training-template-new-d.html",
+  "png": "web/58-02-page-training-template-new-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/58-03-page-training-template-editor-empty-d.html",
+  "png": "web/58-03-page-training-template-editor-empty-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/58-04-page-training-template-editor-d.html",
+  "png": "web/58-04-page-training-template-editor-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/58-05-page-training-template-session-d.html",
+  "png": "web/58-05-page-training-template-session-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/58-06-page-training-template-drop-d.html",
+  "png": "web/58-06-page-training-template-drop-d.png",
+  "w": 2940,
+  "h": 928
+ },
+ {
+  "html": "web/58-07-page-training-template-custom-session-d.html",
+  "png": "web/58-07-page-training-template-custom-session-d.png",
+  "w": 2940,
+  "h": 928
+ },
+ {
+  "html": "web/58-08-page-training-template-add-week-d.html",
+  "png": "web/58-08-page-training-template-add-week-d.png",
+  "w": 2940,
+  "h": 928
+ },
+ {
+  "html": "web/58-09-page-training-template-info-d.html",
+  "png": "web/58-09-page-training-template-info-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/59-01-page-packages-c.html",
+  "png": "web/59-01-page-packages-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/49-02-page-package-drawer-c.html",
-  "png": "web/49-02-page-package-drawer-c.png",
+  "html": "web/59-02-page-package-drawer-c.html",
+  "png": "web/59-02-page-package-drawer-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/49-03-page-discounts-c.html",
-  "png": "web/49-03-page-discounts-c.png",
+  "html": "web/59-03-page-discounts-c.html",
+  "png": "web/59-03-page-discounts-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/49-04-page-discount-drawer-c.html",
-  "png": "web/49-04-page-discount-drawer-c.png",
+  "html": "web/59-04-page-discount-drawer-c.html",
+  "png": "web/59-04-page-discount-drawer-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/50-01-page-packages-d.html",
-  "png": "web/50-01-page-packages-d.png",
+  "html": "web/60-01-page-packages-d.html",
+  "png": "web/60-01-page-packages-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/50-02-page-package-drawer-d.html",
-  "png": "web/50-02-page-package-drawer-d.png",
+  "html": "web/60-02-page-package-drawer-d.html",
+  "png": "web/60-02-page-package-drawer-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/50-03-page-discounts-d.html",
-  "png": "web/50-03-page-discounts-d.png",
+  "html": "web/60-03-page-discounts-d.html",
+  "png": "web/60-03-page-discounts-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/50-04-page-discount-drawer-d.html",
-  "png": "web/50-04-page-discount-drawer-d.png",
+  "html": "web/60-04-page-discount-drawer-d.html",
+  "png": "web/60-04-page-discount-drawer-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/51-01-page-automations-c.html",
-  "png": "web/51-01-page-automations-c.png",
+  "html": "web/61-01-page-automations-c.html",
+  "png": "web/61-01-page-automations-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/51-02-page-automation-rule-drawer-c.html",
-  "png": "web/51-02-page-automation-rule-drawer-c.png",
+  "html": "web/61-02-page-automation-rule-drawer-c.html",
+  "png": "web/61-02-page-automation-rule-drawer-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/51-03-page-automation-rule-event-drawer-c.html",
-  "png": "web/51-03-page-automation-rule-event-drawer-c.png",
+  "html": "web/61-03-page-automation-rule-event-drawer-c.html",
+  "png": "web/61-03-page-automation-rule-event-drawer-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/52-01-page-automations-d.html",
-  "png": "web/52-01-page-automations-d.png",
+  "html": "web/62-01-page-automations-d.html",
+  "png": "web/62-01-page-automations-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/52-02-page-automation-rule-drawer-d.html",
-  "png": "web/52-02-page-automation-rule-drawer-d.png",
+  "html": "web/62-02-page-automation-rule-drawer-d.html",
+  "png": "web/62-02-page-automation-rule-drawer-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/52-03-page-automation-rule-event-drawer-d.html",
-  "png": "web/52-03-page-automation-rule-event-drawer-d.png",
+  "html": "web/62-03-page-automation-rule-event-drawer-d.html",
+  "png": "web/62-03-page-automation-rule-event-drawer-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/53-01-page-automation-rule-drawer-check-in-c.html",
-  "png": "web/53-01-page-automation-rule-drawer-check-in-c.png",
+  "html": "web/63-01-page-automation-rule-drawer-check-in-c.html",
+  "png": "web/63-01-page-automation-rule-drawer-check-in-c.png",
   "w": 1440,
   "h": 1120
  },
  {
-  "html": "web/54-01-page-automation-rule-drawer-check-in-d.html",
-  "png": "web/54-01-page-automation-rule-drawer-check-in-d.png",
+  "html": "web/64-01-page-automation-rule-drawer-check-in-d.html",
+  "png": "web/64-01-page-automation-rule-drawer-check-in-d.png",
   "w": 1440,
   "h": 1120
  },
  {
-  "html": "web/55-01-page-profile-c.html",
-  "png": "web/55-01-page-profile-c.png",
+  "html": "web/65-01-page-profile-c.html",
+  "png": "web/65-01-page-profile-c.png",
   "w": 1440,
   "h": 2840
  },
  {
-  "html": "web/56-01-page-profile-d.html",
-  "png": "web/56-01-page-profile-d.png",
+  "html": "web/66-01-page-profile-d.html",
+  "png": "web/66-01-page-profile-d.png",
   "w": 1440,
   "h": 2840
  },
  {
-  "html": "web/57-01-page-settings-c.html",
-  "png": "web/57-01-page-settings-c.png",
+  "html": "web/67-01-page-settings-c.html",
+  "png": "web/67-01-page-settings-c.png",
   "w": 1440,
   "h": 2400
  },
  {
-  "html": "web/57-02-page-dialogs-c.html",
-  "png": "web/57-02-page-dialogs-c.png",
+  "html": "web/67-02-page-dialogs-c.html",
+  "png": "web/67-02-page-dialogs-c.png",
   "w": 7300,
   "h": 828
  },
  {
-  "html": "web/58-01-page-settings-d.html",
-  "png": "web/58-01-page-settings-d.png",
+  "html": "web/68-01-page-settings-d.html",
+  "png": "web/68-01-page-settings-d.png",
   "w": 1440,
   "h": 2400
  },
  {
-  "html": "web/58-02-page-dialogs-d.html",
-  "png": "web/58-02-page-dialogs-d.png",
+  "html": "web/68-02-page-dialogs-d.html",
+  "png": "web/68-02-page-dialogs-d.png",
   "w": 7300,
   "h": 828
  },
  {
-  "html": "web/59-01-page-settings-payments-c.html",
-  "png": "web/59-01-page-settings-payments-c.png",
+  "html": "web/69-01-page-settings-payments-c.html",
+  "png": "web/69-01-page-settings-payments-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/60-01-page-settings-payments-d.html",
-  "png": "web/60-01-page-settings-payments-d.png",
+  "html": "web/70-01-page-settings-payments-d.html",
+  "png": "web/70-01-page-settings-payments-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/61-01-page-plan-picker-c.html",
-  "png": "web/61-01-page-plan-picker-c.png",
+  "html": "web/71-01-page-plan-picker-c.html",
+  "png": "web/71-01-page-plan-picker-c.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/61-02-page-settings-plan-c.html",
-  "png": "web/61-02-page-settings-plan-c.png",
+  "html": "web/71-02-page-settings-plan-c.html",
+  "png": "web/71-02-page-settings-plan-c.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/61-03-page-settings-plan-past-due-c.html",
-  "png": "web/61-03-page-settings-plan-past-due-c.png",
+  "html": "web/71-03-page-settings-plan-past-due-c.html",
+  "png": "web/71-03-page-settings-plan-past-due-c.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/61-04-page-plan-changed-notice-c.html",
-  "png": "web/61-04-page-plan-changed-notice-c.png",
+  "html": "web/71-04-page-plan-changed-notice-c.html",
+  "png": "web/71-04-page-plan-changed-notice-c.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/61-05-page-plan-ended-notice-c.html",
-  "png": "web/61-05-page-plan-ended-notice-c.png",
+  "html": "web/71-05-page-plan-ended-notice-c.html",
+  "png": "web/71-05-page-plan-ended-notice-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/61-06-page-plan-notifications-c.html",
-  "png": "web/61-06-page-plan-notifications-c.png",
+  "html": "web/71-06-page-plan-notifications-c.html",
+  "png": "web/71-06-page-plan-notifications-c.png",
   "w": 860,
   "h": 640
  },
  {
-  "html": "web/61-07-page-plan-decision-c.html",
-  "png": "web/61-07-page-plan-decision-c.png",
+  "html": "web/71-07-page-plan-decision-c.html",
+  "png": "web/71-07-page-plan-decision-c.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/61-08-page-plan-picker-selected-c.html",
-  "png": "web/61-08-page-plan-picker-selected-c.png",
+  "html": "web/71-08-page-plan-picker-selected-c.html",
+  "png": "web/71-08-page-plan-picker-selected-c.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/61-09-page-plan-picker-downgrade-c.html",
-  "png": "web/61-09-page-plan-picker-downgrade-c.png",
+  "html": "web/71-09-page-plan-picker-downgrade-c.html",
+  "png": "web/71-09-page-plan-picker-downgrade-c.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/61-10-page-settings-plan-scheduled-c.html",
-  "png": "web/61-10-page-settings-plan-scheduled-c.png",
+  "html": "web/71-10-page-settings-plan-scheduled-c.html",
+  "png": "web/71-10-page-settings-plan-scheduled-c.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/61-11-page-plan-picker-keep-c.html",
-  "png": "web/61-11-page-plan-picker-keep-c.png",
+  "html": "web/71-11-page-plan-picker-keep-c.html",
+  "png": "web/71-11-page-plan-picker-keep-c.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/61-12-page-plan-picker-annual-selected-c.html",
-  "png": "web/61-12-page-plan-picker-annual-selected-c.png",
+  "html": "web/71-12-page-plan-picker-annual-selected-c.html",
+  "png": "web/71-12-page-plan-picker-annual-selected-c.png",
   "w": 1440,
   "h": 1180
  },
  {
-  "html": "web/61-13-page-settings-plan-annual-c.html",
-  "png": "web/61-13-page-settings-plan-annual-c.png",
+  "html": "web/71-13-page-settings-plan-annual-c.html",
+  "png": "web/71-13-page-settings-plan-annual-c.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/61-14-page-plan-picker-annual-code-c.html",
-  "png": "web/61-14-page-plan-picker-annual-code-c.png",
+  "html": "web/71-14-page-plan-picker-annual-code-c.html",
+  "png": "web/71-14-page-plan-picker-annual-code-c.png",
   "w": 1440,
   "h": 1180
  },
  {
-  "html": "web/62-01-page-plan-picker-d.html",
-  "png": "web/62-01-page-plan-picker-d.png",
+  "html": "web/72-01-page-plan-picker-d.html",
+  "png": "web/72-01-page-plan-picker-d.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/62-02-page-settings-plan-d.html",
-  "png": "web/62-02-page-settings-plan-d.png",
+  "html": "web/72-02-page-settings-plan-d.html",
+  "png": "web/72-02-page-settings-plan-d.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/62-03-page-settings-plan-past-due-d.html",
-  "png": "web/62-03-page-settings-plan-past-due-d.png",
+  "html": "web/72-03-page-settings-plan-past-due-d.html",
+  "png": "web/72-03-page-settings-plan-past-due-d.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/62-04-page-plan-changed-notice-d.html",
-  "png": "web/62-04-page-plan-changed-notice-d.png",
+  "html": "web/72-04-page-plan-changed-notice-d.html",
+  "png": "web/72-04-page-plan-changed-notice-d.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/62-05-page-plan-ended-notice-d.html",
-  "png": "web/62-05-page-plan-ended-notice-d.png",
+  "html": "web/72-05-page-plan-ended-notice-d.html",
+  "png": "web/72-05-page-plan-ended-notice-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/62-06-page-plan-notifications-d.html",
-  "png": "web/62-06-page-plan-notifications-d.png",
+  "html": "web/72-06-page-plan-notifications-d.html",
+  "png": "web/72-06-page-plan-notifications-d.png",
   "w": 860,
   "h": 640
  },
  {
-  "html": "web/62-07-page-plan-decision-d.html",
-  "png": "web/62-07-page-plan-decision-d.png",
+  "html": "web/72-07-page-plan-decision-d.html",
+  "png": "web/72-07-page-plan-decision-d.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/62-08-page-plan-picker-selected-d.html",
-  "png": "web/62-08-page-plan-picker-selected-d.png",
+  "html": "web/72-08-page-plan-picker-selected-d.html",
+  "png": "web/72-08-page-plan-picker-selected-d.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/62-09-page-plan-picker-downgrade-d.html",
-  "png": "web/62-09-page-plan-picker-downgrade-d.png",
+  "html": "web/72-09-page-plan-picker-downgrade-d.html",
+  "png": "web/72-09-page-plan-picker-downgrade-d.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/62-10-page-settings-plan-scheduled-d.html",
-  "png": "web/62-10-page-settings-plan-scheduled-d.png",
+  "html": "web/72-10-page-settings-plan-scheduled-d.html",
+  "png": "web/72-10-page-settings-plan-scheduled-d.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/62-11-page-plan-picker-keep-d.html",
-  "png": "web/62-11-page-plan-picker-keep-d.png",
+  "html": "web/72-11-page-plan-picker-keep-d.html",
+  "png": "web/72-11-page-plan-picker-keep-d.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/62-12-page-plan-picker-annual-selected-d.html",
-  "png": "web/62-12-page-plan-picker-annual-selected-d.png",
+  "html": "web/72-12-page-plan-picker-annual-selected-d.html",
+  "png": "web/72-12-page-plan-picker-annual-selected-d.png",
   "w": 1440,
   "h": 1180
  },
  {
-  "html": "web/62-13-page-settings-plan-annual-d.html",
-  "png": "web/62-13-page-settings-plan-annual-d.png",
+  "html": "web/72-13-page-settings-plan-annual-d.html",
+  "png": "web/72-13-page-settings-plan-annual-d.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/62-14-page-plan-picker-annual-code-d.html",
-  "png": "web/62-14-page-plan-picker-annual-code-d.png",
+  "html": "web/72-14-page-plan-picker-annual-code-d.html",
+  "png": "web/72-14-page-plan-picker-annual-code-d.png",
   "w": 1440,
   "h": 1180
  },
  {
-  "html": "web/63-01-page-paywall-feature-c.html",
-  "png": "web/63-01-page-paywall-feature-c.png",
+  "html": "web/73-01-page-paywall-feature-c.html",
+  "png": "web/73-01-page-paywall-feature-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/63-02-page-lapse-keep-clients-c.html",
-  "png": "web/63-02-page-lapse-keep-clients-c.png",
+  "html": "web/73-02-page-lapse-keep-clients-c.html",
+  "png": "web/73-02-page-lapse-keep-clients-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/64-01-page-paywall-feature-d.html",
-  "png": "web/64-01-page-paywall-feature-d.png",
+  "html": "web/74-01-page-paywall-feature-d.html",
+  "png": "web/74-01-page-paywall-feature-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/64-02-page-lapse-keep-clients-d.html",
-  "png": "web/64-02-page-lapse-keep-clients-d.png",
+  "html": "web/74-02-page-lapse-keep-clients-d.html",
+  "png": "web/74-02-page-lapse-keep-clients-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/65-01-page-admin-home-c.html",
-  "png": "web/65-01-page-admin-home-c.png",
+  "html": "web/75-01-page-admin-home-c.html",
+  "png": "web/75-01-page-admin-home-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/66-01-page-admin-home-d.html",
-  "png": "web/66-01-page-admin-home-d.png",
+  "html": "web/76-01-page-admin-home-d.html",
+  "png": "web/76-01-page-admin-home-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/67-01-page-admin-plans-c.html",
-  "png": "web/67-01-page-admin-plans-c.png",
+  "html": "web/77-01-page-admin-plans-c.html",
+  "png": "web/77-01-page-admin-plans-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/67-02-page-admin-promotions-c.html",
-  "png": "web/67-02-page-admin-promotions-c.png",
+  "html": "web/77-02-page-admin-promotions-c.html",
+  "png": "web/77-02-page-admin-promotions-c.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/67-03-page-admin-promotion-drawer-c.html",
-  "png": "web/67-03-page-admin-promotion-drawer-c.png",
+  "html": "web/77-03-page-admin-promotion-drawer-c.html",
+  "png": "web/77-03-page-admin-promotion-drawer-c.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/67-04-page-admin-plan-editor-c.html",
-  "png": "web/67-04-page-admin-plan-editor-c.png",
+  "html": "web/77-04-page-admin-plan-editor-c.html",
+  "png": "web/77-04-page-admin-plan-editor-c.png",
   "w": 1440,
   "h": 1360
  },
  {
-  "html": "web/67-05-page-admin-plan-editor-new-c.html",
-  "png": "web/67-05-page-admin-plan-editor-new-c.png",
+  "html": "web/77-05-page-admin-plan-editor-new-c.html",
+  "png": "web/77-05-page-admin-plan-editor-new-c.png",
   "w": 1440,
   "h": 1360
  },
  {
-  "html": "web/67-06-page-admin-coaches-c.html",
-  "png": "web/67-06-page-admin-coaches-c.png",
+  "html": "web/77-06-page-admin-coaches-c.html",
+  "png": "web/77-06-page-admin-coaches-c.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/67-07-page-admin-coach-profile-c.html",
-  "png": "web/67-07-page-admin-coach-profile-c.png",
+  "html": "web/77-07-page-admin-coach-profile-c.html",
+  "png": "web/77-07-page-admin-coach-profile-c.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/67-08-page-admin-coach-dialogs-c.html",
-  "png": "web/67-08-page-admin-coach-dialogs-c.png",
+  "html": "web/77-08-page-admin-coach-dialogs-c.html",
+  "png": "web/77-08-page-admin-coach-dialogs-c.png",
   "w": 2408,
   "h": 900
  },
  {
-  "html": "web/67-09-page-admin-promotion-end-c.html",
-  "png": "web/67-09-page-admin-promotion-end-c.png",
+  "html": "web/77-09-page-admin-promotion-end-c.html",
+  "png": "web/77-09-page-admin-promotion-end-c.png",
   "w": 2940,
   "h": 1028
  },
  {
-  "html": "web/67-10-page-admin-reports-c.html",
-  "png": "web/67-10-page-admin-reports-c.png",
+  "html": "web/77-10-page-admin-reports-c.html",
+  "png": "web/77-10-page-admin-reports-c.png",
   "w": 1440,
   "h": 1360
  },
  {
-  "html": "web/67-11-page-admin-plan-editor-annual-c.html",
-  "png": "web/67-11-page-admin-plan-editor-annual-c.png",
+  "html": "web/77-11-page-admin-plan-editor-annual-c.html",
+  "png": "web/77-11-page-admin-plan-editor-annual-c.png",
   "w": 1440,
   "h": 1400
  },
  {
-  "html": "web/67-12-page-admin-promotion-drawer-annual-c.html",
-  "png": "web/67-12-page-admin-promotion-drawer-annual-c.png",
+  "html": "web/77-12-page-admin-promotion-drawer-annual-c.html",
+  "png": "web/77-12-page-admin-promotion-drawer-annual-c.png",
   "w": 1440,
   "h": 1200
  },
  {
-  "html": "web/68-01-page-admin-plans-d.html",
-  "png": "web/68-01-page-admin-plans-d.png",
+  "html": "web/78-01-page-admin-plans-d.html",
+  "png": "web/78-01-page-admin-plans-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/68-02-page-admin-promotions-d.html",
-  "png": "web/68-02-page-admin-promotions-d.png",
+  "html": "web/78-02-page-admin-promotions-d.html",
+  "png": "web/78-02-page-admin-promotions-d.png",
   "w": 1440,
   "h": 1000
  },
  {
-  "html": "web/68-03-page-admin-promotion-drawer-d.html",
-  "png": "web/68-03-page-admin-promotion-drawer-d.png",
+  "html": "web/78-03-page-admin-promotion-drawer-d.html",
+  "png": "web/78-03-page-admin-promotion-drawer-d.png",
   "w": 1440,
   "h": 1100
  },
  {
-  "html": "web/68-04-page-admin-plan-editor-d.html",
-  "png": "web/68-04-page-admin-plan-editor-d.png",
+  "html": "web/78-04-page-admin-plan-editor-d.html",
+  "png": "web/78-04-page-admin-plan-editor-d.png",
   "w": 1440,
   "h": 1360
  },
  {
-  "html": "web/68-05-page-admin-plan-editor-new-d.html",
-  "png": "web/68-05-page-admin-plan-editor-new-d.png",
+  "html": "web/78-05-page-admin-plan-editor-new-d.html",
+  "png": "web/78-05-page-admin-plan-editor-new-d.png",
   "w": 1440,
   "h": 1360
  },
  {
-  "html": "web/68-06-page-admin-coaches-d.html",
-  "png": "web/68-06-page-admin-coaches-d.png",
+  "html": "web/78-06-page-admin-coaches-d.html",
+  "png": "web/78-06-page-admin-coaches-d.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/68-07-page-admin-coach-profile-d.html",
-  "png": "web/68-07-page-admin-coach-profile-d.png",
+  "html": "web/78-07-page-admin-coach-profile-d.html",
+  "png": "web/78-07-page-admin-coach-profile-d.png",
   "w": 1440,
   "h": 1240
  },
  {
-  "html": "web/68-08-page-admin-coach-dialogs-d.html",
-  "png": "web/68-08-page-admin-coach-dialogs-d.png",
+  "html": "web/78-08-page-admin-coach-dialogs-d.html",
+  "png": "web/78-08-page-admin-coach-dialogs-d.png",
   "w": 2408,
   "h": 900
  },
  {
-  "html": "web/68-09-page-admin-promotion-end-d.html",
-  "png": "web/68-09-page-admin-promotion-end-d.png",
+  "html": "web/78-09-page-admin-promotion-end-d.html",
+  "png": "web/78-09-page-admin-promotion-end-d.png",
   "w": 2940,
   "h": 1028
  },
  {
-  "html": "web/68-10-page-admin-reports-d.html",
-  "png": "web/68-10-page-admin-reports-d.png",
+  "html": "web/78-10-page-admin-reports-d.html",
+  "png": "web/78-10-page-admin-reports-d.png",
   "w": 1440,
   "h": 1360
  },
  {
-  "html": "web/68-11-page-admin-plan-editor-annual-d.html",
-  "png": "web/68-11-page-admin-plan-editor-annual-d.png",
+  "html": "web/78-11-page-admin-plan-editor-annual-d.html",
+  "png": "web/78-11-page-admin-plan-editor-annual-d.png",
   "w": 1440,
   "h": 1400
  },
  {
-  "html": "web/68-12-page-admin-promotion-drawer-annual-d.html",
-  "png": "web/68-12-page-admin-promotion-drawer-annual-d.png",
+  "html": "web/78-12-page-admin-promotion-drawer-annual-d.html",
+  "png": "web/78-12-page-admin-promotion-drawer-annual-d.png",
   "w": 1440,
   "h": 1200
  },
