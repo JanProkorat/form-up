@@ -524,9 +524,10 @@
       "overrideLocked": "Diesen Check-in für einen einzelnen Klienten anzupassen, gehört zu einem höheren Tarif."
     },
     "sidebar": {
-      "plan": "Tarif {{plan}}",
+      "planLabel": "Tarif",
       "usage": "{{used}} von {{limit}} Klienten",
-      "unlimited": "Klienten: {{count}} · ohne Limit",
+      "clientCount_one": "{{count}} Klient",
+      "clientCount_other": "{{count}} Klienten",
       "aria": "Tarif {{plan}}, {{detail}}. Tarif und Abrechnung öffnen",
       "ariaLapsed": "Tarif {{plan}}, {{detail}}. Klienten zum Behalten auswählen"
     },
@@ -3206,6 +3207,14 @@
       "startedFromTemplate": "Aus Vorlage {{name}} erstellt",
       "outsidePlan": "{{name}} liegt außerhalb Ihres Tarifs. Bearbeiten und Veröffentlichen schaltet ein höherer Tarif frei.",
       "allergyBanner": {
+        "show": "Anzeigen",
+        "position": "{{current}} von {{total}}",
+        "previous": "Vorherige Mahlzeit mit {{allergen}}",
+        "next": "Nächste Mahlzeit mit {{allergen}}",
+        "hide": "Mahlzeiten mit {{allergen}} ausblenden",
+        "contains": "Enthält {{allergen}}",
+        "where": "{{day}}, {{meal}}, Woche {{week}}",
+        "announcement": "Mahlzeit {{current}} von {{total}}: {{where}}",
         "count_one": "{{count}} Mahlzeit enthält {{allergen}}",
         "count_other": "{{count}} Mahlzeiten enthalten {{allergen}}",
         "suffix": "in den Allergien von {{name}} angegeben",
@@ -7562,6 +7571,7 @@
     "markReviewedError": "Der Check-in konnte nicht als geprüft markiert werden.",
     "week": {
       "group": "Woche",
+      "current": "Diese Woche",
       "previous": "Vorherige Woche",
       "next": "Nächste Woche",
       "label": "Woche {{week}} · {{range}}"

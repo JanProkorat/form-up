@@ -6,6 +6,7 @@ import { MealLockState } from '@/api/generated';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import MacroDots from '@/components/plan-editor/MacroDots';
+import { useMealHighlight } from '@/components/plan-editor/MealHighlightContext';
 import MealItemRow from '@/components/plan-editor/MealItemRow';
 import { mealKindLabelKey } from '@/components/plan-editor/plan-editor-format';
 import {
@@ -114,6 +115,7 @@ export default function MealBlock({
   const serverRejected = isRejectedTile(useLockRejection(), meal.mealId, weekIndex + 1, dayOfWeek);
   const rejected = flagged || serverRejected;
   const restore = useRestoreRejected();
+  const highlight = useMealHighlight(meal.mealId);
   const boundary = usePopoverBoundary();
   const [conflictOpen, setConflictOpen] = useState(false);
   // A locked meal reads like a read-only one: it neither moves nor takes a drop, and its controls are gone.
@@ -186,6 +188,8 @@ export default function MealBlock({
       data-conflict={conflict ? conflict.id : undefined}
       data-lock-rejected={rejected ? 'true' : undefined}
       data-lock={locked ? lockState : undefined}
+      data-highlight={highlight.marked ? (highlight.active ? 'active' : 'marked') : undefined}
+      aria-describedby={highlight.descriptionId}
       tabIndex={readOnly ? undefined : 0}
       aria-label={kindLabel}
       onClick={() => {
@@ -207,6 +211,7 @@ export default function MealBlock({
         draggable && !isDragging && 'hover:-translate-y-px hover:shadow-raised-hover motion-reduce:hover:translate-y-0',
         locked && lockedTileSurfaceClass(lockState),
         conflict && 'border-caution-ink bg-caution-soft',
+        highlight.className,
         selected && 'ring-2 ring-ink ring-inset',
         rejected && 'border-error ring-2 ring-error ring-inset',
         isDropTarget && !isDragging && 'border-nutrition bg-nutrition-soft',
@@ -217,6 +222,7 @@ export default function MealBlock({
       )}
     >
       {insertLine}
+      {highlight.adornments}
       <div data-flip-key={meal.mealId} className="relative flex flex-col gap-3">
         <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1.5', draggable && 'cursor-grab active:cursor-grabbing')}>
           {draggable && <GripVertical className="size-4 shrink-0 text-faint" aria-hidden="true" />}

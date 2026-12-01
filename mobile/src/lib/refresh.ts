@@ -45,7 +45,8 @@ export function executeRefresh(): Promise<string> {
     } catch (error) {
       // A rejection that arrives after the session changed must not end the new session.
       if (isSessionRejection(error) && useAuthStore.getState().sessionGeneration === sessionGeneration) {
-        await useAuthStore.getState().logout();
+        // The server already rejected this session; nothing left to revoke.
+        await useAuthStore.getState().logout({ revokeOnServer: false });
       }
       throw error;
     }

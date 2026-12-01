@@ -530,9 +530,12 @@
       "overrideLocked": "Úprava tohoto check-inu pro jednoho klienta je součástí vyššího tarifu."
     },
     "sidebar": {
-      "plan": "Tarif {{plan}}",
+      "planLabel": "Tarif",
       "usage": "{{used}} z {{limit}} klientů",
-      "unlimited": "Klienti: {{count}} · bez limitu",
+      "clientCount_one": "{{count}} klient",
+      "clientCount_few": "{{count}} klienti",
+      "clientCount_many": "{{count}} klienta",
+      "clientCount_other": "{{count}} klientů",
       "aria": "Tarif {{plan}}, {{detail}}. Otevřít tarif a platby",
       "ariaLapsed": "Tarif {{plan}}, {{detail}}. Vybrat klienty k ponechání"
     },
@@ -3337,6 +3340,14 @@
       "startedFromTemplate": "Vytvořeno ze šablony {{name}}",
       "outsidePlan": "{{name}} je mimo váš tarif. Úpravy a zveřejnění odemkne vyšší tarif.",
       "allergyBanner": {
+        "show": "Zobrazit je",
+        "position": "{{current}} z {{total}}",
+        "previous": "Předchozí jídlo s alergenem {{allergen}}",
+        "next": "Další jídlo s alergenem {{allergen}}",
+        "hide": "Skrýt jídla s alergenem {{allergen}}",
+        "contains": "Obsahuje alergen {{allergen}}",
+        "where": "{{day}}, {{meal}}, týden {{week}}",
+        "announcement": "Jídlo {{current}} z {{total}}: {{where}}",
         "count_one": "{{count}} jídlo obsahuje {{allergen}}",
         "count_few": "{{count}} jídla obsahují {{allergen}}",
         "count_many": "{{count}} jídla obsahuje {{allergen}}",
@@ -7846,6 +7857,7 @@
     "markReviewedError": "Check-in se nepodařilo označit jako posouzený.",
     "week": {
       "group": "Týden",
+      "current": "Tento týden",
       "previous": "Předchozí týden",
       "next": "Další týden",
       "label": "Týden {{week}} · {{range}}"

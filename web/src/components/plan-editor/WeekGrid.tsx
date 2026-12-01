@@ -67,6 +67,7 @@ import {
   type EditorWeek,
   type PlanTargets,
 } from '@/components/plan-editor/plan-editor-types';
+import { useMealHighlight } from '@/components/plan-editor/MealHighlightContext';
 import type { PlanEditorState } from '@/components/plan-editor/usePlanEditorState';
 
 /** Minimum height of a meal row, shared by the Meals and Nutrition views so switching between them keeps the tiles the same size. */
@@ -132,6 +133,7 @@ function MealCell({
   const flagged = meal ? lockConflicts.has(meal.mealId) : false;
   const serverRejected = isRejectedTile(useLockRejection(), meal?.mealId, weekIndex + 1, dayOfWeek);
   const rejected = flagged || serverRejected;
+  const highlight = useMealHighlight(meal?.mealId);
   const { ref: dropRef, isDropTarget } = useDroppable({
     id: `cell:${weekIndex}:${dayOfWeek}:${rowIndex}`,
     data: { weekIndex, dayOfWeek, rowIndex },
@@ -192,6 +194,9 @@ function MealCell({
           data-lock={locked && lock ? lock.state : undefined}
           data-past={pastDay ? 'true' : undefined}
           data-lock-rejected={rejected ? 'true' : undefined}
+          data-meal-id={meal?.mealId}
+          data-highlight={highlight.marked ? (highlight.active ? 'active' : 'marked') : undefined}
+          aria-describedby={highlight.descriptionId}
           aria-pressed={selected}
           aria-expanded={meal && itemCount > 0 ? detailOpen : undefined}
           aria-label={t('planEditor.cell.label', { day: t(`planEditor.days.${dayOfWeek}`), row: rowIndex + 1 })}
@@ -221,6 +226,7 @@ function MealCell({
             conflict && 'relative border-solid border-caution-ink',
             draggable &&
               'cursor-grab hover:-translate-y-px hover:shadow-raised-hover active:cursor-grabbing motion-reduce:hover:translate-y-0',
+            highlight.className,
             selected && 'border-solid border-ink ring-2 ring-ink',
             // The tile the server refused to save: a ring, so nothing shifts.
             rejected && 'relative border-solid border-error ring-2 ring-error',
@@ -257,6 +263,7 @@ function MealCell({
             conflictFlag={flagged}
           />
           {conflict && <ConflictBadge className="absolute top-2 right-2 size-5" />}
+          {highlight.adornments}
           {flagged && (
             // A span with role=button, not a nested <button> (invalid inside the tile's button). A click bubbles to the
             // tile, which opens the popover; the key press does the same on its behalf.

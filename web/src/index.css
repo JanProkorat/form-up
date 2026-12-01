@@ -51,6 +51,7 @@
   --gf-sidebar-active: #2a2826;
   --gf-sidebar-text: #f6f4f0;
   --gf-sidebar-muted: #a8a49c;
+  --gf-sidebar-line: #3a3835;
 
   --gf-chip-count: #3a3835; /* count badge inside an active (ink) filter chip */
 
@@ -58,6 +59,7 @@
   --gf-marker-solid: #c8352b; /* marker fill behind light text (4.5:1), both themes */
   --gf-marker-bright: #ee5a4f; /* marker glyphs on the always-dark notification and scrim surfaces */
   --gf-marker-text: #d2342a; /* marker text on the page surface; lighter in dark */
+  --gf-marker-text-on-soft: #9f1f17; /* marker text on the error-soft banner (6.4:1); the dark value matches marker-text */
   --gf-mark-row1: #8e1f18; /* logo mark: top row, ring-less bar and dot */
   --gf-mark-row2: #d2342a; /* logo mark: middle row */
   --gf-mark-ring: #f4a08a; /* logo mark: open ring on the third row */
@@ -68,6 +70,7 @@
   --gf-mark-tick-dark: #ffffff;
   --gf-mark-up: #c8382f; /* logo "UP", same in both themes and on every surface */
   --gf-mark-sidebar-text: #f4f2ee; /* lockup text on the always-dark sidebar */
+  --gf-sidebar-error: #f2877e; /* error text and bar fill on the always-dark sidebar */
   --gf-mark-row1-on-red: #ffffff; /* logo mark on a brand-red surface */
   --gf-mark-row2-on-red: #ffc4ba;
   --gf-mark-ring-on-red: #ff9a8b;
@@ -560,6 +563,7 @@
   --gf-chip-count-dark: #cfcac2;
   --gf-marker-dark: #e5483d;
   --gf-marker-text-dark: #ee5a4f;
+  --gf-marker-text-on-soft-dark: var(--gf-marker-text-dark);
   --gf-muted-tint-dark: #b0aaa1;
   --gf-hero-warm-dark: rgba(242, 140, 56, 0.2);
   --gf-hero-fresh-dark: rgba(140, 193, 82, 0.16);
@@ -568,6 +572,7 @@
   --gf-page-glow-fresh-dark: rgba(140, 193, 82, 0.09);
   --gf-sidebar-text-dark: #f4f2ee;
   --gf-sidebar-muted-dark: #958f87;
+  --gf-sidebar-line-dark: #2a292c;
   --gf-phone-bezel-dark: #2a2a2d;
   --gf-phone-screen-dark: #0f0f10;
   --gf-phone-warm-dark: rgba(242, 140, 56, 0.35);
@@ -613,6 +618,7 @@
   --gf-chip-count: var(--gf-chip-count-dark);
   --gf-marker: var(--gf-marker-dark);
   --gf-marker-text: var(--gf-marker-text-dark);
+  --gf-marker-text-on-soft: var(--gf-marker-text-on-soft-dark);
   --gf-mark-row1: var(--gf-mark-row1-dark);
   --gf-mark-row2: var(--gf-mark-row2-dark);
   --gf-mark-ring: var(--gf-mark-ring-dark);
@@ -625,6 +631,7 @@
   --gf-page-glow-fresh: var(--gf-page-glow-fresh-dark);
   --gf-sidebar-text: var(--gf-sidebar-text-dark);
   --gf-sidebar-muted: var(--gf-sidebar-muted-dark);
+  --gf-sidebar-line: var(--gf-sidebar-line-dark);
   --gf-phone-bezel: var(--gf-phone-bezel-dark);
   --gf-phone-screen: var(--gf-phone-screen-dark);
   --gf-phone-warm: var(--gf-phone-warm-dark);
@@ -666,6 +673,7 @@
     --gf-chip-count: var(--gf-chip-count-dark);
     --gf-marker: var(--gf-marker-dark);
     --gf-marker-text: var(--gf-marker-text-dark);
+    --gf-marker-text-on-soft: var(--gf-marker-text-on-soft-dark);
     --gf-mark-row1: var(--gf-mark-row1-dark);
     --gf-mark-row2: var(--gf-mark-row2-dark);
     --gf-mark-ring: var(--gf-mark-ring-dark);
@@ -678,6 +686,7 @@
     --gf-page-glow-fresh: var(--gf-page-glow-fresh-dark);
     --gf-sidebar-text: var(--gf-sidebar-text-dark);
     --gf-sidebar-muted: var(--gf-sidebar-muted-dark);
+    --gf-sidebar-line: var(--gf-sidebar-line-dark);
     --gf-phone-bezel: var(--gf-phone-bezel-dark);
     --gf-phone-screen: var(--gf-phone-screen-dark);
     --gf-phone-warm: var(--gf-phone-warm-dark);
@@ -746,6 +755,8 @@
   --color-sidebar-active: var(--gf-sidebar-active);
   --color-sidebar-text: var(--gf-sidebar-text);
   --color-sidebar-muted: var(--gf-sidebar-muted);
+  --color-sidebar-line: var(--gf-sidebar-line);
+  --color-sidebar-error: var(--gf-sidebar-error);
 
   /* Brand accent (logo "UP", brand marks). Named `marker` because
      `accent` is already the shadcn hover-fill alias above. */
@@ -753,6 +764,7 @@
   --color-marker-solid: var(--gf-marker-solid);
   --color-marker-bright: var(--gf-marker-bright);
   --color-marker-text: var(--gf-marker-text);
+  --color-marker-text-on-soft: var(--gf-marker-text-on-soft);
   --color-mark-row1: var(--gf-mark-row1);
   --color-mark-row2: var(--gf-mark-row2);
   --color-mark-ring: var(--gf-mark-ring);

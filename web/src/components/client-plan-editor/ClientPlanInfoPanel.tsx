@@ -114,6 +114,7 @@ export default function ClientPlanInfoPanel({
   weekNumber,
   readOnly,
   onEdit,
+  highlight,
   clientId,
   clientFirstName,
   onboarding,
@@ -179,6 +180,7 @@ export default function ClientPlanInfoPanel({
         <PlanAllergyBanner
           doc={doc}
           clientFirstName={clientFirstName}
+          highlight={highlight}
           clientAllergens={clientAllergens}
           foodAllergens={foodAllergens}
           recipeAllergens={recipeAllergens}

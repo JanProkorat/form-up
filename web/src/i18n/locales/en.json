@@ -524,9 +524,10 @@
       "overrideLocked": "Changing this check-in for one client comes with a higher plan."
     },
     "sidebar": {
-      "plan": "{{plan}} plan",
+      "planLabel": "Plan",
       "usage": "{{used}} of {{limit}} clients",
-      "unlimited": "Clients: {{count}} · no limit",
+      "clientCount_one": "{{count}} client",
+      "clientCount_other": "{{count}} clients",
       "aria": "{{plan}} plan, {{detail}}. Open plan and billing",
       "ariaLapsed": "{{plan}} plan, {{detail}}. Choose the clients to keep"
     },
@@ -3207,6 +3208,14 @@
       "startedFromTemplate": "Started from template {{name}}",
       "outsidePlan": "{{name}} is outside your plan. Editing and publishing unlock on a higher plan.",
       "allergyBanner": {
+        "show": "Show them",
+        "position": "{{current}} of {{total}}",
+        "previous": "Previous meal with {{allergen}}",
+        "next": "Next meal with {{allergen}}",
+        "hide": "Hide meals with {{allergen}}",
+        "contains": "Contains {{allergen}}",
+        "where": "{{day}}, {{meal}}, week {{week}}",
+        "announcement": "Meal {{current}} of {{total}}: {{where}}",
         "count_one": "{{count}} meal contains {{allergen}}",
         "count_other": "{{count}} meals contain {{allergen}}",
         "suffix": "in {{name}}'s allergies",
@@ -7557,6 +7566,7 @@
     "markReviewedError": "Could not mark the check-in as reviewed.",
     "week": {
       "group": "Week",
+      "current": "This week",
       "previous": "Previous week",
       "next": "Next week",
       "label": "Week {{week}} · {{range}}"

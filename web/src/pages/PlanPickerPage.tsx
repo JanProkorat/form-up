@@ -429,6 +429,7 @@ export default function PlanPickerPage() {
                         selected: plan.code === selected?.plan.code,
                         onSelect: () => setSelectedCode(plan.code ?? null),
                         selectLabel: t('subscription.billing.select.select', { plan: name }),
+                        unselectedVariant: 'default',
                       }
                     : undefined
                 }

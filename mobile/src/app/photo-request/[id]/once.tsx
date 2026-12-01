@@ -217,109 +217,109 @@ export default function PhotoRequestOnceScreen() {
 
   return (
     <>
-    <FlowFrame
-      header={{ onBack: leave, title: t('photoRequest.once.title') }}
-      contentStyle={styles.content}
-      footer={
-        <>
-          {notice ? (
-            <Text variant="label" color="error" accessibilityRole="alert" style={styles.centered}>
-              {notice}
+      <FlowFrame
+        header={{ onBack: leave, title: t('photoRequest.once.title') }}
+        contentStyle={styles.content}
+        footer={
+          <>
+            {notice ? (
+              <Text variant="label" color="error" accessibilityRole="alert" style={styles.centered}>
+                {notice}
+              </Text>
+            ) : null}
+            {footerSends ? (
+              <Button
+                label={sending ? t('photoRequest.once.sending') : sendLabel}
+                onPress={() => void send()}
+                disabled={busy || !canSend}
+                icon={
+                  sending ? (
+                    <ActivityIndicator color={theme.colors.onPrimary} />
+                  ) : (
+                    <SymbolView name="arrow.up" weight="semibold" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
+                  )
+                }
+              />
+            ) : (
+              <Button label={t('photoRequest.actions.addPhotos')} onPress={askSource} disabled={busy} icon={addIcon} />
+            )}
+          </>
+        }
+      >
+        {message ? (
+          <Card style={styles.note}>
+            <Text variant="captionStrong" color="muted">
+              {t('photoRequest.note', { name })}
             </Text>
-          ) : null}
-          {footerSends ? (
-            <Button
-              label={sending ? t('photoRequest.once.sending') : sendLabel}
-              onPress={() => void send()}
-              disabled={busy || !canSend}
-              icon={
-                sending ? (
-                  <ActivityIndicator color={theme.colors.onPrimary} />
-                ) : (
-                  <SymbolView name="arrow.up" weight="semibold" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
-                )
-              }
-            />
-          ) : (
-            <Button label={t('photoRequest.actions.addPhotos')} onPress={askSource} disabled={busy} icon={addIcon} />
-          )}
-        </>
-      }
-    >
-      {message ? (
-        <Card style={styles.note}>
-          <Text variant="captionStrong" color="muted">
-            {t('photoRequest.note', { name })}
-          </Text>
-          <Text variant="body" color="ink2">
-            {message}
-          </Text>
-        </Card>
-      ) : null}
-      <Card style={styles.photos}>
-        <View style={styles.heading}>
-          <Text variant="subtitle" accessibilityRole="header">
-            {t('photoRequest.once.yourPhotos')}
-          </Text>
-          {rows.length > 0 ? (
-            <Text variant="caption" color="muted">
-              {t('photoRequest.once.added', { count: rows.length })}
+            <Text variant="body" color="ink2">
+              {message}
             </Text>
-          ) : null}
-        </View>
-        {rows.length === 0 ? (
-          <Text variant="body" color="muted">
-            {t('photoRequest.once.empty', { name })}
-          </Text>
-        ) : (
-          <View>
-            {rows.map((row, index) => (
-              <View key={row.key} style={index > 0 ? styles.divider : undefined}>
-                <PhotoNoteRow
-                  uri={row.photo.uri}
-                  position={index + 1}
-                  name={name}
-                  note={row.note}
-                  onChangeNote={(note) => patchRow(row.key, { note })}
-                  onRemove={row.status === 'done' ? undefined : () => setRows((list) => list.filter((item) => item.key !== row.key))}
-                  status={row.status}
-                  error={row.failure ? t(`photoRequest.once.errors.${row.failure}`) : undefined}
-                  editable={!sending}
-                />
-              </View>
-            ))}
+          </Card>
+        ) : null}
+        <Card style={styles.photos}>
+          <View style={styles.heading}>
+            <Text variant="subtitle" accessibilityRole="header">
+              {t('photoRequest.once.yourPhotos')}
+            </Text>
+            {rows.length > 0 ? (
+              <Text variant="caption" color="muted">
+                {t('photoRequest.once.added', { count: rows.length })}
+              </Text>
+            ) : null}
           </View>
-        )}
-        {/* With nothing picked and nothing sent the footer adds the first photos; otherwise the card does. */}
-        {full || !footerSends ? null : (
-          <Button
-            label={t('photoRequest.once.addMore')}
-            onPress={askSource}
-            disabled={busy}
-            size="small"
-            style={styles.addMore}
-            icon={addIcon}
-          />
-        )}
-      </Card>
-      {sentRows.length > 0 ? (
-        <View style={styles.sent}>
-          <Text variant="caption" color="muted">
-            {t('photoRequest.once.alreadySent')}
-          </Text>
-          <DayPhotoGallery photos={sentRows} onOpen={(photo) => setViewerId(photo.id)} />
-        </View>
-      ) : null}
-    </FlowFrame>
-    <PhotoViewer
-      photos={sentRows}
-      selectedId={viewerId}
-      canDelete={isOwnPhoto}
-      deleting={remove.isPending}
-      onSelect={setViewerId}
-      onClose={() => setViewerId(null)}
-      onDelete={deleteViewed}
-    />
+          {rows.length === 0 ? (
+            <Text variant="body" color="muted">
+              {t('photoRequest.once.empty', { name })}
+            </Text>
+          ) : (
+            <View>
+              {rows.map((row, index) => (
+                <View key={row.key} style={index > 0 ? styles.divider : undefined}>
+                  <PhotoNoteRow
+                    uri={row.photo.uri}
+                    position={index + 1}
+                    name={name}
+                    note={row.note}
+                    onChangeNote={(note) => patchRow(row.key, { note })}
+                    onRemove={row.status === 'done' ? undefined : () => setRows((list) => list.filter((item) => item.key !== row.key))}
+                    status={row.status}
+                    error={row.failure ? t(`photoRequest.once.errors.${row.failure}`) : undefined}
+                    editable={!sending}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
+          {/* With nothing picked and nothing sent the footer adds the first photos; otherwise the card does. */}
+          {full || !footerSends ? null : (
+            <Button
+              label={t('photoRequest.once.addMore')}
+              onPress={askSource}
+              disabled={busy}
+              size="small"
+              style={styles.addMore}
+              icon={addIcon}
+            />
+          )}
+        </Card>
+        {sentRows.length > 0 ? (
+          <View style={styles.sent}>
+            <Text variant="caption" color="muted">
+              {t('photoRequest.once.alreadySent')}
+            </Text>
+            <DayPhotoGallery photos={sentRows} onOpen={(photo) => setViewerId(photo.id)} />
+          </View>
+        ) : null}
+      </FlowFrame>
+      <PhotoViewer
+        photos={sentRows}
+        selectedId={viewerId}
+        canDelete={isOwnPhoto}
+        deleting={remove.isPending}
+        onSelect={setViewerId}
+        onClose={() => setViewerId(null)}
+        onDelete={deleteViewed}
+      />
     </>
   );
 }
