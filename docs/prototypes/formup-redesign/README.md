@@ -127,6 +127,10 @@ range label in the Plan timeline title row. Web PNGs re-rendered; other exports 
 No other board changed between canvas v87 and v93; the other diffs are re-render churn. Web and email PNGs
 re-rendered (280); client-app and coach-app exports unchanged.
 
+**Partial update, 2026-12-01 (#2428):** only `PageClientPlanInfoC` re-exported, from web portal 1796063190-1e5c
+(canvas v96): the allergy banner text in light mode uses the darker red #9F1F17 (6.4:1 on #FBE3DF), as shipped in
+#2452. The dark board is unchanged. Its PNG (`web/27-05-page-client-plan-info-c.png`) was re-rendered.
+
 | Path | Contents |
 |---|---|
 | `index.html` | Gallery of every board, grouped by app and module |
