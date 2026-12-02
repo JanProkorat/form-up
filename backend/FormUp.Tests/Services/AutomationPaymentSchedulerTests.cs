@@ -121,6 +121,36 @@ public class AutomationPaymentSchedulerTests(FitnessApiFactory factory)
             .Should().BeFalse("the worker never pauses a client");
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task PaymentDueRequestPayment_OneChannelOff_SendsOnlyTheChosenChannel(bool email, bool appNotification)
+    {
+        var world = await CreateWorldAsync(factory);
+        var next = await StartMonthlyAndGetNextPeriodAsync(world);
+        await DeletePaymentRowsAsync(world);
+        var rule = await AutomationTestData.InsertRuleAsync(factory, world.Coach, r =>
+        {
+            r.ActionType = AutomationActionType.RequestPayment;
+            r.TriggerKind = AutomationTriggerKind.Event;
+            r.EventType = AutomationEventType.PaymentDue;
+            r.EventOffsetDays = DaysBefore;
+            r.EventOffsetDirection = AutomationOffsetDirection.Before;
+            r.ScheduleInterval = null;
+            r.ScheduleUnit = null;
+            r.SendPaymentEmail = email;
+            r.SendPaymentAppNotification = appNotification;
+        });
+
+        await Scheduler.RunDueNowAsync(TickFor(next), Ct);
+
+        (await RunsAsync(rule)).Should().ContainSingle().Which.Status.Should().Be(AutomationRunStatus.Sent);
+        (await PaymentsAsync(world)).Should().ContainSingle(p => p.Status == ClientPaymentStatus.Requested);
+        EmailsTo(world).Should().Be(email ? 1 : 0);
+        (await NotificationsAsync(world.Client.UserId, NotificationType.PaymentRequested))
+            .Should().HaveCount(appNotification ? 1 : 0);
+    }
+
     [Fact]
     public async Task PaymentDueNotifyCoachPayment_TellsTheCoachAndRequestsNothing()
     {
@@ -196,8 +226,23 @@ public class AutomationPaymentSchedulerTests(FitnessApiFactory factory)
         var dueDate = Today.AddDays(-3);
         var requestedId = await SeedPastPaymentAsync(world, dueDate, ClientPaymentStatus.Requested);
         var neverRequestedId = await SeedPastPaymentAsync(world, dueDate, ClientPaymentStatus.Upcoming);
-        var rule = await InsertRuleAsync(
-            world, AutomationEventType.PaymentOverdue, AutomationActionType.RequestPayment, 0, AutomationOffsetDirection.After);
+        var rule = await AutomationTestData.InsertRuleAsync(factory, world.Coach, r =>
+        {
+            r.ActionType = AutomationActionType.RequestPayment;
+            r.TriggerKind = AutomationTriggerKind.Event;
+            r.EventType = AutomationEventType.PaymentOverdue;
+            r.EventOffsetDays = 0;
+            r.EventOffsetDirection = AutomationOffsetDirection.After;
+            r.ScheduleInterval = null;
+            r.ScheduleUnit = null;
+        });
+
+        // The rule must predate the overdue day (a rule never reminds about what became overdue before it existed);
+        // the context stamps DateCreated on insert, so it is moved back afterwards.
+        var created = DateTime.UtcNow.AddDays(-30);
+        await WithDbAsync(db => db.AutomationRules
+            .Where(r => r.Id == rule.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(r => r.DateCreated, created), Ct));
         var tick = ClientPaymentSchedule.StartOfDayUtc(dueDate.AddDays(1)).AddHours(14);
 
         await Scheduler.RunDueNowAsync(tick, Ct);

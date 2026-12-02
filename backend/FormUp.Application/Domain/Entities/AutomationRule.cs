@@ -73,6 +73,15 @@ public class AutomationRule : PublicTimestampableEntity
     /// <summary>Stop after this many sends per client; null means no limit.</summary>
     public int? StopAfterSends { get; set; }
 
+    // UNVERIFIED: EF bool store-default sentinel behaviour — https://learn.microsoft.com/ef/core/modeling/generated-properties
+    // The default lives in the CLR initialiser and the migration's AddColumn, not in HasDefaultValue(true).
+
+    /// <summary>RequestPayment rule: whether the client gets an email; true on every other rule.</summary>
+    public bool SendPaymentEmail { get; set; } = true;
+
+    /// <summary>RequestPayment rule: whether the client gets an in-app notification; true on every other rule.</summary>
+    public bool SendPaymentAppNotification { get; set; } = true;
+
     /// <summary>Whether the rule is active.</summary>
     public bool Enabled { get; set; } = true;
 

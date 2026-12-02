@@ -602,6 +602,9 @@ public static class ErrorCodes
     /// <summary>The event trigger is incomplete or out of range.</summary>
     public const string AutomationEventInvalid = "AUTOMATION_EVENT_INVALID";
 
+    /// <summary>A payment request rule has both the email and the app notification switched off.</summary>
+    public const string AutomationPaymentChannelRequired = "AUTOMATION_PAYMENT_CHANNEL_REQUIRED";
+
     /// <summary>Once-per-plan was set on an event that is not a plan event.</summary>
     public const string AutomationOncePerPlanNeedsPlanEvent = "AUTOMATION_ONCE_PER_PLAN_NEEDS_PLAN_EVENT";
 

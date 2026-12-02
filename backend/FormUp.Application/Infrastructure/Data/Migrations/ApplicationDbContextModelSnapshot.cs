@@ -505,6 +505,14 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("schedule_weekday");
 
+                    b.Property<bool>("SendPaymentAppNotification")
+                        .HasColumnType("boolean")
+                        .HasColumnName("send_payment_app_notification");
+
+                    b.Property<bool>("SendPaymentEmail")
+                        .HasColumnType("boolean")
+                        .HasColumnName("send_payment_email");
+
                     b.Property<bool>("SkipWhilePreviousUnanswered")
                         .HasColumnType("boolean")
                         .HasColumnName("skip_while_previous_unanswered");

@@ -43,6 +43,26 @@ public class AutomationPaymentValidatorTests
     }
 
     [Fact]
+    public void Validate_RequestPaymentWithBothChannelsOff_FailsWithChannelCode()
+    {
+        var request = PaymentRule();
+        request.SendPaymentEmail = false;
+        request.SendPaymentAppNotification = false;
+
+        Validate(request).Errors.Should().Contain(e => e.ErrorCode == ErrorCodes.AutomationPaymentChannelRequired);
+    }
+
+    [Fact]
+    public void Validate_NotifyCoachPaymentWithBothChannelsOff_IgnoresTheFlags()
+    {
+        var request = PaymentRule(action: AutomationActionType.NotifyCoachPayment);
+        request.SendPaymentEmail = false;
+        request.SendPaymentAppNotification = false;
+
+        Validate(request).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
     public void Validate_PaymentEventWithNonPaymentAction_Fails()
     {
         var request = PaymentRule(action: AutomationActionType.RequestMeasurements);

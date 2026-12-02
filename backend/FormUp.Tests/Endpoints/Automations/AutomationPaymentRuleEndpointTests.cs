@@ -95,6 +95,35 @@ public class AutomationPaymentRuleEndpointTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task Create_PaymentRuleWithEmailOff_ReadsBackEmailOffAndNotificationOn()
+    {
+        var world = await CreateWorldAsync(factory);
+        var body = PaymentRuleBody();
+        body["sendPaymentEmail"] = false;
+
+        var created = await world.Coach.Http.PostAsJsonAsync("/trainer/automations/rules", body, Ct);
+
+        created.StatusCode.Should().Be(HttpStatusCode.OK);
+        var rule = (await created.Content.ReadFromJsonAsync<AutomationRuleDto>(AutomationTestData.Json, Ct))!;
+        rule.SendPaymentEmail.Should().BeFalse();
+        rule.SendPaymentAppNotification.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Create_PaymentRuleWithBothChannelsOff_Returns400()
+    {
+        var world = await CreateWorldAsync(factory);
+        var body = PaymentRuleBody();
+        body["sendPaymentEmail"] = false;
+        body["sendPaymentAppNotification"] = false;
+
+        var response = await world.Coach.Http.PostAsJsonAsync("/trainer/automations/rules", body, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ErrorCodesAsync(response)).Should().Contain("AUTOMATION_PAYMENT_CHANNEL_REQUIRED");
+    }
+
+    [Fact]
     public async Task Create_PaymentActionWithOtherEvent_Returns400()
     {
         var world = await CreateWorldAsync(factory);

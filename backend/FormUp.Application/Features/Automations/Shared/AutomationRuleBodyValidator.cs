@@ -52,5 +52,11 @@ public abstract class AutomationRuleBodyValidator<T> : AutomationTriggerBodyVali
             .WithErrorCode(ErrorCodes.AutomationEventInvalid)
             .WithMessage("A payment rule takes no questionnaire.")
             .When(x => AutomationCheckInGate.IsPaymentAction(x.ActionType));
+
+        RuleFor(x => x)
+            .Must(x => x.SendPaymentEmail || x.SendPaymentAppNotification)
+            .WithErrorCode(ErrorCodes.AutomationPaymentChannelRequired)
+            .WithMessage("A payment request rule needs at least one channel: email or app notification.")
+            .When(x => x.ActionType == AutomationActionType.RequestPayment);
     }
 }

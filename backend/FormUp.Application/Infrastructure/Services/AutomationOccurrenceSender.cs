@@ -768,6 +768,10 @@ public sealed class AutomationOccurrenceSender(
         DateTime nowUtc,
         CancellationToken ct)
     {
+        var sendEmail = evaluation.Rule.SendPaymentEmail;
+        var sendNotification = evaluation.Rule.SendPaymentAppNotification;
+        var channels = string.Join(',', new[] { sendEmail ? "email" : null, sendNotification ? "notification" : null }.OfType<string>());
+
         var result = await paymentRequester.RequestAsync(
             payment,
             settings,
@@ -775,7 +779,7 @@ public sealed class AutomationOccurrenceSender(
             client.FirstName,
             client.LastName,
             remoteIp: null,
-            channels: "email,notification",
+            channels,
             amountOverride: null,
             dueDate,
             nowUtc,
@@ -784,7 +788,7 @@ public sealed class AutomationOccurrenceSender(
         switch (result)
         {
             case ClientPaymentRequestResult.Requested:
-                await NotifyClientAsync(evaluation, client, payment, overdue, ct);
+                await NotifyClientAsync(evaluation, client, payment, overdue, sendEmail, sendNotification, ct);
 
                 return new PaymentDelivery(null, payment.PublicId);
             case ClientPaymentRequestResult.BankAccountNotSet:
@@ -811,27 +815,34 @@ public sealed class AutomationOccurrenceSender(
     /// after the caller commits.
     /// </summary>
     private async Task NotifyClientAsync(
-        AutomationEvaluation evaluation, PaymentPerson client, ClientPayment payment, bool overdue, CancellationToken ct)
+        AutomationEvaluation evaluation, PaymentPerson client, ClientPayment payment, bool overdue, bool sendEmail, bool sendNotification, CancellationToken ct)
     {
         var clientUserId = evaluation.Client.ClientUserId;
         var parameters = ClientPaymentRequester.NotificationParameters(payment, client.Language, evaluation.CoachName);
         var variant = overdue ? NotificationTemplates.PaymentRequestedOverdue : null;
 
-        var notification = await notifications.CreateWithoutPushAsync(
-            clientUserId, NotificationType.PaymentRequested, parameters, variant, ct);
+        if (sendNotification)
+        {
+            var notification = await notifications.CreateWithoutPushAsync(
+                clientUserId, NotificationType.PaymentRequested, parameters, variant, ct);
 
-        afterCommit.EnqueuePush(clientUserId, NotificationType.PaymentRequested, parameters, variant);
-        afterCommit.EnqueueBroadcast(
-            clientUserId,
-            "newnotification",
-            new
-            {
-                id = notification.Id,
-                type = NotificationType.PaymentRequested.ToString(),
-                data = notification.Data,
-            });
-        afterCommit.Enqueue(token => paymentRequester.TrySendEmailAsync(
-            payment, client.Email, client.Language, evaluation.CoachName, token));
+            afterCommit.EnqueuePush(clientUserId, NotificationType.PaymentRequested, parameters, variant);
+            afterCommit.EnqueueBroadcast(
+                clientUserId,
+                "newnotification",
+                new
+                {
+                    id = notification.Id,
+                    type = NotificationType.PaymentRequested.ToString(),
+                    data = notification.Data,
+                });
+        }
+
+        if (sendEmail)
+        {
+            afterCommit.Enqueue(token => paymentRequester.TrySendEmailAsync(
+                payment, client.Email, client.Language, evaluation.CoachName, token));
+        }
     }
 
     /// <summary>
