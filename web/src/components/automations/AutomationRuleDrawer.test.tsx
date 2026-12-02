@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
-import { AutomationActionType, AutomationEventType, AutomationOffsetDirection } from '@/api/generated';
+import { AutomationActionType, AutomationEventType } from '@/api/generated';
 import type { GetMySubscriptionResponse, SubscriptionFeaturesDto } from '@/api/generated';
 import AutomationRuleDrawer from '@/components/automations/AutomationRuleDrawer';
 import type { AutomationRuleFormValues } from '@/components/automations/automationRuleForm';
@@ -72,7 +72,9 @@ describe('rule drawer: payment events', () => {
     expect(within(drawer).queryByRole('textbox', { name: /^Message/ })).not.toBeInTheDocument();
     expect(within(drawer).queryByText('Skip a client while the previous one is unanswered')).not.toBeInTheDocument();
     expect(within(drawer).getByLabelText('Timing')).toHaveValue(7);
-    expect(within(drawer).getByLabelText('Unit')).toHaveValue(AutomationOffsetDirection.Before);
+    // A payment event shows its timing as a readable phrase, not a one-option select.
+    expect(within(drawer).getByText('Days before due date')).toBeInTheDocument();
+    expect(within(drawer).queryByLabelText('Unit')).not.toBeInTheDocument();
 
     await user.click(within(drawer).getByRole('checkbox', { name: 'Email' }));
     await user.click(within(drawer).getByRole('button', { name: 'Save rule' }));

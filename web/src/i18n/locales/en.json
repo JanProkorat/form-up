@@ -4887,6 +4887,7 @@
         "notSent": "Not sent yet",
         "sentAnswered": "Sent {{date}} · answered {{answered}}",
         "sentWaiting": "Sent {{date}} · not answered yet",
+        "sentPlain": "Sent {{date}}",
         "skipped": "Skipped",
         "skippedOn": "Skipped {{date}}",
         "failed": "Failed",
@@ -6731,8 +6732,8 @@
       "subtitlePaymentChannelsBoth": "QR Platba · app and email",
       "subtitlePaymentChannelsApp": "QR Platba · app",
       "subtitlePaymentChannelsEmail": "QR Platba · email",
-      "subtitleNotifyDue": "You get a notification to request the payment",
-      "subtitleNotifyOverdue": "You get a notification that a payment is overdue",
+      "subtitleNotifyDue": "Only a notification for you",
+      "subtitleNotifyOverdue": "Only a notification for you",
       "toggle": "Enable rule “{{name}}”"
     },
     "weekday": {

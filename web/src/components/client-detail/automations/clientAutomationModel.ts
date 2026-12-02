@@ -1,12 +1,13 @@
 import type { TFunction } from 'i18next';
 import {
+  type AutomationActionType,
   AutomationRuleSource,
   AutomationRunStatus,
   type AutomationRuleDto,
   type ClientAutomationItem,
   type ClientAutomationLastResult,
 } from '@/api/automations';
-import { formatNextSend, subtitleFor, weekdayEvery, whenLabel } from '@/components/automations/automationFormat';
+import { formatNextSend, isPaymentAction, subtitleFor, weekdayEvery, whenLabel } from '@/components/automations/automationFormat';
 import { clientItemToRule } from '@/components/automations/automationRuleForm';
 
 const SEPARATOR = ' · ';
@@ -17,6 +18,7 @@ export function lastResultLabel(
   result: ClientAutomationLastResult | undefined,
   t: TFunction,
   language: string,
+  actionType?: AutomationActionType,
 ): string {
   if (!result?.status) {
     return t(`${RESULT}.notSent`);
@@ -24,6 +26,10 @@ export function lastResultLabel(
   const date = result.sentAt ? formatNextSend(result.sentAt, language) : '';
   switch (result.status) {
     case AutomationRunStatus.Sent:
+      // A payment run is never answered, so it carries no "not answered yet".
+      if (isPaymentAction(actionType)) {
+        return t(`${RESULT}.sentPlain`, { date });
+      }
       return result.answeredAt
         ? t(`${RESULT}.sentAnswered`, { date, answered: formatNextSend(result.answeredAt, language) })
         : t(`${RESULT}.sentWaiting`, { date });

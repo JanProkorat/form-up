@@ -167,7 +167,7 @@ export default function ClientAutomationsTable({
                 {isPaymentRule(item) ? '—' : formatNextSend(item.nextSendAt, language)}
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-body text-ink-2`}>
-                {lastResultLabel(item.lastResult, t, language)}
+                {lastResultLabel(item.lastResult, t, language, item.actionType)}
               </TableCell>
               <TableCell className={CELL_CLASS}>
                 <span className="flex items-center justify-end gap-3">

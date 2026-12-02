@@ -237,31 +237,39 @@ export default function AutomationWhenSection({
               )}
             </label>
           )}
-          <div className="grid grid-cols-3 gap-3">
+          <div className={paymentEvent ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-3 gap-3'}>
             <label className={FIELD_CLASS}>
               <span>{t('automations.drawer.when.timing')}</span>
               <Input type="number" inputMode="numeric" min={0} max={365} {...register('eventOffsetDays')} />
             </label>
+            {!paymentEvent && (
             <label className={FIELD_CLASS}>
               <span>{t('automations.drawer.when.unit')}</span>
               <div className="relative">
                 <select {...register('eventOffsetDirection')} className={SELECT_CLASS}>
-                  {(!paymentEvent || paymentDirectionFor(eventType) === AutomationOffsetDirection.After) && (
-                    <option value={AutomationOffsetDirection.After}>
-                      {t(paymentEvent ? 'automations.drawer.when.daysAfterDue' : 'automations.drawer.when.daysAfter')}
-                    </option>
-                  )}
-                  {(planEvent || (paymentEvent && paymentDirectionFor(eventType) === AutomationOffsetDirection.Before)) && (
-                    <option value={AutomationOffsetDirection.Before}>
-                      {t(paymentEvent ? 'automations.drawer.when.daysBeforeDue' : 'automations.drawer.when.daysBefore')}
-                    </option>
+                  <option value={AutomationOffsetDirection.After}>{t('automations.drawer.when.daysAfter')}</option>
+                  {planEvent && (
+                    <option value={AutomationOffsetDirection.Before}>{t('automations.drawer.when.daysBefore')}</option>
                   )}
                 </select>
                 <SelectChevron />
               </div>
             </label>
+            )}
             {timeField}
           </div>
+          {paymentEvent && (
+            <div className={FIELD_CLASS}>
+              <span>{t('automations.drawer.when.unit')}</span>
+              <p className="rounded-field border border-line bg-sunken px-3 py-2.5 text-copy font-normal text-ink-2">
+                {t(
+                  paymentDirectionFor(eventType) === AutomationOffsetDirection.Before
+                    ? 'automations.drawer.when.daysBeforeDue'
+                    : 'automations.drawer.when.daysAfterDue',
+                )}
+              </p>
+            </div>
+          )}
           <FieldError name="eventOffsetDays" />
         </>
       )}

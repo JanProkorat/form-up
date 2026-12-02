@@ -5053,6 +5053,7 @@
         "notSent": "Zatím neodesláno",
         "sentAnswered": "Odesláno {{date}} · zodpovězeno {{answered}}",
         "sentWaiting": "Odesláno {{date}} · zatím bez odpovědi",
+        "sentPlain": "Odesláno {{date}}",
         "skipped": "Přeskočeno",
         "skippedOn": "Přeskočeno {{date}}",
         "failed": "Selhalo",
@@ -6984,8 +6985,8 @@
       "subtitlePaymentChannelsBoth": "QR Platba · aplikace a e-mail",
       "subtitlePaymentChannelsApp": "QR Platba · aplikace",
       "subtitlePaymentChannelsEmail": "QR Platba · e-mail",
-      "subtitleNotifyDue": "Dostanete upozornění, abyste platbu vyžádali",
-      "subtitleNotifyOverdue": "Dostanete upozornění, že platba je po splatnosti",
+      "subtitleNotifyDue": "Jen upozornění pro vás",
+      "subtitleNotifyOverdue": "Jen upozornění pro vás",
       "toggle": "Zapnout pravidlo „{{name}}“"
     },
     "weekday": {

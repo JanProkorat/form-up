@@ -123,7 +123,7 @@ describe('Automations page: payment rules', () => {
 
     const notify = within(await rowOf('Tell me about rent'));
     expect(notify.getByText('Notify me')).toBeInTheDocument();
-    expect(notify.getByText('You get a notification to request the payment')).toBeInTheDocument();
+    expect(notify.getByText('Only a notification for you')).toBeInTheDocument();
 
     // A payment rule is timed by due dates: no next send, even where the rule counts clients.
     const nextSend = (name: string) => within(rowSync(name)).getAllByRole('cell')[4];
