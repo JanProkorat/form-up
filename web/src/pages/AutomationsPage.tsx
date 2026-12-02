@@ -19,19 +19,21 @@ import PaywallDialog from '@/components/subscription/PaywallDialog';
 import { cn } from '@/lib/utils';
 import AutomationRuleDrawer from '@/components/automations/AutomationRuleDrawer';
 import AutomationsTable from '@/components/automations/AutomationsTable';
+import { isPaymentRule } from '@/components/automations/automationFormat';
 import {
   formValuesToRequest,
   ruleToToggleRequest,
   type AutomationRuleFormValues,
 } from '@/components/automations/automationRuleForm';
 
-type ActionFilter = 'all' | AutomationActionType;
+type ActionFilter = 'all' | AutomationActionType | 'payments';
 
 const FILTERS: { value: ActionFilter; labelKey: string }[] = [
   { value: 'all', labelKey: 'automations.filters.all' },
   { value: AutomationActionType.SendForm, labelKey: 'automations.filters.forms' },
   { value: AutomationActionType.RequestProgressPhotos, labelKey: 'automations.filters.photos' },
   { value: AutomationActionType.RequestMeasurements, labelKey: 'automations.filters.measurements' },
+  { value: 'payments', labelKey: 'automations.filters.payments' },
 ];
 
 const ERROR_RULE_NOT_FOUND = 'AUTOMATION_RULE_NOT_FOUND';
@@ -61,7 +63,11 @@ export default function AutomationsPage() {
   );
 
   const allRules = rulesQuery.data?.rules ?? [];
-  const rules = filter === 'all' ? allRules : allRules.filter((rule) => rule.actionType === filter);
+  const rules = allRules.filter((rule) => {
+    if (filter === 'all') return true;
+    if (filter === 'payments') return isPaymentRule(rule);
+    return rule.actionType === filter;
+  });
 
   const handleSave = async (values: AutomationRuleFormValues) => {
     const request = formValuesToRequest(values, 'global');

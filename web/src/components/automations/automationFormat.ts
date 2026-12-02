@@ -59,6 +59,21 @@ export function summaryFooter(
   return t('automations.drawer.footer.appliesTo', { count });
 }
 
+/** The two events that pair with the payment actions. */
+export const PAYMENT_EVENT_TYPES: readonly AutomationEventType[] = [
+  AutomationEventType.PaymentDue,
+  AutomationEventType.PaymentOverdue,
+];
+
+export const isPaymentEvent = (eventType: AutomationEventType | undefined): boolean =>
+  eventType === AutomationEventType.PaymentDue || eventType === AutomationEventType.PaymentOverdue;
+
+export const isPaymentAction = (actionType: AutomationActionType | undefined): boolean =>
+  actionType === AutomationActionType.RequestPayment || actionType === AutomationActionType.NotifyCoachPayment;
+
+/** A payment rule is timed by its due date, so it has no next send of its own. */
+export const isPaymentRule = (rule: { actionType?: AutomationActionType }): boolean => isPaymentAction(rule.actionType);
+
 /** A rule is a weekly check-in rule exactly when it carries a check-in weekday. */
 export function isCheckInRule(rule: { scheduleWeekday?: DayOfWeek }): boolean {
   return rule.scheduleWeekday != null;
@@ -98,7 +113,7 @@ export function whenLabel(rule: AutomationRuleDto, t: TFunction): string {
   return t(`automations.table.${isBefore ? 'offsetBefore' : 'offsetAfter'}`, { event: phrase, count: days });
 }
 
-export type AutomationTileTone = 'form' | 'photos' | 'measurements' | 'checkIn';
+export type AutomationTileTone = 'form' | 'photos' | 'measurements' | 'checkIn' | 'payment';
 
 /** The icon tile tone for a rule's action. */
 export function toneForAction(action: AutomationActionType | undefined): AutomationTileTone {
@@ -107,9 +122,32 @@ export function toneForAction(action: AutomationActionType | undefined): Automat
       return 'photos';
     case AutomationActionType.RequestMeasurements:
       return 'measurements';
+    case AutomationActionType.RequestPayment:
+    case AutomationActionType.NotifyCoachPayment:
+      return 'payment';
     default:
       return 'form';
   }
+}
+
+/** The row's Action cell: an overdue payment request is a reminder. */
+export function actionLabel(rule: { actionType?: AutomationActionType; eventType?: AutomationEventType }, t: TFunction): string {
+  const action = rule.actionType ?? AutomationActionType.SendForm;
+  if (action === AutomationActionType.RequestPayment && rule.eventType === AutomationEventType.PaymentOverdue) {
+    return t('automations.actions.RequestPaymentReminder');
+  }
+  return t(`automations.actions.${action}`);
+}
+
+/** "QR Platba · app and email"; a row that does not carry the channel flags says only "QR Platba". */
+function paymentChannelsSubtitle(rule: AutomationRuleDto, t: TFunction): string {
+  const email = rule.sendPaymentEmail;
+  const app = rule.sendPaymentAppNotification;
+  if (email === undefined && app === undefined) {
+    return t('automations.table.subtitlePayment');
+  }
+  const channels = email && app ? 'Both' : app ? 'App' : 'Email';
+  return t(`automations.table.subtitlePaymentChannels${channels}`);
 }
 
 /** The row's subtitle, derived from the action. */
@@ -122,6 +160,14 @@ export function subtitleFor(rule: AutomationRuleDto, formTitle: string | undefin
       return formTitle ? t('automations.table.subtitleForm', { name: formTitle }) : t('automations.table.subtitleFormUnknown');
     case AutomationActionType.RequestProgressPhotos:
       return t('automations.table.subtitlePhotos');
+    case AutomationActionType.RequestPayment:
+      return paymentChannelsSubtitle(rule, t);
+    case AutomationActionType.NotifyCoachPayment:
+      return t(
+        rule.eventType === AutomationEventType.PaymentOverdue
+          ? 'automations.table.subtitleNotifyOverdue'
+          : 'automations.table.subtitleNotifyDue',
+      );
     default:
       return t('automations.table.subtitleMeasurements');
   }

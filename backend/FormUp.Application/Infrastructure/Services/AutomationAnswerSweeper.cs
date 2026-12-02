@@ -6,7 +6,8 @@ namespace FormUp.Application.Infrastructure.Services;
 
 /// <summary>
 /// Stamps <c>AnsweredAt</c> on the runs whose request the client has since answered, which feeds the
-/// answered and waiting counts of the client tab.
+/// answered and waiting counts of the client tab. Payment runs are never answered: paying is tracked on the
+/// payment itself.
 /// </summary>
 /// <param name="db">Application database context.</param>
 public sealed class AutomationAnswerSweeper(IApplicationDbContext db)
@@ -27,7 +28,9 @@ public sealed class AutomationAnswerSweeper(IApplicationDbContext db)
             .Where(r => r.Status == AutomationRunStatus.Sent
                         && r.AnsweredAt == null
                         && r.SentAt != null
-                        && r.SentAt >= horizonStart)
+                        && r.SentAt >= horizonStart
+                        && r.AutomationRule.ActionType != AutomationActionType.RequestPayment
+                        && r.AutomationRule.ActionType != AutomationActionType.NotifyCoachPayment)
             .Include(r => r.AutomationRule)
             .ToListAsync(ct);
 

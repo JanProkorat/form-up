@@ -90,7 +90,7 @@ public class GetClientAutomationsEndpoint(
         var recentRuns = await db.AutomationRuns
             .AsNoTracking()
             .Where(r => r.ClientProfileId == context.Client.Id && r.DateCreated >= windowStart)
-            .Select(r => new RunRow(r.AutomationRuleId, r.Status, r.SkipReason, r.SentAt, r.AnsweredAt))
+            .Select(r => new RunRow(r.AutomationRuleId, r.Status, r.SkipReason, r.SentAt, r.AnsweredAt, r.AutomationRule.ActionType))
             .ToListAsync(ct);
 
         var lastRuns = await db.AutomationRuns
@@ -98,7 +98,7 @@ public class GetClientAutomationsEndpoint(
             .Where(r => r.ClientProfileId == context.Client.Id)
             .GroupBy(r => r.AutomationRuleId)
             .Select(g => g.OrderByDescending(r => r.DateCreated)
-                .Select(r => new RunRow(r.AutomationRuleId, r.Status, r.SkipReason, r.SentAt, r.AnsweredAt))
+                .Select(r => new RunRow(r.AutomationRuleId, r.Status, r.SkipReason, r.SentAt, r.AnsweredAt, r.AutomationRule.ActionType))
                 .First())
             .ToDictionaryAsync(r => r.RuleId, ct);
 
@@ -168,7 +168,10 @@ public class GetClientAutomationsEndpoint(
             {
                 Sent = recentRuns.Count(r => r.Status == AutomationRunStatus.Sent),
                 Answered = recentRuns.Count(r => r.AnsweredAt != null),
-                Waiting = recentRuns.Count(r => r.Status == AutomationRunStatus.Sent && r.AnsweredAt == null),
+                // Payment runs are never answered by design, so they never wait for an answer.
+                Waiting = recentRuns.Count(r => r.Status == AutomationRunStatus.Sent
+                    && r.AnsweredAt == null
+                    && !AutomationCheckInGate.IsPaymentAction(r.ActionType)),
                 Skipped = recentRuns.Count(r => r.Status == AutomationRunStatus.Skipped),
             },
         }, ct);
@@ -222,5 +225,6 @@ public class GetClientAutomationsEndpoint(
         AutomationRunStatus Status,
         AutomationSkipReason? SkipReason,
         DateTime? SentAt,
-        DateTime? AnsweredAt);
+        DateTime? AnsweredAt,
+        AutomationActionType ActionType);
 }

@@ -37,9 +37,9 @@ public class OverrideClientAutomationEndpoint(
             s.Description = "Stores a per-client copy of the rule's message, trigger and options.";
             s.Responses[StatusCodes.Status204NoContent] = "Override saved";
             s.Responses[StatusCodes.Status400BadRequest] =
-                "Invalid trigger or options, a progress photos message over 500 characters, check-in fields that do not match the rule's form, or a check-in form that is inactive, not a check-in form, or sent for a rule that is not a check-in";
+                "Invalid trigger or options, a progress photos message over 500 characters, check-in fields that do not match the rule's form, a check-in form that is inactive, not a check-in form, or sent for a rule that is not a check-in, or a trigger that does not match a payment rule (or a payment event on another rule)";
             s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status403Forbidden] = "The live link grants no access, or the subscription does not include per-client check-in configuration";
+            s.Responses[StatusCodes.Status403Forbidden] = "The live link grants no access, the subscription does not include per-client check-in configuration, or the rule is a payment rule and it does not include payments (PAYMENTS_NOT_ENTITLED)";
             s.Responses[StatusCodes.Status404NotFound] = "No live link to the client, the rule does not apply to them, or the check-in form is not one of the caller's";
             s.Responses[StatusCodes.Status409Conflict] = "A client-only rule is changed through the rule itself";
         });
@@ -77,6 +77,12 @@ public class OverrideClientAutomationEndpoint(
             this.ThrowErrorWithCode(
                 ErrorCodes.AutomationPhotoMessageTooLong,
                 "A progress photos message can be at most 500 characters.");
+            return;
+        }
+
+        if (await this.RespondIfPaymentEventMismatchAsync(rule.ActionType, req, ct)
+            || await this.RespondIfPaymentsNotEntitledAsync(entitlementService, context.Profile.Id, rule.ActionType, req.Enabled, ct))
+        {
             return;
         }
 

@@ -46,6 +46,10 @@ public sealed class AutomationAfterCommitQueue(
         _actions.Add(ct => notifier.NotifyAsync(clientUserId, eventName, payload, ct));
     }
 
+    /// <summary>Queues any other after-commit work, such as an email.</summary>
+    /// <param name="action">The work; its failure is logged by <see cref="FlushAsync"/> and never rethrown.</param>
+    public void Enqueue(Func<CancellationToken, Task> action) => _actions.Add(action);
+
     /// <summary>Drops everything queued without sending it.</summary>
     public void Discard() => _actions.Clear();
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, CheckSquare, FileText, MoreHorizontal, Pause, RotateCcw, Ruler } from 'lucide-react';
+import { Bell, Camera, CheckSquare, FileText, MoreHorizontal, Pause, QrCode, RotateCcw, Ruler } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -18,7 +18,7 @@ import {
   type ClientAutomationItem,
 } from '@/api/automations';
 import AutomationIconTile from '@/components/automations/AutomationIconTile';
-import { formatNextSend, isCheckInRule, toneForAction, whenLabel } from '@/components/automations/automationFormat';
+import { formatNextSend, isCheckInRule, isPaymentRule, toneForAction, whenLabel } from '@/components/automations/automationFormat';
 import { clientItemToRule } from '@/components/automations/automationRuleForm';
 import { lastResultLabel, rowSubtitle } from '@/components/client-detail/automations/clientAutomationModel';
 import { cn } from '@/lib/utils';
@@ -30,6 +30,8 @@ const ACTION_ICON: Record<AutomationActionType, ReactNode> = {
   [AutomationActionType.SendForm]: <FileText className="size-4.5" aria-hidden="true" />,
   [AutomationActionType.RequestProgressPhotos]: <Camera className="size-4.5" aria-hidden="true" />,
   [AutomationActionType.RequestMeasurements]: <Ruler className="size-4.5" aria-hidden="true" />,
+  [AutomationActionType.RequestPayment]: <QrCode className="size-4.5" aria-hidden="true" />,
+  [AutomationActionType.NotifyCoachPayment]: <Bell className="size-4.5" aria-hidden="true" />,
 };
 
 const BADGE_BASE = 'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-meta font-semibold whitespace-nowrap';
@@ -162,10 +164,10 @@ export default function ClientAutomationsTable({
                 <SourceBadge source={item.source} name={clientName} />
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-body text-ink-2`}>
-                {formatNextSend(item.nextSendAt, language)}
+                {isPaymentRule(item) ? '—' : formatNextSend(item.nextSendAt, language)}
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-body text-ink-2`}>
-                {lastResultLabel(item.lastResult, t, language)}
+                {lastResultLabel(item.lastResult, t, language, item.actionType)}
               </TableCell>
               <TableCell className={CELL_CLASS}>
                 <span className="flex items-center justify-end gap-3">

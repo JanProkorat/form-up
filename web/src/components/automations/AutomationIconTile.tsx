@@ -7,6 +7,7 @@ const TONE_CLASS: Record<AutomationTileTone, string> = {
   photos: 'bg-training-soft text-training-ink',
   measurements: 'bg-sunken text-ink-2',
   checkIn: 'bg-error-soft text-error',
+  payment: 'bg-sunken text-ink-2',
 };
 
 /** Rounded icon tile with the per-action tint used by both automations tables. */

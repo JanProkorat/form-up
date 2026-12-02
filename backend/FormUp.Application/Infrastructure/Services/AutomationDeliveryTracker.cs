@@ -13,7 +13,7 @@ public static class AutomationDeliveryTracker
     /// <summary>
     /// When the client answered the delivered request, or null while it is unanswered. A form is
     /// answered when its response is submitted, a photo request when it is completed, and a
-    /// measurement request when the client next logs a measurement.
+    /// measurement request when the client next logs a measurement. A payment run is never answered.
     /// </summary>
     /// <param name="db">Application database context.</param>
     /// <param name="action">What the rule asked of the client.</param>
@@ -105,7 +105,7 @@ public static class AutomationDeliveryTracker
                     completedAt.GetValueOrDefault(id),
                 { Action: AutomationActionType.RequestMeasurements, SentAt: { } sent } =>
                     FirstAtOrAfter(measurementsByClient[request.ClientProfileId], sent),
-                _ => null,
+                _ => null, // Payment actions are never answered.
             };
         }
 
@@ -187,6 +187,7 @@ public static class AutomationDeliveryTracker
                 return await GetAnsweredAtAsync(db, action, deliveredEntityId, sentAt, clientProfileId, ct) is null;
 
             default:
+                // Payment actions are never open: the previous-unanswered skip does not apply to them.
                 return false;
         }
     }

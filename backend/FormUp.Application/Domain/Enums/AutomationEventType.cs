@@ -1,7 +1,7 @@
 namespace FormUp.Application.Domain.Enums;
 
 /// <summary>
-/// Events an automation rule can fire on. Payment events are not part of this set.
+/// Events an automation rule can fire on. The payment events pair only with the payment actions.
 /// </summary>
 public enum AutomationEventType
 {
@@ -22,4 +22,10 @@ public enum AutomationEventType
 
     /// <summary>The client answered a form.</summary>
     FormAnswered = 5,
+
+    /// <summary>The client's next recurring payment period starts (send before it).</summary>
+    PaymentDue = 6,
+
+    /// <summary>A requested payment is past its due date and still unpaid (send after it).</summary>
+    PaymentOverdue = 7,
 }

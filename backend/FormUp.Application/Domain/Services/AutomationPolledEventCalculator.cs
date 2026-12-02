@@ -4,7 +4,7 @@ namespace FormUp.Application.Domain.Services;
 
 /// <summary>
 /// Pure date math for the events the worker polls for (client joined, check-in missed, client
-/// inactive, form answered): when a send falls due once the event has been observed.
+/// inactive, form answered, payment due, payment overdue): when a send falls due once the event has been observed.
 /// </summary>
 public static class AutomationPolledEventCalculator
 {
@@ -16,7 +16,25 @@ public static class AutomationPolledEventCalculator
         eventType is AutomationEventType.ClientJoined
             or AutomationEventType.CheckInMissed
             or AutomationEventType.ClientInactive
-            or AutomationEventType.FormAnswered;
+            or AutomationEventType.FormAnswered
+            or AutomationEventType.PaymentDue
+            or AutomationEventType.PaymentOverdue;
+
+    /// <summary>Whether the event is one of the payment events.</summary>
+    /// <param name="eventType">The event.</param>
+    public static bool IsPaymentEvent(AutomationEventType? eventType) =>
+        eventType is AutomationEventType.PaymentDue or AutomationEventType.PaymentOverdue;
+
+    /// <summary>
+    /// The send instant (UTC) of an event that is already dated by a calendar day: the client-local send time
+    /// on that day. Unlike <see cref="ComputeFireAt"/> it never moves to the next day, because the day is
+    /// not an instant the send must follow.
+    /// </summary>
+    /// <param name="sendDate">The calendar day the send lands on.</param>
+    /// <param name="localTime">Client-local send time; null means <see cref="AutomationPlanEventCalculator.DefaultLocalTime"/>.</param>
+    /// <param name="zone">The client's time zone.</param>
+    public static DateTime ComputeFireAtOnDate(DateOnly sendDate, TimeOnly? localTime, TimeZoneInfo zone) =>
+        AutomationScheduleCalculator.ToUtc(sendDate, localTime ?? AutomationPlanEventCalculator.DefaultLocalTime, zone);
 
     /// <summary>
     /// The number of days after an event a send lands. An event is already in the past when it is
