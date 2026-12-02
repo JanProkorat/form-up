@@ -44,6 +44,10 @@ export function checkInDueHint(t: TFunction, language: string, item: PendingQues
 export const fillableForms = (items: readonly PendingQuestionnaire[] | undefined): PendingQuestionnaire[] =>
   (items ?? []).filter((item) => Boolean(item.linkPublicId));
 
+/** Stable identity of a pending form: the React key and the "already shown" key. */
+export const formKey = (item: PendingQuestionnaire): string =>
+  `${item.linkPublicId}:${item.responsePublicId ?? item.questionnairePublicId ?? ''}`;
+
 /** Question-count hint for the Today banner or the progress step; empty when no question is answerable. */
 export function questionCountHint(
   t: TFunction,
