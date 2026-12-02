@@ -100,6 +100,7 @@ internal static class NutritionPlanContentCloner
                 MealId = mintFreshMealIds ? Guid.NewGuid() : meal.MealId,
                 Kind = meal.Kind,
                 Order = meal.Order,
+                Name = meal.Name,
                 Time = meal.Time,
                 Note = meal.Note,
                 MealTotals = meal.MealTotals,

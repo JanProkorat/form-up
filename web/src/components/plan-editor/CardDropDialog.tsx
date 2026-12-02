@@ -16,8 +16,8 @@ import type { EditorMeal } from '@/components/plan-editor/plan-editor-types';
 
 export interface DropSide {
   dayOfWeek: number;
-  /** Row label key, e.g. `lunch`, as used under `planEditor.rows`. */
-  rowLabelKey: string;
+  /** Row label, e.g. `Lunch` or a custom meal's name. */
+  rowLabel: string;
   meal: EditorMeal;
 }
 
@@ -58,7 +58,7 @@ function mealLines(meal: EditorMeal, language: string): Line[] {
 export default function CardDropDialog({ drop, language, onReplace, onAdd, onCancel }: Props) {
   const { t } = useTranslation();
   const side = (value: DropSide) =>
-    `${t(`planEditor.daysLong.${value.dayOfWeek}`)} · ${t(`planEditor.rows.${value.rowLabelKey}`)}`;
+    `${t(`planEditor.daysLong.${value.dayOfWeek}`)} · ${value.rowLabel}`;
   const sourceLines = drop ? mealLines(drop.source.meal, language) : [];
   const targetLines = drop ? mealLines(drop.target.meal, language) : [];
   const sourceKcal = drop ? mealTotals(drop.source.meal).kcal : 0;

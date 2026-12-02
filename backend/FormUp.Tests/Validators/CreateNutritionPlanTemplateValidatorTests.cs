@@ -104,6 +104,24 @@ public class CreateNutritionPlanTemplateValidatorTests
         result.Errors.Should().Contain(error => error.ErrorCode == ErrorCodes.OutOfRange);
     }
 
+    [Theory]
+    [InlineData(40, true)]
+    [InlineData(41, false)]
+    public void Validate_MealNameLength_BoundaryIsFortyAfterTrim(int length, bool isValid)
+    {
+        var week = BuildValidWeek();
+        week.Days[0].Meals[0].Name = $"  {new string('a', length)}  ";
+
+        var result = _validator.TestValidate(BuildRequest([week]));
+
+        result.IsValid.Should().Be(isValid);
+
+        if (!isValid)
+        {
+            result.Errors.Should().Contain(error => error.ErrorCode == ErrorCodes.OutOfRange);
+        }
+    }
+
     [Fact]
     public void Validate_AmountGramsNotPositive_FailsWithOutOfRangeCode()
     {

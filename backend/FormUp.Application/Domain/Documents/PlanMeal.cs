@@ -29,6 +29,13 @@ public class PlanMeal
     public int Order { get; set; }
 
     /// <summary>
+    /// Optional custom name that makes a separate row of the same <see cref="Kind"/>. Null means the plain kind row.
+    /// </summary>
+    [BsonElement("name")]
+    [BsonIgnoreIfNull]
+    public string? Name { get; set; }
+
+    /// <summary>
     /// Suggested time for the meal (e.g. "08:00").
     /// </summary>
     [BsonElement("time")]
@@ -66,4 +73,11 @@ public class PlanMeal
     /// </summary>
     [BsonElement("mealTotals")]
     public NutrientTotals? MealTotals { get; set; }
+
+    /// <summary>
+    /// Trims a requested meal name; blank becomes null.
+    /// </summary>
+    /// <param name="name">Raw name from a request.</param>
+    public static string? NormalizeName(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? null : name.Trim();
 }

@@ -144,6 +144,47 @@ public class UpdatePlanFullStateTests
     }
 
     [Fact]
+    public async Task HandleAsync_MealNames_AreTrimmedAndBlankStoredAsNull()
+    {
+        var planId = Guid.NewGuid();
+        var plan = PlanTestHelpers.CreatePlan(externalId: planId, nutritionistId: _nutritionistId, weekCount: 1, version: 1);
+        var mongo = PlanTestHelpers.CreateMockMongo(plans: [plan]);
+        var ep = CreateEndpoint(mongo, Substitute.For<IMacroCalculatorService>());
+        var week = BuildWeekRequest(weekNumber: 1);
+        week.Days[0].Meals =
+        [
+            new UpdateMealRequest { Kind = MealKind.MorningSnack, Order = 1, Name = "  Pre-workout  " },
+            new UpdateMealRequest { Kind = MealKind.MorningSnack, Order = 2, Name = "   " }
+        ];
+
+        await ep.HandleAsync(
+            new UpdatePlanRequest { PlanId = planId, Name = "Plan", Version = 1, Weeks = [week] },
+            TestContext.Current.CancellationToken);
+
+        plan.Weeks[0].Days[0].Meals.OrderBy(meal => meal.Order).Select(meal => meal.Name)
+            .Should().Equal("Pre-workout", null);
+    }
+
+    [Theory]
+    [InlineData(40, true)]
+    [InlineData(41, false)]
+    public async Task Validate_MealNameLength_BoundaryIsFortyAfterTrim(int length, bool isValid)
+    {
+        var week = BuildWeekRequest(weekNumber: 1);
+        week.Days[0].Meals[0].Name = $"  {new string('a', length)}  ";
+
+        var result = await new UpdatePlanValidator().ValidateAsync(
+            new UpdatePlanRequest { Name = "Valid Plan Name", Version = 1, Weeks = [week] },
+            TestContext.Current.CancellationToken);
+
+        result.IsValid.Should().Be(isValid);
+        if (!isValid)
+        {
+            result.Errors.Should().Contain(e => e.ErrorMessage.Contains("Meal Name must not exceed 40 characters"));
+        }
+    }
+
+    [Fact]
     public async Task HandleAsync_ValidFullState_UpdatesPlan()
     {
         var planId = Guid.NewGuid();

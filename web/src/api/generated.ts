@@ -31001,6 +31001,8 @@ export interface PlanMeal {
     kind?: MealKind;
     /** Display order within the day (1-based). */
     order?: number;
+    /** Optional custom name that makes a separate row of the same Kind. Null means the plain kind row. */
+    name?: string | undefined;
     /** Suggested time for the meal (e.g. "08:00"). */
     time?: string | undefined;
     /** Foods included in this meal. */
@@ -31083,6 +31085,8 @@ when null a new Guid is generated. */
     kind?: MealKind;
     /** Display order within the day (1-based). */
     order?: number;
+    /** Optional custom meal name (max 40 characters after trim); blank is stored as none. */
+    name?: string | undefined;
     /** Suggested time for the meal (e.g. "08:00"). */
     time?: string | undefined;
     /** Optional note for this meal. */
@@ -31521,6 +31525,8 @@ when null a new Guid is generated. */
     kind?: MealKind;
     /** Display order within the day (1-based). */
     order?: number;
+    /** Optional custom meal name (max 40 characters after trim); blank is stored as none. */
+    name?: string | undefined;
     /** Suggested time for the meal (e.g. "08:00"). */
     time?: string | undefined;
     /** Optional note for this meal. */

@@ -10,8 +10,8 @@ import {
 } from '@/components/ui/dialog';
 
 export interface PendingRowRemoval {
-  /** Row label key, e.g. `lunch`, as used under `planEditor.rows`. */
-  rowLabelKey: string;
+  /** Row label, e.g. `Lunch` or a custom meal's name. */
+  rowLabel: string;
   weekNumber: number;
   /** Weekdays of this week that have food in the row. */
   days: number[];
@@ -27,7 +27,7 @@ interface Props {
 /** Asks before a row that holds food is dropped from the current week. Escape and Cancel change nothing. */
 export default function RemoveMealRowDialog({ removal, onConfirm, onCancel }: Props) {
   const { t } = useTranslation();
-  const meal = removal ? t(`planEditor.rows.${removal.rowLabelKey}`) : '';
+  const meal = removal ? removal.rowLabel : '';
 
   return (
     <Dialog open={removal !== null} onOpenChange={(open) => !open && onCancel()}>

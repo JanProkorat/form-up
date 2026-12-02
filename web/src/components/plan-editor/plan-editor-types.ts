@@ -30,6 +30,8 @@ export interface EditorRecipe {
 export interface EditorMeal {
   mealId: string;
   kind: MealKind;
+  /** Custom name of a coach-named meal; absent for a plain meal of the kind. Trimmed, never blank. */
+  name?: string;
   /** 1-based position within the day; row N of the grid is the meal with order N. */
   order: number;
   time?: string;

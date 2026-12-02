@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { MealKind } from '@/api/generated';
 
 export const DAY_ORDER = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -46,4 +47,10 @@ export function mealKindLabelKey(kind: MealKind): string {
     case MealKind.Dinner:
       return 'dinner';
   }
+}
+
+/** What a meal row or tile is called: the custom name when the meal has one, else its kind's label. */
+export function mealRowLabel(t: TFunction, meal: { kind: MealKind; name?: string | null }): string {
+  const name = meal.name?.trim();
+  return name ? name : t(`planEditor.rows.${mealKindLabelKey(meal.kind)}`);
 }

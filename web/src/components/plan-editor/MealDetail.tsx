@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import MacroDots from '@/components/plan-editor/MacroDots';
 import MealItemRow from '@/components/plan-editor/MealItemRow';
 import { MacroBar } from '@/components/plan-editor/WeekGrid';
-import { DAY_ORDER, mealKindLabelKey } from '@/components/plan-editor/plan-editor-format';
+import { DAY_ORDER, mealRowLabel } from '@/components/plan-editor/plan-editor-format';
 import { mealItemEntries, mealTotals } from '@/components/plan-editor/plan-editor-nutrition';
 import {
   copyMealToDays,
@@ -60,7 +60,7 @@ export default function MealDetail({ meal, weekIndex, weekNumber, dayOfWeek, rea
           </span>
           <h2 className="font-display text-panel-title font-semibold text-ink">
             {t('planEditor.detail.title', {
-              meal: t(`planEditor.rows.${mealKindLabelKey(meal.kind)}`),
+              meal: mealRowLabel(t, meal),
               kcal: Math.round(totals.kcal),
             })}
           </h2>

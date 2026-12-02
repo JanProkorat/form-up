@@ -458,6 +458,7 @@ public class UpdatePlanEndpoint(
 
     private static bool HasSameLockedContent(PlanMeal stored, UpdateMealRequest incoming) =>
         stored.Kind == incoming.Kind
+        && (stored.Name ?? string.Empty) == (PlanMeal.NormalizeName(incoming.Name) ?? string.Empty)
         && (stored.Time ?? string.Empty) == (incoming.Time ?? string.Empty)
         && (stored.Note ?? string.Empty) == (incoming.Note ?? string.Empty)
         && stored.Foods.Select(food => (food.FoodExternalId, food.AmountGrams, Note: food.Note ?? string.Empty))
@@ -567,6 +568,7 @@ public class UpdatePlanEndpoint(
             MealId = mealId,
             Kind = request.Kind,
             Order = request.Order,
+            Name = PlanMeal.NormalizeName(request.Name),
             Time = request.Time,
             Note = request.Note,
             Foods = request.Foods.Select((food, index) => new MealFood
@@ -611,6 +613,7 @@ public class UpdatePlanEndpoint(
             {
                 foreach (var meal in day.Meals)
                 {
+                    // Name is deliberately not compared: the client app does not show it, so a rename must not raise offline-sync conflicts.
                     var unchanged = storedMeals.TryGetValue(meal.MealId, out var stored)
                         && stored.WeekNumber == week.WeekNumber
                         && stored.DayOfWeek == day.DayOfWeek

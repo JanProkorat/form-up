@@ -3,7 +3,7 @@ import { Check, ChevronRight, CircleAlert, Contrast, Lock, StickyNote, X } from 
 import { MealLockState, SeenMealItemKind } from '@/api/generated';
 import MacroDots from '@/components/plan-editor/MacroDots';
 import type { LockConflictKind, MealLockView } from '@/components/plan-editor/meal-locks';
-import { mealKindLabelKey } from '@/components/plan-editor/plan-editor-format';
+import { mealRowLabel } from '@/components/plan-editor/plan-editor-format';
 import { mealItemEntries, type Totals } from '@/components/plan-editor/plan-editor-nutrition';
 import type { EditorMeal } from '@/components/plan-editor/plan-editor-types';
 import { Button } from '@/components/ui/button';
@@ -109,7 +109,7 @@ export default function LockedMealPopover({
   const planned = sumTotals(rows);
   const eaten = sumTotals(eatenRows);
   const percent = planned.kcal > 0 ? Math.round((eaten.kcal / planned.kcal) * 100) : 0;
-  const kindLabel = t(`planEditor.rows.${mealKindLabelKey(meal.kind)}`);
+  const kindLabel = mealRowLabel(t, meal);
   const dayShort = t(`planEditor.days.${dayOfWeek}`);
   const dayLong = t(`planEditor.daysLong.${dayOfWeek}`);
   const dateLabel = date

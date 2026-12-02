@@ -71,7 +71,7 @@ import { placeConflicts, type PlacedConflict } from '@/components/plan-editor/sy
 import WeekdayPills from '@/components/plan-editor/WeekdayPills';
 import WeekGrid, { type SelectedCell } from '@/components/plan-editor/WeekGrid';
 import WeekTabs from '@/components/plan-editor/WeekTabs';
-import { mealKindLabelKey } from '@/components/plan-editor/plan-editor-format';
+import { mealRowLabel } from '@/components/plan-editor/plan-editor-format';
 import {
   cellDragView,
   dragActivationConstraints,
@@ -105,6 +105,7 @@ import {
   addWeek,
   applyLabelMove,
   applyMealKinds,
+  slotKey,
   COMMON_MEAL_KINDS,
   type CellCopyMode,
   type CellRef,
@@ -659,7 +660,7 @@ export default function PlanEditor({
             highlightActive && highlightActiveMeal
               ? {
                   day: t(`planEditor.daysLong.${highlightActive.dayOfWeek}`),
-                  meal: t(`planEditor.rows.${mealKindLabelKey(highlightActiveMeal.kind)}`),
+                  meal: mealRowLabel(t, highlightActiveMeal),
                   weekNumber: highlightActive.weekIndex + 1,
                 }
               : null,
@@ -1061,7 +1062,7 @@ export default function PlanEditor({
   }
 
   function mealLabel(meal: EditorMeal): string {
-    return t(`planEditor.rows.${mealKindLabelKey(meal.kind)}`);
+    return mealRowLabel(t, meal);
   }
 
   /**
@@ -1349,14 +1350,14 @@ export default function PlanEditor({
     }
   }
 
-  function rowLabelKey(rowIndex: number): string {
+  function rowLabelOf(rowIndex: number): string {
     const row = weekRows(week ?? { weekNumber: 0, days: [] })[rowIndex];
-    return mealKindLabelKey(row?.kind ?? MealKind.Breakfast);
+    return mealRowLabel(t, row ?? { kind: MealKind.Breakfast });
   }
 
   /** The name a row (by index) or a weekday goes by in dialogs and announcements. */
   function labelName(axis: LabelAxis, index: number): string {
-    return axis === 'day' ? t(`planEditor.daysLong.${index}`) : t(`planEditor.rows.${rowLabelKey(index)}`);
+    return axis === 'day' ? t(`planEditor.daysLong.${index}`) : rowLabelOf(index);
   }
 
   /**
@@ -1547,7 +1548,7 @@ export default function PlanEditor({
       return current;
     }
     const signature = weekRows(currentWeek)
-      .map((row) => row.kind)
+      .map((row) => slotKey(row))
       .join();
     const kindToAdd = kind === MealKind.MorningSnack ? nextSnackKind(currentWeek) : kind;
     return current.weeks.reduce(
@@ -1555,7 +1556,7 @@ export default function PlanEditor({
         index === currentIndex ||
         (!weekHasItems(candidate) &&
           weekRows(candidate)
-            .map((row) => row.kind)
+            .map((row) => slotKey(row))
             .join() === signature)
           ? addMealRow(result, index, kindToAdd)
           : result,
@@ -1594,7 +1595,7 @@ export default function PlanEditor({
     if (blockedByPlan()) {
       return;
     }
-    setPendingRemoval({ rowIndex, rowLabelKey: rowLabelKey(rowIndex), weekNumber: currentIndex + 1, days });
+    setPendingRemoval({ rowIndex, rowLabel: rowLabelOf(rowIndex), weekNumber: currentIndex + 1, days });
   }
 
   function confirmRemoval() {
@@ -1694,12 +1695,12 @@ export default function PlanEditor({
       ? {
           source: {
             dayOfWeek: pendingDrop.source.dayOfWeek,
-            rowLabelKey: mealKindLabelKey(pendingSource.kind),
+            rowLabel: mealRowLabel(t, pendingSource),
             meal: pendingSource,
           },
           target: {
             dayOfWeek: pendingDrop.target.dayOfWeek,
-            rowLabelKey: range === 'day' ? mealKindLabelKey(pendingTarget.kind) : rowLabelKey(pendingDrop.target.rowIndex),
+            rowLabel: range === 'day' ? mealRowLabel(t, pendingTarget) : rowLabelOf(pendingDrop.target.rowIndex),
             meal: pendingTarget,
           },
         }
