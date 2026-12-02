@@ -84,7 +84,7 @@ internal sealed class RequestClientPaymentEndpoint(
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var today = ClientPaymentSchedule.Today(now);
 
-        var payment = await StoreRequestAsync(req, context, settings, userId, now, today, ct);
+        var payment = await StoreRequestAsync(req, context, settings, userId, now, ct);
 
         if (payment is null)
         {
@@ -116,7 +116,6 @@ internal sealed class RequestClientPaymentEndpoint(
         CoachPaymentSettings? settings,
         Guid userId,
         DateTime now,
-        DateOnly today,
         CancellationToken ct)
     {
         await using var transaction = await db.BeginTransactionAsync(ct);

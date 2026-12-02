@@ -349,9 +349,7 @@ public sealed class AutomationEventPoller(
             db, requested.Select(p => p.ClientPaymentAssignmentId).Distinct().ToList(), ct);
 
         var current = requested
-            .Where(p => terms.TryGetValue(p.ClientPaymentAssignmentId, out var history)
-                        && ClientPaymentQueries.HasCurrentCollaboration(history)
-                        && !ClientPaymentQueries.IsEarlierCollaboration(p, history))
+            .Where(p => IsCurrentCollaboration(p, terms.GetValueOrDefault(p.ClientPaymentAssignmentId) ?? []))
             .ToList();
 
         var found = new List<Candidate>();
@@ -374,6 +372,9 @@ public sealed class AutomationEventPoller(
 
         return found;
     }
+
+    private static bool IsCurrentCollaboration(ClientPayment payment, IReadOnlyCollection<ClientPaymentTerms> terms) =>
+        ClientPaymentQueries.HasCurrentCollaboration(terms) && !ClientPaymentQueries.IsEarlierCollaboration(payment, terms);
 
     private static int ShiftOf(AutomationPair pair) =>
         AutomationPolledEventCalculator.ShiftDays(pair.Effective.EventOffsetDays, pair.Effective.EventOffsetDirection);
