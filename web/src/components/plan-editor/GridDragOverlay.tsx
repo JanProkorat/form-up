@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import MealTileFace from '@/components/plan-editor/MealTileFace';
-import { mealKindLabelKey } from '@/components/plan-editor/plan-editor-format';
+import { mealRowLabel } from '@/components/plan-editor/plan-editor-format';
 import { tileSurfaceClass, type LabelDragView } from '@/components/plan-editor/plan-editor-library';
 import { rowMeal, weekRows } from '@/components/plan-editor/plan-editor-ops';
 import type { EditorWeek } from '@/components/plan-editor/plan-editor-types';
@@ -16,6 +17,7 @@ interface Props {
  * drop targets of its own.
  */
 export default function GridDragOverlay({ view, week }: Props) {
+  const { t } = useTranslation();
   const rows = weekRows(week);
   return (
     <div data-testid="grid-drag-overlay" data-axis={view.axis} className="pointer-events-none relative">
@@ -36,7 +38,7 @@ export default function GridDragOverlay({ view, week }: Props) {
               !filled && 'bg-grid',
             )}
           >
-            <MealTileFace meal={meal} rowLabelKey={row ? mealKindLabelKey(row.kind) : ''} />
+            <MealTileFace meal={meal} rowLabel={row ? mealRowLabel(t, row) : ''} />
           </div>
         );
       })}

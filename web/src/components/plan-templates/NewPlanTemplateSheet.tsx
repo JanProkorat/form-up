@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -14,16 +15,24 @@ import { useCreatePlanTemplate } from '@/hooks/usePlanTemplatesQueries';
 import GoalDot from '@/components/plan-templates/GoalDot';
 import {
   buildTemplateWeeks,
-  DEFAULT_MEAL_KINDS,
+  DEFAULT_SLOTS,
   GOAL_ORDER,
+  isSameTemplateSlot,
+  MAX_MEAL_NAME_LENGTH,
   MAX_WEEKS,
   MEAL_SLOTS,
   MIN_WEEKS,
+  type TemplateSlot,
 } from '@/components/plan-templates/plan-template-tree';
+import { MAX_MEALS_PER_DAY } from '@/components/plan-editor/plan-editor-types';
 import { cn } from '@/lib/utils';
 
 const DAYS_PER_WEEK = 7;
 const DEFAULT_WEEKS = 4;
+/** The time of day a new custom meal starts at. */
+const DEFAULT_CUSTOM_KIND = MealKind.AfternoonSnack;
+
+const slotLabelKey = (kind: MealKind) => MEAL_SLOTS.find((slot) => slot.kind === kind)?.labelKey ?? 'snack2';
 const MAX_DAILY_KCAL = 20000;
 
 const CHIP_CLASS =
@@ -47,13 +56,27 @@ const formSchema = z.object({
   description: z.string().max(2000),
   goal: z.enum(PrimaryGoal),
   weeks: z.number().int().min(MIN_WEEKS).max(MAX_WEEKS),
-  mealKinds: z.array(z.enum(MealKind)),
+  slots: z.array(z.object({ kind: z.enum(MealKind), name: z.string().max(MAX_MEAL_NAME_LENGTH).optional() })),
   dailyKcal: z.number().int().min(1).max(MAX_DAILY_KCAL).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
-function NewPlanTemplateForm({ onClose }: { onClose: () => void }) {
+type CustomError = 'blank' | 'duplicate' | 'full';
+
+const CUSTOM_ERROR_KEY: Record<CustomError, string> = {
+  blank: 'planTemplates.new.customBlank',
+  duplicate: 'planTemplates.new.customDuplicate',
+  full: 'planTemplates.new.customFull',
+};
+
+interface FormProps {
+  onClose: () => void;
+  /** Set while the custom-meal input is open, so Escape closes only that input and not the whole sheet. */
+  escapeGuard: MutableRefObject<boolean>;
+}
+
+function NewPlanTemplateForm({ onClose, escapeGuard }: FormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const createMutation = useCreatePlanTemplate();
@@ -70,17 +93,83 @@ function NewPlanTemplateForm({ onClose }: { onClose: () => void }) {
       description: '',
       goal: undefined,
       weeks: DEFAULT_WEEKS,
-      mealKinds: [...DEFAULT_MEAL_KINDS],
+      slots: DEFAULT_SLOTS.map((slot) => ({ ...slot })),
       dailyKcal: undefined,
     },
   });
   const goal = watch('goal');
   const weeks = watch('weeks');
-  const mealKinds = watch('mealKinds');
+  const slots: TemplateSlot[] = watch('slots');
+  const customChipRef = useRef<HTMLButtonElement>(null);
+  const customNameRef = useRef<HTMLInputElement>(null);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customName, setCustomName] = useState('');
+  const [customKind, setCustomKind] = useState<MealKind>(DEFAULT_CUSTOM_KIND);
+  const [customError, setCustomError] = useState<CustomError | null>(null);
+  const customSlots = slots.filter((slot) => slot.name !== undefined);
+
+  useEffect(() => {
+    escapeGuard.current = customOpen;
+    return () => {
+      escapeGuard.current = false;
+    };
+  }, [customOpen, escapeGuard]);
+
+  useEffect(() => {
+    if (customOpen) {
+      customNameRef.current?.focus();
+    }
+  }, [customOpen]);
+
+  function setSlots(next: TemplateSlot[]) {
+    setValue('slots', next, { shouldValidate: true, shouldDirty: true });
+  }
 
   function toggleMealKind(kind: MealKind) {
-    const next = mealKinds.includes(kind) ? mealKinds.filter((item) => item !== kind) : [...mealKinds, kind];
-    setValue('mealKinds', next, { shouldValidate: true, shouldDirty: true });
+    const plain = (slot: TemplateSlot) => slot.kind === kind && slot.name === undefined;
+    setSlots(slots.some(plain) ? slots.filter((slot) => !plain(slot)) : [...slots, { kind }]);
+  }
+
+  function closeCustom() {
+    setCustomOpen(false);
+    setCustomName('');
+    setCustomKind(DEFAULT_CUSTOM_KIND);
+    setCustomError(null);
+    customChipRef.current?.focus();
+  }
+
+  function addCustom() {
+    const name = customName.trim();
+    if (name === '') {
+      setCustomError('blank');
+      return;
+    }
+    const candidate: TemplateSlot = { kind: customKind, name };
+    if (slots.some((slot) => isSameTemplateSlot(slot, candidate))) {
+      setCustomError('duplicate');
+      return;
+    }
+    if (slots.length >= MAX_MEALS_PER_DAY) {
+      setCustomError('full');
+      return;
+    }
+    setSlots([...slots, candidate]);
+    closeCustom();
+  }
+
+  function removeCustom(slot: TemplateSlot) {
+    setSlots(slots.filter((item) => item !== slot));
+  }
+
+  function onCustomKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Enter') {
+      // Enter adds the meal; it must not submit the surrounding form.
+      event.preventDefault();
+      addCustom();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      closeCustom();
+    }
   }
 
   function onValid(values: FormValues) {
@@ -91,7 +180,7 @@ function NewPlanTemplateForm({ onClose }: { onClose: () => void }) {
         description: description === '' ? undefined : description,
         goal: values.goal,
         globalSettings: values.dailyKcal === undefined ? undefined : { dailyKcal: values.dailyKcal },
-        weeks: buildTemplateWeeks(values.weeks, values.mealKinds),
+        weeks: buildTemplateWeeks(values.weeks, values.slots),
       },
       {
         onSuccess: (created) => {
@@ -207,7 +296,7 @@ function NewPlanTemplateForm({ onClose }: { onClose: () => void }) {
           </span>
           <div role="group" aria-labelledby="plan-template-meals-label" className="flex flex-wrap gap-2">
             {MEAL_SLOTS.map((slot) => {
-              const selected = mealKinds.includes(slot.kind);
+              const selected = slots.some((item) => item.kind === slot.kind && item.name === undefined);
               return (
                 <button
                   key={slot.kind}
@@ -221,7 +310,85 @@ function NewPlanTemplateForm({ onClose }: { onClose: () => void }) {
                 </button>
               );
             })}
+            {customSlots.map((slot) => (
+              <button
+                key={`${slot.kind}:${slot.name}`}
+                type="button"
+                aria-pressed
+                title={t(`planTemplates.slots.${slotLabelKey(slot.kind)}`)}
+                onClick={() => removeCustom(slot)}
+                className={cn(CHIP_CLASS, CHIP_ACTIVE_CLASS)}
+              >
+                <Check className="size-3.5" aria-hidden="true" />
+                {slot.name}
+              </button>
+            ))}
+            <button
+              ref={customChipRef}
+              type="button"
+              aria-expanded={customOpen}
+              onClick={() => (customOpen ? closeCustom() : setCustomOpen(true))}
+              className={cn(CHIP_CLASS, CHIP_IDLE_CLASS)}
+            >
+              {t('planTemplates.new.customChip')}
+            </button>
           </div>
+          {customOpen && (
+            <div className="flex flex-wrap items-start gap-2" role="group" aria-label={t('planTemplates.new.customChip')}>
+              <div className="flex min-w-48 flex-1 flex-col gap-1">
+                <Label htmlFor="plan-template-custom-name" className="sr-only">
+                  {t('planTemplates.new.customName')}
+                </Label>
+                <Input
+                  id="plan-template-custom-name"
+                  ref={customNameRef}
+                  value={customName}
+                  maxLength={MAX_MEAL_NAME_LENGTH}
+                  placeholder={t('planTemplates.new.customNamePlaceholder')}
+                  aria-invalid={customError !== null}
+                  aria-describedby={customError ? 'plan-template-custom-error' : undefined}
+                  onChange={(event) => {
+                    setCustomName(event.target.value);
+                    setCustomError(null);
+                  }}
+                  onKeyDown={onCustomKeyDown}
+                  className="h-10"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="plan-template-custom-time" className="sr-only">
+                  {t('planTemplates.new.customTime')}
+                </Label>
+                <select
+                  id="plan-template-custom-time"
+                  value={customKind}
+                  onChange={(event) => {
+                    setCustomKind(event.target.value as MealKind);
+                    setCustomError(null);
+                  }}
+                  onKeyDown={onCustomKeyDown}
+                  className="h-10 rounded-md border border-line bg-card px-3 text-body text-ink outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {MEAL_SLOTS.map((slot) => (
+                    <option key={slot.kind} value={slot.kind}>
+                      {t(`planTemplates.slots.${slot.labelKey}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Button type="button" variant="outline" className="h-10" onClick={addCustom}>
+                {t('planTemplates.new.customAdd')}
+              </Button>
+              <Button type="button" variant="ghost" className="h-10" onClick={closeCustom}>
+                {t('planTemplates.new.customCancel')}
+              </Button>
+              {customError && (
+                <p id="plan-template-custom-error" role="alert" className="basis-full text-meta text-destructive">
+                  {t(CUSTOM_ERROR_KEY[customError], { count: MAX_MEALS_PER_DAY })}
+                </p>
+              )}
+            </div>
+          )}
           <p className="text-meta text-muted-foreground">{t('planTemplates.new.mealsHint')}</p>
         </div>
 
@@ -267,15 +434,23 @@ interface Props {
 /** Right-hand drawer that sets a new plan template's frame (name, goal, length, meal slots) and opens the editor. */
 export default function NewPlanTemplateSheet({ open, onOpenChange }: Props) {
   const { t } = useTranslation();
+  const escapeGuard = useRef(false);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:w-drawer sm:max-w-none">
+      <SheetContent
+        className="sm:w-drawer sm:max-w-none"
+        onEscapeKeyDown={(event) => {
+          if (escapeGuard.current) {
+            event.preventDefault();
+          }
+        }}
+      >
         <SheetHeader className="gap-1 border-b border-border p-6">
           <SheetTitle className="text-panel-title font-bold">{t('planTemplates.new.title')}</SheetTitle>
           <SheetDescription className="text-body">{t('planTemplates.new.subtitle')}</SheetDescription>
         </SheetHeader>
-        <NewPlanTemplateForm onClose={() => onOpenChange(false)} />
+        <NewPlanTemplateForm onClose={() => onOpenChange(false)} escapeGuard={escapeGuard} />
       </SheetContent>
     </Sheet>
   );
