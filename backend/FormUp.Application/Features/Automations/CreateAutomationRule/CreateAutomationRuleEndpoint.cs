@@ -31,9 +31,9 @@ public class CreateAutomationRuleEndpoint(IApplicationDbContext db, EntitlementS
             s.Description = "Creates a global rule. A missing audience means all clients.";
             s.Responses[StatusCodes.Status200OK] = "The created rule";
             s.Responses[StatusCodes.Status400BadRequest] =
-                "Invalid rule, the questionnaire is inactive, or the check-in fields do not match the form";
+                "Invalid rule, the questionnaire is inactive, the check-in fields do not match the form, or a payment action and event do not go together";
             s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status403Forbidden] = "The coach's subscription does not include weekly check-ins";
+            s.Responses[StatusCodes.Status403Forbidden] = "The coach's subscription does not include weekly check-ins or, for a payment rule, payments (PAYMENTS_NOT_ENTITLED)";
             s.Responses[StatusCodes.Status404NotFound] =
                 "Caller has no professional profile, or the questionnaire, tag or a chosen client was not found";
             s.Responses[StatusCodes.Status409Conflict] = "The coach already has an enabled check-in rule";
@@ -67,6 +67,11 @@ public class CreateAutomationRuleEndpoint(IApplicationDbContext db, EntitlementS
         }
 
         if (isCheckIn && req.Enabled && await this.RespondIfCheckInNotEntitledAsync(entitlementService, profile.Id, false, ct))
+        {
+            return;
+        }
+
+        if (await this.RespondIfPaymentsNotEntitledAsync(entitlementService, profile.Id, req.ActionType, req.Enabled, ct))
         {
             return;
         }

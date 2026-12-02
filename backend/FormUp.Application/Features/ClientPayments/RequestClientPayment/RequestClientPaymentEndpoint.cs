@@ -22,19 +22,17 @@ namespace FormUp.Application.Features.ClientPayments.RequestClientPayment;
 /// <param name="db">Application database context.</param>
 /// <param name="entitlementService">Resolves subscription entitlements.</param>
 /// <param name="linkAuthorizationService">Resolves the caller's live link to the client.</param>
-/// <param name="audit">Audit logging service.</param>
-/// <param name="emailService">Sends the request email.</param>
+/// <param name="requester">Freezes the payment as requested and sends the request email.</param>
 /// <param name="notificationService">Creates the in-app notification.</param>
 /// <param name="realtimeNotifier">Pushes the new notification to the client's open sessions.</param>
 /// <param name="timeProvider">Clock.</param>
-/// <param name="logger">Logger for a failed email or notification.</param>
+/// <param name="logger">Logger for a failed notification.</param>
 [RemovedCoachRole(RemovedCoachRoleMode.Refuse)]
 internal sealed class RequestClientPaymentEndpoint(
     IApplicationDbContext db,
     EntitlementService entitlementService,
     IClientLinkAuthorizationService linkAuthorizationService,
-    IAuditService audit,
-    IEmailService emailService,
+    ClientPaymentRequester requester,
     INotificationService notificationService,
     IRealtimeNotifier realtimeNotifier,
     TimeProvider timeProvider,
@@ -94,7 +92,8 @@ internal sealed class RequestClientPaymentEndpoint(
         }
 
         // The client is told only once the request is committed.
-        var emailSent = req.SendEmail && await TrySendEmailAsync(payment, context, ct);
+        var emailSent = req.SendEmail
+            && await requester.TrySendEmailAsync(payment, context.ClientEmail, context.ClientLanguage, context.CoachName, ct);
         var notificationSent = req.SendNotification && await TrySendNotificationAsync(payment, context, ct);
 
         await Send.OkAsync(
@@ -130,7 +129,7 @@ internal sealed class RequestClientPaymentEndpoint(
             return null;
         }
 
-        if (settings is null || string.IsNullOrWhiteSpace(settings.Iban) || string.IsNullOrWhiteSpace(settings.AccountHolder))
+        if (!ClientPaymentRequester.HasBankAccount(settings))
         {
             await this.SendProblemAsync(
                 StatusCodes.Status409Conflict,
@@ -145,80 +144,40 @@ internal sealed class RequestClientPaymentEndpoint(
             return null;
         }
 
-        var terms = payment.PeriodStart is null
-            ? []
-            : await ClientPaymentSchedule.LoadTermsAsync(db, payment.ClientPaymentAssignmentId, ct);
-        var recurringStarts = await ClientPaymentSchedule.LoadRecurringStartsAsync(
-            db, payment.ClientPaymentAssignmentId, ct);
-        var figures = ClientPaymentSchedule.FiguresOf(payment, terms, recurringStarts);
-        var amount = req.Amount ?? figures.Amount;
+        var result = await requester.RequestAsync(
+            payment,
+            settings,
+            userId,
+            context.ClientFirstName,
+            context.ClientLastName,
+            HttpContext.Connection.RemoteIpAddress?.ToString(),
+            string.Join(',', new[] { req.SendEmail ? "email" : null, req.SendNotification ? "notification" : null }.OfType<string>()),
+            req.Amount,
+            req.DueDate,
+            now,
+            ct);
 
-        if (amount is not > 0m or > ClientPaymentSchedule.MaxAmount
-            || (req.Amount is not null && req.Amount > CoachPackagePricing.MaxPrice(payment.Currency)))
+        switch (result)
         {
-            this.ThrowErrorWithCode(
-                ErrorCodes.PaymentAmountInvalid,
-                "A payment needs an amount above zero; waive it instead if nothing is owed.");
-            return null;
-        }
-
-        if (payment.Status == ClientPaymentStatus.Upcoming)
-        {
-            var reference = payment.PeriodStart ?? payment.DueDate;
-            var variableSymbol = await PickVariableSymbolAsync(payment, settings, context, reference, ct);
-
-            if (variableSymbol is null)
-            {
+            case ClientPaymentRequestResult.AmountInvalid:
+                this.ThrowErrorWithCode(
+                    ErrorCodes.PaymentAmountInvalid,
+                    "A payment needs an amount above zero; waive it instead if nothing is owed.");
+                return null;
+            case ClientPaymentRequestResult.VariableSymbolExhausted:
                 await this.SendProblemAsync(
                     StatusCodes.Status409Conflict,
                     ErrorCodes.PaymentVariableSymbolExhausted,
                     "Every variable symbol of the month is taken.",
                     ct);
                 return null;
-            }
-
-            ClientPaymentSchedule.Freeze(payment, terms, recurringStarts);
-            payment.VariableSymbol = variableSymbol;
-            payment.Message = PaymentMessageComposer.Compose(
-                settings.MessageFormat,
-                figures.PackageName ?? "Payment",
-                context.ClientFirstName,
-                context.ClientLastName,
-                reference);
-            payment.DueDate = req.DueDate ?? DefaultDueDate(payment, terms, settings, today);
+            case ClientPaymentRequestResult.Requested:
+                await transaction.CommitAsync(ct);
+                return payment;
+            default:
+                // Settled and bank-account cases are answered above before the requester runs.
+                throw new InvalidOperationException($"Unexpected payment request result {result}.");
         }
-        else if (req.DueDate is { } dueDate)
-        {
-            payment.DueDate = dueDate;
-        }
-
-        payment.Amount = amount;
-        payment.AccountIban = settings.Iban;
-        payment.AccountHolder = settings.AccountHolder;
-        payment.Status = ClientPaymentStatus.Requested;
-        payment.RequestedAt = now;
-        await db.SaveChangesAsync(ct);
-
-        await ClientPaymentAudit.LogAsync(
-            audit,
-            userId,
-            ClientPaymentAudit.Request,
-            payment.ClientPaymentAssignment.PublicId,
-            HttpContext.Connection.RemoteIpAddress?.ToString(),
-            new
-            {
-                paymentId = payment.PublicId,
-                period = payment.PeriodStart is { } start ? start.ToString("yyyy-MM") : payment.Title,
-                amount = payment.Amount,
-                currency = payment.Currency.ToString(),
-                detail = payment.DueDate.ToString("yyyy-MM-dd"),
-                channels = string.Join(',', new[] { req.SendEmail ? "email" : null, req.SendNotification ? "notification" : null }.OfType<string>())
-            },
-            ct);
-
-        await transaction.CommitAsync(ct);
-
-        return payment;
     }
 
     /// <summary>
@@ -253,108 +212,14 @@ internal sealed class RequestClientPaymentEndpoint(
         return true;
     }
 
-    /// <summary>
-    /// Picks the symbol the payment is requested under, from the coach's current format; the payment's own
-    /// symbol does not count as taken.
-    /// </summary>
-    private async Task<string?> PickVariableSymbolAsync(
-        ClientPayment payment, CoachPaymentSettings settings, CoachClientContext context, DateOnly reference, CancellationToken ct)
-    {
-        var used = await ClientPaymentSchedule.UsedVariableSymbolsAsync(db, context.ProfessionalProfileId, reference, ct);
-
-        if (payment.VariableSymbol is not null)
-        {
-            used.Remove(payment.VariableSymbol);
-        }
-
-        var clientNumber = payment.ClientPaymentAssignment.ClientNumber;
-
-        return VariableSymbolGenerator.Generate(settings.VariableSymbolFormat, reference, clientNumber, used);
-    }
-
-    /// <summary>
-    /// The due date when the coach gives none: the period start or the coach's payment term from today,
-    /// whichever is later. A one-off payment keeps the due date the coach chose for it.
-    /// </summary>
-    private static DateOnly DefaultDueDate(
-        ClientPayment payment, IReadOnlyCollection<ClientPaymentTerms> terms, CoachPaymentSettings settings, DateOnly today)
-    {
-        if (payment.PeriodStart is not { } start)
-        {
-            return payment.DueDate;
-        }
-
-        var dueDays = ClientPaymentSchedule.TermsAt(terms, ClientPaymentSchedule.StartOfDayUtc(start))
-            ?.CoachPackage.PaymentDueDaysOverride ?? settings.PaymentDueDays;
-        var fromToday = today.AddDays(dueDays);
-
-        return fromToday > payment.DueDate ? fromToday : payment.DueDate;
-    }
-
-    private async Task<bool> TrySendEmailAsync(ClientPayment payment, CoachClientContext context, CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(context.ClientEmail))
-        {
-            return false;
-        }
-
-        try
-        {
-            var qrPayload = SpaydBuilder.Build(
-                payment.AccountIban!,
-                payment.Amount!.Value,
-                payment.VariableSymbol,
-                payment.Message,
-                payment.DueDate,
-                payment.AccountHolder,
-                payment.Currency);
-
-            await emailService.SendPaymentRequestEmailAsync(
-                new PaymentRequestEmail(
-                    context.ClientEmail,
-                    context.ClientLanguage ?? "en",
-                    context.CoachName,
-                    payment.PackageName ?? payment.Title ?? string.Empty,
-                    payment.PeriodStart,
-                    payment.PeriodEnd,
-                    payment.Amount.Value,
-                    payment.BasePrice,
-                    payment.DiscountLabel,
-                    payment.DueDate,
-                    payment.AccountIban!,
-                    payment.VariableSymbol ?? string.Empty,
-                    payment.Message ?? string.Empty,
-                    QrCodePngRenderer.Render(qrPayload),
-                    PaymentMessageComposer.QrContentId,
-                    payment.Currency,
-                    payment.IsCustomPrice),
-                ct);
-
-            return true;
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // The log carries ids only: no IBAN, no QR payload, no address.
-            logger.LogWarning(ex, "Payment request email failed for payment {PaymentId}", payment.PublicId);
-            return false;
-        }
-    }
-
     private async Task<bool> TrySendNotificationAsync(ClientPayment payment, CoachClientContext context, CancellationToken ct)
     {
         try
         {
-            var language = context.ClientLanguage ?? "en";
             var notification = await notificationService.CreateAsync(
                 context.ClientUserId,
                 NotificationType.PaymentRequested,
-                new Dictionary<string, string>
-                {
-                    ["coachName"] = context.CoachName,
-                    ["amount"] = PaymentMessageComposer.FormatAmount(payment.Amount!.Value, language, payment.Currency),
-                    ["dueDate"] = PaymentMessageComposer.FormatDate(payment.DueDate, language),
-                    ["paymentId"] = payment.PublicId.ToString()
-                },
+                ClientPaymentRequester.NotificationParameters(payment, context.ClientLanguage, context.CoachName),
                 ct: ct);
 
             await realtimeNotifier.NotifyAsync(

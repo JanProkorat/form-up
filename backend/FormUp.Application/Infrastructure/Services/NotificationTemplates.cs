@@ -44,6 +44,18 @@ public static class NotificationTemplates
     public const string CoachPlanNoDate = "noDate";
     public const string NewMessageImageOnly = "imageOnly";
 
+    /// <summary>Variant of <see cref="NotificationType.PaymentRequested"/> for an overdue reminder.</summary>
+    public const string PaymentRequestedOverdue = "overdue";
+
+    /// <summary>Variant of <see cref="NotificationType.CoachPaymentDue"/>: a payment is due.</summary>
+    public const string CoachPaymentDueDue = "due";
+
+    /// <summary>Variant of <see cref="NotificationType.CoachPaymentDue"/>: a payment is overdue.</summary>
+    public const string CoachPaymentDueOverdue = "overdue";
+
+    /// <summary>Variant of <see cref="NotificationType.CoachPaymentDue"/>: no bank account to request the payment with.</summary>
+    public const string CoachPaymentDueBankAccountMissing = "bankAccountMissing";
+
     /// <summary>Parameter key of a chat message's text; always interpolated last.</summary>
     public const string MessageTextKey = "messageText";
 
@@ -126,6 +138,14 @@ public static class NotificationTemplates
 
             [Key(NotificationType.PaymentRequested)] =
                 new("Payment request", "{coachName} asks for {amount}, due {dueDate}."),
+            [Key(NotificationType.PaymentRequested, PaymentRequestedOverdue)] =
+                new("Payment overdue", "{coachName} is still waiting for {amount}, which was due {dueDate}."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueDue)] =
+                new("Payment due", "{clientName}'s payment of {amount} is due {dueDate}."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueOverdue)] =
+                new("Payment overdue", "{clientName}'s payment of {amount} was due {dueDate} and is still unpaid."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
+                new("Payment not requested", "{clientName}'s payment could not be requested: set your bank account in the payment settings."),
 
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline changes need a look", "{clientName} synced {count} offline action(s) that no longer match the plan \"{planName}\"."),
@@ -235,6 +255,14 @@ public static class NotificationTemplates
 
             [Key(NotificationType.PaymentRequested)] =
                 new("Žádost o platbu", "{coachName} vás žádá o platbu {amount} se splatností {dueDate}."),
+            [Key(NotificationType.PaymentRequested, PaymentRequestedOverdue)] =
+                new("Platba po splatnosti", "{coachName} stále čeká na platbu {amount}, která byla splatná {dueDate}."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueDue)] =
+                new("Platba je splatná", "Platba klienta {clientName} ve výši {amount} je splatná {dueDate}."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueOverdue)] =
+                new("Platba po splatnosti", "Platba klienta {clientName} ve výši {amount} byla splatná {dueDate} a stále není zaplacená."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
+                new("Platba nebyla vyžádána", "Platbu klienta {clientName} se nepodařilo vyžádat: nastavte si bankovní účet v nastavení plateb."),
 
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline změny ke kontrole", "{clientName} nahrál(a) offline akce ({count}), které už neodpovídají jídelníčku \"{planName}\". Podívejte se na ně."),
@@ -344,6 +372,14 @@ public static class NotificationTemplates
 
             [Key(NotificationType.PaymentRequested)] =
                 new("Zahlungsaufforderung", "{coachName} bittet um {amount}, fällig am {dueDate}."),
+            [Key(NotificationType.PaymentRequested, PaymentRequestedOverdue)] =
+                new("Zahlung überfällig", "{coachName} wartet noch auf {amount}, fällig war die Zahlung am {dueDate}."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueDue)] =
+                new("Zahlung fällig", "Die Zahlung von {clientName} über {amount} ist am {dueDate} fällig."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueOverdue)] =
+                new("Zahlung überfällig", "Die Zahlung von {clientName} über {amount} war am {dueDate} fällig und ist noch offen."),
+            [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
+                new("Zahlung nicht angefordert", "Die Zahlung von {clientName} konnte nicht angefordert werden: Hinterlegen Sie Ihr Bankkonto in den Zahlungseinstellungen."),
 
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline-Änderungen prüfen", "{clientName} hat {count} Offline-Aktion(en) synchronisiert, die nicht mehr zum Plan \"{planName}\" passen. Bitte prüfen Sie diese."),

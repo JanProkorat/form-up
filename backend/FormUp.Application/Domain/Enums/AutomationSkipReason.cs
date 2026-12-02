@@ -16,4 +16,10 @@ public enum AutomationSkipReason
 
     /// <summary>The rule already fired for this plan.</summary>
     AlreadySentForPlan = 3,
+
+    /// <summary>The coach has no bank account set, so a payment cannot be requested.</summary>
+    BankAccountNotSet = 4,
+
+    /// <summary>The payment is no longer due: settled, already requested, gone, or the collaboration ended.</summary>
+    PaymentNotDue = 5,
 }

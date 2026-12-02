@@ -212,6 +212,68 @@ public static class AutomationRuleGuards
     }
 
     /// <summary>
+    /// Checks the coach's subscription for an enabled payment rule write: a payment action also needs the payments
+    /// feature. Answers a coded 403 (<see cref="ErrorCodes.PaymentsNotEntitled"/>) and returns true when it does not
+    /// include it. Switching a payment rule off stays allowed for a downgraded coach.
+    /// </summary>
+    /// <param name="endpoint">The endpoint instance.</param>
+    /// <param name="entitlementService">Resolves subscription entitlements.</param>
+    /// <param name="profileId">The coach's professional profile id.</param>
+    /// <param name="action">The rule's action.</param>
+    /// <param name="enabled">Whether the write leaves the rule enabled.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public static async Task<bool> RespondIfPaymentsNotEntitledAsync(
+        this IEndpoint endpoint,
+        EntitlementService entitlementService,
+        long profileId,
+        AutomationActionType action,
+        bool enabled,
+        CancellationToken ct)
+    {
+        if (!enabled
+            || !AutomationCheckInGate.IsPaymentAction(action)
+            || (await entitlementService.GetEntitlementsAsync(profileId, ct)).CanUsePayments)
+        {
+            return false;
+        }
+
+        await endpoint.SendProblemAsync(
+            StatusCodes.Status403Forbidden,
+            ErrorCodes.PaymentsNotEntitled,
+            "The current subscription does not include payments.",
+            ct);
+        return true;
+    }
+
+    /// <summary>
+    /// A payment rule runs on a payment event and every other rule runs on any other trigger. Answers a coded 400
+    /// and returns true when the body's trigger does not match the rule's action; used where the action is fixed
+    /// and only the trigger can change (a per-client override).
+    /// </summary>
+    /// <param name="endpoint">The endpoint instance.</param>
+    /// <param name="action">The rule's action.</param>
+    /// <param name="body">The trigger body.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public static async Task<bool> RespondIfPaymentEventMismatchAsync(
+        this IEndpoint endpoint, AutomationActionType action, AutomationTriggerBody body, CancellationToken ct)
+    {
+        var isPaymentTrigger = body.TriggerKind == AutomationTriggerKind.Event
+                               && AutomationPolledEventCalculator.IsPaymentEvent(body.EventType);
+
+        if (isPaymentTrigger == AutomationCheckInGate.IsPaymentAction(action))
+        {
+            return false;
+        }
+
+        await endpoint.SendProblemAsync(
+            StatusCodes.Status400BadRequest,
+            ErrorCodes.AutomationEventInvalid,
+            "A payment action needs a payment event, and a payment event needs a payment action.",
+            ct);
+        return true;
+    }
+
+    /// <summary>
     /// A coach can have one enabled check-in rule. Answers 409 and returns true when another enabled
     /// check-in rule exists. Call it inside the write's transaction, after locking the coach's profile.
     /// </summary>

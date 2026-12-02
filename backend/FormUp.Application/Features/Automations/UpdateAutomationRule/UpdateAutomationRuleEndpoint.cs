@@ -33,9 +33,9 @@ public class UpdateAutomationRuleEndpoint(IApplicationDbContext db, EntitlementS
                 "Replaces the rule. A missing audience leaves a global rule's audience unchanged; a client-only rule takes none.";
             s.Responses[StatusCodes.Status200OK] = "The updated rule";
             s.Responses[StatusCodes.Status400BadRequest] =
-                "Invalid rule, an audience sent for a client-only rule, the questionnaire is inactive, or the check-in fields do not match the form";
+                "Invalid rule, an audience sent for a client-only rule, the questionnaire is inactive, the check-in fields do not match the form, or a payment action and event do not go together";
             s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status403Forbidden] = "The rule would be an enabled check-in rule and the subscription does not include weekly check-ins";
+            s.Responses[StatusCodes.Status403Forbidden] = "The rule would be an enabled check-in rule and the subscription does not include weekly check-ins, or an enabled payment rule and it does not include payments (PAYMENTS_NOT_ENTITLED)";
             s.Responses[StatusCodes.Status404NotFound] =
                 "Rule not found or owned by another coach, or the questionnaire, tag or a chosen client was not found";
             s.Responses[StatusCodes.Status409Conflict] =
@@ -95,6 +95,11 @@ public class UpdateAutomationRuleEndpoint(IApplicationDbContext db, EntitlementS
 
         // Switching a check-in rule off stays allowed for a downgraded coach; any enabled one needs the feature.
         if (isCheckIn && req.Enabled && await this.RespondIfCheckInNotEntitledAsync(entitlementService, profile.Id, false, ct))
+        {
+            return;
+        }
+
+        if (await this.RespondIfPaymentsNotEntitledAsync(entitlementService, profile.Id, rule.ActionType, req.Enabled, ct))
         {
             return;
         }

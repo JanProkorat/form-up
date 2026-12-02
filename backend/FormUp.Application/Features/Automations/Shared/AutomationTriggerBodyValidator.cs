@@ -69,9 +69,23 @@ public abstract class AutomationTriggerBodyValidator<T> : Validator<T>
 
             RuleFor(x => x)
                 .Must(x => x.EventOffsetDirection != AutomationOffsetDirection.Before
-                           || x.EventType is AutomationEventType.PlanStarted or AutomationEventType.PlanEnded)
+                           || x.EventType is AutomationEventType.PlanStarted
+                               or AutomationEventType.PlanEnded
+                               or AutomationEventType.PaymentDue)
                 .WithErrorCode(ErrorCodes.AutomationEventInvalid)
-                .WithMessage("Only plan events can send before the event.");
+                .WithMessage("Only plan events and payment due can send before the event.");
+
+            RuleFor(x => x)
+                .Must(x => x.EventOffsetDirection == AutomationOffsetDirection.Before)
+                .WithErrorCode(ErrorCodes.AutomationEventInvalid)
+                .WithMessage("Payment due sends before the period starts.")
+                .When(x => x.EventType == AutomationEventType.PaymentDue);
+
+            RuleFor(x => x)
+                .Must(x => x.EventOffsetDirection is null or AutomationOffsetDirection.After)
+                .WithErrorCode(ErrorCodes.AutomationEventInvalid)
+                .WithMessage("Payment overdue sends after the due date.")
+                .When(x => x.EventType == AutomationEventType.PaymentOverdue);
 
             RuleFor(x => x)
                 .Must(x => x.EventOffsetDays is >= 1)

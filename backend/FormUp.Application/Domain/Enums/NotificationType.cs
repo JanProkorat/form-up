@@ -108,5 +108,8 @@ public enum NotificationType
     CoachPlanEnded,
 
     /// <summary>An admin cancelled the renewal of the coach's plan; delivered to the coach.</summary>
-    CoachPlanRenewalCancelled
+    CoachPlanRenewalCancelled,
+
+    /// <summary>A client's payment is due or overdue, or the coach has no bank account to request it with; delivered to the coach.</summary>
+    CoachPaymentDue
 }
