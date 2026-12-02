@@ -20,12 +20,14 @@ namespace FormUp.Application.Infrastructure.Services;
 /// <param name="notifications">Writes the in-app notification row.</param>
 /// <param name="afterCommit">Holds the pushes and realtime events until the transaction commits.</param>
 /// <param name="entitlementService">Resolves the coach's subscription entitlements.</param>
+/// <param name="paymentRequester">Freezes a payment as requested and emails the client.</param>
 /// <param name="logger">Logger.</param>
 public sealed class AutomationOccurrenceSender(
     IApplicationDbContext db,
     INotificationService notifications,
     AutomationAfterCommitQueue afterCommit,
     EntitlementService entitlementService,
+    ClientPaymentRequester paymentRequester,
     ILogger<AutomationOccurrenceSender> logger)
 {
     /// <summary>How long a photo request an automation sends stays open.</summary>
@@ -100,6 +102,27 @@ public sealed class AutomationOccurrenceSender(
         if (!await TrySaveAsync(ct))
         {
             return AutomationSendOutcome.Duplicate;
+        }
+
+        if (AutomationCheckInGate.IsPaymentAction(evaluation.Rule.ActionType))
+        {
+            // The run is reserved first; a payment that is no longer due turns it into a Skipped one.
+            var delivery = await DeliverPaymentAsync(evaluation, occurrence, nowUtc, ct);
+
+            if (delivery.SkipReason is { } reason)
+            {
+                run.Status = AutomationRunStatus.Skipped;
+                run.SkipReason = reason;
+                run.SentAt = null;
+                await db.SaveChangesAsync(ct);
+
+                return AutomationSendOutcome.Skipped;
+            }
+
+            run.DeliveredEntityId = delivery.DeliveredEntityId;
+            await db.SaveChangesAsync(ct);
+
+            return AutomationSendOutcome.Sent;
         }
 
         run.DeliveredEntityId = await DeliverAsync(evaluation, nowUtc, nowUtc, ct);
@@ -177,7 +200,27 @@ public sealed class AutomationOccurrenceSender(
             return AutomationSendOutcome.Skipped;
         }
 
-        run.DeliveredEntityId = await DeliverAsync(evaluation, nowUtc, WeekAnchorOf(run.Occurrence, nowUtc), ct);
+        if (AutomationCheckInGate.IsPaymentAction(evaluation.Rule.ActionType))
+        {
+            var delivery = await DeliverPaymentAsync(evaluation, run.Occurrence, nowUtc, ct);
+
+            if (delivery.SkipReason is { } paymentSkip)
+            {
+                run.Status = AutomationRunStatus.Skipped;
+                run.SkipReason = paymentSkip;
+                run.NextRetryAt = null;
+                await db.SaveChangesAsync(ct);
+
+                return AutomationSendOutcome.Skipped;
+            }
+
+            run.DeliveredEntityId = delivery.DeliveredEntityId;
+        }
+        else
+        {
+            run.DeliveredEntityId = await DeliverAsync(evaluation, nowUtc, WeekAnchorOf(run.Occurrence, nowUtc), ct);
+        }
+
         run.Status = AutomationRunStatus.Sent;
         run.SentAt = nowUtc;
         run.NextRetryAt = null;
@@ -260,8 +303,10 @@ public sealed class AutomationOccurrenceSender(
         }
 
         // A check-in rule never skips: each week stands on its own and an unanswered one counts as missed.
+        // A payment rule never skips either: a payment is settled on the payment, not answered.
         if (effective.SkipWhilePreviousUnanswered
             && !IsCheckInRule(evaluation)
+            && !AutomationCheckInGate.IsPaymentAction(evaluation.Rule.ActionType)
             && await IsPreviousUnansweredAsync(evaluation, nowUtc, ct))
         {
             return AutomationSkipReason.PreviousUnanswered;
@@ -505,5 +550,340 @@ public sealed class AutomationOccurrenceSender(
             });
 
         return request.Id;
+    }
+
+    private sealed record PaymentDelivery(AutomationSkipReason? SkipReason, Guid? DeliveredEntityId = null);
+
+    private sealed record PaymentPerson(Guid PublicId, string FirstName, string LastName, string? Email, string? Language)
+    {
+        public string Name => $"{FirstName} {LastName}".Trim();
+    }
+
+    private static PaymentDelivery Skip(AutomationSkipReason reason) => new(reason);
+
+    /// <summary>
+    /// Delivers a payment occurrence under the client lock the caller holds: re-checks the collaboration and
+    /// the payment, then requests it, reminds about it, or tells the coach. Takes the coach lock itself (after
+    /// the client lock, the order everything uses) and opens no transaction.
+    /// </summary>
+    private async Task<PaymentDelivery> DeliverPaymentAsync(
+        AutomationEvaluation evaluation, string occurrence, DateTime nowUtc, CancellationToken ct)
+    {
+        var coachProfileId = evaluation.Rule.OwnerProfessionalProfileId;
+        var clientProfileId = evaluation.Client.ClientProfileId;
+
+        // Same lock as RequestClientPaymentEndpoint, so a manual and an automated request cannot both go out.
+        await db.LockProfessionalProfileAsync(coachProfileId, ct);
+
+        var client = await db.ClientProfiles
+            .AsNoTracking()
+            .Where(c => c.Id == clientProfileId)
+            .Select(c => new PaymentPerson(c.PublicId, c.User.FirstName, c.User.LastName, c.User.Email, c.User.Language))
+            .FirstAsync(ct);
+        var settings = await db.CoachPaymentSettings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.ProfessionalProfileId == coachProfileId, ct);
+
+        var parts = occurrence.Split(':');
+
+        if (parts is ["overdue", var paymentKey] && Guid.TryParseExact(paymentKey, "N", out var paymentPublicId))
+        {
+            return await DeliverOverduePaymentAsync(evaluation, client, settings, paymentPublicId, nowUtc, ct);
+        }
+
+        if (parts is ["paydue", var assignmentKey, var startKey]
+            && Guid.TryParseExact(assignmentKey, "N", out var assignmentPublicId)
+            && DateOnly.TryParseExact(startKey, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var periodStart))
+        {
+            return await DeliverDuePaymentAsync(evaluation, client, settings, assignmentPublicId, periodStart, nowUtc, ct);
+        }
+
+        throw new InvalidOperationException($"Unsupported payment occurrence key {occurrence}.");
+    }
+
+    private async Task<PaymentDelivery> DeliverOverduePaymentAsync(
+        AutomationEvaluation evaluation,
+        PaymentPerson client,
+        CoachPaymentSettings? settings,
+        Guid paymentPublicId,
+        DateTime nowUtc,
+        CancellationToken ct)
+    {
+        var coachProfileId = evaluation.Rule.OwnerProfessionalProfileId;
+
+        var payment = await db.ClientPayments
+            .Include(p => p.ClientPaymentAssignment)
+            .FirstOrDefaultAsync(
+                p => p.PublicId == paymentPublicId
+                     && p.ProfessionalProfileId == coachProfileId
+                     && p.ClientPaymentAssignment.ClientProfileId == evaluation.Client.ClientProfileId,
+                ct);
+
+        // Only a payment still waiting for the money is overdue: paid, waived or never requested is not.
+        if (payment is null || payment.Status != ClientPaymentStatus.Requested)
+        {
+            return Skip(AutomationSkipReason.PaymentNotDue);
+        }
+
+        var terms = await ClientPaymentSchedule.LoadTermsAsync(db, payment.ClientPaymentAssignmentId, ct);
+
+        if (!ClientPaymentQueries.HasCurrentCollaboration(terms) || ClientPaymentQueries.IsEarlierCollaboration(payment, terms))
+        {
+            return Skip(AutomationSkipReason.PaymentNotDue);
+        }
+
+        if (evaluation.Rule.ActionType == AutomationActionType.NotifyCoachPayment)
+        {
+            await NotifyCoachAsync(
+                evaluation, client, NotificationTemplates.CoachPaymentDueOverdue, payment.PublicId, payment.Amount, payment.Currency, payment.DueDate, ct);
+
+            return new PaymentDelivery(null, payment.PublicId);
+        }
+
+        return await RequestPaymentAsync(evaluation, client, settings, payment, dueDate: null, overdue: true, nowUtc, ct);
+    }
+
+    private async Task<PaymentDelivery> DeliverDuePaymentAsync(
+        AutomationEvaluation evaluation,
+        PaymentPerson client,
+        CoachPaymentSettings? settings,
+        Guid assignmentPublicId,
+        DateOnly periodStart,
+        DateTime nowUtc,
+        CancellationToken ct)
+    {
+        var coachProfileId = evaluation.Rule.OwnerProfessionalProfileId;
+
+        var assignment = await db.ClientPaymentAssignments
+            .FirstOrDefaultAsync(
+                a => a.PublicId == assignmentPublicId
+                     && a.ProfessionalProfileId == coachProfileId
+                     && a.ClientProfileId == evaluation.Client.ClientProfileId,
+                ct);
+
+        if (assignment is null)
+        {
+            return Skip(AutomationSkipReason.PaymentNotDue);
+        }
+
+        var terms = await ClientPaymentSchedule.LoadTermsAsync(db, assignment.Id, ct);
+
+        if (!ClientPaymentQueries.HasCurrentCollaboration(terms))
+        {
+            return Skip(AutomationSkipReason.PaymentNotDue);
+        }
+
+        var existing = await db.ClientPayments
+            .Include(p => p.ClientPaymentAssignment)
+            .FirstOrDefaultAsync(p => p.ClientPaymentAssignmentId == assignment.Id && p.PeriodStart == periodStart, ct);
+
+        // Requested, paid, waived or from an earlier collaboration: nothing is due for this period any more.
+        if (existing is not null
+            && (existing.Status != ClientPaymentStatus.Upcoming || ClientPaymentQueries.IsEarlierCollaboration(existing, terms)))
+        {
+            return Skip(AutomationSkipReason.PaymentNotDue);
+        }
+
+        var today = ClientPaymentSchedule.Today(nowUtc);
+        var planned = new List<(DateOnly Start, DateOnly End)>();
+
+        if (existing is null)
+        {
+            planned = await ClientPaymentSchedule.PlanAsync(db, assignment.Id, terms, today, ct);
+
+            if (!planned.Any(period => period.Start == periodStart))
+            {
+                return Skip(AutomationSkipReason.PaymentNotDue);
+            }
+        }
+
+        if (evaluation.Rule.ActionType == AutomationActionType.NotifyCoachPayment)
+        {
+            return await NotifyCoachPeriodDueAsync(evaluation, client, assignment, terms, existing, periodStart, ct);
+        }
+
+        if (!ClientPaymentRequester.HasBankAccount(settings))
+        {
+            return await SkipForMissingBankAccountAsync(evaluation, client, ct);
+        }
+
+        if (existing is null)
+        {
+            await ClientPaymentSchedule.InsertPeriodsAsync(db, assignment, settings!.VariableSymbolFormat, terms, planned, ct);
+            existing = await db.ClientPayments
+                .Include(p => p.ClientPaymentAssignment)
+                .FirstAsync(p => p.ClientPaymentAssignmentId == assignment.Id && p.PeriodStart == periodStart, ct);
+        }
+
+        return await RequestPaymentAsync(evaluation, client, settings, existing, periodStart, overdue: false, nowUtc, ct);
+    }
+
+    private async Task<PaymentDelivery> NotifyCoachPeriodDueAsync(
+        AutomationEvaluation evaluation,
+        PaymentPerson client,
+        ClientPaymentAssignment assignment,
+        IReadOnlyCollection<ClientPaymentTerms> terms,
+        ClientPayment? existing,
+        DateOnly periodStart,
+        CancellationToken ct)
+    {
+        // An upcoming period shows the figures its terms give right now; a period without a row yet is priced the same way.
+        var priced = existing ?? new ClientPayment
+        {
+            ClientPaymentAssignmentId = assignment.Id,
+            ProfessionalProfileId = assignment.ProfessionalProfileId,
+            Kind = ClientPaymentKind.Recurring,
+            Status = ClientPaymentStatus.Upcoming,
+            PeriodStart = periodStart,
+            DueDate = periodStart,
+            Currency = ClientPaymentSchedule.TermsForPeriod(terms, periodStart)?.CoachPackage.Currency ?? PaymentCurrency.CZK,
+        };
+        var recurringStarts = await ClientPaymentSchedule.LoadRecurringStartsAsync(db, assignment.Id, ct);
+
+        if (!recurringStarts.Contains(periodStart))
+        {
+            recurringStarts.Add(periodStart);
+        }
+
+        var amount = ClientPaymentSchedule.FiguresOf(priced, terms, recurringStarts).Amount;
+
+        if (amount is not > 0m)
+        {
+            return Skip(AutomationSkipReason.PaymentNotDue);
+        }
+
+        var noticeId = await NotifyCoachAsync(
+            evaluation, client, NotificationTemplates.CoachPaymentDueDue, existing?.PublicId, amount, priced.Currency, periodStart, ct);
+
+        return new PaymentDelivery(null, existing?.PublicId ?? noticeId);
+    }
+
+    private async Task<PaymentDelivery> RequestPaymentAsync(
+        AutomationEvaluation evaluation,
+        PaymentPerson client,
+        CoachPaymentSettings? settings,
+        ClientPayment payment,
+        DateOnly? dueDate,
+        bool overdue,
+        DateTime nowUtc,
+        CancellationToken ct)
+    {
+        var result = await paymentRequester.RequestAsync(
+            payment,
+            settings,
+            evaluation.Coach.UserId,
+            client.FirstName,
+            client.LastName,
+            remoteIp: null,
+            channels: "email,notification",
+            amountOverride: null,
+            dueDate,
+            nowUtc,
+            ct);
+
+        switch (result)
+        {
+            case ClientPaymentRequestResult.Requested:
+                await NotifyClientAsync(evaluation, client, payment, overdue, ct);
+
+                return new PaymentDelivery(null, payment.PublicId);
+            case ClientPaymentRequestResult.BankAccountNotSet:
+                return await SkipForMissingBankAccountAsync(evaluation, client, ct);
+            case ClientPaymentRequestResult.VariableSymbolExhausted:
+                // A normal failure: the run is retried, and the coach can free a symbol meanwhile.
+                throw new InvalidOperationException("Every variable symbol of the month is taken.");
+            default:
+                return Skip(AutomationSkipReason.PaymentNotDue);
+        }
+    }
+
+    private async Task<PaymentDelivery> SkipForMissingBankAccountAsync(
+        AutomationEvaluation evaluation, PaymentPerson client, CancellationToken ct)
+    {
+        await NotifyCoachAsync(
+            evaluation, client, NotificationTemplates.CoachPaymentDueBankAccountMissing, null, null, PaymentCurrency.CZK, null, ct);
+
+        return Skip(AutomationSkipReason.BankAccountNotSet);
+    }
+
+    /// <summary>
+    /// Tells the client about the request: the notification row now, the push, the realtime event and the email
+    /// after the caller commits.
+    /// </summary>
+    private async Task NotifyClientAsync(
+        AutomationEvaluation evaluation, PaymentPerson client, ClientPayment payment, bool overdue, CancellationToken ct)
+    {
+        var clientUserId = evaluation.Client.ClientUserId;
+        var parameters = ClientPaymentRequester.NotificationParameters(payment, client.Language, evaluation.CoachName);
+        var variant = overdue ? NotificationTemplates.PaymentRequestedOverdue : null;
+
+        var notification = await notifications.CreateWithoutPushAsync(
+            clientUserId, NotificationType.PaymentRequested, parameters, variant, ct);
+
+        afterCommit.EnqueuePush(clientUserId, NotificationType.PaymentRequested, parameters, variant);
+        afterCommit.EnqueueBroadcast(
+            clientUserId,
+            "newnotification",
+            new
+            {
+                id = notification.Id,
+                type = NotificationType.PaymentRequested.ToString(),
+                data = notification.Data,
+            });
+        afterCommit.Enqueue(token => paymentRequester.TrySendEmailAsync(
+            payment, client.Email, client.Language, evaluation.CoachName, token));
+    }
+
+    /// <summary>
+    /// Writes the coach's notification (the push and the realtime event follow the commit) and returns its public id.
+    /// </summary>
+    private async Task<Guid> NotifyCoachAsync(
+        AutomationEvaluation evaluation,
+        PaymentPerson client,
+        string variant,
+        Guid? paymentPublicId,
+        decimal? amount,
+        PaymentCurrency currency,
+        DateOnly? dueDate,
+        CancellationToken ct)
+    {
+        var coachUserId = evaluation.Coach.UserId;
+        var language = evaluation.Coach.User.Language ?? "en";
+        var parameters = new Dictionary<string, string>
+        {
+            ["clientName"] = client.Name,
+            ["clientId"] = client.PublicId.ToString(),
+        };
+
+        if (amount is { } value)
+        {
+            parameters["amount"] = PaymentMessageComposer.FormatAmount(value, language, currency);
+        }
+
+        if (dueDate is { } due)
+        {
+            parameters["dueDate"] = PaymentMessageComposer.FormatDate(due, language);
+        }
+
+        if (paymentPublicId is { } paymentId)
+        {
+            parameters["paymentId"] = paymentId.ToString();
+        }
+
+        var notification = await notifications.CreateWithoutPushAsync(
+            coachUserId, NotificationType.CoachPaymentDue, parameters, variant, ct);
+
+        afterCommit.EnqueuePush(coachUserId, NotificationType.CoachPaymentDue, parameters, variant);
+        afterCommit.EnqueueBroadcast(
+            coachUserId,
+            "newnotification",
+            new
+            {
+                id = notification.Id,
+                type = NotificationType.CoachPaymentDue.ToString(),
+                data = notification.Data,
+            });
+
+        return notification.PublicId;
     }
 }
