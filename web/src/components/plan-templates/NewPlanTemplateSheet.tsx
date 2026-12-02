@@ -36,7 +36,7 @@ const slotLabelKey = (kind: MealKind) => MEAL_SLOTS.find((slot) => slot.kind ===
 const MAX_DAILY_KCAL = 20000;
 
 const CHIP_CLASS =
-  'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-body font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50';
+  'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-body font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50';
 const CHIP_IDLE_CLASS = 'border-line bg-card text-ink hover:bg-muted';
 const CHIP_ACTIVE_CLASS = 'border-ink bg-ink text-primary-foreground';
 
@@ -127,7 +127,11 @@ function NewPlanTemplateForm({ onClose, escapeGuard }: FormProps) {
 
   function toggleMealKind(kind: MealKind) {
     const plain = (slot: TemplateSlot) => slot.kind === kind && slot.name === undefined;
-    setSlots(slots.some(plain) ? slots.filter((slot) => !plain(slot)) : [...slots, { kind }]);
+    if (slots.some(plain)) {
+      setSlots(slots.filter((slot) => !plain(slot)));
+    } else if (slots.length < MAX_MEALS_PER_DAY) {
+      setSlots([...slots, { kind }]);
+    }
   }
 
   function closeCustom() {
@@ -302,6 +306,7 @@ function NewPlanTemplateForm({ onClose, escapeGuard }: FormProps) {
                   key={slot.kind}
                   type="button"
                   aria-pressed={selected}
+                  disabled={!selected && slots.length >= MAX_MEALS_PER_DAY}
                   onClick={() => toggleMealKind(slot.kind)}
                   className={cn(CHIP_CLASS, selected ? CHIP_ACTIVE_CLASS : CHIP_IDLE_CLASS)}
                 >

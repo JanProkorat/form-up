@@ -76,6 +76,15 @@ describe('New plan template sheet: custom meals', () => {
     expect(screen.queryByRole('button', { name: 'shake' })).not.toBeInTheDocument();
   });
 
+  it('disables unselected kind chips once the day holds the maximum number of meals', async () => {
+    const { user } = renderSheet();
+    // Four kinds are on by default; 16 custom meals fill the day to 20.
+    for (let i = 1; i <= 16; i++) await addCustom(user, `M${i}`);
+
+    expect(screen.getByRole('button', { name: 'Afternoon snack' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Breakfast/ })).toBeEnabled();
+  });
+
   it('removes a custom chip when it is clicked, and Escape closes only the input', async () => {
     const { user } = renderSheet();
     await addCustom(user, 'Shake');
