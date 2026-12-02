@@ -3789,6 +3789,7 @@
     "AUTOMATION_AUDIENCE_TAG_REQUIRED": "Wählen Sie ein Tag.",
     "AUTOMATION_AUDIENCE_CLIENTS_REQUIRED": "Wählen Sie mindestens einen Klienten.",
     "AUTOMATION_PHOTO_MESSAGE_TOO_LONG": "Eine Nachricht zu Fortschrittsfotos darf höchstens 500 Zeichen haben.",
+    "AUTOMATION_PAYMENT_CHANNEL_REQUIRED": "Wählen Sie mindestens einen Weg, die Zahlungsanforderung zu senden.",
     "AUTOMATION_PAUSED_UNTIL_IN_PAST": "Das Ende der Pause darf nicht in der Vergangenheit liegen.",
     "AUTOMATION_PAUSE_DETAILS_WITHOUT_PAUSE": "Ein Enddatum oder eine Notiz zur Pause setzt voraus, dass die Pause eingeschaltet ist.",
     "AUTOMATION_NO_OVERRIDE_TO_RESET": "Diese Regel hat für diesen Klienten keine Änderungen, die sich zurücksetzen ließen.",
@@ -4648,6 +4649,7 @@
     "reviewInClients": "In Kunden ansehen",
     "seeInClientActivity": "In der Klientenaktivität ansehen",
     "seePhotos": "Fotos ansehen",
+    "seePayment": "Zahlung ansehen",
     "seeYourPlan": "Ihren Tarif ansehen",
     "pickClientsToKeep": "Klienten zum Behalten auswählen",
     "markRead": "Als gelesen markieren",
@@ -4893,6 +4895,7 @@
         "notSent": "Noch nicht gesendet",
         "sentAnswered": "Gesendet {{date}} · beantwortet {{answered}}",
         "sentWaiting": "Gesendet {{date}} · noch nicht beantwortet",
+        "sentPlain": "Gesendet {{date}}",
         "skipped": "Übersprungen",
         "skippedOn": "Übersprungen {{date}}",
         "failed": "Fehlgeschlagen",
@@ -4901,7 +4904,9 @@
           "PreviousUnanswered": "vorherige unbeantwortet",
           "Paused": "pausiert",
           "StopAfterReached": "Sendelimit erreicht",
-          "AlreadySentForPlan": "für diesen Plan bereits gesendet"
+          "AlreadySentForPlan": "für diesen Plan bereits gesendet",
+          "BankAccountNotSet": "Bankkonto nicht hinterlegt",
+          "PaymentNotDue": "Zahlung nicht fällig"
         }
       },
       "summary": {
@@ -6669,7 +6674,8 @@
       "all": "Alle",
       "forms": "Formulare",
       "photos": "Fotos",
-      "measurements": "Messungen"
+      "measurements": "Messungen",
+      "payments": "Zahlungen"
     },
     "timeZoneNote": "Die Zeiten folgen der Zeitzone jedes Klienten",
     "loadError": "Die Automatisierungen konnten nicht geladen werden.",
@@ -6717,14 +6723,16 @@
         "PlanStarted": "ein Plan beginnt",
         "PlanEnded": "ein Plan endet",
         "CheckInMissed": "ein Check-in verpasst wird",
-        "FormAnswered": "ein Formular ausgefüllt wird"
+        "FormAnswered": "ein Formular ausgefüllt wird",
+        "PaymentDue": "eine Zahlung fällig wird"
       },
       "eventsAfter": {
         "ClientJoined": "ein Klient Ihre Einladung angenommen hat",
         "PlanStarted": "ein Plan begonnen hat",
         "PlanEnded": "ein Plan geendet hat",
         "CheckInMissed": "ein Check-in verpasst wurde",
-        "FormAnswered": "ein Formular ausgefüllt wurde"
+        "FormAnswered": "ein Formular ausgefüllt wurde",
+        "PaymentOverdue": "die Zahlung fällig war"
       },
       "offsetInactive_one": "{{event}} seit {{count}} Tag",
       "offsetInactive_other": "{{event}} seit {{count}} Tagen",
@@ -6734,6 +6742,12 @@
       "checkInWhen": "{{day}}, {{time}}",
       "subtitlePhotos": "Fortschrittsfotos",
       "subtitleMeasurements": "Körpermaße",
+      "subtitlePayment": "QR Platba",
+      "subtitlePaymentChannelsBoth": "QR Platba · App und E-Mail",
+      "subtitlePaymentChannelsApp": "QR Platba · App",
+      "subtitlePaymentChannelsEmail": "QR Platba · E-Mail",
+      "subtitleNotifyDue": "Nur eine Benachrichtigung für Sie",
+      "subtitleNotifyOverdue": "Nur eine Benachrichtigung für Sie",
       "toggle": "Regel „{{name}}“ aktivieren"
     },
     "weekday": {
@@ -6759,7 +6773,10 @@
     "actions": {
       "SendForm": "Formular senden",
       "RequestProgressPhotos": "Fotos anfordern",
-      "RequestMeasurements": "Messungen anfordern"
+      "RequestMeasurements": "Messungen anfordern",
+      "RequestPayment": "Zahlungsanforderung",
+      "RequestPaymentReminder": "Zahlungserinnerung",
+      "NotifyCoachPayment": "Mich benachrichtigen"
     },
     "events": {
       "ClientJoined": "Klient nimmt Ihre Einladung an",
@@ -6767,7 +6784,9 @@
       "PlanEnded": "Ein Trainings- oder Ernährungsplan endet",
       "CheckInMissed": "Ein Check-in wird verpasst",
       "ClientInactive": "Klient ist inaktiv",
-      "FormAnswered": "Ein Formular wird ausgefüllt"
+      "FormAnswered": "Ein Formular wird ausgefüllt",
+      "PaymentDue": "Eine Zahlung ist fällig",
+      "PaymentOverdue": "Eine Zahlung ist überfällig"
     },
     "errors": {
       "nameRequired": "Geben Sie der Regel einen Namen.",
@@ -6782,7 +6801,9 @@
       "stopAfterRange": "Geben Sie eine Zahl von 1 bis 1000 ein.",
       "tagRequired": "Wählen Sie ein Tag.",
       "clientsRequired": "Wählen Sie mindestens einen Klienten.",
-      "pauseNoteTooLong": "Die Notiz darf höchstens 200 Zeichen haben."
+      "pauseNoteTooLong": "Die Notiz darf höchstens 200 Zeichen haben.",
+      "paymentPairing": "Wählen Sie eine Aktion, die zum Ereignis passt.",
+      "paymentDirection": "Eine fällige Zahlung wird vor dem Fälligkeitstermin gesendet, eine überfällige danach."
     },
     "drawer": {
       "titleNew": "Neue Regel",
@@ -6822,13 +6843,23 @@
         "eventLabel": "Ereignis",
         "timing": "Zeitpunkt",
         "daysAfter": "Tage danach",
-        "daysBefore": "Tage davor"
+        "daysBefore": "Tage davor",
+        "daysBeforeDue": "Tage vor Fälligkeit",
+        "daysAfterDue": "Tage nach Fälligkeit",
+        "paymentsLocked": "Zahlungsereignisse benötigen Klientenzahlungen in Ihrem Tarif."
       },
       "what": {
         "heading": "2 · Was",
         "sendForm": "Formular senden",
         "requestPhotos": "Fotos anfordern",
         "requestMeasurements": "Messungen anfordern",
+        "requestPayment": "Zahlungsanforderung",
+        "notifyCoachPayment": "Mich benachrichtigen",
+        "paymentChannels": "Anforderung senden per",
+        "paymentEmail": "E-Mail",
+        "paymentAppNotification": "App-Benachrichtigung",
+        "notifyDueHint": "Sie erhalten eine Benachrichtigung, um die Zahlung von Hand anzufordern. An den Klienten wird nichts gesendet.",
+        "notifyOverdueHint": "Sie erhalten eine Benachrichtigung, dass eine Zahlung überfällig ist. An den Klienten wird nichts gesendet.",
         "actionLockedHint": "Für eine andere Aktion legen Sie eine neue Regel an.",
         "form": "Formular",
         "formPlaceholder": "Formular wählen",

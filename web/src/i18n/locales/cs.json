@@ -3944,6 +3944,7 @@
     "AUTOMATION_AUDIENCE_TAG_REQUIRED": "Vyberte štítek.",
     "AUTOMATION_AUDIENCE_CLIENTS_REQUIRED": "Vyberte alespoň jednoho klienta.",
     "AUTOMATION_PHOTO_MESSAGE_TOO_LONG": "Zpráva k fotkám pokroku může mít nejvýše 500 znaků.",
+    "AUTOMATION_PAYMENT_CHANNEL_REQUIRED": "Vyberte alespoň jeden způsob odeslání žádosti o platbu.",
     "AUTOMATION_PAUSED_UNTIL_IN_PAST": "Konec pozastavení nemůže být v minulosti.",
     "AUTOMATION_PAUSE_DETAILS_WITHOUT_PAUSE": "Datum konce nebo poznámka k pozastavení vyžadují zapnuté pozastavení.",
     "AUTOMATION_NO_OVERRIDE_TO_RESET": "Toto pravidlo nemá pro tohoto klienta žádné úpravy, které by šlo vrátit.",
@@ -4809,6 +4810,7 @@
     "reviewInClients": "Zobrazit v Klientech",
     "seeInClientActivity": "Zobrazit v aktivitě klienta",
     "seePhotos": "Zobrazit fotky",
+    "seePayment": "Zobrazit platbu",
     "seeYourPlan": "Zobrazit váš tarif",
     "pickClientsToKeep": "Vybrat klienty, které si ponecháte",
     "markRead": "Označit jako přečtené",
@@ -5060,6 +5062,7 @@
         "notSent": "Zatím neodesláno",
         "sentAnswered": "Odesláno {{date}} · zodpovězeno {{answered}}",
         "sentWaiting": "Odesláno {{date}} · zatím bez odpovědi",
+        "sentPlain": "Odesláno {{date}}",
         "skipped": "Přeskočeno",
         "skippedOn": "Přeskočeno {{date}}",
         "failed": "Selhalo",
@@ -5068,7 +5071,9 @@
           "PreviousUnanswered": "předchozí bez odpovědi",
           "Paused": "pozastaveno",
           "StopAfterReached": "dosažen limit odeslání",
-          "AlreadySentForPlan": "už odesláno pro tento plán"
+          "AlreadySentForPlan": "už odesláno pro tento plán",
+          "BankAccountNotSet": "není nastaven bankovní účet",
+          "PaymentNotDue": "platba není splatná"
         }
       },
       "summary": {
@@ -6903,7 +6908,8 @@
       "all": "Vše",
       "forms": "Formuláře",
       "photos": "Fotky",
-      "measurements": "Měření"
+      "measurements": "Měření",
+      "payments": "Platby"
     },
     "timeZoneNote": "Časy se řídí časovým pásmem každého klienta",
     "loadError": "Automatizace se nepodařilo načíst.",
@@ -6963,14 +6969,16 @@
         "PlanStarted": "začátkem plánu",
         "PlanEnded": "koncem plánu",
         "CheckInMissed": "zmeškáním check-inu",
-        "FormAnswered": "vyplněním formuláře"
+        "FormAnswered": "vyplněním formuláře",
+        "PaymentDue": "splatností platby"
       },
       "eventsAfter": {
         "ClientJoined": "přijetí pozvánky klientem",
         "PlanStarted": "začátku plánu",
         "PlanEnded": "konci plánu",
         "CheckInMissed": "zmeškání check-inu",
-        "FormAnswered": "vyplnění formuláře"
+        "FormAnswered": "vyplnění formuláře",
+        "PaymentOverdue": "splatnosti"
       },
       "offsetInactive_one": "{{event}} {{count}} den",
       "offsetInactive_few": "{{event}} {{count}} dny",
@@ -6982,6 +6990,12 @@
       "checkInWhen": "{{day}}, {{time}}",
       "subtitlePhotos": "Fotky pokroku",
       "subtitleMeasurements": "Tělesná měření",
+      "subtitlePayment": "QR Platba",
+      "subtitlePaymentChannelsBoth": "QR Platba · aplikace a e-mail",
+      "subtitlePaymentChannelsApp": "QR Platba · aplikace",
+      "subtitlePaymentChannelsEmail": "QR Platba · e-mail",
+      "subtitleNotifyDue": "Jen upozornění pro vás",
+      "subtitleNotifyOverdue": "Jen upozornění pro vás",
       "toggle": "Zapnout pravidlo „{{name}}“"
     },
     "weekday": {
@@ -7007,7 +7021,10 @@
     "actions": {
       "SendForm": "Poslat formulář",
       "RequestProgressPhotos": "Vyžádat fotky",
-      "RequestMeasurements": "Vyžádat měření"
+      "RequestMeasurements": "Vyžádat měření",
+      "RequestPayment": "Žádost o platbu",
+      "RequestPaymentReminder": "Upomínka platby",
+      "NotifyCoachPayment": "Upozornit mě"
     },
     "events": {
       "ClientJoined": "Klient přijme vaši pozvánku",
@@ -7015,7 +7032,9 @@
       "PlanEnded": "Tréninkový nebo jídelní plán skončí",
       "CheckInMissed": "Check-in je zmeškaný",
       "ClientInactive": "Klient je neaktivní",
-      "FormAnswered": "Formulář je vyplněný"
+      "FormAnswered": "Formulář je vyplněný",
+      "PaymentDue": "Platba je splatná",
+      "PaymentOverdue": "Platba je po splatnosti"
     },
     "errors": {
       "nameRequired": "Zadejte název pravidla.",
@@ -7030,7 +7049,9 @@
       "stopAfterRange": "Zadejte číslo od 1 do 1000.",
       "tagRequired": "Vyberte štítek.",
       "clientsRequired": "Vyberte alespoň jednoho klienta.",
-      "pauseNoteTooLong": "Poznámka může mít nejvýše 200 znaků."
+      "pauseNoteTooLong": "Poznámka může mít nejvýše 200 znaků.",
+      "paymentPairing": "Vyberte akci, která se k události hodí.",
+      "paymentDirection": "Splatná platba se posílá před termínem splatnosti, platba po splatnosti po něm."
     },
     "drawer": {
       "titleNew": "Nové pravidlo",
@@ -7075,13 +7096,23 @@
         "eventLabel": "Událost",
         "timing": "Načasování",
         "daysAfter": "Dní po",
-        "daysBefore": "Dní před"
+        "daysBefore": "Dní před",
+        "daysBeforeDue": "Dní před splatností",
+        "daysAfterDue": "Dní po splatnosti",
+        "paymentsLocked": "Události plateb vyžadují ve vašem tarifu platby klientů."
       },
       "what": {
         "heading": "2 · Co",
         "sendForm": "Poslat formulář",
         "requestPhotos": "Vyžádat fotky",
         "requestMeasurements": "Vyžádat měření",
+        "requestPayment": "Žádost o platbu",
+        "notifyCoachPayment": "Upozornit mě",
+        "paymentChannels": "Poslat žádost přes",
+        "paymentEmail": "E-mail",
+        "paymentAppNotification": "Upozornění v aplikaci",
+        "notifyDueHint": "Dostanete upozornění, abyste platbu vyžádali ručně. Klientovi se nic neodešle.",
+        "notifyOverdueHint": "Dostanete upozornění, že platba je po splatnosti. Klientovi se nic neodešle.",
         "actionLockedHint": "Chcete-li použít jinou akci, vytvořte nové pravidlo.",
         "form": "Formulář",
         "formPlaceholder": "Vyberte formulář",

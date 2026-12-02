@@ -15,4 +15,10 @@ public class AutomationRuleBody : AutomationTriggerBody
 
     /// <summary>Questionnaire to send; required for SendForm, ignored otherwise.</summary>
     public Guid? QuestionnaireId { get; set; }
+
+    /// <summary>RequestPayment rule: send the client an email. Ignored for other actions.</summary>
+    public bool SendPaymentEmail { get; set; } = true;
+
+    /// <summary>RequestPayment rule: send the client an in-app notification. Ignored for other actions.</summary>
+    public bool SendPaymentAppNotification { get; set; } = true;
 }

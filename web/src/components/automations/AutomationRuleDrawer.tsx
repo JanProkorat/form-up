@@ -14,7 +14,7 @@ import AutomationPauseSection from '@/components/automations/AutomationPauseSect
 import AutomationWhatSection from '@/components/automations/AutomationWhatSection';
 import AutomationWhenSection from '@/components/automations/AutomationWhenSection';
 import AutomationWhoSection from '@/components/automations/AutomationWhoSection';
-import { formatNextSend, summaryFooter } from '@/components/automations/automationFormat';
+import { formatNextSend, isPaymentAction, summaryFooter } from '@/components/automations/automationFormat';
 import {
   automationRuleSchema,
   defaultRuleValues,
@@ -103,7 +103,12 @@ function DrawerBody({ variant = 'global', rule, pause, override, parentRule, cli
     ? overrideFooter
     : isNew || sensitiveChanged
       ? null
-      : summaryFooter(rule?.summary, t, i18n.language);
+      : // A payment rule is timed by due dates, so the footer never promises a next send.
+        summaryFooter(
+          isPaymentAction(initial.actionType) && rule?.summary ? { ...rule.summary, nextSendAt: undefined } : rule?.summary,
+          t,
+          i18n.language,
+        );
 
   const ruleName = rule?.name ?? '';
   const clientCopy = (key: string) => t(`clientDetail.automations.drawer.${key}`, { name: ruleName, client: clientName });
@@ -142,7 +147,10 @@ function DrawerBody({ variant = 'global', rule, pause, override, parentRule, cli
               <FieldError name="name" />
             </label>
           )}
-          <AutomationWhenSection parentRule={isCheckInOverride ? parentRule : undefined} />
+          <AutomationWhenSection
+            parentRule={isCheckInOverride ? parentRule : undefined}
+            offsetOnly={variant === 'override' && isPaymentAction(initial.actionType)}
+          />
           <AutomationWhatSection
             actionLocked={variant === 'override'}
             overrideCheckInForm={isCheckInOverride}

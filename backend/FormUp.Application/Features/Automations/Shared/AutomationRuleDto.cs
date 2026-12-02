@@ -65,6 +65,12 @@ public class AutomationRuleDto
     /// <summary>Stop after this many sends per client; null means no limit.</summary>
     public int? StopAfterSends { get; set; }
 
+    /// <summary>RequestPayment rule: whether the client gets an email.</summary>
+    public bool SendPaymentEmail { get; set; } = true;
+
+    /// <summary>RequestPayment rule: whether the client gets an in-app notification.</summary>
+    public bool SendPaymentAppNotification { get; set; } = true;
+
     /// <summary>Whether the rule is active.</summary>
     public bool Enabled { get; set; }
 
@@ -105,6 +111,8 @@ public class AutomationRuleDto
         OncePerPlan = rule.OncePerPlan,
         SkipWhilePreviousUnanswered = rule.SkipWhilePreviousUnanswered,
         StopAfterSends = rule.StopAfterSends,
+        SendPaymentEmail = rule.SendPaymentEmail,
+        SendPaymentAppNotification = rule.SendPaymentAppNotification,
         Enabled = rule.Enabled,
         Audience = rule.Audience,
         Tag = rule.AudienceTag is null

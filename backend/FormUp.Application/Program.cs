@@ -366,6 +366,7 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<DailyReportSnapsho
 builder.Services.AddSingleton<AutomationScheduler>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<AutomationScheduler>());
 builder.Services.AddScoped<AutomationOccurrenceSender>();
+builder.Services.AddScoped<ClientPaymentRequester>();
 builder.Services.AddScoped<AutomationClaimProcessor>();
 builder.Services.AddScoped<AutomationRetryProcessor>();
 builder.Services.AddScoped<AutomationAfterCommitQueue>();

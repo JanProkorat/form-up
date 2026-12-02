@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { AutomationTriggerKind } from '@/api/automations';
 import { FieldError } from '@/components/automations/automationFormParts';
+import { isPaymentEvent } from '@/components/automations/automationFormat';
 import { isPlanEvent, type AutomationRuleFormValues } from '@/components/automations/automationRuleForm';
 
 interface OptionProps {
@@ -43,6 +44,10 @@ export default function AutomationOptionsSection() {
   const triggerKind = useWatch({ control, name: 'triggerKind' });
   const eventType = useWatch({ control, name: 'eventType' });
   const checkIn = useWatch({ control, name: 'checkIn' });
+  // A payment rule has no unanswered request to skip, no send limit and no plan: nothing to set.
+  if (!checkIn && triggerKind === AutomationTriggerKind.Event && isPaymentEvent(eventType)) {
+    return null;
+  }
   const showOncePerPlan = !checkIn && triggerKind === AutomationTriggerKind.Event && isPlanEvent(eventType);
 
   return (

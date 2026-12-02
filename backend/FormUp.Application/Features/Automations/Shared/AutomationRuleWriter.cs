@@ -38,6 +38,11 @@ public static class AutomationRuleWriter
         rule.ReminderAfterHours = isCheckIn ? body.ReminderAfterHours : null;
         rule.NotifyCoachOnMissedWeek = isCheckIn ? body.NotifyCoachOnMissedWeek ?? false : null;
 
+        // Channel choices only apply to a RequestPayment rule; every other rule keeps both on.
+        var chooseChannels = rule.ActionType == AutomationActionType.RequestPayment && body is AutomationRuleBody;
+        rule.SendPaymentEmail = !chooseChannels || ((AutomationRuleBody)body).SendPaymentEmail;
+        rule.SendPaymentAppNotification = !chooseChannels || ((AutomationRuleBody)body).SendPaymentAppNotification;
+
         // Only switching on or moving the schedule restarts the first-full-week bound; other edits keep it.
         if (rule.Enabled && (!wasEnabled || scheduleChanged))
         {
