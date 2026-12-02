@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Calendar, Camera, CheckSquare, Clock, FileText, Flag, MoreHorizontal, Ruler } from 'lucide-react';
+import { Bell, Calendar, Camera, CheckSquare, Clock, FileText, Flag, MoreHorizontal, QrCode, Ruler } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,9 +19,11 @@ import {
 } from '@/api/automations';
 import AutomationIconTile from '@/components/automations/AutomationIconTile';
 import {
+  actionLabel,
   appliesToLabel,
   formatNextSend,
   isCheckInRule,
+  isPaymentRule,
   subtitleFor,
   toneForAction,
   whenLabel,
@@ -36,6 +38,8 @@ const ACTION_ICON: Record<AutomationActionType, ReactNode> = {
   [AutomationActionType.SendForm]: <FileText className="size-4.5" aria-hidden="true" />,
   [AutomationActionType.RequestProgressPhotos]: <Camera className="size-4.5" aria-hidden="true" />,
   [AutomationActionType.RequestMeasurements]: <Ruler className="size-4.5" aria-hidden="true" />,
+  [AutomationActionType.RequestPayment]: <QrCode className="size-4.5" aria-hidden="true" />,
+  [AutomationActionType.NotifyCoachPayment]: <Bell className="size-4.5" aria-hidden="true" />,
 };
 
 interface Props {
@@ -161,11 +165,11 @@ export default function AutomationsTable({
                   </span>
                 </TableCell>
                 <TableCell className={`${CELL_CLASS} text-body text-ink-2`}>
-                  {t(`automations.actions.${rule.actionType ?? AutomationActionType.SendForm}`)}
+                  {actionLabel(rule, t)}
                 </TableCell>
                 <TableCell className={`${CELL_CLASS} text-body text-ink-2`}>{appliesToLabel(rule.summary, t)}</TableCell>
                 <TableCell className={`${CELL_CLASS} text-body text-ink-2`}>
-                  {formatNextSend(rule.summary?.nextSendAt, i18n.language)}
+                  {isPaymentRule(rule) ? '—' : formatNextSend(rule.summary?.nextSendAt, i18n.language)}
                 </TableCell>
                 <TableCell className={CELL_CLASS} onClick={(event) => event.stopPropagation()}>
                   <Switch

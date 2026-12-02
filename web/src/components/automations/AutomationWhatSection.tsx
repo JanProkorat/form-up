@@ -1,16 +1,21 @@
 import { useEffect, useMemo } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Camera, FileText, Ruler, Send } from 'lucide-react';
+import { Bell, Camera, FileText, QrCode, Ruler, Send } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { AutomationActionType, AutomationScheduleUnit, AutomationTriggerKind } from '@/api/automations';
+import {
+  AutomationActionType,
+  AutomationEventType,
+  AutomationScheduleUnit,
+  AutomationTriggerKind,
+} from '@/api/automations';
 import { QuestionnaireType } from '@/api/questionnaires';
 import { useAutomationRules } from '@/hooks/useAutomationQueries';
 import { useTrainerQuestionnaires } from '@/hooks/useQuestionnaireQueries';
 import { useSubscription } from '@/hooks/useSubscriptionQueries';
-import { isCheckInRule } from '@/components/automations/automationFormat';
+import { isCheckInRule, isPaymentEvent } from '@/components/automations/automationFormat';
 import {
   FIELD_CLASS,
   ChoiceButton,
@@ -21,6 +26,7 @@ import {
 } from '@/components/automations/automationFormParts';
 import {
   checkInReminderHours,
+  actionsForEvent,
   DEFAULT_SCHEDULE_TIME,
   messageLimitFor,
   type AutomationRuleFormValues,
@@ -30,6 +36,8 @@ const ACTIONS = [
   { value: AutomationActionType.SendForm, icon: <FileText className="size-4" />, labelKey: 'sendForm' },
   { value: AutomationActionType.RequestProgressPhotos, icon: <Camera className="size-4" />, labelKey: 'requestPhotos' },
   { value: AutomationActionType.RequestMeasurements, icon: <Ruler className="size-4" />, labelKey: 'requestMeasurements' },
+  { value: AutomationActionType.RequestPayment, icon: <QrCode className="size-4" />, labelKey: 'requestPayment' },
+  { value: AutomationActionType.NotifyCoachPayment, icon: <Bell className="size-4" />, labelKey: 'notifyCoachPayment' },
 ] as const;
 
 interface Props {
@@ -59,6 +67,11 @@ export default function AutomationWhatSection({
   const message = useWatch({ control, name: 'message' }) ?? '';
   const questionnaireId = useWatch({ control, name: 'questionnaireId' });
   const checkIn = useWatch({ control, name: 'checkIn' });
+  const triggerKind = useWatch({ control, name: 'triggerKind' });
+  const eventType = useWatch({ control, name: 'eventType' });
+  // A payment rule asks nothing of the client but a payment: no form, no message, no check-in extras.
+  const paymentRule = !checkIn && triggerKind === AutomationTriggerKind.Event && isPaymentEvent(eventType);
+  const offeredActions = actionsForEvent(paymentRule ? eventType : undefined);
   const answerWindowDays = useWatch({ control, name: 'answerWindowDays' });
   const reminderHours = checkInReminderHours(Number(answerWindowDays) * 24);
   const limit = messageLimitFor(actionType);
@@ -152,7 +165,7 @@ export default function AutomationWhatSection({
       <SectionHeading icon={<Send className="size-4" />}>{t('automations.drawer.what.heading')}</SectionHeading>
       {!actionLocked && (
         <div role="group" aria-label={t('automations.drawer.what.heading')} className="grid grid-cols-2 gap-2">
-          {ACTIONS.map(({ value, icon, labelKey }) => (
+          {ACTIONS.filter(({ value }) => offeredActions.includes(value)).map(({ value, icon, labelKey }) => (
             <ChoiceButton
               key={value}
               selected={actionType === value}
@@ -165,8 +178,57 @@ export default function AutomationWhatSection({
           ))}
         </div>
       )}
+      {actionLocked && paymentRule && (
+        <p className="rounded-field border border-line bg-sunken px-3 py-2.5 text-copy font-normal text-ink-2">
+          {t(`automations.actions.${actionType}`)}
+        </p>
+      )}
       {!actionLocked && actionReadOnly && (
         <p className="text-meta font-normal text-muted-foreground">{t('automations.drawer.what.actionLockedHint')}</p>
+      )}
+
+      {actionType === AutomationActionType.RequestPayment && !actionLocked && (
+        <fieldset className="flex flex-col gap-2.5">
+          <legend className="mb-1.5 text-body font-medium text-ink-2">{t('automations.drawer.what.paymentChannels')}</legend>
+          <Controller
+            control={control}
+            name="sendPaymentEmail"
+            render={({ field }) => (
+              <label className="flex cursor-pointer items-start gap-2.5">
+                <Checkbox
+                  className="mt-1"
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                />
+                <span className="text-copy text-ink">{t('automations.drawer.what.paymentEmail')}</span>
+              </label>
+            )}
+          />
+          <Controller
+            control={control}
+            name="sendPaymentAppNotification"
+            render={({ field }) => (
+              <label className="flex cursor-pointer items-start gap-2.5">
+                <Checkbox
+                  className="mt-1"
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                />
+                <span className="text-copy text-ink">{t('automations.drawer.what.paymentAppNotification')}</span>
+              </label>
+            )}
+          />
+          <FieldError name="sendPaymentEmail" />
+        </fieldset>
+      )}
+      {actionType === AutomationActionType.NotifyCoachPayment && !actionLocked && (
+        <p className="text-meta font-normal text-muted-foreground">
+          {t(
+            eventType === AutomationEventType.PaymentOverdue
+              ? 'automations.drawer.what.notifyOverdueHint'
+              : 'automations.drawer.what.notifyDueHint',
+          )}
+        </p>
       )}
 
       {actionType === AutomationActionType.SendForm && !actionLocked && (
@@ -260,6 +322,7 @@ export default function AutomationWhatSection({
         </div>
       )}
 
+      {!paymentRule && (
       <label className={FIELD_CLASS}>
         <span>{t('automations.drawer.what.message')}</span>
         <Textarea {...register('message')} rows={3} className="min-h-21 resize-none leading-normal" />
@@ -270,6 +333,7 @@ export default function AutomationWhatSection({
           </span>
         </span>
       </label>
+      )}
 
       {checkIn && (
         <div className="flex flex-col gap-3">

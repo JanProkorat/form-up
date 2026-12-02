@@ -10,6 +10,7 @@ import {
   ChevronRight,
   History,
   MessageSquare,
+  QrCode,
   Repeat,
   UserCheck,
   UserPlus,
@@ -44,6 +45,7 @@ const TYPE_ICON: Record<string, LucideIcon> = {
   coachplanchanged: Repeat,
   coachplanended: CalendarX,
   coachplanrenewalcancelled: Ban,
+  coachpaymentdue: QrCode,
 };
 
 const PLAN_NOTIFICATION_TYPES: ReadonlySet<string> = new Set([
@@ -55,9 +57,10 @@ const COACH_PLAN_ENDED_TYPE = 'coachplanended';
 
 const OFFLINE_SYNC_CONFLICT_TYPE = 'offlinesyncconflict';
 const PROGRESS_PHOTOS_SUBMITTED_TYPE = 'progressphotossubmitted';
+const COACH_PAYMENT_DUE_TYPE = 'coachpaymentdue';
 
-/** Reads the client public id from a `progressphotossubmitted` payload (`clientId`); undefined when absent. */
-function readPhotosClientId(raw: string | null | undefined): string | undefined {
+/** Reads the client public id (`clientId`) from a photos or payment notification payload; undefined when absent. */
+function readPayloadClientId(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined;
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -146,6 +149,13 @@ export default function NotificationsPopover({ collapsed, rowClassName, label, o
     navigate(`/clients/${encodeURIComponent(clientPublicId)}/photos`);
   }
 
+  function seeClientPayment(item: NotificationDto, clientPublicId: string) {
+    if (!item.read) markRead.mutate(item.id);
+    setOpen(false);
+    onNavigate?.();
+    navigate(`/clients/${encodeURIComponent(clientPublicId)}/payment`);
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -222,7 +232,9 @@ export default function NotificationsPopover({ collapsed, rowClassName, label, o
               const conflictPayload = isConflict ? parseOfflineSyncConflictPayload(item.actionPayload) : {};
               const initials = nameInitials(conflictPayload.clientName);
               const photosClientId =
-                item.type === PROGRESS_PHOTOS_SUBMITTED_TYPE ? readPhotosClientId(item.actionPayload) : undefined;
+                item.type === PROGRESS_PHOTOS_SUBMITTED_TYPE ? readPayloadClientId(item.actionPayload) : undefined;
+              const paymentClientId =
+                item.type === COACH_PAYMENT_DUE_TYPE ? readPayloadClientId(item.actionPayload) : undefined;
               return (
                 <li
                   key={item.id}
@@ -280,6 +292,16 @@ export default function NotificationsPopover({ collapsed, rowClassName, label, o
                         className="inline-flex items-center gap-0.5 self-start text-label font-semibold text-foreground underline underline-offset-2"
                       >
                         {t('notifications.seePhotos')}
+                        <ChevronRight className="size-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                    {paymentClientId && (
+                      <button
+                        type="button"
+                        onClick={() => seeClientPayment(item, paymentClientId)}
+                        className="inline-flex items-center gap-0.5 self-start text-label font-semibold text-foreground underline underline-offset-2"
+                      >
+                        {t('notifications.seePayment')}
                         <ChevronRight className="size-3.5" aria-hidden="true" />
                       </button>
                     )}

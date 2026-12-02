@@ -3781,6 +3781,7 @@
     "AUTOMATION_AUDIENCE_TAG_REQUIRED": "Choose a tag.",
     "AUTOMATION_AUDIENCE_CLIENTS_REQUIRED": "Choose at least one client.",
     "AUTOMATION_PHOTO_MESSAGE_TOO_LONG": "A progress photos message can have at most 500 characters.",
+    "AUTOMATION_PAYMENT_CHANNEL_REQUIRED": "Choose at least one way to send the payment request.",
     "AUTOMATION_PAUSED_UNTIL_IN_PAST": "The pause end date can’t be in the past.",
     "AUTOMATION_PAUSE_DETAILS_WITHOUT_PAUSE": "A pause end date or note needs the pause switched on.",
     "AUTOMATION_NO_OVERRIDE_TO_RESET": "This rule has no changes for this client to reset.",
@@ -4640,6 +4641,7 @@
     "reviewInClients": "Review in Clients",
     "seeInClientActivity": "See in client activity",
     "seePhotos": "See photos",
+    "seePayment": "See payment",
     "seeYourPlan": "See your plan",
     "pickClientsToKeep": "Pick the clients to keep",
     "markRead": "Mark as read",
@@ -4893,7 +4895,9 @@
           "PreviousUnanswered": "previous unanswered",
           "Paused": "paused",
           "StopAfterReached": "send limit reached",
-          "AlreadySentForPlan": "already sent for this plan"
+          "AlreadySentForPlan": "already sent for this plan",
+          "BankAccountNotSet": "bank account not set",
+          "PaymentNotDue": "payment not due"
         }
       },
       "summary": {
@@ -6655,7 +6659,8 @@
       "all": "All",
       "forms": "Forms",
       "photos": "Photos",
-      "measurements": "Measurements"
+      "measurements": "Measurements",
+      "payments": "Payments"
     },
     "timeZoneNote": "Times follow each client’s time zone",
     "loadError": "Could not load your automations.",
@@ -6703,14 +6708,16 @@
         "PlanStarted": "a plan starts",
         "PlanEnded": "a plan ends",
         "CheckInMissed": "a check-in is missed",
-        "FormAnswered": "a form is answered"
+        "FormAnswered": "a form is answered",
+        "PaymentDue": "a payment is due"
       },
       "eventsAfter": {
         "ClientJoined": "a client accepts your invite",
         "PlanStarted": "a plan starts",
         "PlanEnded": "a plan ends",
         "CheckInMissed": "a check-in is missed",
-        "FormAnswered": "a form is answered"
+        "FormAnswered": "a form is answered",
+        "PaymentOverdue": "the due date"
       },
       "offsetInactive_one": "{{event}} for {{count}} day",
       "offsetInactive_other": "{{event}} for {{count}} days",
@@ -6720,6 +6727,12 @@
       "checkInWhen": "{{day}}, {{time}}",
       "subtitlePhotos": "Progress photos",
       "subtitleMeasurements": "Body measurements",
+      "subtitlePayment": "QR Platba",
+      "subtitlePaymentChannelsBoth": "QR Platba · app and email",
+      "subtitlePaymentChannelsApp": "QR Platba · app",
+      "subtitlePaymentChannelsEmail": "QR Platba · email",
+      "subtitleNotifyDue": "You get a notification to request the payment",
+      "subtitleNotifyOverdue": "You get a notification that a payment is overdue",
       "toggle": "Enable rule “{{name}}”"
     },
     "weekday": {
@@ -6745,7 +6758,10 @@
     "actions": {
       "SendForm": "Send form",
       "RequestProgressPhotos": "Request photos",
-      "RequestMeasurements": "Request measurements"
+      "RequestMeasurements": "Request measurements",
+      "RequestPayment": "Payment request",
+      "RequestPaymentReminder": "Payment reminder",
+      "NotifyCoachPayment": "Notify me"
     },
     "events": {
       "ClientJoined": "Client accepts your invite",
@@ -6753,7 +6769,9 @@
       "PlanEnded": "A training or meal plan ends",
       "CheckInMissed": "A check-in is missed",
       "ClientInactive": "Client is inactive",
-      "FormAnswered": "A form is answered"
+      "FormAnswered": "A form is answered",
+      "PaymentDue": "A payment is due",
+      "PaymentOverdue": "A payment is overdue"
     },
     "errors": {
       "nameRequired": "Enter a name for the rule.",
@@ -6768,7 +6786,9 @@
       "stopAfterRange": "Enter a number from 1 to 1000.",
       "tagRequired": "Choose a tag.",
       "clientsRequired": "Choose at least one client.",
-      "pauseNoteTooLong": "The note can have at most 200 characters."
+      "pauseNoteTooLong": "The note can have at most 200 characters.",
+      "paymentPairing": "Choose an action that fits the event.",
+      "paymentDirection": "A payment that is due sends before the due date, an overdue payment after it."
     },
     "drawer": {
       "titleNew": "New rule",
@@ -6808,13 +6828,23 @@
         "eventLabel": "Event",
         "timing": "Timing",
         "daysAfter": "Days after",
-        "daysBefore": "Days before"
+        "daysBefore": "Days before",
+        "daysBeforeDue": "Days before due date",
+        "daysAfterDue": "Days after due date",
+        "paymentsLocked": "Payment events need client payments in your plan."
       },
       "what": {
         "heading": "2 · What",
         "sendForm": "Send form",
         "requestPhotos": "Request photos",
         "requestMeasurements": "Request measurements",
+        "requestPayment": "Payment request",
+        "notifyCoachPayment": "Notify me",
+        "paymentChannels": "Send the request by",
+        "paymentEmail": "Email",
+        "paymentAppNotification": "App notification",
+        "notifyDueHint": "You get a notification to request the payment by hand. Nothing is sent to the client.",
+        "notifyOverdueHint": "You get a notification that a payment is overdue. Nothing is sent to the client.",
         "actionLockedHint": "To use another action, create a new rule.",
         "form": "Form",
         "formPlaceholder": "Choose a form",

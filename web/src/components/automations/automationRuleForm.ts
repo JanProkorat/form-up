@@ -13,7 +13,7 @@ import {
   type PauseClientAutomationRequest,
   type UpdateAutomationRuleRequest,
 } from '@/api/automations';
-import { isCheckInRule } from '@/components/automations/automationFormat';
+import { isCheckInRule, isPaymentAction, isPaymentEvent } from '@/components/automations/automationFormat';
 
 export const NAME_MAX = 100;
 export const PAUSE_NOTE_MAX = 200;
@@ -22,6 +22,8 @@ export const PHOTO_MESSAGE_MAX = 500;
 export const DEFAULT_EVENT_TIME = '09:00';
 export const DEFAULT_SCHEDULE_TIME = '09:00';
 export const STOP_AFTER_DEFAULT = '5';
+/** Days before the due date a payment request goes out when a coach picks "A payment is due". */
+export const PAYMENT_DUE_DEFAULT_OFFSET = '7';
 export const CHECK_IN_DEFAULT_WINDOW_DAYS = 2;
 /** The answer window a coach can pick, in days. */
 export const CHECK_IN_WINDOW_DAYS: readonly number[] = [1, 2, 3, 4, 5, 6, 7];
@@ -50,7 +52,7 @@ export const PLAN_EVENTS: readonly AutomationEventType[] = [
   AutomationEventType.PlanEnded,
 ];
 
-/** Events a coach can pick; payment events do not exist in this set. */
+/** Events a coach can pick besides the payment events (`PAYMENT_EVENT_TYPES`). */
 export const EVENT_TYPES: readonly AutomationEventType[] = [
   AutomationEventType.ClientJoined,
   AutomationEventType.PlanStarted,
@@ -61,6 +63,57 @@ export const EVENT_TYPES: readonly AutomationEventType[] = [
 ];
 
 export const isPlanEvent = (eventType: AutomationEventType): boolean => PLAN_EVENTS.includes(eventType);
+
+/** A payment event fixes the direction: a payment due is announced before, an overdue one reminded after. */
+export function paymentDirectionFor(eventType: AutomationEventType): AutomationOffsetDirection {
+  return eventType === AutomationEventType.PaymentDue ? AutomationOffsetDirection.Before : AutomationOffsetDirection.After;
+}
+
+/** The actions an event offers: the payment actions for a payment event, the others for any other event. */
+export function actionsForEvent(eventType: AutomationEventType | undefined): readonly AutomationActionType[] {
+  return isPaymentEvent(eventType)
+    ? [AutomationActionType.RequestPayment, AutomationActionType.NotifyCoachPayment]
+    : [
+        AutomationActionType.SendForm,
+        AutomationActionType.RequestProgressPhotos,
+        AutomationActionType.RequestMeasurements,
+      ];
+}
+
+/**
+ * The form values to set when the event changes. Crossing between a payment and a non-payment event resets the
+ * action and the fields only one side uses, so the form never posts a mismatched pair.
+ */
+export function eventChangePatch(
+  previous: AutomationEventType,
+  next: AutomationEventType,
+): Partial<AutomationRuleFormValues> {
+  const patch: Partial<AutomationRuleFormValues> = {};
+  const toPayment = isPaymentEvent(next);
+  if (toPayment || isPaymentEvent(previous)) {
+    patch.actionType = toPayment ? AutomationActionType.RequestPayment : AutomationActionType.SendForm;
+  }
+  if (toPayment !== isPaymentEvent(previous)) {
+    patch.questionnaireId = '';
+    patch.message = '';
+    patch.stopAfterEnabled = false;
+    patch.stopAfterSends = STOP_AFTER_DEFAULT;
+    patch.skipWhilePreviousUnanswered = !toPayment;
+    patch.sendPaymentEmail = true;
+    patch.sendPaymentAppNotification = true;
+  }
+  if (toPayment) {
+    patch.eventOffsetDirection = paymentDirectionFor(next);
+    patch.oncePerPlan = false;
+    if (next === AutomationEventType.PaymentDue && previous !== next) {
+      patch.eventOffsetDays = PAYMENT_DUE_DEFAULT_OFFSET;
+    }
+  } else if (!isPlanEvent(next)) {
+    patch.oncePerPlan = false;
+    patch.eventOffsetDirection = AutomationOffsetDirection.After;
+  }
+  return patch;
+}
 
 /** The message limit follows the action: progress photos allow fewer characters. */
 export function messageLimitFor(actionType: AutomationActionType): number {
@@ -91,6 +144,10 @@ export const automationRuleSchema = z
   .object({
     name: z.string(),
     actionType: z.enum(AutomationActionType),
+    /** RequestPayment rule: the client gets an email. */
+    sendPaymentEmail: z.boolean(),
+    /** RequestPayment rule: the client gets an app notification. */
+    sendPaymentAppNotification: z.boolean(),
     questionnaireId: z.string(),
     /** Client override of a check-in rule: the form this client gets instead of the rule's; empty follows the rule. */
     checkInQuestionnaireId: z.string(),
@@ -141,6 +198,23 @@ export const automationRuleSchema = z
           ? 'apiErrors.AUTOMATION_PHOTO_MESSAGE_TOO_LONG'
           : 'automations.errors.messageTooLong',
       );
+    }
+
+    // A payment action belongs to a payment event and nothing else does.
+    const eventRule = !values.checkIn && values.triggerKind === AutomationTriggerKind.Event;
+    const paymentEventPicked = eventRule && isPaymentEvent(values.eventType);
+    if (isPaymentAction(values.actionType) !== paymentEventPicked) {
+      fail('actionType', 'automations.errors.paymentPairing');
+    }
+    if (paymentEventPicked && values.eventOffsetDirection !== paymentDirectionFor(values.eventType)) {
+      fail('eventOffsetDirection', 'automations.errors.paymentDirection');
+    }
+    if (
+      values.actionType === AutomationActionType.RequestPayment &&
+      !values.sendPaymentEmail &&
+      !values.sendPaymentAppNotification
+    ) {
+      fail('sendPaymentEmail', 'apiErrors.AUTOMATION_PAYMENT_CHANNEL_REQUIRED');
     }
 
     if (values.actionType === AutomationActionType.SendForm && values.questionnaireId === '') {
@@ -221,6 +295,8 @@ export function defaultRuleValues(): AutomationRuleFormValues {
   return {
     name: '',
     actionType: AutomationActionType.SendForm,
+    sendPaymentEmail: true,
+    sendPaymentAppNotification: true,
     questionnaireId: '',
     checkInQuestionnaireId: '',
     message: '',
@@ -272,6 +348,8 @@ export function ruleToFormValues(rule: AutomationRuleDto): AutomationRuleFormVal
     notifyCoachOnMissedWeek: checkIn ? (rule.notifyCoachOnMissedWeek ?? false) : defaults.notifyCoachOnMissedWeek,
     name: rule.name ?? '',
     actionType: rule.actionType ?? defaults.actionType,
+    sendPaymentEmail: rule.sendPaymentEmail ?? defaults.sendPaymentEmail,
+    sendPaymentAppNotification: rule.sendPaymentAppNotification ?? defaults.sendPaymentAppNotification,
     questionnaireId: rule.questionnaireId ?? '',
     message: rule.message ?? '',
     triggerKind: rule.triggerKind ?? defaults.triggerKind,
@@ -304,12 +382,16 @@ export function formValuesToRequest(
   const checkIn = values.checkIn && values.actionType === AutomationActionType.SendForm;
   const isSchedule = checkIn || values.triggerKind === AutomationTriggerKind.Schedule;
   const planEvent = !isSchedule && isPlanEvent(values.eventType);
+  const payment = !isSchedule && isPaymentAction(values.actionType);
+  const requestPayment = !isSchedule && values.actionType === AutomationActionType.RequestPayment;
   const answerWindowHours = Number(values.answerWindowDays) * 24;
   const request: UpdateAutomationRuleRequest = {
     name: values.name.trim(),
     actionType: values.actionType,
     questionnaireId: values.actionType === AutomationActionType.SendForm ? values.questionnaireId : undefined,
-    message: values.message.trim() === '' ? undefined : values.message,
+    message: payment || values.message.trim() === '' ? undefined : values.message,
+    sendPaymentEmail: requestPayment ? values.sendPaymentEmail : undefined,
+    sendPaymentAppNotification: requestPayment ? values.sendPaymentAppNotification : undefined,
     triggerKind: checkIn ? AutomationTriggerKind.Schedule : values.triggerKind,
     scheduleInterval: checkIn ? 1 : isSchedule ? Number(values.scheduleInterval) : undefined,
     scheduleUnit: checkIn ? AutomationScheduleUnit.Weeks : isSchedule ? values.scheduleUnit : undefined,
@@ -321,11 +403,18 @@ export function formValuesToRequest(
     notifyCoachOnMissedWeek: checkIn ? values.notifyCoachOnMissedWeek : undefined,
     eventType: isSchedule ? undefined : values.eventType,
     eventOffsetDays: isSchedule ? undefined : Number(values.eventOffsetDays),
-    eventOffsetDirection: isSchedule ? undefined : planEvent ? values.eventOffsetDirection : AutomationOffsetDirection.After,
+    eventOffsetDirection: isSchedule
+      ? undefined
+      : payment
+        ? paymentDirectionFor(values.eventType)
+        : planEvent
+          ? values.eventOffsetDirection
+          : AutomationOffsetDirection.After,
     oncePerPlan: planEvent && values.oncePerPlan,
     // A check-in week stands on its own, so the skip option is off and there is no send limit.
-    skipWhilePreviousUnanswered: checkIn ? false : values.skipWhilePreviousUnanswered,
-    stopAfterSends: !checkIn && values.stopAfterEnabled ? Number(values.stopAfterSends) : undefined,
+    // Payment rules have no unanswered request to wait for and no send limit.
+    skipWhilePreviousUnanswered: checkIn || payment ? false : values.skipWhilePreviousUnanswered,
+    stopAfterSends: !checkIn && !payment && values.stopAfterEnabled ? Number(values.stopAfterSends) : undefined,
     enabled: values.enabled,
   };
 
