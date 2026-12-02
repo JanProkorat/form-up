@@ -3,7 +3,7 @@ import { bannerRequests } from '@/components/photoRequest/model';
 import { usePendingQuestionnaires } from '@/hooks/usePendingQuestionnaires';
 import { usePhotos } from '@/hooks/usePhotos';
 
-import { fillableForms } from './pendingForms';
+import { fillableForms, formKey } from './pendingForms';
 import { PhotoRequestBanner } from './PhotoRequestBanner';
 import { QuestionnaireBanner } from './QuestionnaireBanner';
 
@@ -21,10 +21,7 @@ export function QuestionnaireBanners() {
         />
       ))}
       {fillableForms(data?.questionnaires).map((item) => (
-        <QuestionnaireBanner
-          key={`${item.linkPublicId}:${item.responsePublicId ?? item.questionnairePublicId ?? ''}`}
-          item={item}
-        />
+        <QuestionnaireBanner key={formKey(item)} item={item} />
       ))}
     </>
   );

@@ -4,8 +4,6 @@ import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import type { Collaboration } from '@/api/collaborations';
-import { LinkCapabilityScope } from '@/api/generated';
-import type { PendingItems, PendingQuestionnaire, SubmittedByCoach } from '@/api/questionnaires';
 import { Chip } from '@/components/Chip';
 import { usePhotoStatus } from '@/components/photoRequest/hooks';
 import { firstName, initials } from '@/components/invites/format';
@@ -21,6 +19,8 @@ import type { CoachRole } from './collaborationRoles';
 import { firstPaymentStep, findConversation, paymentPhase, photoStep } from './coachSteps';
 import type { Step } from './coachSteps';
 import { fillRoute, questionCountHint, questionnaireStepTitle } from './pendingForms';
+import { questionnaireStatus } from './progressForms';
+import type { QuestionnaireStatus } from './progressForms';
 import { roleLook } from './roleLook';
 import { TimelineStep } from './TimelineStep';
 import { checkInDaysLabel, sinceLabel } from './todayFormat';
@@ -34,36 +34,6 @@ type CoachProgressCardProps = {
   /** True when the client has exactly one covering collaboration, so an unmatched photo request is theirs. */
   onlyCollaboration: boolean;
 };
-
-/** The role a questionnaire was sent for; null when it has no plan type (or covers both). */
-const scopeRole = (scope: LinkCapabilityScope | undefined): CoachRole | null => {
-  if (scope === LinkCapabilityScope.TrainingOnly) return 'Trainer';
-  if (scope === LinkCapabilityScope.NutritionOnly) return 'Nutritionist';
-  return null;
-};
-
-type QuestionnaireStatus = { pending: PendingQuestionnaire | undefined; sent: boolean };
-const NONE: QuestionnaireStatus = { pending: undefined, sent: false };
-
-/** The oldest questionnaire waiting, or whether one was sent, for this coach link. `role`: a role to match, null for unscoped, undefined for any. */
-function questionnaireStatus(
-  pending: PendingItems | undefined,
-  submitted: readonly SubmittedByCoach[] | undefined,
-  linkId: string | undefined,
-  role: CoachRole | null | undefined,
-): QuestionnaireStatus {
-  if (linkId === undefined) return NONE;
-  const matches = (scope: LinkCapabilityScope | undefined) => role === undefined || scopeRole(scope) === role;
-  const item = (pending?.questionnaires ?? []).find(
-    (entry) => entry.linkPublicId === linkId && matches(entry.scope),
-  );
-  const isSent =
-    item === undefined &&
-    (submitted ?? []).some(
-      (coach) => coach.linkPublicId === linkId && (coach.responses ?? []).some((r) => matches(r.scope)),
-    );
-  return { pending: item, sent: isSent };
-}
 
 /** One coach who is still building a plan: who they are, what is done, what is waiting on the client. */
 export function CoachProgressCard({

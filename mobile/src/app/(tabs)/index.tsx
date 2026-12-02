@@ -17,6 +17,7 @@ import {
   offeredInvites,
 } from '@/components/today/collaborationRoles';
 import type { CoachRole } from '@/components/today/collaborationRoles';
+import { ExtraFormBanners } from '@/components/today/ExtraFormBanners';
 import { FindCoachSection } from '@/components/today/FindCoachSection';
 import { GetReadyList } from '@/components/today/GetReadyList';
 import { HowItWorks } from '@/components/today/HowItWorks';
@@ -178,6 +179,7 @@ function TodayContent() {
                 onlyCollaboration={covering.length === 1}
               />
             ))}
+            <ExtraFormBanners progress={progress} />
             {missing.length > 0 ? (
               <RoleSlots missing={missing} offers={offers} mode="add" />
             ) : null}
