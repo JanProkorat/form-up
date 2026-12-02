@@ -62,6 +62,11 @@ public class UpdateMealRequest
     public int Order { get; set; }
 
     /// <summary>
+    /// Optional custom meal name (max 40 characters after trim); blank is stored as none.
+    /// </summary>
+    public string? Name { get; set; }
+
+    /// <summary>
     /// Suggested time for the meal (e.g. "08:00").
     /// </summary>
     public string? Time { get; set; }
