@@ -208,6 +208,28 @@ public class InstantiateTemplateEndpointTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task Instantiate_NamedMeal_KeepsName()
+    {
+        var (nutritionist, nutritionistId) = await RegisterNutritionistAsync("meal-name");
+        var (clientPublicId, clientProfileId, _) = await RegisterClientAsync("meal-name");
+        await LinkAsync(await GetProfessionalProfileIdAsync(nutritionistId), clientProfileId);
+
+        var template = BuildTemplateWithMeals(nutritionistId);
+        template.Weeks[0].Days[0].Meals[0].Name = "Pre-workout";
+        await SeedTemplateAsync(template);
+
+        var response = await nutritionist.PostAsJsonAsync(
+            $"/nutrition/plan-templates/{template.ExternalId}/instantiate",
+            new { ClientId = clientPublicId, Name = "Named Meal Plan" },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var body = await response.Content.ReadFromJsonAsync<InstantiateResponseDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+        (await FetchPlanAsync(body!.PlanId)).Weeks[0].Days[0].Meals[0].Name.Should().Be("Pre-workout");
+    }
+
+    [Fact]
     public async Task Instantiate_SameTemplateForDifferentClients_ProducesIndependentPlansWithDistinctMealIds()
     {
         var (nutritionist, nutritionistId) = await RegisterNutritionistAsync("independent");

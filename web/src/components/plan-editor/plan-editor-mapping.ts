@@ -21,6 +21,7 @@ export function toEditorWeeks(source: readonly PlanWeek[] | undefined): EditorWe
             .map((meal, mealIndex): EditorMeal => ({
               mealId: meal.mealId ?? crypto.randomUUID(),
               kind: meal.kind ?? MealKind.Breakfast,
+              name: nullToUndefined(meal.name?.trim() || undefined),
               order: meal.order ?? mealIndex + 1,
               time: nullToUndefined(meal.time),
               note: nullToUndefined(meal.note),
@@ -75,6 +76,7 @@ function toRequestMeal(meal: EditorMeal) {
   return {
     mealId: meal.mealId,
     kind: meal.kind,
+    name: meal.name,
     order: meal.order,
     time: meal.time,
     note: meal.note,

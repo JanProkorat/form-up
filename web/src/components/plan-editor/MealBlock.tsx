@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import MacroDots from '@/components/plan-editor/MacroDots';
 import { useMealHighlight } from '@/components/plan-editor/MealHighlightContext';
 import MealItemRow from '@/components/plan-editor/MealItemRow';
-import { mealKindLabelKey } from '@/components/plan-editor/plan-editor-format';
+import { mealRowLabel } from '@/components/plan-editor/plan-editor-format';
 import {
   CELL_MEAL_DRAG,
   MEAL_CARD_SENSORS,
@@ -168,7 +168,7 @@ export default function MealBlock({
       ? new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }).format(new Date(info.eatenAt))
       : null;
   const share = mealDayShareStatus(totals.kcal, dayKcal, shown.kind);
-  const kindLabel = t(`planEditor.rows.${mealKindLabelKey(shown.kind)}`);
+  const kindLabel = mealRowLabel(t, shown);
   const cellDrag = drag?.kind === 'cell' ? drag : null;
   const hovered = cellDrag?.hover?.dayOfWeek === dayOfWeek && cellDrag.hover.rowIndex === rowIndex;
   const landing = hovered && cellDrag?.mode === 'move';

@@ -38,33 +38,84 @@ export function sortKinds(kinds: readonly MealKind[]): MealKind[] {
   return [...kinds].sort((left, right) => kindRank(left) - kindRank(right));
 }
 
-export interface GridRow {
+/** What identifies a meal slot: its kind and its custom name (null for a plain meal of the kind). */
+export interface SlotRef {
+  kind: MealKind;
+  name: string | null;
+}
+
+/** A meal name as a slot sees it: trimmed, blank means none. */
+export function normalizeMealName(name: string | null | undefined): string | null {
+  const trimmed = name?.trim();
+  return trimmed ? trimmed : null;
+}
+
+/** The slot a meal sits in. */
+export function slotOf(meal: { kind: MealKind; name?: string | null }): SlotRef {
+  return { kind: meal.kind, name: normalizeMealName(meal.name) };
+}
+
+/** The single equality used wherever meals are matched to rows: same kind and same normalised name. */
+export function sameSlot(
+  left: { kind: MealKind; name?: string | null },
+  right: { kind: MealKind; name?: string | null },
+): boolean {
+  return left.kind === right.kind && normalizeMealName(left.name) === normalizeMealName(right.name);
+}
+
+/** A string key of a slot, for maps and signatures. */
+export function slotKey(slot: { kind: MealKind; name?: string | null }): string {
+  return `${slot.kind}|${normalizeMealName(slot.name) ?? ''}`;
+}
+
+/** Chronological kind, then the plain slot, then named slots by name. */
+export function compareSlots(left: SlotRef, right: SlotRef): number {
+  if (left.kind !== right.kind) {
+    return kindRank(left.kind) - kindRank(right.kind);
+  }
+  if (left.name === right.name) {
+    return 0;
+  }
+  if (left.name === null) {
+    return -1;
+  }
+  if (right.name === null) {
+    return 1;
+  }
+  return left.name.localeCompare(right.name);
+}
+
+export interface GridRow extends SlotRef {
   /** Position of the row in the week grid. */
   index: number;
-  kind: MealKind;
-  /** 0 for the first meal of this kind in a day, 1 for a second one, and so on. */
+  /** 0 for the first meal of this slot in a day, 1 for a second one, and so on. */
   occurrence: number;
 }
 
 /**
- * Rows of a week, keyed by (meal kind, occurrence): the union of kinds across the week's days in
- * chronological order. A kind repeated within one day adds an occurrence.
+ * Rows of a week, keyed by (meal kind, name, occurrence): the union of slots across the week's days, ordered by
+ * kind, then the plain slot, then named slots by name. A slot repeated within one day adds an occurrence.
  */
 export function weekRows(week: EditorWeek): GridRow[] {
-  const occurrences = new Map<MealKind, number>();
+  const slots = new Map<string, { slot: SlotRef; count: number }>();
   for (const day of week.days) {
-    const counts = new Map<MealKind, number>();
+    const counts = new Map<string, { slot: SlotRef; count: number }>();
     for (const meal of day.meals) {
-      counts.set(meal.kind, (counts.get(meal.kind) ?? 0) + 1);
+      const key = slotKey(meal);
+      const entry = counts.get(key) ?? { slot: slotOf(meal), count: 0 };
+      entry.count += 1;
+      counts.set(key, entry);
     }
-    for (const [kind, count] of counts) {
-      occurrences.set(kind, Math.max(occurrences.get(kind) ?? 0, count));
+    for (const [key, entry] of counts) {
+      const known = slots.get(key);
+      slots.set(key, { slot: entry.slot, count: Math.max(known?.count ?? 0, entry.count) });
     }
   }
   const rows: GridRow[] = [];
-  for (const kind of sortKinds([...occurrences.keys()])) {
-    for (let occurrence = 0; occurrence < (occurrences.get(kind) ?? 0); occurrence += 1) {
-      rows.push({ index: rows.length, kind, occurrence });
+  const ordered = [...slots.values()].sort((left, right) => compareSlots(left.slot, right.slot));
+  for (const { slot, count } of ordered) {
+    for (let occurrence = 0; occurrence < count; occurrence += 1) {
+      rows.push({ index: rows.length, kind: slot.kind, name: slot.name, occurrence });
     }
   }
   return rows;
@@ -75,18 +126,19 @@ export function rowMeal(day: EditorDay | undefined, row: GridRow | undefined): E
   if (!day || !row) {
     return undefined;
   }
-  return day.meals.filter((meal) => meal.kind === row.kind)[row.occurrence];
+  return day.meals.filter((meal) => sameSlot(meal, row))[row.occurrence];
 }
 
 /** The row each of a day's meals sits in, by meal id. */
 export function dayRowIndexes(week: EditorWeek, day: EditorDay | undefined): Map<string, number> {
   const result = new Map<string, number>();
-  const seen = new Map<MealKind, number>();
+  const seen = new Map<string, number>();
   const rows = weekRows(week);
   for (const meal of day?.meals ?? []) {
-    const occurrence = seen.get(meal.kind) ?? 0;
-    seen.set(meal.kind, occurrence + 1);
-    const row = rows.find((candidate) => candidate.kind === meal.kind && candidate.occurrence === occurrence);
+    const key = slotKey(meal);
+    const occurrence = seen.get(key) ?? 0;
+    seen.set(key, occurrence + 1);
+    const row = rows.find((candidate) => sameSlot(candidate, meal) && candidate.occurrence === occurrence);
     if (row) {
       result.set(meal.mealId, row.index);
     }
@@ -94,10 +146,10 @@ export function dayRowIndexes(week: EditorWeek, day: EditorDay | undefined): Map
   return result;
 }
 
-/** True when every weekday of the week already has a meal of the kind. */
+/** True when every weekday of the week already has a plain meal of the kind. */
 export function everyDayHasKind(week: EditorWeek, kind: MealKind): boolean {
   return Array.from({ length: DAYS_PER_WEEK }, (_, index) => index + 1).every((dayOfWeek) =>
-    week.days.find((day) => day.dayOfWeek === dayOfWeek)?.meals.some((meal) => meal.kind === kind),
+    week.days.find((day) => day.dayOfWeek === dayOfWeek)?.meals.some((meal) => sameSlot(meal, { kind, name: null })),
   );
 }
 
@@ -114,12 +166,20 @@ export function weekHasItems(week: EditorWeek): boolean {
   return week.days.some((day) => day.meals.some((meal) => meal.foods.length + meal.recipes.length > 0));
 }
 
-function newMeal(kind: MealKind, order: number): EditorMeal {
-  return { mealId: crypto.randomUUID(), kind, order, foods: [], recipes: [] };
+function newMeal(kind: MealKind, order: number, name?: string | null): EditorMeal {
+  const normalized = normalizeMealName(name);
+  return {
+    mealId: crypto.randomUUID(),
+    kind,
+    ...(normalized === null ? {} : { name: normalized }),
+    order,
+    foods: [],
+    recipes: [],
+  };
 }
 
-function emptyDay(dayOfWeek: number, kinds: readonly MealKind[]): EditorDay {
-  return { dayOfWeek, meals: kinds.map((kind, index) => newMeal(kind, index + 1)) };
+function emptyDay(dayOfWeek: number, slots: readonly SlotRef[]): EditorDay {
+  return { dayOfWeek, meals: slots.map((slot, index) => newMeal(slot.kind, index + 1, slot.name)) };
 }
 
 function updateWeek(doc: EditorDocument, weekIndex: number, update: (week: EditorWeek) => EditorWeek): EditorDocument {
@@ -132,7 +192,7 @@ export function applyMealKinds(
   weekIndexes: readonly number[],
   kinds: readonly MealKind[],
 ): EditorDocument {
-  const ordered = sortKinds(kinds);
+  const ordered = sortKinds(kinds).map((kind): SlotRef => ({ kind, name: null }));
   return {
     ...doc,
     weeks: doc.weeks.map((week, index) => {
@@ -150,9 +210,9 @@ export function applyMealKinds(
   };
 }
 
-/** Places a meal after the day's meals of the same or an earlier kind. */
+/** Places a meal after the day's meals of the same or an earlier slot (kind, then plain before named, then name). */
 function insertByKind(meals: EditorMeal[], created: EditorMeal): void {
-  const firstLater = meals.findIndex((meal) => kindRank(meal.kind) > kindRank(created.kind));
+  const firstLater = meals.findIndex((meal) => compareSlots(slotOf(meal), slotOf(created)) > 0);
   meals.splice(firstLater === -1 ? meals.length : firstLater, 0, created);
 }
 
@@ -187,7 +247,7 @@ export function weekKindPresence(week: EditorWeek, kind: MealKind): WeekKindPres
   const result: WeekKindPresence = { present: [], addable: [], capped: [] };
   for (let dayOfWeek = 1; dayOfWeek <= DAYS_PER_WEEK; dayOfWeek += 1) {
     const day = week.days.find((candidate) => candidate.dayOfWeek === dayOfWeek);
-    if (day?.meals.some((meal) => meal.kind === kind)) {
+    if (day?.meals.some((meal) => sameSlot(meal, { kind, name: null }))) {
       result.present.push(dayOfWeek);
     } else if ((day?.meals.length ?? 0) >= MAX_MEALS_PER_DAY) {
       result.capped.push(dayOfWeek);
@@ -252,7 +312,7 @@ export function removeMealRow(doc: EditorDocument, weekIndex: number, rowIndex: 
 
 /** A snack added to a day that already has one becomes the afternoon snack. */
 export function nextSnackKind(week: EditorWeek): MealKind {
-  const hasMorning = weekRows(week).some((row) => row.kind === MealKind.MorningSnack);
+  const hasMorning = weekRows(week).some((row) => row.kind === MealKind.MorningSnack && row.name === null);
   return hasMorning ? MealKind.AfternoonSnack : MealKind.MorningSnack;
 }
 
@@ -262,13 +322,13 @@ export function addWeek(doc: EditorDocument): EditorDocument {
     return doc;
   }
   const last = doc.weeks[doc.weeks.length - 1];
-  const kinds = last ? weekRows(last).map((row) => row.kind) : [];
+  const slots: SlotRef[] = last ? weekRows(last).map(({ kind, name }) => ({ kind, name })) : [];
   const weekNumber = doc.weeks.length + 1;
   return {
     ...doc,
     weeks: [
       ...doc.weeks,
-      { weekNumber, days: Array.from({ length: DAYS_PER_WEEK }, (_, index) => emptyDay(index + 1, kinds)) },
+      { weekNumber, days: Array.from({ length: DAYS_PER_WEEK }, (_, index) => emptyDay(index + 1, slots)) },
     ],
   };
 }
@@ -287,7 +347,7 @@ function withRowMeal(
   row: GridRow,
   cap: number = MAX_MEALS_PER_DAY,
 ): { meals: EditorMeal[]; mealId: string } | null {
-  const sameKind = meals.filter((meal) => meal.kind === row.kind);
+  const sameKind = meals.filter((meal) => sameSlot(meal, row));
   const existing = sameKind[row.occurrence];
   if (existing) {
     return { meals, mealId: existing.mealId };
@@ -297,9 +357,9 @@ function withRowMeal(
     return null;
   }
   const next = [...meals];
-  let created = newMeal(row.kind, 0);
+  let created = newMeal(row.kind, 0, row.name);
   for (let index = 0; index < missing; index += 1) {
-    created = newMeal(row.kind, 0);
+    created = newMeal(row.kind, 0, row.name);
     insertByKind(next, created);
   }
   return { meals: renumber(next), mealId: created.mealId };
@@ -565,7 +625,8 @@ export function copyMealToDays(
   const row: GridRow = {
     index: -1,
     kind: sourceMeal.kind,
-    occurrence: source.meals.filter((meal) => meal.kind === sourceMeal.kind).indexOf(sourceMeal),
+    name: normalizeMealName(sourceMeal.name),
+    occurrence: source.meals.filter((meal) => sameSlot(meal, sourceMeal)).indexOf(sourceMeal),
   };
   return updateWeek(doc, weekIndex, (current) => ({
     ...current,
@@ -585,11 +646,11 @@ export function copyMealToDays(
   }));
 }
 
-/** A day's meals in the order the day runs: chronological kind, then stored order. */
+/** A day's meals in the order the day runs: chronological kind, plain before named, then stored order. */
 export function daySlots(day: EditorDay | undefined): EditorMeal[] {
   return (day?.meals ?? [])
     .map((meal, position) => ({ meal, position }))
-    .sort((left, right) => kindRank(left.meal.kind) - kindRank(right.meal.kind) || left.position - right.position)
+    .sort((left, right) => compareSlots(slotOf(left.meal), slotOf(right.meal)) || left.position - right.position)
     .map((entry) => entry.meal);
 }
 
@@ -846,19 +907,19 @@ export function moveDayContents(doc: EditorDocument, weekIndex: number, fromDay:
       continue;
     }
     const receiving = dayOf(week, range.days[position]);
-    const slotKey = (kind: MealKind, occurrence: number) => `${kind}:${occurrence}`;
+    const occurrenceKey = (meal: EditorMeal, occurrence: number) => `${slotKey(meal)}:${occurrence}`;
     const receivingBySlot = new Map<string, EditorMeal>();
-    const receivingSeen = new Map<MealKind, number>();
+    const receivingSeen = new Map<string, number>();
     for (const meal of receiving.meals) {
-      const occurrence = receivingSeen.get(meal.kind) ?? 0;
-      receivingSeen.set(meal.kind, occurrence + 1);
-      receivingBySlot.set(slotKey(meal.kind, occurrence), meal);
+      const occurrence = receivingSeen.get(slotKey(meal)) ?? 0;
+      receivingSeen.set(slotKey(meal), occurrence + 1);
+      receivingBySlot.set(occurrenceKey(meal, occurrence), meal);
     }
-    const seen = new Map<MealKind, number>();
+    const seen = new Map<string, number>();
     const meals = dayOf(week, range.days[origin]).meals.map((meal) => {
-      const occurrence = seen.get(meal.kind) ?? 0;
-      seen.set(meal.kind, occurrence + 1);
-      const match = receivingBySlot.get(slotKey(meal.kind, occurrence));
+      const occurrence = seen.get(slotKey(meal)) ?? 0;
+      seen.set(slotKey(meal), occurrence + 1);
+      const match = receivingBySlot.get(occurrenceKey(meal, occurrence));
       return {
         ...copyContents(meal, meal),
         mealId: match?.mealId ?? crypto.randomUUID(),
@@ -937,9 +998,8 @@ export interface LabelMove {
 /** `copy` is `replace` that leaves a target alone when its source cell is empty; it is what an Alt drop on an empty target does. */
 export type LabelOpMode = 'replace' | 'append' | 'copy';
 
-interface MealSlot {
+interface MealSlot extends SlotRef {
   dayOfWeek: number;
-  kind: MealKind;
   occurrence: number;
 }
 
@@ -954,7 +1014,7 @@ const BLANK_CONTENTS: MealContents = { foods: [], recipes: [], note: undefined }
 function slotMeal(week: EditorWeek, slot: MealSlot): EditorMeal | undefined {
   return rowMeal(
     week.days.find((day) => day.dayOfWeek === slot.dayOfWeek),
-    { index: -1, kind: slot.kind, occurrence: slot.occurrence },
+    { index: -1, kind: slot.kind, name: slot.name, occurrence: slot.occurrence },
   );
 }
 
@@ -988,8 +1048,8 @@ function labelGroups(week: EditorWeek, move: LabelMove): SlotPair[][] {
     }
     return WEEKDAYS.map((dayOfWeek) => [
       {
-        source: { dayOfWeek, kind: from.kind, occurrence: from.occurrence },
-        target: { dayOfWeek, kind: to.kind, occurrence: to.occurrence },
+        source: { dayOfWeek, kind: from.kind, name: from.name, occurrence: from.occurrence },
+        target: { dayOfWeek, kind: to.kind, name: to.name, occurrence: to.occurrence },
       },
     ]);
   }
@@ -998,8 +1058,8 @@ function labelGroups(week: EditorWeek, move: LabelMove): SlotPair[][] {
   }
   return [
     weekRows(week).map((row) => ({
-      source: { dayOfWeek: move.from, kind: row.kind, occurrence: row.occurrence },
-      target: { dayOfWeek: move.to, kind: row.kind, occurrence: row.occurrence },
+      source: { dayOfWeek: move.from, kind: row.kind, name: row.name, occurrence: row.occurrence },
+      target: { dayOfWeek: move.to, kind: row.kind, name: row.name, occurrence: row.occurrence },
     })),
   ];
 }
@@ -1031,7 +1091,7 @@ function applyGroup(week: EditorWeek, pairs: readonly SlotPair[], mode: LabelOpM
   const create = (slot: MealSlot, contents: MealContents) => {
     const placed = withRowMeal(
       mealsOf(slot.dayOfWeek),
-      { index: -1, kind: slot.kind, occurrence: slot.occurrence },
+      { index: -1, kind: slot.kind, name: slot.name, occurrence: slot.occurrence },
       Number.POSITIVE_INFINITY,
     );
     if (placed) {
@@ -1160,7 +1220,7 @@ export function labelMoveFlips(week: EditorWeek, move: LabelMove, mode: LabelOpM
   const rows = weekRows(week);
   const cellOf = (slot: MealSlot): CellRef => ({
     dayOfWeek: slot.dayOfWeek,
-    rowIndex: rows.findIndex((row) => row.kind === slot.kind && row.occurrence === slot.occurrence),
+    rowIndex: rows.findIndex((row) => sameSlot(row, slot) && row.occurrence === slot.occurrence),
   });
   const filled = (slot: MealSlot) => {
     const meal = slotMeal(week, slot);
@@ -1242,13 +1302,13 @@ export function copyWeekMeals(doc: EditorDocument, weekIndex: number, sourceWeek
       note: sourceDay?.note,
       meals: renumber(
         (sourceDay?.meals ?? []).slice(0, MAX_MEALS_PER_DAY).map((meal) => ({
-          ...copyContents(meal, newMeal(meal.kind, meal.order)),
+          ...copyContents(meal, newMeal(meal.kind, meal.order, meal.name)),
           time: meal.time,
         })),
       ),
     };
   });
-  const rowKinds = weekRows({ weekNumber: 0, days: copiedDays }).map((row) => row.kind);
+  const rowSlots: SlotRef[] = weekRows({ weekNumber: 0, days: copiedDays }).map(({ kind, name }) => ({ kind, name }));
   return {
     ...doc,
     weeks: doc.weeks.map((week, index) => {
@@ -1262,7 +1322,7 @@ export function copyWeekMeals(doc: EditorDocument, weekIndex: number, sourceWeek
         ...week,
         days: Array.from({ length: DAYS_PER_WEEK }, (_, dayIndex) => {
           const existing = week.days.find((day) => day.dayOfWeek === dayIndex + 1);
-          return { ...emptyDay(dayIndex + 1, rowKinds), note: existing?.note };
+          return { ...emptyDay(dayIndex + 1, rowSlots), note: existing?.note };
         }),
       };
     }),

@@ -8,8 +8,8 @@ import { placeGhosts } from '@/components/plan-editor/sync-conflicts/syncConflic
 import { isPastDay, removedGhosts, slotDate, useMealLocks } from '@/components/plan-editor/meal-locks';
 import { dayTotals } from '@/components/plan-editor/plan-editor-nutrition';
 import MealRowInsertLine from '@/components/plan-editor/MealRowInsertLine';
-import { mealKindLabelKey } from '@/components/plan-editor/plan-editor-format';
-import { dayRowIndexes, kindRank, rowMeal, weekRows } from '@/components/plan-editor/plan-editor-ops';
+import { mealRowLabel } from '@/components/plan-editor/plan-editor-format';
+import { compareSlots, dayRowIndexes, rowMeal, slotOf, weekRows } from '@/components/plan-editor/plan-editor-ops';
 import type { MealKind } from '@/api/generated';
 import type { GridDragView } from '@/components/plan-editor/plan-editor-library';
 import type { EditorWeek } from '@/components/plan-editor/plan-editor-types';
@@ -62,7 +62,7 @@ export default function DayView({
   const rowIndexes = dayRowIndexes(week, day);
   const meals = (day?.meals ?? [])
     .map((meal, position) => ({ meal, position, rowIndex: rowIndexes.get(meal.mealId) ?? -1 }))
-    .sort((left, right) => kindRank(left.meal.kind) - kindRank(right.meal.kind) || left.position - right.position);
+    .sort((left, right) => compareSlots(slotOf(left.meal), slotOf(right.meal)) || left.position - right.position);
   const totals = day ? dayTotals(day) : dayTotals({ dayOfWeek, meals: [] });
   // The slots stay the real day's; only what they show comes from the preview while a move is hovered.
   const shownDay = (drag?.kind === 'cell' ? drag.week : week).days.find((candidate) => candidate.dayOfWeek === dayOfWeek);
@@ -100,8 +100,8 @@ export default function DayView({
               insertLine={
                 position > 0 && !readOnly && !pastDay && onInsertBetween ? (
                   <MealRowInsertLine
-                    above={t(`planEditor.rows.${mealKindLabelKey(meals[position - 1].meal.kind)}`)}
-                    below={t(`planEditor.rows.${mealKindLabelKey(meal.kind)}`)}
+                    above={mealRowLabel(t, meals[position - 1].meal)}
+                    below={mealRowLabel(t, meal)}
                     onInsert={() => onInsertBetween(meals[position - 1].meal.kind, meal.kind)}
                   />
                 ) : null
@@ -133,7 +133,7 @@ export default function DayView({
             >
               <Lock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="font-display text-card-title font-semibold text-ink">
-                {t(`planEditor.rows.${mealKindLabelKey(row.kind)}`)}
+                {mealRowLabel(t, row)}
               </span>
               <span className="text-body text-muted-foreground">{t('planEditor.locks.nothingPlanned')}</span>
             </li>

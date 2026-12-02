@@ -3,7 +3,7 @@ import { Check, Contrast, Lock, X } from 'lucide-react';
 import { MealLockState } from '@/api/generated';
 import { cn } from '@/lib/utils';
 import MacroDots from '@/components/plan-editor/MacroDots';
-import { formatKcal, mealKindLabelKey } from '@/components/plan-editor/plan-editor-format';
+import { formatKcal, mealRowLabel } from '@/components/plan-editor/plan-editor-format';
 import { mealItemNames } from '@/components/plan-editor/plan-editor-library';
 import { mealItemCount, mealTotals, type Totals } from '@/components/plan-editor/plan-editor-nutrition';
 import type { EditorMeal } from '@/components/plan-editor/plan-editor-types';
@@ -91,8 +91,8 @@ function LockChip({ lock }: { lock: TileLock }) {
 interface Props {
   /** The meal whose contents the face shows, or undefined for a cell the day has no meal for. */
   meal: EditorMeal | undefined;
-  /** The label of the row the face sits in; a meal of another kind says so itself. */
-  rowLabelKey: string;
+  /** The label of the row the face sits in; a meal labelled differently says so itself. */
+  rowLabel: string;
   /** Lets the grid find this face to slide it from one cell to another. */
   flipKey?: string;
   /** Set on a locked meal: the eaten state shows as a chip and a lock marks the corner. */
@@ -107,12 +107,13 @@ interface Props {
  * What a week-grid tile shows: the meal's contents. The tile (button) around it stays in its cell; only the
  * face slides, so the tile's own hover lift never fights the slide.
  */
-export default function MealTileFace({ meal, rowLabelKey, flipKey, lock, pastEmpty = false, conflictFlag = false }: Props) {
+export default function MealTileFace({ meal, rowLabel, flipKey, lock, pastEmpty = false, conflictFlag = false }: Props) {
   const { t, i18n } = useTranslation();
   const itemCount = meal ? mealItemCount(meal) : 0;
   const names = meal ? mealItemNames(meal, i18n.language) : [];
   const totals = meal ? mealTotals(meal) : null;
-  const ownKeyDiffers = meal !== undefined && mealKindLabelKey(meal.kind) !== rowLabelKey;
+  const ownLabel = meal ? mealRowLabel(t, meal) : '';
+  const ownLabelDiffers = meal !== undefined && ownLabel !== rowLabel;
   const extraNames = names.slice(1);
   const shownLock = lock && lock.state !== MealLockState.Open ? lock : undefined;
   const missed = shownLock?.state === MealLockState.Missed;
@@ -133,9 +134,9 @@ export default function MealTileFace({ meal, rowLabelKey, flipKey, lock, pastEmp
               lock && 'pr-5',
             )}
           >
-            {ownKeyDiffers && meal && (
+            {ownLabelDiffers && (
               <span className="truncate text-label font-bold tracking-label text-nutrition-ink uppercase">
-                {t(`planEditor.rows.${mealKindLabelKey(meal.kind)}`)}
+                {ownLabel}
               </span>
             )}
             <span className={cn('truncate text-copy font-semibold', missed ? 'text-muted-foreground' : 'text-ink')}>{names[0]}</span>

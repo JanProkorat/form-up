@@ -5,7 +5,7 @@ import {
   DAY_ORDER,
   formatKcal,
   GRID_CLASS,
-  mealKindLabelKey,
+  mealRowLabel,
   STICKY_LABEL_CLASS,
   WEEK_GRID_CLASS,
   WEEK_GRID_SCROLLER_CLASS,
@@ -37,11 +37,11 @@ const CAPTION_CLASS: Record<ShareStatus, string> = {
 
 interface CellProps {
   meal: EditorMeal | undefined;
-  rowLabelKey: string;
+  rowLabel: string;
   dailyKcalTarget: number | undefined;
 }
 
-function NutritionCell({ meal, rowLabelKey, dailyKcalTarget }: CellProps) {
+function NutritionCell({ meal, rowLabel, dailyKcalTarget }: CellProps) {
   const { t, i18n } = useTranslation();
   if (!meal || mealItemCount(meal) === 0) {
     return (
@@ -56,7 +56,8 @@ function NutritionCell({ meal, rowLabelKey, dailyKcalTarget }: CellProps) {
   }
   const totals = mealTotals(meal);
   const result = mealKcalStatus(totals.kcal, meal.kind, dailyKcalTarget);
-  const ownKeyDiffers = mealKindLabelKey(meal.kind) !== rowLabelKey;
+  const ownLabel = mealRowLabel(t, meal);
+  const ownLabelDiffers = ownLabel !== rowLabel;
   const caption =
     result.status === 'on'
       ? t('planEditor.nutrition.onTarget')
@@ -71,9 +72,9 @@ function NutritionCell({ meal, rowLabelKey, dailyKcalTarget }: CellProps) {
       className={cn('flex min-h-0 min-w-0 flex-col justify-between gap-1 rounded-xl border p-3 shadow-raised', CELL_CLASS[result.status])}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        {ownKeyDiffers && (
+        {ownLabelDiffers && (
           <span className="truncate text-label font-bold tracking-label text-nutrition-ink uppercase">
-            {t(`planEditor.rows.${mealKindLabelKey(meal.kind)}`)}
+            {ownLabel}
           </span>
         )}
         <span className="flex flex-wrap items-baseline gap-x-1 font-display text-stat font-semibold text-ink">
@@ -154,13 +155,13 @@ export default function NutritionView({ week, targets }: Props) {
         {rows.map((row) => (
           <div key={row.index} className={cn(GRID_CLASS, 'items-stretch')}>
             <span className={cn(STICKY_LABEL_CLASS, 'self-center text-body font-semibold max-w-27 text-balance text-muted-foreground')}>
-              {t(`planEditor.rows.${mealKindLabelKey(row.kind)}`)}
+              {mealRowLabel(t, row)}
             </span>
             {DAY_ORDER.map((dayOfWeek) => (
               <NutritionCell
                 key={dayOfWeek}
                 meal={rowMeal(dayByNumber.get(dayOfWeek), row)}
-                rowLabelKey={mealKindLabelKey(row.kind)}
+                rowLabel={mealRowLabel(t, row)}
                 dailyKcalTarget={dailyKcalTarget}
               />
             ))}

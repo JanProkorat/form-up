@@ -89,6 +89,7 @@ public class UpdatePlanMealLockTests
         MealId = meal.MealId,
         Kind = meal.Kind,
         Order = meal.Order,
+        Name = meal.Name,
         Time = meal.Time,
         Note = meal.Note,
         Foods = meal.Foods.Select(food => new UpdateMealFoodRequest
@@ -189,6 +190,7 @@ public class UpdatePlanMealLockTests
     [InlineData("kind")]
     [InlineData("time")]
     [InlineData("note")]
+    [InlineData("name")]
     [InlineData("foodAmount")]
     [InlineData("foodNote")]
     [InlineData("recipeServings")]
@@ -205,6 +207,7 @@ public class UpdatePlanMealLockTests
             case "kind": meal.Kind = MealKind.AfternoonSnack; break;
             case "time": meal.Time = "13:00"; break;
             case "note": meal.Note = "changed"; break;
+            case "name": meal.Name = "Renamed"; break;
             case "foodAmount": meal.Foods[0].AmountGrams = 151; break;
             case "foodNote": meal.Foods[0].Note = "changed"; break;
             case "recipeServings": meal.Recipes[0].Servings = 2; break;

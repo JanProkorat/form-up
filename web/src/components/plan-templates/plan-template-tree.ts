@@ -3,6 +3,7 @@ import {
   PrimaryGoal,
   type NutritionPlanTemplateWeekRequest,
 } from '@/api/nutrition-plan-templates';
+import { compareSlots, normalizeMealName, type SlotRef } from '@/components/plan-editor/plan-editor-ops';
 
 /** Days in a template week, Monday (1) to Sunday (7). */
 const DAYS_PER_WEEK = 7;
@@ -24,16 +25,14 @@ export const MEAL_SLOTS: readonly MealSlot[] = [
   { kind: MealKind.PostWorkout, labelKey: 'postWorkout' },
 ];
 
-/** Slots in the order a day's meals run; this is the order sent to the API. */
-const CHRONOLOGICAL_KINDS: readonly MealKind[] = [
-  MealKind.Breakfast,
-  MealKind.MorningSnack,
-  MealKind.Lunch,
-  MealKind.AfternoonSnack,
-  MealKind.Dinner,
-  MealKind.PreWorkout,
-  MealKind.PostWorkout,
-];
+/** One meal row a new template starts with: a kind and, for a custom meal, its name. */
+export interface TemplateSlot {
+  kind: MealKind;
+  name?: string;
+}
+
+/** Longest custom meal name the API accepts. */
+export const MAX_MEAL_NAME_LENGTH = 40;
 
 export const DEFAULT_MEAL_KINDS: readonly MealKind[] = [
   MealKind.Breakfast,
@@ -42,20 +41,39 @@ export const DEFAULT_MEAL_KINDS: readonly MealKind[] = [
   MealKind.Dinner,
 ];
 
+/** The slots a new template starts with: the plain default kinds. */
+export const DEFAULT_SLOTS: readonly TemplateSlot[] = DEFAULT_MEAL_KINDS.map((kind) => ({ kind }));
+
+/** True when both slots are the same kind with the same name, ignoring case and surrounding spaces. */
+export function isSameTemplateSlot(left: TemplateSlot, right: TemplateSlot): boolean {
+  return (
+    left.kind === right.kind &&
+    (normalizeMealName(left.name) ?? '').toLocaleLowerCase() === (normalizeMealName(right.name) ?? '').toLocaleLowerCase()
+  );
+}
+
 export const MIN_WEEKS = 1;
 export const MAX_WEEKS = 52;
 
 /**
- * Builds the empty week tree sent on create: `weekCount` weeks of 7 days, each
- * holding one empty meal per chosen kind in chronological order.
+ * Builds the empty week tree sent on create: `weekCount` weeks of 7 days, each holding one empty meal per
+ * chosen slot in day order (chronological kind, plain before named, then by name).
  */
-export function buildTemplateWeeks(weekCount: number, kinds: readonly MealKind[]): NutritionPlanTemplateWeekRequest[] {
-  const orderedKinds = CHRONOLOGICAL_KINDS.filter((kind) => kinds.includes(kind));
+export function buildTemplateWeeks(weekCount: number, slots: readonly TemplateSlot[]): NutritionPlanTemplateWeekRequest[] {
+  const ordered = slots
+    .map((slot): SlotRef => ({ kind: slot.kind, name: normalizeMealName(slot.name) }))
+    .sort(compareSlots);
   return Array.from({ length: weekCount }, (_, weekIndex) => ({
     weekNumber: weekIndex + 1,
     days: Array.from({ length: DAYS_PER_WEEK }, (_, dayIndex) => ({
       dayOfWeek: dayIndex + 1,
-      meals: orderedKinds.map((kind, mealIndex) => ({ kind, order: mealIndex + 1, foods: [], recipes: [] })),
+      meals: ordered.map((slot, mealIndex) => ({
+        kind: slot.kind,
+        ...(slot.name === null ? {} : { name: slot.name }),
+        order: mealIndex + 1,
+        foods: [],
+        recipes: [],
+      })),
     })),
   }));
 }

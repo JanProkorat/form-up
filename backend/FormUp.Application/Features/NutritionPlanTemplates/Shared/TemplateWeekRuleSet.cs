@@ -48,6 +48,11 @@ internal static class TemplateWeekRuleSet
                 meal.RuleFor(m => m.Order)
                     .GreaterThanOrEqualTo(1).WithErrorCode(ErrorCodes.OutOfRange);
 
+                meal.RuleFor(m => m.Name)
+                    .Must(name => name!.Trim().Length <= 40).WithErrorCode(ErrorCodes.OutOfRange)
+                    .WithMessage("Meal Name must not exceed 40 characters.")
+                    .When(m => m.Name is not null);
+
                 meal.RuleFor(m => m.Foods)
                     .Must(foods => foods.Count <= 50).WithErrorCode(ErrorCodes.OutOfRange);
 

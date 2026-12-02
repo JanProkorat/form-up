@@ -81,6 +81,10 @@ public class UpdatePlanValidator : Validator<UpdatePlanRequest>
                     meal.RuleFor(m => m.Order)
                         .GreaterThanOrEqualTo(1).WithMessage("Meal Order must be >= 1.");
 
+                    meal.RuleFor(m => m.Name)
+                        .Must(name => name!.Trim().Length <= 40).WithMessage("Meal Name must not exceed 40 characters.")
+                        .When(m => m.Name is not null);
+
                     meal.RuleFor(m => m.Foods)
                         .Must(foods => foods.Count <= 50).WithMessage("A meal may not have more than 50 foods.");
 
