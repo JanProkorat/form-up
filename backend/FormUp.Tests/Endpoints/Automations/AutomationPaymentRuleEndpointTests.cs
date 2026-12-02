@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.Automations.GetClientAutomations;
 using FormUp.Application.Features.Automations.Shared;
 using FormUp.Tests.Builders;
 using FormUp.Tests.Endpoints.ClientPayments;
@@ -49,6 +50,22 @@ public class AutomationPaymentRuleEndpointTests(FitnessApiFactory factory)
             r.ScheduleInterval = null;
             r.ScheduleUnit = null;
         });
+
+    [Fact]
+    public async Task ClientSummary_SentPaymentRun_CountsAsSentButNotWaiting()
+    {
+        var world = await CreateWorldAsync(factory);
+        var rule = await InsertPaymentRuleAsync(world);
+        await AutomationTestData.AddRunAsync(
+            factory, rule.PublicId, world.Client.ProfileId, AutomationRunStatus.Sent, sentAt: DateTime.UtcNow);
+
+        var response = await world.Coach.Http.GetFromJsonAsync<GetClientAutomationsResponse>(
+            $"/trainer/clients/{world.Client.PublicId}/automations", AutomationTestData.Json, Ct);
+
+        response!.Last30Days.Sent.Should().Be(1);
+        response.Last30Days.Waiting.Should().Be(0, "a payment run is never answered, so it never waits");
+        response.Last30Days.Answered.Should().Be(0);
+    }
 
     [Fact]
     public async Task PaymentRuleWrites_CoachWithoutPayments_Return403PaymentsNotEntitled()
