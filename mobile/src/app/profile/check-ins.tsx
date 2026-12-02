@@ -141,7 +141,7 @@ export default function CheckInHistoryScreen() {
         </View>
       );
     }
-    return null;
+    return undefined;
   })();
 
   const footer = isNextPageError ? (
@@ -153,7 +153,7 @@ export default function CheckInHistoryScreen() {
     </View>
   ) : stillLoading ? (
     <ActivityIndicator color={theme.colors.accent} style={styles.footer} />
-  ) : null;
+  ) : undefined;
 
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap}>

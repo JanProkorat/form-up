@@ -167,7 +167,7 @@ export default function CoachSearchScreen() {
         ListFooterComponent={
           result.isFetchingNextPage ? (
             <ActivityIndicator color={theme.colors.accent} style={styles.footer} />
-          ) : null
+          ) : undefined
         }
         onEndReached={() => {
           if (result.hasNextPage && !result.isFetchingNextPage) result.fetchNextPage();

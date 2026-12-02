@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import type { TextInputProps } from 'react-native';
+import type { TextInputInstance, TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -16,7 +16,7 @@ type InputProps = Omit<TextInputProps, 'style'> & {
   leading?: ReactNode;
   /** Rendered after the text, inside the field (e.g. a Show/Hide toggle). */
   trailing?: ReactNode;
-  inputRef?: RefObject<TextInput | null>;
+  inputRef?: RefObject<TextInputInstance | null>;
 };
 
 export function Input({
@@ -32,7 +32,7 @@ export function Input({
   const theme = useTheme();
   const styles = makeStyles(theme);
   const [focused, setFocused] = useState(false);
-  const fallbackRef = useRef<TextInput>(null);
+  const fallbackRef = useRef<TextInputInstance>(null);
   const fieldRef = inputRef ?? fallbackRef;
   const borderColor = invalid
     ? theme.colors.error
