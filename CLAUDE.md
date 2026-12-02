@@ -10,7 +10,7 @@ mobile app.
 |---|---|---|
 | Backend API | `/backend` | ASP.NET Core 10, FastEndpoints, PostgreSQL + MongoDB |
 | Web Portal | `/web` | React 19, TypeScript, Vite 7, Tailwind CSS 4 |
-| Mobile App | `/mobile` | React Native 0.86, Expo SDK 57, Expo Router |
+| Mobile App | `/mobile` | React Native 0.88, Expo SDK 58, Expo Router |
 
 ---
 
@@ -49,7 +49,7 @@ npm run e2e:down                    # docker compose down -v
 ```
 ┌─────────────┐     ┌──────────────┐
 │  Web Portal │────>│              │<────│ Mobile App  │
-│  (React 19) │     │   REST API   │     │  (Expo 57) │
+│  (React 19) │     │   REST API   │     │  (Expo 58) │
 └─────────────┘     │  .NET 10     │     └─────────────┘
                     │  FastEndpts  │
                     └──────┬───────┘

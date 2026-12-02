@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { LayoutChangeEvent, NativeSyntheticEvent, TextLayoutEventData } from 'react-native';
+import type { LayoutChangeEvent, TextLayoutEvent } from 'react-native';
 import Reanimated, {
   Easing,
   useAnimatedStyle,
@@ -52,7 +52,7 @@ export function NoteBox({ label, note }: NoteBoxProps) {
   const text = trimmedNote(note);
   if (!text) return null;
 
-  const body = (lines?: number, onTextLayout?: (event: NativeSyntheticEvent<TextLayoutEventData>) => void) => (
+  const body = (lines?: number, onTextLayout?: (event: TextLayoutEvent) => void) => (
     <Text variant="bodySmall" numberOfLines={lines} onTextLayout={onTextLayout}>
       <View style={styles.glyph}>
         <SymbolView name="text.bubble" weight="medium" tintColor={theme.colors.muted} size={theme.sizes.noteGlyph} />

@@ -240,7 +240,7 @@ export default function ChatScreen() {
           onEndReached={loadOlder}
           onEndReachedThreshold={0.5}
           ListFooterComponent={
-            isFetchingNextPage ? <ActivityIndicator color={theme.colors.accent} style={styles.pageLoader} /> : null
+            isFetchingNextPage ? <ActivityIndicator color={theme.colors.accent} style={styles.pageLoader} /> : undefined
           }
           ListEmptyComponent={
             <Text variant="bodyLarge" color="muted" style={[styles.centerText, styles.empty]}>

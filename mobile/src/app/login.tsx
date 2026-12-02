@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
-import type { TextInput } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { classifyLoginError, login } from '@/api/auth';
@@ -24,7 +24,7 @@ export default function LoginScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
   const params = useLocalSearchParams<{ email?: string; registered?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
   const [password, setPassword] = useState('');

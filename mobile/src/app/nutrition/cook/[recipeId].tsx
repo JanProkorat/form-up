@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import type { LayoutChangeEvent } from 'react-native';
+import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { SymbolView } from 'expo-symbols';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -88,7 +88,7 @@ function CookModeContent({ recipe, steps, portions, onExit }: CookModeContentPro
   const insets = useSafeAreaInsets();
   const { start, viewOf } = useStepTimers();
   const [current, setCurrent] = useState(0);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef<number[]>([]);
   const last = current >= steps.length - 1;
   const clearance = theme.sizes.heroActionClearance + insets.bottom;

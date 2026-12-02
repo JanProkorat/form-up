@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +37,7 @@ export function CoachSearchField({ open, value, onChangeText, onOpen, onClose }:
   const reduceMotion = useReducedMotion();
   const keyboard = useAnimatedKeyboard();
   const progress = useSharedValue(open ? 1 : 0);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const tint = theme.scheme === 'dark' ? 'systemThinMaterialDark' : 'systemThinMaterialLight';
 
   const { searchFab, searchField, searchFieldGlyph } = theme.sizes;

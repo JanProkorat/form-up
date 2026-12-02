@@ -30,7 +30,7 @@ const noop = () => {};
 
 const isTabKey = (name: string): name is TabKey => name in TAB_SYMBOLS;
 
-function AppTabBar({ state, navigation }: BottomTabBarProps) {
+function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const unreadMessages = useUnreadMessageCount();
@@ -51,13 +51,13 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
         active,
         badge: key === 'messages' ? unreadMessages : undefined,
         onPress: () => {
-          const event = navigation.emit({
+          const event = emitter.emit({
             type: 'tabPress',
             target: route.key,
             canPreventDefault: true,
           });
           if (!active && !event.defaultPrevented) {
-            navigation.navigate(route.name, route.params);
+            navigateToTab(route.key);
           }
         },
         icon: (color: string) => (
