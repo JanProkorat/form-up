@@ -34,6 +34,7 @@ import {
   formatKcal,
   GRID_CLASS,
   mealKindLabelKey,
+  mealRowLabel,
   STICKY_LABEL_CLASS,
   WEEK_GRID_CLASS,
   WEEK_GRID_SCROLLER_CLASS,
@@ -79,8 +80,8 @@ interface CellProps {
   weekIndex: number;
   dayOfWeek: number;
   rowIndex: number;
-  /** The label of the row this cell sits in; a meal of another kind says so itself. */
-  rowLabelKey: string;
+  /** The label of the row this cell sits in; a meal labelled differently says so itself. */
+  rowLabel: string;
   /** The day's meal in this row: what the cell drags, and what a drop on it addresses. */
   meal: EditorMeal | undefined;
   /** What the cell shows: the meal's own contents, or the contents sliding in while a move is previewed. */
@@ -110,7 +111,7 @@ function MealCell({
   weekIndex,
   dayOfWeek,
   rowIndex,
-  rowLabelKey,
+  rowLabel,
   meal,
   display,
   selected,
@@ -241,7 +242,7 @@ function MealCell({
         >
           <MealTileFace
             meal={display}
-            rowLabelKey={rowLabelKey}
+            rowLabel={rowLabel}
             flipKey={gridFaceKey(dayOfWeek, rowIndex)}
             lock={
               locked && lock
@@ -632,7 +633,7 @@ export default function WeekGrid({
 
       {rows.map((row, position) => {
         const previous = position > 0 ? rows[position - 1] : undefined;
-        const rowName = t(`planEditor.rows.${mealKindLabelKey(row.kind)}`);
+        const rowName = mealRowLabel(t, row);
         const rowLabelClass = cn(
           STICKY_LABEL_CLASS,
           'group/row flex flex-col items-start justify-center gap-1.5 text-body font-semibold max-w-27 text-balance text-muted-foreground',
@@ -671,8 +672,8 @@ export default function WeekGrid({
         <div key={row.index} className={cn(GRID_CLASS, 'relative items-stretch')}>
           {previous && !readOnly && onInsertBetween && (
             <MealRowInsertLine
-              above={t(`planEditor.rows.${mealKindLabelKey(previous.kind)}`)}
-              below={t(`planEditor.rows.${mealKindLabelKey(row.kind)}`)}
+              above={mealRowLabel(t, previous)}
+              below={rowName}
               onInsert={() => onInsertBetween(previous.kind, row.kind)}
             />
           )}
@@ -702,7 +703,7 @@ export default function WeekGrid({
                 weekIndex={weekIndex}
                 dayOfWeek={dayOfWeek}
                 rowIndex={row.index}
-                rowLabelKey={mealKindLabelKey(row.kind)}
+                rowLabel={rowName}
                 meal={cellMeal}
                 display={rowMeal(shownDayByNumber.get(dayOfWeek), row)}
                 selected={selected?.dayOfWeek === dayOfWeek && selected.rowIndex === row.index}

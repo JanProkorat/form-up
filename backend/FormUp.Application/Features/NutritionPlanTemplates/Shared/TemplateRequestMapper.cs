@@ -54,6 +54,7 @@ internal static class TemplateRequestMapper
             MealId = mealId,
             Kind = meal.Kind,
             Order = meal.Order,
+            Name = PlanMeal.NormalizeName(meal.Name),
             Time = meal.Time,
             Note = meal.Note,
             Foods = meal.Foods.Select((food, index) => new MealFood

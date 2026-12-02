@@ -216,6 +216,49 @@ public class NutritionPlanTemplateEndpointTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task Put_MealNames_AreTrimmedAndBlankStoredAsNull()
+    {
+        var (owner, ownerId) = await RegisterAsync("Nutritionist", "owner-put-meal-names");
+        var template = BuildTemplate(ownerId, LibraryVisibility.Private);
+        await SeedTemplateAsync(template);
+
+        var response = await owner.PutAsJsonAsync(
+            $"/nutrition/plan-templates/{template.ExternalId}",
+            new
+            {
+                Name = "Updated",
+                Weeks = new[]
+                {
+                    new
+                    {
+                        WeekNumber = 1,
+                        Days = new[]
+                        {
+                            new
+                            {
+                                DayOfWeek = 1,
+                                Meals = new[]
+                                {
+                                    new { Kind = "MorningSnack", Order = 1, Name = (string?)"  Pre-workout  " },
+                                    new { Kind = "MorningSnack", Order = 2, Name = (string?)"   " },
+                                    new { Kind = "MorningSnack", Order = 3, Name = (string?)null }
+                                }
+                            }
+                        }
+                    }
+                },
+                Supplements = Array.Empty<object>(),
+                Version = template.Version
+            },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = await FetchTemplateAsync(template.ExternalId);
+        stored!.Weeks[0].Days[0].Meals.OrderBy(meal => meal.Order).Select(meal => meal.Name)
+            .Should().Equal("Pre-workout", null, null);
+    }
+
+    [Fact]
     public async Task Delete_OtherOwnersPrivate_Returns404()
     {
         var ownerId = await SeedOwnerAsync("owner-private-delete");

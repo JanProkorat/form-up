@@ -68,6 +68,21 @@ public class NutritionPlanTemplateSerializationTests
     }
 
     [Fact]
+    public void PlanMealName_AbsentOnStoredDocument_DeserializesToNull_AndNullIsNotWritten()
+    {
+        var named = new PlanMeal { MealId = Guid.NewGuid(), Kind = MealKind.Lunch, Order = 1, Name = "Post-gym" };
+        var namedBson = named.ToBsonDocument();
+
+        BsonSerializer.Deserialize<PlanMeal>(namedBson).Name.Should().Be("Post-gym");
+
+        namedBson.Remove("name");
+
+        BsonSerializer.Deserialize<PlanMeal>(namedBson).Name.Should().BeNull();
+        new PlanMeal { MealId = Guid.NewGuid(), Kind = MealKind.Lunch, Order = 1 }
+            .ToBsonDocument().Contains("name").Should().BeFalse();
+    }
+
+    [Fact]
     public void NutritionPlanTemplate_RoundTripsWeeksAndSupplements()
     {
         var mealId = Guid.NewGuid();
