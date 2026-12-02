@@ -23409,7 +23409,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid rule, an audience sent for a client-only rule, the questionnaire is inactive, or the check-in fields do not match the form", status, _responseText, _headers, result400);
+            return throwException("Invalid rule, an audience sent for a client-only rule, the questionnaire is inactive, the check-in fields do not match the form, or a payment action and event do not go together", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -23417,7 +23417,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The rule would be an enabled check-in rule and the subscription does not include weekly check-ins", status, _responseText, _headers);
+            return throwException("The rule would be an enabled check-in rule and the subscription does not include weekly check-ins, or an enabled payment rule and it does not include payments (PAYMENTS_NOT_ENTITLED)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -23672,7 +23672,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid trigger or options, a progress photos message over 500 characters, check-in fields that do not match the rule\'s form, or a check-in form that is inactive, not a check-in form, or sent for a rule that is not a check-in", status, _responseText, _headers, result400);
+            return throwException("Invalid trigger or options, a progress photos message over 500 characters, check-in fields that do not match the rule\'s form, a check-in form that is inactive, not a check-in form, or sent for a rule that is not a check-in, or a trigger that does not match a payment rule (or a payment event on another rule)", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -23680,7 +23680,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The live link grants no access, or the subscription does not include per-client check-in configuration", status, _responseText, _headers);
+            return throwException("The live link grants no access, the subscription does not include per-client check-in configuration, or the rule is a payment rule and it does not include payments (PAYMENTS_NOT_ENTITLED)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -23890,7 +23890,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid rule, the questionnaire is inactive, or the check-in fields do not match the form", status, _responseText, _headers, result400);
+            return throwException("Invalid rule, the questionnaire is inactive, the check-in fields do not match the form, or a payment action and event do not go together", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -23898,7 +23898,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The live link grants no access, or the subscription does not include weekly check-ins", status, _responseText, _headers);
+            return throwException("The live link grants no access, or the subscription does not include weekly check-ins or, for a payment rule, payments (PAYMENTS_NOT_ENTITLED)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -24021,7 +24021,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid rule, the questionnaire is inactive, or the check-in fields do not match the form", status, _responseText, _headers, result400);
+            return throwException("Invalid rule, the questionnaire is inactive, the check-in fields do not match the form, or a payment action and event do not go together", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -24029,7 +24029,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The coach\'s subscription does not include weekly check-ins", status, _responseText, _headers);
+            return throwException("The coach\'s subscription does not include weekly check-ins or, for a payment rule, payments (PAYMENTS_NOT_ENTITLED)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -35818,6 +35818,10 @@ export interface AutomationRuleDto {
     skipWhilePreviousUnanswered?: boolean;
     /** Stop after this many sends per client; null means no limit. */
     stopAfterSends?: number | undefined;
+    /** RequestPayment rule: whether the client gets an email. */
+    sendPaymentEmail?: boolean;
+    /** RequestPayment rule: whether the client gets an in-app notification. */
+    sendPaymentAppNotification?: boolean;
     /** Whether the rule is active. */
     enabled?: boolean;
     /** Which clients the rule applies to; All for a client-only rule. */
@@ -35837,6 +35841,8 @@ export enum AutomationActionType {
     SendForm = "SendForm",
     RequestProgressPhotos = "RequestProgressPhotos",
     RequestMeasurements = "RequestMeasurements",
+    RequestPayment = "RequestPayment",
+    NotifyCoachPayment = "NotifyCoachPayment",
 }
 
 /** How an automation rule is triggered. */
@@ -35851,7 +35857,7 @@ export enum AutomationScheduleUnit {
     Weeks = "Weeks",
 }
 
-/** Events an automation rule can fire on. Payment events are not part of this set. */
+/** Events an automation rule can fire on. The payment events pair only with the payment actions. */
 export enum AutomationEventType {
     ClientJoined = "ClientJoined",
     PlanStarted = "PlanStarted",
@@ -35859,6 +35865,8 @@ export enum AutomationEventType {
     CheckInMissed = "CheckInMissed",
     ClientInactive = "ClientInactive",
     FormAnswered = "FormAnswered",
+    PaymentDue = "PaymentDue",
+    PaymentOverdue = "PaymentOverdue",
 }
 
 /** Whether an event trigger's day offset lands after or before the event. */
@@ -35949,6 +35957,10 @@ export interface AutomationRuleBody extends AutomationTriggerBody {
     actionType?: AutomationActionType;
     /** Questionnaire to send; required for SendForm, ignored otherwise. */
     questionnaireId?: string | undefined;
+    /** RequestPayment rule: send the client an email. Ignored for other actions. */
+    sendPaymentEmail?: boolean;
+    /** RequestPayment rule: send the client an in-app notification. Ignored for other actions. */
+    sendPaymentAppNotification?: boolean;
 }
 
 /** A global rule body together with its audience ("Who"). */
@@ -36095,6 +36107,8 @@ export enum AutomationSkipReason {
     Paused = "Paused",
     StopAfterReached = "StopAfterReached",
     AlreadySentForPlan = "AlreadySentForPlan",
+    BankAccountNotSet = "BankAccountNotSet",
+    PaymentNotDue = "PaymentNotDue",
 }
 
 /** Totals over the last 30 days. */
