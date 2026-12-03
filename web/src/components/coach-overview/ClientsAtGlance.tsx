@@ -30,8 +30,8 @@ function StatSkeleton() {
 function Figure({ value, of }: { value: number; of?: number }) {
   return (
     <span className="flex items-baseline gap-1.5">
-      <span className="font-display text-stat font-bold text-ink">{value}</span>
-      {of !== undefined && <span className="text-copy font-medium text-muted-foreground">/ {of}</span>}
+      <span className="font-display text-title font-semibold text-ink">{value}</span>
+      {of !== undefined && <span className="font-display text-panel-title font-medium text-muted-foreground">/ {of}</span>}
     </span>
   );
 }
@@ -102,7 +102,7 @@ export default function ClientsAtGlance() {
   return (
     <section aria-labelledby="overview-glance" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2.5">
-        <h2 id="overview-glance" className="font-display text-subhead font-semibold text-ink">
+        <h2 id="overview-glance" className="font-display text-panel-title font-semibold text-ink">
           {t('coachOverview.glance.title')}
         </h2>
         <Link to="/clients" className="text-body font-semibold text-ink underline underline-offset-2">

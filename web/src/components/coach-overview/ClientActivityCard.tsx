@@ -57,11 +57,11 @@ export default function ClientActivityCard() {
       <>
         <div className="grid grid-cols-2 gap-4">
           <div className="flex flex-col gap-0.5">
-            <span className="font-display text-stat font-bold text-ink">{summary.averageCompliance} %</span>
+            <span className="font-display text-title font-semibold text-ink">{summary.averageCompliance} %</span>
             <span className="text-body text-muted-foreground">{t('coachOverview.activity.compliance')}</span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="font-display text-stat font-bold text-ink">
+            <span className="font-display text-title font-semibold text-ink">
               {summary.workoutsPlanned === null ? '—' : `${summary.workoutsCompleted} / ${summary.workoutsPlanned}`}
             </span>
             <span className="text-body text-muted-foreground">{t('coachOverview.activity.workouts')}</span>
