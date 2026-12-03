@@ -197,6 +197,7 @@
     "lockedInPlan": "Nicht in Ihrem Tarif enthalten",
     "adminSection": "Form Up Admin",
     "adminOverview": "Übersicht",
+    "overview": "Übersicht",
     "adminPlans": "Pläne",
     "adminPromotions": "Aktionen",
     "adminCoaches": "Trainer",
@@ -7288,6 +7289,143 @@
       "annualAddOnInvalid": "Geben Sie einen Jahrespreis für die zweite Rolle über 0 ein.",
       "clientsInvalid": "Geben Sie eine Klientenzahl ab 1 ein oder wählen Sie Unbegrenzt.",
       "perClientNeedsWeekly": "Check-in-Einstellungen pro Klient setzen wöchentliche Check-ins voraus."
+    }
+  },
+  "coachOverview": {
+    "title": "Übersicht",
+    "retry": "Erneut versuchen",
+    "welcome": "Willkommen bei Form Up, {{name}}. Mit ein paar Schritten sind Sie bereit für Ihren ersten Klienten.",
+    "greeting": {
+      "morning": "Guten Morgen, {{name}}. Das braucht heute Ihre Aufmerksamkeit.",
+      "afternoon": "Guten Tag, {{name}}. Das braucht heute Ihre Aufmerksamkeit.",
+      "evening": "Guten Abend, {{name}}. Das braucht heute Ihre Aufmerksamkeit."
+    },
+    "needs": {
+      "title": "Das braucht Sie",
+      "items_one": "{{count}} Eintrag",
+      "items_other": "{{count}} Einträge",
+      "loadError": "Die offenen Punkte konnten nicht geladen werden.",
+      "allClear": "Alles erledigt",
+      "allClearDetail": "Anfragen, Check-ins, Zahlungen und Pläne, die Sie brauchen, erscheinen hier.",
+      "more": "+{{count}} weitere",
+      "requests": {
+        "title_one": "{{count}} Klient möchte mit Ihnen arbeiten",
+        "title_other": "{{count}} Klienten möchten mit Ihnen arbeiten",
+        "lead": "Anfragen von",
+        "action": "Anfragen öffnen"
+      },
+      "reviewCheckIns": {
+        "title_one": "{{count}} Check-in zu prüfen",
+        "title_other": "{{count}} Check-ins zu prüfen",
+        "lead": "Beantwortet:",
+        "action": "Prüfen"
+      },
+      "overduePayments": {
+        "title_one": "{{count}} Zahlung überfällig",
+        "title_other": "{{count}} Zahlungen überfällig",
+        "meta": "{{amount}}, fällig {{date}}",
+        "action": "Zahlungen öffnen"
+      },
+      "missingCheckIns": {
+        "title_one": "{{count}} Check-in fehlt",
+        "title_other": "{{count}} Check-ins fehlen",
+        "lead": "Nicht beantwortet:",
+        "action": "Check-ins öffnen"
+      },
+      "endingSoon": {
+        "title_one": "{{count}} Plan endet innerhalb von 14 Tagen",
+        "title_other": "{{count}} Pläne enden innerhalb von 14 Tagen",
+        "lead": "Endet bald:",
+        "action": "Klienten öffnen"
+      },
+      "offlineConflicts": {
+        "title_one": "{{count}} Offline-Änderung kollidiert mit Ihrer",
+        "title_other": "{{count}} Offline-Änderungen kollidieren mit Ihren",
+        "lead": "Offline-Änderungen von",
+        "action": "Prüfen"
+      },
+      "formAnswers": {
+        "title_one": "{{count}} neue Formularantwort",
+        "title_other": "{{count}} neue Formularantworten",
+        "lead": "Von",
+        "action": "Formulare öffnen"
+      },
+      "outsidePlan": {
+        "title_one": "{{count}} Klient außerhalb des Tarifs",
+        "title_other": "{{count}} Klienten außerhalb des Tarifs",
+        "lead": "Nur lesbar, bis Sie einen neuen Plan starten:",
+        "action": "Klienten öffnen"
+      }
+    },
+    "quick": {
+      "title": "Schnellaktionen",
+      "inviteClient": "Klient einladen",
+      "newPlan": "Neuer Plan",
+      "newForm": "Neues Formular",
+      "openInbox": "Posteingang öffnen"
+    },
+    "glance": {
+      "title": "Klienten im Überblick",
+      "allClients": "Alle Klienten",
+      "loadError": "Die Klientenzahlen konnten nicht geladen werden.",
+      "slots": "Klientenplätze",
+      "slotsError": "Ihr Tarif konnte nicht geladen werden.",
+      "slotsLeft_one": "{{count}} Platz frei im Tarif {{plan}}",
+      "slotsLeft_other": "{{count}} Plätze frei im Tarif {{plan}}",
+      "slotsUnlimited": "Unbegrenzt im Tarif {{plan}}",
+      "inPlan": "Im Tarif",
+      "inPlanHint": "Klienten mit aktivem Plan",
+      "outsidePlan": "Außerhalb des Tarifs",
+      "outsidePlanHint": "Plan beendet; für den Klienten nur lesbar",
+      "pending": "Ausstehend",
+      "pendingHint": "Anfragen und Einladungen, die auf eine Antwort warten",
+      "pendingRequests_one": "{{count}} Anfrage",
+      "pendingRequests_other": "{{count}} Anfragen",
+      "pendingInvites_one": "{{count}} Einladung gesendet",
+      "pendingInvites_other": "{{count}} Einladungen gesendet"
+    },
+    "activity": {
+      "title": "Klientenaktivität",
+      "loadError": "Die Klientenaktivität konnte nicht geladen werden.",
+      "empty": "Planerfüllung, ruhige Klienten und Serien erscheinen hier, sobald Ihr erster Klient einen Plan beginnt.",
+      "compliance": "Durchschnittliche Planerfüllung",
+      "workouts": "Absolvierte Workouts",
+      "quiet": "Seit {{days}}+ Tagen ruhig",
+      "neverLogged": "Noch nichts erfasst",
+      "lastLog_one": "Letzter Eintrag vor {{count}} Tag",
+      "lastLog_other": "Letzter Eintrag vor {{count}} Tagen",
+      "streaks": "Längste Serien",
+      "streakSub": "Aktuelle Serie",
+      "streakDays_one": "{{count}} Tag",
+      "streakDays_other": "{{count}} Tage"
+    },
+    "setup": {
+      "title": "Einrichten",
+      "subtitle": "Jeder Schritt ist optional. Machen Sie sie in beliebiger Reihenfolge.",
+      "progress": "{{done}} von {{total}} erledigt",
+      "hide": "Einrichtungsschritte ausblenden",
+      "done": "Erledigt",
+      "loadError": "Die Einrichtungsschritte konnten nicht geladen werden.",
+      "profile": {
+        "title": "Profil vervollständigen",
+        "detail": "Foto, Bio und Spezialisierungen, die Klienten sehen, wenn sie Sie finden.",
+        "action": "Profil öffnen"
+      },
+      "bank": {
+        "title": "Bankkonto hinzufügen",
+        "detail": "Klienten zahlen Ihnen dann per QR-Code. Form Up verwahrt kein Geld.",
+        "action": "Konto hinzufügen"
+      },
+      "package": {
+        "title": "Paket erstellen",
+        "detail": "Was Sie anbieten, für wie lange und zu welchem Preis.",
+        "action": "Neues Paket"
+      },
+      "client": {
+        "title": "Ersten Klienten einladen",
+        "detail": "Senden Sie eine Einladung per E-Mail; der Klient tritt in der Form-Up-App bei.",
+        "action": "Klient einladen"
+      }
     }
   },
   "adminOverview": {
