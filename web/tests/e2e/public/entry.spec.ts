@@ -149,7 +149,7 @@ test('with the OS in dark mode and no stored choice the page is dark', async ({ 
   expect(await page.evaluate(BODY_BACKGROUND)).toBe(DARK_GROUND);
 });
 
-test('valid credentials navigate to /clients', async ({ page }) => {
+test('valid credentials navigate to /overview', async ({ page }) => {
   const password = requireSeedPassword();
 
   await page.goto('/login');
@@ -158,7 +158,7 @@ test('valid credentials navigate to /clients', async ({ page }) => {
   await dialog.getByLabel('Password').fill(password);
   await dialog.getByRole('button', { name: 'Sign in' }).click();
 
-  await expect(page).toHaveURL(/\/clients$/);
+  await expect(page).toHaveURL(/\/overview$/);
 });
 
 test('invalid credentials show an error and stay on /login', async ({ page }) => {

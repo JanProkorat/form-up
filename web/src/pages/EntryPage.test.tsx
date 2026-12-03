@@ -178,7 +178,7 @@ describe('entry routes', () => {
   });
 
   it('/auth/reset-password: a signed-in browser still reaches the form and is signed out after a reset', async () => {
-    // EntryPage must not bounce an authenticated visitor to /clients on the reset route, and a successful
+    // EntryPage must not bounce an authenticated visitor to the landing on the reset route, and a successful
     // reset clears the local session so "Sign in" opens /login.
     localStorage.setItem('refreshToken', 'stored-refresh-token');
     server.use(http.put(PASSWORD_RESET, () => HttpResponse.json({})));
@@ -204,6 +204,7 @@ describe('entry routes', () => {
     const landingRoutes: RouteObject[] = [
       ...routes,
       { path: '/clients', element: <div data-testid="clients-page" /> },
+      { path: '/overview', element: <div data-testid="coach-overview-page" /> },
       { path: '/admin', element: <div data-testid="admin-overview-page" /> },
       { path: '/admin/business-reports', element: <div data-testid="admin-reports-page" /> },
     ];
@@ -241,16 +242,15 @@ describe('entry routes', () => {
       expect(visited).not.toContain('/clients');
     });
 
-    it('sends a trainer to /clients', async () => {
-      const { router } = await signInAs(['Trainer']);
+    it.each([
+      ['a trainer', ['Trainer']],
+      ['a nutritionist', ['Nutritionist']],
+      ['an admin who is also a trainer', ['Admin', 'Trainer']],
+    ])('sends %s to /overview', async (_label, roles) => {
+      const { router } = await signInAs(roles);
 
-      await waitFor(() => expect(router.state.location.pathname).toBe('/clients'));
-    });
-
-    it('sends an admin who is also a trainer to /clients', async () => {
-      const { router } = await signInAs(['Admin', 'Trainer']);
-
-      await waitFor(() => expect(router.state.location.pathname).toBe('/clients'));
+      await waitFor(() => expect(router.state.location.pathname).toBe('/overview'));
+      expect(await screen.findByTestId('coach-overview-page')).toBeInTheDocument();
     });
 
     it('keeps an explicit returnTo for an admin-only user', async () => {

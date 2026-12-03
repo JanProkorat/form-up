@@ -742,9 +742,9 @@ test.describe('recipe picture', () => {
 });
 
 trainerTest.describe('recipes for a trainer-only coach', () => {
-  trainerTest('redirects a trainer-only coach to clients', async ({ page }) => {
+  trainerTest('redirects a trainer-only coach to the overview', async ({ page }) => {
     await page.goto('/recipes');
-    await expect(page).toHaveURL(/\/clients$/);
+    await expect(page).toHaveURL(/\/overview$/);
     await expect(page.locator('[data-slot="toast-viewport"]').getByRole('status')).toHaveCount(0);
   });
 });

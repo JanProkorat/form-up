@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useKeepClients, useSetKeepClients, useSubscription } from '@/hooks/useSubscriptionQueries';
 import { showApiError, showSuccess } from '@/lib/api-errors';
+import { COACH_LANDING_PATH } from '@/lib/landing';
 import { isKeepClientsChoiceLocked, isSubscriptionNotLapsed } from '@/lib/subscriptionErrors';
 
 /** Lapsed coach: pick which clients the Free plan keeps; the others keep their published weeks, then go read-only. */
@@ -57,7 +58,7 @@ export default function LapseKeepClientsPage() {
       onSuccess: () => {
         setChoice(null);
         showSuccess('subscription.lapse.saveSuccess');
-        navigate('/clients');
+        navigate(COACH_LANDING_PATH);
       },
       onError: (error) =>
         showApiError(
@@ -76,7 +77,7 @@ export default function LapseKeepClientsPage() {
 
   // A confirmed choice with no freed slot leaves nothing to pick here (e.g. an old notification link).
   if (keepQuery.isSuccess && locked && required === serverKept.size && !saveMutation.isPending) {
-    return <Navigate to="/clients" replace />;
+    return <Navigate to={COACH_LANDING_PATH} replace />;
   }
 
   return (
