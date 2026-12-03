@@ -5105,6 +5105,38 @@
    "w": 720,
    "x": 3200,
    "y": 4460
+  },
+  "PageCoachOverviewC.dc.html": {
+   "x": 0,
+   "y": 124176,
+   "w": 1440,
+   "h": 1300,
+   "title": "C · Coach overview",
+   "page": "web"
+  },
+  "PageCoachOverviewNewC.dc.html": {
+   "x": 1520,
+   "y": 124176,
+   "w": 1440,
+   "h": 1060,
+   "title": "C · Coach overview · new coach",
+   "page": "web"
+  },
+  "PageCoachOverviewD.dc.html": {
+   "x": 0,
+   "y": 125716,
+   "w": 1440,
+   "h": 1300,
+   "title": "D · Coach overview",
+   "page": "web"
+  },
+  "PageCoachOverviewNewD.dc.html": {
+   "x": 1520,
+   "y": 125716,
+   "w": 1440,
+   "h": 1060,
+   "title": "D · Coach overview · new coach",
+   "page": "web"
   }
  },
  "notes": {
@@ -6354,6 +6386,10 @@
   "PageClientTrainingEndC.dc.html",
   "PageClientTrainingEndD.dc.html",
   "PageClientTrainingClosedC.dc.html",
-  "PageClientTrainingClosedD.dc.html"
+  "PageClientTrainingClosedD.dc.html",
+  "PageCoachOverviewC.dc.html",
+  "PageCoachOverviewNewC.dc.html",
+  "PageCoachOverviewD.dc.html",
+  "PageCoachOverviewNewD.dc.html"
  ]
 }
