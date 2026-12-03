@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import RegisterStepper from '@/components/register/RegisterStepper';
+import { COACH_LANDING_PATH } from '@/lib/landing';
 import { REGISTER_PLAN_PATH } from '@/components/subscription/planLinks';
 
 interface CoachVerifiedStateProps {
@@ -67,7 +68,7 @@ export default function CoachVerifiedState({ firstName, needsSignIn }: CoachVeri
           </Link>
         </Button>
         <Link
-          to={needsSignIn ? '/login' : '/clients'}
+          to={needsSignIn ? '/login' : COACH_LANDING_PATH}
           replace
           className="text-body font-semibold text-muted-foreground underline hover:text-ink"
         >

@@ -1,11 +1,17 @@
 const ADMIN_LANDING_PATH = '/admin';
+/** Home of a coach (Trainer and/or Nutritionist). */
+export const COACH_LANDING_PATH = '/overview';
+const CLIENTS_PATH = '/clients';
 const COACH_ROLES = ['trainer', 'nutritionist'];
 
-/** Where a signed-in user lands by default: admin-only accounts have no coach data, so they skip /clients. */
+/**
+ * Where a signed-in user lands by default: coaches (including an Admin who is also a coach) get the overview,
+ * admin-only accounts have no coach data so they skip it, everyone else gets the clients list.
+ */
 export function defaultLandingPath(roles: string[]): string {
   const lower = roles.map((role) => role.toLowerCase());
-  const isAdminOnly = lower.includes('admin') && !lower.some((role) => COACH_ROLES.includes(role));
-  return isAdminOnly ? ADMIN_LANDING_PATH : '/clients';
+  if (lower.some((role) => COACH_ROLES.includes(role))) return COACH_LANDING_PATH;
+  return lower.includes('admin') ? ADMIN_LANDING_PATH : CLIENTS_PATH;
 }
 
 /** In-app path only: no protocol-relative, backslash, /login, or control/whitespace characters (browsers strip them). */

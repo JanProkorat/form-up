@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/auth';
+import { defaultLandingPath } from '@/lib/landing';
 import RegisterShell from '@/components/register/RegisterShell';
 import RegisterForm from '@/components/entry/RegisterForm';
 
@@ -9,9 +10,10 @@ import RegisterForm from '@/components/entry/RegisterForm';
  */
 export default function RegisterPage() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const user = useAuthStore((s) => s.user);
 
   if (isAuthenticated) {
-    return <Navigate to="/clients" replace />;
+    return <Navigate to={defaultLandingPath(user?.roles ?? [])} replace />;
   }
 
   return (
