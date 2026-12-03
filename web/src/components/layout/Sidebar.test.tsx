@@ -8,6 +8,8 @@ import { renderWithProviders } from '@/test/render';
 
 const COACH_ONLY_ENTRIES = ['Clients', 'Inbox', 'Forms', 'Automations', 'Check-ins', 'Packages'];
 const ADMIN_ENTRIES = ['Overview', 'Plans', 'Promotions', 'Coaches', 'Reports'];
+/** The admin entries that carry no coach look-alike: the coach sidebar has its own "Overview". */
+const ADMIN_ONLY_ENTRIES = ADMIN_ENTRIES.filter((name) => name !== 'Overview');
 
 function navLinkNames(): string[] {
   const nav = screen.getByRole('navigation');
@@ -23,7 +25,8 @@ describe('Sidebar entries per role', () => {
 
     expect(await screen.findByRole('link', { name: 'Recipes' })).toBeInTheDocument();
     // The trailing link is the plan chip in the account area, not a nav entry.
-    expect(navLinkNames().slice(0, 9)).toEqual([
+    expect(navLinkNames().slice(0, 10)).toEqual([
+      'Overview',
       'Clients',
       'Inbox',
       'Check-ins',
@@ -56,6 +59,8 @@ describe('Sidebar entries per role', () => {
     for (const hidden of [...COACH_ONLY_ENTRIES, 'Plan templates', 'Exercises']) {
       expect(names).not.toContain(hidden);
     }
+    // Only the admin Overview: the coach Overview is a coach entry.
+    expect(names.filter((name) => name === 'Overview')).toHaveLength(1);
     expect(screen.getByText('Library')).toBeInTheDocument();
     expect(screen.queryByText('Business')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
@@ -71,7 +76,8 @@ describe('Sidebar entries per role', () => {
     expect(await screen.findByRole('link', { name: 'Clients' })).toBeInTheDocument();
     const names = navLinkNames();
     expect(names).toEqual(expect.arrayContaining(COACH_ONLY_ENTRIES));
-    for (const hidden of ['Recipes', 'Ingredients', 'Plan templates', ...ADMIN_ENTRIES]) {
+    expect(names[0]).toBe('Overview');
+    for (const hidden of ['Recipes', 'Ingredients', 'Plan templates', ...ADMIN_ONLY_ENTRIES]) {
       expect(names).not.toContain(hidden);
     }
   });
@@ -83,7 +89,7 @@ describe('Sidebar entries per role', () => {
     expect(await screen.findByRole('link', { name: 'Recipes' })).toBeInTheDocument();
     const names = navLinkNames();
     expect(names).toEqual(expect.arrayContaining([...COACH_ONLY_ENTRIES, 'Recipes', 'Ingredients', 'Plan templates']));
-    for (const hidden of ADMIN_ENTRIES) {
+    for (const hidden of ADMIN_ONLY_ENTRIES) {
       expect(names).not.toContain(hidden);
     }
   });

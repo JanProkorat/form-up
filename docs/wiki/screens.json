@@ -225,6 +225,32 @@
       "notionPageId": null
     },
     {
+      "id": "web.coach.overview",
+      "app": "web",
+      "area": "Overview",
+      "title": "Overview",
+      "route": "/overview",
+      "roles": ["Trainer", "Nutritionist"],
+      "files": [
+        "web/src/pages/CoachOverviewPage.tsx",
+        "web/src/components/coach-overview/**",
+        "web/src/api/coachOverview.ts",
+        "web/src/hooks/useCoachOverviewQueries.ts"
+      ],
+      "endpoints": [
+        "GET /trainer/overview",
+        "GET /trainer/clients",
+        "GET /trainer/clients/pending",
+        "GET /trainer/dashboard-summary",
+        "GET /users/me/subscription"
+      ],
+      "board": "PageCoachOverview",
+      "shots": [
+        { "name": "default" }
+      ],
+      "notionPageId": null
+    },
+    {
       "id": "web.clients.list",
       "app": "web",
       "area": "Clients",

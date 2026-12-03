@@ -45,21 +45,21 @@ test('unticked: refresh token lives only in sessionStorage, survives a reload an
   page,
 }) => {
   await login(page, TRAINER_EMAIL, false);
-  await expect(page).toHaveURL(/\/clients$/);
+  await expect(page).toHaveURL(/\/overview$/);
 
   expect(await readToken(page, 'sessionStorage')).not.toBeNull();
   expect(await readToken(page, 'localStorage')).toBeNull();
 
   // Reload runs restoreSession, which refreshes (and rotates) the token.
   await page.reload();
-  await expect(page).toHaveURL(/\/clients$/);
+  await expect(page).toHaveURL(/\/overview$/);
   expect(await readToken(page, 'sessionStorage')).not.toBeNull();
   expect(await readToken(page, 'localStorage')).toBeNull();
 });
 
 test('unticked: a new tab (fresh sessionStorage) is signed out', async ({ page, context }) => {
   await login(page, TRAINER_EMAIL, false);
-  await expect(page).toHaveURL(/\/clients$/);
+  await expect(page).toHaveURL(/\/overview$/);
 
   const otherTab = await context.newPage();
   await otherTab.goto('/clients');
@@ -71,13 +71,13 @@ test('ticked: refresh token lives only in localStorage, survives a reload and st
   context,
 }) => {
   await login(page, TRAINER_EMAIL, true);
-  await expect(page).toHaveURL(/\/clients$/);
+  await expect(page).toHaveURL(/\/overview$/);
 
   expect(await readToken(page, 'localStorage')).not.toBeNull();
   expect(await readToken(page, 'sessionStorage')).toBeNull();
 
   await page.reload();
-  await expect(page).toHaveURL(/\/clients$/);
+  await expect(page).toHaveURL(/\/overview$/);
   expect(await readToken(page, 'localStorage')).not.toBeNull();
   expect(await readToken(page, 'sessionStorage')).toBeNull();
 

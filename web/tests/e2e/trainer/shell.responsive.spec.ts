@@ -56,11 +56,11 @@ const ROUTES = [
 ];
 
 test.describe('app shell responsive behaviour', () => {
-  test('a trainer-only coach is redirected from /recipes to /clients (#1325)', async ({ page }) => {
+  test('a trainer-only coach is redirected from /recipes to /overview (#1325)', async ({ page }) => {
     await page.goto('/recipes');
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveURL(/\/clients$/);
-    await expect(page.getByRole('heading', { name: 'Clients' })).toBeVisible();
+    await expect(page).toHaveURL(/\/overview$/);
+    await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
   });
 
   test.describe('desktop', () => {

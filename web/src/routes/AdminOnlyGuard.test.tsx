@@ -14,6 +14,7 @@ const routes: RouteObject[] = [
     element: <AdminOnlyGuard />,
     children: [
       { path: '/clients', element: <p>{'Clients page'}</p> },
+      { path: '/overview', element: <p>{'Coach overview page'}</p> },
       { path: '/inbox', element: <p>{'Inbox page'}</p> },
       { path: '/profile', element: <p>{'Profile page'}</p> },
       {
@@ -74,7 +75,7 @@ describe('admin-only route access', () => {
     serveCoachShell(['Trainer']);
     renderWithProviders(routes, { initialEntries: ['/recipes'], auth: { roles: ['Trainer'] } });
 
-    expect(await screen.findByText('Clients page')).toBeInTheDocument();
+    expect(await screen.findByText('Coach overview page')).toBeInTheDocument();
   });
 
   it('keeps an admin with only a trainer role out of the libraries and the 403 page', async () => {
@@ -84,7 +85,7 @@ describe('admin-only route access', () => {
       auth: { roles: ['Admin', 'Trainer'] },
     });
 
-    expect(await screen.findByText('Clients page')).toBeInTheDocument();
+    expect(await screen.findByText('Coach overview page')).toBeInTheDocument();
     unmount();
 
     renderWithProviders(routes, { initialEntries: ['/inbox'], auth: { roles: ['Admin', 'Trainer'] } });
@@ -114,6 +115,21 @@ describe('admin-only route access', () => {
 
     expect(await screen.findByText('Clients page')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: FORBIDDEN })).not.toBeInTheDocument();
+  });
+
+  it('bounces an Admin whose coach role was removed from a coach-only route to /admin, not the overview', async () => {
+    serveCoachShell([]);
+    renderWithProviders(routes, { initialEntries: ['/plan-templates'], auth: { roles: ['Admin', 'Trainer'] } });
+
+    expect(await screen.findByText('Admin overview page')).toBeInTheDocument();
+  });
+
+  it('fails closed to /clients, never /overview, when the coach roles lookup fails on a guarded route', async () => {
+    server.use(http.get(apiUrl('/users/me/roles'), () => HttpResponse.json({}, { status: 500 })));
+    renderWithProviders(routes, { initialEntries: ['/recipes'], auth: { roles: ['Trainer'] } });
+
+    expect(await screen.findByText('Clients page')).toBeInTheDocument();
+    expect(screen.queryByText('Coach overview page')).not.toBeInTheDocument();
   });
 
   it('does not treat an Admin whose coach roles failed to load as admin-only', async () => {

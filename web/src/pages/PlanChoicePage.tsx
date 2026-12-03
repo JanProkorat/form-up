@@ -23,6 +23,7 @@ import {
   useSubscription,
 } from '@/hooks/useSubscriptionQueries';
 import { showApiError } from '@/lib/api-errors';
+import { COACH_LANDING_PATH } from '@/lib/landing';
 import { useAuthStore } from '@/stores/auth';
 
 const FREE_PLAN_CODE = 'free';
@@ -66,7 +67,7 @@ export default function PlanChoicePage() {
 
   // The choice is made (or was never needed): leave once the subscription has settled on that answer.
   if (subscription.data && !subscription.query.isFetching && !subscription.planDecisionRequired) {
-    return <Navigate to="/clients" replace />;
+    return <Navigate to={COACH_LANDING_PATH} replace />;
   }
 
   const toggle = (clientId: string) => {
@@ -80,7 +81,7 @@ export default function PlanChoicePage() {
   };
 
   const callbacks = {
-    onSuccess: () => navigate('/clients', { replace: true }),
+    onSuccess: () => navigate(COACH_LANDING_PATH, { replace: true }),
     onError: (error: unknown) => {
       showApiError(error, 'subscription.planChoice.chooseError');
       // The decision may no longer be needed, or a client may have left: re-read both.

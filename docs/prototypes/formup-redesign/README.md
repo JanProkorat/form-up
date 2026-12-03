@@ -33,6 +33,11 @@ clickable prototypes link to the combined board instead. The concepts and logo b
 are not on the new canvases and are kept as they were. If a canvas has moved on,
 re-export before relying on this copy (see Rebuilding).
 
+**Partial update, 2026-12-03 (#2475):** `PageCoachOverview` (the coach landing page after sign-in) and
+`PageCoachOverviewNew` (the same page for a new coach, with the setup checklist) added (C and D) from web
+portal 1796287822-600f (canvas v133). Static export, PNGs and prototypes for these four boards only; the
+merged `canvas.json` lists them at the bottom of the web page.
+
 **Partial update, 2026-11-11 (#2067):** only `PageHomeC` and `PageHomeD` were
 re-exported, from web portal 1794399291-7102. Every other board is still from the
 versions above.

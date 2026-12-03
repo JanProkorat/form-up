@@ -25,6 +25,7 @@ import InviteAcceptPage from '@/pages/InviteAcceptPage';
 import BankAccountUndoPage from '@/pages/BankAccountUndoPage';
 import EmailTurnOffPage from '@/pages/EmailTurnOffPage';
 import DownloadAppPage from '@/pages/DownloadAppPage';
+import CoachOverviewPage from '@/pages/CoachOverviewPage';
 import ClientsPage from '@/pages/ClientsPage';
 import ClientDetailPage from '@/pages/ClientDetailPage';
 import InboxPage from '@/pages/InboxPage';
@@ -126,6 +127,9 @@ const router = createBrowserRouter(
           <Route path={PLAN_CHOICE_PATH} element={<PlanChoicePage />} />
         </Route>
         <Route element={<AppShell />}>
+          <Route element={<RoleGuard allowedRoles={['Trainer', 'Nutritionist']} />}>
+            <Route path="/overview" element={<CoachOverviewPage />} />
+          </Route>
           <Route path="/clients" element={<ClientsPage />} />
           <Route path="/clients/:clientId" element={<ClientDetailPage />}>
             <Route path="nutrition" element={null} />

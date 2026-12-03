@@ -1880,12 +1880,12 @@ test.describe('ingredient picture (#1140)', () => {
 /**
  * A trainer-only coach has no food tags (only a nutritionist can create one)
  * and, since #1325, no access to the Ingredients page at all: RoleGuard sends
- * them to /clients. Uses `trainerTest` directly (see this file's header
+ * them to /overview. Uses `trainerTest` directly (see this file's header
  * comment on why that still runs under the `nutritionist` Playwright project).
  */
 trainerTest.describe('food tags — trainer-only coach (#1120)', () => {
-  trainerTest('redirects a trainer-only coach to clients', async ({ page }) => {
+  trainerTest('redirects a trainer-only coach to the overview', async ({ page }) => {
     await page.goto('/ingredients');
-    await expect(page).toHaveURL(/\/clients$/);
+    await expect(page).toHaveURL(/\/overview$/);
   });
 });

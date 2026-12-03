@@ -64,6 +64,7 @@ const NAV_SECTIONS: readonly NavSection[] = [
   {
     dot: false,
     items: [
+      { to: '/overview', labelKey: 'sidebar.overview', Icon: LayoutGrid },
       { to: '/clients', labelKey: 'sidebar.clients', Icon: Users },
       { to: '/inbox', labelKey: 'sidebar.inbox', Icon: MessageSquare },
       { to: '/check-ins', labelKey: 'sidebar.checkIns', Icon: ClipboardCheck },

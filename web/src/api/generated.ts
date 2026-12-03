@@ -4473,6 +4473,70 @@ export class ApiClient {
     }
 
     /**
+     * Get the coach overview summary
+     * @return The overview summary
+     */
+    getCoachOverviewEndpoint(signal?: AbortSignal): Promise<GetCoachOverviewResponse> {
+        let url_ = this.baseUrl + "/trainer/overview";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processGetCoachOverviewEndpoint(_response);
+        });
+    }
+
+    protected processGetCoachOverviewEndpoint(response: AxiosResponse): Promise<GetCoachOverviewResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<GetCoachOverviewResponse>(result200);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Caller has no professional profile", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<GetCoachOverviewResponse>(null as any);
+    }
+
+    /**
      * Get client on-track verdict
      * @return Success
      */
@@ -28130,6 +28194,72 @@ export interface ClientDashboardItem {
     activeNutritionPlansCount?: number | undefined;
     /** Whether the client has an active training plan. */
     hasActiveTrainingPlan?: boolean | undefined;
+}
+
+/** The coach overview page summary: what needs attention across the caller's clients, and the setup checklist. */
+export interface GetCoachOverviewResponse {
+    /** Requested payments past their due date. Null when the coach's plan does not include payments. */
+    overduePayments?: CoachOverviewPaymentRow | undefined;
+    /** Submitted onboarding and questionnaire answers the coach has not marked as reviewed. */
+    unseenFormAnswers?: CoachOverviewClientRow;
+    /** Offline-sync conflicts on the caller's plans that nobody has reviewed yet. */
+    offlineSyncConflicts?: CoachOverviewClientRow;
+    /** The coach's setup checklist. */
+    checklist?: CoachOverviewChecklist;
+}
+
+/** The overdue-payments row: like CoachOverviewClientRow, with the payment behind each client. */
+export interface CoachOverviewPaymentRow {
+    /** How many payments are overdue. */
+    count?: number;
+    /** How many distinct clients those payments belong to. */
+    clientCount?: number;
+    /** Up to three clients, the longest-overdue first, one entry per client. */
+    items?: CoachOverviewPaymentItem[];
+}
+
+/** A client's longest-overdue payment. */
+export interface CoachOverviewPaymentItem {
+    /** Public id of the client profile. */
+    clientId?: string;
+    /** The client's display name. */
+    name?: string;
+    /** The amount requested. */
+    amount?: number;
+    /** The payment currency. */
+    currency?: PaymentCurrency;
+    /** The date the payment fell due. */
+    dueDate?: string;
+}
+
+/** One overview row counting items and the clients behind them, with the longest-waiting clients listed. */
+export interface CoachOverviewClientRow {
+    /** How many items are waiting. */
+    count?: number;
+    /** How many distinct clients those items belong to. */
+    clientCount?: number;
+    /** Up to three clients, the longest-waiting first, one entry per client. */
+    items?: CoachOverviewClientItem[];
+}
+
+/** A client listed in an overview row. */
+export interface CoachOverviewClientItem {
+    /** Public id of the client profile. */
+    clientId?: string;
+    /** The client's display name. */
+    name?: string;
+}
+
+/** The coach's setup checklist. */
+export interface CoachOverviewChecklist {
+    /** Whether the avatar, bio and specializations are all filled in. */
+    profileComplete?: boolean;
+    /** Whether the coach has set a bank account (IBAN and account holder). */
+    bankAccountSet?: boolean;
+    /** Whether the coach has at least one package that is not archived. */
+    hasPackage?: boolean;
+    /** Whether the coach has ever had a client, including ended collaborations. */
+    hasAnyClient?: boolean;
 }
 
 export interface GetClientVerdictResponse {

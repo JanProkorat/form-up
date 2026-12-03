@@ -197,6 +197,7 @@
     "lockedInPlan": "Not included in your plan",
     "adminSection": "Form Up admin",
     "adminOverview": "Overview",
+    "overview": "Overview",
     "adminPlans": "Plans",
     "adminPromotions": "Promotions",
     "adminCoaches": "Coaches",
@@ -7283,6 +7284,143 @@
       "annualAddOnInvalid": "Enter a second-role price per year above 0.",
       "clientsInvalid": "Enter a number of clients from 1, or tick Unlimited.",
       "perClientNeedsWeekly": "Per-client check-in settings need weekly check-ins."
+    }
+  },
+  "coachOverview": {
+    "title": "Overview",
+    "retry": "Try again",
+    "welcome": "Welcome to Form Up, {{name}}. A few steps get you ready for your first client.",
+    "greeting": {
+      "morning": "Good morning, {{name}}. Here is what needs you today.",
+      "afternoon": "Good afternoon, {{name}}. Here is what needs you today.",
+      "evening": "Good evening, {{name}}. Here is what needs you today."
+    },
+    "needs": {
+      "title": "Needs you",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "loadError": "Could not load what needs you.",
+      "allClear": "All clear",
+      "allClearDetail": "Requests, check-ins, payments and plans that need you will show up here.",
+      "more": "+{{count}} more",
+      "requests": {
+        "title_one": "{{count}} client wants to work with you",
+        "title_other": "{{count}} clients want to work with you",
+        "lead": "Join requests from",
+        "action": "Open requests"
+      },
+      "reviewCheckIns": {
+        "title_one": "{{count}} check-in to review",
+        "title_other": "{{count}} check-ins to review",
+        "lead": "Answered:",
+        "action": "Review"
+      },
+      "overduePayments": {
+        "title_one": "{{count}} payment overdue",
+        "title_other": "{{count}} payments overdue",
+        "meta": "{{amount}}, due {{date}}",
+        "action": "Open payments"
+      },
+      "missingCheckIns": {
+        "title_one": "{{count}} check-in missing",
+        "title_other": "{{count}} check-ins missing",
+        "lead": "Did not answer:",
+        "action": "Open check-ins"
+      },
+      "endingSoon": {
+        "title_one": "{{count}} plan ends within 14 days",
+        "title_other": "{{count}} plans end within 14 days",
+        "lead": "Ending soon:",
+        "action": "Open clients"
+      },
+      "offlineConflicts": {
+        "title_one": "{{count}} offline change clashed with yours",
+        "title_other": "{{count}} offline changes clashed with yours",
+        "lead": "Offline changes from",
+        "action": "Review"
+      },
+      "formAnswers": {
+        "title_one": "{{count}} new form answer",
+        "title_other": "{{count}} new form answers",
+        "lead": "From",
+        "action": "Open forms"
+      },
+      "outsidePlan": {
+        "title_one": "{{count}} client outside plan",
+        "title_other": "{{count}} clients outside plan",
+        "lead": "Read-only until you start a new plan:",
+        "action": "Open clients"
+      }
+    },
+    "quick": {
+      "title": "Quick actions",
+      "inviteClient": "Invite client",
+      "newPlan": "New plan",
+      "newForm": "New form",
+      "openInbox": "Open inbox"
+    },
+    "glance": {
+      "title": "Clients at a glance",
+      "allClients": "All clients",
+      "loadError": "Could not load the client counts.",
+      "slots": "Client slots",
+      "slotsError": "Could not load your plan.",
+      "slotsLeft_one": "{{count}} slot left on {{plan}}",
+      "slotsLeft_other": "{{count}} slots left on {{plan}}",
+      "slotsUnlimited": "Unlimited on {{plan}}",
+      "inPlan": "In plan",
+      "inPlanHint": "Clients with an active plan",
+      "outsidePlan": "Outside plan",
+      "outsidePlanHint": "Plan ended; read-only for the client",
+      "pending": "Pending",
+      "pendingHint": "Requests and invites waiting for an answer",
+      "pendingRequests_one": "{{count}} request",
+      "pendingRequests_other": "{{count}} requests",
+      "pendingInvites_one": "{{count}} invite sent",
+      "pendingInvites_other": "{{count}} invites sent"
+    },
+    "activity": {
+      "title": "Client activity",
+      "loadError": "Could not load client activity.",
+      "empty": "Compliance, quiet clients and streaks show here once your first client starts a plan.",
+      "compliance": "Average plan compliance",
+      "workouts": "Workouts done",
+      "quiet": "Quiet for {{days}}+ days",
+      "neverLogged": "Nothing logged yet",
+      "lastLog_one": "Last log {{count}} day ago",
+      "lastLog_other": "Last log {{count}} days ago",
+      "streaks": "Longest streaks",
+      "streakSub": "Current streak",
+      "streakDays_one": "{{count}} day",
+      "streakDays_other": "{{count}} days"
+    },
+    "setup": {
+      "title": "Get set up",
+      "subtitle": "Every step is optional. Do them in any order.",
+      "progress": "{{done}} of {{total}} done",
+      "hide": "Hide setup steps",
+      "done": "Done",
+      "loadError": "Could not load your setup steps.",
+      "profile": {
+        "title": "Finish your profile",
+        "detail": "Photo, bio and specialisations clients see when they find you.",
+        "action": "Open profile"
+      },
+      "bank": {
+        "title": "Add your bank account",
+        "detail": "Clients then pay you by QR code. Form Up never holds the money.",
+        "action": "Add account"
+      },
+      "package": {
+        "title": "Create a package",
+        "detail": "What you offer, for how long and at what price.",
+        "action": "New package"
+      },
+      "client": {
+        "title": "Invite your first client",
+        "detail": "Send an invite by email; they join in the Form Up app.",
+        "action": "Invite client"
+      }
     }
   },
   "adminOverview": {
