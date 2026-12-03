@@ -1,0 +1,160 @@
+import { useState, type ComponentType } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Check, ChevronRight, Landmark, Package, User, UserPlus, X } from 'lucide-react';
+import type { CoachOverviewChecklist } from '@/api/coachOverview';
+import { PANEL, CardError, CardLoading } from '@/components/coach-overview/CardState';
+import { Button } from '@/components/ui/button';
+import { useCoachOverview } from '@/hooks/useCoachOverviewQueries';
+import { useAuthStore } from '@/stores/auth';
+
+type IconComponent = ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
+
+interface Step {
+  key: 'profile' | 'bank' | 'package' | 'client';
+  Icon: IconComponent;
+  done: boolean;
+  /** Route of the step's action; the client step opens the invite drawer instead. */
+  to?: string;
+}
+
+const STORAGE_PREFIX = 'coachOverview.setupHidden.';
+
+function storageKey(userId: string | undefined): string {
+  return `${STORAGE_PREFIX}${userId ?? 'anonymous'}`;
+}
+
+/** Storage can be unavailable (private mode, quota): a failed read means "not hidden", a failed write is ignored. */
+function readHidden(userId: string | undefined): boolean {
+  try {
+    return window.localStorage.getItem(storageKey(userId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeHidden(userId: string | undefined) {
+  try {
+    window.localStorage.setItem(storageKey(userId), '1');
+  } catch {
+    // Hiding still works for this visit.
+  }
+}
+
+function stepsOf(checklist: CoachOverviewChecklist | undefined): Step[] {
+  return [
+    { key: 'profile', Icon: User, done: checklist?.profileComplete === true, to: '/profile' },
+    { key: 'bank', Icon: Landmark, done: checklist?.bankAccountSet === true, to: '/settings' },
+    { key: 'package', Icon: Package, done: checklist?.hasPackage === true, to: '/packages' },
+    { key: 'client', Icon: UserPlus, done: checklist?.hasAnyClient === true },
+  ];
+}
+
+interface Props {
+  /** Opens the invite drawer for the "Invite your first client" step. */
+  onInvite: () => void;
+}
+
+/** Optional first steps for a new coach: hideable, and gone once every step is done. */
+export default function SetupChecklistCard({ onInvite }: Props) {
+  const { t } = useTranslation();
+  const userId = useAuthStore((state) => state.user?.publicId);
+  const [hidden, setHidden] = useState(() => readHidden(userId));
+  const query = useCoachOverview();
+
+  if (hidden) {
+    return null;
+  }
+
+  const steps = stepsOf(query.data?.checklist);
+  const doneCount = steps.filter((step) => step.done).length;
+  if (query.isSuccess && doneCount === steps.length) {
+    return null;
+  }
+
+  const hide = () => {
+    writeHidden(userId);
+    setHidden(true);
+  };
+
+  return (
+    <section aria-labelledby="overview-setup" className={`overflow-hidden ${PANEL}`}>
+      <div className="flex items-start justify-between gap-4 px-4.5 py-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id="overview-setup" className="font-display text-card-title font-semibold text-ink">
+            {t('coachOverview.setup.title')}
+          </h2>
+          <p className="text-body text-muted-foreground">{t('coachOverview.setup.subtitle')}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          {query.isSuccess && (
+            <div className="flex flex-col items-end gap-1.5">
+              <span className="text-body font-semibold text-ink">
+                {t('coachOverview.setup.progress', { done: doneCount, total: steps.length })}
+              </span>
+              <div
+                role="progressbar"
+                aria-label={t('coachOverview.setup.title')}
+                aria-valuemin={0}
+                aria-valuemax={steps.length}
+                aria-valuenow={doneCount}
+                className="h-1.5 w-40 overflow-hidden rounded-full bg-sunken sm:w-56"
+              >
+                <div className="h-full rounded-full bg-success" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+              </div>
+            </div>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t('coachOverview.setup.hide')}
+            title={t('coachOverview.setup.hide')}
+            onClick={hide}
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+
+      {query.isPending && <CardLoading rows={3} />}
+      {query.isError && <CardError message={t('coachOverview.setup.loadError')} onRetry={() => void query.refetch()} />}
+      {query.isSuccess && (
+        <ul className="m-0 list-none p-0">
+          {steps.map(({ key, Icon, done, to }) => (
+            <li key={key} className="flex items-center gap-3.5 border-t border-line px-4.5 py-3.5">
+              <span
+                className={`flex size-9.5 shrink-0 items-center justify-center rounded-full ${
+                  done ? 'bg-success-soft text-success-ink' : 'border border-line bg-card text-ink-2'
+                }`}
+              >
+                {done ? <Check className="size-4.5" aria-hidden="true" /> : <Icon className="size-4.5" aria-hidden="true" />}
+              </span>
+              <span className="flex min-w-0 grow flex-col gap-0.75">
+                <span className={`text-copy font-semibold ${done ? 'text-muted-foreground line-through' : 'text-ink'}`}>
+                  {t(`coachOverview.setup.${key}.title`)}
+                </span>
+                <span className="text-body text-muted-foreground">{t(`coachOverview.setup.${key}.detail`)}</span>
+              </span>
+              {done ? (
+                <span className="shrink-0 text-body font-semibold text-success-ink">{t('coachOverview.setup.done')}</span>
+              ) : to ? (
+                <Button asChild variant="outline" className="shrink-0 font-semibold">
+                  <Link to={to}>
+                    {t(`coachOverview.setup.${key}.action`)}
+                    <ChevronRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              ) : (
+                <Button type="button" variant="outline" className="shrink-0 font-semibold" onClick={onInvite}>
+                  {t(`coachOverview.setup.${key}.action`)}
+                  <ChevronRight aria-hidden="true" />
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

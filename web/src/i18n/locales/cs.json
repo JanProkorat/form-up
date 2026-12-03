@@ -197,6 +197,7 @@
     "lockedInPlan": "Není součástí vašeho tarifu",
     "adminSection": "Správa Form Up",
     "adminOverview": "Přehled",
+    "overview": "Přehled",
     "adminPlans": "Tarify",
     "adminPromotions": "Akce",
     "adminCoaches": "Trenéři",
@@ -7555,6 +7556,171 @@
       "annualAddOnInvalid": "Zadejte roční cenu druhé role vyšší než 0.",
       "clientsInvalid": "Zadejte počet klientů od 1, nebo zvolte Neomezeně.",
       "perClientNeedsWeekly": "Check-iny pro jednotlivé klienty vyžadují týdenní check-iny."
+    }
+  },
+  "coachOverview": {
+    "title": "Přehled",
+    "retry": "Zkusit znovu",
+    "welcome": "Vítejte ve Form Up, {{name}}. Pár kroků a jste připraveni na prvního klienta.",
+    "greeting": {
+      "morning": "Dobré ráno, {{name}}. Tady je, co dnes potřebuje vaši pozornost.",
+      "afternoon": "Dobré odpoledne, {{name}}. Tady je, co dnes potřebuje vaši pozornost.",
+      "evening": "Dobrý večer, {{name}}. Tady je, co dnes potřebuje vaši pozornost."
+    },
+    "needs": {
+      "title": "Čeká na vás",
+      "items_one": "{{count}} položka",
+      "items_few": "{{count}} položky",
+      "items_many": "{{count}} položky",
+      "items_other": "{{count}} položek",
+      "loadError": "Nepodařilo se načíst, co na vás čeká.",
+      "allClear": "Vše vyřízeno",
+      "allClearDetail": "Žádosti, check-iny, platby a plány, které vás potřebují, se zobrazí tady.",
+      "more": "+{{count}} dalších",
+      "requests": {
+        "title_one": "{{count}} klient chce s vámi spolupracovat",
+        "title_few": "{{count}} klienti chtějí s vámi spolupracovat",
+        "title_many": "{{count}} klienta chce s vámi spolupracovat",
+        "title_other": "{{count}} klientů chce s vámi spolupracovat",
+        "lead": "Žádosti o spolupráci od",
+        "action": "Otevřít žádosti"
+      },
+      "reviewCheckIns": {
+        "title_one": "{{count}} check-in ke kontrole",
+        "title_few": "{{count}} check-iny ke kontrole",
+        "title_many": "{{count}} check-inu ke kontrole",
+        "title_other": "{{count}} check-inů ke kontrole",
+        "lead": "Odpověděli:",
+        "action": "Zkontrolovat"
+      },
+      "overduePayments": {
+        "title_one": "{{count}} platba po splatnosti",
+        "title_few": "{{count}} platby po splatnosti",
+        "title_many": "{{count}} platby po splatnosti",
+        "title_other": "{{count}} plateb po splatnosti",
+        "meta": "{{amount}}, splatnost {{date}}",
+        "action": "Otevřít platby"
+      },
+      "missingCheckIns": {
+        "title_one": "{{count}} check-in chybí",
+        "title_few": "{{count}} check-iny chybí",
+        "title_many": "{{count}} check-inu chybí",
+        "title_other": "{{count}} check-inů chybí",
+        "lead": "Neodpověděli:",
+        "action": "Otevřít check-iny"
+      },
+      "endingSoon": {
+        "title_one": "{{count}} plán končí do 14 dnů",
+        "title_few": "{{count}} plány končí do 14 dnů",
+        "title_many": "{{count}} plánu končí do 14 dnů",
+        "title_other": "{{count}} plánů končí do 14 dnů",
+        "lead": "Brzy končí:",
+        "action": "Otevřít klienty"
+      },
+      "offlineConflicts": {
+        "title_one": "{{count}} offline změna se střetla s vaší",
+        "title_few": "{{count}} offline změny se střetly s vašimi",
+        "title_many": "{{count}} offline změny se střetly s vašimi",
+        "title_other": "{{count}} offline změn se střetlo s vašimi",
+        "lead": "Offline změny od",
+        "action": "Zkontrolovat"
+      },
+      "formAnswers": {
+        "title_one": "{{count}} nová odpověď z formuláře",
+        "title_few": "{{count}} nové odpovědi z formulářů",
+        "title_many": "{{count}} nové odpovědi z formulářů",
+        "title_other": "{{count}} nových odpovědí z formulářů",
+        "lead": "Od",
+        "action": "Otevřít formuláře"
+      },
+      "outsidePlan": {
+        "title_one": "{{count}} klient mimo tarif",
+        "title_few": "{{count}} klienti mimo tarif",
+        "title_many": "{{count}} klienta mimo tarif",
+        "title_other": "{{count}} klientů mimo tarif",
+        "lead": "Jen pro čtení, dokud nezačnete nový plán:",
+        "action": "Otevřít klienty"
+      }
+    },
+    "quick": {
+      "title": "Rychlé akce",
+      "inviteClient": "Pozvat klienta",
+      "newPlan": "Nový plán",
+      "newForm": "Nový formulář",
+      "openInbox": "Otevřít zprávy"
+    },
+    "glance": {
+      "title": "Klienti v kostce",
+      "allClients": "Všichni klienti",
+      "loadError": "Nepodařilo se načíst počty klientů.",
+      "slots": "Místa pro klienty",
+      "slotsError": "Nepodařilo se načíst váš tarif.",
+      "slotsLeft_one": "Zbývá {{count}} místo v tarifu {{plan}}",
+      "slotsLeft_few": "Zbývají {{count}} místa v tarifu {{plan}}",
+      "slotsLeft_many": "Zbývá {{count}} místa v tarifu {{plan}}",
+      "slotsLeft_other": "Zbývá {{count}} míst v tarifu {{plan}}",
+      "slotsUnlimited": "Bez omezení v tarifu {{plan}}",
+      "inPlan": "V tarifu",
+      "inPlanHint": "Klienti s aktivním plánem",
+      "outsidePlan": "Mimo tarif",
+      "outsidePlanHint": "Plán skončil; klient ho má jen ke čtení",
+      "pending": "Čekající",
+      "pendingHint": "Žádosti a pozvánky čekající na odpověď",
+      "pendingRequests_one": "{{count}} žádost",
+      "pendingRequests_few": "{{count}} žádosti",
+      "pendingRequests_many": "{{count}} žádosti",
+      "pendingRequests_other": "{{count}} žádostí",
+      "pendingInvites_one": "{{count}} odeslaná pozvánka",
+      "pendingInvites_few": "{{count}} odeslané pozvánky",
+      "pendingInvites_many": "{{count}} odeslané pozvánky",
+      "pendingInvites_other": "{{count}} odeslaných pozvánek"
+    },
+    "activity": {
+      "title": "Aktivita klientů",
+      "loadError": "Nepodařilo se načíst aktivitu klientů.",
+      "empty": "Plnění plánu, mlčící klienti a série se zobrazí tady, jakmile váš první klient začne plán.",
+      "compliance": "Průměrné plnění plánu",
+      "workouts": "Hotové tréninky",
+      "quiet": "Bez aktivity {{days}}+ dní",
+      "neverLogged": "Zatím nic nezapsal",
+      "lastLog_one": "Poslední záznam před {{count}} dnem",
+      "lastLog_few": "Poslední záznam před {{count}} dny",
+      "lastLog_many": "Poslední záznam před {{count}} dne",
+      "lastLog_other": "Poslední záznam před {{count}} dny",
+      "streaks": "Nejdelší série",
+      "streakSub": "Aktuální série",
+      "streakDays_one": "{{count}} den",
+      "streakDays_few": "{{count}} dny",
+      "streakDays_many": "{{count}} dne",
+      "streakDays_other": "{{count}} dní"
+    },
+    "setup": {
+      "title": "Nastavení",
+      "subtitle": "Každý krok je nepovinný. Dělejte je v libovolném pořadí.",
+      "progress": "{{done}} ze {{total}} hotovo",
+      "hide": "Skrýt kroky nastavení",
+      "done": "Hotovo",
+      "loadError": "Nepodařilo se načíst kroky nastavení.",
+      "profile": {
+        "title": "Dokončete profil",
+        "detail": "Fotka, bio a specializace, které klienti uvidí, když vás najdou.",
+        "action": "Otevřít profil"
+      },
+      "bank": {
+        "title": "Přidejte bankovní účet",
+        "detail": "Klienti vám pak platí QR kódem. Form Up peníze nedrží.",
+        "action": "Přidat účet"
+      },
+      "package": {
+        "title": "Vytvořte balíček",
+        "detail": "Co nabízíte, na jak dlouho a za kolik.",
+        "action": "Nový balíček"
+      },
+      "client": {
+        "title": "Pozvěte prvního klienta",
+        "detail": "Pošlete pozvánku e-mailem; klient se připojí v aplikaci Form Up.",
+        "action": "Pozvat klienta"
+      }
     }
   },
   "adminOverview": {
