@@ -1,11 +1,12 @@
 import { useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight, Landmark, Package, User, UserPlus, X } from 'lucide-react';
+import { Check, ChevronRight, Landmark, Lock, Package, User, UserPlus, X } from 'lucide-react';
 import type { CoachOverviewChecklist } from '@/api/coachOverview';
 import { PANEL, CardError, CardLoading } from '@/components/coach-overview/CardState';
 import { Button } from '@/components/ui/button';
 import { useCoachOverview } from '@/hooks/useCoachOverviewQueries';
+import { useSubscription, type SubscriptionFeature } from '@/hooks/useSubscriptionQueries';
 import { useAuthStore } from '@/stores/auth';
 
 type IconComponent = ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
@@ -16,6 +17,8 @@ interface Step {
   done: boolean;
   /** Route of the step's action; the client step opens the invite drawer instead. */
   to?: string;
+  /** Plan feature the step needs; when the plan lacks it the step shows locked and is left out of the count. */
+  feature?: SubscriptionFeature;
 }
 
 const STORAGE_PREFIX = 'coachOverview.setupHidden.';
@@ -44,8 +47,8 @@ function writeHidden(userId: string | undefined) {
 function stepsOf(checklist: CoachOverviewChecklist | undefined): Step[] {
   return [
     { key: 'profile', Icon: User, done: checklist?.profileComplete === true, to: '/profile' },
-    { key: 'bank', Icon: Landmark, done: checklist?.bankAccountSet === true, to: '/settings' },
-    { key: 'package', Icon: Package, done: checklist?.hasPackage === true, to: '/packages' },
+    { key: 'bank', Icon: Landmark, done: checklist?.bankAccountSet === true, to: '/settings', feature: 'canUsePayments' },
+    { key: 'package', Icon: Package, done: checklist?.hasPackage === true, to: '/packages', feature: 'canUsePackages' },
     { key: 'client', Icon: UserPlus, done: checklist?.hasAnyClient === true },
   ];
 }
@@ -61,14 +64,20 @@ export default function SetupChecklistCard({ onInvite }: Props) {
   const userId = useAuthStore((state) => state.user?.publicId);
   const [hidden, setHidden] = useState(() => readHidden(userId));
   const query = useCoachOverview();
+  const { isEntitled } = useSubscription();
 
   if (hidden) {
     return null;
   }
 
-  const steps = stepsOf(query.data?.checklist);
-  const doneCount = steps.filter((step) => step.done).length;
-  if (query.isSuccess && doneCount === steps.length) {
+  // isEntitled stays true while the subscription loads or fails, so no lock flashes in.
+  const steps = stepsOf(query.data?.checklist).map((step) => ({
+    ...step,
+    locked: step.feature !== undefined && !isEntitled(step.feature),
+  }));
+  const counted = steps.filter((step) => !step.locked);
+  const doneCount = counted.filter((step) => step.done).length;
+  if (query.isSuccess && doneCount === counted.length) {
     return null;
   }
 
@@ -90,17 +99,17 @@ export default function SetupChecklistCard({ onInvite }: Props) {
           {query.isSuccess && (
             <div className="flex flex-col items-end gap-1.5">
               <span className="text-body font-semibold text-ink">
-                {t('coachOverview.setup.progress', { done: doneCount, total: steps.length })}
+                {t('coachOverview.setup.progress', { done: doneCount, total: counted.length })}
               </span>
               <div
                 role="progressbar"
                 aria-label={t('coachOverview.setup.title')}
                 aria-valuemin={0}
-                aria-valuemax={steps.length}
+                aria-valuemax={counted.length}
                 aria-valuenow={doneCount}
                 className="h-1.5 w-40 overflow-hidden rounded-full bg-sunken sm:w-56"
               >
-                <div className="h-full rounded-full bg-success" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-success" style={{ width: `${(doneCount / counted.length) * 100}%` }} />
               </div>
             </div>
           )}
@@ -121,22 +130,30 @@ export default function SetupChecklistCard({ onInvite }: Props) {
       {query.isError && <CardError message={t('coachOverview.setup.loadError')} onRetry={() => void query.refetch()} />}
       {query.isSuccess && (
         <ul className="m-0 list-none p-0">
-          {steps.map(({ key, Icon, done, to }) => (
+          {steps.map(({ key, Icon, done, to, locked }) => (
             <li key={key} className="flex items-center gap-3.5 border-t border-line px-4.5 py-3.5">
               <span
                 className={`flex size-9.5 shrink-0 items-center justify-center rounded-full ${
-                  done ? 'bg-success-soft text-success-ink' : 'border border-line bg-card text-ink-2'
+                  done && !locked ? 'bg-success-soft text-success-ink' : 'border border-line bg-card text-ink-2'
                 }`}
               >
-                {done ? <Check className="size-4.5" aria-hidden="true" /> : <Icon className="size-4.5" aria-hidden="true" />}
+                {locked ? (
+                  <Lock className="size-4.5" aria-hidden="true" />
+                ) : done ? (
+                  <Check className="size-4.5" aria-hidden="true" />
+                ) : (
+                  <Icon className="size-4.5" aria-hidden="true" />
+                )}
               </span>
               <span className="flex min-w-0 grow flex-col gap-0.75">
-                <span className={`text-copy font-semibold ${done ? 'text-muted-foreground line-through' : 'text-ink'}`}>
+                <span className={`text-copy font-semibold ${locked ? 'text-muted-foreground' : done ? 'text-muted-foreground line-through' : 'text-ink'}`}>
                   {t(`coachOverview.setup.${key}.title`)}
                 </span>
                 <span className="text-body text-muted-foreground">{t(`coachOverview.setup.${key}.detail`)}</span>
               </span>
-              {done ? (
+              {locked ? (
+                <span className="shrink-0 text-body text-muted-foreground">{t('sidebar.lockedInPlan')}</span>
+              ) : done ? (
                 <span className="shrink-0 text-body font-semibold text-success-ink">{t('coachOverview.setup.done')}</span>
               ) : to ? (
                 <Button asChild variant="outline" className="shrink-0 font-semibold">

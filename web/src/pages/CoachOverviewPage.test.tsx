@@ -403,6 +403,36 @@ describe('Setup checklist', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
+  it('locks the bank and package steps on a plan without them, and counts only the other two', async () => {
+    serveCoachOverview({
+      ...calmFixture(),
+      overview: { ...quietOverview(), checklist: { profileComplete: false, bankAccountSet: false, hasPackage: false, hasAnyClient: false } },
+      subscription: { ...proSubscription, planCode: 'free', nameEn: 'Free', features: { canUsePayments: false, canUsePackages: false } },
+    });
+    renderCoachOverview();
+
+    const setup = region('Get set up');
+    expect(await within(setup).findByText('0 of 2 done')).toBeInTheDocument();
+    expect(within(setup).getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2');
+    expect(await within(setup).findAllByText('Not included in your plan')).toHaveLength(2);
+    expect(within(setup).queryByRole('link', { name: 'Add account' })).not.toBeInTheDocument();
+    expect(within(setup).queryByRole('link', { name: 'New package' })).not.toBeInTheDocument();
+    expect(within(setup).getByRole('link', { name: 'Open profile' })).toBeInTheDocument();
+    expect(within(setup).getByRole('button', { name: 'Invite client' })).toBeInTheDocument();
+  });
+
+  it('is gone once every step the plan includes is done, whatever the locked ones say', async () => {
+    serveCoachOverview({
+      ...calmFixture(),
+      overview: { ...quietOverview(), checklist: { profileComplete: true, bankAccountSet: false, hasPackage: false, hasAnyClient: true } },
+      subscription: { ...proSubscription, features: { canUsePayments: false, canUsePackages: false } },
+    });
+    renderCoachOverview();
+
+    await within(region('Needs you')).findByText('All clear');
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Get set up' })).not.toBeInTheDocument());
+  });
+
   it('is hidden with the X, and stays hidden after a remount', async () => {
     serveCoachOverview({ ...calmFixture(), overview: { ...quietOverview(), checklist: { profileComplete: true, hasAnyClient: false } } });
     const first = renderCoachOverview();
