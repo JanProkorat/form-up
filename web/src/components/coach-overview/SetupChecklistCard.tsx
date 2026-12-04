@@ -88,16 +88,17 @@ export default function SetupChecklistCard({ onInvite }: Props) {
 
   return (
     <section aria-labelledby="overview-setup" className={`overflow-hidden ${PANEL}`}>
-      <div className="flex items-start justify-between gap-4 px-4.5 py-4">
-        <div className="flex min-w-0 flex-col gap-1">
+      {/* Below sm the progress drops to its own line under the title; the hide button stays top right. */}
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-3 px-4.5 py-4 sm:flex-nowrap">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id="overview-setup" className="font-display text-card-title font-semibold text-ink">
             {t('coachOverview.setup.title')}
           </h2>
           <p className="text-body text-muted-foreground">{t('coachOverview.setup.subtitle')}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="contents sm:flex sm:shrink-0 sm:items-center sm:gap-3">
           {query.isSuccess && (
-            <div className="flex flex-col items-end gap-1.5">
+            <div className="order-last flex basis-full flex-col items-start gap-1.5 sm:order-none sm:basis-auto sm:items-end">
               <span className="text-body font-semibold text-ink">
                 {t('coachOverview.setup.progress', { done: doneCount, total: counted.length })}
               </span>
@@ -131,7 +132,7 @@ export default function SetupChecklistCard({ onInvite }: Props) {
       {query.isSuccess && (
         <ul className="m-0 list-none p-0">
           {steps.map(({ key, Icon, done, to, locked }) => (
-            <li key={key} className="flex items-center gap-3.5 border-t border-line px-4.5 py-3.5">
+            <li key={key} className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 border-t border-line px-4.5 py-3.5 sm:flex-nowrap">
               <span
                 className={`flex size-9.5 shrink-0 items-center justify-center rounded-full ${
                   done && !locked ? 'bg-success-soft text-success-ink' : 'border border-line bg-card text-ink-2'
@@ -145,29 +146,32 @@ export default function SetupChecklistCard({ onInvite }: Props) {
                   <Icon className="size-4.5" aria-hidden="true" />
                 )}
               </span>
-              <span className="flex min-w-0 grow flex-col gap-0.75">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.75">
                 <span className={`text-copy font-semibold ${locked ? 'text-muted-foreground' : done ? 'text-muted-foreground line-through' : 'text-ink'}`}>
                   {t(`coachOverview.setup.${key}.title`)}
                 </span>
                 <span className="text-body text-muted-foreground">{t(`coachOverview.setup.${key}.detail`)}</span>
               </span>
-              {locked ? (
-                <span className="shrink-0 text-body text-muted-foreground">{t('sidebar.lockedInPlan')}</span>
-              ) : done ? (
-                <span className="shrink-0 text-body font-semibold text-success-ink">{t('coachOverview.setup.done')}</span>
-              ) : to ? (
-                <Button asChild variant="outline" className="shrink-0 font-semibold">
-                  <Link to={to}>
+              {/* Below sm the action wraps under the text, indented past the icon (38px + 14px gap). */}
+              <div className="flex basis-full pl-13 sm:basis-auto sm:shrink-0 sm:pl-0">
+                {locked ? (
+                  <span className="shrink-0 text-body text-muted-foreground">{t('sidebar.lockedInPlan')}</span>
+                ) : done ? (
+                  <span className="shrink-0 text-body font-semibold text-success-ink">{t('coachOverview.setup.done')}</span>
+                ) : to ? (
+                  <Button asChild variant="outline" className="shrink-0 font-semibold">
+                    <Link to={to}>
+                      {t(`coachOverview.setup.${key}.action`)}
+                      <ChevronRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button type="button" variant="outline" className="shrink-0 font-semibold" onClick={onInvite}>
                     {t(`coachOverview.setup.${key}.action`)}
                     <ChevronRight aria-hidden="true" />
-                  </Link>
-                </Button>
-              ) : (
-                <Button type="button" variant="outline" className="shrink-0 font-semibold" onClick={onInvite}>
-                  {t(`coachOverview.setup.${key}.action`)}
-                  <ChevronRight aria-hidden="true" />
-                </Button>
-              )}
+                  </Button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
