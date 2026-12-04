@@ -75,4 +75,39 @@ public class GenerateUploadUrlEndpointTests
 
         await act.Should().ThrowAsync<ValidationFailureException>();
     }
+
+    [Fact]
+    public async Task HandleAsync_OtherCoachsSharedExercise_ThrowsExerciseNotOwned()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(
+            visibility: ExerciseVisibility.Shared, trainerId: Guid.NewGuid());
+        var ep = Factory.Create<GenerateUploadUrlEndpoint>(
+            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
+                new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
+            ExerciseTestHelpers.CreateMockMongo(exercise), Substitute.For<IBlobStorageService>());
+
+        var act = () => ep.HandleAsync(
+            new GenerateUploadUrlRequest { ExerciseId = exercise.ExternalId, ContentType = "video/mp4" },
+            TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<ValidationFailureException>())
+            .Which.Failures.Should().Contain(failure => failure.ErrorCode == ErrorCodes.ExerciseNotOwned);
+    }
+
+    [Fact]
+    public async Task HandleAsync_AdminOnlyCallerOnCoachOwnedExercise_Returns404()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(
+            visibility: ExerciseVisibility.Shared, trainerId: Guid.NewGuid());
+        var ep = Factory.Create<GenerateUploadUrlEndpoint>(
+            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
+                new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(Guid.NewGuid(), AppRoles.Admin))),
+            ExerciseTestHelpers.CreateMockMongo(exercise), Substitute.For<IBlobStorageService>());
+
+        await ep.HandleAsync(
+            new GenerateUploadUrlRequest { ExerciseId = exercise.ExternalId, ContentType = "video/mp4" },
+            TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(404);
+    }
 }

@@ -165,4 +165,51 @@ public class DeleteExerciseEndpointTests
 
         await act.Should().ThrowAsync<ValidationFailureException>();
     }
+
+    [Fact]
+    public async Task HandleAsync_OtherCoachsSharedExercise_ThrowsExerciseNotOwned()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(
+            visibility: ExerciseVisibility.Shared, trainerId: Guid.NewGuid());
+        var ep = CreateEndpoint(ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        var act = () => ep.HandleAsync(
+            new DeleteExerciseRequest { ExerciseId = exercise.ExternalId, Version = 1 },
+            TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<ValidationFailureException>())
+            .Which.Failures.Should().Contain(failure => failure.ErrorCode == ErrorCodes.ExerciseNotOwned);
+    }
+
+    [Fact]
+    public async Task HandleAsync_SystemExercise_ThrowsSystemExerciseCode()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.System);
+        var ep = CreateEndpoint(ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        var act = () => ep.HandleAsync(
+            new DeleteExerciseRequest { ExerciseId = exercise.ExternalId, Version = 1 },
+            TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<ValidationFailureException>())
+            .Which.Failures.Should().Contain(failure => failure.ErrorCode == ErrorCodes.SystemExercise);
+    }
+
+    [Theory]
+    [InlineData(ExerciseVisibility.Mine)]
+    [InlineData(ExerciseVisibility.Shared)]
+    public async Task HandleAsync_AdminOnlyCallerOnCoachOwnedExercise_Returns404(ExerciseVisibility visibility)
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: visibility, trainerId: Guid.NewGuid());
+        var ep = Factory.Create<DeleteExerciseEndpoint>(
+            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
+                new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(Guid.NewGuid(), AppRoles.Admin))),
+            ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        await ep.HandleAsync(
+            new DeleteExerciseRequest { ExerciseId = exercise.ExternalId, Version = 1 },
+            TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(404);
+    }
 }

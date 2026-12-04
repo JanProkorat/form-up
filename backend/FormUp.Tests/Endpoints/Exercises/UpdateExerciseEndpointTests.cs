@@ -224,4 +224,65 @@ public class UpdateExerciseEndpointTests
 
         await act.Should().ThrowAsync<ValidationFailureException>();
     }
+
+    [Fact]
+    public async Task HandleAsync_OtherCoachsSharedExercise_ThrowsExerciseNotOwned()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(
+            visibility: ExerciseVisibility.Shared, trainerId: Guid.NewGuid());
+        var ep = CreateEndpoint(ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        var act = () => ep.HandleAsync(
+            new UpdateExerciseRequest { ExerciseId = exercise.ExternalId, Name = "Hijack", MainMuscles = [MuscleGroup.Chest] },
+            TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<ValidationFailureException>())
+            .Which.Failures.Should().Contain(failure => failure.ErrorCode == ErrorCodes.ExerciseNotOwned);
+    }
+
+    [Fact]
+    public async Task HandleAsync_SystemExercise_ThrowsSystemExerciseCode()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.System);
+        var ep = CreateEndpoint(ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        var act = () => ep.HandleAsync(
+            new UpdateExerciseRequest { ExerciseId = exercise.ExternalId, Name = "Hacked", MainMuscles = [MuscleGroup.Chest] },
+            TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<ValidationFailureException>())
+            .Which.Failures.Should().Contain(failure => failure.ErrorCode == ErrorCodes.SystemExercise);
+    }
+
+    [Theory]
+    [InlineData(ExerciseVisibility.Mine)]
+    [InlineData(ExerciseVisibility.Shared)]
+    public async Task HandleAsync_AdminOnlyCallerOnCoachOwnedExercise_Returns404(ExerciseVisibility visibility)
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: visibility, trainerId: Guid.NewGuid());
+        var ep = Factory.Create<UpdateExerciseEndpoint>(
+            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
+                new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(Guid.NewGuid(), AppRoles.Admin))),
+            ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        await ep.HandleAsync(
+            new UpdateExerciseRequest { ExerciseId = exercise.ExternalId, Name = "Nope", MainMuscles = [MuscleGroup.Chest], Version = 1 },
+            TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(404);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OtherCoachsMineExercise_Returns404()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(
+            visibility: ExerciseVisibility.Mine, trainerId: Guid.NewGuid());
+        var ep = CreateEndpoint(ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        await ep.HandleAsync(
+            new UpdateExerciseRequest { ExerciseId = exercise.ExternalId, Name = "Peek", MainMuscles = [MuscleGroup.Chest], Version = 1 },
+            TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(404);
+    }
 }

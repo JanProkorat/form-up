@@ -54,14 +54,15 @@ public class AdminOnlyRoleGateIntegrationTests(FitnessApiFactory factory)
         var created = await coach.Http.PostAsJsonAsync("/exercises", new
         {
             Name = name,
-            MuscleGroups = new[] { "Chest" },
-            Equipment = "Barbell",
+            MainMuscles = new[] { "Chest" },
+            Equipment = new[] { "Barbell" },
             Category = "Strength",
             Difficulty = "Beginner",
         }, Ct);
         created.StatusCode.Should().Be(HttpStatusCode.Created, await created.Content.ReadAsStringAsync(Ct));
-        (await created.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(Ct))
-            .GetProperty("isCustom").GetBoolean().Should().BeTrue();
+        var createdBody = await created.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(Ct);
+        createdBody.GetProperty("visibility").GetString().Should().Be("Mine");
+        createdBody.GetProperty("isOwner").GetBoolean().Should().BeTrue();
 
         var search = await coach.Http.GetFromJsonAsync<System.Text.Json.JsonElement>(
             $"/exercises/search?Query={name}", Ct);
