@@ -42,7 +42,19 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
 
         var scope = LibraryCallerScope.From(User, Guid.Parse(userId));
         var language = HttpContext.Request.Headers.AcceptLanguage.FirstOrDefault()?.Split(',').FirstOrDefault()?.Split('-').FirstOrDefault();
-        var filter = BuildFilter(req, scope, language);
+
+        // The tag gate needs an async assignment lookup, so the tagged exercise ids are resolved
+        // here and fed into the filter ahead of the count. An empty resolved set matches nothing.
+        List<Guid>? taggedExerciseIds = null;
+
+        if (req.TagIds.Count > 0)
+        {
+            taggedExerciseIds = scope.SystemOnly
+                ? []
+                : await TrainingTagLookup.FindExerciseIdsWithAnyTagAsync(mongo, scope.UserId, req.TagIds, ct);
+        }
+
+        var filter = BuildFilter(req, scope, language, taggedExerciseIds);
 
         var totalCount = await mongo.Exercises.CountDocumentsAsync(filter, cancellationToken: ct);
 
@@ -58,19 +70,33 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
         using var cursor = await mongo.Exercises.FindAsync(filter, findOptions, ct);
         var exercises = await cursor.ToListAsync(ct);
 
+        var tagsByExercise = scope.SystemOnly
+            ? []
+            : await TrainingTagLookup.GetTagsByExerciseIdAsync(
+                mongo, scope.UserId, exercises.Select(e => e.ExternalId).ToList(), ct);
+
         await Send.OkAsync(new SearchExercisesResponse
         {
-            Exercises = exercises.Select(e => ExerciseSummary.FromDocument(e, scope, language)).ToList(),
+            Exercises = exercises
+                .Select(e => ExerciseSummary.FromDocument(
+                    e, scope, language, tagsByExercise.GetValueOrDefault(e.ExternalId)))
+                .ToList(),
             TotalCount = totalCount,
             Page = req.Page,
             PageSize = req.PageSize
         }, ct);
     }
 
-    private static FilterDefinition<Exercise> BuildFilter(SearchExercisesRequest req, LibraryCallerScope scope, string? language)
+    private static FilterDefinition<Exercise> BuildFilter(
+        SearchExercisesRequest req, LibraryCallerScope scope, string? language, List<Guid>? taggedExerciseIds)
     {
         var filterBuilder = Builders<Exercise>.Filter;
         var filter = filterBuilder.Eq(e => e.IsActive, true) & scope.ExerciseFilter();
+
+        if (taggedExerciseIds is not null)
+        {
+            filter &= filterBuilder.In(e => e.ExternalId, taggedExerciseIds);
+        }
 
         if (!string.IsNullOrWhiteSpace(req.Query))
         {

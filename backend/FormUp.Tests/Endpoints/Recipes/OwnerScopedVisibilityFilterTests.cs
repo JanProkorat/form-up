@@ -65,6 +65,8 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
     private readonly IMongoCollection<FoodTag> _foodTags;
     private readonly IMongoCollection<FoodTagAssignment> _foodTagAssignments;
     private readonly IMongoCollection<Exercise> _exercises;
+    private readonly IMongoCollection<TrainingTag> _trainingTags;
+    private readonly IMongoCollection<TrainingTagAssignment> _trainingTagAssignments;
     private readonly IMongoContext _mongoContext;
 
     public OwnerScopedVisibilityFilterTests(OwnerScopedVisibilityMongoContainerFixture containerFixture)
@@ -76,6 +78,8 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
         _foods = mongoDb.GetCollection<Food>("foods");
         _foodTags = mongoDb.GetCollection<FoodTag>("foodTags");
         _foodTagAssignments = mongoDb.GetCollection<FoodTagAssignment>("foodTagAssignments");
+        _trainingTags = mongoDb.GetCollection<TrainingTag>("trainingTags");
+        _trainingTagAssignments = mongoDb.GetCollection<TrainingTagAssignment>("trainingTagAssignments");
 
         var mongoContext = Substitute.For<IMongoContext>();
         mongoContext.Exercises.Returns(_exercises);
@@ -83,6 +87,8 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
         mongoContext.Foods.Returns(_foods);
         mongoContext.FoodTags.Returns(_foodTags);
         mongoContext.FoodTagAssignments.Returns(_foodTagAssignments);
+        mongoContext.TrainingTags.Returns(_trainingTags);
+        mongoContext.TrainingTagAssignments.Returns(_trainingTagAssignments);
         _mongoContext = mongoContext;
     }
 
@@ -93,6 +99,8 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
         await _foods.DeleteManyAsync(FilterDefinition<Food>.Empty);
         await _foodTags.DeleteManyAsync(FilterDefinition<FoodTag>.Empty);
         await _foodTagAssignments.DeleteManyAsync(FilterDefinition<FoodTagAssignment>.Empty);
+        await _trainingTags.DeleteManyAsync(FilterDefinition<TrainingTag>.Empty);
+        await _trainingTagAssignments.DeleteManyAsync(FilterDefinition<TrainingTagAssignment>.Empty);
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

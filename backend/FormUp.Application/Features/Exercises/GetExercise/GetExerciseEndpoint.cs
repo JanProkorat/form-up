@@ -54,6 +54,11 @@ public class GetExerciseEndpoint(IMongoContext mongo) : Endpoint<GetExerciseRequ
             return;
         }
 
-        await Send.OkAsync(ExerciseDetail.FromDocument(exercise, scope, language), ct);
+        var tags = scope.SystemOnly
+            ? []
+            : (await TrainingTagLookup.GetTagsByExerciseIdAsync(mongo, scope.UserId, [exercise.ExternalId], ct))
+                .GetValueOrDefault(exercise.ExternalId);
+
+        await Send.OkAsync(ExerciseDetail.FromDocument(exercise, scope, language, tags), ct);
     }
 }

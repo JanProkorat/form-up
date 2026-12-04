@@ -100,12 +100,19 @@ public class ExerciseDetail
     public int Version { get; set; }
 
     /// <summary>
+    /// The caller's own training tags on this exercise, ordered by name. Never another coach's tags.
+    /// </summary>
+    public List<TrainingTagDto> Tags { get; set; } = [];
+
+    /// <summary>
     /// Maps an <see cref="Exercise"/> document to an <see cref="ExerciseDetail"/> DTO.
     /// </summary>
     /// <param name="exercise">The exercise document.</param>
     /// <param name="scope">The caller, used to compute <see cref="IsOwner"/>.</param>
     /// <param name="language">Two-letter language code for name resolution (e.g. "cs", "de"). Defaults to "en".</param>
-    public static ExerciseDetail FromDocument(Exercise exercise, LibraryCallerScope scope, string? language = null) => new()
+    /// <param name="tags">The caller's tags on this exercise; empty when omitted.</param>
+    public static ExerciseDetail FromDocument(
+        Exercise exercise, LibraryCallerScope scope, string? language = null, List<TrainingTagDto>? tags = null) => new()
     {
         ExerciseId = exercise.ExternalId,
         Name = exercise.LocalizedNames?.Resolve(language) ?? exercise.Name,
@@ -124,6 +131,7 @@ public class ExerciseDetail
         InstructionSteps = exercise.InstructionSteps,
         Visibility = exercise.Visibility,
         IsOwner = scope.OwnsExercise(exercise),
-        Version = exercise.Version
+        Version = exercise.Version,
+        Tags = tags ?? []
     };
 }
