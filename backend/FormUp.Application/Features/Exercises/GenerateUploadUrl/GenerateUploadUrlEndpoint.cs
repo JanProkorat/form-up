@@ -66,7 +66,7 @@ public class GenerateUploadUrlEndpoint(
             return;
         }
 
-        if (!scope.SystemOnly && !exercise.IsCustom)
+        if (!scope.SystemOnly && exercise.Visibility == ExerciseVisibility.System)
         {
             this.ThrowErrorWithCode(ErrorCodes.SystemExercise, "Cannot upload videos for system exercises.");
             return;

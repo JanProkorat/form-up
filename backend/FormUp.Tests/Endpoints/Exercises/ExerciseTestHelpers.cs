@@ -17,8 +17,7 @@ public static class ExerciseTestHelpers
     public static Exercise CreateExercise(
         Guid? externalId = null,
         string name = "Test Exercise",
-        string source = "system",
-        bool isCustom = false,
+        ExerciseVisibility visibility = ExerciseVisibility.System,
         Guid? trainerId = null,
         bool isActive = true,
         ExerciseCategory category = ExerciseCategory.Strength,
@@ -30,14 +29,13 @@ public static class ExerciseTestHelpers
         {
             ExternalId = externalId ?? Guid.NewGuid(),
             Name = name,
-            Source = source,
-            IsCustom = isCustom,
+            Visibility = visibility,
             TrainerId = trainerId,
             IsActive = isActive,
             Category = category,
-            Equipment = equipment,
+            Equipment = [equipment],
             Difficulty = difficulty,
-            MuscleGroups = [MuscleGroup.Chest],
+            MainMuscles = [MuscleGroup.Chest],
             DateCreated = DateTime.UtcNow,
             Version = version
         };

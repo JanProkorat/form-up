@@ -70,9 +70,8 @@ public class AdminLibraryIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = Guid.NewGuid(),
             Name = $"Admin Library Exercise {Guid.NewGuid():N}",
-            IsCustom = isCustom,
+            Visibility = isCustom ? ExerciseVisibility.Mine : ExerciseVisibility.System,
             TrainerId = trainerId,
-            Source = isCustom ? "custom" : "system",
             DateCreated = DateTime.UtcNow,
         };
         await scope.ServiceProvider.GetRequiredService<IMongoContext>().Exercises.InsertOneAsync(exercise, cancellationToken: Ct);

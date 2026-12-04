@@ -571,7 +571,7 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
         {
             ExternalId = Guid.NewGuid(),
             Name = name,
-            IsCustom = isCustom,
+            Visibility = isCustom ? ExerciseVisibility.Mine : ExerciseVisibility.System,
             TrainerId = trainerId,
             IsActive = true,
             DateCreated = DateTime.UtcNow,

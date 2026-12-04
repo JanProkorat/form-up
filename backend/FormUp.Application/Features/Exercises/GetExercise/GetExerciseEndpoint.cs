@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using FastEndpoints;
+using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Features.Exercises.Shared;
@@ -20,18 +22,28 @@ public class GetExerciseEndpoint(IMongoContext mongo) : Endpoint<GetExerciseRequ
         Summary(s =>
         {
             s.Summary = "Get exercise by ID";
-            s.Description = "Returns a single exercise with full detail by its public identifier.";
+            s.Description = "Returns a single exercise with full detail by its public identifier. " +
+                            "Another coach's private exercise returns 404.";
         });
     }
 
     /// <inheritdoc />
     public override async Task HandleAsync(GetExerciseRequest req, CancellationToken ct)
     {
+        var userId = User.FindFirstValue(AppClaims.UserId);
+
+        if (userId is null)
+        {
+            await Send.UnauthorizedAsync(ct);
+            return;
+        }
+
+        var scope = LibraryCallerScope.From(User, Guid.Parse(userId));
         var language = HttpContext.Request.Headers.AcceptLanguage.FirstOrDefault()?.Split(',').FirstOrDefault()?.Split('-').FirstOrDefault();
 
         var filter = Builders<Exercise>.Filter.Eq(e => e.ExternalId, req.ExerciseId)
             & Builders<Exercise>.Filter.Eq(e => e.IsActive, true)
-            & LibraryCallerScope.From(User, Guid.Empty).ExerciseFilter();
+            & scope.ExerciseFilter();
 
         using var cursor = await mongo.Exercises.FindAsync(filter, cancellationToken: ct);
         var exercise = await cursor.FirstOrDefaultAsync(ct);
@@ -42,6 +54,6 @@ public class GetExerciseEndpoint(IMongoContext mongo) : Endpoint<GetExerciseRequ
             return;
         }
 
-        await Send.OkAsync(ExerciseDetail.FromDocument(exercise, language), ct);
+        await Send.OkAsync(ExerciseDetail.FromDocument(exercise, scope, language), ct);
     }
 }

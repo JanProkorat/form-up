@@ -1486,13 +1486,12 @@ public static class QaSeedRunner
         {
             ExternalId = externalId,
             Name = name,
-            MuscleGroups = [muscleGroup],
-            Equipment = equipment,
+            MainMuscles = [muscleGroup],
+            Equipment = [equipment],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
-            IsCustom = false,
+            Visibility = ExerciseVisibility.System,
             IsActive = true,
-            Source = "system",
             DateCreated = now,
         };
 

@@ -65,7 +65,7 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
             return;
         }
 
-        if (!scope.SystemOnly && !exercise.IsCustom)
+        if (!scope.SystemOnly && exercise.Visibility == ExerciseVisibility.System)
         {
             this.ThrowErrorWithCode(ErrorCodes.SystemExercise, "System exercises cannot be modified.");
             return;
@@ -122,11 +122,13 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
             .Set(e => e.Name, req.Name.Trim())
             .Set(e => e.LocalizedNames, localizedNames)
             .Set(e => e.Description, req.Description?.Trim())
-            .Set(e => e.MuscleGroups, req.MuscleGroups)
+            .Set(e => e.MainMuscles, req.MainMuscles)
+            .Set(e => e.AlsoWorkedMuscles, req.AlsoWorkedMuscles)
             .Set(e => e.Equipment, req.Equipment)
             .Set(e => e.Category, req.Category)
             .Set(e => e.Difficulty, req.Difficulty)
-            .Set(e => e.TechniqueNotes, req.TechniqueNotes?.Trim())
+            .Set(e => e.InstructionSteps, req.InstructionSteps.Select(step => step.Trim()).ToList())
+            .Set(e => e.Visibility, scope.SystemOnly ? ExerciseVisibility.System : req.Visibility)
             .Set(e => e.DateUpdated, DateTime.UtcNow)
             .Set(e => e.Version, newVersion);
 
@@ -146,6 +148,6 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
             cancellationToken: ct);
         var updated = await updatedCursor.FirstOrDefaultAsync(ct);
 
-        await Send.OkAsync(ExerciseSummary.FromDocument(updated!), ct);
+        await Send.OkAsync(ExerciseSummary.FromDocument(updated!, scope), ct);
     }
 }

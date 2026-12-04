@@ -4,6 +4,7 @@ using FastEndpoints;
 using FluentAssertions;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.Exercises.DeleteExercise;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Endpoints;
@@ -42,9 +43,8 @@ public class DeleteExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
+            visibility: ExerciseVisibility.Mine,
             trainerId: _trainerId,
-            source: "custom",
             version: 2);
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
 
@@ -69,9 +69,8 @@ public class DeleteExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
+            visibility: ExerciseVisibility.Mine,
             trainerId: _trainerId,
-            source: "custom",
             version: 5);
 
         using var responseBody = new MemoryStream();
@@ -102,9 +101,8 @@ public class DeleteExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
+            visibility: ExerciseVisibility.Mine,
             trainerId: _trainerId,
-            source: "custom",
             version: 4);
 
         using var responseBody = new MemoryStream();
@@ -134,9 +132,8 @@ public class DeleteExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
+            visibility: ExerciseVisibility.Mine,
             trainerId: _trainerId,
-            source: "custom",
             version: 1);  // reflects actual deserialized value for a legacy field-absent doc
 
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
@@ -159,8 +156,7 @@ public class DeleteExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: false,
-            source: "system");
+            visibility: ExerciseVisibility.System);
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
 
         var ep = CreateEndpoint(mongo);

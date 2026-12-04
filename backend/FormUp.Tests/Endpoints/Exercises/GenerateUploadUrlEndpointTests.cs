@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FastEndpoints;
 using FluentAssertions;
 using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Features.Exercises.GenerateUploadUrl;
 using FormUp.Tests.Endpoints;
@@ -23,9 +24,8 @@ public class GenerateUploadUrlEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
-            trainerId: _trainerId,
-            source: "custom");
+            visibility: ExerciseVisibility.Mine,
+            trainerId: _trainerId);
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
 
         var blobStorage = Substitute.For<IBlobStorageService>();
@@ -57,8 +57,7 @@ public class GenerateUploadUrlEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: false,
-            source: "system");
+            visibility: ExerciseVisibility.System);
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
         var blobStorage = Substitute.For<IBlobStorageService>();
 

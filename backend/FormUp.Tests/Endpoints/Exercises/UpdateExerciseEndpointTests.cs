@@ -43,9 +43,8 @@ public class UpdateExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
+            visibility: ExerciseVisibility.Mine,
             trainerId: _trainerId,
-            source: "custom",
             version: 3);
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
 
@@ -55,8 +54,8 @@ public class UpdateExerciseEndpointTests
         {
             ExerciseId = exerciseId,
             Name = "Updated Exercise",
-            MuscleGroups = [MuscleGroup.Back],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Back],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Advanced,
             Version = 3
@@ -82,9 +81,8 @@ public class UpdateExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
+            visibility: ExerciseVisibility.Mine,
             trainerId: _trainerId,
-            source: "custom",
             version: 5);
 
         using var responseBody = new MemoryStream();
@@ -95,8 +93,8 @@ public class UpdateExerciseEndpointTests
         {
             ExerciseId = exerciseId,
             Name = "Stale Update",
-            MuscleGroups = [MuscleGroup.Back],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Back],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Advanced,
             Version = 3
@@ -127,9 +125,8 @@ public class UpdateExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
+            visibility: ExerciseVisibility.Mine,
             trainerId: _trainerId,
-            source: "custom",
             version: 5);
 
         using var responseBody = new MemoryStream();
@@ -140,8 +137,8 @@ public class UpdateExerciseEndpointTests
         {
             ExerciseId = exerciseId,
             Name = "Concurrent Update",
-            MuscleGroups = [MuscleGroup.Back],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Back],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Advanced,
             Version = 5
@@ -171,9 +168,8 @@ public class UpdateExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: true,
+            visibility: ExerciseVisibility.Mine,
             trainerId: _trainerId,
-            source: "custom",
             version: 1);  // reflects actual deserialized value for a legacy field-absent doc
 
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
@@ -183,8 +179,8 @@ public class UpdateExerciseEndpointTests
         {
             ExerciseId = exerciseId,
             Name = "Legacy Update",
-            MuscleGroups = [MuscleGroup.Back],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Back],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Advanced,
             Version = 1  // client echoes back the deserialized version
@@ -208,8 +204,7 @@ public class UpdateExerciseEndpointTests
         var exerciseId = Guid.NewGuid();
         var exercise = ExerciseTestHelpers.CreateExercise(
             externalId: exerciseId,
-            isCustom: false,
-            source: "system");
+            visibility: ExerciseVisibility.System);
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
 
         var ep = CreateEndpoint(mongo);
@@ -218,8 +213,8 @@ public class UpdateExerciseEndpointTests
         {
             ExerciseId = exerciseId,
             Name = "Hacked",
-            MuscleGroups = [MuscleGroup.Chest],
-            Equipment = ExerciseEquipment.None,
+            MainMuscles = [MuscleGroup.Chest],
+            Equipment = [ExerciseEquipment.None],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Beginner,
             Version = 1
