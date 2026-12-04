@@ -28,6 +28,14 @@ public class SearchExercisesValidator : Validator<SearchExercisesRequest>
         RuleFor(x => x.Owner)
             .IsInEnum();
 
+        RuleFor(x => x.TagIds)
+            .Must(ids => ids.Count <= 20)
+            .WithMessage("At most 20 tag ids may be supplied.");
+
+        RuleForEach(x => x.TagIds)
+            .NotEqual(Guid.Empty)
+            .WithMessage("Tag ids must not be empty.");
+
         RuleFor(x => x.Page)
             .GreaterThanOrEqualTo(1);
 

@@ -148,6 +148,11 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
             cancellationToken: ct);
         var updated = await updatedCursor.FirstOrDefaultAsync(ct);
 
-        await Send.OkAsync(ExerciseSummary.FromDocument(updated!, scope), ct);
+        var tags = scope.SystemOnly
+            ? []
+            : (await TrainingTagLookup.GetTagsByExerciseIdAsync(mongo, scope.UserId, [updated!.ExternalId], ct))
+                .GetValueOrDefault(updated.ExternalId);
+
+        await Send.OkAsync(ExerciseSummary.FromDocument(updated, scope, tags: tags), ct);
     }
 }

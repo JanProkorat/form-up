@@ -55,9 +55,14 @@ public class GetCustomExercisesEndpoint(IMongoContext mongo) : Endpoint<GetCusto
         using var cursor = await mongo.Exercises.FindAsync(filter, findOptions, ct);
         var exercises = await cursor.ToListAsync(ct);
 
+        var tagsByExercise = await TrainingTagLookup.GetTagsByExerciseIdAsync(
+            mongo, scope.UserId, exercises.Select(e => e.ExternalId).ToList(), ct);
+
         await Send.OkAsync(new GetCustomExercisesResponse
         {
-            Exercises = exercises.Select(e => ExerciseSummary.FromDocument(e, scope)).ToList(),
+            Exercises = exercises
+                .Select(e => ExerciseSummary.FromDocument(e, scope, tags: tagsByExercise.GetValueOrDefault(e.ExternalId)))
+                .ToList(),
             TotalCount = totalCount,
             Page = req.Page,
             PageSize = req.PageSize

@@ -41,6 +41,12 @@ public class SearchExercisesRequest
     public ExerciseVisibility? Owner { get; set; }
 
     /// <summary>
+    /// Filter by the caller's own training tags: matches exercises carrying ANY of them (max 20).
+    /// Ids the caller does not own match nothing.
+    /// </summary>
+    public List<Guid> TagIds { get; set; } = [];
+
+    /// <summary>
     /// Page number (1-based). Defaults to 1.
     /// </summary>
     public int Page { get; set; } = 1;

@@ -112,6 +112,17 @@ public static class MongoCollections
     public const string RecipeTagAssignments = "recipeTagAssignments";
 
     /// <summary>
+    /// Coach-private training tags collection.
+    /// </summary>
+    public const string TrainingTags = "trainingTags";
+
+    /// <summary>
+    /// Per-owner, per-exercise training tag assignment collection — one document per
+    /// (ownerUserId, exerciseExternalId) pair.
+    /// </summary>
+    public const string TrainingTagAssignments = "trainingTagAssignments";
+
+    /// <summary>
     /// Shopping-list tick documents — one per (client, plan, week number, food).
     /// </summary>
     public const string ShoppingListTicks = "shoppingListTicks";
