@@ -19,6 +19,11 @@ import { PANEL, CardError, CardHeading, CardLoading } from '@/components/coach-o
 import { Button } from '@/components/ui/button';
 import { NAMES_SHOWN, useClientOverviewCounts, useCoachOverview, useNeedsYouNames } from '@/hooks/useCoachOverviewQueries';
 import { usePendingClients } from '@/hooks/useClientsQueries';
+import type { ClientDetailLocationState } from '@/lib/clientDetailNavigation';
+import { COACH_LANDING_PATH } from '@/lib/landing';
+
+/** Router state on every link here, so the client page's back arrow returns to the overview. */
+const BACK_TO_OVERVIEW = { returnTo: COACH_LANDING_PATH } satisfies ClientDetailLocationState;
 
 type IconComponent = ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
 
@@ -80,7 +85,7 @@ function Names({ row }: { row: NeedsRow }) {
         <span key={name.key}>
           {index > 0 && ', '}
           {name.to ? (
-            <Link to={name.to} className="font-medium text-ink-2 hover:underline">
+            <Link to={name.to} state={BACK_TO_OVERVIEW} className="font-medium text-ink-2 hover:underline">
               {name.label}
             </Link>
           ) : (
@@ -107,7 +112,7 @@ function Row({ row }: { row: NeedsRow }) {
         <Names row={row} />
       </span>
       <Button asChild variant="outline" className="col-start-2 shrink-0 justify-self-start font-semibold">
-        <Link to={row.linkTo}>
+        <Link to={row.linkTo} state={BACK_TO_OVERVIEW}>
           {t(`coachOverview.needs.${row.key}.action`)}
           <ChevronRight aria-hidden="true" />
         </Link>
