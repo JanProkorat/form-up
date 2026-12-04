@@ -193,10 +193,22 @@ public class MongoIndexInitializer : IHostedService
             Builders<Exercise>.IndexKeys.Ascending(e => e.ExternalId),
             new CreateIndexOptions { Name = "idx_exercise_externalId", Unique = true });
 
-        // Index on muscleGroups for filter queries
-        var muscleGroupIndex = new CreateIndexModel<Exercise>(
-            Builders<Exercise>.IndexKeys.Ascending(e => e.MuscleGroups),
-            new CreateIndexOptions { Name = "idx_exercise_muscleGroups" });
+        // Indexes for the body part, equipment and owner filters
+        var mainMusclesIndex = new CreateIndexModel<Exercise>(
+            Builders<Exercise>.IndexKeys.Ascending(e => e.MainMuscles),
+            new CreateIndexOptions { Name = "idx_exercise_mainMuscles" });
+
+        var alsoWorkedMusclesIndex = new CreateIndexModel<Exercise>(
+            Builders<Exercise>.IndexKeys.Ascending(e => e.AlsoWorkedMuscles),
+            new CreateIndexOptions { Name = "idx_exercise_alsoWorkedMuscles" });
+
+        var equipmentIndex = new CreateIndexModel<Exercise>(
+            Builders<Exercise>.IndexKeys.Ascending(e => e.Equipment),
+            new CreateIndexOptions { Name = "idx_exercise_equipment" });
+
+        var visibilityIndex = new CreateIndexModel<Exercise>(
+            Builders<Exercise>.IndexKeys.Ascending(e => e.Visibility),
+            new CreateIndexOptions { Name = "idx_exercise_visibility" });
 
         // Index on category for filter queries
         var categoryIndex = new CreateIndexModel<Exercise>(
@@ -209,7 +221,10 @@ public class MongoIndexInitializer : IHostedService
             new CreateIndexOptions { Name = "idx_exercise_trainerId", Sparse = true });
 
         await indexes.CreateManyAsync(
-            [textIndex, externalIdIndex, muscleGroupIndex, categoryIndex, trainerIndex],
+            [
+                textIndex, externalIdIndex, mainMusclesIndex, alsoWorkedMusclesIndex, equipmentIndex, visibilityIndex,
+                categoryIndex, trainerIndex
+            ],
             ct);
     }
 

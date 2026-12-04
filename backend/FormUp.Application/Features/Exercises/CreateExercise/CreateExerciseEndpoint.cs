@@ -26,7 +26,7 @@ public class CreateExerciseEndpoint(IMongoContext mongo) : Endpoint<CreateExerci
         Summary(s =>
         {
             s.Summary = "Create custom exercise";
-            s.Description = "Creates a new custom exercise. Only trainers can create custom exercises.";
+            s.Description = "Creates a new custom exercise, private (Mine) or Shared with other coaches. An admin-only caller creates a system exercise.";
         });
     }
 
@@ -54,22 +54,22 @@ public class CreateExerciseEndpoint(IMongoContext mongo) : Endpoint<CreateExerci
                 De = req.NameDe?.Trim(),
             } : null,
             Description = req.Description?.Trim(),
-            MuscleGroups = req.MuscleGroups,
+            MainMuscles = req.MainMuscles,
+            AlsoWorkedMuscles = req.AlsoWorkedMuscles,
             Equipment = req.Equipment,
             Category = req.Category,
             Difficulty = req.Difficulty,
-            TechniqueNotes = req.TechniqueNotes?.Trim(),
-            IsCustom = !scope.SystemOnly,
+            InstructionSteps = req.InstructionSteps.Select(step => step.Trim()).ToList(),
+            Visibility = scope.SystemOnly ? ExerciseVisibility.System : req.Visibility,
             TrainerId = scope.SystemOnly ? null : scope.UserId,
             IsActive = true,
-            Source = scope.SystemOnly ? LibraryCallerScope.SystemSource : "custom",
             DateCreated = DateTime.UtcNow,
             Version = 1
         };
 
         await mongo.Exercises.InsertOneAsync(exercise, cancellationToken: ct);
 
-        await HttpContext.Response.SendAsync(ExerciseSummary.FromDocument(exercise), 201, cancellation: ct);
+        await HttpContext.Response.SendAsync(ExerciseSummary.FromDocument(exercise, scope), 201, cancellation: ct);
     }
 
     private static bool HasAnyLocalizedName(CreateExerciseRequest req) =>

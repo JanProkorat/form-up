@@ -567,11 +567,23 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
     }
 
     private static Exercise MakeExercise(string name, bool isCustom, Guid? trainerId) =>
+        MakeExercise(name, isCustom ? ExerciseVisibility.Mine : ExerciseVisibility.System, trainerId);
+
+    private static Exercise MakeExercise(
+        string name,
+        ExerciseVisibility visibility,
+        Guid? trainerId,
+        List<MuscleGroup>? mainMuscles = null,
+        List<MuscleGroup>? alsoWorkedMuscles = null,
+        List<ExerciseEquipment>? equipment = null) =>
         new()
         {
             ExternalId = Guid.NewGuid(),
             Name = name,
-            IsCustom = isCustom,
+            Visibility = visibility,
+            MainMuscles = mainMuscles ?? [MuscleGroup.Chest],
+            AlsoWorkedMuscles = alsoWorkedMuscles ?? [],
+            Equipment = equipment ?? [],
             TrainerId = trainerId,
             IsActive = true,
             DateCreated = DateTime.UtcNow,
@@ -724,5 +736,140 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
 
         customEp.HttpContext.Response.StatusCode.Should().Be(404);
         systemEp.HttpContext.Response.StatusCode.Should().Be(200);
+    }
+
+    // ── exercise visibility (#2492) ──────────────────────────────────────────
+
+    private async Task<SearchExercisesEndpoint> SearchAsCoachAsync(Guid coachId, SearchExercisesRequest request)
+    {
+        var endpoint = Factory.Create<SearchExercisesEndpoint>(
+            ctx => ctx.Request.HttpContext.User = Caller(coachId, AppRoles.Trainer), _mongoContext);
+        await endpoint.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        return endpoint;
+    }
+
+    [Fact]
+    public async Task SearchExercises_Coach_SeesSystemOwnAndOthersSharedButNeverOthersMine()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var coachA = Guid.NewGuid();
+        var coachB = Guid.NewGuid();
+        await _exercises.InsertManyAsync(
+            [
+                MakeExercise("System", ExerciseVisibility.System, null),
+                MakeExercise("A Mine", ExerciseVisibility.Mine, coachA),
+                MakeExercise("A Shared", ExerciseVisibility.Shared, coachA),
+                MakeExercise("B Mine", ExerciseVisibility.Mine, coachB),
+                MakeExercise("B Shared", ExerciseVisibility.Shared, coachB),
+            ],
+            cancellationToken: ct);
+
+        var endpoint = await SearchAsCoachAsync(coachB, new SearchExercisesRequest());
+
+        endpoint.Response.Exercises.Select(e => e.RawName)
+            .Should().BeEquivalentTo(["System", "A Shared", "B Mine", "B Shared"]);
+        endpoint.Response.TotalCount.Should().Be(4);
+        endpoint.HttpContext.Response.Headers["X-Total-Count"].ToString().Should().Be("4");
+        endpoint.Response.Exercises.Where(e => e.IsOwner).Select(e => e.RawName)
+            .Should().BeEquivalentTo(["B Mine", "B Shared"]);
+    }
+
+    [Theory]
+    [InlineData(ExerciseVisibility.System, new[] { "System" })]
+    [InlineData(ExerciseVisibility.Mine, new[] { "B Mine", "B Shared" })]
+    [InlineData(ExerciseVisibility.Shared, new[] { "A Shared" })]
+    public async Task SearchExercises_OwnerFilter_NarrowsToTheRequestedOwner(ExerciseVisibility owner, string[] expected)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var coachA = Guid.NewGuid();
+        var coachB = Guid.NewGuid();
+        await _exercises.InsertManyAsync(
+            [
+                MakeExercise("System", ExerciseVisibility.System, null),
+                MakeExercise("A Mine", ExerciseVisibility.Mine, coachA),
+                MakeExercise("A Shared", ExerciseVisibility.Shared, coachA),
+                MakeExercise("B Mine", ExerciseVisibility.Mine, coachB),
+                MakeExercise("B Shared", ExerciseVisibility.Shared, coachB),
+            ],
+            cancellationToken: ct);
+
+        var endpoint = await SearchAsCoachAsync(coachB, new SearchExercisesRequest { Owner = owner });
+
+        endpoint.Response.Exercises.Select(e => e.RawName).Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task SearchExercises_BodyPartEquipmentFilters_MatchMainOrAlsoWorkedAndListedEquipment()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var coach = Guid.NewGuid();
+        await _exercises.InsertManyAsync(
+            [
+                MakeExercise("Main Chest", ExerciseVisibility.Mine, coach, [MuscleGroup.Chest], null, [ExerciseEquipment.Barbell, ExerciseEquipment.Bench]),
+                MakeExercise("Also Chest", ExerciseVisibility.Mine, coach, [MuscleGroup.Shoulders], [MuscleGroup.Chest], [ExerciseEquipment.Dumbbells]),
+                MakeExercise("Back Only", ExerciseVisibility.Mine, coach, [MuscleGroup.Back], null, [ExerciseEquipment.PullUpBar]),
+            ],
+            cancellationToken: ct);
+
+        var byBodyPart = await SearchAsCoachAsync(coach, new SearchExercisesRequest { BodyPart = MuscleGroup.Chest });
+        var byEquipment = await SearchAsCoachAsync(coach, new SearchExercisesRequest { Equipment = ExerciseEquipment.Bench });
+
+        byBodyPart.Response.Exercises.Select(e => e.RawName).Should().BeEquivalentTo(["Main Chest", "Also Chest"]);
+        byEquipment.Response.Exercises.Select(e => e.RawName).Should().Equal("Main Chest");
+    }
+
+    [Theory]
+    [InlineData(ExerciseVisibility.Mine, 404)]
+    [InlineData(ExerciseVisibility.Shared, 200)]
+    public async Task GetExercise_OtherCoachsExercise_Returns404ForMineAnd200ForShared(ExerciseVisibility visibility, int expectedStatus)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var exercise = MakeExercise("Other Coach", visibility, Guid.NewGuid());
+        await _exercises.InsertOneAsync(exercise, cancellationToken: ct);
+
+        var endpoint = Factory.Create<GetExerciseEndpoint>(
+            ctx => ctx.Request.HttpContext.User = Caller(Guid.NewGuid(), AppRoles.Trainer), _mongoContext);
+        await endpoint.HandleAsync(new GetExerciseRequest { ExerciseId = exercise.ExternalId }, ct);
+
+        endpoint.HttpContext.Response.StatusCode.Should().Be(expectedStatus);
+
+        if (expectedStatus == 200)
+        {
+            endpoint.Response.IsOwner.Should().BeFalse();
+            endpoint.Response.Visibility.Should().Be(ExerciseVisibility.Shared);
+        }
+    }
+
+    [Fact]
+    public async Task GetExercise_OwnMineExercise_Returns200AndIsOwner()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var coach = Guid.NewGuid();
+        var exercise = MakeExercise("Own", ExerciseVisibility.Mine, coach);
+        await _exercises.InsertOneAsync(exercise, cancellationToken: ct);
+
+        var endpoint = Factory.Create<GetExerciseEndpoint>(
+            ctx => ctx.Request.HttpContext.User = Caller(coach, AppRoles.Trainer), _mongoContext);
+        await endpoint.HandleAsync(new GetExerciseRequest { ExerciseId = exercise.ExternalId }, ct);
+
+        endpoint.HttpContext.Response.StatusCode.Should().Be(200);
+        endpoint.Response.IsOwner.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(ExerciseVisibility.Mine)]
+    [InlineData(ExerciseVisibility.Shared)]
+    public async Task GetExercise_AdminOnly_CoachOwnedExercise_Returns404(ExerciseVisibility visibility)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var exercise = MakeExercise("Coach Owned", visibility, Guid.NewGuid());
+        await _exercises.InsertOneAsync(exercise, cancellationToken: ct);
+
+        var endpoint = Factory.Create<GetExerciseEndpoint>(
+            ctx => ctx.Request.HttpContext.User = Caller(Guid.NewGuid(), AppRoles.Admin), _mongoContext);
+        await endpoint.HandleAsync(new GetExerciseRequest { ExerciseId = exercise.ExternalId }, ct);
+
+        endpoint.HttpContext.Response.StatusCode.Should().Be(404);
     }
 }

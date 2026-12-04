@@ -1,5 +1,8 @@
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 using FastEndpoints;
+using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Features.Exercises.Shared;
@@ -10,7 +13,7 @@ using MongoDB.Driver;
 namespace FormUp.Application.Features.Exercises.SearchExercises;
 
 /// <summary>
-/// Searches exercises by name with optional filters for muscle group, equipment, category, and difficulty.
+/// Searches exercises by name with optional filters for body part, equipment, category, difficulty, and owner.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
 public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExercisesRequest, SearchExercisesResponse>
@@ -29,16 +32,49 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
     /// <inheritdoc />
     public override async Task HandleAsync(SearchExercisesRequest req, CancellationToken ct)
     {
-        var language = HttpContext.Request.Headers.AcceptLanguage.FirstOrDefault()?.Split(',').FirstOrDefault()?.Split('-').FirstOrDefault();
+        var userId = User.FindFirstValue(AppClaims.UserId);
 
+        if (userId is null)
+        {
+            await Send.UnauthorizedAsync(ct);
+            return;
+        }
+
+        var scope = LibraryCallerScope.From(User, Guid.Parse(userId));
+        var language = HttpContext.Request.Headers.AcceptLanguage.FirstOrDefault()?.Split(',').FirstOrDefault()?.Split('-').FirstOrDefault();
+        var filter = BuildFilter(req, scope, language);
+
+        var totalCount = await mongo.Exercises.CountDocumentsAsync(filter, cancellationToken: ct);
+
+        HttpContext.Response.Headers["X-Total-Count"] = totalCount.ToString();
+
+        var findOptions = new FindOptions<Exercise>
+        {
+            Sort = Builders<Exercise>.Sort.Ascending(e => e.Name).Ascending(e => e.ExternalId),
+            Skip = (req.Page - 1) * req.PageSize,
+            Limit = req.PageSize
+        };
+
+        using var cursor = await mongo.Exercises.FindAsync(filter, findOptions, ct);
+        var exercises = await cursor.ToListAsync(ct);
+
+        await Send.OkAsync(new SearchExercisesResponse
+        {
+            Exercises = exercises.Select(e => ExerciseSummary.FromDocument(e, scope, language)).ToList(),
+            TotalCount = totalCount,
+            Page = req.Page,
+            PageSize = req.PageSize
+        }, ct);
+    }
+
+    private static FilterDefinition<Exercise> BuildFilter(SearchExercisesRequest req, LibraryCallerScope scope, string? language)
+    {
         var filterBuilder = Builders<Exercise>.Filter;
-        var filter = filterBuilder.Eq(e => e.IsActive, true)
-            & LibraryCallerScope.From(User, Guid.Empty).ExerciseFilter();
+        var filter = filterBuilder.Eq(e => e.IsActive, true) & scope.ExerciseFilter();
 
         if (!string.IsNullOrWhiteSpace(req.Query))
         {
-            var escaped = Regex.Escape(req.Query);
-            var regex = new BsonRegularExpression(escaped, "i");
+            var regex = new BsonRegularExpression(Regex.Escape(req.Query), "i");
 
             var nameFilters = new List<FilterDefinition<Exercise>>
             {
@@ -61,35 +97,47 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
             filter &= filterBuilder.Or(nameFilters);
         }
 
-        if (req.MuscleGroup.HasValue)
-            filter &= filterBuilder.AnyEq(e => e.MuscleGroups, req.MuscleGroup.Value);
+        if (req.BodyPart.HasValue)
+        {
+            filter &= filterBuilder.Or(
+                filterBuilder.AnyEq(e => e.MainMuscles, req.BodyPart.Value),
+                filterBuilder.AnyEq(e => e.AlsoWorkedMuscles, req.BodyPart.Value));
+        }
 
         if (req.Equipment.HasValue)
-            filter &= filterBuilder.Eq(e => e.Equipment, req.Equipment.Value);
+        {
+            filter &= filterBuilder.AnyEq(e => e.Equipment, req.Equipment.Value);
+        }
 
         if (req.Category.HasValue)
+        {
             filter &= filterBuilder.Eq(e => e.Category, req.Category.Value);
+        }
 
         if (req.Difficulty.HasValue)
+        {
             filter &= filterBuilder.Eq(e => e.Difficulty, req.Difficulty.Value);
+        }
 
-        var totalCount = await mongo.Exercises.CountDocumentsAsync(filter, cancellationToken: ct);
-
-        var findOptions = new FindOptions<Exercise>
+        if (req.Owner.HasValue)
         {
-            Skip = (req.Page - 1) * req.PageSize,
-            Limit = req.PageSize
+            filter &= OwnerFilter(req.Owner.Value, scope.UserId);
+        }
+
+        return filter;
+    }
+
+    private static FilterDefinition<Exercise> OwnerFilter(ExerciseVisibility owner, Guid callerId)
+    {
+        var filterBuilder = Builders<Exercise>.Filter;
+
+        return owner switch
+        {
+            ExerciseVisibility.System => filterBuilder.Eq(e => e.Visibility, ExerciseVisibility.System),
+            ExerciseVisibility.Mine => filterBuilder.Eq(e => e.TrainerId, callerId)
+                & filterBuilder.Ne(e => e.Visibility, ExerciseVisibility.System),
+            _ => filterBuilder.Eq(e => e.Visibility, ExerciseVisibility.Shared)
+                & filterBuilder.Ne(e => e.TrainerId, callerId)
         };
-
-        using var cursor = await mongo.Exercises.FindAsync(filter, findOptions, ct);
-        var exercises = await cursor.ToListAsync(ct);
-
-        await Send.OkAsync(new SearchExercisesResponse
-        {
-            Exercises = exercises.Select(e => ExerciseSummary.FromDocument(e, language)).ToList(),
-            TotalCount = totalCount,
-            Page = req.Page,
-            PageSize = req.PageSize
-        }, ct);
     }
 }

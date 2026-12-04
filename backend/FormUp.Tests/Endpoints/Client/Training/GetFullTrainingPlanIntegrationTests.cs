@@ -70,12 +70,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = squatId,
             Name = "Squat",
-            MuscleGroups = [MuscleGroup.Quadriceps, MuscleGroup.Glutes],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Quadriceps, MuscleGroup.Glutes],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -83,12 +82,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = benchId,
             Name = "Bench Press",
-            MuscleGroups = [MuscleGroup.Chest, MuscleGroup.Triceps],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Chest, MuscleGroup.Triceps],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -428,12 +426,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = squatId,
             Name = "Squat",
-            MuscleGroups = [MuscleGroup.Quadriceps],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Quadriceps],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -441,12 +438,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = benchId,
             Name = "Bench Press",
-            MuscleGroups = [MuscleGroup.Chest],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Chest],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -606,12 +602,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = plankId,
             Name = "Plank",
-            MuscleGroups = [MuscleGroup.Abs],
-            Equipment = ExerciseEquipment.Bodyweight,
+            MainMuscles = [MuscleGroup.Abs],
+            Equipment = [ExerciseEquipment.Bodyweight],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Beginner,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -734,12 +729,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = wallBallId,
             Name = "Wall Ball",
-            MuscleGroups = [MuscleGroup.Quadriceps, MuscleGroup.Shoulders],
-            Equipment = ExerciseEquipment.Kettlebell,
+            MainMuscles = [MuscleGroup.Quadriceps, MuscleGroup.Shoulders],
+            Equipment = [ExerciseEquipment.Kettlebell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -1344,12 +1338,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = ex1Id,
             Name = "Squat",
-            MuscleGroups = [MuscleGroup.Quadriceps],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Quadriceps],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -1357,12 +1350,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = ex2Id,
             Name = "Deadlift",
-            MuscleGroups = [MuscleGroup.Hamstrings],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Hamstrings],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -1504,12 +1496,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = ex1Id,
             Name = "Pull-up",
-            MuscleGroups = [MuscleGroup.Back],
-            Equipment = ExerciseEquipment.Bodyweight,
+            MainMuscles = [MuscleGroup.Back],
+            Equipment = [ExerciseEquipment.Bodyweight],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -1517,12 +1508,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = ex2Id,
             Name = "Row",
-            MuscleGroups = [MuscleGroup.Back],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Back],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 
@@ -1662,12 +1652,11 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = exId,
             Name = "Lunge",
-            MuscleGroups = [MuscleGroup.Quadriceps],
-            Equipment = ExerciseEquipment.Bodyweight,
+            MainMuscles = [MuscleGroup.Quadriceps],
+            Equipment = [ExerciseEquipment.Bodyweight],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Beginner,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow
         };
 

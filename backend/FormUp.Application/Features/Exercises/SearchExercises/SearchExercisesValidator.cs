@@ -13,6 +13,21 @@ public class SearchExercisesValidator : Validator<SearchExercisesRequest>
     /// </summary>
     public SearchExercisesValidator()
     {
+        RuleFor(x => x.BodyPart)
+            .IsInEnum();
+
+        RuleFor(x => x.Equipment)
+            .IsInEnum();
+
+        RuleFor(x => x.Category)
+            .IsInEnum();
+
+        RuleFor(x => x.Difficulty)
+            .IsInEnum();
+
+        RuleFor(x => x.Owner)
+            .IsInEnum();
+
         RuleFor(x => x.Page)
             .GreaterThanOrEqualTo(1);
 

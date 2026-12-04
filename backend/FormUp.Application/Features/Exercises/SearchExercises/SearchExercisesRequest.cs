@@ -15,12 +15,12 @@ public class SearchExercisesRequest
     public string? Query { get; set; }
 
     /// <summary>
-    /// Filter by muscle group.
+    /// Filter by body part: matches exercises with this muscle among the main or the also-worked muscles.
     /// </summary>
-    public MuscleGroup? MuscleGroup { get; set; }
+    public MuscleGroup? BodyPart { get; set; }
 
     /// <summary>
-    /// Filter by equipment type.
+    /// Filter by required equipment: matches exercises whose equipment list contains it.
     /// </summary>
     public ExerciseEquipment? Equipment { get; set; }
 
@@ -33,6 +33,12 @@ public class SearchExercisesRequest
     /// Filter by difficulty level.
     /// </summary>
     public ExerciseDifficulty? Difficulty { get; set; }
+
+    /// <summary>
+    /// Filter by owner. System: built-in exercises. Mine: the caller's own, private or shared.
+    /// Shared: exercises other coaches shared.
+    /// </summary>
+    public ExerciseVisibility? Owner { get; set; }
 
     /// <summary>
     /// Page number (1-based). Defaults to 1.

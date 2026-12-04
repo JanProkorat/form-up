@@ -275,7 +275,7 @@ public class GetTodaySessionEndpoint(
             var exerciseDocs = await exerciseCursor.ToListAsync(ct);
 
             foreach (var ex in exerciseDocs)
-                response.ExerciseMuscleGroups[ex.ExternalId] = ex.MuscleGroups;
+                response.ExerciseMuscleGroups[ex.ExternalId] = [.. ex.MainMuscles, .. ex.AlsoWorkedMuscles];
         }
 
         // ── Batch-fetch SessionExecution docs for today (#841) ────────────────

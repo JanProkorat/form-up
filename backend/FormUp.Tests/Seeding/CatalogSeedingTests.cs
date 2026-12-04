@@ -370,11 +370,11 @@ public class CatalogSeedingTests(CatalogSeedingFactory factory)
 
     /// <summary>
     /// Seeded exercises are system catalog entries — deliberately owner-less (TrainerId=null,
-    /// IsCustom=false, Source="system") per the design spec §2 so /exercises/custom doesn't
+    /// Visibility=System) per the design spec §2 so /exercises/custom doesn't
     /// misclassify them as a trainer's own.
     /// </summary>
     [Fact]
-    public async Task SeedAsync_Exercises_AreOwnerlessNonCustomAndSystemSourced()
+    public async Task SeedAsync_Exercises_AreOwnerlessSystemExercisesWithMainMuscles()
     {
         var ct = TestContext.Current.CancellationToken;
 
@@ -389,8 +389,11 @@ public class CatalogSeedingTests(CatalogSeedingFactory factory)
         exercises.Should().AllSatisfy(e =>
         {
             e.TrainerId.Should().BeNull($"seeded catalog exercise '{e.Name}' must not be stamped with an owner");
-            e.IsCustom.Should().BeFalse();
-            e.Source.Should().Be("system");
+            e.Visibility.Should().Be(ExerciseVisibility.System);
+            e.MainMuscles.Should().NotBeEmpty();
+            e.AlsoWorkedMuscles.Should().NotIntersectWith(e.MainMuscles);
+            e.Equipment.Should().NotBeEmpty();
+            e.InstructionSteps.Should().NotBeEmpty().And.OnlyContain(step => step.Length > 0 && step.Length <= 500);
             e.IsActive.Should().BeTrue();
         });
     }
@@ -483,13 +486,12 @@ public class CatalogSeedingTests(CatalogSeedingFactory factory)
             ExternalId = legacyExerciseExternalId,
             Name = "Barbell Bench Press",
             LocalizedNames = new LocalizedNames { En = "Barbell Bench Press", Cs = "Legacy bench press", De = "Legacy Bankdrücken" },
-            MuscleGroups = [MuscleGroup.Chest],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Chest],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate,
-            IsCustom = false,
+            Visibility = ExerciseVisibility.System,
             IsActive = true,
-            Source = "system",
             DateCreated = DateTime.UtcNow,
         };
         await mongo.Exercises.InsertOneAsync(legacyExercise, cancellationToken: ct);

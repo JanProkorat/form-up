@@ -5,15 +5,21 @@
     "nameCs": "Bench press s velkou činkou",
     "nameDe": "Bankdrücken mit Langhantel",
     "description": "The classic horizontal barbell press for building chest size and pressing strength.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps",
       "Shoulders"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep shoulder blades retracted and feet flat on the floor."
+    "instructionSteps": [
+      "Keep shoulder blades retracted and feet flat on the floor."
+    ]
   },
   {
     "slug": "incline-barbell-bench-press",
@@ -21,15 +27,22 @@
     "nameCs": "Bench press na šikmé lavici",
     "nameDe": "Schrägbankdrücken mit Langhantel",
     "description": "A barbell press on an inclined bench that shifts emphasis to the upper chest and front delts.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders",
       "Triceps"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Set the bench to 30–45°. Lower the bar to the upper chest and keep wrists stacked over elbows."
+    "instructionSteps": [
+      "Set the bench to 30–45°.",
+      "Lower the bar to the upper chest and keep wrists stacked over elbows."
+    ]
   },
   {
     "slug": "dumbbell-bench-press",
@@ -37,15 +50,21 @@
     "nameCs": "Bench press s jednoručkami",
     "nameDe": "Bankdrücken mit Kurzhanteln",
     "description": "A dumbbell variation of the bench press allowing a longer range of motion and independent arm work.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps",
       "Shoulders"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Lower the dumbbells with control until you feel a chest stretch, then press up and slightly inward."
+    "instructionSteps": [
+      "Lower the dumbbells with control until you feel a chest stretch, then press up and slightly inward."
+    ]
   },
   {
     "slug": "incline-dumbbell-bench-press",
@@ -53,15 +72,21 @@
     "nameCs": "Bench press s jednoručkami na šikmé lavici",
     "nameDe": "Schrägbankdrücken mit Kurzhanteln",
     "description": "An incline dumbbell press targeting the upper chest with a natural pressing arc.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders",
       "Triceps"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep elbows at roughly 45° from the torso and avoid clanging the dumbbells at the top."
+    "instructionSteps": [
+      "Keep elbows at roughly 45° from the torso and avoid clanging the dumbbells at the top."
+    ]
   },
   {
     "slug": "dumbbell-flyes",
@@ -69,14 +94,20 @@
     "nameCs": "Rozpažky s jednoručkami",
     "nameDe": "Fliegende mit Kurzhanteln",
     "description": "An isolation movement that stretches and contracts the pecs through a wide arc.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Maintain a slight bend in the elbows throughout the movement."
+    "instructionSteps": [
+      "Maintain a slight bend in the elbows throughout the movement."
+    ]
   },
   {
     "slug": "cable-crossover",
@@ -84,14 +115,20 @@
     "nameCs": "Křížení kladek",
     "nameDe": "Kabelzug-Crossover",
     "description": "A cable isolation exercise that keeps constant tension on the chest through the full range.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Step forward into a staggered stance and bring the handles together with a slight forward lean."
+    "instructionSteps": [
+      "Step forward into a staggered stance and bring the handles together with a slight forward lean."
+    ]
   },
   {
     "slug": "push-up",
@@ -99,15 +136,21 @@
     "nameCs": "Klik",
     "nameDe": "Liegestütz",
     "description": "The fundamental bodyweight pressing exercise for chest, triceps, and core.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps",
       "Shoulders"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep your body in a straight line from head to heels."
+    "instructionSteps": [
+      "Keep your body in a straight line from head to heels."
+    ]
   },
   {
     "slug": "chest-dip",
@@ -115,15 +158,21 @@
     "nameCs": "Dip na hrudník",
     "nameDe": "Brust-Dip",
     "description": "A bodyweight dip performed with a forward torso lean to load the lower chest.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps",
       "Shoulders"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Lean forward to emphasize chest activation."
+    "instructionSteps": [
+      "Lean forward to emphasize chest activation."
+    ]
   },
   {
     "slug": "machine-chest-press",
@@ -131,14 +180,21 @@
     "nameCs": "Tlaky na stroji",
     "nameDe": "Brustpresse am Gerät",
     "description": "A guided pressing machine that lets beginners train the chest safely without a spotter.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Adjust the seat so handles align with mid-chest. Press without locking the elbows hard."
+    "instructionSteps": [
+      "Adjust the seat so handles align with mid-chest.",
+      "Press without locking the elbows hard."
+    ]
   },
   {
     "slug": "pec-deck-machine",
@@ -146,13 +202,18 @@
     "nameCs": "Pec deck stroj",
     "nameDe": "Butterfly-Maschine",
     "description": "A machine fly isolating the pecs with a fixed, supported movement path.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Chest"
     ],
-    "equipment": "Machine",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep a slight elbow bend and squeeze the pads together without shrugging the shoulders."
+    "instructionSteps": [
+      "Keep a slight elbow bend and squeeze the pads together without shrugging the shoulders."
+    ]
   },
   {
     "slug": "pull-up",
@@ -160,15 +221,21 @@
     "nameCs": "Shyb",
     "nameDe": "Klimmzug",
     "description": "The benchmark vertical pull — lifting your bodyweight from a dead hang to chin over the bar.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps",
       "Forearms"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Full range of motion — dead hang to chin over bar."
+    "instructionSteps": [
+      "Full range of motion — dead hang to chin over bar."
+    ]
   },
   {
     "slug": "lat-pulldown",
@@ -176,14 +243,20 @@
     "nameCs": "Stahování kladky",
     "nameDe": "Latzug",
     "description": "A cable machine pulldown that builds the lats and scales easily for any strength level.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Pull the bar to the upper chest while keeping the torso mostly upright — avoid swinging."
+    "instructionSteps": [
+      "Pull the bar to the upper chest while keeping the torso mostly upright — avoid swinging."
+    ]
   },
   {
     "slug": "barbell-bent-over-row",
@@ -191,15 +264,21 @@
     "nameCs": "Předklon s velkou činkou",
     "nameDe": "Vorgebeugtes Rudern mit Langhantel",
     "description": "A hip-hinged barbell row for building a thick, strong upper and mid back.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps",
       "LowerBack"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep a neutral spine and pull the bar to your lower chest."
+    "instructionSteps": [
+      "Keep a neutral spine and pull the bar to your lower chest."
+    ]
   },
   {
     "slug": "dumbbell-single-arm-row",
@@ -207,14 +286,20 @@
     "nameCs": "Jednoruční přítahy",
     "nameDe": "Einarmiges Rudern mit Kurzhantel",
     "description": "A supported one-arm dumbbell row that trains each side of the back independently.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Support yourself on a bench, keep the back flat, and row the dumbbell toward the hip."
+    "instructionSteps": [
+      "Support yourself on a bench, keep the back flat, and row the dumbbell toward the hip."
+    ]
   },
   {
     "slug": "seated-cable-row",
@@ -222,15 +307,21 @@
     "nameCs": "Přítahy na kladce vsedě",
     "nameDe": "Kabelrudern im Sitzen",
     "description": "A seated horizontal cable pull for mid-back thickness with constant cable tension.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps",
       "Traps"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Sit tall, pull the handle to the stomach, and squeeze the shoulder blades together."
+    "instructionSteps": [
+      "Sit tall, pull the handle to the stomach, and squeeze the shoulder blades together."
+    ]
   },
   {
     "slug": "conventional-deadlift",
@@ -238,16 +329,23 @@
     "nameCs": "Klasický mrtvý tah",
     "nameDe": "Konventionelles Kreuzheben",
     "description": "The heaviest full-posterior-chain lift — pulling a loaded barbell from the floor to lockout.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings",
       "Glutes",
       "LowerBack"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Advanced",
-    "techniqueNotes": "Maintain a neutral spine. Drive through your heels."
+    "instructionSteps": [
+      "Maintain a neutral spine.",
+      "Drive through your heels."
+    ]
   },
   {
     "slug": "sumo-deadlift",
@@ -255,16 +353,22 @@
     "nameCs": "Sumo mrtvý tah",
     "nameDe": "Sumo-Kreuzheben",
     "description": "A wide-stance deadlift variation that keeps the torso more upright and loads the hips and quads.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Quadriceps",
       "Hamstrings"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Advanced",
-    "techniqueNotes": "Take a wide stance with toes out, keep the chest up, and push the knees out over the toes."
+    "instructionSteps": [
+      "Take a wide stance with toes out, keep the chest up, and push the knees out over the toes."
+    ]
   },
   {
     "slug": "t-bar-row",
@@ -272,15 +376,21 @@
     "nameCs": "T-bar přítahy",
     "nameDe": "T-Bar Rudern",
     "description": "A landmine-style row allowing heavy loading with a stable, semi-supported torso angle.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps",
       "Traps"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Hinge to about 45°, keep the core braced, and drive the elbows back past the ribs."
+    "instructionSteps": [
+      "Hinge to about 45°, keep the core braced, and drive the elbows back past the ribs."
+    ]
   },
   {
     "slug": "overhead-press",
@@ -288,14 +398,20 @@
     "nameCs": "Tlak nad hlavu",
     "nameDe": "Schulterdrücken",
     "description": "The standing barbell press — the primary strength builder for the shoulders and triceps.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Brace your core and avoid excessive back arching."
+    "instructionSteps": [
+      "Brace your core and avoid excessive back arching."
+    ]
   },
   {
     "slug": "dumbbell-shoulder-press",
@@ -303,14 +419,20 @@
     "nameCs": "Tlak s jednoručkami nad hlavu",
     "nameDe": "Schulterdrücken mit Kurzhanteln",
     "description": "An overhead dumbbell press that trains each shoulder independently through a natural arc.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Press the dumbbells up and slightly together without flaring the ribs."
+    "instructionSteps": [
+      "Press the dumbbells up and slightly together without flaring the ribs."
+    ]
   },
   {
     "slug": "lateral-raise",
@@ -318,13 +440,18 @@
     "nameCs": "Upažování s jednoručkami",
     "nameDe": "Seitheben",
     "description": "The go-to isolation movement for wider shoulders, raising light dumbbells out to the sides.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Shoulders"
     ],
-    "equipment": "Dumbbells",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Slight bend in elbows, raise to shoulder height."
+    "instructionSteps": [
+      "Slight bend in elbows, raise to shoulder height."
+    ]
   },
   {
     "slug": "front-raise",
@@ -332,13 +459,18 @@
     "nameCs": "Předpažování s jednoručkami",
     "nameDe": "Frontheben",
     "description": "A dumbbell raise to the front that isolates the anterior deltoid.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Shoulders"
     ],
-    "equipment": "Dumbbells",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Raise to eye level with straight-ish arms and lower under control — no swinging."
+    "instructionSteps": [
+      "Raise to eye level with straight-ish arms and lower under control — no swinging."
+    ]
   },
   {
     "slug": "face-pull",
@@ -346,15 +478,21 @@
     "nameCs": "Face pull na kladce",
     "nameDe": "Face Pull am Kabelzug",
     "description": "A high cable pull toward the face that strengthens the rear delts and improves shoulder health.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Traps",
       "Back"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Pull the rope to your forehead with external rotation at the end."
+    "instructionSteps": [
+      "Pull the rope to your forehead with external rotation at the end."
+    ]
   },
   {
     "slug": "arnold-press",
@@ -362,14 +500,20 @@
     "nameCs": "Arnoldovy tlaky",
     "nameDe": "Arnold-Press",
     "description": "A rotating dumbbell press that works the deltoids through a longer range than a strict press.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Start palms facing you, rotate outward as you press, and reverse on the way down."
+    "instructionSteps": [
+      "Start palms facing you, rotate outward as you press, and reverse on the way down."
+    ]
   },
   {
     "slug": "reverse-pec-deck",
@@ -377,14 +521,20 @@
     "nameCs": "Zpětný pec deck",
     "nameDe": "Reverse Butterfly",
     "description": "A machine fly performed facing the pad to isolate the rear delts and upper back.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Back"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Lead with the elbows and stop when the arms are in line with the shoulders."
+    "instructionSteps": [
+      "Lead with the elbows and stop when the arms are in line with the shoulders."
+    ]
   },
   {
     "slug": "barbell-upright-row",
@@ -392,14 +542,20 @@
     "nameCs": "Vzpřímené přítahy s činkou",
     "nameDe": "Aufrechtes Rudern mit Langhantel",
     "description": "A vertical barbell pull along the body that hits the side delts and traps.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Traps"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Use a shoulder-width grip and pull no higher than chest level to spare the shoulders."
+    "instructionSteps": [
+      "Use a shoulder-width grip and pull no higher than chest level to spare the shoulders."
+    ]
   },
   {
     "slug": "barbell-curl",
@@ -407,14 +563,20 @@
     "nameCs": "Bicepsový zdvih s velkou činkou",
     "nameDe": "Langhantel-Curl",
     "description": "The classic straight-bar curl for overall biceps mass.",
-    "muscleGroups": [
-      "Biceps",
+    "mainMuscles": [
+      "Biceps"
+    ],
+    "alsoWorkedMuscles": [
       "Forearms"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep the elbows pinned at your sides and curl without swinging the torso."
+    "instructionSteps": [
+      "Keep the elbows pinned at your sides and curl without swinging the torso."
+    ]
   },
   {
     "slug": "dumbbell-curl",
@@ -422,14 +584,20 @@
     "nameCs": "Bicepsový zdvih s jednoručkami",
     "nameDe": "Kurzhantel-Curl",
     "description": "An alternating or simultaneous dumbbell curl with full supination for the biceps.",
-    "muscleGroups": [
-      "Biceps",
+    "mainMuscles": [
+      "Biceps"
+    ],
+    "alsoWorkedMuscles": [
       "Forearms"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Rotate the palm up as you curl and lower slowly through the full range."
+    "instructionSteps": [
+      "Rotate the palm up as you curl and lower slowly through the full range."
+    ]
   },
   {
     "slug": "hammer-curl",
@@ -437,14 +605,20 @@
     "nameCs": "Kladivový zdvih",
     "nameDe": "Hammer-Curl",
     "description": "A neutral-grip curl that targets the brachialis and forearms along with the biceps.",
-    "muscleGroups": [
-      "Biceps",
+    "mainMuscles": [
+      "Biceps"
+    ],
+    "alsoWorkedMuscles": [
       "Forearms"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep palms facing each other throughout the movement."
+    "instructionSteps": [
+      "Keep palms facing each other throughout the movement."
+    ]
   },
   {
     "slug": "incline-dumbbell-curl",
@@ -452,13 +626,18 @@
     "nameCs": "Bicepsový zdvih na šikmé lavici",
     "nameDe": "Schrägbank-Curl",
     "description": "A curl performed lying back on an incline bench, stretching the long head of the biceps.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Biceps"
     ],
-    "equipment": "Dumbbells",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Let the arms hang straight down and keep the elbows behind the torso as you curl."
+    "instructionSteps": [
+      "Let the arms hang straight down and keep the elbows behind the torso as you curl."
+    ]
   },
   {
     "slug": "cable-curl",
@@ -466,13 +645,18 @@
     "nameCs": "Bicepsový zdvih na kladce",
     "nameDe": "Kabelzug-Curl",
     "description": "A biceps curl on the low cable pulley with smooth, constant tension.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Biceps"
     ],
-    "equipment": "Machine",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Stand a step back from the pulley and keep the upper arms still throughout."
+    "instructionSteps": [
+      "Stand a step back from the pulley and keep the upper arms still throughout."
+    ]
   },
   {
     "slug": "concentration-curl",
@@ -480,13 +664,18 @@
     "nameCs": "Koncentrační zdvih",
     "nameDe": "Konzentrations-Curl",
     "description": "A seated single-arm curl braced against the thigh for a strict biceps peak contraction.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Biceps"
     ],
-    "equipment": "Dumbbells",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Brace the elbow on the inner thigh and squeeze hard at the top of each rep."
+    "instructionSteps": [
+      "Brace the elbow on the inner thigh and squeeze hard at the top of each rep."
+    ]
   },
   {
     "slug": "tricep-pushdown",
@@ -494,13 +683,18 @@
     "nameCs": "Tricepsové stahování na kladce",
     "nameDe": "Trizeps-Drücken am Kabelzug",
     "description": "The staple cable exercise for the triceps, pressing a bar or rope down to lockout.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Triceps"
     ],
-    "equipment": "Machine",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Pin the elbows to your sides and extend fully without leaning over the cable."
+    "instructionSteps": [
+      "Pin the elbows to your sides and extend fully without leaning over the cable."
+    ]
   },
   {
     "slug": "overhead-tricep-extension",
@@ -508,13 +702,18 @@
     "nameCs": "Tricepsové extenze nad hlavou",
     "nameDe": "Trizeps-Überkopfstrecken",
     "description": "A dumbbell extension from behind the head that stretches the long head of the triceps.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Triceps"
     ],
-    "equipment": "Dumbbells",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep the elbows close to the head and lower the weight behind you under control."
+    "instructionSteps": [
+      "Keep the elbows close to the head and lower the weight behind you under control."
+    ]
   },
   {
     "slug": "skull-crusher",
@@ -522,13 +721,18 @@
     "nameCs": "Francouzský tlak vleže",
     "nameDe": "Stirndrücken",
     "description": "A lying barbell extension lowering the bar toward the forehead to isolate the triceps.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Triceps"
     ],
-    "equipment": "Barbell",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Lower the bar to your forehead with controlled movement."
+    "instructionSteps": [
+      "Lower the bar to your forehead with controlled movement."
+    ]
   },
   {
     "slug": "close-grip-bench-press",
@@ -536,14 +740,20 @@
     "nameCs": "Bench press úzkým úchopem",
     "nameDe": "Enges Bankdrücken",
     "description": "A narrow-grip bench press that shifts the load onto the triceps while still training the chest.",
-    "muscleGroups": [
-      "Triceps",
+    "mainMuscles": [
+      "Triceps"
+    ],
+    "alsoWorkedMuscles": [
       "Chest"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Grip just inside shoulder width and keep the elbows tucked as you press."
+    "instructionSteps": [
+      "Grip just inside shoulder width and keep the elbows tucked as you press."
+    ]
   },
   {
     "slug": "tricep-dip",
@@ -551,15 +761,21 @@
     "nameCs": "Tricepsový dip",
     "nameDe": "Trizeps-Dip",
     "description": "An upright bodyweight dip that loads the triceps through a deep pressing range.",
-    "muscleGroups": [
-      "Triceps",
+    "mainMuscles": [
+      "Triceps"
+    ],
+    "alsoWorkedMuscles": [
       "Chest",
       "Shoulders"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep your torso upright to target triceps."
+    "instructionSteps": [
+      "Keep your torso upright to target triceps."
+    ]
   },
   {
     "slug": "diamond-push-up",
@@ -567,14 +783,20 @@
     "nameCs": "Diamantový klik",
     "nameDe": "Diamant-Liegestütz",
     "description": "A close-hand push-up variation that shifts the emphasis onto the triceps.",
-    "muscleGroups": [
-      "Triceps",
+    "mainMuscles": [
+      "Triceps"
+    ],
+    "alsoWorkedMuscles": [
       "Chest"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Form a diamond with thumbs and index fingers under the chest and keep the elbows tucked."
+    "instructionSteps": [
+      "Form a diamond with thumbs and index fingers under the chest and keep the elbows tucked."
+    ]
   },
   {
     "slug": "barbell-back-squat",
@@ -582,15 +804,21 @@
     "nameCs": "Dřep s velkou činkou",
     "nameDe": "Kniebeuge mit Langhantel",
     "description": "The king of lower-body lifts — a loaded squat building the quads, glutes, and trunk.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Hamstrings"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep knees tracking over toes and maintain a neutral spine."
+    "instructionSteps": [
+      "Keep knees tracking over toes and maintain a neutral spine."
+    ]
   },
   {
     "slug": "front-squat",
@@ -598,15 +826,21 @@
     "nameCs": "Přední dřep",
     "nameDe": "Frontbeugen",
     "description": "A squat with the bar racked on the front delts, demanding an upright torso and strong core.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Abs"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Advanced",
-    "techniqueNotes": "Keep elbows high to prevent the bar from rolling forward."
+    "instructionSteps": [
+      "Keep elbows high to prevent the bar from rolling forward."
+    ]
   },
   {
     "slug": "leg-press",
@@ -614,15 +848,21 @@
     "nameCs": "Leg press",
     "nameDe": "Beinpresse",
     "description": "A machine press that lets you load the legs heavily with the back fully supported.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Hamstrings"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Lower until the knees reach about 90° and never let the lower back peel off the pad."
+    "instructionSteps": [
+      "Lower until the knees reach about 90° and never let the lower back peel off the pad."
+    ]
   },
   {
     "slug": "walking-lunge",
@@ -630,15 +870,21 @@
     "nameCs": "Výpady s chůzí",
     "nameDe": "Ausfallschritte im Gehen",
     "description": "Alternating forward lunges that build single-leg strength, balance, and glute drive.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Hamstrings"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Step long enough that the front shin stays vertical, and drive up through the front heel."
+    "instructionSteps": [
+      "Step long enough that the front shin stays vertical, and drive up through the front heel."
+    ]
   },
   {
     "slug": "bulgarian-split-squat",
@@ -646,14 +892,20 @@
     "nameCs": "Bulharský dřep",
     "nameDe": "Bulgarische Kniebeuge",
     "description": "A rear-foot-elevated split squat that hammers each leg individually.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Elevate the rear foot on a bench and descend straight down, keeping the front knee stable."
+    "instructionSteps": [
+      "Elevate the rear foot on a bench and descend straight down, keeping the front knee stable."
+    ]
   },
   {
     "slug": "leg-extension",
@@ -661,13 +913,18 @@
     "nameCs": "Extenze nohou",
     "nameDe": "Beinstrecker",
     "description": "A machine isolation exercise for the quadriceps.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Quadriceps"
     ],
-    "equipment": "Machine",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Extend to a full squeeze at the top and lower with control — don't let the stack slam."
+    "instructionSteps": [
+      "Extend to a full squeeze at the top and lower with control — don't let the stack slam."
+    ]
   },
   {
     "slug": "leg-curl",
@@ -675,13 +932,18 @@
     "nameCs": "Zakopávání",
     "nameDe": "Beincurl",
     "description": "A machine isolation exercise flexing the knee against resistance to train the hamstrings.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Hamstrings"
     ],
-    "equipment": "Machine",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Curl the pad toward the glutes without lifting the hips off the bench."
+    "instructionSteps": [
+      "Curl the pad toward the glutes without lifting the hips off the bench."
+    ]
   },
   {
     "slug": "standing-calf-raise",
@@ -689,13 +951,18 @@
     "nameCs": "Výpony ve stoje",
     "nameDe": "Wadenheben im Stehen",
     "description": "A standing machine raise for the gastrocnemius through a full stretch and contraction.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Calves"
     ],
-    "equipment": "Machine",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Pause at the bottom stretch and rise all the way onto the balls of the feet."
+    "instructionSteps": [
+      "Pause at the bottom stretch and rise all the way onto the balls of the feet."
+    ]
   },
   {
     "slug": "barbell-hip-thrust",
@@ -703,14 +970,20 @@
     "nameCs": "Hip thrust s činkou",
     "nameDe": "Hip Thrust mit Langhantel",
     "description": "A barbell-loaded hip extension off a bench — the most direct heavy glute builder.",
-    "muscleGroups": [
-      "Glutes",
+    "mainMuscles": [
+      "Glutes"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Drive through your heels and squeeze glutes at the top."
+    "instructionSteps": [
+      "Drive through your heels and squeeze glutes at the top."
+    ]
   },
   {
     "slug": "romanian-deadlift",
@@ -718,15 +991,21 @@
     "nameCs": "Rumunský mrtvý tah",
     "nameDe": "Rumänisches Kreuzheben",
     "description": "A stiff-legged barbell hinge that loads the hamstrings and glutes through a deep stretch.",
-    "muscleGroups": [
-      "Hamstrings",
+    "mainMuscles": [
+      "Hamstrings"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "LowerBack"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Maintain a slight knee bend and hinge at the hips."
+    "instructionSteps": [
+      "Maintain a slight knee bend and hinge at the hips."
+    ]
   },
   {
     "slug": "glute-bridge",
@@ -734,14 +1013,20 @@
     "nameCs": "Gluteový most",
     "nameDe": "Gesäßbrücke",
     "description": "A floor-based hip extension that teaches glute activation with just bodyweight.",
-    "muscleGroups": [
-      "Glutes",
+    "mainMuscles": [
+      "Glutes"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Push through the heels, lift the hips to a straight line, and squeeze at the top."
+    "instructionSteps": [
+      "Push through the heels, lift the hips to a straight line, and squeeze at the top."
+    ]
   },
   {
     "slug": "cable-pull-through",
@@ -749,14 +1034,20 @@
     "nameCs": "Přítah mezi nohama na kladce",
     "nameDe": "Kabelzug Pull-Through",
     "description": "A cable hip hinge pulling the rope between the legs — great for grooving the hinge pattern.",
-    "muscleGroups": [
-      "Glutes",
+    "mainMuscles": [
+      "Glutes"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Face away from the pulley, hinge back with soft knees, and snap the hips forward."
+    "instructionSteps": [
+      "Face away from the pulley, hinge back with soft knees, and snap the hips forward."
+    ]
   },
   {
     "slug": "kettlebell-swing",
@@ -764,15 +1055,21 @@
     "nameCs": "Švih s kettlebellem",
     "nameDe": "Kettlebell-Swing",
     "description": "An explosive kettlebell hinge swinging the bell to chest height — power and conditioning in one.",
-    "muscleGroups": [
-      "Glutes",
+    "mainMuscles": [
+      "Glutes"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings",
       "LowerBack"
     ],
-    "equipment": "Kettlebell",
+    "equipment": [
+      "Kettlebell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Power comes from the hip hinge, not the arms."
+    "instructionSteps": [
+      "Power comes from the hip hinge, not the arms."
+    ]
   },
   {
     "slug": "good-morning",
@@ -780,15 +1077,21 @@
     "nameCs": "Good morning",
     "nameDe": "Good Morning",
     "description": "A barbell hinge with the bar on the back that strengthens the hamstrings and spinal erectors.",
-    "muscleGroups": [
-      "Hamstrings",
+    "mainMuscles": [
+      "Hamstrings"
+    ],
+    "alsoWorkedMuscles": [
       "LowerBack",
       "Glutes"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep the back flat and hinge only as far as your hamstrings allow — start light."
+    "instructionSteps": [
+      "Keep the back flat and hinge only as far as your hamstrings allow — start light."
+    ]
   },
   {
     "slug": "plank",
@@ -796,14 +1099,21 @@
     "nameCs": "Prkno",
     "nameDe": "Unterarmstütz",
     "description": "The fundamental isometric core hold on the forearms.",
-    "muscleGroups": [
-      "Abs",
+    "mainMuscles": [
+      "Abs"
+    ],
+    "alsoWorkedMuscles": [
       "Obliques"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep your body in a straight line. Do not let hips sag."
+    "instructionSteps": [
+      "Keep your body in a straight line.",
+      "Do not let hips sag."
+    ]
   },
   {
     "slug": "crunch",
@@ -811,13 +1121,18 @@
     "nameCs": "Zkracovačky",
     "nameDe": "Crunch",
     "description": "A short-range spinal flexion exercise isolating the abdominals.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Abs"
     ],
-    "equipment": "Bodyweight",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Curl the ribs toward the pelvis and keep the lower back on the floor."
+    "instructionSteps": [
+      "Curl the ribs toward the pelvis and keep the lower back on the floor."
+    ]
   },
   {
     "slug": "hanging-leg-raise",
@@ -825,14 +1140,20 @@
     "nameCs": "Zvedání nohou ve visu",
     "nameDe": "Beinheben im Hang",
     "description": "A hanging core exercise raising the legs toward the bar — demanding and highly effective.",
-    "muscleGroups": [
-      "Abs",
+    "mainMuscles": [
+      "Abs"
+    ],
+    "alsoWorkedMuscles": [
       "Obliques"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Avoid swinging — use controlled movement."
+    "instructionSteps": [
+      "Avoid swinging — use controlled movement."
+    ]
   },
   {
     "slug": "russian-twist",
@@ -840,14 +1161,20 @@
     "nameCs": "Ruský twist",
     "nameDe": "Russischer Twist",
     "description": "A seated rotational exercise for the obliques, twisting side to side with feet elevated.",
-    "muscleGroups": [
-      "Obliques",
+    "mainMuscles": [
+      "Obliques"
+    ],
+    "alsoWorkedMuscles": [
       "Abs"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Lean back to about 45°, rotate from the trunk, and keep the chest tall."
+    "instructionSteps": [
+      "Lean back to about 45°, rotate from the trunk, and keep the chest tall."
+    ]
   },
   {
     "slug": "ab-wheel-rollout",
@@ -855,15 +1182,21 @@
     "nameCs": "Kolečko na břicho",
     "nameDe": "Ab-Roller",
     "description": "A rollout with the ab wheel that trains the core to resist extension through a long lever.",
-    "muscleGroups": [
-      "Abs",
+    "mainMuscles": [
+      "Abs"
+    ],
+    "alsoWorkedMuscles": [
       "Obliques",
       "Shoulders"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Roll out only as far as you can without the hips sagging, then pull back with the abs."
+    "instructionSteps": [
+      "Roll out only as far as you can without the hips sagging, then pull back with the abs."
+    ]
   },
   {
     "slug": "cable-woodchop",
@@ -871,14 +1204,20 @@
     "nameCs": "Dřevorubec na kladce",
     "nameDe": "Kabelzug-Holzhacken",
     "description": "A diagonal cable rotation from high to low that builds rotational core strength.",
-    "muscleGroups": [
-      "Obliques",
+    "mainMuscles": [
+      "Obliques"
+    ],
+    "alsoWorkedMuscles": [
       "Abs"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Rotate through the trunk and hips with straight-ish arms — don't just pull with the shoulders."
+    "instructionSteps": [
+      "Rotate through the trunk and hips with straight-ish arms — don't just pull with the shoulders."
+    ]
   },
   {
     "slug": "treadmill-running",
@@ -886,15 +1225,21 @@
     "nameCs": "Běh na páse",
     "nameDe": "Laufband-Laufen",
     "description": "Steady-state or interval running on the treadmill for aerobic conditioning.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings",
       "Calves"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Cardio",
     "difficulty": "Beginner",
-    "techniqueNotes": "Run tall with a slight forward lean and land under your hips, not out in front."
+    "instructionSteps": [
+      "Run tall with a slight forward lean and land under your hips, not out in front."
+    ]
   },
   {
     "slug": "outdoor-running",
@@ -902,15 +1247,21 @@
     "nameCs": "Běh venku",
     "nameDe": "Laufen im Freien",
     "description": "Running outdoors — the simplest way to build an aerobic base.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings",
       "Calves"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Cardio",
     "difficulty": "Beginner",
-    "techniqueNotes": "Build volume gradually and keep most runs at a conversational pace."
+    "instructionSteps": [
+      "Build volume gradually and keep most runs at a conversational pace."
+    ]
   },
   {
     "slug": "stationary-cycling",
@@ -918,15 +1269,21 @@
     "nameCs": "Jízda na stacionárním kole",
     "nameDe": "Radfahren am Ergometer",
     "description": "Low-impact cardio on the exercise bike, ideal for warm-ups or long aerobic work.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings",
       "Calves"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Cardio",
     "difficulty": "Beginner",
-    "techniqueNotes": "Set saddle height so the knee keeps a slight bend at the bottom of the pedal stroke."
+    "instructionSteps": [
+      "Set saddle height so the knee keeps a slight bend at the bottom of the pedal stroke."
+    ]
   },
   {
     "slug": "rowing-machine",
@@ -934,15 +1291,21 @@
     "nameCs": "Veslařský trenažér",
     "nameDe": "Rudergerät",
     "description": "Full-body cardio on the rower combining leg drive, hip swing, and arm pull.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps",
       "Hamstrings"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Cardio",
     "difficulty": "Beginner",
-    "techniqueNotes": "Drive with legs first, then lean back, then pull arms."
+    "instructionSteps": [
+      "Drive with legs first, then lean back, then pull arms."
+    ]
   },
   {
     "slug": "jump-rope",
@@ -950,14 +1313,20 @@
     "nameCs": "Švihadlo",
     "nameDe": "Seilspringen",
     "description": "Rope skipping for footwork, coordination, and quick-hit conditioning.",
-    "muscleGroups": [
-      "Calves",
+    "mainMuscles": [
+      "Calves"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Cardio",
     "difficulty": "Beginner",
-    "techniqueNotes": "Jump just high enough to clear the rope and spin it from the wrists, not the arms."
+    "instructionSteps": [
+      "Jump just high enough to clear the rope and spin it from the wrists, not the arms."
+    ]
   },
   {
     "slug": "burpee",
@@ -965,13 +1334,18 @@
     "nameCs": "Burpee",
     "nameDe": "Burpee",
     "description": "The full-body conditioning staple — squat, kick back, push-up, and jump in one rep.",
-    "muscleGroups": [
+    "mainMuscles": [
       "FullBody"
     ],
-    "equipment": "Bodyweight",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Cardio",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Move fluidly through the sequence and fully extend the hips on the jump."
+    "instructionSteps": [
+      "Move fluidly through the sequence and fully extend the hips on the jump."
+    ]
   },
   {
     "slug": "mountain-climber",
@@ -979,15 +1353,21 @@
     "nameCs": "Horolezec",
     "nameDe": "Bergsteiger",
     "description": "A plank-position running motion driving the knees to the chest for core-heavy conditioning.",
-    "muscleGroups": [
-      "Abs",
+    "mainMuscles": [
+      "Abs"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps",
       "Shoulders"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Cardio",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep the hips low and level while the knees drive alternately toward the chest."
+    "instructionSteps": [
+      "Keep the hips low and level while the knees drive alternately toward the chest."
+    ]
   },
   {
     "slug": "battle-ropes",
@@ -995,15 +1375,21 @@
     "nameCs": "Battle ropes",
     "nameDe": "Battle Ropes",
     "description": "Alternating or double-arm rope waves for upper-body power endurance.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Abs",
       "Back"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Cardio",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Sit into a quarter squat, brace the core, and drive waves from the shoulders."
+    "instructionSteps": [
+      "Sit into a quarter squat, brace the core, and drive waves from the shoulders."
+    ]
   },
   {
     "slug": "hip-flexor-stretch",
@@ -1011,14 +1397,20 @@
     "nameCs": "Protažení flexorů kyčle",
     "nameDe": "Hüftbeuger-Dehnung",
     "description": "A half-kneeling stretch that opens the hip flexors after long sitting or heavy leg work.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Tuck the pelvis and squeeze the rear glute before shifting forward — don't arch the lower back."
+    "instructionSteps": [
+      "Tuck the pelvis and squeeze the rear glute before shifting forward — don't arch the lower back."
+    ]
   },
   {
     "slug": "shoulder-dislocates",
@@ -1026,13 +1418,18 @@
     "nameCs": "Protažení ramen s tyčí",
     "nameDe": "Schulterdislokation",
     "description": "A shoulder mobility drill passing a stick overhead from front to back in a wide grip.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Shoulders"
     ],
-    "equipment": "None",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Use a wide grip and perform the movement slowly."
+    "instructionSteps": [
+      "Use a wide grip and perform the movement slowly."
+    ]
   },
   {
     "slug": "foam-rolling-back",
@@ -1040,14 +1437,20 @@
     "nameCs": "Válcování zad na pěnovém válci",
     "nameDe": "Faszienrolle — Rücken",
     "description": "Self-myofascial release for the mid and upper back using a foam roller.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "LowerBack"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Roll slowly from mid to upper back, pausing on tender spots — avoid rolling the lower back hard."
+    "instructionSteps": [
+      "Roll slowly from mid to upper back, pausing on tender spots — avoid rolling the lower back hard."
+    ]
   },
   {
     "slug": "cat-cow-stretch",
@@ -1055,14 +1458,20 @@
     "nameCs": "Kočka-kráva",
     "nameDe": "Katze-Kuh-Übung",
     "description": "A gentle spinal mobility flow alternating between flexion and extension on all fours.",
-    "muscleGroups": [
-      "LowerBack",
+    "mainMuscles": [
+      "LowerBack"
+    ],
+    "alsoWorkedMuscles": [
       "Abs"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Move segment by segment with the breath — exhale into the cat, inhale into the cow."
+    "instructionSteps": [
+      "Move segment by segment with the breath — exhale into the cat, inhale into the cow."
+    ]
   },
   {
     "slug": "pigeon-stretch",
@@ -1070,14 +1479,20 @@
     "nameCs": "Holubí pozice",
     "nameDe": "Taubenstellung",
     "description": "A deep hip-opening stretch for the glutes and external rotators.",
-    "muscleGroups": [
-      "Glutes",
+    "mainMuscles": [
+      "Glutes"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Square the hips to the floor and fold forward only as far as comfortable."
+    "instructionSteps": [
+      "Square the hips to the floor and fold forward only as far as comfortable."
+    ]
   },
   {
     "slug": "thoracic-spine-rotation",
@@ -1085,14 +1500,20 @@
     "nameCs": "Rotace hrudní páteře",
     "nameDe": "Brustwirbelsäulen-Rotation",
     "description": "A quadruped rotation drill restoring rotation in the upper back.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Obliques"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Place a hand behind the head and rotate the elbow toward the ceiling, following with the eyes."
+    "instructionSteps": [
+      "Place a hand behind the head and rotate the elbow toward the ceiling, following with the eyes."
+    ]
   },
   {
     "slug": "jumping-jacks",
@@ -1100,13 +1521,18 @@
     "nameCs": "Jumping jacks",
     "nameDe": "Hampelmann",
     "description": "A classic full-body warm-up jump raising the heart rate and mobilizing the shoulders and hips.",
-    "muscleGroups": [
+    "mainMuscles": [
       "FullBody"
     ],
-    "equipment": "None",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "None"
+    ],
     "category": "Warmup",
     "difficulty": "Beginner",
-    "techniqueNotes": "Land softly on the balls of the feet and keep a steady rhythm."
+    "instructionSteps": [
+      "Land softly on the balls of the feet and keep a steady rhythm."
+    ]
   },
   {
     "slug": "arm-circles",
@@ -1114,13 +1540,18 @@
     "nameCs": "Kroužení pažemi",
     "nameDe": "Armkreisen",
     "description": "Controlled forward and backward arm circles to warm up the shoulder joints.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Shoulders"
     ],
-    "equipment": "None",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "None"
+    ],
     "category": "Warmup",
     "difficulty": "Beginner",
-    "techniqueNotes": "Start with small circles and gradually increase the diameter in both directions."
+    "instructionSteps": [
+      "Start with small circles and gradually increase the diameter in both directions."
+    ]
   },
   {
     "slug": "high-knees",
@@ -1128,14 +1559,20 @@
     "nameCs": "Vysoká kolena",
     "nameDe": "Kniehebelauf",
     "description": "Running in place driving the knees to hip height — a quick pulse-raiser.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Abs"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Warmup",
     "difficulty": "Beginner",
-    "techniqueNotes": "Stay tall, drive the knees up fast, and pump the arms in rhythm."
+    "instructionSteps": [
+      "Stay tall, drive the knees up fast, and pump the arms in rhythm."
+    ]
   },
   {
     "slug": "leg-swings",
@@ -1143,15 +1580,21 @@
     "nameCs": "Kmitání nohou",
     "nameDe": "Beinschwingen",
     "description": "Dynamic front-to-back and side-to-side leg swings to prep the hips for training.",
-    "muscleGroups": [
-      "Hamstrings",
+    "mainMuscles": [
+      "Hamstrings"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps",
       "Glutes"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Warmup",
     "difficulty": "Beginner",
-    "techniqueNotes": "Hold onto support, keep the torso tall, and let the leg swing loose through a growing range."
+    "instructionSteps": [
+      "Hold onto support, keep the torso tall, and let the leg swing loose through a growing range."
+    ]
   },
   {
     "slug": "power-clean",
@@ -1159,15 +1602,21 @@
     "nameCs": "Silový přemístění",
     "nameDe": "Umsetzen",
     "description": "An explosive barbell pull from the floor caught on the shoulders in a quarter squat.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Traps"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Technique",
     "difficulty": "Advanced",
-    "techniqueNotes": "Explosive triple extension of ankles, knees, and hips."
+    "instructionSteps": [
+      "Explosive triple extension of ankles, knees, and hips."
+    ]
   },
   {
     "slug": "barbell-snatch",
@@ -1175,15 +1624,22 @@
     "nameCs": "Trh s velkou činkou",
     "nameDe": "Reißen",
     "description": "The Olympic snatch — moving the bar from floor to overhead in one explosive movement.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders",
       "Glutes"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Technique",
     "difficulty": "Advanced",
-    "techniqueNotes": "Requires excellent shoulder mobility. Start with an empty barbell."
+    "instructionSteps": [
+      "Requires excellent shoulder mobility.",
+      "Start with an empty barbell."
+    ]
   },
   {
     "slug": "turkish-get-up",
@@ -1191,15 +1647,21 @@
     "nameCs": "Turecké vstávání",
     "nameDe": "Turkish Get-Up",
     "description": "A slow, multi-step rise from lying to standing while holding a kettlebell overhead.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders",
       "Abs"
     ],
-    "equipment": "Kettlebell",
+    "equipment": [
+      "Kettlebell"
+    ],
     "category": "Technique",
     "difficulty": "Advanced",
-    "techniqueNotes": "Keep eyes on the kettlebell throughout the movement."
+    "instructionSteps": [
+      "Keep eyes on the kettlebell throughout the movement."
+    ]
   },
   {
     "slug": "muscle-up",
@@ -1207,15 +1669,22 @@
     "nameCs": "Muscle-up",
     "nameDe": "Muscle-Up",
     "description": "A pull-up that transitions over the bar into a dip — the gymnastic strength benchmark.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Chest",
       "Triceps"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Technique",
     "difficulty": "Advanced",
-    "techniqueNotes": "Requires strong pull-ups and dips. Use a kipping motion to learn."
+    "instructionSteps": [
+      "Requires strong pull-ups and dips.",
+      "Use a kipping motion to learn."
+    ]
   },
   {
     "slug": "barbell-wrist-curl",
@@ -1223,13 +1692,18 @@
     "nameCs": "Zápěstní zdvih s velkou činkou",
     "nameDe": "Handgelenkcurl mit Langhantel",
     "description": "A seated barbell curl of the wrists that isolates the forearm flexors.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Forearms"
     ],
-    "equipment": "Barbell",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Rest the forearms on the thighs, palms up, and curl the wrists through a full range."
+    "instructionSteps": [
+      "Rest the forearms on the thighs, palms up, and curl the wrists through a full range."
+    ]
   },
   {
     "slug": "reverse-barbell-curl",
@@ -1237,14 +1711,20 @@
     "nameCs": "Obrácený bicepsový zdvih",
     "nameDe": "Reverse Curl mit Langhantel",
     "description": "An overhand-grip barbell curl emphasizing the forearm extensors and brachioradialis.",
-    "muscleGroups": [
-      "Forearms",
+    "mainMuscles": [
+      "Forearms"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Use a pronated grip, keep the wrists straight, and curl without swinging."
+    "instructionSteps": [
+      "Use a pronated grip, keep the wrists straight, and curl without swinging."
+    ]
   },
   {
     "slug": "farmers-carry",
@@ -1252,15 +1732,21 @@
     "nameCs": "Farmářská chůze",
     "nameDe": "Farmers Walk",
     "description": "Walking with heavy kettlebells at your sides — grip, traps, and core in one drill.",
-    "muscleGroups": [
-      "Forearms",
+    "mainMuscles": [
+      "Forearms"
+    ],
+    "alsoWorkedMuscles": [
       "Traps",
       "Abs"
     ],
-    "equipment": "Kettlebell",
+    "equipment": [
+      "Kettlebell"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Stand tall, brace the core, and take short, controlled steps without leaning."
+    "instructionSteps": [
+      "Stand tall, brace the core, and take short, controlled steps without leaning."
+    ]
   },
   {
     "slug": "dead-hang",
@@ -1268,15 +1754,21 @@
     "nameCs": "Vis na hrazdě",
     "nameDe": "Passives Hängen",
     "description": "A passive hang from the pull-up bar building grip endurance and decompressing the shoulders.",
-    "muscleGroups": [
-      "Forearms",
+    "mainMuscles": [
+      "Forearms"
+    ],
+    "alsoWorkedMuscles": [
       "Back",
       "Shoulders"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Grip the bar shoulder-width, relax into the hang, and breathe — build time gradually."
+    "instructionSteps": [
+      "Grip the bar shoulder-width, relax into the hang, and breathe — build time gradually."
+    ]
   },
   {
     "slug": "nordic-hamstring-curl",
@@ -1284,14 +1776,20 @@
     "nameCs": "Nordický zákop",
     "nameDe": "Nordic Hamstring Curl",
     "description": "A brutal eccentric knee flexion with anchored ankles, lowering the body forward under control.",
-    "muscleGroups": [
-      "Hamstrings",
+    "mainMuscles": [
+      "Hamstrings"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Advanced",
-    "techniqueNotes": "Anchor the ankles, keep the hips extended, and lower as slowly as possible — push back up if needed."
+    "instructionSteps": [
+      "Anchor the ankles, keep the hips extended, and lower as slowly as possible — push back up if needed."
+    ]
   },
   {
     "slug": "dumbbell-romanian-deadlift",
@@ -1299,15 +1797,21 @@
     "nameCs": "Rumunský mrtvý tah s jednoručkami",
     "nameDe": "Rumänisches Kreuzheben mit Kurzhanteln",
     "description": "A dumbbell hip hinge stretching the hamstrings — beginner-friendly and knee-light.",
-    "muscleGroups": [
-      "Hamstrings",
+    "mainMuscles": [
+      "Hamstrings"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "LowerBack"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Slide the dumbbells down the thighs with a flat back until you feel the hamstring stretch."
+    "instructionSteps": [
+      "Slide the dumbbells down the thighs with a flat back until you feel the hamstring stretch."
+    ]
   },
   {
     "slug": "seated-calf-raise",
@@ -1315,13 +1819,18 @@
     "nameCs": "Výpony vsedě",
     "nameDe": "Wadenheben im Sitzen",
     "description": "A seated machine raise that targets the soleus with the knees bent.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Calves"
     ],
-    "equipment": "Machine",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Use a full range with a pause at the bottom stretch; keep reps slow and controlled."
+    "instructionSteps": [
+      "Use a full range with a pause at the bottom stretch; keep reps slow and controlled."
+    ]
   },
   {
     "slug": "single-leg-calf-raise",
@@ -1329,13 +1838,18 @@
     "nameCs": "Výpony na jedné noze",
     "nameDe": "Einbeiniges Wadenheben",
     "description": "A unilateral bodyweight calf raise off a step for strength and ankle stability.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Calves"
     ],
-    "equipment": "Bodyweight",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Stand on the ball of one foot on a step, lower to a deep stretch, and rise to full height."
+    "instructionSteps": [
+      "Stand on the ball of one foot on a step, lower to a deep stretch, and rise to full height."
+    ]
   },
   {
     "slug": "dumbbell-calf-raise",
@@ -1343,13 +1857,18 @@
     "nameCs": "Výpony s jednoručkami",
     "nameDe": "Wadenheben mit Kurzhanteln",
     "description": "A standing calf raise loaded with dumbbells held at the sides.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Calves"
     ],
-    "equipment": "Dumbbells",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Rise onto the balls of the feet, pause at the top, and lower slowly."
+    "instructionSteps": [
+      "Rise onto the balls of the feet, pause at the top, and lower slowly."
+    ]
   },
   {
     "slug": "side-plank",
@@ -1357,14 +1876,20 @@
     "nameCs": "Boční prkno",
     "nameDe": "Seitstütz",
     "description": "An isometric side hold on one forearm building lateral core strength.",
-    "muscleGroups": [
-      "Obliques",
+    "mainMuscles": [
+      "Obliques"
+    ],
+    "alsoWorkedMuscles": [
       "Abs"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Stack the feet, lift the hips to a straight line, and don't let them drop."
+    "instructionSteps": [
+      "Stack the feet, lift the hips to a straight line, and don't let them drop."
+    ]
   },
   {
     "slug": "dumbbell-side-bend",
@@ -1372,13 +1897,18 @@
     "nameCs": "Úklony s jednoručkou",
     "nameDe": "Seitbeugen mit Kurzhantel",
     "description": "A standing lateral flexion with a single dumbbell isolating the obliques.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Obliques"
     ],
-    "equipment": "Dumbbells",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Hold one dumbbell, bend strictly sideways, and pull back up with the opposite obliques."
+    "instructionSteps": [
+      "Hold one dumbbell, bend strictly sideways, and pull back up with the opposite obliques."
+    ]
   },
   {
     "slug": "back-extension",
@@ -1386,15 +1916,21 @@
     "nameCs": "Hyperextenze",
     "nameDe": "Rückenstrecken",
     "description": "Trunk extensions on the hyperextension bench for the erectors, glutes, and hamstrings.",
-    "muscleGroups": [
-      "LowerBack",
+    "mainMuscles": [
+      "LowerBack"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Hamstrings"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Hinge over the pad, rise until the body forms a straight line, and avoid overextending."
+    "instructionSteps": [
+      "Hinge over the pad, rise until the body forms a straight line, and avoid overextending."
+    ]
   },
   {
     "slug": "superman",
@@ -1402,14 +1938,20 @@
     "nameCs": "Superman",
     "nameDe": "Superman",
     "description": "A floor hold lifting arms and legs off the ground to strengthen the posterior chain.",
-    "muscleGroups": [
-      "LowerBack",
+    "mainMuscles": [
+      "LowerBack"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Lift arms and legs a few centimeters, hold briefly, and keep the neck neutral."
+    "instructionSteps": [
+      "Lift arms and legs a few centimeters, hold briefly, and keep the neck neutral."
+    ]
   },
   {
     "slug": "bird-dog",
@@ -1417,15 +1959,21 @@
     "nameCs": "Ptačí pes",
     "nameDe": "Bird Dog",
     "description": "A quadruped drill extending the opposite arm and leg to build core stability.",
-    "muscleGroups": [
-      "LowerBack",
+    "mainMuscles": [
+      "LowerBack"
+    ],
+    "alsoWorkedMuscles": [
       "Abs",
       "Glutes"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Extend the opposite arm and leg without letting the hips or lower back rotate."
+    "instructionSteps": [
+      "Extend the opposite arm and leg without letting the hips or lower back rotate."
+    ]
   },
   {
     "slug": "barbell-shrug",
@@ -1433,13 +1981,18 @@
     "nameCs": "Krčení ramen s velkou činkou",
     "nameDe": "Schulterheben mit Langhantel",
     "description": "A heavy barbell shrug isolating the upper trapezius.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Traps"
     ],
-    "equipment": "Barbell",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Shrug straight up toward the ears, pause, and lower slowly — no rolling."
+    "instructionSteps": [
+      "Shrug straight up toward the ears, pause, and lower slowly — no rolling."
+    ]
   },
   {
     "slug": "dumbbell-shrug",
@@ -1447,13 +2000,18 @@
     "nameCs": "Krčení ramen s jednoručkami",
     "nameDe": "Schulterheben mit Kurzhanteln",
     "description": "A dumbbell shrug with a neutral grip and a longer range than the barbell version.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Traps"
     ],
-    "equipment": "Dumbbells",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Let the dumbbells hang at the sides, shrug high, and control the descent."
+    "instructionSteps": [
+      "Let the dumbbells hang at the sides, shrug high, and control the descent."
+    ]
   },
   {
     "slug": "kettlebell-high-pull",
@@ -1461,15 +2019,21 @@
     "nameCs": "Vysoký přítah s kettlebellem",
     "nameDe": "Kettlebell High Pull",
     "description": "An explosive kettlebell pull from the swing to chest height, driving the elbow high and outside.",
-    "muscleGroups": [
-      "Traps",
+    "mainMuscles": [
+      "Traps"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders",
       "Glutes"
     ],
-    "equipment": "Kettlebell",
+    "equipment": [
+      "Kettlebell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Snap the hips like a swing, then pull the elbow high and outside — the bell stays close."
+    "instructionSteps": [
+      "Snap the hips like a swing, then pull the elbow high and outside — the bell stays close."
+    ]
   },
   {
     "slug": "barbell-thruster",
@@ -1477,15 +2041,21 @@
     "nameCs": "Thruster s velkou činkou",
     "nameDe": "Thruster mit Langhantel",
     "description": "A front squat flowing directly into an overhead press — a full-body power and conditioning lift.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps",
       "Shoulders"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Strength",
     "difficulty": "Advanced",
-    "techniqueNotes": "Ride the squat's momentum straight into the press; keep the bar close to the face on the way up."
+    "instructionSteps": [
+      "Ride the squat's momentum straight into the press; keep the bar close to the face on the way up."
+    ]
   },
   {
     "slug": "dumbbell-thruster",
@@ -1493,15 +2063,21 @@
     "nameCs": "Thruster s jednoručkami",
     "nameDe": "Thruster mit Kurzhanteln",
     "description": "The dumbbell version of the thruster — squat to overhead press in one fluid motion.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps",
       "Shoulders"
     ],
-    "equipment": "Dumbbells",
+    "equipment": [
+      "Dumbbells"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Hold the dumbbells at the shoulders, squat deep, and drive them overhead as you stand."
+    "instructionSteps": [
+      "Hold the dumbbells at the shoulders, squat deep, and drive them overhead as you stand."
+    ]
   },
   {
     "slug": "kettlebell-clean-and-press",
@@ -1509,15 +2085,21 @@
     "nameCs": "Přemístění a tlak s kettlebellem",
     "nameDe": "Kettlebell Clean and Press",
     "description": "A single-kettlebell clean to the rack followed by a strict or push press overhead.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders",
       "Glutes"
     ],
-    "equipment": "Kettlebell",
+    "equipment": [
+      "Kettlebell"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep the bell close on the clean so it rolls gently onto the forearm, then press with a braced core."
+    "instructionSteps": [
+      "Keep the bell close on the clean so it rolls gently onto the forearm, then press with a braced core."
+    ]
   },
   {
     "slug": "trx-row",
@@ -1525,14 +2107,20 @@
     "nameCs": "Přítahy na TRX",
     "nameDe": "TRX-Rudern",
     "description": "A suspension row at an adjustable body angle — scalable horizontal pulling for any level.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps"
     ],
-    "equipment": "TRX",
+    "equipment": [
+      "TRX"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep the body rigid like a plank and pull the chest to the handles; walk the feet back to progress."
+    "instructionSteps": [
+      "Keep the body rigid like a plank and pull the chest to the handles; walk the feet back to progress."
+    ]
   },
   {
     "slug": "trx-chest-press",
@@ -1540,15 +2128,21 @@
     "nameCs": "Tlaky na TRX",
     "nameDe": "TRX-Brustdrücken",
     "description": "A suspended push-up with the hands in straps, adding an instability challenge to the press.",
-    "muscleGroups": [
-      "Chest",
+    "mainMuscles": [
+      "Chest"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps",
       "Shoulders"
     ],
-    "equipment": "TRX",
+    "equipment": [
+      "TRX"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Lean into the straps, keep the core braced, and press back to the start without shrugging."
+    "instructionSteps": [
+      "Lean into the straps, keep the core braced, and press back to the start without shrugging."
+    ]
   },
   {
     "slug": "trx-squat",
@@ -1556,14 +2150,20 @@
     "nameCs": "Dřep s TRX",
     "nameDe": "TRX-Kniebeuge",
     "description": "A strap-assisted squat that lets beginners groove a deep, upright squat pattern safely.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes"
     ],
-    "equipment": "TRX",
+    "equipment": [
+      "TRX"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Hold the handles lightly for balance, sit deep between the heels, and drive up through the whole foot."
+    "instructionSteps": [
+      "Hold the handles lightly for balance, sit deep between the heels, and drive up through the whole foot."
+    ]
   },
   {
     "slug": "trx-hamstring-curl",
@@ -1571,15 +2171,21 @@
     "nameCs": "Zakopávání na TRX",
     "nameDe": "TRX-Beincurl",
     "description": "A supine leg curl with heels in the straps, combining hip extension and knee flexion.",
-    "muscleGroups": [
-      "Hamstrings",
+    "mainMuscles": [
+      "Hamstrings"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Abs"
     ],
-    "equipment": "TRX",
+    "equipment": [
+      "TRX"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Bridge the hips up first, then curl the heels toward the glutes without dropping the hips."
+    "instructionSteps": [
+      "Bridge the hips up first, then curl the heels toward the glutes without dropping the hips."
+    ]
   },
   {
     "slug": "trx-pike",
@@ -1587,14 +2193,20 @@
     "nameCs": "Pike na TRX",
     "nameDe": "TRX-Pike",
     "description": "A suspended pike from a plank position, driving the hips to the ceiling with feet in the straps.",
-    "muscleGroups": [
-      "Abs",
+    "mainMuscles": [
+      "Abs"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders"
     ],
-    "equipment": "TRX",
+    "equipment": [
+      "TRX"
+    ],
     "category": "Strength",
     "difficulty": "Advanced",
-    "techniqueNotes": "From a strong plank, pike the hips up over the shoulders with straight legs, then return with control."
+    "instructionSteps": [
+      "From a strong plank, pike the hips up over the shoulders with straight legs, then return with control."
+    ]
   },
   {
     "slug": "trx-y-raise",
@@ -1602,15 +2214,21 @@
     "nameCs": "Y-rozpažení na TRX",
     "nameDe": "TRX-Y-Heben",
     "description": "A suspension raise into a Y overhead position for the lower traps and rear delts.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Back",
       "Traps"
     ],
-    "equipment": "TRX",
+    "equipment": [
+      "TRX"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep the arms straight, raise them into a Y as the body comes upright, and avoid shrugging."
+    "instructionSteps": [
+      "Keep the arms straight, raise them into a Y as the body comes upright, and avoid shrugging."
+    ]
   },
   {
     "slug": "trx-biceps-curl",
@@ -1618,13 +2236,18 @@
     "nameCs": "Bicepsový zdvih na TRX",
     "nameDe": "TRX-Bizepscurl",
     "description": "A bodyweight biceps curl leaning back in the straps and curling to the forehead.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Biceps"
     ],
-    "equipment": "TRX",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "TRX"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Fix the upper arms in space and curl the hands to the temples; step back to make it harder."
+    "instructionSteps": [
+      "Fix the upper arms in space and curl the hands to the temples; step back to make it harder."
+    ]
   },
   {
     "slug": "trx-triceps-extension",
@@ -1632,13 +2255,18 @@
     "nameCs": "Tricepsová extenze na TRX",
     "nameDe": "TRX-Trizepsstrecken",
     "description": "A forward-leaning suspended extension, lowering the forehead between the hands and pressing away.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Triceps"
     ],
-    "equipment": "TRX",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "TRX"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Keep the elbows pointing forward and the body straight; only the forearms move."
+    "instructionSteps": [
+      "Keep the elbows pointing forward and the body straight; only the forearms move."
+    ]
   },
   {
     "slug": "goblet-squat",
@@ -1646,15 +2274,21 @@
     "nameCs": "Goblet dřep",
     "nameDe": "Goblet Squat",
     "description": "A squat holding a kettlebell at the chest — the best way to learn a deep, upright squat.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Abs"
     ],
-    "equipment": "Kettlebell",
+    "equipment": [
+      "Kettlebell"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Hug the bell to the chest, sit between the heels, and keep the elbows inside the knees at depth."
+    "instructionSteps": [
+      "Hug the bell to the chest, sit between the heels, and keep the elbows inside the knees at depth."
+    ]
   },
   {
     "slug": "kettlebell-row",
@@ -1662,14 +2296,20 @@
     "nameCs": "Přítahy s kettlebellem",
     "nameDe": "Kettlebell-Rudern",
     "description": "A single-arm hinge row with a kettlebell, pulling the bell to the hip.",
-    "muscleGroups": [
-      "Back",
+    "mainMuscles": [
+      "Back"
+    ],
+    "alsoWorkedMuscles": [
       "Biceps"
     ],
-    "equipment": "Kettlebell",
+    "equipment": [
+      "Kettlebell"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Hinge with a flat back, row the bell toward the hip, and keep the shoulders square."
+    "instructionSteps": [
+      "Hinge with a flat back, row the bell toward the hip, and keep the shoulders square."
+    ]
   },
   {
     "slug": "kettlebell-deadlift",
@@ -1677,15 +2317,21 @@
     "nameCs": "Mrtvý tah s kettlebellem",
     "nameDe": "Kettlebell-Kreuzheben",
     "description": "A hip hinge lifting a kettlebell from the floor — the safest introduction to deadlifting.",
-    "muscleGroups": [
-      "Glutes",
+    "mainMuscles": [
+      "Glutes"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings",
       "LowerBack"
     ],
-    "equipment": "Kettlebell",
+    "equipment": [
+      "Kettlebell"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Set the bell between the feet, push the hips back, grip, and stand tall by driving the hips forward."
+    "instructionSteps": [
+      "Set the bell between the feet, push the hips back, grip, and stand tall by driving the hips forward."
+    ]
   },
   {
     "slug": "pike-push-up",
@@ -1693,14 +2339,20 @@
     "nameCs": "Pike klik",
     "nameDe": "Pike-Liegestütz",
     "description": "A push-up in a pike position that shifts the load onto the shoulders — a handstand push-up precursor.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Walk the feet in, keep the hips high, and lower the crown of the head toward the floor between the hands."
+    "instructionSteps": [
+      "Walk the feet in, keep the hips high, and lower the crown of the head toward the floor between the hands."
+    ]
   },
   {
     "slug": "pistol-squat",
@@ -1708,14 +2360,20 @@
     "nameCs": "Pistolový dřep",
     "nameDe": "Pistol Squat",
     "description": "A full single-leg squat with the free leg extended forward — elite leg strength and mobility.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Advanced",
-    "techniqueNotes": "Counterbalance with the arms forward, descend slowly, and keep the heel down; hold support to scale."
+    "instructionSteps": [
+      "Counterbalance with the arms forward, descend slowly, and keep the heel down; hold support to scale."
+    ]
   },
   {
     "slug": "chin-up",
@@ -1723,15 +2381,21 @@
     "nameCs": "Shyb podhmatem",
     "nameDe": "Klimmzug im Untergriff",
     "description": "A supinated-grip pull-up that shifts more load onto the biceps.",
-    "muscleGroups": [
-      "Biceps",
+    "mainMuscles": [
+      "Biceps"
+    ],
+    "alsoWorkedMuscles": [
       "Back",
       "Forearms"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Grip palms toward you at shoulder width and pull the chin over the bar from a full hang."
+    "instructionSteps": [
+      "Grip palms toward you at shoulder width and pull the chin over the bar from a full hang."
+    ]
   },
   {
     "slug": "dead-bug",
@@ -1739,13 +2403,18 @@
     "nameCs": "Mrtvý brouk",
     "nameDe": "Dead Bug",
     "description": "A supine core drill lowering the opposite arm and leg while the lower back stays glued down.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Abs"
     ],
-    "equipment": "Bodyweight",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Press the lower back into the floor and move the limbs slowly — exhale as you extend."
+    "instructionSteps": [
+      "Press the lower back into the floor and move the limbs slowly — exhale as you extend."
+    ]
   },
   {
     "slug": "bodyweight-squat",
@@ -1753,14 +2422,20 @@
     "nameCs": "Dřep bez zátěže",
     "nameDe": "Kniebeuge ohne Gewicht",
     "description": "The unloaded air squat — the foundational lower-body movement pattern.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Strength",
     "difficulty": "Beginner",
-    "techniqueNotes": "Feet shoulder-width, sit the hips back and down below parallel, and keep the chest up."
+    "instructionSteps": [
+      "Feet shoulder-width, sit the hips back and down below parallel, and keep the chest up."
+    ]
   },
   {
     "slug": "box-jump",
@@ -1768,15 +2443,21 @@
     "nameCs": "Výskok na bednu",
     "nameDe": "Box Jump",
     "description": "An explosive two-footed jump onto a box, building lower-body power and conditioning.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Calves"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Cardio",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Land softly on the whole foot in a quarter squat, stand tall on top, and step down between reps."
+    "instructionSteps": [
+      "Land softly on the whole foot in a quarter squat, stand tall on top, and step down between reps."
+    ]
   },
   {
     "slug": "air-bike",
@@ -1784,13 +2465,18 @@
     "nameCs": "Air bike",
     "nameDe": "Air Bike",
     "description": "All-out or interval work on the fan bike, driving with both arms and legs.",
-    "muscleGroups": [
+    "mainMuscles": [
       "FullBody"
     ],
-    "equipment": "Machine",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "Machine"
+    ],
     "category": "Cardio",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Push and pull the handles in sync with the pedal stroke and pace intervals honestly."
+    "instructionSteps": [
+      "Push and pull the handles in sync with the pedal stroke and pace intervals honestly."
+    ]
   },
   {
     "slug": "elliptical-trainer",
@@ -1798,15 +2484,21 @@
     "nameCs": "Eliptický trenažér",
     "nameDe": "Crosstrainer",
     "description": "Low-impact full-stride cardio on the elliptical, gentle on the knees and hips.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Hamstrings"
     ],
-    "equipment": "Machine",
+    "equipment": [
+      "Machine"
+    ],
     "category": "Cardio",
     "difficulty": "Beginner",
-    "techniqueNotes": "Stand tall, push through the whole foot, and use the handles actively for a full-body effect."
+    "instructionSteps": [
+      "Stand tall, push through the whole foot, and use the handles actively for a full-body effect."
+    ]
   },
   {
     "slug": "worlds-greatest-stretch",
@@ -1814,15 +2506,21 @@
     "nameCs": "Nejlepší protažení na světě",
     "nameDe": "World's Greatest Stretch",
     "description": "A flowing lunge-and-rotate sequence that opens the hips, hamstrings, and thoracic spine at once.",
-    "muscleGroups": [
-      "Hamstrings",
+    "mainMuscles": [
+      "Hamstrings"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Back"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Step into a deep lunge, drop the elbow toward the instep, then rotate and reach to the ceiling."
+    "instructionSteps": [
+      "Step into a deep lunge, drop the elbow toward the instep, then rotate and reach to the ceiling."
+    ]
   },
   {
     "slug": "couch-stretch",
@@ -1830,14 +2528,20 @@
     "nameCs": "Protažení kvadricepsu u zdi",
     "nameDe": "Couch Stretch",
     "description": "An intense quad and hip-flexor stretch with the rear foot elevated against a wall or bench.",
-    "muscleGroups": [
-      "Quadriceps",
+    "mainMuscles": [
+      "Quadriceps"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Squeeze the rear glute and keep the ribs down — ease in gradually, this one is strong."
+    "instructionSteps": [
+      "Squeeze the rear glute and keep the ribs down — ease in gradually, this one is strong."
+    ]
   },
   {
     "slug": "90-90-hip-stretch",
@@ -1845,14 +2549,20 @@
     "nameCs": "Protažení kyčlí 90/90",
     "nameDe": "90/90-Hüftdehnung",
     "description": "A seated position with both knees at 90° working internal and external hip rotation.",
-    "muscleGroups": [
-      "Glutes",
+    "mainMuscles": [
+      "Glutes"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Mobility",
     "difficulty": "Beginner",
-    "techniqueNotes": "Sit tall over the front hip, hinge over the front shin, then switch sides without using the hands."
+    "instructionSteps": [
+      "Sit tall over the front hip, hinge over the front shin, then switch sides without using the hands."
+    ]
   },
   {
     "slug": "inchworm",
@@ -1860,15 +2570,21 @@
     "nameCs": "Housenka",
     "nameDe": "Inchworm",
     "description": "A walkout from standing to plank and back, warming up the hamstrings, shoulders, and core.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Hamstrings",
       "Abs"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Warmup",
     "difficulty": "Beginner",
-    "techniqueNotes": "Hinge down, walk the hands out to a plank, optionally add a push-up, and walk back with straight legs."
+    "instructionSteps": [
+      "Hinge down, walk the hands out to a plank, optionally add a push-up, and walk back with straight legs."
+    ]
   },
   {
     "slug": "butt-kicks",
@@ -1876,14 +2592,20 @@
     "nameCs": "Zakopávání v běhu",
     "nameDe": "Anfersen",
     "description": "Running in place kicking the heels to the glutes to warm up the knees and hamstrings.",
-    "muscleGroups": [
-      "Hamstrings",
+    "mainMuscles": [
+      "Hamstrings"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Warmup",
     "difficulty": "Beginner",
-    "techniqueNotes": "Stay tall and quick — the heels flick up to the glutes with a fast, light rhythm."
+    "instructionSteps": [
+      "Stay tall and quick — the heels flick up to the glutes with a fast, light rhythm."
+    ]
   },
   {
     "slug": "hip-circles",
@@ -1891,13 +2613,18 @@
     "nameCs": "Kroužení boky",
     "nameDe": "Hüftkreisen",
     "description": "Standing hip rotations loosening the hip joints and lower back before training.",
-    "muscleGroups": [
+    "mainMuscles": [
       "Glutes"
     ],
-    "equipment": "None",
+    "alsoWorkedMuscles": [],
+    "equipment": [
+      "None"
+    ],
     "category": "Warmup",
     "difficulty": "Beginner",
-    "techniqueNotes": "Hands on hips, draw big slow circles in both directions with a soft knee bend."
+    "instructionSteps": [
+      "Hands on hips, draw big slow circles in both directions with a soft knee bend."
+    ]
   },
   {
     "slug": "bear-crawl",
@@ -1905,15 +2632,21 @@
     "nameCs": "Medvědí chůze",
     "nameDe": "Bärengang",
     "description": "Crawling on hands and feet with knees hovering — shoulders, core, and coordination in one drill.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Shoulders",
       "Abs"
     ],
-    "equipment": "Bodyweight",
+    "equipment": [
+      "Bodyweight"
+    ],
     "category": "Warmup",
     "difficulty": "Beginner",
-    "techniqueNotes": "Keep the knees an inch off the floor and the hips level; move opposite hand and foot together."
+    "instructionSteps": [
+      "Keep the knees an inch off the floor and the hips level; move opposite hand and foot together."
+    ]
   },
   {
     "slug": "overhead-squat",
@@ -1921,15 +2654,21 @@
     "nameCs": "Dřep s činkou nad hlavou",
     "nameDe": "Überkopfkniebeuge",
     "description": "A full squat with the barbell locked out overhead — the ultimate test of mobility and stability.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps",
       "Shoulders"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Technique",
     "difficulty": "Advanced",
-    "techniqueNotes": "Take a wide snatch grip, press up actively into the bar, and keep it over the mid-foot throughout."
+    "instructionSteps": [
+      "Take a wide snatch grip, press up actively into the bar, and keep it over the mid-foot throughout."
+    ]
   },
   {
     "slug": "push-jerk",
@@ -1937,15 +2676,21 @@
     "nameCs": "Výraz nad hlavu",
     "nameDe": "Push Jerk",
     "description": "An explosive dip-drive press that re-bends the knees to receive the bar overhead.",
-    "muscleGroups": [
-      "Shoulders",
+    "mainMuscles": [
+      "Shoulders"
+    ],
+    "alsoWorkedMuscles": [
       "Triceps",
       "Quadriceps"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Technique",
     "difficulty": "Advanced",
-    "techniqueNotes": "Dip straight down, drive the bar off the shoulders, and punch under into a quarter squat."
+    "instructionSteps": [
+      "Dip straight down, drive the bar off the shoulders, and punch under into a quarter squat."
+    ]
   },
   {
     "slug": "clean-and-jerk",
@@ -1953,15 +2698,21 @@
     "nameCs": "Nadhoz",
     "nameDe": "Stoßen",
     "description": "The Olympic clean and jerk — floor to shoulders, then shoulders to overhead.",
-    "muscleGroups": [
-      "FullBody",
+    "mainMuscles": [
+      "FullBody"
+    ],
+    "alsoWorkedMuscles": [
       "Glutes",
       "Shoulders"
     ],
-    "equipment": "Barbell",
+    "equipment": [
+      "Barbell"
+    ],
     "category": "Technique",
     "difficulty": "Advanced",
-    "techniqueNotes": "Treat it as two lifts: stand fully out of the clean and reset your breath before the jerk."
+    "instructionSteps": [
+      "Treat it as two lifts: stand fully out of the clean and reset your breath before the jerk."
+    ]
   },
   {
     "slug": "double-under",
@@ -1969,13 +2720,19 @@
     "nameCs": "Dvojšvihy",
     "nameDe": "Doppeldurchschläge",
     "description": "A jump-rope skill passing the rope twice under one jump — a conditioning and timing benchmark.",
-    "muscleGroups": [
-      "Calves",
+    "mainMuscles": [
+      "Calves"
+    ],
+    "alsoWorkedMuscles": [
       "Quadriceps"
     ],
-    "equipment": "None",
+    "equipment": [
+      "None"
+    ],
     "category": "Technique",
     "difficulty": "Intermediate",
-    "techniqueNotes": "Jump slightly higher than singles and spin faster from the wrists — keep the elbows in."
+    "instructionSteps": [
+      "Jump slightly higher than singles and spin faster from the wrists — keep the elbows in."
+    ]
   }
 ]

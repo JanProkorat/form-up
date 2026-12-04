@@ -64,7 +64,7 @@ public class DeleteExerciseEndpoint(IMongoContext mongo) : Endpoint<DeleteExerci
             return;
         }
 
-        if (!scope.SystemOnly && !exercise.IsCustom)
+        if (!scope.SystemOnly && exercise.Visibility == ExerciseVisibility.System)
         {
             this.ThrowErrorWithCode(ErrorCodes.SystemExercise, "System exercises cannot be deleted.");
             return;

@@ -1386,13 +1386,13 @@ public class GetTodaySessionEndpointTests
             {
                 ExternalId = exerciseId1,
                 Name = "Squat",
-                MuscleGroups = [MuscleGroup.Quadriceps, MuscleGroup.Glutes]
+                MainMuscles = [MuscleGroup.Quadriceps, MuscleGroup.Glutes]
             },
             new()
             {
                 ExternalId = exerciseId2,
                 Name = "Lunge",
-                MuscleGroups = [MuscleGroup.Quadriceps, MuscleGroup.Hamstrings]
+                MainMuscles = [MuscleGroup.Quadriceps, MuscleGroup.Hamstrings]
             }
         };
 
@@ -1631,7 +1631,7 @@ public class GetTodaySessionEndpointTests
             {
                 ExternalId = knownExerciseId,
                 Name = "Bench Press",
-                MuscleGroups = [MuscleGroup.Chest, MuscleGroup.Triceps]
+                MainMuscles = [MuscleGroup.Chest, MuscleGroup.Triceps]
             }
         };
 

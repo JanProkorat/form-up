@@ -18,5 +18,8 @@ public enum ExerciseCategory
     Technique,
 
     /// <summary>Warm-up exercise (zahřátí).</summary>
-    Warmup
+    Warmup,
+
+    /// <summary>Core stability work (střed těla). Appended last: stored as an int.</summary>
+    Core
 }
