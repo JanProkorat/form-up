@@ -105,6 +105,18 @@ describe('Needs you', () => {
 
     await user.click(within(rows[2]).getByRole('link', { name: 'Open payments' }));
     expect(router.state.location.pathname).toBe('/clients/pay-1/payment');
+    // The client page's back arrow reads this and returns to the overview.
+    expect(router.state.location.state).toEqual({ returnTo: '/overview' });
+  });
+
+  it('sends a client name link back to the overview', async () => {
+    serveCoachOverview();
+    const { user, router } = renderCoachOverview();
+
+    const needs = region('Needs you');
+    await user.click(await within(needs).findByRole('link', { name: 'Petra Mala' }));
+    expect(router.state.location.pathname).toBe('/clients/c-1');
+    expect(router.state.location.state).toEqual({ returnTo: '/overview' });
   });
 
   it('hides zero-count rows and the overdue row when the plan has no payments', async () => {
