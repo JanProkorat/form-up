@@ -463,9 +463,12 @@ describe('ExerciseDrawer', () => {
     const { api, user, onClose } = await openOwnExercise();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
+    const detailRequestsBefore = api.detailRequests();
     await user.click(await screen.findByRole('button', { name: 'Delete exercise' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.deletes).toEqual([{ exerciseId: OWN_EXERCISE_ID, version: '3', body: '' }]);
+    // The deleted exercise is not fetched again (it would 404).
+    expect(api.detailRequests()).toBe(detailRequestsBefore);
   });
 });
