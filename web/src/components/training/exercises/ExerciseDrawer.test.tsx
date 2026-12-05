@@ -427,6 +427,22 @@ describe('ExerciseDrawer', () => {
     expect(api.creates).toEqual([]);
   });
 
+  it('hides the YouTube field of a read-only exercise that has no link', async () => {
+    serveExerciseDrawerApi({
+      detail: exerciseDetail({
+        exerciseId: SYSTEM_EXERCISE_ID,
+        visibility: ExerciseVisibility.System,
+        isOwner: false,
+        videoUrl: undefined,
+      }),
+    });
+    renderDrawer(SYSTEM_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+
+    expect(screen.getByText('No video')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'YouTube link' })).not.toBeInTheDocument();
+  });
+
   it('shows the localised name of a read-only exercise, as the table does, not the stored one', async () => {
     serveExerciseDrawerApi({
       detail: exerciseDetail({
