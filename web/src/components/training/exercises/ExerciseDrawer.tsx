@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { putFileToBlobStorage } from '@/components/library/pictureUpload';
+import VisibilityToggle from '@/components/library/VisibilityToggle';
 import {
   EMPTY_MEDIA,
   EMPTY_VALUES,
@@ -132,6 +133,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   const name = useWatch({ control, name: 'name' });
   const media = useWatch({ control, name: 'media' });
   const tagIds = useWatch({ control, name: 'tagIds' });
+  const visibility = useWatch({ control, name: 'visibility' });
   const equipment = useWatch({ control, name: 'equipment' });
   const mainMuscles = useWatch({ control, name: 'mainMuscles' });
   const alsoWorkedMuscles = useWatch({ control, name: 'alsoWorkedMuscles' });
@@ -446,6 +448,14 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                       />
                     </div>
                   </div>
+                  {!readOnly && (
+                    <VisibilityToggle
+                      id="exercise-visibility"
+                      entity="exercise"
+                      value={visibility}
+                      onChange={(next) => setField('visibility', next)}
+                    />
+                  )}
                 </section>
 
                 <section className="flex flex-col gap-3">
