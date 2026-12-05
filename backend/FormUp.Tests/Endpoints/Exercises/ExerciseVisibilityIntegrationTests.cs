@@ -82,6 +82,29 @@ public class ExerciseVisibilityIntegrationTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task Delete_OwnExerciseWithVersionInQuery_Returns204_AndExerciseIsGone()
+    {
+        // The generated clients send a body as Content-Type */*, which is never JSON-bound: Version must be a query parameter.
+        using var swaggerClient = factory.CreateClient();
+        using var swagger = JsonDocument.Parse(await swaggerClient.GetStringAsync("/swagger/v1/swagger.json", Ct));
+        var paths = swagger.RootElement.GetProperty("paths");
+        var operation = paths.GetProperty("/exercises/{exerciseId}").GetProperty("delete");
+        operation.TryGetProperty("requestBody", out _).Should().BeFalse();
+        operation.GetProperty("parameters").EnumerateArray()
+            .Should().Contain(p => p.GetProperty("in").GetString() == "query"
+                && string.Equals(p.GetProperty("name").GetString(), "version", StringComparison.OrdinalIgnoreCase));
+
+        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var created = await ReadAsync(await coach.Http.PostAsJsonAsync("/exercises", Body($"Doomed {Guid.NewGuid():N}", "Mine"), Ct));
+        var exerciseId = created.GetProperty("exerciseId").GetGuid();
+
+        var delete = await coach.Http.DeleteAsync($"/exercises/{exerciseId}?version=1", Ct);
+
+        delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await coach.Http.GetAsync($"/exercises/{exerciseId}", Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task OtherCoachesMineExercise_IsHiddenWhileSharedIsReadableButNotEditable()
     {
         var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
