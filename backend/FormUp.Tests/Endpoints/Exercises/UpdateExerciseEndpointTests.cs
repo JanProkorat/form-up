@@ -364,6 +364,37 @@ public class UpdateExerciseEndpointTests
         stored["$set"]["thumbnailUrl"].IsBsonNull.Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task HandleAsync_RemovingOneMedia_KeepsTheOther(bool removeVideo)
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.Mine, trainerId: _trainerId);
+        exercise.VideoUrl = "https://youtu.be/abc123";
+        exercise.ThumbnailUrl = $"{ExerciseTestHelpers.BlobBase}exercises/thumbnails/old.png";
+        var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
+
+        await CreateEndpoint(mongo).HandleAsync(
+            ValidRequest(exercise, request =>
+            {
+                request.VideoUrl = removeVideo ? null : exercise.VideoUrl;
+                request.ThumbnailUrl = removeVideo ? exercise.ThumbnailUrl : null;
+            }),
+            TestContext.Current.CancellationToken);
+
+        var set = RenderedUpdate(mongo)["$set"];
+        if (removeVideo)
+        {
+            set["videoUrl"].IsBsonNull.Should().BeTrue();
+            set["thumbnailUrl"].AsString.Should().Be(exercise.ThumbnailUrl);
+        }
+        else
+        {
+            set["thumbnailUrl"].IsBsonNull.Should().BeTrue();
+            set["videoUrl"].AsString.Should().Be(exercise.VideoUrl);
+        }
+    }
+
     [Fact]
     public async Task HandleAsync_EchoedStoredLegacyBlobUrl_IsAccepted()
     {
