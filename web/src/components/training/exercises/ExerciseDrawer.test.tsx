@@ -247,6 +247,34 @@ describe('ExerciseDrawer', () => {
     expect(api.creates).toEqual([]);
   });
 
+  it('shows the localised name of a read-only exercise, as the table does, not the stored one', async () => {
+    serveExerciseDrawerApi({
+      detail: exerciseDetail({
+        exerciseId: SYSTEM_EXERCISE_ID,
+        visibility: ExerciseVisibility.System,
+        isOwner: false,
+        name: 'Air bike',
+        rawName: 'Air Bike',
+      }),
+    });
+    renderDrawer(SYSTEM_EXERCISE_ID);
+
+    expect(await screen.findByDisplayValue('Air bike')).toBe(nameField());
+  });
+
+  it('keeps the stored name in an editable exercise and sends it back on an untouched save', async () => {
+    const api = serveExerciseDrawerApi({
+      detail: exerciseDetail({ name: 'Air bike', rawName: 'Air Bike' }),
+    });
+    const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
+
+    expect(await screen.findByDisplayValue('Air Bike')).toBe(nameField());
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.updates.map((update) => update.body.name)).toEqual(['Air Bike']);
+  });
+
   it("locks another coach's Shared exercise the same way: only the tags stay editable, no Delete", async () => {
     serveExerciseDrawerApi({
       detail: exerciseDetail({ exerciseId: SHARED_EXERCISE_ID, visibility: ExerciseVisibility.Shared, isOwner: false }),
@@ -435,9 +463,12 @@ describe('ExerciseDrawer', () => {
     const { api, user, onClose } = await openOwnExercise();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
+    const detailRequestsBefore = api.detailRequests();
     await user.click(await screen.findByRole('button', { name: 'Delete exercise' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.deletes).toEqual([{ exerciseId: OWN_EXERCISE_ID, body: { version: 3 } }]);
+    expect(api.deletes).toEqual([{ exerciseId: OWN_EXERCISE_ID, version: '3', body: '' }]);
+    // The deleted exercise is not fetched again (it would 404).
+    expect(api.detailRequests()).toBe(detailRequestsBefore);
   });
 });

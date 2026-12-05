@@ -84,7 +84,7 @@ export default function ExercisesTable({
   }
 
   return (
-    <Table className="table-fixed [&_td]:whitespace-normal">
+    <Table className="min-w-240 table-fixed [&_td]:whitespace-normal">
       <TableHeader className="sticky top-0 z-10 bg-card">
         <TableRow className="border-line hover:bg-transparent">
           <TableHead className={`w-1/4 ${HEAD_CLASS}`} aria-sort={sortAriaValue(sortBy, sortDir, 'name')}>

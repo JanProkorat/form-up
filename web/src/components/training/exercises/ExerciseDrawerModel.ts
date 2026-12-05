@@ -145,8 +145,9 @@ export function valuesFromDetail(detail: ExerciseDetail): ExerciseFormValues {
   const videoUrl = detail.videoUrl ?? '';
   const youtube = videoUrl !== '' && isYoutubeUrl(videoUrl);
   return {
-    // `rawName` is the stored canonical name; `name` is localised and would overwrite it on an untouched save.
-    name: detail.rawName ?? detail.name ?? '',
+    // An editable exercise shows `rawName`, the stored name: the localised `name` would overwrite it on an untouched save.
+    // A read-only one never saves its name, so it shows what the table shows.
+    name: (isReadOnlyExercise(metaFromDetail(detail)) ? detail.name : (detail.rawName ?? detail.name)) ?? '',
     category: detail.category ?? '',
     equipment: detail.equipment ?? [],
     mainMuscles: detail.mainMuscles ?? [],

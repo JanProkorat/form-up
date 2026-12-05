@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createExercise,
   deleteExercise,
@@ -95,10 +95,17 @@ export function useUpdateExercise() {
 }
 
 export function useDeleteExercise() {
-  return useApiMutation(
-    ({ exerciseId, version }: { exerciseId: string; version: number }) => deleteExercise(exerciseId, version),
-    { invalidateKeys: INVALIDATE_EXERCISES },
-  );
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ exerciseId, version }: { exerciseId: string; version: number }) => deleteExercise(exerciseId, version),
+    onSuccess: (_data, { exerciseId }) => {
+      // Skip the deleted exercise's own detail: the drawer still observes it, and a refetch would 404.
+      queryClient.invalidateQueries({
+        queryKey: ['exercises'],
+        predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === exerciseId),
+      });
+    },
+  });
 }
 
 /** Mints an upload URL; nothing is saved, so nothing is invalidated. */

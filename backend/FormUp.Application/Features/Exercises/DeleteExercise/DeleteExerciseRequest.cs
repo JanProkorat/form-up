@@ -1,3 +1,5 @@
+using FastEndpoints;
+
 namespace FormUp.Application.Features.Exercises.DeleteExercise;
 
 /// <summary>
@@ -11,7 +13,8 @@ public class DeleteExerciseRequest
     public Guid ExerciseId { get; set; }
 
     /// <summary>
-    /// Optimistic concurrency version. Must match the current document version.
+    /// Optimistic concurrency version, sent as the <c>version</c> query parameter. Must match the current document version.
     /// </summary>
+    [QueryParam]
     public int Version { get; set; }
 }

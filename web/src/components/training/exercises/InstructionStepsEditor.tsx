@@ -58,7 +58,7 @@ export default function InstructionStepsEditor({
               disabled={disabled}
               aria-label={t('exercisesPage.drawer.steps.step', { number })}
               aria-invalid={invalidIndexes.includes(index)}
-              className="min-h-10 flex-1 resize-none py-2 text-copy"
+              className="min-h-10 flex-1 resize-none py-2 text-copy field-sizing-content"
               onChange={(event) => update(index, event.target.value)}
             />
             {!disabled && (

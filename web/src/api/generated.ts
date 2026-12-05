@@ -15405,23 +15405,24 @@ export class ApiClient {
     /**
      * Delete custom exercise
      * @param exerciseId The public identifier of the exercise to delete.
+     * @param version Optimistic concurrency version, sent as the version query parameter. Must match the current document version.
      * @return Exercise deleted
      */
-    deleteExerciseEndpoint(exerciseId: string, deleteExerciseRequest: DeleteExerciseRequest, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/exercises/{exerciseId}";
+    deleteExerciseEndpoint(exerciseId: string, version: number, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/exercises/{exerciseId}?";
         if (exerciseId === undefined || exerciseId === null)
             throw new globalThis.Error("The parameter 'exerciseId' must be defined.");
         url_ = url_.replace("{exerciseId}", encodeURIComponent("" + exerciseId));
+        if (version === undefined || version === null)
+            throw new globalThis.Error("The parameter 'version' must be defined and cannot be null.");
+        else
+            url_ += "version=" + encodeURIComponent("" + version) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(deleteExerciseRequest);
-
         let options_: AxiosRequestConfig = {
-            data: content_,
             method: "DELETE",
             url: url_,
             headers: {
-                "Content-Type": "*/*",
             },
             signal
         };
@@ -33278,8 +33279,6 @@ export interface GenerateUploadUrlRequest {
 
 /** Request model for deleting a custom exercise. */
 export interface DeleteExerciseRequest {
-    /** Optimistic concurrency version. Must match the current document version. */
-    version?: number;
 }
 
 /** Request model for creating a custom exercise. */
