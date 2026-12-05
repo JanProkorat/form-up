@@ -14,8 +14,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { ExerciseSortField } from '@/hooks/useExerciseListParams';
 
 const SKELETON_ROW_COUNT = 5;
-const HEAD_CLASS = 'px-4 py-3.5 text-meta font-semibold';
-const CELL_CLASS = 'px-4 py-2.75';
+// Fixed layout with percentage widths keeps all columns visible from 1024 up without a horizontal scroll;
+// Body parts takes the largest share so its chips wrap two or three per line. Padding tightens below xl.
+const HEAD_CLASS = 'px-2 py-3.5 text-meta font-semibold xl:px-4';
+const CELL_CLASS = 'px-2 py-2.75 xl:px-4';
 
 const LIBRARY_BADGE = {
   [ExerciseVisibility.System]: { variant: 'library-system', labelKey: 'library.badge.system' },
@@ -77,22 +79,22 @@ export default function ExercisesTable({
   }
 
   return (
-    <Table className="min-w-240">
+    <Table className="table-fixed">
       <TableHeader className="sticky top-0 z-10 bg-card">
         <TableRow className="border-line hover:bg-transparent">
-          <TableHead className={HEAD_CLASS} aria-sort={sortAriaValue(sortBy, sortDir, 'name')}>
+          <TableHead className={`w-1/4 ${HEAD_CLASS}`} aria-sort={sortAriaValue(sortBy, sortDir, 'name')}>
             <SortableColumnHeader {...sortable('name', t('exercisesPage.table.name'))} />
           </TableHead>
-          <TableHead className={HEAD_CLASS}>{t('exercisesPage.table.bodyParts')}</TableHead>
-          <TableHead className={`w-44 ${HEAD_CLASS}`} aria-sort={sortAriaValue(sortBy, sortDir, 'equipment')}>
+          <TableHead className={`w-[27%] ${HEAD_CLASS}`}>{t('exercisesPage.table.bodyParts')}</TableHead>
+          <TableHead className={`w-[14%] ${HEAD_CLASS}`} aria-sort={sortAriaValue(sortBy, sortDir, 'equipment')}>
             <SortableColumnHeader {...sortable('equipment', t('exercisesPage.table.equipment'))} />
           </TableHead>
-          <TableHead className={`w-36 ${HEAD_CLASS}`} aria-sort={sortAriaValue(sortBy, sortDir, 'category')}>
+          <TableHead className={`w-[11%] ${HEAD_CLASS}`} aria-sort={sortAriaValue(sortBy, sortDir, 'category')}>
             <SortableColumnHeader {...sortable('category', t('exercisesPage.table.category'))} />
           </TableHead>
-          {showTagsColumn && <TableHead className={`w-40 ${HEAD_CLASS}`}>{t('exercisesPage.table.tags')}</TableHead>}
+          {showTagsColumn && <TableHead className={`w-[12%] ${HEAD_CLASS}`}>{t('exercisesPage.table.tags')}</TableHead>}
           {showLibraryColumn && (
-            <TableHead className={`w-28 ${HEAD_CLASS}`} aria-sort={sortAriaValue(sortBy, sortDir, 'library')}>
+            <TableHead className={`w-[11%] ${HEAD_CLASS}`} aria-sort={sortAriaValue(sortBy, sortDir, 'library')}>
               <SortableColumnHeader {...sortable('library', t('exercisesPage.table.library'))} />
             </TableHead>
           )}
@@ -155,8 +157,8 @@ export default function ExercisesTable({
                 onKeyDown={(event) => onRowKeyDown(event, exercise)}
               >
                 <TableCell className={CELL_CLASS}>
-                  <div className="flex items-center gap-3">
-                    <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                  <div className="flex items-center gap-2 xl:gap-3">
+                    <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted xl:size-11">
                       {exercise.thumbnailUrl && (
                         <img src={exercise.thumbnailUrl} alt="" className="size-full object-cover" />
                       )}
@@ -170,7 +172,9 @@ export default function ExercisesTable({
                       )}
                     </div>
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="text-copy font-semibold text-ink">{exercise.name}</span>
+                      <span className="line-clamp-2 text-copy font-semibold break-words text-ink" title={exercise.name}>
+                        {exercise.name}
+                      </span>
                       {hasVideo && <span className="text-meta text-muted-foreground">{t('exercisesPage.table.video')}</span>}
                     </div>
                   </div>
@@ -195,7 +199,7 @@ export default function ExercisesTable({
                       {(exercise.tags ?? []).map((tag) => (
                         <span
                           key={tag.id}
-                          className="inline-flex items-center rounded-md bg-muted px-2 py-1 text-meta font-semibold text-ink-2"
+                          className="inline-block max-w-full truncate rounded-md bg-slate-500/10 px-2 py-1 text-meta font-semibold text-slate-500"
                         >
                           {tag.name}
                         </span>
