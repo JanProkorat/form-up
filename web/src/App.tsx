@@ -42,6 +42,7 @@ import AdminCoachProfilePage from '@/pages/AdminCoachProfilePage';
 import AdminReportsPage from '@/pages/AdminReportsPage';
 import FormBuilderPage from '@/pages/FormBuilderPage';
 import IngredientsPage from '@/pages/IngredientsPage';
+import ExercisesPage from '@/pages/ExercisesPage';
 import RecipesPage from '@/pages/RecipesPage';
 import PlanTemplatesPage from '@/pages/PlanTemplatesPage';
 import PlanTemplateEditorPage from '@/pages/PlanTemplateEditorPage';
@@ -150,6 +151,9 @@ const router = createBrowserRouter(
           </Route>
           <Route element={<RoleGuard allowedRoles={['Nutritionist']} />}>
             <Route path="/plan-templates" element={<PlanTemplatesPage />} />
+          </Route>
+          <Route element={<RoleGuard allowedRoles={['Trainer']} />}>
+            <Route path="/exercises" element={<ExercisesPage />} />
           </Route>
           <Route element={<RoleGuard allowedRoles={['Admin']} />}>
             <Route path="/admin" element={<AdminOverviewPage />} />

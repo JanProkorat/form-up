@@ -209,6 +209,7 @@
     "inbox": "Nachrichten",
     "inboxUnread": "{{count}} ungelesene Nachrichten",
     "ingredients": "Zutaten",
+    "exercises": "Übungen",
     "foods": "Lebensmittel",
     "plans": "Pläne",
     "settings": "Einstellungen",
@@ -4430,6 +4431,38 @@
     "deleteConfirmTitle": "Übung löschen",
     "deleteConfirmMessage": "Möchten Sie «{{name}}» wirklich löschen? Dies kann nicht rückgängig gemacht werden."
   },
+  "exercisesPage": {
+    "title": "Übungen",
+    "searchPlaceholder": "Übungen suchen…",
+    "newExercise": "Neue Übung",
+    "filters": {
+      "bodyPart": "Körperpartie",
+      "equipment": "Equipment",
+      "category": "Kategorie",
+      "owner": "Besitzer",
+      "tags": "Tags",
+      "noTags": "Noch keine Tags.",
+      "tagsLimit": "Sie können nach höchstens {{max}} Tags filtern."
+    },
+    "legend": {
+      "main": "Hauptmuskeln",
+      "alsoWorked": "Hilfsmuskeln"
+    },
+    "table": {
+      "name": "Name",
+      "bodyParts": "Körperpartien",
+      "equipment": "Equipment",
+      "category": "Kategorie",
+      "tags": "Tags",
+      "library": "Bibliothek",
+      "video": "Video"
+    },
+    "empty": "Noch keine Übungen.",
+    "emptyFiltered": "Keine Übungen passen zu den Filtern.",
+    "clearFilters": "Filter zurücksetzen",
+    "loadError": "Die Übungen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen"
+  },
   "enums": {
     "muscleGroup": {
       "Chest": "Brust",
@@ -4446,7 +4479,8 @@
       "Obliques": "Schräge Bauchmuskeln",
       "LowerBack": "Unterer Rücken",
       "Traps": "Trapezmuskel",
-      "FullBody": "Ganzkörper"
+      "FullBody": "Ganzkörper",
+      "Hips": "Hüfte"
     },
     "equipment": {
       "None": "Keines",
@@ -4455,14 +4489,18 @@
       "Machine": "Maschine",
       "TRX": "TRX",
       "Kettlebell": "Kettlebell",
-      "Bodyweight": "Körpergewicht"
+      "Bodyweight": "Körpergewicht",
+      "Bench": "Bank",
+      "PullUpBar": "Klimmzugstange",
+      "RowingMachine": "Rudergerät"
     },
     "category": {
       "Strength": "Kraft",
       "Cardio": "Ausdauer",
       "Mobility": "Mobilität",
       "Technique": "Technik",
-      "Warmup": "Aufwärmen"
+      "Warmup": "Aufwärmen",
+      "Core": "Rumpf"
     },
     "difficulty": {
       "Beginner": "Anfänger",

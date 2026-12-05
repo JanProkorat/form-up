@@ -209,6 +209,7 @@
     "inbox": "Inbox",
     "inboxUnread": "{{count}} unread messages",
     "ingredients": "Ingredients",
+    "exercises": "Exercises",
     "foods": "Foods",
     "plans": "Plans",
     "settings": "Settings",
@@ -4431,6 +4432,38 @@
     "deleteConfirmTitle": "Delete Exercise",
     "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"? This cannot be undone."
   },
+  "exercisesPage": {
+    "title": "Exercises",
+    "searchPlaceholder": "Search exercises…",
+    "newExercise": "New Exercise",
+    "filters": {
+      "bodyPart": "Body part",
+      "equipment": "Equipment",
+      "category": "Category",
+      "owner": "Owner",
+      "tags": "Tags",
+      "noTags": "No tags yet.",
+      "tagsLimit": "You can filter by up to {{max}} tags."
+    },
+    "legend": {
+      "main": "main muscles",
+      "alsoWorked": "also worked"
+    },
+    "table": {
+      "name": "Name",
+      "bodyParts": "Body parts",
+      "equipment": "Equipment",
+      "category": "Category",
+      "tags": "Tags",
+      "library": "Library",
+      "video": "Video"
+    },
+    "empty": "No exercises yet.",
+    "emptyFiltered": "No exercises match your filters.",
+    "clearFilters": "Clear filters",
+    "loadError": "Couldn't load the exercises.",
+    "retry": "Retry"
+  },
   "enums": {
     "muscleGroup": {
       "Chest": "Chest",
@@ -4447,7 +4480,8 @@
       "Obliques": "Obliques",
       "LowerBack": "Lower Back",
       "Traps": "Traps",
-      "FullBody": "Full Body"
+      "FullBody": "Full Body",
+      "Hips": "Hips"
     },
     "equipment": {
       "None": "None",
@@ -4456,14 +4490,18 @@
       "Machine": "Machine",
       "TRX": "TRX",
       "Kettlebell": "Kettlebell",
-      "Bodyweight": "Bodyweight"
+      "Bodyweight": "Bodyweight",
+      "Bench": "Bench",
+      "PullUpBar": "Pull-up bar",
+      "RowingMachine": "Rowing machine"
     },
     "category": {
       "Strength": "Strength",
       "Cardio": "Cardio",
       "Mobility": "Mobility",
       "Technique": "Technique",
-      "Warmup": "Warmup"
+      "Warmup": "Warmup",
+      "Core": "Core"
     },
     "difficulty": {
       "Beginner": "Beginner",

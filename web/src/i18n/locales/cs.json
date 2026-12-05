@@ -209,6 +209,7 @@
     "inbox": "Zprávy",
     "inboxUnread": "Nepřečtených zpráv: {{count}}",
     "ingredients": "Suroviny",
+    "exercises": "Cviky",
     "foods": "Potraviny",
     "plans": "Plány",
     "settings": "Nastavení",
@@ -4591,6 +4592,38 @@
     "deleteConfirmTitle": "Smazat cvik",
     "deleteConfirmMessage": "Opravdu chcete smazat «{{name}}»? Tuto akci nelze vrátit."
   },
+  "exercisesPage": {
+    "title": "Cviky",
+    "searchPlaceholder": "Hledat cviky…",
+    "newExercise": "Nový cvik",
+    "filters": {
+      "bodyPart": "Partie",
+      "equipment": "Vybavení",
+      "category": "Kategorie",
+      "owner": "Vlastník",
+      "tags": "Štítky",
+      "noTags": "Zatím žádné štítky.",
+      "tagsLimit": "Filtrovat lze nejvýše podle {{max}} štítků."
+    },
+    "legend": {
+      "main": "hlavní svaly",
+      "alsoWorked": "zapojené svaly"
+    },
+    "table": {
+      "name": "Název",
+      "bodyParts": "Partie",
+      "equipment": "Vybavení",
+      "category": "Kategorie",
+      "tags": "Štítky",
+      "library": "Knihovna",
+      "video": "Video"
+    },
+    "empty": "Zatím tu nejsou žádné cviky.",
+    "emptyFiltered": "Žádné cviky neodpovídají filtrům.",
+    "clearFilters": "Zrušit filtry",
+    "loadError": "Cviky se nepodařilo načíst.",
+    "retry": "Zkusit znovu"
+  },
   "enums": {
     "muscleGroup": {
       "Chest": "Hrudník",
@@ -4607,7 +4640,8 @@
       "Obliques": "Šikmé břišní",
       "LowerBack": "Dolní záda",
       "Traps": "Trapézy",
-      "FullBody": "Celé tělo"
+      "FullBody": "Celé tělo",
+      "Hips": "Boky"
     },
     "equipment": {
       "None": "Žádné",
@@ -4616,14 +4650,18 @@
       "Machine": "Stroj",
       "TRX": "TRX",
       "Kettlebell": "Kettlebell",
-      "Bodyweight": "Vlastní váha"
+      "Bodyweight": "Vlastní váha",
+      "Bench": "Lavice",
+      "PullUpBar": "Hrazda",
+      "RowingMachine": "Veslovací trenažér"
     },
     "category": {
       "Strength": "Síla",
       "Cardio": "Kardio",
       "Mobility": "Mobilita",
       "Technique": "Technika",
-      "Warmup": "Rozcvička"
+      "Warmup": "Rozcvička",
+      "Core": "Střed těla"
     },
     "difficulty": {
       "Beginner": "Začátečník",

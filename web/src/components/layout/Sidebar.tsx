@@ -8,6 +8,7 @@ import {
   ChevronsRight,
   ClipboardCheck,
   Columns,
+  Dumbbell,
   FileText,
   HelpCircle,
   Layers,
@@ -78,6 +79,7 @@ const NAV_SECTIONS: readonly NavSection[] = [
       { to: '/recipes', labelKey: 'sidebar.recipes', Icon: BookOpen, adminOnly: true, requiredRole: 'Nutritionist' },
       { to: '/ingredients', labelKey: 'sidebar.ingredients', Icon: Columns, adminOnly: true, requiredRole: 'Nutritionist' },
       { to: '/plan-templates', labelKey: 'sidebar.planTemplates', Icon: CalendarDays, requiredRole: 'Nutritionist' },
+      { to: '/exercises', labelKey: 'sidebar.exercises', Icon: Dumbbell, requiredRole: 'Trainer' },
     ],
   },
   {
