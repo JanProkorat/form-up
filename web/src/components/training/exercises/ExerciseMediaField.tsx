@@ -292,28 +292,30 @@ export default function ExerciseMediaField({
           )}
         </MediaArea>
 
-        <div className="relative">
-          <LinkIcon
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="url"
-            value={video.youtubeUrl}
-            disabled={readOnly}
-            aria-label={t('exercisesPage.drawer.media.video.youtubeLabel')}
-            aria-invalid={videoInvalid}
-            placeholder={t('exercisesPage.drawer.media.video.youtubePlaceholder')}
-            className="h-10 pl-9 text-copy"
-            onChange={(event) => {
-              const next = event.target.value;
-              // Typing a link replaces an uploaded or picked video; the cover is not touched.
-              onVideoChange(
-                next.trim() === '' ? { ...video, youtubeUrl: '' } : { youtubeUrl: next, blobUrl: null, file: null },
-              );
-            }}
-          />
-        </div>
+        {!(readOnly && youtube === '') && (
+          <div className="relative">
+            <LinkIcon
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="url"
+              value={video.youtubeUrl}
+              disabled={readOnly}
+              aria-label={t('exercisesPage.drawer.media.video.youtubeLabel')}
+              aria-invalid={videoInvalid}
+              placeholder={t('exercisesPage.drawer.media.video.youtubePlaceholder')}
+              className="h-10 pl-9 text-copy"
+              onChange={(event) => {
+                const next = event.target.value;
+                // Typing a link replaces an uploaded or picked video; the cover is not touched.
+                onVideoChange(
+                  next.trim() === '' ? { ...video, youtubeUrl: '' } : { youtubeUrl: next, blobUrl: null, file: null },
+                );
+              }}
+            />
+          </div>
+        )}
       </div>
 
       <MediaArea
