@@ -15259,7 +15259,7 @@ export class ApiClient {
     /**
      * Update custom exercise
      * @param exerciseId The public identifier of the exercise to update.
-     * @return Success
+     * @return Updated exercise
      */
     updateExerciseEndpoint(exerciseId: string, updateExerciseRequest: UpdateExerciseRequest, signal?: AbortSignal): Promise<ExerciseSummary> {
         let url_ = this.baseUrl + "/exercises/{exerciseId}";
@@ -15314,15 +15314,26 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
+            return throwException("Invalid request, invalid media URL, system exercise, or exercise not owned by the caller", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Caller role may not update exercises", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Exercise not found, or not visible to the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15394,7 +15405,7 @@ export class ApiClient {
     /**
      * Delete custom exercise
      * @param exerciseId The public identifier of the exercise to delete.
-     * @return No Content
+     * @return Exercise deleted
      */
     deleteExerciseEndpoint(exerciseId: string, deleteExerciseRequest: DeleteExerciseRequest, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/exercises/{exerciseId}";
@@ -15440,13 +15451,31 @@ export class ApiClient {
             const _responseText = response.data;
             return Promise.resolve<void>(null as any);
 
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("System exercise, or exercise not owned by the caller", status, _responseText, _headers, result400);
+
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Caller role may not delete exercises", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Exercise not found, or not visible to the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15624,9 +15653,9 @@ export class ApiClient {
     }
 
     /**
-     * Generate video upload URL
+     * Generate exercise media upload URL
      * @param exerciseId The public identifier of the exercise.
-     * @return Success
+     * @return Upload URL and the blob URL the file will have
      */
     generateUploadUrlEndpoint(exerciseId: string, generateUploadUrlRequest: GenerateUploadUrlRequest, signal?: AbortSignal): Promise<GenerateUploadUrlResponse> {
         let url_ = this.baseUrl + "/exercises/{exerciseId}/upload-url";
@@ -15676,13 +15705,24 @@ export class ApiClient {
             result200 = JSON.parse(resultData200);
             return Promise.resolve<GenerateUploadUrlResponse>(result200);
 
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Unsupported content type, system exercise, or exercise not owned by the caller", status, _responseText, _headers, result400);
+
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Caller role may not upload exercise media", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Exercise not found, or not visible to the caller", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15693,7 +15733,7 @@ export class ApiClient {
 
     /**
      * Create custom exercise
-     * @return Success
+     * @return Exercise created
      */
     createExerciseEndpoint(createExerciseRequest: CreateExerciseRequest, signal?: AbortSignal): Promise<ExerciseSummary> {
         let url_ = this.baseUrl + "/exercises";
@@ -15733,27 +15773,27 @@ export class ApiClient {
                 }
             }
         }
-        if (status === 200) {
+        if (status === 201) {
             const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<ExerciseSummary>(result200);
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<ExerciseSummary>(result201);
 
         } else if (status === 400) {
             const _responseText = response.data;
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
+            return throwException("Invalid request body, including a non-YouTube VideoUrl or any ThumbnailUrl", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Caller role may not create exercises", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -33112,6 +33152,10 @@ export interface UpdateExerciseRequest {
     instructionSteps: string[];
     /** Mine or Shared. System is reserved for the admin-only caller, who is always stored as System. */
     visibility?: ExerciseVisibility;
+    /** Full replace; null removes the video. An https YouTube link, or this exercise's own uploaded video blob. */
+    videoUrl?: string | undefined;
+    /** Full replace; null removes the picture. Must be this exercise's own uploaded image blob. */
+    thumbnailUrl?: string | undefined;
 }
 
 /** Response model for exercise search results. */
@@ -33194,15 +33238,15 @@ export interface GetCustomExercisesRequest {
 
 /** Response model containing the pre-signed upload URL. */
 export interface GenerateUploadUrlResponse {
-    /** The pre-signed URL the client should PUT the video file to. */
+    /** The pre-signed URL the client should PUT the file to. */
     uploadUrl?: string;
-    /** The permanent URL where the video will be accessible after upload. */
-    videoUrl?: string;
+    /** The URL the file will have after upload; send it as VideoUrl or ThumbnailUrl on the exercise update. */
+    blobUrl?: string;
 }
 
 /** Request model for generating a video upload URL. */
 export interface GenerateUploadUrlRequest {
-    /** Content type of the video file (e.g. "video/mp4"). */
+    /** Content type of the file: video/mp4, video/webm, video/quicktime, image/jpeg, image/png or image/webp. */
     contentType?: string;
 }
 
@@ -33238,6 +33282,11 @@ export interface CreateExerciseRequest {
     instructionSteps: string[];
     /** Mine or Shared. System is reserved for the admin-only caller, who is always stored as System. */
     visibility?: ExerciseVisibility;
+    /** Optional https YouTube link. A blob URL is rejected here: the exercise has no id yet, so an
+upload is attached by a follow-up update. */
+    videoUrl?: string | undefined;
+    /** Must be null on create; a picture is attached by a follow-up update after its upload. */
+    thumbnailUrl?: string | undefined;
 }
 
 /** A coach discount as shown to its owner — reused by the list, get, create and update actions. */
