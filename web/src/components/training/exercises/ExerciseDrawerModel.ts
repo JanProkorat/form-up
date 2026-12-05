@@ -20,8 +20,7 @@ export const MAX_STEP_LENGTH = 500;
 export const MAX_TAGS_PER_EXERCISE = 20;
 
 export const VIDEO_CONTENT_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
-export const IMAGE_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-export const MEDIA_PICKER_ACCEPT = [...VIDEO_CONTENT_TYPES, ...IMAGE_CONTENT_TYPES].join(',');
+export const VIDEO_PICKER_ACCEPT = VIDEO_CONTENT_TYPES.join(',');
 
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be']);
 
@@ -36,34 +35,43 @@ export function isYoutubeUrl(value: string): boolean {
 }
 
 /**
- * The single media slot. Either a typed YouTube link, an uploaded video blob, an uploaded picture, or a file
- * the coach just picked and that has not been uploaded yet. Setting one clears the others.
+ * The video area: a typed YouTube link, an uploaded video blob, or a file the coach just picked and that has not
+ * been uploaded yet. Setting one clears the others; the cover picture is a separate area.
  */
-export interface MediaValue {
+export interface VideoValue {
   youtubeUrl: string;
-  blobVideoUrl: string | null;
-  thumbnailUrl: string | null;
+  blobUrl: string | null;
   file: File | null;
 }
 
-export const EMPTY_MEDIA: MediaValue = { youtubeUrl: '', blobVideoUrl: null, thumbnailUrl: null, file: null };
-
-export function isVideoFile(file: File): boolean {
-  return VIDEO_CONTENT_TYPES.includes(file.type);
+/** The cover picture area: the stored picture URL, or a file picked and not uploaded yet. */
+export interface CoverValue {
+  url: string | null;
+  file: File | null;
 }
+
+export const EMPTY_VIDEO: VideoValue = { youtubeUrl: '', blobUrl: null, file: null };
+export const EMPTY_COVER: CoverValue = { url: null, file: null };
+
+/** Which of the two media areas an upload or a server error belongs to. */
+export type MediaSlot = 'video' | 'cover';
 
 const message = (name: string) => ({ message: `exercisesPage.drawer.validation.${name}` });
 
 const CATEGORY_VALUES: string[] = Object.values(ExerciseCategory);
 
-const mediaSchema = z
+const videoSchema = z
   .object({
     youtubeUrl: z.string(),
-    blobVideoUrl: z.string().nullable(),
-    thumbnailUrl: z.string().nullable(),
+    blobUrl: z.string().nullable(),
     file: z.custom<File | null>(),
   })
-  .refine((media) => media.youtubeUrl.trim() === '' || isYoutubeUrl(media.youtubeUrl.trim()), message('youtubeInvalid'));
+  .refine((video) => video.youtubeUrl.trim() === '' || isYoutubeUrl(video.youtubeUrl.trim()), message('youtubeInvalid'));
+
+const coverSchema = z.object({
+  url: z.string().nullable(),
+  file: z.custom<File | null>(),
+});
 
 /** Validation messages are i18n keys; the drawer translates the first one into its toast. */
 export const exerciseFormSchema = z
@@ -81,7 +89,8 @@ export const exerciseFormSchema = z
     tagIds: z.array(z.string()).max(MAX_TAGS_PER_EXERCISE, message('tagsTooMany')),
     /** The owner's Mine / Shared choice, in the same Private / Public shape the recipe drawer uses. */
     visibility: z.enum(['Private', 'Public']),
-    media: mediaSchema,
+    video: videoSchema,
+    cover: coverSchema,
   })
   .refine((values) => !values.alsoWorkedMuscles.some((muscle) => values.mainMuscles.includes(muscle)), {
     ...message('muscleOverlap'),
@@ -99,7 +108,8 @@ export const EMPTY_VALUES: ExerciseFormValues = {
   steps: [],
   tagIds: [],
   visibility: 'Private',
-  media: EMPTY_MEDIA,
+  video: EMPTY_VIDEO,
+  cover: EMPTY_COVER,
 };
 
 /** Form value to API enum: Private is Mine, Public is Shared. */
@@ -155,12 +165,12 @@ export function valuesFromDetail(detail: ExerciseDetail): ExerciseFormValues {
     steps: detail.instructionSteps ?? [],
     tagIds: (detail.tags ?? []).map((tag) => tag.id).filter((id): id is string => Boolean(id)),
     visibility: detail.visibility === ExerciseVisibility.Shared ? 'Public' : 'Private',
-    media: {
+    video: {
       youtubeUrl: youtube ? videoUrl : '',
-      blobVideoUrl: videoUrl !== '' && !youtube ? videoUrl : null,
-      thumbnailUrl: detail.thumbnailUrl ?? null,
+      blobUrl: videoUrl !== '' && !youtube ? videoUrl : null,
       file: null,
     },
+    cover: { url: detail.thumbnailUrl ?? null, file: null },
   };
 }
 
@@ -168,21 +178,7 @@ function categoryOf(value: string): ExerciseCategory | undefined {
   return Object.values(ExerciseCategory).find((category) => category === value);
 }
 
-/** The video and picture URLs a save sends: the freshly uploaded blob, or whatever the slot still holds. */
-export function resolveMediaUrls(
-  media: MediaValue,
-  uploaded: { blobUrl: string; isVideo: boolean } | null,
-): { videoUrl?: string; thumbnailUrl?: string } {
-  if (uploaded) {
-    return uploaded.isVideo ? { videoUrl: uploaded.blobUrl } : { thumbnailUrl: uploaded.blobUrl };
-  }
-  return {
-    videoUrl: media.youtubeUrl.trim() || media.blobVideoUrl || undefined,
-    thumbnailUrl: media.thumbnailUrl ?? undefined,
-  };
-}
-
-/** A create sends no upload: a picked file is attached by the follow-up update. A YouTube link may go along. */
+/** A create carries no cover and no uploaded video: those are attached by the follow-up update. A YouTube link may go along. */
 export function buildCreateRequest(values: ExerciseFormValues, meta: ExerciseMeta): CreateExerciseRequest {
   return {
     name: values.name,
@@ -197,7 +193,7 @@ export function buildCreateRequest(values: ExerciseFormValues, meta: ExerciseMet
     difficulty: meta.difficulty,
     instructionSteps: values.steps,
     visibility: visibilityOf(values),
-    videoUrl: values.media.file ? undefined : values.media.youtubeUrl.trim() || undefined,
+    videoUrl: values.video.youtubeUrl.trim() || undefined,
   };
 }
 
@@ -206,7 +202,6 @@ export function buildUpdateRequest(
   values: ExerciseFormValues,
   meta: ExerciseMeta,
   version: number | undefined,
-  urls: { videoUrl?: string; thumbnailUrl?: string },
 ): UpdateExerciseRequest {
   return {
     version,
@@ -222,24 +217,29 @@ export function buildUpdateRequest(
     difficulty: meta.difficulty,
     instructionSteps: values.steps,
     visibility: visibilityOf(values),
-    videoUrl: urls.videoUrl,
-    thumbnailUrl: urls.thumbnailUrl,
+    videoUrl: values.video.youtubeUrl.trim() || values.video.blobUrl || undefined,
+    thumbnailUrl: values.cover.url ?? undefined,
   };
 }
 
-const MEDIA_ERROR_CODES = new Set([
-  'INVALID_EXERCISE_VIDEO_URL',
-  'INVALID_EXERCISE_THUMBNAIL_URL',
-  'INVALID_EXERCISE_UPLOAD_CONTENT_TYPE',
-]);
-
-/** The translated toast text for a failed save step, and the field to outline when the code names one. */
-export function describeSaveError(error: unknown): { message: string; field: 'media' | null } {
+/**
+ * The translated toast text for a failed save step, and the area to outline. The upload-url content-type error
+ * carries no area, so the caller passes the one whose upload was running.
+ */
+export function describeSaveError(
+  error: unknown,
+  uploading: MediaSlot | null = null,
+): { message: string; field: MediaSlot | null } {
   const code = getErrorCode(error);
-  return {
-    message: getApiErrorMessage(error, 'exercisesPage.drawer.errors.saveFailed'),
-    field: code !== null && MEDIA_ERROR_CODES.has(code) ? 'media' : null,
-  };
+  let field: MediaSlot | null = null;
+  if (code === 'INVALID_EXERCISE_VIDEO_URL') {
+    field = 'video';
+  } else if (code === 'INVALID_EXERCISE_THUMBNAIL_URL') {
+    field = 'cover';
+  } else if (code === 'INVALID_EXERCISE_UPLOAD_CONTENT_TYPE') {
+    field = uploading;
+  }
+  return { message: getApiErrorMessage(error, 'exercisesPage.drawer.errors.saveFailed'), field };
 }
 
 export function sameIds(a: string[], b: string[]): boolean {

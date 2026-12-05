@@ -4612,15 +4612,27 @@
       },
       "media": {
         "section": "Video a obrázek",
-        "upload": "Nahrát video nebo obrázek",
-        "hint": "Video MP4, WebM nebo MOV, nebo obrázek JPEG, PNG či WebP",
-        "none": "Žádné video ani obrázek",
-        "replace": "Nahradit video nebo obrázek",
-        "remove": "Odebrat video nebo obrázek",
-        "fileInput": "Soubor s videem nebo obrázkem",
-        "previewAlt": "Obrázek cviku",
-        "youtubeLabel": "Odkaz na YouTube",
-        "youtubePlaceholder": "Nebo vložte odkaz na YouTube"
+        "video": {
+          "label": "Video",
+          "upload": "Nahrát video",
+          "hint": "Video MP4, WebM nebo MOV",
+          "none": "Žádné video",
+          "replace": "Nahradit video",
+          "remove": "Odebrat video",
+          "fileInput": "Soubor s videem",
+          "youtubeLabel": "Odkaz na YouTube",
+          "youtubePlaceholder": "Nebo vložte odkaz na YouTube"
+        },
+        "cover": {
+          "label": "Úvodní obrázek",
+          "upload": "Nahrát úvodní obrázek",
+          "hint": "Obrázek JPEG, PNG či WebP, nejvýše 5 MB",
+          "none": "Žádný úvodní obrázek",
+          "replace": "Nahradit úvodní obrázek",
+          "remove": "Odebrat úvodní obrázek",
+          "fileInput": "Soubor s úvodním obrázkem",
+          "previewAlt": "Úvodní obrázek cviku"
+        }
       },
       "basic": {
         "section": "Základní údaje",

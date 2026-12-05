@@ -4452,15 +4452,27 @@
       },
       "media": {
         "section": "Video & picture",
-        "upload": "Upload video or picture",
-        "hint": "MP4, WebM or MOV video, or a JPEG, PNG or WebP picture",
-        "none": "No video or picture",
-        "replace": "Replace video or picture",
-        "remove": "Remove video or picture",
-        "fileInput": "Video or picture file",
-        "previewAlt": "Exercise picture",
-        "youtubeLabel": "YouTube link",
-        "youtubePlaceholder": "Or paste a YouTube link"
+        "video": {
+          "label": "Video",
+          "upload": "Upload video",
+          "hint": "MP4, WebM or MOV video",
+          "none": "No video",
+          "replace": "Replace video",
+          "remove": "Remove video",
+          "fileInput": "Video file",
+          "youtubeLabel": "YouTube link",
+          "youtubePlaceholder": "Or paste a YouTube link"
+        },
+        "cover": {
+          "label": "Cover picture",
+          "upload": "Upload cover picture",
+          "hint": "JPEG, PNG or WebP picture, up to 5 MB",
+          "none": "No cover picture",
+          "replace": "Replace cover picture",
+          "remove": "Remove cover picture",
+          "fileInput": "Cover picture file",
+          "previewAlt": "Exercise cover picture"
+        }
       },
       "basic": {
         "section": "Basic Information",

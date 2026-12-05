@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import {
   ExerciseCategory,
@@ -9,7 +9,7 @@ import {
   MuscleGroup,
 } from '@/api/generated';
 import ExerciseDrawerSlot from '@/components/training/exercises/ExerciseDrawerSlot';
-import { problem } from '@/test/msw/handlers';
+import { HttpResponse, problem } from '@/test/msw/handlers';
 import {
   NEW_EXERCISE_ID,
   OWN_EXERCISE_ID,
@@ -42,6 +42,28 @@ function renderDrawer(exerciseId: string | null) {
 }
 
 const toasts = () => useToastStore.getState().toasts.map((toast) => toast.message);
+
+const FILE_INPUT_VIDEO = 'Video file';
+const FILE_INPUT_COVER = 'Cover picture file';
+const mp4 = () => new File(['video'], 'rdl-demo.mp4', { type: 'video/mp4' });
+const png = () => new File(['png'], 'cover.png', { type: 'image/png' });
+
+/** Answers each upload-url call with its own upload and blob URL, so a test can tell the two files apart. */
+const numberedUploads = (failCalls: number[] = []) => (call: number) => {
+  const id = NEW_EXERCISE_ID;
+  if (failCalls.includes(call)) {
+    return new Response(null, { status: 500 });
+  }
+  return HttpResponse.json({
+    uploadUrl: `https://storage.test/upload/${id}/file`,
+    blobUrl: `https://storage.test/blob/${id}/upload-${call}`,
+  });
+};
+const blobUrl = (call: number) => `https://storage.test/blob/${NEW_EXERCISE_ID}/upload-${call}`;
+const COVER_URL = `https://storage.test/blob/${OWN_EXERCISE_ID}/cover`;
+
+/** The outlined wrapper of a media area, found through one of its buttons. */
+const areaOf = (buttonName: string) => screen.getByRole('button', { name: buttonName }).closest('[data-invalid]');
 
 const nameField = () => screen.getByRole('textbox', { name: /^Name/ });
 const saveButton = () => screen.getByRole('button', { name: 'Save Exercise' });
@@ -191,16 +213,11 @@ describe('ExerciseDrawer', () => {
   });
 
   it('after a create whose upload failed, the retry sends an update with the created id and version, never a second create', async () => {
-    const api = serveExerciseDrawerApi({
-      uploadUrlResponder: (call) => (call === 1 ? new Response(null, { status: 500 }) : undefined),
-    });
+    const api = serveExerciseDrawerApi({ uploadUrlResponder: numberedUploads([1]) });
     const { user, onClose } = renderDrawer(null);
 
     await fillRequired(user);
-    await user.upload(
-      screen.getByLabelText('Video or picture file'),
-      new File(['video'], 'rdl-demo.mp4', { type: 'video/mp4' }),
-    );
+    await user.upload(screen.getByLabelText(FILE_INPUT_VIDEO), mp4());
     await user.click(saveButton());
 
     await waitFor(() => expect(toasts()).toHaveLength(1));
@@ -216,7 +233,166 @@ describe('ExerciseDrawer', () => {
     expect(api.updates).toHaveLength(1);
     expect(api.updates[0].exerciseId).toBe(NEW_EXERCISE_ID);
     expect(api.updates[0].body.version).toBe(1);
-    expect(api.updates[0].body.videoUrl).toBe(`https://storage.test/blob/${NEW_EXERCISE_ID}/file`);
+    expect(api.updates[0].body.videoUrl).toBe(blobUrl(2));
+  });
+
+  it('uploads a picked video and a picked cover separately, then sends one update with both URLs', async () => {
+    const api = serveExerciseDrawerApi({ uploadUrlResponder: numberedUploads() });
+    const { user, onClose } = renderDrawer(null);
+
+    await fillRequired(user);
+    await user.upload(screen.getByLabelText(FILE_INPUT_VIDEO), mp4());
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.calls).toEqual(['create', 'upload-url', 'blob-put', 'upload-url', 'blob-put', 'update']);
+    expect(api.uploadUrls.map((call) => call.body.contentType)).toEqual(['video/mp4', 'image/png']);
+    expect(api.blobPuts.map((put) => put.contentType)).toEqual(['video/mp4', 'image/png']);
+    expect(api.creates[0].videoUrl).toBeUndefined();
+    expect(api.creates[0].thumbnailUrl).toBeUndefined();
+    expect(api.updates).toHaveLength(1);
+    expect(api.updates[0].body.videoUrl).toBe(blobUrl(1));
+    expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(2));
+  });
+
+  it('sends a YouTube link with the create and attaches a picked cover in the update, keeping the link', async () => {
+    const api = serveExerciseDrawerApi({ uploadUrlResponder: numberedUploads() });
+    const { user, onClose } = renderDrawer(null);
+
+    await fillRequired(user);
+    await user.type(screen.getByRole('textbox', { name: 'YouTube link' }), 'https://youtu.be/xyz789');
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
+    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveValue('https://youtu.be/xyz789');
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.creates[0].videoUrl).toBe('https://youtu.be/xyz789');
+    expect(api.creates[0].thumbnailUrl).toBeUndefined();
+    expect(api.uploadUrls).toHaveLength(1);
+    expect(api.updates[0].body.videoUrl).toBe('https://youtu.be/xyz789');
+    expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(1));
+  });
+
+  it('keeps the first upload when the second fails, so the retry uploads only the failed file and sends both URLs', async () => {
+    const api = serveExerciseDrawerApi({ uploadUrlResponder: numberedUploads([2]) });
+    const { user, onClose } = renderDrawer(null);
+
+    await fillRequired(user);
+    await user.upload(screen.getByLabelText(FILE_INPUT_VIDEO), mp4());
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
+    await user.click(saveButton());
+
+    await waitFor(() => expect(toasts()).toHaveLength(1));
+    expect(api.uploadUrls).toHaveLength(2);
+    expect(api.blobPuts).toHaveLength(1);
+    expect(api.updates).toEqual([]);
+
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.uploadUrls).toHaveLength(3);
+    expect(api.blobPuts).toHaveLength(2);
+    expect(api.creates).toHaveLength(1);
+    expect(api.updates).toHaveLength(1);
+    expect(api.updates[0].body.videoUrl).toBe(blobUrl(1));
+    expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(3));
+  });
+
+  it('removing the cover keeps the video, and removing the video keeps the cover', async () => {
+    const api = serveExerciseDrawerApi({ detail: exerciseDetail({ thumbnailUrl: COVER_URL }) });
+    const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+
+    await user.click(screen.getByRole('button', { name: 'Remove cover picture' }));
+    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveValue('https://www.youtube.com/watch?v=abc123');
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.updates[0].body.videoUrl).toBe('https://www.youtube.com/watch?v=abc123');
+    expect(api.updates[0].body).not.toHaveProperty('thumbnailUrl');
+
+    onClose.mockClear();
+    await user.click(screen.getByRole('button', { name: 'Remove video' }));
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.updates).toHaveLength(2);
+    expect(api.updates[1].body).not.toHaveProperty('videoUrl');
+    expect(api.updates[1].body).not.toHaveProperty('thumbnailUrl');
+  });
+
+  it('replaces the video with a typed link and leaves the cover alone', async () => {
+    const api = serveExerciseDrawerApi({ detail: exerciseDetail({ thumbnailUrl: COVER_URL }) });
+    const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+
+    await user.click(screen.getByRole('button', { name: 'Remove video' }));
+    await user.type(screen.getByRole('textbox', { name: 'YouTube link' }), 'https://youtu.be/new111');
+    expect(screen.getByRole('button', { name: 'Remove cover picture' })).toBeInTheDocument();
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.updates[0].body.videoUrl).toBe('https://youtu.be/new111');
+    expect(api.updates[0].body.thumbnailUrl).toBe(COVER_URL);
+  });
+
+  it('refuses an image in the video picker, a video in the cover picker and an oversized cover, and keeps both areas empty', async () => {
+    serveExerciseDrawerApi();
+    renderDrawer(null);
+    await screen.findByRole('heading', { name: 'New Exercise' });
+
+    // fireEvent skips the picker's accept filter, which is what a drag or a renamed file would do.
+    fireEvent.change(screen.getByLabelText(FILE_INPUT_VIDEO), { target: { files: [png()] } });
+    await waitFor(() => expect(toasts()).toHaveLength(1));
+    expect(areaOf('Upload video')).toHaveAttribute('data-invalid', 'true');
+    expect(areaOf('Upload cover picture')).toHaveAttribute('data-invalid', 'false');
+
+    fireEvent.change(screen.getByLabelText(FILE_INPUT_COVER), { target: { files: [mp4()] } });
+    await waitFor(() => expect(toasts()).toHaveLength(2));
+    expect(areaOf('Upload cover picture')).toHaveAttribute('data-invalid', 'true');
+
+    const huge = new File(['x'], 'huge.png', { type: 'image/png' });
+    Object.defineProperty(huge, 'size', { value: 5 * 1024 * 1024 + 1 });
+    fireEvent.change(screen.getByLabelText(FILE_INPUT_COVER), { target: { files: [huge] } });
+    await waitFor(() => expect(toasts()).toHaveLength(3));
+
+    expect(screen.getByRole('button', { name: 'Upload video' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Upload cover picture' })).toBeInTheDocument();
+  });
+
+  it('outlines only the cover when the server refuses the cover URL, and only the video when it refuses the video URL', async () => {
+    const api = serveExerciseDrawerApi({
+      detail: exerciseDetail({ thumbnailUrl: COVER_URL }),
+      updateResponder: (call) => problem(400, call === 1 ? 'INVALID_EXERCISE_THUMBNAIL_URL' : 'INVALID_EXERCISE_VIDEO_URL'),
+    });
+    const { user } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+
+    await user.click(saveButton());
+    await waitFor(() => expect(api.updates).toHaveLength(1));
+    await waitFor(() => expect(areaOf('Remove cover picture')).toHaveAttribute('data-invalid', 'true'));
+    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveAttribute('aria-invalid', 'false');
+
+    await user.click(saveButton());
+    await waitFor(() => expect(api.updates).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveAttribute('aria-invalid', 'true'));
+  });
+
+  it('outlines the area whose upload the server refused for its content type', async () => {
+    const api = serveExerciseDrawerApi({
+      uploadUrlResponder: (call) => (call === 2 ? problem(400, 'INVALID_EXERCISE_UPLOAD_CONTENT_TYPE') : undefined),
+    });
+    const { user } = renderDrawer(null);
+
+    await fillRequired(user);
+    await user.upload(screen.getByLabelText(FILE_INPUT_VIDEO), mp4());
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
+    await user.click(saveButton());
+
+    await waitFor(() => expect(api.uploadUrls).toHaveLength(2));
+    await waitFor(() => expect(areaOf('Replace cover picture')).toHaveAttribute('data-invalid', 'true'));
+    expect(areaOf('Replace video')).toHaveAttribute('data-invalid', 'false');
   });
 
   it('locks every field of a System exercise except the tags, saves only the tags and offers no Delete', async () => {
@@ -231,6 +407,9 @@ describe('ExerciseDrawer', () => {
     expect(screen.getByRole('combobox', { name: /^Category/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Main muscles' })).toBeDisabled();
     expect(screen.getByRole('textbox', { name: 'YouTube link' })).toBeDisabled();
+    expect(screen.getByText('No cover picture')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Upload cover picture' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove video' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add step' })).not.toBeInTheDocument();
@@ -416,35 +595,6 @@ describe('ExerciseDrawer', () => {
     expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveAttribute('aria-invalid', 'true');
     expect(api.creates).toEqual([]);
     expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('removes the video from the exercise when the media slot is cleared', async () => {
-    const { api, user, onClose } = await openOwnExercise();
-
-    await user.click(screen.getByRole('button', { name: 'Remove video or picture' }));
-    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveValue('');
-    await user.click(saveButton());
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.updates).toHaveLength(1);
-    expect(api.updates[0].body).not.toHaveProperty('videoUrl');
-    expect(api.updates[0].body).not.toHaveProperty('thumbnailUrl');
-  });
-
-  it('uploads a picked picture first, then updates with its blob URL in place of the video', async () => {
-    const { api, user, onClose } = await openOwnExercise();
-
-    await user.upload(screen.getByLabelText('Video or picture file'), new File(['png'], 'photo.png', { type: 'image/png' }));
-    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveValue('');
-    await user.click(saveButton());
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.calls).toEqual(['upload-url', 'blob-put', 'update']);
-    expect(api.uploadUrls).toEqual([{ exerciseId: OWN_EXERCISE_ID, body: { contentType: 'image/png' } }]);
-    expect(api.blobPuts).toEqual([{ url: `https://storage.test/upload/${OWN_EXERCISE_ID}/file`, contentType: 'image/png' }]);
-    expect(api.updates[0].body.version).toBe(3);
-    expect(api.updates[0].body.thumbnailUrl).toBe(`https://storage.test/blob/${OWN_EXERCISE_ID}/file`);
-    expect(api.updates[0].body).not.toHaveProperty('videoUrl');
   });
 
   it('asks for a name, category and main muscle with a toast and an outlined field, and sends nothing', async () => {

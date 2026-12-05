@@ -12,7 +12,6 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { putFileToBlobStorage } from '@/components/library/pictureUpload';
 import VisibilityToggle from '@/components/library/VisibilityToggle';
 import {
-  EMPTY_MEDIA,
   EMPTY_VALUES,
   NEW_EXERCISE_META,
   buildCreateRequest,
@@ -20,12 +19,11 @@ import {
   describeSaveError,
   exerciseFormSchema,
   isReadOnlyExercise,
-  isVideoFile,
   metaFromDetail,
-  resolveMediaUrls,
   sameIds,
   valuesFromDetail,
   type ExerciseFormValues,
+  type MediaSlot,
 } from '@/components/training/exercises/ExerciseDrawerModel';
 import ExerciseMediaField from '@/components/training/exercises/ExerciseMediaField';
 import ExerciseTagsSelect from '@/components/training/exercises/ExerciseTagsSelect';
@@ -59,7 +57,8 @@ const FIELD_ORDER: (keyof ExerciseFormValues)[] = [
   'alsoWorkedMuscles',
   'equipment',
   'steps',
-  'media',
+  'video',
+  'cover',
   'tagIds',
 ];
 
@@ -131,7 +130,8 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   const errors = form.formState.errors;
   const { control } = form;
   const name = useWatch({ control, name: 'name' });
-  const media = useWatch({ control, name: 'media' });
+  const video = useWatch({ control, name: 'video' });
+  const cover = useWatch({ control, name: 'cover' });
   const tagIds = useWatch({ control, name: 'tagIds' });
   const visibility = useWatch({ control, name: 'visibility' });
   const equipment = useWatch({ control, name: 'equipment' });
@@ -192,8 +192,12 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   /** Create, upload and update. Returns false after showing the failure; the drawer then stays open. */
   async function saveExercise(submitted: ExerciseFormValues): Promise<boolean> {
     const state = session.current;
-    const file = submitted.media.file;
+    // The values this save sends; an upload swaps its file for the blob URL here and in the form.
+    let video = submitted.video;
+    let cover = submitted.cover;
     let justCreated = false;
+    let uploadedAny = false;
+    let uploading: MediaSlot | null = null;
     try {
       if (state.id === null) {
         const created = await createMutation.mutateAsync(buildCreateRequest(submitted, meta));
@@ -207,8 +211,9 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
       }
       const id = state.id;
 
-      let uploaded: { blobUrl: string; isVideo: boolean } | null = null;
-      if (file) {
+      /** Uploads one picked file; returns its blob URL, or null after showing a failed PUT. */
+      async function upload(slot: MediaSlot, file: File): Promise<string | null> {
+        uploading = slot;
         const target = await uploadUrlMutation.mutateAsync({ exerciseId: id, contentType: file.type });
         if (!target.uploadUrl || !target.blobUrl) {
           throw new Error('The upload-url response carried no uploadUrl or blobUrl');
@@ -217,31 +222,42 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
           await putFileToBlobStorage(target.uploadUrl, file);
         } catch {
           toast(t('exercisesPage.drawer.errors.uploadFailed'));
-          setError('media', { type: 'server', message: t('exercisesPage.drawer.errors.uploadFailed') });
-          return false;
+          setError(slot, { type: 'server', message: t('exercisesPage.drawer.errors.uploadFailed') });
+          return null;
         }
-        uploaded = { blobUrl: target.blobUrl, isVideo: isVideoFile(file) };
+        uploading = null;
+        uploadedAny = true;
+        return target.blobUrl;
       }
 
-      if (!justCreated || uploaded) {
+      if (video.file) {
+        const blobUrl = await upload('video', video.file);
+        if (blobUrl === null) {
+          return false;
+        }
+        // The file is stored; a retry must not upload it again, even if a later step fails.
+        video = { youtubeUrl: '', blobUrl, file: null };
+        setValue('video', video);
+      }
+      if (cover.file) {
+        const blobUrl = await upload('cover', cover.file);
+        if (blobUrl === null) {
+          return false;
+        }
+        cover = { url: blobUrl, file: null };
+        setValue('cover', cover);
+      }
+
+      if (!justCreated || uploadedAny) {
         const updated = await updateMutation.mutateAsync({
           exerciseId: id,
-          request: buildUpdateRequest(submitted, meta, state.version, resolveMediaUrls(submitted.media, uploaded)),
+          request: buildUpdateRequest({ ...submitted, video, cover }, meta, state.version),
         });
         state.version = updated.version;
-        if (uploaded) {
-          // The file is stored; a retry must not upload it again.
-          setValue(
-            'media',
-            uploaded.isVideo
-              ? { ...EMPTY_MEDIA, blobVideoUrl: uploaded.blobUrl }
-              : { ...EMPTY_MEDIA, thumbnailUrl: uploaded.blobUrl },
-          );
-        }
       }
       return true;
     } catch (error) {
-      const failure = describeSaveError(error);
+      const failure = describeSaveError(error, uploading);
       toast(failure.message);
       if (failure.field) {
         setError(failure.field, { type: 'server', message: failure.message });
@@ -369,11 +385,14 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                     {t('exercisesPage.drawer.media.section')}
                   </SectionHeading>
                   <ExerciseMediaField
-                    value={media}
+                    video={video}
+                    cover={cover}
                     readOnly={readOnly}
-                    invalid={Boolean(errors.media)}
-                    onChange={(next) => setField('media', next)}
-                    onFileRejected={() => setError('media', { type: 'client' })}
+                    videoInvalid={Boolean(errors.video)}
+                    coverInvalid={Boolean(errors.cover)}
+                    onVideoChange={(next) => setField('video', next)}
+                    onCoverChange={(next) => setField('cover', next)}
+                    onFileRejected={(slot) => setError(slot, { type: 'client' })}
                   />
                 </section>
 

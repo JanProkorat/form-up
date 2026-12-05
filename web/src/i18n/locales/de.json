@@ -4451,15 +4451,27 @@
       },
       "media": {
         "section": "Video & Bild",
-        "upload": "Video oder Bild hochladen",
-        "hint": "Video als MP4, WebM oder MOV, oder Bild als JPEG, PNG oder WebP",
-        "none": "Kein Video und kein Bild",
-        "replace": "Video oder Bild ersetzen",
-        "remove": "Video oder Bild entfernen",
-        "fileInput": "Video- oder Bilddatei",
-        "previewAlt": "Bild der Übung",
-        "youtubeLabel": "YouTube-Link",
-        "youtubePlaceholder": "Oder einen YouTube-Link einfügen"
+        "video": {
+          "label": "Video",
+          "upload": "Video hochladen",
+          "hint": "Video als MP4, WebM oder MOV",
+          "none": "Kein Video",
+          "replace": "Video ersetzen",
+          "remove": "Video entfernen",
+          "fileInput": "Videodatei",
+          "youtubeLabel": "YouTube-Link",
+          "youtubePlaceholder": "Oder einen YouTube-Link einfügen"
+        },
+        "cover": {
+          "label": "Titelbild",
+          "upload": "Titelbild hochladen",
+          "hint": "Bild als JPEG, PNG oder WebP, bis 5 MB",
+          "none": "Kein Titelbild",
+          "replace": "Titelbild ersetzen",
+          "remove": "Titelbild entfernen",
+          "fileInput": "Titelbilddatei",
+          "previewAlt": "Titelbild der Übung"
+        }
       },
       "basic": {
         "section": "Grunddaten",
