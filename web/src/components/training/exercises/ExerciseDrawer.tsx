@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useForm, type FieldErrors, type FieldPath, type FieldPathValue } from 'react-hook-form';
+import { useForm, useWatch, type FieldErrors, type FieldPath, type FieldPathValue } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronDown, Info, ListOrdered, Loader2, PersonStanding, Trash2, Video } from 'lucide-react';
 import { ExerciseEquipment, MuscleGroup, ExerciseCategory } from '@/api/generated';
@@ -128,7 +128,14 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   });
   const { register, setValue, setError, clearErrors, getValues } = form;
   const errors = form.formState.errors;
-  const values = form.watch();
+  const { control } = form;
+  const name = useWatch({ control, name: 'name' });
+  const media = useWatch({ control, name: 'media' });
+  const tagIds = useWatch({ control, name: 'tagIds' });
+  const equipment = useWatch({ control, name: 'equipment' });
+  const mainMuscles = useWatch({ control, name: 'mainMuscles' });
+  const alsoWorkedMuscles = useWatch({ control, name: 'alsoWorkedMuscles' });
+  const steps = useWatch({ control, name: 'steps' });
 
   // What the last successful response said; a retry builds on this, not on the first render's props.
   const session = useRef<{ id: string | null; version: number | undefined; savedTagIds: string[] }>({
@@ -360,10 +367,10 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                     {t('exercisesPage.drawer.media.section')}
                   </SectionHeading>
                   <ExerciseMediaField
-                    value={values.media}
+                    value={media}
                     readOnly={readOnly}
                     invalid={Boolean(errors.media)}
-                    onChange={(media) => setField('media', media)}
+                    onChange={(next) => setField('media', next)}
                     onFileRejected={() => setError('media', { type: 'client' })}
                   />
                 </section>
@@ -392,7 +399,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                         <ExerciseTagsSelect
                           id="exercise-tags"
                           tags={tagsQuery.data ?? []}
-                          selectedIds={values.tagIds}
+                          selectedIds={tagIds}
                           invalid={Boolean(errors.tagIds)}
                           isCreating={createTagMutation.isPending}
                           onChange={(ids) => setField('tagIds', ids)}
@@ -432,7 +439,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                         ariaLabel={t('exercisesPage.drawer.basic.equipment')}
                         placeholder={t('exercisesPage.drawer.basic.equipmentPlaceholder')}
                         options={EQUIPMENT_VALUES.map((item) => ({ value: item, label: t(`enums.equipment.${item}`) }))}
-                        selected={values.equipment}
+                        selected={equipment}
                         invalid={Boolean(errors.equipment)}
                         disabled={readOnly}
                         onChange={(next) => setField('equipment', next as ExerciseEquipment[])}
@@ -455,8 +462,8 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                         id="exercise-main-muscles"
                         ariaLabel={t('exercisesPage.drawer.body.main')}
                         placeholder={t('exercisesPage.drawer.body.mainPlaceholder')}
-                        options={muscleOptions(values.alsoWorkedMuscles)}
-                        selected={values.mainMuscles}
+                        options={muscleOptions(alsoWorkedMuscles)}
+                        selected={mainMuscles}
                         invalid={Boolean(errors.mainMuscles)}
                         disabled={readOnly}
                         renderChip={(option) => <MuscleChip muscle={option.value as MuscleGroup} main />}
@@ -469,8 +476,8 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                         id="exercise-also-worked"
                         ariaLabel={t('exercisesPage.drawer.body.alsoWorked')}
                         placeholder={t('exercisesPage.drawer.body.alsoWorkedPlaceholder')}
-                        options={muscleOptions(values.mainMuscles)}
-                        selected={values.alsoWorkedMuscles}
+                        options={muscleOptions(mainMuscles)}
+                        selected={alsoWorkedMuscles}
                         invalid={Boolean(errors.alsoWorkedMuscles)}
                         disabled={readOnly}
                         renderChip={(option) => <MuscleChip muscle={option.value as MuscleGroup} main={false} />}
@@ -485,11 +492,11 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                     {t('exercisesPage.drawer.steps.section')}
                   </SectionHeading>
                   <InstructionStepsEditor
-                    steps={values.steps}
+                    steps={steps}
                     disabled={readOnly}
                     invalidIndexes={invalidStepIndexes}
                     listInvalid={stepsListInvalid}
-                    onChange={(steps) => setField('steps', steps)}
+                    onChange={(next) => setField('steps', next)}
                   />
                 </section>
               </>
@@ -545,7 +552,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
           <DialogHeader>
             <DialogTitle>{t('exercisesPage.drawer.deleteDialog.title')}</DialogTitle>
             <DialogDescription>
-              {t('exercisesPage.drawer.deleteDialog.description', { name: values.name })}
+              {t('exercisesPage.drawer.deleteDialog.description', { name })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
