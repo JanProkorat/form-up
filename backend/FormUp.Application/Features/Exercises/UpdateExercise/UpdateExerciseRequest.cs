@@ -43,14 +43,19 @@ public class UpdateExerciseRequest
     public string? Description { get; set; }
 
     /// <summary>
-    /// Target muscle groups. First element is the primary muscle group.
+    /// Main muscles the exercise targets. At least one.
     /// </summary>
-    public List<MuscleGroup> MuscleGroups { get; set; } = [];
+    public List<MuscleGroup> MainMuscles { get; set; } = [];
 
     /// <summary>
-    /// Equipment required for the exercise.
+    /// Muscles that assist; must not repeat a main muscle.
     /// </summary>
-    public ExerciseEquipment Equipment { get; set; }
+    public List<MuscleGroup> AlsoWorkedMuscles { get; set; } = [];
+
+    /// <summary>
+    /// Equipment required for the exercise, without duplicates.
+    /// </summary>
+    public List<ExerciseEquipment> Equipment { get; set; } = [];
 
     /// <summary>
     /// Category of the exercise.
@@ -63,7 +68,22 @@ public class UpdateExerciseRequest
     public ExerciseDifficulty Difficulty { get; set; }
 
     /// <summary>
-    /// Technique notes in Markdown format.
+    /// Ordered how-to steps, at most 20, each 1 to 500 characters.
     /// </summary>
-    public string? TechniqueNotes { get; set; }
+    public List<string> InstructionSteps { get; set; } = [];
+
+    /// <summary>
+    /// Mine or Shared. System is reserved for the admin-only caller, who is always stored as System.
+    /// </summary>
+    public ExerciseVisibility Visibility { get; set; } = ExerciseVisibility.Mine;
+
+    /// <summary>
+    /// Full replace; null removes the video. An https YouTube link, or this exercise's own uploaded video blob.
+    /// </summary>
+    public string? VideoUrl { get; set; }
+
+    /// <summary>
+    /// Full replace; null removes the picture. Must be this exercise's own uploaded image blob.
+    /// </summary>
+    public string? ThumbnailUrl { get; set; }
 }

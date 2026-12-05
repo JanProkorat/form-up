@@ -8,11 +8,17 @@ export type VisibilityValue = 'Private' | 'Public';
 
 const OPTIONS: VisibilityValue[] = ['Private', 'Public'];
 
+/** An exercise's two states read Mine / Shared, matching the Library badge. */
+const EXERCISE_OPTION_LABEL: Record<VisibilityValue, string> = {
+  Private: 'library.badge.mine',
+  Public: 'library.badge.shared',
+};
+
 interface Props {
   value: VisibilityValue;
   onChange: (value: VisibilityValue) => void;
-  /** Picks the hint wording ("this recipe" / "this ingredient"). */
-  entity: 'recipe' | 'ingredient';
+  /** Picks the hint wording ("this recipe" / "this ingredient" / "this exercise"). */
+  entity: 'recipe' | 'ingredient' | 'exercise';
   id: string;
 }
 
@@ -51,7 +57,7 @@ export default function VisibilityToggle({ value, onChange, entity, id }: Props)
               'data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm',
             )}
           >
-            {t(`library.visibility.options.${option}`)}
+            {entity === 'exercise' ? t(EXERCISE_OPTION_LABEL[option]) : t(`library.visibility.options.${option}`)}
           </RadioGroupPrimitive.Item>
         ))}
       </RadioGroupPrimitive.Root>

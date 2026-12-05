@@ -31,8 +31,8 @@ public class CreateExerciseEndpointTests
         var request = new CreateExerciseRequest
         {
             Name = "Custom Press",
-            MuscleGroups = [MuscleGroup.Chest, MuscleGroup.Triceps],
-            Equipment = ExerciseEquipment.Barbell,
+            MainMuscles = [MuscleGroup.Chest, MuscleGroup.Triceps],
+            Equipment = [ExerciseEquipment.Barbell],
             Category = ExerciseCategory.Strength,
             Difficulty = ExerciseDifficulty.Intermediate
         };
@@ -44,8 +44,7 @@ public class CreateExerciseEndpointTests
         await mongo.Exercises.Received(1).InsertOneAsync(
             Arg.Is<Exercise>(e =>
                 e.Name == "Custom Press" &&
-                e.Source == "custom" &&
-                e.IsCustom &&
+                e.Visibility == ExerciseVisibility.Mine &&
                 e.TrainerId == _trainerId &&
                 e.Version == 1),
             Arg.Any<InsertOneOptions>(),

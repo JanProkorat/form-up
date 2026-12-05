@@ -2030,6 +2030,367 @@ export class ApiClient {
     }
 
     /**
+     * Rename a training tag
+     * @param tagId Public identifier of the tag, from the route.
+     * @return Tag renamed
+     */
+    updateTrainingTagEndpoint(tagId: string, updateTrainingTagRequest: UpdateTrainingTagRequest, signal?: AbortSignal): Promise<TrainingTagDto> {
+        let url_ = this.baseUrl + "/trainer/training-tags/{tagId}";
+        if (tagId === undefined || tagId === null)
+            throw new globalThis.Error("The parameter 'tagId' must be defined.");
+        url_ = url_.replace("{tagId}", encodeURIComponent("" + tagId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(updateTrainingTagRequest);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "PUT",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processUpdateTrainingTagEndpoint(_response);
+        });
+    }
+
+    protected processUpdateTrainingTagEndpoint(response: AxiosResponse): Promise<TrainingTagDto> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<TrainingTagDto>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid request body", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or invalid credentials", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Tag not found, or owned by a different trainer", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("A different tag with this name already exists for the caller", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<TrainingTagDto>(null as any);
+    }
+
+    /**
+     * Delete a training tag
+     * @param tagId Public identifier of the tag to delete, from the route.
+     * @return Tag deleted
+     */
+    deleteTrainingTagEndpoint(tagId: string, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/trainer/training-tags/{tagId}";
+        if (tagId === undefined || tagId === null)
+            throw new globalThis.Error("The parameter 'tagId' must be defined.");
+        url_ = url_.replace("{tagId}", encodeURIComponent("" + tagId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "DELETE",
+            url: url_,
+            headers: {
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processDeleteTrainingTagEndpoint(_response);
+        });
+    }
+
+    protected processDeleteTrainingTagEndpoint(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 204) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or invalid credentials", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Tag not found, or owned by a different trainer", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * Replace an exercise's training tags
+     * @param exerciseId Public identifier of the exercise, from the route.
+     * @return The resulting tag set
+     */
+    replaceExerciseTrainingTagsEndpoint(exerciseId: string, replaceExerciseTrainingTagsRequest: ReplaceExerciseTrainingTagsRequest, signal?: AbortSignal): Promise<ReplaceExerciseTrainingTagsResponse> {
+        let url_ = this.baseUrl + "/trainer/exercises/{exerciseId}/tags";
+        if (exerciseId === undefined || exerciseId === null)
+            throw new globalThis.Error("The parameter 'exerciseId' must be defined.");
+        url_ = url_.replace("{exerciseId}", encodeURIComponent("" + exerciseId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(replaceExerciseTrainingTagsRequest);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "PUT",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processReplaceExerciseTrainingTagsEndpoint(_response);
+        });
+    }
+
+    protected processReplaceExerciseTrainingTagsEndpoint(response: AxiosResponse): Promise<ReplaceExerciseTrainingTagsResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<ReplaceExerciseTrainingTagsResponse>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid request body", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or invalid credentials", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Exercise not found or not visible to the caller, or one or more tags were not found", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<ReplaceExerciseTrainingTagsResponse>(null as any);
+    }
+
+    /**
+     * List training tags
+     * @return The caller's training tags
+     */
+    getTrainingTagsEndpoint(signal?: AbortSignal): Promise<GetTrainingTagsResponse> {
+        let url_ = this.baseUrl + "/trainer/training-tags";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processGetTrainingTagsEndpoint(_response);
+        });
+    }
+
+    protected processGetTrainingTagsEndpoint(response: AxiosResponse): Promise<GetTrainingTagsResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<GetTrainingTagsResponse>(result200);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or invalid credentials", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<GetTrainingTagsResponse>(null as any);
+    }
+
+    /**
+     * Create a training tag
+     * @return Tag created
+     */
+    createTrainingTagEndpoint(createTrainingTagRequest: CreateTrainingTagRequest, signal?: AbortSignal): Promise<TrainingTagDto> {
+        let url_ = this.baseUrl + "/trainer/training-tags";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(createTrainingTagRequest);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "POST",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processCreateTrainingTagEndpoint(_response);
+        });
+    }
+
+    protected processCreateTrainingTagEndpoint(response: AxiosResponse): Promise<TrainingTagDto> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 201) {
+            const _responseText = response.data;
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<TrainingTagDto>(result201);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid request body", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or invalid credentials", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("A tag with this name already exists for the caller", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<TrainingTagDto>(null as any);
+    }
+
+    /**
      * Full-state update of a training plan template
      * @param templateId The template's public identifier (route parameter).
      * @return Success
@@ -4470,6 +4831,70 @@ export class ApiClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<GetDashboardSummaryResponse>(null as any);
+    }
+
+    /**
+     * Get the coach overview summary
+     * @return The overview summary
+     */
+    getCoachOverviewEndpoint(signal?: AbortSignal): Promise<GetCoachOverviewResponse> {
+        let url_ = this.baseUrl + "/trainer/overview";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processGetCoachOverviewEndpoint(_response);
+        });
+    }
+
+    protected processGetCoachOverviewEndpoint(response: AxiosResponse): Promise<GetCoachOverviewResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<GetCoachOverviewResponse>(result200);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Caller has no professional profile", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<GetCoachOverviewResponse>(null as any);
     }
 
     /**
@@ -14834,7 +15259,7 @@ export class ApiClient {
     /**
      * Update custom exercise
      * @param exerciseId The public identifier of the exercise to update.
-     * @return Success
+     * @return Updated exercise
      */
     updateExerciseEndpoint(exerciseId: string, updateExerciseRequest: UpdateExerciseRequest, signal?: AbortSignal): Promise<ExerciseSummary> {
         let url_ = this.baseUrl + "/exercises/{exerciseId}";
@@ -14889,15 +15314,26 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
+            return throwException("Invalid request, invalid media URL, system exercise, or exercise not owned by the caller", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Caller role may not update exercises", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Exercise not found, or not visible to the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -14969,23 +15405,24 @@ export class ApiClient {
     /**
      * Delete custom exercise
      * @param exerciseId The public identifier of the exercise to delete.
-     * @return No Content
+     * @param version Optimistic concurrency version, sent as the version query parameter. Must match the current document version.
+     * @return Exercise deleted
      */
-    deleteExerciseEndpoint(exerciseId: string, deleteExerciseRequest: DeleteExerciseRequest, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/exercises/{exerciseId}";
+    deleteExerciseEndpoint(exerciseId: string, version: number, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/exercises/{exerciseId}?";
         if (exerciseId === undefined || exerciseId === null)
             throw new globalThis.Error("The parameter 'exerciseId' must be defined.");
         url_ = url_.replace("{exerciseId}", encodeURIComponent("" + exerciseId));
+        if (version === undefined || version === null)
+            throw new globalThis.Error("The parameter 'version' must be defined and cannot be null.");
+        else
+            url_ += "version=" + encodeURIComponent("" + version) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(deleteExerciseRequest);
-
         let options_: AxiosRequestConfig = {
-            data: content_,
             method: "DELETE",
             url: url_,
             headers: {
-                "Content-Type": "*/*",
             },
             signal
         };
@@ -15015,13 +15452,31 @@ export class ApiClient {
             const _responseText = response.data;
             return Promise.resolve<void>(null as any);
 
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("System exercise, or exercise not owned by the caller", status, _responseText, _headers, result400);
+
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Caller role may not delete exercises", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Exercise not found, or not visible to the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15032,17 +15487,35 @@ export class ApiClient {
 
     /**
      * Search exercises
+     * @param tagIds Filter by the caller's own training tags: matches exercises carrying ANY of them (max 20).
+    Ids the caller does not own match nothing.
+     * @param sortBy Column to sort by. Defaults to Name.
+     * @param sortDirection Direction for SortBy. Defaults to Ascending.
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Number of items per page. Defaults to 20.
      * @param q (optional) Free-text search query.
-     * @param muscleGroup (optional) Filter by muscle group.
-     * @param equipment (optional) Filter by equipment type.
+     * @param bodyPart (optional) Filter by body part: matches exercises with this muscle among the main or the also-worked muscles.
+     * @param equipment (optional) Filter by required equipment: matches exercises whose equipment list contains it.
      * @param category (optional) Filter by exercise category.
      * @param difficulty (optional) Filter by difficulty level.
+     * @param owner (optional) Filter by owner. System: built-in exercises. Mine: the caller's own, private or shared.
+    Shared: exercises other coaches shared.
      * @return Success
      */
-    searchExercisesEndpoint(page: number, pageSize: number, q?: string | null | undefined, muscleGroup?: MuscleGroup | null | undefined, equipment?: ExerciseEquipment | null | undefined, category?: ExerciseCategory | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, signal?: AbortSignal): Promise<SearchExercisesResponse> {
+    searchExercisesEndpoint(tagIds: string[], sortBy: ExerciseSortField, sortDirection: ExerciseSortDirection, page: number, pageSize: number, q?: string | null | undefined, bodyPart?: MuscleGroup | null | undefined, equipment?: ExerciseEquipment | null | undefined, category?: ExerciseCategory | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, owner?: ExerciseVisibility | null | undefined, signal?: AbortSignal): Promise<SearchExercisesResponse> {
         let url_ = this.baseUrl + "/exercises/search?";
+        if (tagIds === undefined || tagIds === null)
+            throw new globalThis.Error("The parameter 'tagIds' must be defined and cannot be null.");
+        else
+            tagIds && tagIds.forEach(item => { url_ += "tagIds=" + encodeURIComponent("" + item) + "&"; });
+        if (sortBy === undefined || sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' must be defined and cannot be null.");
+        else
+            url_ += "sortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === undefined || sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' must be defined and cannot be null.");
+        else
+            url_ += "sortDirection=" + encodeURIComponent("" + sortDirection) + "&";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -15053,14 +15526,16 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (q !== undefined && q !== null)
             url_ += "q=" + encodeURIComponent("" + q) + "&";
-        if (muscleGroup !== undefined && muscleGroup !== null)
-            url_ += "muscleGroup=" + encodeURIComponent("" + muscleGroup) + "&";
+        if (bodyPart !== undefined && bodyPart !== null)
+            url_ += "bodyPart=" + encodeURIComponent("" + bodyPart) + "&";
         if (equipment !== undefined && equipment !== null)
             url_ += "equipment=" + encodeURIComponent("" + equipment) + "&";
         if (category !== undefined && category !== null)
             url_ += "category=" + encodeURIComponent("" + category) + "&";
         if (difficulty !== undefined && difficulty !== null)
             url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
+        if (owner !== undefined && owner !== null)
+            url_ += "owner=" + encodeURIComponent("" + owner) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -15189,9 +15664,9 @@ export class ApiClient {
     }
 
     /**
-     * Generate video upload URL
+     * Generate exercise media upload URL
      * @param exerciseId The public identifier of the exercise.
-     * @return Success
+     * @return Upload URL and the blob URL the file will have
      */
     generateUploadUrlEndpoint(exerciseId: string, generateUploadUrlRequest: GenerateUploadUrlRequest, signal?: AbortSignal): Promise<GenerateUploadUrlResponse> {
         let url_ = this.baseUrl + "/exercises/{exerciseId}/upload-url";
@@ -15241,13 +15716,24 @@ export class ApiClient {
             result200 = JSON.parse(resultData200);
             return Promise.resolve<GenerateUploadUrlResponse>(result200);
 
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Unsupported content type, system exercise, or exercise not owned by the caller", status, _responseText, _headers, result400);
+
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Caller role may not upload exercise media", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Exercise not found, or not visible to the caller", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15258,7 +15744,7 @@ export class ApiClient {
 
     /**
      * Create custom exercise
-     * @return Success
+     * @return Exercise created
      */
     createExerciseEndpoint(createExerciseRequest: CreateExerciseRequest, signal?: AbortSignal): Promise<ExerciseSummary> {
         let url_ = this.baseUrl + "/exercises";
@@ -15298,27 +15784,27 @@ export class ApiClient {
                 }
             }
         }
-        if (status === 200) {
+        if (status === 201) {
             const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<ExerciseSummary>(result200);
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<ExerciseSummary>(result201);
 
         } else if (status === 400) {
             const _responseText = response.data;
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
+            return throwException("Invalid request body, including a non-YouTube VideoUrl or any ThumbnailUrl", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Caller role may not create exercises", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -23409,7 +23895,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid rule, an audience sent for a client-only rule, the questionnaire is inactive, or the check-in fields do not match the form", status, _responseText, _headers, result400);
+            return throwException("Invalid rule, an audience sent for a client-only rule, the questionnaire is inactive, the check-in fields do not match the form, or a payment action and event do not go together", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -23417,7 +23903,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The rule would be an enabled check-in rule and the subscription does not include weekly check-ins", status, _responseText, _headers);
+            return throwException("The rule would be an enabled check-in rule and the subscription does not include weekly check-ins, or an enabled payment rule and it does not include payments (PAYMENTS_NOT_ENTITLED)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -23672,7 +24158,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid trigger or options, a progress photos message over 500 characters, check-in fields that do not match the rule\'s form, or a check-in form that is inactive, not a check-in form, or sent for a rule that is not a check-in", status, _responseText, _headers, result400);
+            return throwException("Invalid trigger or options, a progress photos message over 500 characters, check-in fields that do not match the rule\'s form, a check-in form that is inactive, not a check-in form, or sent for a rule that is not a check-in, or a trigger that does not match a payment rule (or a payment event on another rule)", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -23680,7 +24166,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The live link grants no access, or the subscription does not include per-client check-in configuration", status, _responseText, _headers);
+            return throwException("The live link grants no access, the subscription does not include per-client check-in configuration, or the rule is a payment rule and it does not include payments (PAYMENTS_NOT_ENTITLED)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -23890,7 +24376,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid rule, the questionnaire is inactive, or the check-in fields do not match the form", status, _responseText, _headers, result400);
+            return throwException("Invalid rule, the questionnaire is inactive, the check-in fields do not match the form, or a payment action and event do not go together", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -23898,7 +24384,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The live link grants no access, or the subscription does not include weekly check-ins", status, _responseText, _headers);
+            return throwException("The live link grants no access, or the subscription does not include weekly check-ins or, for a payment rule, payments (PAYMENTS_NOT_ENTITLED)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -24021,7 +24507,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid rule, the questionnaire is inactive, or the check-in fields do not match the form", status, _responseText, _headers, result400);
+            return throwException("Invalid rule, the questionnaire is inactive, the check-in fields do not match the form, or a payment action and event do not go together", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -24029,7 +24515,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The coach\'s subscription does not include weekly check-ins", status, _responseText, _headers);
+            return throwException("The coach\'s subscription does not include weekly check-ins or, for a payment rule, payments (PAYMENTS_NOT_ENTITLED)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -26846,6 +27332,51 @@ export interface AddRoleRequest {
     role: string;
 }
 
+/** A single coach training tag, as returned by the training-tags slice and embedded as a chip on exercise summaries and details. */
+export interface TrainingTagDto {
+    /** Public identifier of the tag. */
+    id?: string;
+    /** Tag label. */
+    name?: string;
+}
+
+/** Request for renaming a training tag. TagId is bound from the route. */
+export interface UpdateTrainingTagRequest {
+    /** New tag label. Unique (case-insensitive, trimmed) per owning trainer. */
+    name: string;
+}
+
+/** The resulting tag set the caller has on the exercise. */
+export interface ReplaceExerciseTrainingTagsResponse {
+    /** Public identifier of the exercise the tags were assigned to. */
+    exerciseId?: string;
+    /** The tags now assigned, ordered by name. */
+    tags?: TrainingTagDto[];
+}
+
+/** Request body for replacing the full set of training tags on an exercise. ExerciseId is bound from the route. */
+export interface ReplaceExerciseTrainingTagsRequest {
+    /** Public identifiers of the tags to assign (max 20). An empty list clears the caller's tags
+on this exercise. */
+    tagIds: string[];
+}
+
+/** The training tags owned by the calling trainer. */
+export interface GetTrainingTagsResponse {
+    /** The caller's training tags, ordered by name. */
+    tags?: TrainingTagDto[];
+}
+
+/** Request for deleting a training tag. Bodyless — TagId is bound from the route. */
+export interface DeleteTrainingTagRequest {
+}
+
+/** Request body for creating a training tag owned by the calling trainer. */
+export interface CreateTrainingTagRequest {
+    /** Tag label. Unique (case-insensitive, trimmed) per owning trainer. */
+    name: string;
+}
+
 /** Full training-plan-template detail including all weeks, days, sessions, workouts, and exercises. Used by the detail GET and by PUT's response. */
 export interface TrainingPlanTemplateDetailDto {
     /** Template's public identifier. */
@@ -28130,6 +28661,72 @@ export interface ClientDashboardItem {
     activeNutritionPlansCount?: number | undefined;
     /** Whether the client has an active training plan. */
     hasActiveTrainingPlan?: boolean | undefined;
+}
+
+/** The coach overview page summary: what needs attention across the caller's clients, and the setup checklist. */
+export interface GetCoachOverviewResponse {
+    /** Requested payments past their due date. Null when the coach's plan does not include payments. */
+    overduePayments?: CoachOverviewPaymentRow | undefined;
+    /** Submitted onboarding and questionnaire answers the coach has not marked as reviewed. */
+    unseenFormAnswers?: CoachOverviewClientRow;
+    /** Offline-sync conflicts on the caller's plans that nobody has reviewed yet. */
+    offlineSyncConflicts?: CoachOverviewClientRow;
+    /** The coach's setup checklist. */
+    checklist?: CoachOverviewChecklist;
+}
+
+/** The overdue-payments row: like CoachOverviewClientRow, with the payment behind each client. */
+export interface CoachOverviewPaymentRow {
+    /** How many payments are overdue. */
+    count?: number;
+    /** How many distinct clients those payments belong to. */
+    clientCount?: number;
+    /** Up to three clients, the longest-overdue first, one entry per client. */
+    items?: CoachOverviewPaymentItem[];
+}
+
+/** A client's longest-overdue payment. */
+export interface CoachOverviewPaymentItem {
+    /** Public id of the client profile. */
+    clientId?: string;
+    /** The client's display name. */
+    name?: string;
+    /** The amount requested. */
+    amount?: number;
+    /** The payment currency. */
+    currency?: PaymentCurrency;
+    /** The date the payment fell due. */
+    dueDate?: string;
+}
+
+/** One overview row counting items and the clients behind them, with the longest-waiting clients listed. */
+export interface CoachOverviewClientRow {
+    /** How many items are waiting. */
+    count?: number;
+    /** How many distinct clients those items belong to. */
+    clientCount?: number;
+    /** Up to three clients, the longest-waiting first, one entry per client. */
+    items?: CoachOverviewClientItem[];
+}
+
+/** A client listed in an overview row. */
+export interface CoachOverviewClientItem {
+    /** Public id of the client profile. */
+    clientId?: string;
+    /** The client's display name. */
+    name?: string;
+}
+
+/** The coach's setup checklist. */
+export interface CoachOverviewChecklist {
+    /** Whether the avatar, bio and specializations are all filled in. */
+    profileComplete?: boolean;
+    /** Whether the coach has set a bank account (IBAN and account holder). */
+    bankAccountSet?: boolean;
+    /** Whether the coach has at least one package that is not archived. */
+    hasPackage?: boolean;
+    /** Whether the coach has ever had a client, including ended collaborations. */
+    hasAnyClient?: boolean;
 }
 
 export interface GetClientVerdictResponse {
@@ -31001,6 +31598,8 @@ export interface PlanMeal {
     kind?: MealKind;
     /** Display order within the day (1-based). */
     order?: number;
+    /** Optional custom name that makes a separate row of the same Kind. Null means the plain kind row. */
+    name?: string | undefined;
     /** Suggested time for the meal (e.g. "08:00"). */
     time?: string | undefined;
     /** Foods included in this meal. */
@@ -31083,6 +31682,8 @@ when null a new Guid is generated. */
     kind?: MealKind;
     /** Display order within the day (1-based). */
     order?: number;
+    /** Optional custom meal name (max 40 characters after trim); blank is stored as none. */
+    name?: string | undefined;
     /** Suggested time for the meal (e.g. "08:00"). */
     time?: string | undefined;
     /** Optional note for this meal. */
@@ -31521,6 +32122,8 @@ when null a new Guid is generated. */
     kind?: MealKind;
     /** Display order within the day (1-based). */
     order?: number;
+    /** Optional custom meal name (max 40 characters after trim); blank is stored as none. */
+    name?: string | undefined;
     /** Suggested time for the meal (e.g. "08:00"). */
     time?: string | undefined;
     /** Optional note for this meal. */
@@ -32459,20 +33062,28 @@ export interface ExerciseSummary {
     nameCs?: string | undefined;
     /** German name, if available. */
     nameDe?: string | undefined;
-    /** Target muscle groups. First element is the primary muscle group. */
-    muscleGroups?: MuscleGroup[];
+    /** Main muscles the exercise targets. */
+    mainMuscles?: MuscleGroup[];
+    /** Muscles that assist the main ones. */
+    alsoWorkedMuscles?: MuscleGroup[];
     /** Equipment required for the exercise. */
-    equipment?: ExerciseEquipment;
+    equipment?: ExerciseEquipment[];
     /** Category of the exercise. */
     category?: ExerciseCategory;
     /** Difficulty level of the exercise. */
     difficulty?: ExerciseDifficulty;
     /** URL to the video thumbnail image. */
     thumbnailUrl?: string | undefined;
-    /** Whether this is a custom exercise created by a trainer. */
-    isCustom?: boolean;
+    /** URL of the demonstration video or link; null when the exercise has none. */
+    videoUrl?: string | undefined;
+    /** Who can see the exercise. */
+    visibility?: ExerciseVisibility;
+    /** Whether the caller owns the exercise and may edit or delete it. */
+    isOwner?: boolean;
     /** Optimistic concurrency version. Clients must echo this back on update/delete. */
     version?: number;
+    /** The caller's own training tags on this exercise, ordered by name. Never another coach's tags. */
+    tags?: TrainingTagDto[];
 }
 
 /** Target muscle groups for exercises. */
@@ -32492,6 +33103,7 @@ export enum MuscleGroup {
     LowerBack = "LowerBack",
     Traps = "Traps",
     FullBody = "FullBody",
+    Hips = "Hips",
 }
 
 /** Equipment required for an exercise. */
@@ -32503,6 +33115,9 @@ export enum ExerciseEquipment {
     TRX = "TRX",
     Kettlebell = "Kettlebell",
     Bodyweight = "Bodyweight",
+    Bench = "Bench",
+    PullUpBar = "PullUpBar",
+    RowingMachine = "RowingMachine",
 }
 
 /** Category of exercise. */
@@ -32512,6 +33127,14 @@ export enum ExerciseCategory {
     Mobility = "Mobility",
     Technique = "Technique",
     Warmup = "Warmup",
+    Core = "Core",
+}
+
+/** Controls who can see an exercise. */
+export enum ExerciseVisibility {
+    System = "System",
+    Mine = "Mine",
+    Shared = "Shared",
 }
 
 /** Request model for updating a custom exercise. */
@@ -32528,16 +33151,24 @@ export interface UpdateExerciseRequest {
     nameDe?: string | undefined;
     /** Optional description of the exercise. */
     description?: string | undefined;
-    /** Target muscle groups. First element is the primary muscle group. */
-    muscleGroups: MuscleGroup[];
-    /** Equipment required for the exercise. */
-    equipment?: ExerciseEquipment;
+    /** Main muscles the exercise targets. At least one. */
+    mainMuscles: MuscleGroup[];
+    /** Muscles that assist; must not repeat a main muscle. */
+    alsoWorkedMuscles: MuscleGroup[];
+    /** Equipment required for the exercise, without duplicates. */
+    equipment: ExerciseEquipment[];
     /** Category of the exercise. */
     category?: ExerciseCategory;
     /** Difficulty level of the exercise. */
     difficulty?: ExerciseDifficulty;
-    /** Technique notes in Markdown format. */
-    techniqueNotes?: string | undefined;
+    /** Ordered how-to steps, at most 20, each 1 to 500 characters. */
+    instructionSteps: string[];
+    /** Mine or Shared. System is reserved for the admin-only caller, who is always stored as System. */
+    visibility?: ExerciseVisibility;
+    /** Full replace; null removes the video. An https YouTube link, or this exercise's own uploaded video blob. */
+    videoUrl?: string | undefined;
+    /** Full replace; null removes the picture. Must be this exercise's own uploaded image blob. */
+    thumbnailUrl?: string | undefined;
 }
 
 /** Response model for exercise search results. */
@@ -32556,7 +33187,21 @@ export interface SearchExercisesResponse {
 export interface SearchExercisesRequest {
 }
 
-/** Full exercise detail DTO including video and technique information. */
+/** Sortable columns on the Exercises page's search. */
+export enum ExerciseSortField {
+    Name = "Name",
+    Equipment = "Equipment",
+    Category = "Category",
+    Library = "Library",
+}
+
+/** Sort direction for an ExerciseSortField. Named to avoid ambiguity with MongoDB.Driver.SortDirection. */
+export enum ExerciseSortDirection {
+    Ascending = "Ascending",
+    Descending = "Descending",
+}
+
+/** Full exercise detail DTO including video and instruction steps. */
 export interface ExerciseDetail {
     /** Public-facing exercise identifier. */
     exerciseId?: string;
@@ -32572,10 +33217,12 @@ export interface ExerciseDetail {
     nameDe?: string | undefined;
     /** Optional description of the exercise. */
     description?: string | undefined;
-    /** Target muscle groups. First element is the primary muscle group. */
-    muscleGroups?: MuscleGroup[];
+    /** Main muscles the exercise targets. */
+    mainMuscles?: MuscleGroup[];
+    /** Muscles that assist the main ones. */
+    alsoWorkedMuscles?: MuscleGroup[];
     /** Equipment required for the exercise. */
-    equipment?: ExerciseEquipment;
+    equipment?: ExerciseEquipment[];
     /** Category of the exercise. */
     category?: ExerciseCategory;
     /** Difficulty level of the exercise. */
@@ -32584,14 +33231,16 @@ export interface ExerciseDetail {
     videoUrl?: string | undefined;
     /** URL to the video thumbnail image. */
     thumbnailUrl?: string | undefined;
-    /** Technique notes in Markdown format. */
-    techniqueNotes?: string | undefined;
-    /** Whether this is a custom exercise created by a trainer. */
-    isCustom?: boolean;
-    /** Data source: "system" or "custom". */
-    source?: string;
+    /** Ordered how-to steps. */
+    instructionSteps?: string[];
+    /** Who can see the exercise. */
+    visibility?: ExerciseVisibility;
+    /** Whether the caller owns the exercise and may edit or delete it. */
+    isOwner?: boolean;
     /** Optimistic concurrency version. Clients must echo this back on update/delete. */
     version?: number;
+    /** The caller's own training tags on this exercise, ordered by name. Never another coach's tags. */
+    tags?: TrainingTagDto[];
 }
 
 /** Request model for retrieving a single exercise. */
@@ -32616,22 +33265,20 @@ export interface GetCustomExercisesRequest {
 
 /** Response model containing the pre-signed upload URL. */
 export interface GenerateUploadUrlResponse {
-    /** The pre-signed URL the client should PUT the video file to. */
+    /** The pre-signed URL the client should PUT the file to. */
     uploadUrl?: string;
-    /** The permanent URL where the video will be accessible after upload. */
-    videoUrl?: string;
+    /** The URL the file will have after upload; send it as VideoUrl or ThumbnailUrl on the exercise update. */
+    blobUrl?: string;
 }
 
 /** Request model for generating a video upload URL. */
 export interface GenerateUploadUrlRequest {
-    /** Content type of the video file (e.g. "video/mp4"). */
+    /** Content type of the file: video/mp4, video/webm, video/quicktime, image/jpeg, image/png or image/webp. */
     contentType?: string;
 }
 
 /** Request model for deleting a custom exercise. */
 export interface DeleteExerciseRequest {
-    /** Optimistic concurrency version. Must match the current document version. */
-    version?: number;
 }
 
 /** Request model for creating a custom exercise. */
@@ -32646,16 +33293,25 @@ export interface CreateExerciseRequest {
     nameDe?: string | undefined;
     /** Optional description of the exercise. */
     description?: string | undefined;
-    /** Target muscle groups. First element is the primary muscle group. */
-    muscleGroups: MuscleGroup[];
-    /** Equipment required for the exercise. */
-    equipment?: ExerciseEquipment;
+    /** Main muscles the exercise targets. At least one. */
+    mainMuscles: MuscleGroup[];
+    /** Muscles that assist; must not repeat a main muscle. */
+    alsoWorkedMuscles: MuscleGroup[];
+    /** Equipment required for the exercise, without duplicates. */
+    equipment: ExerciseEquipment[];
     /** Category of the exercise. */
     category?: ExerciseCategory;
     /** Difficulty level of the exercise. */
     difficulty?: ExerciseDifficulty;
-    /** Technique notes in Markdown format. */
-    techniqueNotes?: string | undefined;
+    /** Ordered how-to steps, at most 20, each 1 to 500 characters. */
+    instructionSteps: string[];
+    /** Mine or Shared. System is reserved for the admin-only caller, who is always stored as System. */
+    visibility?: ExerciseVisibility;
+    /** Optional https YouTube link. A blob URL is rejected here: the exercise has no id yet, so an
+upload is attached by a follow-up update. */
+    videoUrl?: string | undefined;
+    /** Must be null on create; a picture is attached by a follow-up update after its upload. */
+    thumbnailUrl?: string | undefined;
 }
 
 /** A coach discount as shown to its owner — reused by the list, get, create and update actions. */
@@ -35818,6 +36474,10 @@ export interface AutomationRuleDto {
     skipWhilePreviousUnanswered?: boolean;
     /** Stop after this many sends per client; null means no limit. */
     stopAfterSends?: number | undefined;
+    /** RequestPayment rule: whether the client gets an email. */
+    sendPaymentEmail?: boolean;
+    /** RequestPayment rule: whether the client gets an in-app notification. */
+    sendPaymentAppNotification?: boolean;
     /** Whether the rule is active. */
     enabled?: boolean;
     /** Which clients the rule applies to; All for a client-only rule. */
@@ -35837,6 +36497,8 @@ export enum AutomationActionType {
     SendForm = "SendForm",
     RequestProgressPhotos = "RequestProgressPhotos",
     RequestMeasurements = "RequestMeasurements",
+    RequestPayment = "RequestPayment",
+    NotifyCoachPayment = "NotifyCoachPayment",
 }
 
 /** How an automation rule is triggered. */
@@ -35851,7 +36513,7 @@ export enum AutomationScheduleUnit {
     Weeks = "Weeks",
 }
 
-/** Events an automation rule can fire on. Payment events are not part of this set. */
+/** Events an automation rule can fire on. The payment events pair only with the payment actions. */
 export enum AutomationEventType {
     ClientJoined = "ClientJoined",
     PlanStarted = "PlanStarted",
@@ -35859,6 +36521,8 @@ export enum AutomationEventType {
     CheckInMissed = "CheckInMissed",
     ClientInactive = "ClientInactive",
     FormAnswered = "FormAnswered",
+    PaymentDue = "PaymentDue",
+    PaymentOverdue = "PaymentOverdue",
 }
 
 /** Whether an event trigger's day offset lands after or before the event. */
@@ -35949,6 +36613,10 @@ export interface AutomationRuleBody extends AutomationTriggerBody {
     actionType?: AutomationActionType;
     /** Questionnaire to send; required for SendForm, ignored otherwise. */
     questionnaireId?: string | undefined;
+    /** RequestPayment rule: send the client an email. Ignored for other actions. */
+    sendPaymentEmail?: boolean;
+    /** RequestPayment rule: send the client an in-app notification. Ignored for other actions. */
+    sendPaymentAppNotification?: boolean;
 }
 
 /** A global rule body together with its audience ("Who"). */
@@ -36095,6 +36763,8 @@ export enum AutomationSkipReason {
     Paused = "Paused",
     StopAfterReached = "StopAfterReached",
     AlreadySentForPlan = "AlreadySentForPlan",
+    BankAccountNotSet = "BankAccountNotSet",
+    PaymentNotDue = "PaymentNotDue",
 }
 
 /** Totals over the last 30 days. */

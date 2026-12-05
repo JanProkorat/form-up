@@ -209,6 +209,7 @@
     "inbox": "Nachrichten",
     "inboxUnread": "{{count}} ungelesene Nachrichten",
     "ingredients": "Zutaten",
+    "exercises": "Übungen",
     "foods": "Lebensmittel",
     "plans": "Pläne",
     "settings": "Einstellungen",
@@ -1938,11 +1939,13 @@
       "hint": {
         "Private": {
           "recipe": "Nur Sie können dieses Rezept sehen und verwenden.",
-          "ingredient": "Nur Sie können diese Zutat sehen und verwenden."
+          "ingredient": "Nur Sie können diese Zutat sehen und verwenden.",
+          "exercise": "Nur Sie können diese Übung sehen und verwenden."
         },
         "Public": {
           "recipe": "Alle Coaches können dieses Rezept sehen und verwenden.",
-          "ingredient": "Alle Coaches können diese Zutat sehen und verwenden."
+          "ingredient": "Alle Coaches können diese Zutat sehen und verwenden.",
+          "exercise": "Alle Coaches können diese Übung sehen und verwenden."
         }
       }
     },
@@ -3880,7 +3883,12 @@
     "EMAIL_ALREADY_VERIFIED": "Ihre E-Mail ist bereits bestätigt.",
     "EXERCISE_NOT_OWNED": "Sie können nur eigene Übungen bearbeiten.",
     "SYSTEM_EXERCISE": "Systemübungen können nicht geändert werden.",
-    "EXERCISE_VERSION_CONFLICT": "Diese Übung wurde von jemand anderem geändert. Ihre Änderungen wurden nicht gespeichert — die aktuelle Version wird geladen.",
+    "EXERCISE_VERSION_CONFLICT": "Diese Übung wurde zwischenzeitlich geändert, Ihre Änderungen wurden daher nicht gespeichert. Schließen Sie das Fenster und öffnen Sie die Übung erneut, um die aktuelle Version zu sehen.",
+    "INVALID_EXERCISE_VIDEO_URL": "Der Videolink muss ein YouTube-Link oder ein zu dieser Übung hochgeladenes Video sein.",
+    "INVALID_EXERCISE_THUMBNAIL_URL": "Das Bild muss ein zu dieser Übung hochgeladenes Bild sein.",
+    "INVALID_EXERCISE_UPLOAD_CONTENT_TYPE": "Laden Sie ein Video als MP4, WebM oder MOV oder ein Bild als JPEG, PNG oder WebP hoch.",
+    "TRAINING_TAG_NAME_ALREADY_EXISTS": "Sie haben bereits einen Tag mit diesem Namen.",
+    "TRAINING_TAG_NOT_FOUND": "Einer der Tags existiert nicht mehr.",
     "PROFESSIONAL_NOT_FOUND": "Profil des Fachmanns nicht gefunden.",
     "ALREADY_LINKED": "Sie sind bereits mit diesem Fachmann verknüpft.",
     "REQUEST_ALREADY_PENDING": "Eine Anfrage an diesen Fachmann ist bereits ausstehend.",
@@ -4395,40 +4403,117 @@
       "noStartDate": "Einheit kann nicht markiert werden: Dieser Plan hat kein Startdatum."
     }
   },
-  "exercises": {
+  "exercisesPage": {
     "title": "Übungen",
-    "subtitle": "Verwalten Sie Ihre Übungsbibliothek.",
-    "addExercise": "Übung hinzufügen",
-    "editExercise": "Übung bearbeiten",
-    "search": "Übungen suchen...",
-    "allMuscleGroups": "Alle Muskelgruppen",
-    "allEquipment": "Alle Geräte",
-    "allCategories": "Alle Kategorien",
-    "allDifficulties": "Alle Schwierigkeitsgrade",
-    "noExercises": "Keine Übungen gefunden",
-    "noExercisesHint": "Fügen Sie Übungen zu Ihrer Bibliothek hinzu.",
-    "exerciseName": "Übungsname",
-    "muscleGroups": "Muskelgruppen",
-    "equipment": "Ausrüstung",
-    "category": "Kategorie",
-    "difficulty": "Schwierigkeit",
-    "namePlaceholder": "z.B. Langhantel-Bankdrücken",
-    "localizedNames": "Lokalisierte Namen",
-    "nameEn": "Englisch",
-    "nameEnPlaceholder": "Englischer Name",
-    "nameCs": "Tschechisch",
-    "nameCsPlaceholder": "Tschechischer Name",
-    "nameDe": "Deutsch",
-    "nameDePlaceholder": "Deutscher Name",
-    "selectEquipment": "Ausrüstung wählen",
-    "selectCategory": "Kategorie wählen",
-    "selectDifficulty": "Schwierigkeit wählen",
-    "techniqueNotes": "Technikhinweise",
-    "techniqueNotesPlaceholder": "Beschreiben Sie die korrekte Ausführung und häufige Fehler...",
-    "saveChanges": "Änderungen speichern",
-    "delete": "Löschen",
-    "deleteConfirmTitle": "Übung löschen",
-    "deleteConfirmMessage": "Möchten Sie «{{name}}» wirklich löschen? Dies kann nicht rückgängig gemacht werden."
+    "searchPlaceholder": "Übungen suchen…",
+    "newExercise": "Neue Übung",
+    "filters": {
+      "bodyPart": "Körperpartie",
+      "equipment": "Equipment",
+      "category": "Kategorie",
+      "owner": "Besitzer",
+      "tags": "Tags",
+      "noTags": "Noch keine Tags.",
+      "tagsLimit": "Sie können nach höchstens {{max}} Tags filtern."
+    },
+    "legend": {
+      "main": "Hauptmuskeln",
+      "alsoWorked": "Hilfsmuskeln"
+    },
+    "table": {
+      "name": "Name",
+      "bodyParts": "Körperpartien",
+      "equipment": "Equipment",
+      "category": "Kategorie",
+      "tags": "Tags",
+      "library": "Bibliothek",
+      "video": "Video"
+    },
+    "empty": "Noch keine Übungen.",
+    "emptyFiltered": "Keine Übungen passen zu den Filtern.",
+    "clearFilters": "Filter zurücksetzen",
+    "loadError": "Die Übungen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "drawer": {
+      "createTitle": "Neue Übung",
+      "createSubtitle": "Fügen Sie Ihrer Bibliothek eine Übung hinzu",
+      "editTitle": "Übung bearbeiten",
+      "editSubtitle": "Bearbeiten Sie die Details dieser Übung",
+      "viewTitle": "Übung",
+      "viewSubtitle": "Diese Übung ist schreibgeschützt. Ihre Tags können Sie dennoch ändern.",
+      "save": "Übung speichern",
+      "delete": "Löschen",
+      "loadError": "Die Übung konnte nicht geladen werden.",
+      "deleteDialog": {
+        "title": "Diese Übung löschen?",
+        "description": "„{{name}}“ wird aus Ihrer Bibliothek entfernt. Dies kann nicht rückgängig gemacht werden.",
+        "confirm": "Übung löschen"
+      },
+      "media": {
+        "section": "Video & Bild",
+        "upload": "Video oder Bild hochladen",
+        "hint": "Video als MP4, WebM oder MOV, oder Bild als JPEG, PNG oder WebP",
+        "none": "Kein Video und kein Bild",
+        "replace": "Video oder Bild ersetzen",
+        "remove": "Video oder Bild entfernen",
+        "fileInput": "Video- oder Bilddatei",
+        "previewAlt": "Bild der Übung",
+        "youtubeLabel": "YouTube-Link",
+        "youtubePlaceholder": "Oder einen YouTube-Link einfügen"
+      },
+      "basic": {
+        "section": "Grunddaten",
+        "name": "Name",
+        "namePlaceholder": "z. B. Rumänisches Kreuzheben",
+        "category": "Kategorie",
+        "categoryPlaceholder": "Kategorie wählen",
+        "equipment": "Equipment",
+        "equipmentPlaceholder": "Equipment wählen"
+      },
+      "tags": {
+        "label": "Meine Tags",
+        "placeholder": "Tags wählen",
+        "empty": "Noch keine Tags. Legen Sie unten den ersten an.",
+        "newName": "Name des neuen Tags",
+        "create": "Erstellen"
+      },
+      "body": {
+        "section": "Körperpartien",
+        "caption": "In den Plankacheln angezeigt",
+        "main": "Hauptmuskeln",
+        "mainPlaceholder": "Hauptmuskeln wählen",
+        "alsoWorked": "Hilfsmuskeln",
+        "alsoWorkedPlaceholder": "Muskeln wählen"
+      },
+      "steps": {
+        "section": "Anleitung",
+        "step": "Schritt {{number}}",
+        "moveUp": "Schritt {{number}} nach oben",
+        "moveDown": "Schritt {{number}} nach unten",
+        "remove": "Schritt {{number}} entfernen",
+        "add": "Schritt hinzufügen",
+        "limit": "Höchstens {{max}} Schritte"
+      },
+      "validation": {
+        "nameRequired": "Geben Sie einen Namen für die Übung ein.",
+        "categoryRequired": "Wählen Sie eine Kategorie.",
+        "mainMusclesRequired": "Wählen Sie mindestens einen Hauptmuskel.",
+        "muscleOverlap": "Ein Muskel kann nicht zugleich Haupt- und Hilfsmuskel sein.",
+        "equipmentDuplicate": "Jedes Equipment kann nur einmal aufgeführt werden.",
+        "stepEmpty": "Ein Schritt darf nicht leer sein.",
+        "stepTooLong": "Ein Schritt darf höchstens 500 Zeichen lang sein.",
+        "stepsTooMany": "Eine Übung darf höchstens 20 Schritte haben.",
+        "tagsTooMany": "Einer Übung können höchstens 20 Tags zugeordnet werden.",
+        "youtubeInvalid": "Fügen Sie einen gültigen YouTube-Link ein (youtube.com oder youtu.be)."
+      },
+      "errors": {
+        "saveFailed": "Die Übung konnte nicht gespeichert werden. Prüfen Sie die markierten Felder und versuchen Sie es erneut.",
+        "uploadFailed": "Die Datei konnte nicht hochgeladen werden. Versuchen Sie es erneut.",
+        "tagsFailed": "Die Übung wurde gespeichert, Ihre Tags jedoch nicht. Speichern Sie erneut.",
+        "tagCreateFailed": "Der Tag konnte nicht erstellt werden.",
+        "deleteFailed": "Die Übung konnte nicht gelöscht werden."
+      }
+    }
   },
   "enums": {
     "muscleGroup": {
@@ -4446,7 +4531,8 @@
       "Obliques": "Schräge Bauchmuskeln",
       "LowerBack": "Unterer Rücken",
       "Traps": "Trapezmuskel",
-      "FullBody": "Ganzkörper"
+      "FullBody": "Ganzkörper",
+      "Hips": "Hüfte"
     },
     "equipment": {
       "None": "Keines",
@@ -4455,14 +4541,18 @@
       "Machine": "Maschine",
       "TRX": "TRX",
       "Kettlebell": "Kettlebell",
-      "Bodyweight": "Körpergewicht"
+      "Bodyweight": "Körpergewicht",
+      "Bench": "Bank",
+      "PullUpBar": "Klimmzugstange",
+      "RowingMachine": "Rudergerät"
     },
     "category": {
       "Strength": "Kraft",
       "Cardio": "Ausdauer",
       "Mobility": "Mobilität",
       "Technique": "Technik",
-      "Warmup": "Aufwärmen"
+      "Warmup": "Aufwärmen",
+      "Core": "Rumpf"
     },
     "difficulty": {
       "Beginner": "Anfänger",

@@ -48,5 +48,8 @@ public enum MuscleGroup
     Traps,
 
     /// <summary>Full body compound movement.</summary>
-    FullBody
+    FullBody,
+
+    /// <summary>Hip muscles (hip flexors, abductors, adductors). Appended last: stored as an int.</summary>
+    Hips
 }

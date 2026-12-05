@@ -15,12 +15,12 @@ public class SearchExercisesRequest
     public string? Query { get; set; }
 
     /// <summary>
-    /// Filter by muscle group.
+    /// Filter by body part: matches exercises with this muscle among the main or the also-worked muscles.
     /// </summary>
-    public MuscleGroup? MuscleGroup { get; set; }
+    public MuscleGroup? BodyPart { get; set; }
 
     /// <summary>
-    /// Filter by equipment type.
+    /// Filter by required equipment: matches exercises whose equipment list contains it.
     /// </summary>
     public ExerciseEquipment? Equipment { get; set; }
 
@@ -33,6 +33,28 @@ public class SearchExercisesRequest
     /// Filter by difficulty level.
     /// </summary>
     public ExerciseDifficulty? Difficulty { get; set; }
+
+    /// <summary>
+    /// Filter by owner. System: built-in exercises. Mine: the caller's own, private or shared.
+    /// Shared: exercises other coaches shared.
+    /// </summary>
+    public ExerciseVisibility? Owner { get; set; }
+
+    /// <summary>
+    /// Filter by the caller's own training tags: matches exercises carrying ANY of them (max 20).
+    /// Ids the caller does not own match nothing.
+    /// </summary>
+    public List<Guid> TagIds { get; set; } = [];
+
+    /// <summary>
+    /// Column to sort by. Defaults to <see cref="ExerciseSortField.Name"/>.
+    /// </summary>
+    public ExerciseSortField SortBy { get; set; } = ExerciseSortField.Name;
+
+    /// <summary>
+    /// Direction for <see cref="SortBy"/>. Defaults to <see cref="ExerciseSortDirection.Ascending"/>.
+    /// </summary>
+    public ExerciseSortDirection SortDirection { get; set; } = ExerciseSortDirection.Ascending;
 
     /// <summary>
     /// Page number (1-based). Defaults to 1.

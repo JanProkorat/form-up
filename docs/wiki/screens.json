@@ -894,6 +894,84 @@
       "notionPageId": null
     },
     {
+      "id": "web.training.exercises",
+      "app": "web",
+      "area": "Training",
+      "title": "Exercises list",
+      "route": "/exercises",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/pages/ExercisesPage.tsx",
+        "web/src/components/training/exercises/ExercisesTable.tsx",
+        "web/src/components/training/exercises/ExerciseFilterBar.tsx",
+        "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/components/training/exercises/MuscleChip.tsx",
+        "web/src/components/training/exercises/ExerciseDrawerSlot.tsx",
+        "web/src/components/library/FilterChip.tsx",
+        "web/src/components/library/TrainingTagFilterPopover.tsx",
+        "web/src/components/library/Pagination.tsx",
+        "web/src/components/library/SortableColumnHeader.tsx",
+        "web/src/components/library/sortAria.ts",
+        "web/src/hooks/useExercisesQueries.ts",
+        "web/src/hooks/useExerciseListParams.ts",
+        "web/src/hooks/useTrainingTagsQueries.ts",
+        "web/src/api/exercises.ts",
+        "web/src/api/training-tags.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /exercises/search",
+        "GET /trainer/training-tags"
+      ],
+      "board": "PageExercises",
+      "shots": [
+        { "name": "default", "steps": "sign in as the trainer, open /exercises and wait for the table to load" },
+        { "name": "body-part-filter", "steps": "sign in as the trainer, open /exercises, click the chip 'Partie', click 'Hýždě' and wait for the table to reload" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "web.training.exercise-drawer",
+      "app": "web",
+      "area": "Training",
+      "title": "Exercise drawer",
+      "route": "/exercises",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/components/training/exercises/ExerciseDrawer.tsx",
+        "web/src/components/training/exercises/ExerciseDrawerModel.ts",
+        "web/src/components/training/exercises/ExerciseMediaField.tsx",
+        "web/src/components/training/exercises/ExerciseTagsSelect.tsx",
+        "web/src/components/training/exercises/InstructionStepsEditor.tsx",
+        "web/src/components/training/exercises/MuscleMultiSelect.tsx",
+        "web/src/components/library/VisibilityToggle.tsx",
+        "web/src/components/library/pictureUpload.ts",
+        "web/src/hooks/useExercisesQueries.ts",
+        "web/src/hooks/useTrainingTagsQueries.ts",
+        "web/src/api/exercises.ts",
+        "web/src/api/training-tags.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /exercises/{exerciseId}",
+        "POST /exercises",
+        "PUT /exercises/{exerciseId}",
+        "DELETE /exercises/{exerciseId}",
+        "POST /exercises/{exerciseId}/upload-url",
+        "GET /trainer/training-tags",
+        "POST /trainer/training-tags",
+        "PUT /trainer/exercises/{exerciseId}/tags"
+      ],
+      "board": "PageExerciseDrawer",
+      "shots": [
+        { "name": "new", "steps": "sign in as the trainer, open /exercises, click 'Nový cvik' and wait for the drawer to open" },
+        { "name": "read-only", "steps": "sign in as the trainer, open /exercises, type 'Air bike' into the search box, wait for the table to reload, click the row 'Air bike' (a system exercise) and wait for the read-only drawer to open" }
+      ],
+      "notionPageId": null
+    },
+    {
       "id": "web.nutrition.recipes",
       "app": "web",
       "area": "Nutrition",

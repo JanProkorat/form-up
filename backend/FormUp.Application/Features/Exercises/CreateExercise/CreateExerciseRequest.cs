@@ -33,14 +33,19 @@ public class CreateExerciseRequest
     public string? Description { get; set; }
 
     /// <summary>
-    /// Target muscle groups. First element is the primary muscle group.
+    /// Main muscles the exercise targets. At least one.
     /// </summary>
-    public List<MuscleGroup> MuscleGroups { get; set; } = [];
+    public List<MuscleGroup> MainMuscles { get; set; } = [];
 
     /// <summary>
-    /// Equipment required for the exercise.
+    /// Muscles that assist; must not repeat a main muscle.
     /// </summary>
-    public ExerciseEquipment Equipment { get; set; }
+    public List<MuscleGroup> AlsoWorkedMuscles { get; set; } = [];
+
+    /// <summary>
+    /// Equipment required for the exercise, without duplicates.
+    /// </summary>
+    public List<ExerciseEquipment> Equipment { get; set; } = [];
 
     /// <summary>
     /// Category of the exercise.
@@ -53,7 +58,23 @@ public class CreateExerciseRequest
     public ExerciseDifficulty Difficulty { get; set; }
 
     /// <summary>
-    /// Technique notes in Markdown format.
+    /// Ordered how-to steps, at most 20, each 1 to 500 characters.
     /// </summary>
-    public string? TechniqueNotes { get; set; }
+    public List<string> InstructionSteps { get; set; } = [];
+
+    /// <summary>
+    /// Mine or Shared. System is reserved for the admin-only caller, who is always stored as System.
+    /// </summary>
+    public ExerciseVisibility Visibility { get; set; } = ExerciseVisibility.Mine;
+
+    /// <summary>
+    /// Optional https YouTube link. A blob URL is rejected here: the exercise has no id yet, so an
+    /// upload is attached by a follow-up update.
+    /// </summary>
+    public string? VideoUrl { get; set; }
+
+    /// <summary>
+    /// Must be null on create; a picture is attached by a follow-up update after its upload.
+    /// </summary>
+    public string? ThumbnailUrl { get; set; }
 }

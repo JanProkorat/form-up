@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Services;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Extensions;
+using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Features.Exercises.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using MongoDB.Driver;
@@ -17,8 +18,10 @@ namespace FormUp.Application.Features.Exercises.UpdateExercise;
 /// Uses optimistic concurrency — the client must supply the current Version and it is bumped on each write.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
+/// <param name="blobStorage">Blob storage service, used to validate uploaded media URLs.</param>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.Refuse)]
-public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerciseRequest, ExerciseSummary>
+public class UpdateExerciseEndpoint(IMongoContext mongo, IBlobStorageService blobStorage)
+    : Endpoint<UpdateExerciseRequest, ExerciseSummary>
 {
     /// <inheritdoc />
     public override void Configure()
@@ -29,7 +32,14 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
         {
             s.Summary = "Update custom exercise";
             s.Description = "Updates a custom exercise. Only the trainer who created it can edit. " +
-                            "Uses optimistic concurrency via the Version field.";
+                            "Uses optimistic concurrency via the Version field. Full replace: a null VideoUrl or ThumbnailUrl removes it.";
+            s.Response<ExerciseSummary>(StatusCodes.Status200OK, "Updated exercise");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest,
+                "Invalid request, invalid media URL, system exercise, or exercise not owned by the caller");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
+            s.Response(StatusCodes.Status403Forbidden, "Caller role may not update exercises");
+            s.Response(StatusCodes.Status404NotFound, "Exercise not found, or not visible to the caller");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT)");
         });
     }
 
@@ -65,7 +75,7 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
             return;
         }
 
-        if (!scope.SystemOnly && !exercise.IsCustom)
+        if (!scope.SystemOnly && exercise.Visibility == ExerciseVisibility.System)
         {
             this.ThrowErrorWithCode(ErrorCodes.SystemExercise, "System exercises cannot be modified.");
             return;
@@ -76,6 +86,9 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
             this.ThrowErrorWithCode(ErrorCodes.ExerciseNotOwned, "You can only edit your own custom exercises.");
             return;
         }
+
+        var videoUrl = ResolveVideoUrl(req, exercise);
+        var thumbnailUrl = ResolveThumbnailUrl(req, exercise);
 
         // Early optimistic concurrency check (in-memory, before the DB write)
         if (exercise.Version != req.Version)
@@ -122,11 +135,15 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
             .Set(e => e.Name, req.Name.Trim())
             .Set(e => e.LocalizedNames, localizedNames)
             .Set(e => e.Description, req.Description?.Trim())
-            .Set(e => e.MuscleGroups, req.MuscleGroups)
+            .Set(e => e.MainMuscles, req.MainMuscles)
+            .Set(e => e.AlsoWorkedMuscles, req.AlsoWorkedMuscles)
             .Set(e => e.Equipment, req.Equipment)
             .Set(e => e.Category, req.Category)
             .Set(e => e.Difficulty, req.Difficulty)
-            .Set(e => e.TechniqueNotes, req.TechniqueNotes?.Trim())
+            .Set(e => e.InstructionSteps, req.InstructionSteps.Select(step => step.Trim()).ToList())
+            .Set(e => e.Visibility, scope.SystemOnly ? ExerciseVisibility.System : req.Visibility)
+            .Set(e => e.VideoUrl, videoUrl)
+            .Set(e => e.ThumbnailUrl, thumbnailUrl)
             .Set(e => e.DateUpdated, DateTime.UtcNow)
             .Set(e => e.Version, newVersion);
 
@@ -146,6 +163,49 @@ public class UpdateExerciseEndpoint(IMongoContext mongo) : Endpoint<UpdateExerci
             cancellationToken: ct);
         var updated = await updatedCursor.FirstOrDefaultAsync(ct);
 
-        await Send.OkAsync(ExerciseSummary.FromDocument(updated!), ct);
+        var tags = scope.SystemOnly
+            ? []
+            : (await TrainingTagLookup.GetTagsByExerciseIdAsync(mongo, scope.UserId, [updated!.ExternalId], ct))
+                .GetValueOrDefault(updated.ExternalId);
+
+        await Send.OkAsync(ExerciseSummary.FromDocument(updated, scope, tags: tags), ct);
+    }
+
+    // A value equal to the stored one is an echo of an earlier save and stays valid (older documents
+    // carry blob keys in the previous layout).
+    private string? ResolveVideoUrl(UpdateExerciseRequest req, Exercise exercise)
+    {
+        if (req.VideoUrl is null || req.VideoUrl == exercise.VideoUrl || ExerciseMedia.IsYouTubeUrl(req.VideoUrl))
+        {
+            return req.VideoUrl;
+        }
+
+        var canonical = ExerciseMedia.ResolveOwnVideoBlob(blobStorage, req.ExerciseId, req.VideoUrl);
+
+        if (canonical is null)
+        {
+            this.ThrowErrorWithCode(ErrorCodes.InvalidExerciseVideoUrl,
+                "VideoUrl must be an https YouTube link or this exercise's own uploaded video.");
+        }
+
+        return canonical;
+    }
+
+    private string? ResolveThumbnailUrl(UpdateExerciseRequest req, Exercise exercise)
+    {
+        if (req.ThumbnailUrl is null || req.ThumbnailUrl == exercise.ThumbnailUrl)
+        {
+            return req.ThumbnailUrl;
+        }
+
+        var canonical = ExerciseMedia.ResolveOwnImageBlob(blobStorage, req.ExerciseId, req.ThumbnailUrl);
+
+        if (canonical is null)
+        {
+            this.ThrowErrorWithCode(ErrorCodes.InvalidExerciseThumbnailUrl,
+                "ThumbnailUrl must be this exercise's own uploaded image.");
+        }
+
+        return canonical;
     }
 }

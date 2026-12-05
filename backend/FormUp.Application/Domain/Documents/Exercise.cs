@@ -44,16 +44,22 @@ public class Exercise
     public string? Description { get; set; }
 
     /// <summary>
-    /// Target muscle groups. First element is the primary muscle group.
+    /// Main muscles the exercise targets. Never empty.
     /// </summary>
-    [BsonElement("muscleGroups")]
-    public List<MuscleGroup> MuscleGroups { get; set; } = [];
+    [BsonElement("mainMuscles")]
+    public List<MuscleGroup> MainMuscles { get; set; } = [];
 
     /// <summary>
-    /// Equipment required for the exercise.
+    /// Muscles that assist; disjoint from <see cref="MainMuscles"/>.
+    /// </summary>
+    [BsonElement("alsoWorkedMuscles")]
+    public List<MuscleGroup> AlsoWorkedMuscles { get; set; } = [];
+
+    /// <summary>
+    /// Equipment required for the exercise, without duplicates.
     /// </summary>
     [BsonElement("equipment")]
-    public ExerciseEquipment Equipment { get; set; }
+    public List<ExerciseEquipment> Equipment { get; set; } = [];
 
     /// <summary>
     /// Category of the exercise.
@@ -82,20 +88,20 @@ public class Exercise
     public string? ThumbnailUrl { get; set; }
 
     /// <summary>
-    /// Technique notes in Markdown format.
+    /// Ordered how-to steps, at most 20, each 1 to 500 characters.
     /// </summary>
-    [BsonElement("techniqueNotes")]
-    [BsonIgnoreIfNull]
-    public string? TechniqueNotes { get; set; }
+    [BsonElement("instructionSteps")]
+    public List<string> InstructionSteps { get; set; } = [];
 
     /// <summary>
-    /// Whether this is a custom exercise created by a trainer.
+    /// Who can see the exercise. System exercises have no owner.
     /// </summary>
-    [BsonElement("isCustom")]
-    public bool IsCustom { get; set; }
+    [BsonElement("visibility")]
+    [BsonRepresentation(BsonType.String)]
+    public ExerciseVisibility Visibility { get; set; } = ExerciseVisibility.System;
 
     /// <summary>
-    /// The trainer who created this custom exercise, if applicable.
+    /// The coach who owns this exercise; null for system exercises.
     /// </summary>
     [BsonElement("trainerId")]
     [BsonIgnoreIfNull]
@@ -106,12 +112,6 @@ public class Exercise
     /// </summary>
     [BsonElement("isActive")]
     public bool IsActive { get; set; } = true;
-
-    /// <summary>
-    /// Data source: "system" or "custom".
-    /// </summary>
-    [BsonElement("source")]
-    public string Source { get; set; } = "system";
 
     /// <summary>
     /// When this document was created.

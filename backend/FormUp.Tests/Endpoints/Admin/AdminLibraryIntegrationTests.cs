@@ -70,9 +70,8 @@ public class AdminLibraryIntegrationTests(FitnessApiFactory factory)
         {
             ExternalId = Guid.NewGuid(),
             Name = $"Admin Library Exercise {Guid.NewGuid():N}",
-            IsCustom = isCustom,
+            Visibility = isCustom ? ExerciseVisibility.Mine : ExerciseVisibility.System,
             TrainerId = trainerId,
-            Source = isCustom ? "custom" : "system",
             DateCreated = DateTime.UtcNow,
         };
         await scope.ServiceProvider.GetRequiredService<IMongoContext>().Exercises.InsertOneAsync(exercise, cancellationToken: Ct);
@@ -99,8 +98,8 @@ public class AdminLibraryIntegrationTests(FitnessApiFactory factory)
     private static object ExerciseBody(string name) => new
     {
         Name = name,
-        MuscleGroups = new[] { "Chest" },
-        Equipment = "Barbell",
+        MainMuscles = new[] { "Chest" },
+        Equipment = new[] { "Barbell" },
         Category = "Strength",
         Difficulty = "Beginner",
     };
@@ -243,7 +242,8 @@ public class AdminLibraryIntegrationTests(FitnessApiFactory factory)
 
         created.StatusCode.Should().Be(HttpStatusCode.Created, await created.Content.ReadAsStringAsync(Ct));
         var body = await ReadAsync(created);
-        body.GetProperty("isCustom").GetBoolean().Should().BeFalse();
+        body.GetProperty("visibility").GetString().Should().Be("System");
+        body.GetProperty("isOwner").GetBoolean().Should().BeTrue();
         var exerciseId = body.GetProperty("exerciseId").GetGuid();
 
         (await admin.Http.GetAsync($"/exercises/{exerciseId}", Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
@@ -252,8 +252,8 @@ public class AdminLibraryIntegrationTests(FitnessApiFactory factory)
         {
             Name = "Renamed system exercise",
             Version = body.GetProperty("version").GetInt32(),
-            MuscleGroups = new[] { "Chest" },
-            Equipment = "Barbell",
+            MainMuscles = new[] { "Chest" },
+            Equipment = new[] { "Barbell" },
             Category = "Strength",
             Difficulty = "Beginner",
         }), Ct);

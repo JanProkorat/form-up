@@ -114,11 +114,11 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
             var exerciseFilter = Builders<Exercise>.Filter.In(e => e.ExternalId, exerciseIds);
             var exerciseDocs = await mongo.Exercises
                 .Find(exerciseFilter)
-                .Project(e => new { e.ExternalId, e.MuscleGroups })
+                .Project(e => new { e.ExternalId, e.MainMuscles, e.AlsoWorkedMuscles })
                 .ToListAsync(ct);
 
             foreach (var ex in exerciseDocs)
-                muscleGroupMap[ex.ExternalId] = ex.MuscleGroups;
+                muscleGroupMap[ex.ExternalId] = [.. ex.MainMuscles, .. ex.AlsoWorkedMuscles];
         }
 
         // ── 4. Fetch all SessionExecution docs for this client + plan's sessions (#841) ──

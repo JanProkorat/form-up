@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Services;
 
 namespace FormUp.Application.Features.Exercises.Shared;
 
@@ -39,14 +40,19 @@ public class ExerciseSummary
     public string? NameDe { get; set; }
 
     /// <summary>
-    /// Target muscle groups. First element is the primary muscle group.
+    /// Main muscles the exercise targets.
     /// </summary>
-    public List<MuscleGroup> MuscleGroups { get; set; } = [];
+    public List<MuscleGroup> MainMuscles { get; set; } = [];
+
+    /// <summary>
+    /// Muscles that assist the main ones.
+    /// </summary>
+    public List<MuscleGroup> AlsoWorkedMuscles { get; set; } = [];
 
     /// <summary>
     /// Equipment required for the exercise.
     /// </summary>
-    public ExerciseEquipment Equipment { get; set; }
+    public List<ExerciseEquipment> Equipment { get; set; } = [];
 
     /// <summary>
     /// Category of the exercise.
@@ -64,9 +70,19 @@ public class ExerciseSummary
     public string? ThumbnailUrl { get; set; }
 
     /// <summary>
-    /// Whether this is a custom exercise created by a trainer.
+    /// URL of the demonstration video or link; null when the exercise has none.
     /// </summary>
-    public bool IsCustom { get; set; }
+    public string? VideoUrl { get; set; }
+
+    /// <summary>
+    /// Who can see the exercise.
+    /// </summary>
+    public ExerciseVisibility Visibility { get; set; }
+
+    /// <summary>
+    /// Whether the caller owns the exercise and may edit or delete it.
+    /// </summary>
+    public bool IsOwner { get; set; }
 
     /// <summary>
     /// Optimistic concurrency version. Clients must echo this back on update/delete.
@@ -74,11 +90,19 @@ public class ExerciseSummary
     public int Version { get; set; }
 
     /// <summary>
+    /// The caller's own training tags on this exercise, ordered by name. Never another coach's tags.
+    /// </summary>
+    public List<TrainingTagDto> Tags { get; set; } = [];
+
+    /// <summary>
     /// Maps an <see cref="Exercise"/> document to an <see cref="ExerciseSummary"/> DTO.
     /// </summary>
     /// <param name="exercise">The exercise document.</param>
+    /// <param name="scope">The caller, used to compute <see cref="IsOwner"/>.</param>
     /// <param name="language">Two-letter language code for name resolution (e.g. "cs", "de"). Defaults to "en".</param>
-    public static ExerciseSummary FromDocument(Exercise exercise, string? language = null) => new()
+    /// <param name="tags">The caller's tags on this exercise; empty when omitted.</param>
+    public static ExerciseSummary FromDocument(
+        Exercise exercise, LibraryCallerScope scope, string? language = null, List<TrainingTagDto>? tags = null) => new()
     {
         ExerciseId = exercise.ExternalId,
         Name = exercise.LocalizedNames?.Resolve(language) ?? exercise.Name,
@@ -86,12 +110,16 @@ public class ExerciseSummary
         NameEn = exercise.LocalizedNames?.En,
         NameCs = exercise.LocalizedNames?.Cs,
         NameDe = exercise.LocalizedNames?.De,
-        MuscleGroups = exercise.MuscleGroups,
+        MainMuscles = exercise.MainMuscles,
+        AlsoWorkedMuscles = exercise.AlsoWorkedMuscles,
         Equipment = exercise.Equipment,
         Category = exercise.Category,
         Difficulty = exercise.Difficulty,
         ThumbnailUrl = exercise.ThumbnailUrl,
-        IsCustom = exercise.IsCustom,
-        Version = exercise.Version
+        VideoUrl = exercise.VideoUrl,
+        Visibility = exercise.Visibility,
+        IsOwner = scope.OwnsExercise(exercise),
+        Version = exercise.Version,
+        Tags = tags ?? []
     };
 }

@@ -209,6 +209,7 @@
     "inbox": "Inbox",
     "inboxUnread": "{{count}} unread messages",
     "ingredients": "Ingredients",
+    "exercises": "Exercises",
     "foods": "Foods",
     "plans": "Plans",
     "settings": "Settings",
@@ -1939,11 +1940,13 @@
       "hint": {
         "Private": {
           "recipe": "Only you can see and use this recipe.",
-          "ingredient": "Only you can see and use this ingredient."
+          "ingredient": "Only you can see and use this ingredient.",
+          "exercise": "Only you can see and use this exercise."
         },
         "Public": {
           "recipe": "All coaches can see and use this recipe.",
-          "ingredient": "All coaches can see and use this ingredient."
+          "ingredient": "All coaches can see and use this ingredient.",
+          "exercise": "All trainers can see and use this exercise."
         }
       }
     },
@@ -3881,7 +3884,12 @@
     "EMAIL_ALREADY_VERIFIED": "Your email is already verified.",
     "EXERCISE_NOT_OWNED": "You can only modify your own custom exercises.",
     "SYSTEM_EXERCISE": "System exercises cannot be modified.",
-    "EXERCISE_VERSION_CONFLICT": "This exercise was modified by someone else. Your changes were not saved — reloading the latest version.",
+    "EXERCISE_VERSION_CONFLICT": "This exercise was changed by someone else, so your changes were not saved. Close the drawer and open the exercise again to see the latest version.",
+    "INVALID_EXERCISE_VIDEO_URL": "The video link must be a YouTube link or a video uploaded to this exercise.",
+    "INVALID_EXERCISE_THUMBNAIL_URL": "The picture must be one uploaded to this exercise.",
+    "INVALID_EXERCISE_UPLOAD_CONTENT_TYPE": "Upload an MP4, WebM or MOV video, or a JPEG, PNG or WebP picture.",
+    "TRAINING_TAG_NAME_ALREADY_EXISTS": "You already have a tag with that name.",
+    "TRAINING_TAG_NOT_FOUND": "One of the tags no longer exists.",
     "PROFESSIONAL_NOT_FOUND": "Professional profile not found.",
     "ALREADY_LINKED": "You are already linked with this professional.",
     "REQUEST_ALREADY_PENDING": "A request to this professional is already pending.",
@@ -4396,40 +4404,117 @@
       "noStartDate": "Cannot mark as finished: this plan has no start date set."
     }
   },
-  "exercises": {
+  "exercisesPage": {
     "title": "Exercises",
-    "subtitle": "Manage your exercise library.",
-    "addExercise": "Add Exercise",
-    "editExercise": "Edit Exercise",
-    "search": "Search exercises...",
-    "allMuscleGroups": "All muscle groups",
-    "allEquipment": "All equipment",
-    "allCategories": "All categories",
-    "allDifficulties": "All difficulties",
-    "noExercises": "No exercises found",
-    "noExercisesHint": "Add exercises to build your library.",
-    "exerciseName": "Exercise Name",
-    "muscleGroups": "Muscle Groups",
-    "equipment": "Equipment",
-    "category": "Category",
-    "difficulty": "Difficulty",
-    "namePlaceholder": "e.g. Barbell Bench Press",
-    "localizedNames": "Localized Names",
-    "nameEn": "English",
-    "nameEnPlaceholder": "English name",
-    "nameCs": "Czech",
-    "nameCsPlaceholder": "Czech name",
-    "nameDe": "German",
-    "nameDePlaceholder": "German name",
-    "selectEquipment": "Select equipment",
-    "selectCategory": "Select category",
-    "selectDifficulty": "Select difficulty",
-    "techniqueNotes": "Technique Notes",
-    "techniqueNotesPlaceholder": "Describe proper form and common mistakes...",
-    "saveChanges": "Save Changes",
-    "delete": "Delete",
-    "deleteConfirmTitle": "Delete Exercise",
-    "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"? This cannot be undone."
+    "searchPlaceholder": "Search exercises…",
+    "newExercise": "New Exercise",
+    "filters": {
+      "bodyPart": "Body part",
+      "equipment": "Equipment",
+      "category": "Category",
+      "owner": "Owner",
+      "tags": "Tags",
+      "noTags": "No tags yet.",
+      "tagsLimit": "You can filter by up to {{max}} tags."
+    },
+    "legend": {
+      "main": "main muscles",
+      "alsoWorked": "also worked"
+    },
+    "table": {
+      "name": "Name",
+      "bodyParts": "Body parts",
+      "equipment": "Equipment",
+      "category": "Category",
+      "tags": "Tags",
+      "library": "Library",
+      "video": "Video"
+    },
+    "empty": "No exercises yet.",
+    "emptyFiltered": "No exercises match your filters.",
+    "clearFilters": "Clear filters",
+    "loadError": "Couldn't load the exercises.",
+    "retry": "Retry",
+    "drawer": {
+      "createTitle": "New Exercise",
+      "createSubtitle": "Add an exercise to your library",
+      "editTitle": "Edit Exercise",
+      "editSubtitle": "Edit this exercise's details",
+      "viewTitle": "Exercise",
+      "viewSubtitle": "This exercise is read-only. You can still change your tags.",
+      "save": "Save Exercise",
+      "delete": "Delete",
+      "loadError": "Couldn't load this exercise.",
+      "deleteDialog": {
+        "title": "Delete this exercise?",
+        "description": "\"{{name}}\" will be removed from your library. This cannot be undone.",
+        "confirm": "Delete exercise"
+      },
+      "media": {
+        "section": "Video & picture",
+        "upload": "Upload video or picture",
+        "hint": "MP4, WebM or MOV video, or a JPEG, PNG or WebP picture",
+        "none": "No video or picture",
+        "replace": "Replace video or picture",
+        "remove": "Remove video or picture",
+        "fileInput": "Video or picture file",
+        "previewAlt": "Exercise picture",
+        "youtubeLabel": "YouTube link",
+        "youtubePlaceholder": "Or paste a YouTube link"
+      },
+      "basic": {
+        "section": "Basic Information",
+        "name": "Name",
+        "namePlaceholder": "e.g. Romanian deadlift",
+        "category": "Category",
+        "categoryPlaceholder": "Select a category",
+        "equipment": "Equipment",
+        "equipmentPlaceholder": "Select equipment"
+      },
+      "tags": {
+        "label": "My tags",
+        "placeholder": "Select tags",
+        "empty": "No tags yet. Create your first one below.",
+        "newName": "New tag name",
+        "create": "Create"
+      },
+      "body": {
+        "section": "Body parts",
+        "caption": "Shown in plan tiles",
+        "main": "Main muscles",
+        "mainPlaceholder": "Select main muscles",
+        "alsoWorked": "Also worked",
+        "alsoWorkedPlaceholder": "Select muscles"
+      },
+      "steps": {
+        "section": "Instructions",
+        "step": "Step {{number}}",
+        "moveUp": "Move step {{number}} up",
+        "moveDown": "Move step {{number}} down",
+        "remove": "Remove step {{number}}",
+        "add": "Add step",
+        "limit": "Up to {{max}} steps"
+      },
+      "validation": {
+        "nameRequired": "Enter a name for the exercise.",
+        "categoryRequired": "Choose a category.",
+        "mainMusclesRequired": "Choose at least one main muscle.",
+        "muscleOverlap": "A muscle cannot be both a main and an also-worked muscle.",
+        "equipmentDuplicate": "Each piece of equipment can be listed only once.",
+        "stepEmpty": "A step cannot be empty.",
+        "stepTooLong": "A step can have at most 500 characters.",
+        "stepsTooMany": "An exercise can have at most 20 steps.",
+        "tagsTooMany": "You can add at most 20 tags to an exercise.",
+        "youtubeInvalid": "Paste a valid YouTube link (youtube.com or youtu.be)."
+      },
+      "errors": {
+        "saveFailed": "Couldn't save the exercise. Check the highlighted fields and try again.",
+        "uploadFailed": "Couldn't upload the file. Try again.",
+        "tagsFailed": "The exercise was saved, but your tags were not. Try saving again.",
+        "tagCreateFailed": "Couldn't create the tag.",
+        "deleteFailed": "Couldn't delete the exercise."
+      }
+    }
   },
   "enums": {
     "muscleGroup": {
@@ -4447,7 +4532,8 @@
       "Obliques": "Obliques",
       "LowerBack": "Lower Back",
       "Traps": "Traps",
-      "FullBody": "Full Body"
+      "FullBody": "Full Body",
+      "Hips": "Hips"
     },
     "equipment": {
       "None": "None",
@@ -4456,14 +4542,18 @@
       "Machine": "Machine",
       "TRX": "TRX",
       "Kettlebell": "Kettlebell",
-      "Bodyweight": "Bodyweight"
+      "Bodyweight": "Bodyweight",
+      "Bench": "Bench",
+      "PullUpBar": "Pull-up bar",
+      "RowingMachine": "Rowing machine"
     },
     "category": {
       "Strength": "Strength",
       "Cardio": "Cardio",
       "Mobility": "Mobility",
       "Technique": "Technique",
-      "Warmup": "Warmup"
+      "Warmup": "Warmup",
+      "Core": "Core"
     },
     "difficulty": {
       "Beginner": "Beginner",

@@ -24,5 +24,14 @@ public enum ExerciseEquipment
     Kettlebell,
 
     /// <summary>Bodyweight only (vlastní váha).</summary>
-    Bodyweight
+    Bodyweight,
+
+    /// <summary>Bench (lavice). Appended last: exercise enums are stored as ints.</summary>
+    Bench,
+
+    /// <summary>Pull-up bar (hrazda).</summary>
+    PullUpBar,
+
+    /// <summary>Rowing machine (veslařský trenažér).</summary>
+    RowingMachine
 }

@@ -102,6 +102,9 @@
   --gf-training-soft: #ffe8d2;
   --gf-training-ink: #8a3f07;
   --gf-training-bright: #f28c38;
+  /* Neutral training-tag chip: a cool slate, deliberately not a module colour. */
+  --gf-tag-chip: rgba(100, 116, 139, 0.12);
+  --gf-tag-chip-foreground: #4a5a70;
   --gf-on-training: #ffffff;
 
   --gf-caution-soft: #fbefd9;
@@ -582,6 +585,8 @@
   --gf-training-dark: #f28c38;
   --gf-training-soft-dark: #3a2414;
   --gf-training-ink-dark: #f7a863;
+  --gf-tag-chip-dark: rgba(148, 163, 184, 0.16);
+  --gf-tag-chip-foreground-dark: #b4c0d0;
   --gf-on-training-dark: #141414;
   --gf-caution-soft-dark: rgba(240, 168, 75, 0.16);
   --gf-caution-ink-dark: #f0a84b;
@@ -641,6 +646,8 @@
   --gf-training: var(--gf-training-dark);
   --gf-training-soft: var(--gf-training-soft-dark);
   --gf-training-ink: var(--gf-training-ink-dark);
+  --gf-tag-chip: var(--gf-tag-chip-dark);
+  --gf-tag-chip-foreground: var(--gf-tag-chip-foreground-dark);
   --gf-on-training: var(--gf-on-training-dark);
   --gf-caution-soft: var(--gf-caution-soft-dark);
   --gf-caution-ink: var(--gf-caution-ink-dark);
@@ -696,6 +703,8 @@
     --gf-training: var(--gf-training-dark);
     --gf-training-soft: var(--gf-training-soft-dark);
     --gf-training-ink: var(--gf-training-ink-dark);
+    --gf-tag-chip: var(--gf-tag-chip-dark);
+    --gf-tag-chip-foreground: var(--gf-tag-chip-foreground-dark);
     --gf-on-training: var(--gf-on-training-dark);
     --gf-caution-soft: var(--gf-caution-soft-dark);
     --gf-caution-ink: var(--gf-caution-ink-dark);
@@ -804,6 +813,8 @@
   --color-training-ink: var(--gf-training-ink);
   --color-training-bright: var(--gf-training-bright);
   --color-on-training: var(--gf-on-training);
+  --color-tag-chip: var(--gf-tag-chip);
+  --color-tag-chip-foreground: var(--gf-tag-chip-foreground);
   --color-caution-soft: var(--gf-caution-soft);
   --color-caution-ink: var(--gf-caution-ink);
   --color-nutrition: var(--gf-nutrition);

@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FastEndpoints;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.Exercises.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using MongoDB.Driver;
@@ -37,7 +38,8 @@ public class GetCustomExercisesEndpoint(IMongoContext mongo) : Endpoint<GetCusto
             return;
         }
 
-        var trainerId = Guid.Parse(userId);
+        var scope = LibraryCallerScope.From(User, Guid.Parse(userId));
+        var trainerId = scope.UserId;
         var filter = Builders<Exercise>.Filter.Eq(e => e.TrainerId, trainerId)
             & Builders<Exercise>.Filter.Eq(e => e.IsActive, true);
 
@@ -53,9 +55,14 @@ public class GetCustomExercisesEndpoint(IMongoContext mongo) : Endpoint<GetCusto
         using var cursor = await mongo.Exercises.FindAsync(filter, findOptions, ct);
         var exercises = await cursor.ToListAsync(ct);
 
+        var tagsByExercise = await TrainingTagLookup.GetTagsByExerciseIdAsync(
+            mongo, scope.UserId, exercises.Select(e => e.ExternalId).ToList(), ct);
+
         await Send.OkAsync(new GetCustomExercisesResponse
         {
-            Exercises = exercises.Select(e => ExerciseSummary.FromDocument(e)).ToList(),
+            Exercises = exercises
+                .Select(e => ExerciseSummary.FromDocument(e, scope, tags: tagsByExercise.GetValueOrDefault(e.ExternalId)))
+                .ToList(),
             TotalCount = totalCount,
             Page = req.Page,
             PageSize = req.PageSize

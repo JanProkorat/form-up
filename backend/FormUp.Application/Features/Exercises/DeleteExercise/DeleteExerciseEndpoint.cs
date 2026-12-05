@@ -28,7 +28,13 @@ public class DeleteExerciseEndpoint(IMongoContext mongo) : Endpoint<DeleteExerci
         {
             s.Summary = "Delete custom exercise";
             s.Description = "Soft-deletes a custom exercise. Only the trainer who created it can delete. " +
-                            "Uses optimistic concurrency via the Version field.";
+                            "Uses optimistic concurrency via the version query parameter.";
+            s.Response(StatusCodes.Status204NoContent, "Exercise deleted");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "System exercise, or exercise not owned by the caller");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
+            s.Response(StatusCodes.Status403Forbidden, "Caller role may not delete exercises");
+            s.Response(StatusCodes.Status404NotFound, "Exercise not found, or not visible to the caller");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT)");
         });
     }
 
@@ -64,7 +70,7 @@ public class DeleteExerciseEndpoint(IMongoContext mongo) : Endpoint<DeleteExerci
             return;
         }
 
-        if (!scope.SystemOnly && !exercise.IsCustom)
+        if (!scope.SystemOnly && exercise.Visibility == ExerciseVisibility.System)
         {
             this.ThrowErrorWithCode(ErrorCodes.SystemExercise, "System exercises cannot be deleted.");
             return;

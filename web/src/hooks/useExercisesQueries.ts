@@ -1,0 +1,116 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  createExercise,
+  deleteExercise,
+  generateUploadUrl,
+  getExercise,
+  searchExercises,
+  updateExercise,
+} from '@/api/exercises';
+import { FoodSortDirection } from '@/api/food-types';
+import {
+  ExerciseSortDirection,
+  ExerciseSortField as ApiSortField,
+  type CreateExerciseRequest,
+  type UpdateExerciseRequest,
+} from '@/api/generated';
+import { useApiMutation } from '@/hooks/useApiMutation';
+import type { ExerciseListFilters, ExerciseSortField } from '@/hooks/useExerciseListParams';
+
+const SORT_FIELD: Record<ExerciseSortField, ApiSortField> = {
+  name: ApiSortField.Name,
+  equipment: ApiSortField.Equipment,
+  category: ApiSortField.Category,
+  library: ApiSortField.Library,
+};
+
+/**
+ * The exercises list, filtered and paginated per `filters`. `tagsKey` is a sorted primitive, so picking the same
+ * tags in a different order hits one cache entry. The sort is part of the key: the server sorts before paging.
+ */
+export function useExercises(filters: ExerciseListFilters) {
+  const tagsKey = [...filters.tags].sort().join(',');
+
+  return useQuery({
+    queryKey: [
+      'exercises',
+      'list',
+      {
+        search: filters.search,
+        bodyPart: filters.bodyPart,
+        equipment: filters.equipment,
+        category: filters.category,
+        owner: filters.owner,
+        tagsKey,
+        sortBy: filters.sortBy,
+        sortDir: filters.sortDir,
+        page: filters.page,
+        pageSize: filters.pageSize,
+      },
+    ],
+    queryFn: () =>
+      searchExercises({
+        q: filters.search || undefined,
+        bodyPart: filters.bodyPart ?? undefined,
+        equipment: filters.equipment ?? undefined,
+        category: filters.category ?? undefined,
+        owner: filters.owner ?? undefined,
+        tagIds: filters.tags,
+        sortBy: SORT_FIELD[filters.sortBy],
+        sortDirection:
+          filters.sortDir === FoodSortDirection.Descending
+            ? ExerciseSortDirection.Descending
+            : ExerciseSortDirection.Ascending,
+        page: filters.page,
+        pageSize: filters.pageSize,
+      }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** One exercise in full (video, steps, version). Disabled until there is an id, so a new exercise sends nothing. */
+export function useExercise(exerciseId: string | null, enabled = true) {
+  return useQuery({
+    queryKey: ['exercises', 'detail', exerciseId],
+    queryFn: () => getExercise(exerciseId as string),
+    enabled: enabled && exerciseId !== null,
+  });
+}
+
+// Every exercise mutation refetches the list and the detail: both live under the `exercises` key.
+const INVALIDATE_EXERCISES = [['exercises']];
+
+export function useCreateExercise() {
+  return useApiMutation((request: CreateExerciseRequest) => createExercise(request), {
+    invalidateKeys: INVALIDATE_EXERCISES,
+  });
+}
+
+export function useUpdateExercise() {
+  return useApiMutation(
+    ({ exerciseId, request }: { exerciseId: string; request: UpdateExerciseRequest }) =>
+      updateExercise(exerciseId, request),
+    { invalidateKeys: INVALIDATE_EXERCISES },
+  );
+}
+
+export function useDeleteExercise() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ exerciseId, version }: { exerciseId: string; version: number }) => deleteExercise(exerciseId, version),
+    onSuccess: (_data, { exerciseId }) => {
+      // Skip the deleted exercise's own detail: the drawer still observes it, and a refetch would 404.
+      queryClient.invalidateQueries({
+        queryKey: ['exercises'],
+        predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === exerciseId),
+      });
+    },
+  });
+}
+
+/** Mints an upload URL; nothing is saved, so nothing is invalidated. */
+export function useGenerateExerciseUploadUrl() {
+  return useApiMutation(({ exerciseId, contentType }: { exerciseId: string; contentType: string }) =>
+    generateUploadUrl(exerciseId, contentType),
+  );
+}

@@ -1,67 +1,100 @@
-import api from '@/lib/api';
+/**
+ * Exercises API module. Wraps the NSwag-generated exercise endpoints; the types come from `@/api/generated`.
+ */
+import { apiClient } from '@/api/client';
 import type {
-  SearchExercisesResponse,
-  ExerciseDetail,
-  ExerciseSummary,
   CreateExerciseRequest,
-  UpdateExerciseRequest,
-  DeleteExerciseRequest,
-  UploadUrlResponse,
-  MuscleGroup,
-  ExerciseEquipment,
   ExerciseCategory,
+  ExerciseDetail,
   ExerciseDifficulty,
-} from './exercise-types';
+  ExerciseEquipment,
+  ExerciseSortDirection,
+  ExerciseSortField,
+  ExerciseSummary,
+  ExerciseVisibility,
+  GenerateUploadUrlResponse,
+  GetCustomExercisesResponse,
+  MuscleGroup,
+  UpdateExerciseRequest,
+} from '@/api/generated';
 
-/** Search exercises with optional filters. */
-export async function searchExercises(params: {
+export interface SearchExercisesParams {
   q?: string;
-  muscleGroup?: MuscleGroup;
+  /** Matches a muscle among the main or the also-worked ones. */
+  bodyPart?: MuscleGroup;
   equipment?: ExerciseEquipment;
   category?: ExerciseCategory;
   difficulty?: ExerciseDifficulty;
-  page?: number;
-  pageSize?: number;
-}): Promise<SearchExercisesResponse> {
-  const { data } = await api.get<SearchExercisesResponse>('/exercises/search', { params });
-  return data;
+  owner?: ExerciseVisibility;
+  /** The caller's own training-tag ids, any-of, at most 20. Sent as repeated `tagIds=` parameters. */
+  tagIds: string[];
+  /** Sorted on the server before paging. */
+  sortBy: ExerciseSortField;
+  sortDirection: ExerciseSortDirection;
+  page: number;
+  pageSize: number;
+}
+
+export interface SearchExercisesResult {
+  exercises: ExerciseSummary[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+}
+
+/** Search exercises by text, body part, equipment, category, owner and training tags, with pagination. */
+export async function searchExercises(params: SearchExercisesParams): Promise<SearchExercisesResult> {
+  // Argument order follows the generated `searchExercisesEndpoint` signature (arrays and required params first).
+  const response = await apiClient.searchExercisesEndpoint(
+    params.tagIds,
+    params.sortBy,
+    params.sortDirection,
+    params.page,
+    params.pageSize,
+    params.q,
+    params.bodyPart,
+    params.equipment,
+    params.category,
+    params.difficulty,
+    params.owner,
+  );
+  return {
+    exercises: response.exercises ?? [],
+    totalCount: response.totalCount ?? 0,
+    page: response.page ?? params.page,
+    pageSize: response.pageSize ?? params.pageSize,
+  };
 }
 
 /** Get a single exercise by ID. */
 export async function getExercise(exerciseId: string): Promise<ExerciseDetail> {
-  const { data } = await api.get<ExerciseDetail>(`/exercises/${exerciseId}`);
-  return data;
+  return apiClient.getExerciseEndpoint(exerciseId);
 }
 
 /** Create a custom exercise (Trainer only). */
 export async function createExercise(request: CreateExerciseRequest): Promise<ExerciseSummary> {
-  const { data } = await api.post<ExerciseSummary>('/exercises', request);
-  return data;
+  return apiClient.createExerciseEndpoint(request);
 }
 
 /** Update a custom exercise (Trainer only). */
 export async function updateExercise(exerciseId: string, request: UpdateExerciseRequest): Promise<ExerciseSummary> {
-  const { data } = await api.put<ExerciseSummary>(`/exercises/${exerciseId}`, request);
-  return data;
+  return apiClient.updateExerciseEndpoint(exerciseId, request);
 }
 
 /** Delete a custom exercise (soft delete, Trainer only). Requires the last-seen version. */
 export async function deleteExercise(exerciseId: string, version: number): Promise<void> {
-  const body: DeleteExerciseRequest = { version };
-  await api.delete(`/exercises/${exerciseId}`, { data: body });
+  await apiClient.deleteExerciseEndpoint(exerciseId, version);
 }
 
-/** Generate a pre-signed upload URL for exercise video. */
-export async function generateUploadUrl(exerciseId: string, contentType = 'video/mp4'): Promise<UploadUrlResponse> {
-  const { data } = await api.post<UploadUrlResponse>(`/exercises/${exerciseId}/upload-url`, { contentType });
-  return data;
+/**
+ * Mint a pre-signed upload URL for this exercise's video (mp4, webm, quicktime) or picture (jpeg, png, webp).
+ * Saves nothing: PUT the file to `uploadUrl`, then send `blobUrl` in an update.
+ */
+export async function generateUploadUrl(exerciseId: string, contentType: string): Promise<GenerateUploadUrlResponse> {
+  return apiClient.generateUploadUrlEndpoint(exerciseId, { contentType });
 }
 
 /** Get custom exercises for the authenticated trainer. */
-export async function getCustomExercises(params: {
-  page?: number;
-  pageSize?: number;
-}): Promise<SearchExercisesResponse> {
-  const { data } = await api.get<SearchExercisesResponse>('/exercises/custom', { params });
-  return data;
+export async function getCustomExercises(page: number, pageSize: number): Promise<GetCustomExercisesResponse> {
+  return apiClient.getCustomExercisesEndpoint(page, pageSize);
 }

@@ -102,6 +102,12 @@ public static class ErrorCodes
     /// <summary>A food tag with this Name already exists for the owning nutritionist.</summary>
     public const string FoodTagNameAlreadyExists = "FOOD_TAG_NAME_ALREADY_EXISTS";
 
+    /// <summary>Training tag not found, or belongs to a different owning coach.</summary>
+    public const string TrainingTagNotFound = "TRAINING_TAG_NOT_FOUND";
+
+    /// <summary>A training tag with this Name already exists for the owning coach.</summary>
+    public const string TrainingTagNameAlreadyExists = "TRAINING_TAG_NAME_ALREADY_EXISTS";
+
     /// <summary>A coach cannot hide a food they own; they delete it instead.</summary>
     public const string FoodHideOwnNotAllowed = "FOOD_HIDE_OWN_NOT_ALLOWED";
 
@@ -133,6 +139,15 @@ public static class ErrorCodes
 
     /// <summary>The exercise version is stale; another write occurred first (optimistic concurrency).</summary>
     public const string ExerciseVersionConflict = "EXERCISE_VERSION_CONFLICT";
+
+    /// <summary>The exercise VideoUrl is neither a YouTube link nor this exercise's own video blob.</summary>
+    public const string InvalidExerciseVideoUrl = "INVALID_EXERCISE_VIDEO_URL";
+
+    /// <summary>The exercise ThumbnailUrl is not this exercise's own image blob.</summary>
+    public const string InvalidExerciseThumbnailUrl = "INVALID_EXERCISE_THUMBNAIL_URL";
+
+    /// <summary>The exercise media upload content type is not an accepted video or image type.</summary>
+    public const string InvalidExerciseUploadContentType = "INVALID_EXERCISE_UPLOAD_CONTENT_TYPE";
 
     // ── Trainers ─────────────────────────────────────────────────────
     /// <summary>Trainer profile not found.</summary>

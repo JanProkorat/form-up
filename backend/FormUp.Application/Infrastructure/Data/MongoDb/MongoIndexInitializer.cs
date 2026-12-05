@@ -61,6 +61,7 @@ public class MongoIndexInitializer : IHostedService
         await CreateNutritionPlanTemplateIndexes(cancellationToken);
         await CreateTrainingPlanTemplateIndexes(cancellationToken);
         await CreateFoodTagIndexes(cancellationToken);
+        await CreateTrainingTagIndexes(cancellationToken);
         await CreateRecipeTagIndexes(cancellationToken);
         await CreateShoppingListTickIndexes(cancellationToken);
         await CreateProcessedClientRequestIndexes(cancellationToken);
@@ -193,10 +194,22 @@ public class MongoIndexInitializer : IHostedService
             Builders<Exercise>.IndexKeys.Ascending(e => e.ExternalId),
             new CreateIndexOptions { Name = "idx_exercise_externalId", Unique = true });
 
-        // Index on muscleGroups for filter queries
-        var muscleGroupIndex = new CreateIndexModel<Exercise>(
-            Builders<Exercise>.IndexKeys.Ascending(e => e.MuscleGroups),
-            new CreateIndexOptions { Name = "idx_exercise_muscleGroups" });
+        // Indexes for the body part, equipment and owner filters
+        var mainMusclesIndex = new CreateIndexModel<Exercise>(
+            Builders<Exercise>.IndexKeys.Ascending(e => e.MainMuscles),
+            new CreateIndexOptions { Name = "idx_exercise_mainMuscles" });
+
+        var alsoWorkedMusclesIndex = new CreateIndexModel<Exercise>(
+            Builders<Exercise>.IndexKeys.Ascending(e => e.AlsoWorkedMuscles),
+            new CreateIndexOptions { Name = "idx_exercise_alsoWorkedMuscles" });
+
+        var equipmentIndex = new CreateIndexModel<Exercise>(
+            Builders<Exercise>.IndexKeys.Ascending(e => e.Equipment),
+            new CreateIndexOptions { Name = "idx_exercise_equipment" });
+
+        var visibilityIndex = new CreateIndexModel<Exercise>(
+            Builders<Exercise>.IndexKeys.Ascending(e => e.Visibility),
+            new CreateIndexOptions { Name = "idx_exercise_visibility" });
 
         // Index on category for filter queries
         var categoryIndex = new CreateIndexModel<Exercise>(
@@ -209,7 +222,10 @@ public class MongoIndexInitializer : IHostedService
             new CreateIndexOptions { Name = "idx_exercise_trainerId", Sparse = true });
 
         await indexes.CreateManyAsync(
-            [textIndex, externalIdIndex, muscleGroupIndex, categoryIndex, trainerIndex],
+            [
+                textIndex, externalIdIndex, mainMusclesIndex, alsoWorkedMusclesIndex, equipmentIndex, visibilityIndex,
+                categoryIndex, trainerIndex
+            ],
             ct);
     }
 
@@ -530,6 +546,43 @@ public class MongoIndexInitializer : IHostedService
             new CreateIndexOptions { Name = "idx_foodtagassignment_ownerUserId_tagIds" });
 
         await assignmentIndexes.CreateManyAsync([assignmentOwnerFoodIndex, assignmentOwnerTagsIndex], ct);
+    }
+
+    /// <summary>
+    /// Creates the coach-private training-tag indexes: TrainingTag ExternalId (unique) and
+    /// (OwnerUserId, NormalizedName) (unique — DuplicateKey on it is how the create and rename
+    /// endpoints detect a name collision). TrainingTagAssignment gets a unique
+    /// (OwnerUserId, ExerciseExternalId) index plus an (OwnerUserId, TagIds) multikey index for
+    /// SearchExercisesEndpoint's tag filter.
+    /// </summary>
+    private async Task CreateTrainingTagIndexes(CancellationToken ct)
+    {
+        var tagExternalIdIndex = new CreateIndexModel<TrainingTag>(
+            Builders<TrainingTag>.IndexKeys.Ascending(t => t.ExternalId),
+            new CreateIndexOptions { Name = "idx_trainingtag_externalId", Unique = true });
+
+        var tagOwnerNameIndex = new CreateIndexModel<TrainingTag>(
+            Builders<TrainingTag>.IndexKeys
+                .Ascending(t => t.OwnerUserId)
+                .Ascending(t => t.NormalizedName),
+            new CreateIndexOptions { Name = "idx_trainingtag_ownerUserId_normalizedName", Unique = true });
+
+        await _mongo.TrainingTags.Indexes.CreateManyAsync([tagExternalIdIndex, tagOwnerNameIndex], ct);
+
+        var assignmentOwnerExerciseIndex = new CreateIndexModel<TrainingTagAssignment>(
+            Builders<TrainingTagAssignment>.IndexKeys
+                .Ascending(a => a.OwnerUserId)
+                .Ascending(a => a.ExerciseExternalId),
+            new CreateIndexOptions { Name = "idx_trainingtagassignment_ownerUserId_exerciseExternalId", Unique = true });
+
+        var assignmentOwnerTagsIndex = new CreateIndexModel<TrainingTagAssignment>(
+            Builders<TrainingTagAssignment>.IndexKeys
+                .Ascending(a => a.OwnerUserId)
+                .Ascending(a => a.TagIds),
+            new CreateIndexOptions { Name = "idx_trainingtagassignment_ownerUserId_tagIds" });
+
+        await _mongo.TrainingTagAssignments.Indexes.CreateManyAsync(
+            [assignmentOwnerExerciseIndex, assignmentOwnerTagsIndex], ct);
     }
 
     /// <summary>

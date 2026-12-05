@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using MongoDB.Driver;
 using NSubstitute;
@@ -17,8 +18,7 @@ public static class ExerciseTestHelpers
     public static Exercise CreateExercise(
         Guid? externalId = null,
         string name = "Test Exercise",
-        string source = "system",
-        bool isCustom = false,
+        ExerciseVisibility visibility = ExerciseVisibility.System,
         Guid? trainerId = null,
         bool isActive = true,
         ExerciseCategory category = ExerciseCategory.Strength,
@@ -30,14 +30,13 @@ public static class ExerciseTestHelpers
         {
             ExternalId = externalId ?? Guid.NewGuid(),
             Name = name,
-            Source = source,
-            IsCustom = isCustom,
+            Visibility = visibility,
             TrainerId = trainerId,
             IsActive = isActive,
             Category = category,
-            Equipment = equipment,
+            Equipment = [equipment],
             Difficulty = difficulty,
-            MuscleGroups = [MuscleGroup.Chest],
+            MainMuscles = [MuscleGroup.Chest],
             DateCreated = DateTime.UtcNow,
             Version = version
         };
@@ -96,6 +95,31 @@ public static class ExerciseTestHelpers
             .Returns(updateResult);
 
         return collection;
+    }
+
+    /// <summary>Base of the blob URLs produced by <see cref="CreateBlobStorage"/>.</summary>
+    public const string BlobBase = "https://minio.test/form-up/";
+
+    /// <summary>
+    /// Creates a blob storage fake that builds and normalizes URLs under <see cref="BlobBase"/> and
+    /// returns a fresh upload URL per call.
+    /// </summary>
+    public static IBlobStorageService CreateBlobStorage()
+    {
+        var blobStorage = Substitute.For<IBlobStorageService>();
+
+        blobStorage.BuildPublicUrl(Arg.Any<string>()).Returns(ci => BlobBase + ci.Arg<string>());
+        blobStorage.NormalizeToCanonicalUrl(Arg.Any<string>()).Returns(ci =>
+        {
+            var url = ci.Arg<string>().Split('?')[0];
+            return url.StartsWith(BlobBase, StringComparison.Ordinal) ? url : null;
+        });
+        blobStorage.GenerateUploadUrlAsync(
+                Arg.Any<string>(), Arg.Any<string>(), Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>())
+            .Returns(ci => new BlobUploadUrl(
+                $"{BlobBase}{ci.ArgAt<string>(0)}?signature=x", BlobBase + ci.ArgAt<string>(0)));
+
+        return blobStorage;
     }
 
     private static IAsyncCursor<Exercise> CreateCursor(List<Exercise> exercises)
