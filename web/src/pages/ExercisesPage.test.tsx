@@ -1,0 +1,157 @@
+import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import ExercisesPage from '@/pages/ExercisesPage';
+import { BENCH, SQUAT, TAG_COMPOUND, TAG_REHAB, serveExercisesApi } from '@/test/exercises';
+import { HttpResponse } from '@/test/msw/handlers';
+import { renderWithProviders } from '@/test/render';
+
+// The drawer is the next task's work; the stub exposes the state the page hands to it.
+vi.mock('@/components/training/exercises/ExerciseDrawerSlot', () => ({
+  default: (props: { open: boolean; exerciseId: string | null }) => (
+    <div data-testid="drawer-slot" data-open={String(props.open)} data-exercise-id={props.exerciseId ?? 'new'} />
+  ),
+}));
+
+const trainer = { auth: { roles: ['Trainer'] } };
+
+function lastSearch(api: { searches: URL[] }): URL {
+  const url = api.searches.at(-1);
+  if (!url) {
+    throw new Error('no search request was sent');
+  }
+  return url;
+}
+
+describe('ExercisesPage', () => {
+  it('lists the exercises with muscles, equipment, category, tags and library, and shows the total', async () => {
+    serveExercisesApi({ totalCount: 412 });
+    renderWithProviders(<ExercisesPage />, trainer);
+
+    const row = (await screen.findByText('Bench press')).closest('tr');
+    expect(row).not.toBeNull();
+    const bench = within(row as HTMLElement);
+    expect(bench.getByText('Chest')).toBeInTheDocument();
+    expect(bench.getByText('Triceps')).toBeInTheDocument();
+    expect(bench.getByText('Barbell, Bench')).toBeInTheDocument();
+    expect(bench.getByText('Strength')).toBeInTheDocument();
+    expect(bench.getByText('Compound')).toBeInTheDocument();
+    expect(bench.getByText('Mine')).toBeInTheDocument();
+    expect(screen.getByText('Viewing 2 of 412')).toBeInTheDocument();
+  });
+
+  it('sorts the loaded page by Name ascending, then flips it', async () => {
+    serveExercisesApi();
+    const { user } = renderWithProviders(<ExercisesPage />, trainer);
+
+    await screen.findByText('Bench press');
+    const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByText(/squat|press/)[0].textContent);
+    expect(names()).toEqual(['Barbell back squat', 'Bench press']);
+
+    await user.click(screen.getByRole('button', { name: 'Sort by Name' }));
+    expect(names()).toEqual(['Bench press', 'Barbell back squat']);
+  });
+
+  it('sends the filters to the search and returns to page 1 when one changes', async () => {
+    const api = serveExercisesApi();
+    const { user } = renderWithProviders(<ExercisesPage />, { ...trainer, initialEntries: ['/exercises?page=3'] });
+
+    await screen.findByText('Bench press');
+    expect(lastSearch(api).searchParams.get('page')).toBe('3');
+
+    await user.click(screen.getByRole('button', { name: 'Equipment' }));
+    await user.click(await screen.findByRole('radio', { name: 'Barbell' }));
+
+    await waitFor(() => expect(lastSearch(api).searchParams.get('equipment')).toBe('Barbell'));
+    expect(lastSearch(api).searchParams.get('page')).toBe('1');
+    expect(screen.getByRole('button', { name: 'Equipment1' })).toBeInTheDocument();
+  });
+
+  it('sends the selected tags as repeated tagIds parameters', async () => {
+    const api = serveExercisesApi();
+    const { user } = renderWithProviders(<ExercisesPage />, trainer);
+
+    await screen.findByText('Bench press');
+    await user.click(await screen.findByRole('button', { name: 'Tags' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Compound' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Rehab' }));
+
+    await waitFor(() => expect(lastSearch(api).searchParams.getAll('tagIds')).toEqual([TAG_COMPOUND.id, TAG_REHAB.id]));
+    expect(lastSearch(api).search).toContain(`tagIds=${TAG_COMPOUND.id}&tagIds=${TAG_REHAB.id}`);
+    expect(lastSearch(api).searchParams.get('page')).toBe('1');
+  });
+
+  it('caps the tag filter at 20 and drops the extra ids from a hand-edited URL', async () => {
+    const ids = Array.from({ length: 22 }, (_, index) => `a0000000-0000-4000-8000-${String(index).padStart(12, '0')}`);
+    const api = serveExercisesApi();
+    renderWithProviders(<ExercisesPage />, { ...trainer, initialEntries: [`/exercises?tags=${ids.join(',')}`] });
+
+    await screen.findByText('Bench press');
+    expect(lastSearch(api).searchParams.getAll('tagIds')).toEqual(ids.slice(0, 20));
+  });
+
+  it('shows the empty state without a clear action when nothing is filtered', async () => {
+    serveExercisesApi({ exercises: [] });
+    renderWithProviders(<ExercisesPage />, trainer);
+
+    expect(await screen.findByText('No exercises yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+    expect(screen.getByText('Viewing 0 of 0')).toBeInTheDocument();
+  });
+
+  it('offers to clear the filters when a filtered search finds nothing', async () => {
+    const api = serveExercisesApi({ exercises: [] });
+    const { user } = renderWithProviders(<ExercisesPage />, { ...trainer, initialEntries: ['/exercises?q=zzz&category=Cardio'] });
+
+    expect(await screen.findByText('No exercises match your filters.')).toBeInTheDocument();
+    expect(screen.getByText('Viewing 0 of 0')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    await waitFor(() => expect(lastSearch(api).searchParams.has('q')).toBe(false));
+    expect(lastSearch(api).searchParams.has('category')).toBe(false);
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  it('shows an error with Retry, keeps the filters usable, and recovers on retry', async () => {
+    serveExercisesApi({
+      searchResponder: (call) => (call === 1 ? new HttpResponse(null, { status: 500 }) : undefined),
+    });
+    const { user } = renderWithProviders(<ExercisesPage />, trainer);
+
+    expect(await screen.findByText("Couldn't load the exercises.")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Equipment' })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByText('Bench press')).toBeInTheDocument();
+    expect(screen.queryByText("Couldn't load the exercises.")).not.toBeInTheDocument();
+  });
+
+  it('hands the drawer a null id for New Exercise and the row id on a row click', async () => {
+    serveExercisesApi();
+    const { user } = renderWithProviders(<ExercisesPage />, trainer);
+
+    await screen.findByText('Bench press');
+    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-open', 'false');
+
+    await user.click(screen.getByRole('button', { name: 'New Exercise' }));
+    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-open', 'true');
+    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-exercise-id', 'new');
+
+    await user.click(screen.getByText('Bench press'));
+    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-open', 'true');
+    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-exercise-id', BENCH.exerciseId);
+    expect(SQUAT.exerciseId).not.toBe(BENCH.exerciseId);
+  });
+
+  it('never requests the training tags for a caller without the Trainer role', async () => {
+    const api = serveExercisesApi({ coachRoles: ['Nutritionist'] });
+    renderWithProviders(<ExercisesPage />, { auth: { roles: ['Nutritionist'] }, initialEntries: [`/exercises?tags=${TAG_COMPOUND.id}`] });
+
+    await screen.findByText('Bench press');
+    expect(api.tagRequests()).toBe(0);
+    expect(screen.queryByRole('button', { name: 'Tags' })).not.toBeInTheDocument();
+    // A tag filter left in the URL does not narrow this caller's list either.
+    expect(lastSearch(api).searchParams.has('tagIds')).toBe(false);
+  });
+});
