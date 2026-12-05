@@ -47,6 +47,16 @@ public class SearchExercisesRequest
     public List<Guid> TagIds { get; set; } = [];
 
     /// <summary>
+    /// Column to sort by. Defaults to <see cref="ExerciseSortField.Name"/>.
+    /// </summary>
+    public ExerciseSortField SortBy { get; set; } = ExerciseSortField.Name;
+
+    /// <summary>
+    /// Direction for <see cref="SortBy"/>. Defaults to <see cref="ExerciseSortDirection.Ascending"/>.
+    /// </summary>
+    public ExerciseSortDirection SortDirection { get; set; } = ExerciseSortDirection.Ascending;
+
+    /// <summary>
     /// Page number (1-based). Defaults to 1.
     /// </summary>
     public int Page { get; set; } = 1;

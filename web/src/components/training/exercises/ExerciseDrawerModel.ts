@@ -79,6 +79,8 @@ export const exerciseFormSchema = z
       .array(z.string().trim().min(1, message('stepEmpty')).max(MAX_STEP_LENGTH, message('stepTooLong')))
       .max(MAX_STEPS, message('stepsTooMany')),
     tagIds: z.array(z.string()).max(MAX_TAGS_PER_EXERCISE, message('tagsTooMany')),
+    /** The owner's Mine / Shared choice, in the same Private / Public shape the recipe drawer uses. */
+    visibility: z.enum(['Private', 'Public']),
     media: mediaSchema,
   })
   .refine((values) => !values.alsoWorkedMuscles.some((muscle) => values.mainMuscles.includes(muscle)), {
@@ -96,8 +98,14 @@ export const EMPTY_VALUES: ExerciseFormValues = {
   alsoWorkedMuscles: [],
   steps: [],
   tagIds: [],
+  visibility: 'Private',
   media: EMPTY_MEDIA,
 };
+
+/** Form value to API enum: Private is Mine, Public is Shared. */
+function visibilityOf(values: ExerciseFormValues): ExerciseVisibility {
+  return values.visibility === 'Public' ? ExerciseVisibility.Shared : ExerciseVisibility.Mine;
+}
 
 /** The fields the form does not edit; a full-replace update echoes them back from the loaded exercise. */
 export interface ExerciseMeta {
@@ -145,6 +153,7 @@ export function valuesFromDetail(detail: ExerciseDetail): ExerciseFormValues {
     alsoWorkedMuscles: detail.alsoWorkedMuscles ?? [],
     steps: detail.instructionSteps ?? [],
     tagIds: (detail.tags ?? []).map((tag) => tag.id).filter((id): id is string => Boolean(id)),
+    visibility: detail.visibility === ExerciseVisibility.Shared ? 'Public' : 'Private',
     media: {
       youtubeUrl: youtube ? videoUrl : '',
       blobVideoUrl: videoUrl !== '' && !youtube ? videoUrl : null,
@@ -186,7 +195,7 @@ export function buildCreateRequest(values: ExerciseFormValues, meta: ExerciseMet
     category: categoryOf(values.category),
     difficulty: meta.difficulty,
     instructionSteps: values.steps,
-    visibility: meta.visibility,
+    visibility: visibilityOf(values),
     videoUrl: values.media.file ? undefined : values.media.youtubeUrl.trim() || undefined,
   };
 }
@@ -211,7 +220,7 @@ export function buildUpdateRequest(
     category: categoryOf(values.category),
     difficulty: meta.difficulty,
     instructionSteps: values.steps,
-    visibility: meta.visibility,
+    visibility: visibilityOf(values),
     videoUrl: urls.videoUrl,
     thumbnailUrl: urls.thumbnailUrl,
   };

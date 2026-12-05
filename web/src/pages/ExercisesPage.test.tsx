@@ -33,16 +33,33 @@ describe('ExercisesPage', () => {
     expect(screen.getByText('Viewing 2 of 412')).toBeInTheDocument();
   });
 
-  it('sorts the loaded page by Name ascending, then flips it', async () => {
+  it('labels a row Video only when it has a video, not for a picture-only thumbnail', async () => {
     serveExercisesApi();
-    const { user } = renderWithProviders(<ExercisesPage />, trainer);
+    renderWithProviders(<ExercisesPage />, trainer);
+
+    const benchRow = (await screen.findByText('Bench press')).closest('tr') as HTMLElement;
+    const squatRow = screen.getByText('Barbell back squat').closest('tr') as HTMLElement;
+    expect(within(benchRow).getByText('Video')).toBeInTheDocument();
+    expect(within(squatRow).queryByText('Video')).not.toBeInTheDocument();
+  });
+
+  it('asks the server to sort by Name ascending, then sorts by the clicked header from page 1', async () => {
+    const api = serveExercisesApi();
+    const { user } = renderWithProviders(<ExercisesPage />, { ...trainer, initialEntries: ['/exercises?page=3'] });
 
     await screen.findByText('Bench press');
-    const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByText(/squat|press/)[0].textContent);
-    expect(names()).toEqual(['Barbell back squat', 'Bench press']);
+    expect(lastSearch(api).searchParams.get('sortBy')).toBe('Name');
+    expect(lastSearch(api).searchParams.get('sortDirection')).toBe('Ascending');
+    expect(lastSearch(api).searchParams.get('page')).toBe('3');
 
-    await user.click(screen.getByRole('button', { name: 'Sort by Name' }));
-    expect(names()).toEqual(['Bench press', 'Barbell back squat']);
+    await user.click(screen.getByRole('button', { name: 'Sort by Category' }));
+    await waitFor(() => expect(lastSearch(api).searchParams.get('sortBy')).toBe('Category'));
+    expect(lastSearch(api).searchParams.get('sortDirection')).toBe('Ascending');
+    expect(lastSearch(api).searchParams.get('page')).toBe('1');
+
+    await user.click(screen.getByRole('button', { name: 'Sort by Category' }));
+    await waitFor(() => expect(lastSearch(api).searchParams.get('sortDirection')).toBe('Descending'));
+    expect(lastSearch(api).searchParams.get('sortBy')).toBe('Category');
   });
 
   it('sends the filters to the search and returns to page 1 when one changes', async () => {

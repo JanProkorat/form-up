@@ -12,14 +12,13 @@ const GUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 export type ExerciseSortField = 'name' | 'equipment' | 'category' | 'library';
 const SORT_FIELDS: readonly string[] = ['name', 'equipment', 'category', 'library'];
 
-/** `sortBy: null` is the explicit "keep the server order" state (URL `sort=none`); an absent param is Name ascending. */
+/** The server always sorts; an absent or unreadable `sort` param is Name ascending. */
 export interface ExerciseSortState {
-  sortBy: ExerciseSortField | null;
+  sortBy: ExerciseSortField;
   sortDir: SortDirection;
 }
 
 const DEFAULT_SORT: ExerciseSortState = { sortBy: 'name', sortDir: SortDirection.Ascending };
-const CLEARED_SORT: ExerciseSortState = { sortBy: null, sortDir: SortDirection.Ascending };
 
 export interface ExerciseListFilters {
   search: string;
@@ -28,7 +27,7 @@ export interface ExerciseListFilters {
   category: ExerciseCategory | null;
   owner: ExerciseVisibility | null;
   tags: string[];
-  sortBy: ExerciseSortField | null;
+  sortBy: ExerciseSortField;
   sortDir: SortDirection;
   page: number;
   pageSize: number;
@@ -44,7 +43,7 @@ export interface UseExerciseListParamsResult {
   setOwner: (value: ExerciseVisibility | null) => void;
   /** Replaces the selected tag ids, capped at `MAX_TAG_FILTER`. */
   setTags: (tags: string[]) => void;
-  /** Cycles the column: ascending, descending, then the server order. Client-side, current page only. */
+  /** Sorts by the column (ascending first, direction toggles on repeat clicks); resets the page to 1. */
   cycleSort: (field: ExerciseSortField) => void;
   setPage: (page: number) => void;
   /** Clears search and every filter; leaves the sort alone. */
@@ -76,9 +75,6 @@ function parseSort(value: string | null): ExerciseSortState {
   if (!value) {
     return DEFAULT_SORT;
   }
-  if (value === 'none') {
-    return CLEARED_SORT;
-  }
   const [field, direction] = value.split('-');
   if (!field || !SORT_FIELDS.includes(field) || (direction !== 'asc' && direction !== 'desc')) {
     return DEFAULT_SORT;
@@ -90,9 +86,6 @@ function parseSort(value: string | null): ExerciseSortState {
 }
 
 function serializeSort(state: ExerciseSortState): string {
-  if (state.sortBy === null) {
-    return 'none';
-  }
   return `${state.sortBy}-${state.sortDir === SortDirection.Descending ? 'desc' : 'asc'}`;
 }
 
@@ -100,7 +93,10 @@ function nextSortState(current: ExerciseSortState, field: ExerciseSortField): Ex
   if (current.sortBy !== field) {
     return { sortBy: field, sortDir: SortDirection.Ascending };
   }
-  return current.sortDir === SortDirection.Ascending ? { sortBy: field, sortDir: SortDirection.Descending } : CLEARED_SORT;
+  return {
+    sortBy: field,
+    sortDir: current.sortDir === SortDirection.Ascending ? SortDirection.Descending : SortDirection.Ascending,
+  };
 }
 
 type UrlPatch = Partial<Record<'q' | 'body' | 'equipment' | 'category' | 'owner' | 'tags' | 'sort' | 'page', string | null>>;
@@ -169,6 +165,7 @@ export function useExerciseListParams(): UseExerciseListParamsResult {
       setSearchParams((previous) => {
         const next = new URLSearchParams(previous);
         next.set('sort', serializeSort(nextSortState(parseSort(previous.get('sort')), field)));
+        next.delete('page');
         return next;
       });
     },

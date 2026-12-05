@@ -102,6 +102,32 @@ describe('ExerciseDrawer', () => {
     expect(api.tagPuts).toEqual([]);
   });
 
+  it('creates a Shared exercise when the owner switches the visibility before saving', async () => {
+    const api = serveExerciseDrawerApi();
+    const { user, onClose } = renderDrawer(null);
+
+    await fillRequired(user);
+    expect(await screen.findByRole('radio', { name: 'Mine' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Shared' }));
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.creates.map((request) => request.visibility)).toEqual([ExerciseVisibility.Shared]);
+  });
+
+  it('updates an own Shared exercise back to Mine, and sends the chosen visibility on the update', async () => {
+    const api = serveExerciseDrawerApi({ detail: exerciseDetail({ visibility: ExerciseVisibility.Shared }) });
+    const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+
+    expect(screen.getByRole('radio', { name: 'Shared' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Mine' }));
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.updates.map((update) => update.body.visibility)).toEqual([ExerciseVisibility.Mine]);
+  });
+
   it('sends every field with the loaded version on an edit, and no tags call when the tags are unchanged', async () => {
     const { api, user, onClose } = await openOwnExercise();
 
@@ -205,6 +231,7 @@ describe('ExerciseDrawer', () => {
     expect(screen.getByRole('combobox', { name: /^Category/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Main muscles' })).toBeDisabled();
     expect(screen.getByRole('textbox', { name: 'YouTube link' })).toBeDisabled();
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add step' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
@@ -229,6 +256,7 @@ describe('ExerciseDrawer', () => {
 
     expect(nameField()).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Also worked' })).toBeDisabled();
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
   });

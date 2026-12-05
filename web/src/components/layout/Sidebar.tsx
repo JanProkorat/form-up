@@ -36,7 +36,7 @@ const SHOW_HELP = false;
 /**
  * Sidebar navigation: a headerless daily-work block, the Library and Business
  * groups, and the Admin section. Wireframe areas with no backend feature yet
- * (Storage, Exercises, Templates, Mealplans, Metrics) are not rendered.
+ * (Storage, Templates, Mealplans, Metrics) are not rendered.
  */
 interface NavItem {
   to: string;

@@ -70,6 +70,11 @@ public class ExerciseSummary
     public string? ThumbnailUrl { get; set; }
 
     /// <summary>
+    /// URL of the demonstration video or link; null when the exercise has none.
+    /// </summary>
+    public string? VideoUrl { get; set; }
+
+    /// <summary>
     /// Who can see the exercise.
     /// </summary>
     public ExerciseVisibility Visibility { get; set; }
@@ -111,6 +116,7 @@ public class ExerciseSummary
         Category = exercise.Category,
         Difficulty = exercise.Difficulty,
         ThumbnailUrl = exercise.ThumbnailUrl,
+        VideoUrl = exercise.VideoUrl,
         Visibility = exercise.Visibility,
         IsOwner = scope.OwnsExercise(exercise),
         Version = exercise.Version,

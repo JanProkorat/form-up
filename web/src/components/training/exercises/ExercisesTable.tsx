@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Play } from 'lucide-react';
 import { ExerciseVisibility, type ExerciseSummary } from '@/api/generated';
@@ -6,7 +7,6 @@ import { FoodSortDirection } from '@/api/food-types';
 import SortableColumnHeader from '@/components/library/SortableColumnHeader';
 import { sortAriaValue } from '@/components/library/sortAria';
 import MuscleChip from '@/components/training/exercises/MuscleChip';
-import { equipmentText } from '@/components/training/exercises/exerciseSort';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,6 +18,11 @@ const SKELETON_ROW_COUNT = 5;
 // Body parts takes the largest share so its chips wrap two or three per line. Padding tightens below xl.
 const HEAD_CLASS = 'px-2 py-3.5 text-meta font-semibold xl:px-4';
 const CELL_CLASS = 'px-2 py-2.75 xl:px-4';
+
+/** The Equipment column text: every equipment label, comma separated. */
+function equipmentText(exercise: ExerciseSummary, t: TFunction): string {
+  return (exercise.equipment ?? []).map((item) => t(`enums.equipment.${item}`)).join(', ');
+}
 
 const LIBRARY_BADGE = {
   [ExerciseVisibility.System]: { variant: 'library-system', labelKey: 'library.badge.system' },
@@ -146,8 +151,8 @@ export default function ExercisesTable({
             const mainMuscles = exercise.mainMuscles ?? [];
             const alsoWorked = (exercise.alsoWorkedMuscles ?? []).filter((muscle) => !mainMuscles.includes(muscle));
             const badge = LIBRARY_BADGE[exercise.visibility ?? ExerciseVisibility.System];
-            // The list DTO has no video field; a thumbnail only exists when the exercise has a video.
-            const hasVideo = Boolean(exercise.thumbnailUrl);
+            // A picture upload sets only the thumbnail; a video upload or YouTube link sets `videoUrl`.
+            const hasVideo = Boolean(exercise.videoUrl);
             return (
               <TableRow
                 key={exercise.exerciseId}
@@ -199,7 +204,7 @@ export default function ExercisesTable({
                       {(exercise.tags ?? []).map((tag) => (
                         <span
                           key={tag.id}
-                          className="inline-block max-w-full truncate rounded-md bg-slate-500/10 px-2 py-1 text-meta font-semibold text-slate-500"
+                          className="inline-block max-w-full truncate rounded-md bg-tag-chip px-2 py-1 text-meta font-semibold text-tag-chip-foreground"
                         >
                           {tag.name}
                         </span>

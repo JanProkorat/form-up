@@ -1940,11 +1940,13 @@
       "hint": {
         "Private": {
           "recipe": "Only you can see and use this recipe.",
-          "ingredient": "Only you can see and use this ingredient."
+          "ingredient": "Only you can see and use this ingredient.",
+          "exercise": "Only you can see and use this exercise."
         },
         "Public": {
           "recipe": "All coaches can see and use this recipe.",
-          "ingredient": "All coaches can see and use this ingredient."
+          "ingredient": "All coaches can see and use this ingredient.",
+          "exercise": "All trainers can see and use this exercise."
         }
       }
     },

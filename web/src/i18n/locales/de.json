@@ -1939,11 +1939,13 @@
       "hint": {
         "Private": {
           "recipe": "Nur Sie können dieses Rezept sehen und verwenden.",
-          "ingredient": "Nur Sie können diese Zutat sehen und verwenden."
+          "ingredient": "Nur Sie können diese Zutat sehen und verwenden.",
+          "exercise": "Nur Sie können diese Übung sehen und verwenden."
         },
         "Public": {
           "recipe": "Alle Coaches können dieses Rezept sehen und verwenden.",
-          "ingredient": "Alle Coaches können diese Zutat sehen und verwenden."
+          "ingredient": "Alle Coaches können diese Zutat sehen und verwenden.",
+          "exercise": "Alle Coaches können diese Übung sehen und verwenden."
         }
       }
     },

@@ -15488,6 +15488,8 @@ export class ApiClient {
      * Search exercises
      * @param tagIds Filter by the caller's own training tags: matches exercises carrying ANY of them (max 20).
     Ids the caller does not own match nothing.
+     * @param sortBy Column to sort by. Defaults to Name.
+     * @param sortDirection Direction for SortBy. Defaults to Ascending.
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Number of items per page. Defaults to 20.
      * @param q (optional) Free-text search query.
@@ -15499,12 +15501,20 @@ export class ApiClient {
     Shared: exercises other coaches shared.
      * @return Success
      */
-    searchExercisesEndpoint(tagIds: string[], page: number, pageSize: number, q?: string | null | undefined, bodyPart?: MuscleGroup | null | undefined, equipment?: ExerciseEquipment | null | undefined, category?: ExerciseCategory | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, owner?: ExerciseVisibility | null | undefined, signal?: AbortSignal): Promise<SearchExercisesResponse> {
+    searchExercisesEndpoint(tagIds: string[], sortBy: ExerciseSortField, sortDirection: ExerciseSortDirection, page: number, pageSize: number, q?: string | null | undefined, bodyPart?: MuscleGroup | null | undefined, equipment?: ExerciseEquipment | null | undefined, category?: ExerciseCategory | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, owner?: ExerciseVisibility | null | undefined, signal?: AbortSignal): Promise<SearchExercisesResponse> {
         let url_ = this.baseUrl + "/exercises/search?";
         if (tagIds === undefined || tagIds === null)
             throw new globalThis.Error("The parameter 'tagIds' must be defined and cannot be null.");
         else
             tagIds && tagIds.forEach(item => { url_ += "tagIds=" + encodeURIComponent("" + item) + "&"; });
+        if (sortBy === undefined || sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' must be defined and cannot be null.");
+        else
+            url_ += "sortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === undefined || sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' must be defined and cannot be null.");
+        else
+            url_ += "sortDirection=" + encodeURIComponent("" + sortDirection) + "&";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -33063,6 +33073,8 @@ export interface ExerciseSummary {
     difficulty?: ExerciseDifficulty;
     /** URL to the video thumbnail image. */
     thumbnailUrl?: string | undefined;
+    /** URL of the demonstration video or link; null when the exercise has none. */
+    videoUrl?: string | undefined;
     /** Who can see the exercise. */
     visibility?: ExerciseVisibility;
     /** Whether the caller owns the exercise and may edit or delete it. */
@@ -33172,6 +33184,20 @@ export interface SearchExercisesResponse {
 
 /** Request model for searching exercises. */
 export interface SearchExercisesRequest {
+}
+
+/** Sortable columns on the Exercises page's search. */
+export enum ExerciseSortField {
+    Name = "Name",
+    Equipment = "Equipment",
+    Category = "Category",
+    Library = "Library",
+}
+
+/** Sort direction for an ExerciseSortField. Named to avoid ambiguity with MongoDB.Driver.SortDirection. */
+export enum ExerciseSortDirection {
+    Ascending = "Ascending",
+    Descending = "Descending",
 }
 
 /** Full exercise detail DTO including video and instruction steps. */

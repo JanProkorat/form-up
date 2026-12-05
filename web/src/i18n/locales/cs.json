@@ -2029,11 +2029,13 @@
       "hint": {
         "Private": {
           "recipe": "Tento recept vidíte a používáte jen vy.",
-          "ingredient": "Tuto surovinu vidíte a používáte jen vy."
+          "ingredient": "Tuto surovinu vidíte a používáte jen vy.",
+          "exercise": "Tento cvik vidíte a používáte jen vy."
         },
         "Public": {
           "recipe": "Tento recept vidí a mohou používat všichni trenéři / poradci.",
-          "ingredient": "Tuto surovinu vidí a mohou používat všichni trenéři / poradci."
+          "ingredient": "Tuto surovinu vidí a mohou používat všichni trenéři / poradci.",
+          "exercise": "Tento cvik vidí a mohou používat všichni trenéři."
         }
       }
     },
