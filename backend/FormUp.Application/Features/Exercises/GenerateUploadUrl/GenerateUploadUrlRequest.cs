@@ -11,7 +11,7 @@ public class GenerateUploadUrlRequest
     public Guid ExerciseId { get; set; }
 
     /// <summary>
-    /// Content type of the video file (e.g. "video/mp4").
+    /// Content type of the file: video/mp4, video/webm, video/quicktime, image/jpeg, image/png or image/webp.
     /// </summary>
     public string ContentType { get; set; } = "video/mp4";
 }

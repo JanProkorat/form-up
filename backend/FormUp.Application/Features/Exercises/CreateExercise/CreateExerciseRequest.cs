@@ -66,4 +66,15 @@ public class CreateExerciseRequest
     /// Mine or Shared. System is reserved for the admin-only caller, who is always stored as System.
     /// </summary>
     public ExerciseVisibility Visibility { get; set; } = ExerciseVisibility.Mine;
+
+    /// <summary>
+    /// Optional https YouTube link. A blob URL is rejected here: the exercise has no id yet, so an
+    /// upload is attached by a follow-up update.
+    /// </summary>
+    public string? VideoUrl { get; set; }
+
+    /// <summary>
+    /// Must be null on create; a picture is attached by a follow-up update after its upload.
+    /// </summary>
+    public string? ThumbnailUrl { get; set; }
 }

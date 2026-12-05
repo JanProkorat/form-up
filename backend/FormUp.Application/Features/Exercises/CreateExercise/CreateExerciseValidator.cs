@@ -1,6 +1,8 @@
 using FastEndpoints;
 using FluentValidation;
+using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.Exercises.Shared;
 
 namespace FormUp.Application.Features.Exercises.CreateExercise;
 
@@ -61,5 +63,16 @@ public class CreateExerciseValidator : Validator<CreateExerciseRequest>
         RuleFor(x => x.Description)
             .MaximumLength(2000)
             .When(x => x.Description is not null);
+
+        RuleFor(x => x.VideoUrl)
+            .Must(ExerciseMedia.IsYouTubeUrl)
+            .WithErrorCode(ErrorCodes.InvalidExerciseVideoUrl)
+            .WithMessage("VideoUrl must be an https YouTube link on create.")
+            .When(x => x.VideoUrl is not null);
+
+        RuleFor(x => x.ThumbnailUrl)
+            .Null()
+            .WithErrorCode(ErrorCodes.InvalidExerciseThumbnailUrl)
+            .WithMessage("ThumbnailUrl cannot be set on create.");
     }
 }

@@ -6,12 +6,12 @@ namespace FormUp.Application.Features.Exercises.GenerateUploadUrl;
 public class GenerateUploadUrlResponse
 {
     /// <summary>
-    /// The pre-signed URL the client should PUT the video file to.
+    /// The pre-signed URL the client should PUT the file to.
     /// </summary>
     public string UploadUrl { get; set; } = string.Empty;
 
     /// <summary>
-    /// The permanent URL where the video will be accessible after upload.
+    /// The URL the file will have after upload; send it as VideoUrl or ThumbnailUrl on the exercise update.
     /// </summary>
-    public string VideoUrl { get; set; } = string.Empty;
+    public string BlobUrl { get; set; } = string.Empty;
 }

@@ -140,6 +140,15 @@ public static class ErrorCodes
     /// <summary>The exercise version is stale; another write occurred first (optimistic concurrency).</summary>
     public const string ExerciseVersionConflict = "EXERCISE_VERSION_CONFLICT";
 
+    /// <summary>The exercise VideoUrl is neither a YouTube link nor this exercise's own video blob.</summary>
+    public const string InvalidExerciseVideoUrl = "INVALID_EXERCISE_VIDEO_URL";
+
+    /// <summary>The exercise ThumbnailUrl is not this exercise's own image blob.</summary>
+    public const string InvalidExerciseThumbnailUrl = "INVALID_EXERCISE_THUMBNAIL_URL";
+
+    /// <summary>The exercise media upload content type is not an accepted video or image type.</summary>
+    public const string InvalidExerciseUploadContentType = "INVALID_EXERCISE_UPLOAD_CONTENT_TYPE";
+
     // ── Trainers ─────────────────────────────────────────────────────
     /// <summary>Trainer profile not found.</summary>
     public const string TrainerProfileMissing = "TRAINER_PROFILE_MISSING";

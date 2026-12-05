@@ -1,5 +1,6 @@
 using FluentAssertions;
 using FluentValidation.TestHelper;
+using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.Exercises.CreateExercise;
 
@@ -155,5 +156,43 @@ public class CreateExerciseValidatorTests
         request.Name = "";
 
         Validator.TestValidate(request).ShouldHaveValidationErrorFor(x => x.Name);
+    }
+
+    [Theory]
+    [InlineData("https://www.youtube.com/watch?v=abc")]
+    [InlineData("https://youtube.com/watch?v=abc")]
+    [InlineData("https://m.youtube.com/watch?v=abc")]
+    [InlineData("https://youtu.be/abc")]
+    public void Validate_YouTubeVideoUrl_Passes(string videoUrl)
+    {
+        var request = Valid();
+        request.VideoUrl = videoUrl;
+
+        Validator.TestValidate(request).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Theory]
+    [InlineData("https://example.com/video.mp4")]
+    [InlineData("http://www.youtube.com/watch?v=abc")]
+    [InlineData("https://youtube.com.evil.test/watch?v=abc")]
+    [InlineData("https://minio.test/form-up/exercises/videos/abc-def.mp4")]
+    [InlineData("not a url")]
+    public void Validate_NonYouTubeVideoUrl_FailsWithCode(string videoUrl)
+    {
+        var request = Valid();
+        request.VideoUrl = videoUrl;
+
+        Validator.TestValidate(request).Errors.Should().ContainSingle()
+            .Which.ErrorCode.Should().Be(ErrorCodes.InvalidExerciseVideoUrl);
+    }
+
+    [Fact]
+    public void Validate_ThumbnailUrl_FailsWithCode()
+    {
+        var request = Valid();
+        request.ThumbnailUrl = "https://minio.test/form-up/exercises/thumbnails/abc-def.png";
+
+        Validator.TestValidate(request).Errors.Should().ContainSingle()
+            .Which.ErrorCode.Should().Be(ErrorCodes.InvalidExerciseThumbnailUrl);
     }
 }

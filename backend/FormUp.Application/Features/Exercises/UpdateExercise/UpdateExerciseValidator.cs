@@ -1,6 +1,8 @@
 using FastEndpoints;
 using FluentValidation;
+using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.Exercises.Shared;
 
 namespace FormUp.Application.Features.Exercises.UpdateExercise;
 
@@ -61,5 +63,16 @@ public class UpdateExerciseValidator : Validator<UpdateExerciseRequest>
         RuleFor(x => x.Description)
             .MaximumLength(2000)
             .When(x => x.Description is not null);
+
+        // Whether a URL is this exercise's own blob needs the blob service, so the endpoint checks that.
+        RuleFor(x => x.VideoUrl)
+            .MaximumLength(ExerciseMedia.MaxUrlLength)
+            .WithErrorCode(ErrorCodes.InvalidExerciseVideoUrl)
+            .When(x => x.VideoUrl is not null);
+
+        RuleFor(x => x.ThumbnailUrl)
+            .MaximumLength(ExerciseMedia.MaxUrlLength)
+            .WithErrorCode(ErrorCodes.InvalidExerciseThumbnailUrl)
+            .When(x => x.ThumbnailUrl is not null);
     }
 }
