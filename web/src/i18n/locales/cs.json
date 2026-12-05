@@ -4036,7 +4036,12 @@
     "EMAIL_ALREADY_VERIFIED": "Váš e-mail je již ověřen.",
     "EXERCISE_NOT_OWNED": "Můžete upravovat pouze vlastní cviky.",
     "SYSTEM_EXERCISE": "Systémové cviky nelze upravovat.",
-    "EXERCISE_VERSION_CONFLICT": "Cvik byl mezitím upraven jiným uživatelem. Vaše změny nebyly uloženy — načítám aktuální verzi.",
+    "EXERCISE_VERSION_CONFLICT": "Tento cvik mezitím někdo změnil, vaše změny proto nebyly uloženy. Zavřete panel a cvik otevřete znovu, abyste viděli nejnovější verzi.",
+    "INVALID_EXERCISE_VIDEO_URL": "Odkaz na video musí vést na YouTube nebo na video nahrané k tomuto cviku.",
+    "INVALID_EXERCISE_THUMBNAIL_URL": "Obrázek musí být ten, který byl nahrán k tomuto cviku.",
+    "INVALID_EXERCISE_UPLOAD_CONTENT_TYPE": "Nahrajte video MP4, WebM nebo MOV, nebo obrázek JPEG, PNG či WebP.",
+    "TRAINING_TAG_NAME_ALREADY_EXISTS": "Štítek s tímto názvem už máte.",
+    "TRAINING_TAG_NOT_FOUND": "Jeden ze štítků už neexistuje.",
     "PROFESSIONAL_NOT_FOUND": "Profil profesionála nebyl nalezen.",
     "ALREADY_LINKED": "S tímto profesionálem jste již propojeni.",
     "REQUEST_ALREADY_PENDING": "Žádost k tomuto profesionálovi již čeká na vyřízení.",
@@ -4557,41 +4562,6 @@
       "noStartDate": "Trénink nelze označit: plán nemá nastavené datum začátku."
     }
   },
-  "exercises": {
-    "title": "Cviky",
-    "subtitle": "Spravujte svou knihovnu cviků.",
-    "addExercise": "Přidat cvik",
-    "editExercise": "Upravit cvik",
-    "search": "Vyhledat cviky...",
-    "allMuscleGroups": "Všechny svalové skupiny",
-    "allEquipment": "Veškeré vybavení",
-    "allCategories": "Všechny kategorie",
-    "allDifficulties": "Všechny obtížnosti",
-    "noExercises": "Žádné cviky nenalezeny",
-    "noExercisesHint": "Přidejte cviky do své knihovny.",
-    "exerciseName": "Název cviku",
-    "muscleGroups": "Svalové skupiny",
-    "equipment": "Vybavení",
-    "category": "Kategorie",
-    "difficulty": "Obtížnost",
-    "namePlaceholder": "např. Bench press s činkou",
-    "localizedNames": "Lokalizované názvy",
-    "nameEn": "Angličtina",
-    "nameEnPlaceholder": "Anglický název",
-    "nameCs": "Čeština",
-    "nameCsPlaceholder": "Český název",
-    "nameDe": "Němčina",
-    "nameDePlaceholder": "Německý název",
-    "selectEquipment": "Vyberte vybavení",
-    "selectCategory": "Vyberte kategorii",
-    "selectDifficulty": "Vyberte obtížnost",
-    "techniqueNotes": "Poznámky k technice",
-    "techniqueNotesPlaceholder": "Popište správnou techniku a časté chyby...",
-    "saveChanges": "Uložit změny",
-    "delete": "Smazat",
-    "deleteConfirmTitle": "Smazat cvik",
-    "deleteConfirmMessage": "Opravdu chcete smazat «{{name}}»? Tuto akci nelze vrátit."
-  },
   "exercisesPage": {
     "title": "Cviky",
     "searchPlaceholder": "Hledat cviky…",
@@ -4622,7 +4592,87 @@
     "emptyFiltered": "Žádné cviky neodpovídají filtrům.",
     "clearFilters": "Zrušit filtry",
     "loadError": "Cviky se nepodařilo načíst.",
-    "retry": "Zkusit znovu"
+    "retry": "Zkusit znovu",
+    "drawer": {
+      "createTitle": "Nový cvik",
+      "createSubtitle": "Přidejte cvik do své knihovny",
+      "editTitle": "Upravit cvik",
+      "editSubtitle": "Upravte údaje tohoto cviku",
+      "viewTitle": "Cvik",
+      "viewSubtitle": "Tento cvik je jen pro čtení. Své štítky ale můžete měnit.",
+      "save": "Uložit cvik",
+      "delete": "Smazat",
+      "loadError": "Cvik se nepodařilo načíst.",
+      "deleteDialog": {
+        "title": "Smazat tento cvik?",
+        "description": "Cvik „{{name}}“ bude odstraněn z vaší knihovny. Tuto akci nelze vrátit.",
+        "confirm": "Smazat cvik"
+      },
+      "media": {
+        "section": "Video a obrázek",
+        "upload": "Nahrát video nebo obrázek",
+        "hint": "Video MP4, WebM nebo MOV, nebo obrázek JPEG, PNG či WebP",
+        "none": "Žádné video ani obrázek",
+        "replace": "Nahradit video nebo obrázek",
+        "remove": "Odebrat video nebo obrázek",
+        "fileInput": "Soubor s videem nebo obrázkem",
+        "previewAlt": "Obrázek cviku",
+        "youtubeLabel": "Odkaz na YouTube",
+        "youtubePlaceholder": "Nebo vložte odkaz na YouTube"
+      },
+      "basic": {
+        "section": "Základní údaje",
+        "name": "Název",
+        "namePlaceholder": "např. Rumunský mrtvý tah",
+        "category": "Kategorie",
+        "categoryPlaceholder": "Vyberte kategorii",
+        "equipment": "Vybavení",
+        "equipmentPlaceholder": "Vyberte vybavení"
+      },
+      "tags": {
+        "label": "Moje štítky",
+        "placeholder": "Vyberte štítky",
+        "empty": "Zatím žádné štítky. Níže vytvořte první.",
+        "newName": "Název nového štítku",
+        "create": "Vytvořit"
+      },
+      "body": {
+        "section": "Partie",
+        "caption": "Zobrazeno v dlaždicích plánu",
+        "main": "Hlavní svaly",
+        "mainPlaceholder": "Vyberte hlavní svaly",
+        "alsoWorked": "Zapojené svaly",
+        "alsoWorkedPlaceholder": "Vyberte svaly"
+      },
+      "steps": {
+        "section": "Postup",
+        "step": "Krok {{number}}",
+        "moveUp": "Posunout krok {{number}} nahoru",
+        "moveDown": "Posunout krok {{number}} dolů",
+        "remove": "Odebrat krok {{number}}",
+        "add": "Přidat krok",
+        "limit": "Nejvýše {{max}} kroků"
+      },
+      "validation": {
+        "nameRequired": "Zadejte název cviku.",
+        "categoryRequired": "Vyberte kategorii.",
+        "mainMusclesRequired": "Vyberte alespoň jeden hlavní sval.",
+        "muscleOverlap": "Sval nemůže být zároveň hlavní i zapojený.",
+        "equipmentDuplicate": "Každé vybavení lze uvést jen jednou.",
+        "stepEmpty": "Krok nesmí být prázdný.",
+        "stepTooLong": "Krok může mít nejvýše 500 znaků.",
+        "stepsTooMany": "Cvik může mít nejvýše 20 kroků.",
+        "tagsTooMany": "Ke cviku lze přidat nejvýše 20 štítků.",
+        "youtubeInvalid": "Vložte platný odkaz na YouTube (youtube.com nebo youtu.be)."
+      },
+      "errors": {
+        "saveFailed": "Cvik se nepodařilo uložit. Zkontrolujte zvýrazněná pole a zkuste to znovu.",
+        "uploadFailed": "Soubor se nepodařilo nahrát. Zkuste to znovu.",
+        "tagsFailed": "Cvik byl uložen, ale štítky ne. Zkuste uložit znovu.",
+        "tagCreateFailed": "Štítek se nepodařilo vytvořit.",
+        "deleteFailed": "Cvik se nepodařilo smazat."
+      }
+    }
   },
   "enums": {
     "muscleGroup": {

@@ -76,4 +76,14 @@ public class UpdateExerciseRequest
     /// Mine or Shared. System is reserved for the admin-only caller, who is always stored as System.
     /// </summary>
     public ExerciseVisibility Visibility { get; set; } = ExerciseVisibility.Mine;
+
+    /// <summary>
+    /// Full replace; null removes the video. An https YouTube link, or this exercise's own uploaded video blob.
+    /// </summary>
+    public string? VideoUrl { get; set; }
+
+    /// <summary>
+    /// Full replace; null removes the picture. Must be this exercise's own uploaded image blob.
+    /// </summary>
+    public string? ThumbnailUrl { get; set; }
 }

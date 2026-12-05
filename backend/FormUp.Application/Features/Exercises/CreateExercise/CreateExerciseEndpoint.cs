@@ -27,6 +27,10 @@ public class CreateExerciseEndpoint(IMongoContext mongo) : Endpoint<CreateExerci
         {
             s.Summary = "Create custom exercise";
             s.Description = "Creates a new custom exercise, private (Mine) or Shared with other coaches. An admin-only caller creates a system exercise.";
+            s.Response<ExerciseSummary>(StatusCodes.Status201Created, "Exercise created");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request body, including a non-YouTube VideoUrl or any ThumbnailUrl");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
+            s.Response(StatusCodes.Status403Forbidden, "Caller role may not create exercises");
         });
     }
 
@@ -60,6 +64,7 @@ public class CreateExerciseEndpoint(IMongoContext mongo) : Endpoint<CreateExerci
             Category = req.Category,
             Difficulty = req.Difficulty,
             InstructionSteps = req.InstructionSteps.Select(step => step.Trim()).ToList(),
+            VideoUrl = req.VideoUrl,
             Visibility = scope.SystemOnly ? ExerciseVisibility.System : req.Visibility,
             TrainerId = scope.SystemOnly ? null : scope.UserId,
             IsActive = true,
@@ -69,7 +74,7 @@ public class CreateExerciseEndpoint(IMongoContext mongo) : Endpoint<CreateExerci
 
         await mongo.Exercises.InsertOneAsync(exercise, cancellationToken: ct);
 
-        await HttpContext.Response.SendAsync(ExerciseSummary.FromDocument(exercise, scope), 201, cancellation: ct);
+        await Send.ResponseAsync(ExerciseSummary.FromDocument(exercise, scope), StatusCodes.Status201Created, ct);
     }
 
     private static bool HasAnyLocalizedName(CreateExerciseRequest req) =>

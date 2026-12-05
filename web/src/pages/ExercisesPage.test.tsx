@@ -1,16 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import ExercisesPage from '@/pages/ExercisesPage';
-import { BENCH, SQUAT, TAG_COMPOUND, TAG_REHAB, serveExercisesApi } from '@/test/exercises';
+import { BENCH, TAG_COMPOUND, TAG_REHAB, serveExercisesApi } from '@/test/exercises';
 import { HttpResponse } from '@/test/msw/handlers';
+import { exerciseDetail, serveExerciseDrawerApi } from '@/test/msw/exerciseDrawer';
 import { renderWithProviders } from '@/test/render';
-
-// The drawer is the next task's work; the stub exposes the state the page hands to it.
-vi.mock('@/components/training/exercises/ExerciseDrawerSlot', () => ({
-  default: (props: { open: boolean; exerciseId: string | null }) => (
-    <div data-testid="drawer-slot" data-open={String(props.open)} data-exercise-id={props.exerciseId ?? 'new'} />
-  ),
-}));
 
 const trainer = { auth: { roles: ['Trainer'] } };
 
@@ -127,21 +121,24 @@ describe('ExercisesPage', () => {
     expect(screen.queryByText("Couldn't load the exercises.")).not.toBeInTheDocument();
   });
 
-  it('hands the drawer a null id for New Exercise and the row id on a row click', async () => {
+  it('opens an empty drawer for New Exercise and the loaded exercise on a row click', async () => {
+    // Registered first so the list's own handler wins for /exercises/search over the detail route.
+    serveExerciseDrawerApi({ detail: exerciseDetail({ exerciseId: BENCH.exerciseId }) });
     serveExercisesApi();
     const { user } = renderWithProviders(<ExercisesPage />, trainer);
 
     await screen.findByText('Bench press');
-    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-open', 'false');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'New Exercise' }));
-    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-open', 'true');
-    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-exercise-id', 'new');
+    expect(await screen.findByRole('heading', { name: 'New Exercise' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
     await user.click(screen.getByText('Bench press'));
-    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-open', 'true');
-    expect(screen.getByTestId('drawer-slot')).toHaveAttribute('data-exercise-id', BENCH.exerciseId);
-    expect(SQUAT.exerciseId).not.toBe(BENCH.exerciseId);
+    expect(await screen.findByRole('heading', { name: 'Edit Exercise' })).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Bench press')).toBeInTheDocument();
   });
 
   it('never requests the training tags for a caller without the Trainer role', async () => {

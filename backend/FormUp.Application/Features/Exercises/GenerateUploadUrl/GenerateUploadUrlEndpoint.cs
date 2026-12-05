@@ -7,6 +7,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Extensions;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Features.Exercises.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using MongoDB.Driver;
 
@@ -29,8 +30,15 @@ public class GenerateUploadUrlEndpoint(
         Roles(AppRoles.Trainer, AppRoles.Admin);
         Summary(s =>
         {
-            s.Summary = "Generate video upload URL";
-            s.Description = "Generates a pre-signed URL for direct video upload to blob storage. Only the exercise owner can upload.";
+            s.Summary = "Generate exercise media upload URL";
+            s.Description = "Generates a pre-signed URL for direct video or picture upload to blob storage, with a fresh key per call. " +
+                            "Saves nothing on the exercise; send the returned blobUrl with an exercise update. Only the exercise owner can upload.";
+            s.Response<GenerateUploadUrlResponse>(StatusCodes.Status200OK, "Upload URL and the blob URL the file will have");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest,
+                "Unsupported content type, system exercise, or exercise not owned by the caller");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
+            s.Response(StatusCodes.Status403Forbidden, "Caller role may not upload exercise media");
+            s.Response(StatusCodes.Status404NotFound, "Exercise not found, or not visible to the caller");
         });
     }
 
@@ -78,35 +86,17 @@ public class GenerateUploadUrlEndpoint(
             return;
         }
 
-        var extension = req.ContentType switch
-        {
-            "video/mp4" => "mp4",
-            "video/webm" => "webm",
-            "video/quicktime" => "mov",
-            _ => "mp4"
-        };
-
-        var containerPath = $"exercises/videos/{req.ExerciseId}.{extension}";
+        // Nothing is saved on the exercise here: the client attaches the blob URL with an exercise update.
         var result = await blobStorage.GenerateUploadUrlAsync(
-            containerPath,
+            ExerciseMedia.NewBlobKey(req.ExerciseId, req.ContentType),
             req.ContentType,
             TimeSpan.FromMinutes(15),
             ct);
 
-        // Update exercise with the video URL
-        var update = Builders<Exercise>.Update
-            .Set(e => e.VideoUrl, result.BlobUrl)
-            .Set(e => e.DateUpdated, DateTime.UtcNow);
-
-        await mongo.Exercises.UpdateOneAsync(
-            e => e.ExternalId == req.ExerciseId,
-            update,
-            cancellationToken: ct);
-
         await Send.OkAsync(new GenerateUploadUrlResponse
         {
             UploadUrl = result.UploadUrl,
-            VideoUrl = result.BlobUrl
+            BlobUrl = result.BlobUrl
         }, ct);
     }
 }

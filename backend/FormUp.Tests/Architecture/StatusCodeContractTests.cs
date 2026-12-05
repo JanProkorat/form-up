@@ -84,6 +84,10 @@ public class StatusCodeContractTests(FitnessApiFactory factory)
     [InlineData("put", "/trainer/training-tags/{tagId}", "200,400,401,403,404,409", true, Body)]
     [InlineData("delete", "/trainer/training-tags/{tagId}", "204,401,403,404", false, Absent)]
     [InlineData("put", "/trainer/exercises/{exerciseId}/tags", "200,400,401,403,404", true, Body)]
+    [InlineData("post", "/exercises", "201,400,401,403", true, Body)]
+    [InlineData("put", "/exercises/{exerciseId}", "200,400,401,403,404,409", true, Body)]
+    [InlineData("delete", "/exercises/{exerciseId}", "204,400,401,403,404,409", false, Body)]
+    [InlineData("post", "/exercises/{exerciseId}/upload-url", "200,400,401,403,404", true, Body)]
     public async Task Swagger_Operation_DeclaresExactlyTheStatusCodesItCanReturn(
         string method, string route, string expected, bool typedSuccess, string badRequest)
     {

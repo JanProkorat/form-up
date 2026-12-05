@@ -79,11 +79,11 @@ export async function deleteExercise(exerciseId: string, version: number): Promi
   await apiClient.deleteExerciseEndpoint(exerciseId, { version });
 }
 
-/** Generate a pre-signed upload URL for exercise video. */
-export async function generateUploadUrl(
-  exerciseId: string,
-  contentType = 'video/mp4',
-): Promise<GenerateUploadUrlResponse> {
+/**
+ * Mint a pre-signed upload URL for this exercise's video (mp4, webm, quicktime) or picture (jpeg, png, webp).
+ * Saves nothing: PUT the file to `uploadUrl`, then send `blobUrl` in an update.
+ */
+export async function generateUploadUrl(exerciseId: string, contentType: string): Promise<GenerateUploadUrlResponse> {
   return apiClient.generateUploadUrlEndpoint(exerciseId, { contentType });
 }
 

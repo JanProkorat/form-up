@@ -9,8 +9,11 @@ using FormUp.Application.Features.Exercises.UpdateExercise;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Endpoints;
 using FluentValidation;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 using NSubstitute;
+using NSubstitute.Core;
 
 namespace FormUp.Tests.Endpoints.Exercises;
 
@@ -34,7 +37,7 @@ public class UpdateExerciseEndpointTests
                 if (responseBody is not null)
                     ctx.Request.HttpContext.Response.Body = responseBody;
             },
-            mongo);
+            mongo, ExerciseTestHelpers.CreateBlobStorage());
     }
 
     [Fact]
@@ -263,13 +266,141 @@ public class UpdateExerciseEndpointTests
         var ep = Factory.Create<UpdateExerciseEndpoint>(
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
                 new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(Guid.NewGuid(), AppRoles.Admin))),
-            ExerciseTestHelpers.CreateMockMongo(exercise));
+            ExerciseTestHelpers.CreateMockMongo(exercise), ExerciseTestHelpers.CreateBlobStorage());
 
         await ep.HandleAsync(
             new UpdateExerciseRequest { ExerciseId = exercise.ExternalId, Name = "Nope", MainMuscles = [MuscleGroup.Chest], Version = 1 },
             TestContext.Current.CancellationToken);
 
         ep.HttpContext.Response.StatusCode.Should().Be(404);
+    }
+
+    [Theory]
+    [InlineData("https://example.com/video.mp4")]
+    [InlineData("http://www.youtube.com/watch?v=abc")]
+    [InlineData("https://minio.test/form-up/exercises/videos/00000000000000000000000000000000-00000000000000000000000000000000.mp4")]
+    public async Task HandleAsync_InvalidVideoUrl_ThrowsInvalidExerciseVideoUrl(string videoUrl)
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.Mine, trainerId: _trainerId);
+        var ep = CreateEndpoint(ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        var act = () => ep.HandleAsync(
+            ValidRequest(exercise, request => request.VideoUrl = videoUrl), TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<ValidationFailureException>())
+            .Which.Failures.Should().Contain(failure => failure.ErrorCode == ErrorCodes.InvalidExerciseVideoUrl);
+    }
+
+    [Theory]
+    [InlineData("https://example.com/pic.png")]
+    [InlineData("https://minio.test/form-up/exercises/videos/00000000000000000000000000000000-00000000000000000000000000000000.mp4")]
+    public async Task HandleAsync_InvalidThumbnailUrl_ThrowsInvalidExerciseThumbnailUrl(string thumbnailUrl)
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.Mine, trainerId: _trainerId);
+        var ep = CreateEndpoint(ExerciseTestHelpers.CreateMockMongo(exercise));
+
+        var act = () => ep.HandleAsync(
+            ValidRequest(exercise, request => request.ThumbnailUrl = thumbnailUrl), TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<ValidationFailureException>())
+            .Which.Failures.Should().Contain(failure => failure.ErrorCode == ErrorCodes.InvalidExerciseThumbnailUrl);
+    }
+
+    [Fact]
+    public async Task HandleAsync_AnotherExercisesBlob_ThrowsInvalidExerciseVideoUrl()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.Mine, trainerId: _trainerId);
+        var ep = CreateEndpoint(ExerciseTestHelpers.CreateMockMongo(exercise));
+        var foreignBlob = $"{ExerciseTestHelpers.BlobBase}exercises/videos/{Guid.NewGuid():N}-{Guid.NewGuid():N}.mp4";
+
+        var act = () => ep.HandleAsync(
+            ValidRequest(exercise, request => request.VideoUrl = foreignBlob), TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<ValidationFailureException>())
+            .Which.Failures.Should().Contain(failure => failure.ErrorCode == ErrorCodes.InvalidExerciseVideoUrl);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OwnBlobsAndYouTube_StoresCanonicalUrls()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.Mine, trainerId: _trainerId);
+        var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
+        var ep = CreateEndpoint(mongo);
+        var videoBlob = $"{ExerciseTestHelpers.BlobBase}exercises/videos/{exercise.ExternalId:N}-{Guid.NewGuid():N}.webm";
+        var imageBlob = $"{ExerciseTestHelpers.BlobBase}exercises/thumbnails/{exercise.ExternalId:N}-{Guid.NewGuid():N}.png";
+
+        await ep.HandleAsync(
+            ValidRequest(exercise, request =>
+            {
+                request.VideoUrl = videoBlob + "?X-Amz-Signature=abc";
+                request.ThumbnailUrl = imageBlob;
+            }),
+            TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(200);
+        var stored = RenderedUpdate(mongo);
+        stored["$set"]["videoUrl"].AsString.Should().Be(videoBlob);
+        stored["$set"]["thumbnailUrl"].AsString.Should().Be(imageBlob);
+
+        var youTubeMongo = ExerciseTestHelpers.CreateMockMongo(exercise);
+        await CreateEndpoint(youTubeMongo).HandleAsync(
+            ValidRequest(exercise, request => request.VideoUrl = "https://youtu.be/abc123"),
+            TestContext.Current.CancellationToken);
+        RenderedUpdate(youTubeMongo)["$set"]["videoUrl"].AsString.Should().Be("https://youtu.be/abc123");
+    }
+
+    [Fact]
+    public async Task HandleAsync_NullMedia_RemovesStoredMedia()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.Mine, trainerId: _trainerId);
+        exercise.VideoUrl = "https://youtu.be/abc123";
+        exercise.ThumbnailUrl = $"{ExerciseTestHelpers.BlobBase}exercises/thumbnails/old.png";
+        var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
+
+        await CreateEndpoint(mongo).HandleAsync(ValidRequest(exercise), TestContext.Current.CancellationToken);
+
+        var stored = RenderedUpdate(mongo);
+        stored["$set"]["videoUrl"].IsBsonNull.Should().BeTrue();
+        stored["$set"]["thumbnailUrl"].IsBsonNull.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task HandleAsync_EchoedStoredLegacyBlobUrl_IsAccepted()
+    {
+        var exercise = ExerciseTestHelpers.CreateExercise(visibility: ExerciseVisibility.Mine, trainerId: _trainerId);
+        exercise.VideoUrl = $"{ExerciseTestHelpers.BlobBase}exercises/videos/{exercise.ExternalId}.mp4";
+        var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
+
+        await CreateEndpoint(mongo).HandleAsync(
+            ValidRequest(exercise, request => request.VideoUrl = exercise.VideoUrl),
+            TestContext.Current.CancellationToken);
+
+        RenderedUpdate(mongo)["$set"]["videoUrl"].AsString.Should().Be(exercise.VideoUrl);
+    }
+
+    private static UpdateExerciseRequest ValidRequest(Exercise exercise, Action<UpdateExerciseRequest>? configure = null)
+    {
+        var request = new UpdateExerciseRequest
+        {
+            ExerciseId = exercise.ExternalId,
+            Version = exercise.Version,
+            Name = "Updated",
+            MainMuscles = [MuscleGroup.Chest],
+        };
+        configure?.Invoke(request);
+        return request;
+    }
+
+    private static BsonDocument RenderedUpdate(IMongoContext mongo)
+    {
+        var calls = mongo.Exercises.ReceivedCalls()
+            .Where(call => call.GetMethodInfo().Name == nameof(IMongoCollection<Exercise>.UpdateOneAsync))
+            .ToList();
+        calls.Should().ContainSingle();
+
+        var update = (UpdateDefinition<Exercise>)calls[0].GetArguments()[1]!;
+        return update.Render(new RenderArgs<Exercise>(
+            BsonSerializer.LookupSerializer<Exercise>(), BsonSerializer.SerializerRegistry)).AsBsonDocument;
     }
 
     [Fact]
