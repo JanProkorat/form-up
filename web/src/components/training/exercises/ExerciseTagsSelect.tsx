@@ -70,7 +70,7 @@ export default function ExerciseTagsSelect({
               {chosen.map((tag) => (
                 <span
                   key={tag.id}
-                  className="inline-block max-w-full truncate rounded-md bg-slate-500/10 px-2 py-1 text-meta font-semibold text-slate-500"
+                  className="inline-block max-w-full truncate rounded-md bg-tag-chip px-2 py-1 text-meta font-semibold text-tag-chip-foreground"
                 >
                   {tag.name}
                 </span>

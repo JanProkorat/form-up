@@ -36,7 +36,8 @@ export function exerciseSummary(overrides: Partial<ExerciseSummary> = {}): Exerc
   };
 }
 
-export const SQUAT = exerciseSummary();
+/** A picture-only exercise: a thumbnail, no video. */
+export const SQUAT = exerciseSummary({ thumbnailUrl: 'https://storage.test/blob/squat.jpg' });
 export const BENCH = exerciseSummary({
   exerciseId: 'e0000000-0000-4000-8000-000000000002',
   name: 'Bench press',
@@ -47,6 +48,7 @@ export const BENCH = exerciseSummary({
   visibility: ExerciseVisibility.Mine,
   isOwner: true,
   tags: [TAG_COMPOUND],
+  videoUrl: 'https://www.youtube.com/watch?v=abc123',
 });
 
 interface Options {

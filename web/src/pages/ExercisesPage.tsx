@@ -5,7 +5,6 @@ import Pagination from '@/components/library/Pagination';
 import ExerciseDrawerSlot from '@/components/training/exercises/ExerciseDrawerSlot';
 import ExerciseFilterBar from '@/components/training/exercises/ExerciseFilterBar';
 import ExercisesTable from '@/components/training/exercises/ExercisesTable';
-import { sortExercises } from '@/components/training/exercises/exerciseSort';
 import { Button } from '@/components/ui/button';
 import { useActiveRoles } from '@/hooks/useActiveRoles';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -25,7 +24,7 @@ interface DrawerState {
  * creating and editing an exercise plugs into `ExerciseDrawerSlot`.
  */
 export default function ExercisesPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const {
     filters,
     setSearch,
@@ -63,11 +62,7 @@ export default function ExercisesPage() {
   const effectiveTags = isTrainer ? filters.tags : [];
   const exercisesQuery = useExercises({ ...filters, tags: effectiveTags });
 
-  const loaded = exercisesQuery.data?.exercises;
-  const rows = useMemo(
-    () => sortExercises(loaded ?? [], filters.sortBy, filters.sortDir, t, i18n.language),
-    [loaded, filters.sortBy, filters.sortDir, t, i18n.language],
-  );
+  const rows = useMemo(() => exercisesQuery.data?.exercises ?? [], [exercisesQuery.data]);
   const totalCount = exercisesQuery.data?.totalCount ?? 0;
 
   const hasActiveFilter =

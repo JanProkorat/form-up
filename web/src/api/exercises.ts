@@ -8,6 +8,8 @@ import type {
   ExerciseDetail,
   ExerciseDifficulty,
   ExerciseEquipment,
+  ExerciseSortDirection,
+  ExerciseSortField,
   ExerciseSummary,
   ExerciseVisibility,
   GenerateUploadUrlResponse,
@@ -26,6 +28,9 @@ export interface SearchExercisesParams {
   owner?: ExerciseVisibility;
   /** The caller's own training-tag ids, any-of, at most 20. Sent as repeated `tagIds=` parameters. */
   tagIds: string[];
+  /** Sorted on the server before paging. */
+  sortBy: ExerciseSortField;
+  sortDirection: ExerciseSortDirection;
   page: number;
   pageSize: number;
 }
@@ -42,6 +47,8 @@ export async function searchExercises(params: SearchExercisesParams): Promise<Se
   // Argument order follows the generated `searchExercisesEndpoint` signature (arrays and required params first).
   const response = await apiClient.searchExercisesEndpoint(
     params.tagIds,
+    params.sortBy,
+    params.sortDirection,
     params.page,
     params.pageSize,
     params.q,

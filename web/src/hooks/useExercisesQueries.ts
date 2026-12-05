@@ -7,13 +7,26 @@ import {
   searchExercises,
   updateExercise,
 } from '@/api/exercises';
-import type { CreateExerciseRequest, UpdateExerciseRequest } from '@/api/generated';
+import { FoodSortDirection } from '@/api/food-types';
+import {
+  ExerciseSortDirection,
+  ExerciseSortField as ApiSortField,
+  type CreateExerciseRequest,
+  type UpdateExerciseRequest,
+} from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
-import type { ExerciseListFilters } from '@/hooks/useExerciseListParams';
+import type { ExerciseListFilters, ExerciseSortField } from '@/hooks/useExerciseListParams';
+
+const SORT_FIELD: Record<ExerciseSortField, ApiSortField> = {
+  name: ApiSortField.Name,
+  equipment: ApiSortField.Equipment,
+  category: ApiSortField.Category,
+  library: ApiSortField.Library,
+};
 
 /**
  * The exercises list, filtered and paginated per `filters`. `tagsKey` is a sorted primitive, so picking the same
- * tags in a different order hits one cache entry. Sorting is client-side and not part of the key.
+ * tags in a different order hits one cache entry. The sort is part of the key: the server sorts before paging.
  */
 export function useExercises(filters: ExerciseListFilters) {
   const tagsKey = [...filters.tags].sort().join(',');
@@ -29,6 +42,8 @@ export function useExercises(filters: ExerciseListFilters) {
         category: filters.category,
         owner: filters.owner,
         tagsKey,
+        sortBy: filters.sortBy,
+        sortDir: filters.sortDir,
         page: filters.page,
         pageSize: filters.pageSize,
       },
@@ -41,6 +56,11 @@ export function useExercises(filters: ExerciseListFilters) {
         category: filters.category ?? undefined,
         owner: filters.owner ?? undefined,
         tagIds: filters.tags,
+        sortBy: SORT_FIELD[filters.sortBy],
+        sortDirection:
+          filters.sortDir === FoodSortDirection.Descending
+            ? ExerciseSortDirection.Descending
+            : ExerciseSortDirection.Ascending,
         page: filters.page,
         pageSize: filters.pageSize,
       }),
