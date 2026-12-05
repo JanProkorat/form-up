@@ -6,10 +6,10 @@ namespace FormUp.Application.Domain.Documents;
 
 /// <summary>
 /// MongoDB root aggregate for a reusable training workout template.
-/// Belongs to a specific trainer; not shared across tenants. Deliberately
-/// does not implement <see cref="ILibraryDocument"/> — keyed on
-/// <see cref="OwnerTrainerId"/> with no visibility field, since a workout
-/// block is personal shorthand and cross-trainer sharing has little value.
+/// Belongs to a specific trainer and is Private or Public (<see cref="Visibility"/>).
+/// Deliberately does not implement <see cref="ILibraryDocument"/> — it is keyed on
+/// <see cref="OwnerTrainerId"/> / <see cref="CreatedAt"/>, and the workout slices
+/// hand-roll the owner-plus-public filter.
 /// </summary>
 public class WorkoutTemplate
 {
@@ -84,4 +84,12 @@ public class WorkoutTemplate
     /// </summary>
     [BsonElement("version")]
     public int Version { get; set; } = 1;
+
+    /// <summary>
+    /// Who may read this template. Deliberately has no initializer: a document stored without
+    /// the field deserializes to Private, never Public.
+    /// </summary>
+    [BsonElement("visibility")]
+    [BsonRepresentation(BsonType.String)]
+    public LibraryVisibility Visibility { get; set; }
 }

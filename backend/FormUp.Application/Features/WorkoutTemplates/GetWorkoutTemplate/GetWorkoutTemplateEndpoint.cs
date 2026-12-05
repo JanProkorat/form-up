@@ -11,7 +11,7 @@ using MongoDB.Driver;
 namespace FormUp.Application.Features.WorkoutTemplates.GetWorkoutTemplate;
 
 /// <summary>
-/// Returns a single workout template owned by the calling trainer.
+/// Returns a single workout template the calling trainer owns or that another trainer made Public.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
 public class GetWorkoutTemplateEndpoint(IMongoContext mongo)
@@ -25,9 +25,10 @@ public class GetWorkoutTemplateEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Get workout template";
-            s.Description = "Returns a single workout template. Another trainer's template returns 404, identical to a genuinely missing template.";
-            s.Responses[StatusCodes.Status200OK] = "Workout template detail";
-            s.Responses[StatusCodes.Status404NotFound] = "Workout template not found, or not owned by the caller";
+            s.Description = "Returns a single workout template the caller owns or another trainer made Public. Another trainer's private template returns 404, identical to a genuinely missing template.";
+            s.Response<WorkoutTemplateResponse>(StatusCodes.Status200OK, "Workout template detail");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response(StatusCodes.Status404NotFound, "Workout template not found, or another trainer's private template");
         });
     }
 
@@ -43,17 +44,20 @@ public class GetWorkoutTemplateEndpoint(IMongoContext mongo)
 
         var trainerId = Guid.Parse(userId);
 
-        using var cursor = await mongo.WorkoutTemplates.FindAsync(
-            Builders<WorkoutTemplate>.Filter.Eq(t => t.ExternalId, req.TemplateId),
-            cancellationToken: ct);
-        var template = await cursor.FirstOrDefaultAsync(ct);
+        var template = await WorkoutTemplateAccess.FindByExternalIdAsync(mongo, req.TemplateId, ct);
 
-        if (template is null || template.OwnerTrainerId != trainerId)
+        if (template is null)
         {
-            await this.SendProblemAsync(404, ErrorCodes.WorkoutTemplateNotFound, WorkoutTemplateErrors.NotFoundDetail, ct);
+            await this.SendLibraryNotFoundAsync(WorkoutTemplateErrors.Denial, ct);
             return;
         }
 
-        await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template), ct);
+        if (await this.TryDenyReadAsync(
+                trainerId, template.OwnerTrainerId, template.Visibility, WorkoutTemplateErrors.Denial, ct))
+        {
+            return;
+        }
+
+        await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template, trainerId), ct);
     }
 }

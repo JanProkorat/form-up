@@ -43,6 +43,61 @@ public static class TrainingTagLookup
     }
 
     /// <summary>
+    /// Resolves the workout ids the caller has assigned ANY of the supplied tags to. An empty
+    /// list means "zero results", not "skip the filter".
+    /// </summary>
+    public static async Task<List<Guid>> FindWorkoutIdsWithAnyTagAsync(
+        IMongoContext mongo, Guid callerUserId, IReadOnlyCollection<Guid> tagIds, CancellationToken ct)
+    {
+        var filter = Builders<WorkoutTagAssignment>.Filter.Eq(a => a.OwnerUserId, callerUserId)
+            & Builders<WorkoutTagAssignment>.Filter.AnyIn(a => a.TagIds, tagIds);
+
+        var assignments = await mongo.WorkoutTagAssignments.Find(filter).ToListAsync(ct);
+
+        return assignments.Select(a => a.WorkoutExternalId).Distinct().ToList();
+    }
+
+    /// <summary>
+    /// Resolves the tag chips for a page of workouts in two queries: the caller's own
+    /// assignments, then the owned tags they reference. A workout with no assignment is absent
+    /// from the result — callers default to an empty list.
+    /// </summary>
+    public static async Task<Dictionary<Guid, List<TrainingTagDto>>> GetTagsByWorkoutIdAsync(
+        IMongoContext mongo, Guid callerUserId, IReadOnlyCollection<Guid> workoutIds, CancellationToken ct)
+    {
+        if (workoutIds.Count == 0)
+        {
+            return [];
+        }
+
+        var assignmentFilter = Builders<WorkoutTagAssignment>.Filter.Eq(a => a.OwnerUserId, callerUserId)
+            & Builders<WorkoutTagAssignment>.Filter.In(a => a.WorkoutExternalId, workoutIds);
+
+        var assignments = await mongo.WorkoutTagAssignments.Find(assignmentFilter).ToListAsync(ct);
+
+        if (assignments.Count == 0)
+        {
+            return [];
+        }
+
+        var referencedTagIds = assignments.SelectMany(a => a.TagIds).Distinct().ToList();
+
+        var tagFilter = Builders<TrainingTag>.Filter.Eq(t => t.OwnerUserId, callerUserId)
+            & Builders<TrainingTag>.Filter.In(t => t.ExternalId, referencedTagIds);
+
+        var tagsByExternalId = (await mongo.TrainingTags.Find(tagFilter).ToListAsync(ct))
+            .ToDictionary(t => t.ExternalId);
+
+        return assignments.ToDictionary(
+            a => a.WorkoutExternalId,
+            a => a.TagIds
+                .Where(tagsByExternalId.ContainsKey)
+                .Select(id => TrainingTagDto.FromDocument(tagsByExternalId[id]))
+                .OrderBy(dto => dto.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList());
+    }
+
+    /// <summary>
     /// Resolves the tag chips for a page of exercises in two queries: the caller's own
     /// assignments, then the owned tags they reference. An exercise with no assignment is absent
     /// from the result — callers default to an empty list.

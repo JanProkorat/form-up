@@ -443,6 +443,7 @@ internal sealed class IndexInitMongoContext : IMongoContext
     public IMongoCollection<RecipeTagAssignment> RecipeTagAssignments => _db.GetCollection<RecipeTagAssignment>("recipeTagAssignments");
     public IMongoCollection<TrainingTag> TrainingTags => _db.GetCollection<TrainingTag>("trainingTags");
     public IMongoCollection<TrainingTagAssignment> TrainingTagAssignments => _db.GetCollection<TrainingTagAssignment>("trainingTagAssignments");
+    public IMongoCollection<WorkoutTagAssignment> WorkoutTagAssignments => _db.GetCollection<WorkoutTagAssignment>("workoutTagAssignments");
     public IMongoCollection<ShoppingListTick> ShoppingListTicks => _db.GetCollection<ShoppingListTick>("shoppingListTicks");
     public IMongoCollection<ProcessedClientRequest> ProcessedClientRequests => _db.GetCollection<ProcessedClientRequest>("processedClientRequests");
     public IMongoCollection<OfflineSyncConflict> OfflineSyncConflicts => _db.GetCollection<OfflineSyncConflict>("offlineSyncConflicts");

@@ -29,4 +29,7 @@ public class UpdateWorkoutTemplateRequest
 
     /// <summary>Expected version for optimistic concurrency control.</summary>
     public int Version { get; set; }
+
+    /// <summary>New visibility. Null keeps the template's current visibility.</summary>
+    public LibraryVisibility? Visibility { get; set; }
 }

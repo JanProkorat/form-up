@@ -387,6 +387,9 @@ public static class ErrorCodes
     /// <summary>Workout template version mismatch (optimistic concurrency).</summary>
     public const string WorkoutTemplateVersionConflict = "WORKOUT_TEMPLATE_VERSION_CONFLICT";
 
+    /// <summary>Workout template is readable by the caller (public) but owned by another trainer, so it cannot be changed.</summary>
+    public const string WorkoutTemplateNotOwned = "WORKOUT_TEMPLATE_NOT_OWNED";
+
     // ── Training Workouts ────────────────────────────────────────────
     /// <summary>Session workouts list is empty.</summary>
     public const string WorkoutsRequired = "WORKOUTS_REQUIRED";

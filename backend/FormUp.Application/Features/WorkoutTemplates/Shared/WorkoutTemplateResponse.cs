@@ -1,4 +1,5 @@
 using FormUp.Application.Domain.Documents;
+using FormUp.Application.Domain.Enums;
 
 namespace FormUp.Application.Features.WorkoutTemplates.Shared;
 
@@ -34,8 +35,14 @@ public class WorkoutTemplateResponse
     /// <summary>When this template was last updated.</summary>
     public DateTime UpdatedAt { get; set; }
 
+    /// <summary>Who may read this template: Private (owner only) or Public.</summary>
+    public LibraryVisibility Visibility { get; set; }
+
+    /// <summary>True when the calling trainer owns this template.</summary>
+    public bool IsOwn { get; set; }
+
     /// <summary>Maps a <see cref="WorkoutTemplate"/> document to the response DTO.</summary>
-    public static WorkoutTemplateResponse FromDocument(WorkoutTemplate t) => new()
+    public static WorkoutTemplateResponse FromDocument(WorkoutTemplate t, Guid callerId) => new()
     {
         TemplateId = t.ExternalId,
         Name = t.Name,
@@ -45,6 +52,8 @@ public class WorkoutTemplateResponse
         DefaultExercises = t.DefaultExercises,
         Version = t.Version,
         CreatedAt = t.CreatedAt,
-        UpdatedAt = t.UpdatedAt
+        UpdatedAt = t.UpdatedAt,
+        Visibility = t.Visibility,
+        IsOwn = callerId != Guid.Empty && t.OwnerTrainerId == callerId
     };
 }

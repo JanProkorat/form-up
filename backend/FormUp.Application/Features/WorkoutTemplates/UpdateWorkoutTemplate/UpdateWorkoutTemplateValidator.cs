@@ -40,6 +40,10 @@ public class UpdateWorkoutTemplateValidator : Validator<UpdateWorkoutTemplateReq
 
         TrainingContentRuleSet.ApplyFormatConfigRules(this, x => x.DefaultFormat, x => x.DefaultFormatConfig, "Workout");
 
+        RuleFor(x => x.Visibility)
+            .IsInEnum()
+            .When(x => x.Visibility.HasValue);
+
         RuleFor(x => x.DefaultExercises)
             .Must(exercises => exercises.Count <= 30).WithMessage("A template may not have more than 30 exercises.");
 
