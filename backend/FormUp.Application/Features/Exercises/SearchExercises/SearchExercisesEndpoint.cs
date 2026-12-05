@@ -18,6 +18,8 @@ namespace FormUp.Application.Features.Exercises.SearchExercises;
 /// <param name="mongo">MongoDB context.</param>
 public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExercisesRequest, SearchExercisesResponse>
 {
+    private const string SortKeyField = "sortKey";
+
     /// <inheritdoc />
     public override void Configure()
     {
@@ -60,15 +62,7 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
 
         HttpContext.Response.Headers["X-Total-Count"] = totalCount.ToString();
 
-        var findOptions = new FindOptions<Exercise>
-        {
-            Sort = Builders<Exercise>.Sort.Ascending(e => e.Name).Ascending(e => e.ExternalId),
-            Skip = (req.Page - 1) * req.PageSize,
-            Limit = req.PageSize
-        };
-
-        using var cursor = await mongo.Exercises.FindAsync(filter, findOptions, ct);
-        var exercises = await cursor.ToListAsync(ct);
+        var exercises = await FetchSortedPageAsync(filter, req, language, ct);
 
         var tagsByExercise = scope.SystemOnly
             ? []
@@ -86,6 +80,70 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
             PageSize = req.PageSize
         }, ct);
     }
+
+    /// <summary>
+    /// Matches, adds a computed sort key, sorts (name, then id, as tie-breakers) and pages in one pipeline, so
+    /// paging follows the requested order. The collation is case-insensitive in the caller's language.
+    /// </summary>
+    private async Task<List<Exercise>> FetchSortedPageAsync(
+        FilterDefinition<Exercise> filter, SearchExercisesRequest req, string? language, CancellationToken ct)
+    {
+        var sortLanguage = language?.ToLowerInvariant() is "cs" or "de" or "en" ? language.ToLowerInvariant() : "en";
+        var descending = req.SortDirection == ExerciseSortDirection.Descending;
+        var sortBuilder = Builders<Exercise>.Sort;
+
+        SortDefinition<Exercise> Order(string field) => descending
+            ? sortBuilder.Descending(field)
+            : sortBuilder.Ascending(field);
+
+        var nameKey = $"{SortKeyField}Name";
+        var sort = req.SortBy == ExerciseSortField.Name
+            ? sortBuilder.Combine(Order(nameKey), Order("_id"))
+            : sortBuilder.Combine(Order(SortKeyField), Order(nameKey), Order("_id"));
+
+        var addFields = new BsonDocument
+        {
+            [nameKey] = BuildNameKey(sortLanguage),
+            [SortKeyField] = BuildSortKey(req.SortBy)
+        };
+
+        PipelineStageDefinition<Exercise, Exercise> addFieldsStage = new BsonDocument("$addFields", addFields);
+
+        // Secondary strength compares letters only, ignoring case, for the caller's language.
+        var options = new AggregateOptions { Collation = new Collation(sortLanguage, strength: CollationStrength.Secondary) };
+
+        return await mongo.Exercises.Aggregate(options)
+            .Match(filter)
+            .AppendStage(addFieldsStage)
+            .Sort(sort)
+            .Skip((req.Page - 1) * req.PageSize)
+            .Limit(req.PageSize)
+            .ToListAsync(ct);
+    }
+
+    // Mirrors LocalizedNames.Resolve (preferred ?? en ?? cs ?? de), then the canonical name.
+    private static BsonValue BuildNameKey(string sortLanguage) =>
+        new BsonDocument("$ifNull", new BsonArray
+        {
+            $"$localizedNames.{sortLanguage}",
+            "$localizedNames.en",
+            "$localizedNames.cs",
+            "$localizedNames.de",
+            "$name"
+        });
+
+    private static BsonValue BuildSortKey(ExerciseSortField sortBy) => sortBy switch
+    {
+        // Equipment is stored as enum ints; an exercise without equipment sorts as -1.
+        ExerciseSortField.Equipment => new BsonDocument("$ifNull", new BsonArray
+        {
+            new BsonDocument("$arrayElemAt", new BsonArray { "$equipment", 0 }),
+            -1
+        }),
+        ExerciseSortField.Category => "$category",
+        ExerciseSortField.Library => "$visibility",
+        _ => "$name"
+    };
 
     private static FilterDefinition<Exercise> BuildFilter(
         SearchExercisesRequest req, LibraryCallerScope scope, string? language, List<Guid>? taggedExerciseIds)

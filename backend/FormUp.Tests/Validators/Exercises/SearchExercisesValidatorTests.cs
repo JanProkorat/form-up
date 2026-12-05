@@ -34,6 +34,37 @@ public class SearchExercisesValidatorTests
         Validator.TestValidate(request).ShouldNotHaveAnyValidationErrors();
     }
 
+    [Fact]
+    public void Validate_SortDefaults_AreNameAscending()
+    {
+        var request = new SearchExercisesRequest();
+
+        request.SortBy.Should().Be(ExerciseSortField.Name);
+        request.SortDirection.Should().Be(ExerciseSortDirection.Ascending);
+    }
+
+    [Theory]
+    [InlineData(ExerciseSortField.Name, ExerciseSortDirection.Descending)]
+    [InlineData(ExerciseSortField.Library, ExerciseSortDirection.Ascending)]
+    public void Validate_DefinedSort_Passes(ExerciseSortField sortBy, ExerciseSortDirection direction)
+    {
+        Validator.TestValidate(new SearchExercisesRequest { SortBy = sortBy, SortDirection = direction })
+            .ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
+    public void Validate_UndefinedSort_Fails()
+    {
+        var result = Validator.TestValidate(new SearchExercisesRequest
+        {
+            SortBy = (ExerciseSortField)99,
+            SortDirection = (ExerciseSortDirection)99,
+        });
+
+        result.ShouldHaveValidationErrorFor(x => x.SortBy);
+        result.ShouldHaveValidationErrorFor(x => x.SortDirection);
+    }
+
     [Theory]
     [InlineData(0, 20)]
     [InlineData(1, 0)]

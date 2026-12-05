@@ -36,6 +36,12 @@ public class SearchExercisesValidator : Validator<SearchExercisesRequest>
             .NotEqual(Guid.Empty)
             .WithMessage("Tag ids must not be empty.");
 
+        RuleFor(x => x.SortBy)
+            .IsInEnum();
+
+        RuleFor(x => x.SortDirection)
+            .IsInEnum();
+
         RuleFor(x => x.Page)
             .GreaterThanOrEqualTo(1);
 
