@@ -466,6 +466,6 @@ describe('ExerciseDrawer', () => {
     await user.click(await screen.findByRole('button', { name: 'Delete exercise' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.deletes).toEqual([{ exerciseId: OWN_EXERCISE_ID, body: { version: 3 } }]);
+    expect(api.deletes).toEqual([{ exerciseId: OWN_EXERCISE_ID, version: '3', body: '' }]);
   });
 });

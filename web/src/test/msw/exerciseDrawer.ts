@@ -10,7 +10,6 @@ import {
   ExerciseVisibility,
   MuscleGroup,
   type CreateExerciseRequest,
-  type DeleteExerciseRequest,
   type ExerciseDetail,
   type ExerciseSummary,
   type GenerateUploadUrlRequest,
@@ -89,7 +88,7 @@ export interface ExerciseDrawerApi {
   detailRequests: () => number;
   creates: CreateExerciseRequest[];
   updates: { exerciseId: string; body: UpdateExerciseRequest }[];
-  deletes: { exerciseId: string; body: DeleteExerciseRequest }[];
+  deletes: { exerciseId: string; version: string | null; body: string }[];
   uploadUrls: { exerciseId: string; body: GenerateUploadUrlRequest }[];
   /** Every file PUT to the fake blob storage: its URL and content type. */
   blobPuts: { url: string; contentType: string | null }[];
@@ -171,7 +170,11 @@ export function serveExerciseDrawerApi({
     }),
     http.delete(apiUrl('/exercises/:exerciseId'), async ({ request, params }) => {
       deleteCalls += 1;
-      api.deletes.push({ exerciseId: String(params.exerciseId), body: (await request.json()) as DeleteExerciseRequest });
+      api.deletes.push({
+        exerciseId: String(params.exerciseId),
+        version: new URL(request.url).searchParams.get('version'),
+        body: await request.text(),
+      });
       return deleteResponder?.(deleteCalls) ?? new HttpResponse(null, { status: 204 });
     }),
     http.post(apiUrl('/exercises/:exerciseId/upload-url'), async ({ request, params }) => {
