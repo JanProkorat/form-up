@@ -345,6 +345,7 @@ describe('ExerciseDrawer', () => {
     // fireEvent skips the picker's accept filter, which is what a drag or a renamed file would do.
     fireEvent.change(screen.getByLabelText(FILE_INPUT_VIDEO), { target: { files: [png()] } });
     await waitFor(() => expect(toasts()).toHaveLength(1));
+    expect(toasts()[0]).toBe('Upload an MP4, WebM or MOV video.');
     expect(areaOf('Upload video')).toHaveAttribute('data-invalid', 'true');
     expect(areaOf('Upload cover picture')).toHaveAttribute('data-invalid', 'false');
 

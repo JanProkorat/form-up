@@ -4621,7 +4621,8 @@
           "remove": "Odebrat video",
           "fileInput": "Soubor s videem",
           "youtubeLabel": "Odkaz na YouTube",
-          "youtubePlaceholder": "Nebo vložte odkaz na YouTube"
+          "youtubePlaceholder": "Nebo vložte odkaz na YouTube",
+          "wrongType": "Nahrajte video ve formátu MP4, WebM nebo MOV."
         },
         "cover": {
           "label": "Úvodní obrázek",

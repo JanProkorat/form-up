@@ -4461,7 +4461,8 @@
           "remove": "Remove video",
           "fileInput": "Video file",
           "youtubeLabel": "YouTube link",
-          "youtubePlaceholder": "Or paste a YouTube link"
+          "youtubePlaceholder": "Or paste a YouTube link",
+          "wrongType": "Upload an MP4, WebM or MOV video."
         },
         "cover": {
           "label": "Cover picture",

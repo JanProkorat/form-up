@@ -4460,7 +4460,8 @@
           "remove": "Video entfernen",
           "fileInput": "Videodatei",
           "youtubeLabel": "YouTube-Link",
-          "youtubePlaceholder": "Oder einen YouTube-Link einfügen"
+          "youtubePlaceholder": "Oder einen YouTube-Link einfügen",
+          "wrongType": "Laden Sie ein Video als MP4, WebM oder MOV hoch."
         },
         "cover": {
           "label": "Titelbild",

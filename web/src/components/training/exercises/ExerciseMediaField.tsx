@@ -212,7 +212,7 @@ export default function ExerciseMediaField({
       return;
     }
     if (!VIDEO_CONTENT_TYPES.includes(file.type)) {
-      showError('apiErrors.INVALID_EXERCISE_UPLOAD_CONTENT_TYPE');
+      showError('exercisesPage.drawer.media.video.wrongType');
       onFileRejected?.('video');
       return;
     }
