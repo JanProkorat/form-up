@@ -152,6 +152,28 @@ export function draftFromResponse(response: WorkoutTemplateResponse): WorkoutDra
   };
 }
 
+/** What the exercise rows need to mark a copy and offer "Save as my exercise". Absent for a read-only viewer. */
+export interface CopyControl {
+  /** Row `exerciseExternalId` values that are copies, not library exercises. */
+  copyIds: ReadonlySet<string>;
+  /** The save relinks rows and bumps the workout's version, so it waits for unsaved edits to be saved or dropped. */
+  saveBlocked: boolean;
+  /** The copy whose save is in flight, if any. */
+  savingCopyId: string | null;
+  onSave: (copyId: string) => void;
+}
+
+/** The ids of the exercise copies a workout holds; the server sends them to the owner only. */
+export function copyIdsOf(response: Pick<WorkoutTemplateResponse, 'exerciseCopies'>): Set<string> {
+  const ids = new Set<string>();
+  for (const copy of response.exerciseCopies ?? []) {
+    if (copy.copyId) {
+      ids.add(copy.copyId);
+    }
+  }
+  return ids;
+}
+
 /** What dirty-checking compares: the draft without its client-only keys. */
 export function draftSignature(draft: WorkoutDraft): string {
   return JSON.stringify(draft, (key, value: unknown) => (key === 'key' ? undefined : value));

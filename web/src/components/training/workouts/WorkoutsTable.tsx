@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import type { WorkoutTemplateListItem } from '@/api/generated';
-import { BodyPartChips, LibraryLabel, TagChips } from '@/components/training/workouts/WorkoutParts';
+import { BodyPartChips, LibraryLabel, NeedsAttentionPill, TagChips } from '@/components/training/workouts/WorkoutParts';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
 import { workoutMeta } from '@/components/training/workouts/workoutFormatModel';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -62,6 +62,7 @@ export default function WorkoutsTable({ workouts, onDelete }: Props) {
                       {t('workoutsPage.card.by', { name: workout.ownerName })}
                     </span>
                   )}
+                  <NeedsAttentionPill workout={workout} className="mt-1" />
                 </div>
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-copy text-ink`}>{workoutMeta(workout, t)}</TableCell>

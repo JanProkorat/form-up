@@ -941,6 +941,7 @@
       "files": [
         "web/src/components/training/exercises/ExerciseDrawer.tsx",
         "web/src/components/training/exercises/ExerciseDrawerModel.ts",
+        "web/src/components/training/exercises/ExerciseMadePrivateDialog.tsx",
         "web/src/components/training/exercises/ExerciseMediaField.tsx",
         "web/src/components/training/exercises/ExerciseTagsSelect.tsx",
         "web/src/components/training/exercises/InstructionStepsEditor.tsx",
@@ -1061,6 +1062,8 @@
         "GET /training/workout-templates/{templateId}",
         "PUT /training/workout-templates/{templateId}",
         "PUT /trainer/workout-templates/{workoutId}/tags",
+        "POST /training/workout-templates/{templateId}/attention/dismiss",
+        "POST /exercises/workout-copies/{copyId}/save",
         "GET /trainer/training-tags",
         "GET /exercises/search"
       ],

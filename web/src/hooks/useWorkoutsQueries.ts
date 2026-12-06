@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import {
   createWorkout,
   deleteWorkout,
+  dismissWorkoutAttention,
   getWorkout,
   listWorkouts,
   replaceWorkoutTags,
@@ -113,6 +114,13 @@ export function useReplaceWorkoutTags() {
       },
     },
   );
+}
+
+/** Clears the attention notes of a workout and refetches the lists and the detail that carry them. */
+export function useDismissWorkoutAttention() {
+  return useApiMutation((templateId: string) => dismissWorkoutAttention(templateId), {
+    invalidateKeys: [['workouts']],
+  });
 }
 
 /** Deletes a workout with its version sent as `?version=N`. The caller maps the error code and refetches on a conflict. */

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { WorkoutFormat, type WorkoutTemplateListItem } from '@/api/generated';
-import { BodyPartChips, LibraryLabel, TagChips } from '@/components/training/workouts/WorkoutParts';
+import { BodyPartChips, LibraryLabel, NeedsAttentionPill, TagChips } from '@/components/training/workouts/WorkoutParts';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
 import { FORMAT_ICONS, workoutMeta } from '@/components/training/workouts/workoutFormatModel';
 import { FORMAT_BG_COLORS, FORMAT_COLORS } from '@/constants/training';
@@ -28,10 +28,14 @@ export default function WorkoutCard({ workout, onDelete }: Props) {
         style={{ background: FORMAT_BG_COLORS[format], color: FORMAT_COLORS[format] }}
       >
         <FormatIcon className="size-9 opacity-60" aria-hidden="true" />
-        <LibraryLabel
-          workout={workout}
-          className="absolute top-2.5 left-2.5 inline-flex h-6 items-center gap-1.25 rounded-full bg-ink/60 px-2.25 text-caption font-semibold text-on-dark"
-        />
+        {/* Clears the delete button on the right; the pill wraps under the label on a narrow card. */}
+        <div className="absolute top-2.5 right-12 left-2.5 flex flex-wrap items-center gap-1.5">
+          <LibraryLabel
+            workout={workout}
+            className="inline-flex h-6 items-center gap-1.25 rounded-full bg-ink/60 px-2.25 text-caption font-semibold text-on-dark"
+          />
+          <NeedsAttentionPill workout={workout} />
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-3.5 pt-3 pb-3.5">

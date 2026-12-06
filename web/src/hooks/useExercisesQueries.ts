@@ -4,6 +4,7 @@ import {
   deleteExercise,
   generateUploadUrl,
   getExercise,
+  saveWorkoutExerciseCopy,
   searchExercises,
   updateExercise,
 } from '@/api/exercises';
@@ -86,12 +87,20 @@ export function useCreateExercise() {
   });
 }
 
+/** Also refetches the workouts: a resolved private switch makes workouts Private or drops rows from them. */
 export function useUpdateExercise() {
   return useApiMutation(
     ({ exerciseId, request }: { exerciseId: string; request: UpdateExerciseRequest }) =>
       updateExercise(exerciseId, request),
-    { invalidateKeys: INVALIDATE_EXERCISES },
+    { invalidateKeys: [...INVALIDATE_EXERCISES, ['workouts']] },
   );
+}
+
+/** Saves a workout's exercise copy as an own exercise; the workouts holding the copy are relinked, so both lists refetch. */
+export function useSaveWorkoutExerciseCopy() {
+  return useApiMutation((copyId: string) => saveWorkoutExerciseCopy(copyId), {
+    invalidateKeys: [...INVALIDATE_EXERCISES, ['workouts']],
+  });
 }
 
 export function useDeleteExercise() {

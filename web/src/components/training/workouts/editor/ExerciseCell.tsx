@@ -1,6 +1,7 @@
-import { useState, type Ref } from 'react';
+import { useId, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dumbbell, GripVertical, StickyNote, X } from 'lucide-react';
+import { Dumbbell, GripVertical, Loader2, StickyNote, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { DraftExercise } from '@/components/training/workouts/editor/workoutEditorModel';
 import { cn } from '@/lib/utils';
@@ -30,12 +31,23 @@ interface Props {
   noteInvalid: boolean;
   onNoteChange: (notes: string) => void;
   onRemove: () => void;
+  /** Set when the row is an exercise copy: the owner can turn it into an exercise of their own. */
+  copy?: {
+    /** Unsaved edits block the save, with a hint saying so. */
+    saveBlocked: boolean;
+    saving: boolean;
+    onSave: () => void;
+  };
 }
 
-/** The identity part of an exercise row: grip, tile, name, the per-exercise note and the remove button. */
-export default function ExerciseCell({ exercise, readOnly, handleRef, noteInvalid, onNoteChange, onRemove }: Props) {
+/**
+ * The identity part of an exercise row: grip, tile, name, the per-exercise note and the remove button. A copy row
+ * shows a "Copy" chip and "Save as my exercise" instead of anything that opens an exercise.
+ */
+export default function ExerciseCell({ exercise, readOnly, handleRef, noteInvalid, onNoteChange, onRemove, copy }: Props) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
+  const hintId = useId();
   const hasNote = exercise.notes.trim() !== '';
   const name = exercise.exerciseName;
 
@@ -53,7 +65,34 @@ export default function ExerciseCell({ exercise, readOnly, handleRef, noteInvali
       )}
       <ExerciseThumb />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-copy font-semibold text-ink">{name}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-copy font-semibold text-ink">{name}</span>
+          {copy && (
+            <span className="shrink-0 rounded-md bg-tag-chip px-2 py-0.5 text-meta font-semibold text-tag-chip-foreground">
+              {t('workoutsPage.editor.copy.chip')}
+            </span>
+          )}
+        </span>
+        {copy && (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={copy.saveBlocked || copy.saving}
+              aria-describedby={copy.saveBlocked ? hintId : undefined}
+              onClick={copy.onSave}
+            >
+              {copy.saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+              {t('workoutsPage.editor.copy.save')}
+            </Button>
+            {copy.saveBlocked && (
+              <span id={hintId} className="text-meta text-muted-foreground">
+                {t('workoutsPage.editor.copy.saveFirst')}
+              </span>
+            )}
+          </div>
+        )}
         {editing && !readOnly ? (
           <Input
             autoFocus

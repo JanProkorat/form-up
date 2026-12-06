@@ -21,6 +21,7 @@ import {
   toggleSlot,
   totalRoundsOf,
   unlinkExercise,
+  type CopyControl,
   type DraftExercise,
   type DraftSet,
   type WorkoutDraft,
@@ -95,6 +96,8 @@ interface Props {
   /** Where the row sits in its superset: the bar spans the group and the first row carries the label. */
   superset: 'start' | 'middle' | 'end' | null;
   edit: (update: (draft: WorkoutDraft) => WorkoutDraft) => void;
+  /** Present for the owner; lets a copy row offer "Save as my exercise". */
+  copies?: CopyControl;
 }
 
 interface SortableState {
@@ -109,7 +112,7 @@ interface BodyProps extends Props {
   sortable: SortableState | null;
 }
 
-function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, sortable }: BodyProps) {
+function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, copies, sortable }: BodyProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(true);
   const ref = sortable?.ref;
@@ -211,6 +214,15 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, so
           noteInvalid={invalid.has(`note:${exercise.key}`)}
           onNoteChange={(notes) => edit((current) => patchExercise(current, exercise.key, { notes }))}
           onRemove={() => edit((current) => removeExercise(current, exercise.key))}
+          copy={
+            copies && !readOnly && copies.copyIds.has(exercise.exerciseExternalId)
+              ? {
+                  saveBlocked: copies.saveBlocked,
+                  saving: copies.savingCopyId === exercise.exerciseExternalId,
+                  onSave: () => copies.onSave(exercise.exerciseExternalId),
+                }
+              : undefined
+          }
         />
         <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
           {format === WorkoutFormat.Standard && (

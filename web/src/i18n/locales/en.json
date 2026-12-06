@@ -3755,6 +3755,7 @@
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "A public workout can only contain shared exercises. Remove the private exercises or make them shared, then save again.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "You can only change your own workouts.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "This workout no longer exists.",
+    "EXERCISE_USED_IN_PUBLIC_WORKOUT": "Your public workouts use this exercise. Save again and choose what happens to them.",
     "WORKOUT_SLOTS_INVALID": "Each EMOM minute or Tabata round must be between 1 and the total number of rounds.",
     "WORKOUT_SLOT_CONFLICT": "Two exercises claim the same minute or round. Give each minute or round to one exercise.",
     "WORKOUT_FORMAT_FIELD_NOT_ALLOWED": "A setting you entered doesn't apply to this workout format.",
@@ -4459,6 +4460,15 @@
         "description": "\"{{name}}\" will be removed from your library. This cannot be undone.",
         "confirm": "Delete exercise"
       },
+      "madePrivateDialog": {
+        "title": "Your public workouts use this exercise",
+        "description": "\"{{name}}\" is becoming private, but these public workouts of yours use it. Choose what happens to them.",
+        "workouts": "Public workouts using this exercise",
+        "otherCoaches": "Other trainers who already use this exercise keep a copy of it in their workouts.",
+        "makePrivate": "Make them My library",
+        "remove": "Remove from all workouts",
+        "cancel": "Edit the workouts first"
+      },
       "media": {
         "section": "Video & picture",
         "video": {
@@ -4573,6 +4583,17 @@
     "card": {
       "by": "by {{name}}"
     },
+    "attention": {
+      "pill": "Needs attention",
+      "dismissFailed": "Couldn't dismiss the notes. Please try again.",
+      "banner": {
+        "copied": "\"{{name}}\" is no longer available to you. This workout keeps a copy of it.",
+        "madePrivate": "This workout moved to My library because \"{{name}}\" is now private.",
+        "removed": "\"{{name}}\" was removed from this workout because it is now private.",
+        "other": "An exercise in this workout changed: \"{{name}}\".",
+        "dismiss": "Dismiss"
+      }
+    },
     "table": {
       "name": "Name",
       "exercises": "Exercises",
@@ -4654,6 +4675,13 @@
       "conflict": {
         "message": "This workout was changed elsewhere since you opened it. Your edits are still here, but they can't be saved over the newer version.",
         "reload": "Discard my edits and reload"
+      },
+      "copy": {
+        "chip": "Copy",
+        "save": "Save as my exercise",
+        "saveFirst": "Save your changes first.",
+        "saved": "\"{{name}}\" is now in your exercises.",
+        "saveFailed": "Couldn't save the exercise."
       },
       "errors": {
         "saveFailed": "Couldn't save the workout. Check the fields and try again.",
@@ -5060,6 +5088,7 @@
     "seeInClientActivity": "See in client activity",
     "seePhotos": "See photos",
     "seePayment": "See payment",
+    "openWorkout": "Open workout",
     "seeYourPlan": "See your plan",
     "pickClientsToKeep": "Pick the clients to keep",
     "markRead": "Mark as read",
