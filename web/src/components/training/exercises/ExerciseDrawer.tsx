@@ -26,6 +26,8 @@ import {
   type ExerciseFormValues,
   type MediaSlot,
   type PublicWorkoutRef,
+  type WorkoutUsingExercise,
+  workoutsUsingExerciseOf,
 } from '@/components/training/exercises/ExerciseDrawerModel';
 import ExerciseMadePrivateDialog from '@/components/training/exercises/ExerciseMadePrivateDialog';
 import ExerciseMediaField from '@/components/training/exercises/ExerciseMediaField';
@@ -154,6 +156,9 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   // The own Public workouts that block the private switch; set means the choice prompt is open.
   const [prompt, setPrompt] = useState<PublicWorkoutRef[] | null>(null);
   const [resolving, setResolving] = useState<PublicWorkoutResolution | null>(null);
+  // The own workouts that block a delete; set means the delete-mode prompt is open.
+  const [deletePrompt, setDeletePrompt] = useState<WorkoutUsingExercise[] | null>(null);
+  const [deleteResolving, setDeleteResolving] = useState<PublicWorkoutResolution | null>(null);
 
   const detail = detailQuery.data;
   const meta = detail ? metaFromDetail(detail) : NEW_EXERCISE_META;
@@ -351,18 +356,35 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
     }
   }
 
-  async function handleDelete() {
+  async function handleDelete(resolution?: PublicWorkoutResolution) {
     const state = session.current;
     if (state.id === null) {
       return;
     }
     try {
-      await deleteMutation.mutateAsync({ exerciseId: state.id, version: state.version ?? 0 });
+      await deleteMutation.mutateAsync({ exerciseId: state.id, version: state.version ?? 0, resolution });
       setDeleteOpen(false);
+      setDeletePrompt(null);
       onClose();
     } catch (error) {
       setDeleteOpen(false);
+      // A resend carries a resolution, so it never asks again.
+      const workouts = resolution === undefined ? workoutsUsingExerciseOf(error) : null;
+      if (workouts) {
+        setDeletePrompt(workouts);
+        return;
+      }
+      setDeletePrompt(null);
       showApiError(error, 'exercisesPage.drawer.errors.deleteFailed');
+    }
+  }
+
+  async function resolveDeletePrompt(resolution: PublicWorkoutResolution) {
+    setDeleteResolving(resolution);
+    try {
+      await handleDelete(resolution);
+    } finally {
+      setDeleteResolving(null);
     }
   }
 
@@ -617,6 +639,16 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
         resolving={resolving}
         onResolve={(resolution) => void resolvePrompt(resolution)}
         onCancel={() => setPrompt(null)}
+      />
+
+      <ExerciseMadePrivateDialog
+        mode="deleted"
+        open={deletePrompt !== null}
+        exerciseName={name}
+        workouts={deletePrompt ?? []}
+        resolving={deleteResolving}
+        onResolve={(resolution) => void resolveDeletePrompt(resolution)}
+        onCancel={() => setDeletePrompt(null)}
       />
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
