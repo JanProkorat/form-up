@@ -81,8 +81,9 @@ export function newKey(prefix: string): string {
   return `${prefix}${keyCounter}`;
 }
 
-function text(value: number | undefined): string {
-  return value === undefined ? '' : String(value);
+/** The field text of a saved number; the API sends JSON null for unset numbers despite the generated types. */
+function text(value: number | null | undefined): string {
+  return value === undefined || value === null ? '' : String(value);
 }
 
 function enumValue<T extends string>(values: Record<string, T>, candidate: unknown, fallback: T): T {

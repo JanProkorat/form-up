@@ -205,3 +205,28 @@ describe('update request', () => {
     ]);
   });
 });
+
+describe('saved workouts with empty numbers', () => {
+  it('opens JSON null numbers as empty fields that pass validation', () => {
+    // The API sends null for unset numbers, although the generated types only say undefined.
+    const saved: unknown = JSON.parse(
+      JSON.stringify({
+        ...workoutDetail({ defaultFormat: WorkoutFormat.Standard, defaultExercises: [exercise('a')] }),
+        restBetweenSetsSeconds: null,
+        restBetweenExercisesSeconds: null,
+      }),
+    );
+    const withNullSet = saved as Parameters<typeof draftFromResponse>[0];
+    const firstSet = withNullSet.defaultExercises?.[0]?.sets?.[0] as Record<string, unknown>;
+    firstSet['weightKg'] = null;
+    firstSet['repsMax'] = null;
+
+    const draft = draftFromResponse(withNullSet);
+
+    expect(draft.restBetweenSets).toBe('');
+    expect(draft.restBetweenExercises).toBe('');
+    expect(draft.exercises[0]?.sets[0]?.weightKg).toBe('');
+    expect(draft.exercises[0]?.sets[0]?.repsMax).toBe('');
+    expect(validateDraft(draft)).toEqual([]);
+  });
+});
