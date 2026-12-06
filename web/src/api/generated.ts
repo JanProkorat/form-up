@@ -26614,6 +26614,10 @@ export interface WorkoutTemplateResponse {
     defaultFormat?: string | undefined;
     /** Default format configuration. */
     defaultFormatConfig?: WodConfig | undefined;
+    /** Default rest between sets in seconds. Null when not set. */
+    restBetweenSetsSeconds?: number | undefined;
+    /** Default rest between exercises in seconds. Null when not set. */
+    restBetweenExercisesSeconds?: number | undefined;
     /** Default exercises pre-populated when applying this template. */
     defaultExercises?: SessionExercise[];
     /** Optimistic concurrency version. */
@@ -26668,6 +26672,12 @@ no boot migration is required. */
     format?: WorkoutFormat | undefined;
     /** Per-exercise format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** EMOM minutes or Tabata rounds (1-based) this exercise runs in. Null or empty means not
+scheduled yet; a minute no exercise claims is rest. Only workout templates use it. */
+    slots?: number[] | undefined;
+    /** Superset group number. Exercises sharing a value form one superset with no rest between
+them. Null means not in a superset. Only workout templates use it. */
+    supersetGroup?: number | undefined;
     /** Planned sets for this exercise. */
     sets?: ExerciseSet[];
 }
@@ -26697,6 +26707,9 @@ export interface ExerciseSet {
     type?: SetType;
     /** Target number of repetitions. */
     reps?: number | undefined;
+    /** Upper bound of a rep range (for example 8 in 6-8). Reps stays the lower bound.
+Null means a single target value. */
+    repsMax?: number | undefined;
     /** Target weight in kilograms. */
     weightKg?: number | undefined;
     /** Target duration in seconds (for timed exercises). */
@@ -26733,6 +26746,10 @@ export interface UpdateWorkoutTemplateRequest {
     defaultFormat?: WorkoutFormat | undefined;
     /** Updated default format configuration. */
     defaultFormatConfig?: WodConfig | undefined;
+    /** Updated default rest between sets in seconds (0-600). Standard workouts only. */
+    restBetweenSetsSeconds?: number | undefined;
+    /** Updated default rest between exercises in seconds (0-600). Standard workouts only. */
+    restBetweenExercisesSeconds?: number | undefined;
     /** Updated default exercises. */
     defaultExercises?: CreateWorkoutTemplateExerciseRequest[];
     /** Expected version for optimistic concurrency control. */
@@ -26759,6 +26776,10 @@ export interface CreateWorkoutTemplateExerciseRequest {
     format?: WorkoutFormat | undefined;
     /** Per-exercise format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** EMOM minutes or Tabata rounds (1-based) the exercise runs in. Null or empty means not scheduled. */
+    slots?: number[] | undefined;
+    /** Superset group number; exercises sharing it form one superset. Standard workouts only. */
+    supersetGroup?: number | undefined;
     /** Planned sets for this exercise. */
     sets?: CreateWorkoutTemplateSetRequest[];
 }
@@ -26771,6 +26792,8 @@ export interface CreateWorkoutTemplateSetRequest {
     type?: SetType;
     /** Target number of repetitions. */
     reps?: number | undefined;
+    /** Upper bound of a rep range; Reps is then the lower bound. Null means a single target. */
+    repsMax?: number | undefined;
     /** Target weight in kilograms. */
     weightKg?: number | undefined;
     /** Target duration in seconds. */
@@ -26922,6 +26945,10 @@ export interface CreateWorkoutTemplateRequest {
     defaultFormat?: WorkoutFormat | undefined;
     /** Default format configuration. Null when DefaultFormat is null or Standard. */
     defaultFormatConfig?: WodConfig | undefined;
+    /** Default rest between sets in seconds (0-600). Standard workouts only. */
+    restBetweenSetsSeconds?: number | undefined;
+    /** Default rest between exercises in seconds (0-600). Standard workouts only. */
+    restBetweenExercisesSeconds?: number | undefined;
     /** Default exercises to pre-populate when applying this template. */
     defaultExercises?: CreateWorkoutTemplateExerciseRequest[];
     /** Who may read the template. Private when omitted. */
