@@ -3751,7 +3751,7 @@
   },
   "apiErrors": {
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Dieses Workout wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
-    "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Ein geteiltes Workout darf nur geteilte Übungen enthalten. Entfernen Sie die privaten Übungen oder geben Sie sie frei und speichern Sie dann erneut.",
+    "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Ein öffentliches Workout darf nur geteilte Übungen enthalten. Entfernen Sie die privaten Übungen oder geben Sie sie frei und speichern Sie dann erneut.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Workouts ändern.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Dieses Workout existiert nicht mehr.",
     "WORKOUT_SLOTS_INVALID": "Jede EMOM-Minute und jede Tabata-Runde muss zwischen 1 und der Gesamtzahl der Runden liegen.",
@@ -4656,7 +4656,7 @@
       },
       "errors": {
         "saveFailed": "Das Workout konnte nicht gespeichert werden. Prüfen Sie die Felder und versuchen Sie es erneut.",
-        "privateExercises": "Ein geteiltes Workout darf nur geteilte Übungen enthalten. Diese Übungen sind privat: {{names}}. Entfernen Sie sie aus dem Workout oder geben Sie sie frei und speichern Sie dann erneut."
+        "privateExercises": "Ein öffentliches Workout darf nur geteilte Übungen enthalten. Diese Übungen sind privat: {{names}}. Entfernen Sie sie aus dem Workout oder geben Sie sie frei und speichern Sie dann erneut."
       },
       "leave": {
         "title": "Ohne Speichern verlassen?",

@@ -3752,7 +3752,7 @@
   },
   "apiErrors": {
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "This workout was changed elsewhere. The list has been refreshed — try again.",
-    "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "A shared workout can only contain shared exercises. Remove the private exercises or make them shared, then save again.",
+    "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "A public workout can only contain shared exercises. Remove the private exercises or make them shared, then save again.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "You can only change your own workouts.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "This workout no longer exists.",
     "WORKOUT_SLOTS_INVALID": "Each EMOM minute or Tabata round must be between 1 and the total number of rounds.",
@@ -4657,7 +4657,7 @@
       },
       "errors": {
         "saveFailed": "Couldn't save the workout. Check the fields and try again.",
-        "privateExercises": "A shared workout can only contain shared exercises. These exercises are private: {{names}}. Remove them from the workout or make them shared, then save again."
+        "privateExercises": "A public workout can only contain shared exercises. These exercises are private: {{names}}. Remove them from the workout or make them shared, then save again."
       },
       "leave": {
         "title": "Leave without saving?",

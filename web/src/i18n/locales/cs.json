@@ -3906,7 +3906,7 @@
   },
   "apiErrors": {
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Seznam jsme obnovili — zkuste to znovu.",
-    "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Sdílený workout může obsahovat jen sdílené cviky. Odeberte soukromé cviky nebo je nasdílejte a pak uložte znovu.",
+    "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Veřejný workout může obsahovat jen sdílené cviky. Odeberte soukromé cviky nebo je nasdílejte a pak uložte znovu.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Tento workout už neexistuje.",
     "WORKOUT_SLOTS_INVALID": "Každá minuta EMOM nebo kolo Tabaty musí být mezi 1 a celkovým počtem kol.",
@@ -4821,7 +4821,7 @@
       },
       "errors": {
         "saveFailed": "Workout se nepodařilo uložit. Zkontrolujte pole a zkuste to znovu.",
-        "privateExercises": "Sdílený workout může obsahovat jen sdílené cviky. Tyto cviky jsou soukromé: {{names}}. Odeberte je z workoutu nebo je nasdílejte a pak uložte znovu."
+        "privateExercises": "Veřejný workout může obsahovat jen sdílené cviky. Tyto cviky jsou soukromé: {{names}}. Odeberte je z workoutu nebo je nasdílejte a pak uložte znovu."
       },
       "leave": {
         "title": "Odejít bez uložení?",
