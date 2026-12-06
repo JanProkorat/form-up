@@ -46,6 +46,31 @@ public class UpdateWorkoutTemplateValidatorTests
     }
 
     [Fact]
+    public void Slots_ShrunkTotalRoundsLeavesSlotOutOfRange_FailsWithSlotsCode()
+    {
+        var req = ValidRequest();
+        req.DefaultFormat = WorkoutFormat.EMOM;
+        req.DefaultFormatConfig = new WodConfig { IntervalSeconds = 60, TotalRounds = 4 };
+        req.DefaultExercises[0].Slots = [1, 5];
+
+        _validator.TestValidate(req).Errors.Should().Contain(e => e.ErrorCode == ErrorCodes.WorkoutSlotsInvalid);
+    }
+
+    [Fact]
+    public void FormatFields_SupersetAndRepRangeAndRestDefaults_AreWired()
+    {
+        var req = ValidRequest();
+        req.RestBetweenSetsSeconds = 700;
+        req.DefaultExercises[0].SupersetGroup = 1;
+        req.DefaultExercises[0].Sets = [new CreateWorkoutTemplateSetRequest { SetNumber = 1, Reps = 8, RepsMax = 6 }];
+
+        var codes = _validator.TestValidate(req).Errors.Select(e => e.ErrorCode).ToList();
+
+        codes.Should().Contain(ErrorCodes.WorkoutSupersetInvalid);
+        codes.Should().Contain(ErrorCodes.OutOfRange);
+    }
+
+    [Fact]
     public void Visibility_UndefinedFails_OmittedPasses()
     {
         var req = ValidRequest();

@@ -50,6 +50,16 @@ public class UpdateSessionTemplateValidatorTests
     }
 
     [Fact]
+    public void Slots_OnSessionTemplate_FailsWithNotAllowedCode()
+    {
+        var req = ValidRequest();
+        req.Workouts[0].Exercises[0].Slots = [1];
+
+        _validator.TestValidate(req).Errors.Should()
+            .Contain(e => e.ErrorCode == ErrorCodes.WorkoutFormatFieldNotAllowed);
+    }
+
+    [Fact]
     public void Name_Empty_FailsWithRequiredCode()
     {
         var req = ValidRequest();
