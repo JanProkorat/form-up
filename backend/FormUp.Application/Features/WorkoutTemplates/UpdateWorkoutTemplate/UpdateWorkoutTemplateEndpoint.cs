@@ -5,6 +5,7 @@ using FastEndpoints;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Extensions;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.WorkoutTemplates.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using Microsoft.AspNetCore.Http;
@@ -34,7 +35,7 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
             s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
             s.Response<ProblemDetails>(StatusCodes.Status403Forbidden, "Readable but owned by another trainer");
             s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "Workout template not found, or another trainer's private template");
-            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Version conflict: the template was modified by another request");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), or a Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES)");
         });
     }
 
@@ -91,6 +92,7 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
             FormatConfig = e.FormatConfig,
             Slots = e.Slots is { Count: > 0 } ? e.Slots.Order().ToList() : null,
             SupersetGroup = e.SupersetGroup,
+            Goal = string.IsNullOrWhiteSpace(e.Goal) ? null : e.Goal.Trim(),
             Sets = e.Sets.Select(s => new ExerciseSet
             {
                 SetNumber = s.SetNumber,
@@ -105,6 +107,14 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
             }).ToList()
         }).ToList();
         template.Visibility = req.Visibility ?? template.Visibility;
+
+        // Nothing is written yet, so the in-memory mutation is discarded on a refusal.
+        if (template.Visibility == LibraryVisibility.Public
+            && await this.TryRefusePrivateExercisesAsync(mongo, template.DefaultExercises, ct))
+        {
+            return;
+        }
+
         template.UpdatedAt = DateTime.UtcNow;
         template.Version += 1;
 
@@ -120,6 +130,9 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
             return;
         }
 
-        await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template, trainerId), ct);
+        var tags = (await TrainingTagLookup.GetTagsByWorkoutIdAsync(mongo, trainerId, [template.ExternalId], ct))
+            .GetValueOrDefault(template.ExternalId);
+
+        await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template, trainerId, tags), ct);
     }
 }

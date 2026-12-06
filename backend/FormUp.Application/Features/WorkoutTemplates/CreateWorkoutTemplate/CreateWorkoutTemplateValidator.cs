@@ -43,7 +43,7 @@ public class CreateWorkoutTemplateValidator : Validator<CreateWorkoutTemplateReq
             x => x.DefaultFormatConfig,
             x => x.RestBetweenSetsSeconds,
             x => x.RestBetweenExercisesSeconds,
-            x => x.DefaultExercises.Select(e => new WorkoutFormatExercise(e.Order, e.Format, e.Slots, e.SupersetGroup)));
+            x => x.DefaultExercises.Select(e => new WorkoutFormatExercise(e.Order, e.Format, e.Slots, e.SupersetGroup, e.Goal)));
 
         RuleFor(x => x.Visibility).IsInEnum();
 

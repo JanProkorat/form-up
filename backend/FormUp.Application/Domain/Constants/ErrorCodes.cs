@@ -405,6 +405,12 @@ public static class ErrorCodes
     /// <summary>A slots, superset or rest-default field is set on a workout format that does not use it.</summary>
     public const string WorkoutFormatFieldNotAllowed = "WORKOUT_FORMAT_FIELD_NOT_ALLOWED";
 
+    /// <summary>A Public workout lists exercises that only their owner can open (visibility Mine).</summary>
+    public const string WorkoutTemplateHasPrivateExercises = "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES";
+
+    /// <summary>An exercise cannot become Mine while one of the caller's Public workouts uses it.</summary>
+    public const string ExerciseUsedInPublicWorkout = "EXERCISE_USED_IN_PUBLIC_WORKOUT";
+
     // ── Training Workouts ────────────────────────────────────────────
     /// <summary>Session workouts list is empty.</summary>
     public const string WorkoutsRequired = "WORKOUTS_REQUIRED";

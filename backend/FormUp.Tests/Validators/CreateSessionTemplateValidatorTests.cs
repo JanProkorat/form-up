@@ -51,6 +51,7 @@ public class CreateSessionTemplateValidatorTests
     [InlineData("Slots")]
     [InlineData("SupersetGroup")]
     [InlineData("RepsMax")]
+    [InlineData("Goal")]
     public void WorkoutTemplateOnlyField_OnSessionTemplate_FailsWithNotAllowedCode(string field)
     {
         var req = ValidRequest();
@@ -64,6 +65,9 @@ public class CreateSessionTemplateValidatorTests
                 break;
             case "SupersetGroup":
                 exercise.SupersetGroup = 1;
+                break;
+            case "Goal":
+                exercise.Goal = "Max calories";
                 break;
             default:
                 exercise.Sets[0].RepsMax = 8;

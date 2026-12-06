@@ -15,6 +15,9 @@ public static class WorkoutFormatRules
     /// <summary>Highest accepted rest default in seconds.</summary>
     private const int MaxRestSeconds = 600;
 
+    /// <summary>Longest accepted Tabata goal, after trimming.</summary>
+    private const int MaxGoalLength = 60;
+
     /// <summary>Most slots one exercise may list.</summary>
     private const int MaxSlotsPerExercise = 100;
 
@@ -66,6 +69,19 @@ public static class WorkoutFormatRules
             .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
             .WithName("Slots")
             .WithMessage("An exercise with its own format cannot have slots.");
+
+        validator.RuleFor(x => x)
+            .Must(x => exercisesSelector(x).All(e => string.IsNullOrWhiteSpace(e.Goal)))
+            .When(x => formatSelector(x) != WorkoutFormat.Tabata)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("Goal")
+            .WithMessage("Goal is only allowed for Tabata workouts.");
+
+        validator.RuleFor(x => x)
+            .Must(x => exercisesSelector(x).All(e => e.Goal is null || e.Goal.Trim().Length <= MaxGoalLength))
+            .WithErrorCode(ErrorCodes.OutOfRange)
+            .WithName("Goal")
+            .WithMessage($"Goal must be at most {MaxGoalLength} characters.");
 
         validator.RuleFor(x => x)
             .Must(x => exercisesSelector(x).All(e => e.Slots is null || e.Slots.Count <= MaxSlotsPerExercise))

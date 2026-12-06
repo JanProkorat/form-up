@@ -68,6 +68,9 @@ public class CreateWorkoutTemplateExerciseRequest
     /// <summary>Superset group number; exercises sharing it form one superset. Standard workouts only.</summary>
     public int? SupersetGroup { get; set; }
 
+    /// <summary>Free-text goal, at most 60 characters. Tabata workouts only; blank is stored as none.</summary>
+    public string? Goal { get; set; }
+
     /// <summary>Planned sets for this exercise.</summary>
     public List<CreateWorkoutTemplateSetRequest> Sets { get; set; } = [];
 }

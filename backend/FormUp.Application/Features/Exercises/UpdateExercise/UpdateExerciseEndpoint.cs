@@ -39,7 +39,7 @@ public class UpdateExerciseEndpoint(IMongoContext mongo, IBlobStorageService blo
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden, "Caller role may not update exercises");
             s.Response(StatusCodes.Status404NotFound, "Exercise not found, or not visible to the caller");
-            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT)");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT), or the exercise cannot become private because one of the caller's Public workouts uses it (EXERCISE_USED_IN_PUBLIC_WORKOUT)");
         });
     }
 
@@ -95,6 +95,14 @@ public class UpdateExerciseEndpoint(IMongoContext mongo, IBlobStorageService blo
         {
             await this.SendProblemAsync(409, ErrorCodes.ExerciseVersionConflict,
                 "Version conflict. The exercise was modified by another request.", ct);
+            return;
+        }
+
+        if (!scope.SystemOnly
+            && exercise.Visibility != ExerciseVisibility.Mine
+            && req.Visibility == ExerciseVisibility.Mine
+            && await TryRefuseUsedInPublicWorkoutAsync(trainerId, req.ExerciseId, ct))
+        {
             return;
         }
 
@@ -169,6 +177,35 @@ public class UpdateExerciseEndpoint(IMongoContext mongo, IBlobStorageService blo
                 .GetValueOrDefault(updated.ExternalId);
 
         await Send.OkAsync(ExerciseSummary.FromDocument(updated, scope, tags: tags), ct);
+    }
+
+    // Making an exercise Mine would leave it unopenable for other coaches inside a Public workout, so
+    // the change is refused. Only the caller's OWN Public workouts count: another coach's Public
+    // workout containing this Shared exercise must not veto the owner's privacy change (known limitation).
+    private async Task<bool> TryRefuseUsedInPublicWorkoutAsync(Guid trainerId, Guid exerciseId, CancellationToken ct)
+    {
+        var filter = Builders<WorkoutTemplate>.Filter.Eq(t => t.OwnerTrainerId, trainerId)
+            & Builders<WorkoutTemplate>.Filter.Eq(t => t.Visibility, LibraryVisibility.Public)
+            & Builders<WorkoutTemplate>.Filter.ElemMatch(
+                t => t.DefaultExercises, e => e.ExerciseExternalId == exerciseId);
+
+        var workouts = await mongo.WorkoutTemplates.Find(filter)
+            .Project(t => new { workoutId = t.ExternalId, name = t.Name })
+            .ToListAsync(ct);
+
+        if (workouts.Count == 0)
+        {
+            return false;
+        }
+
+        await this.SendProblemAsync(
+            409,
+            ErrorCodes.ExerciseUsedInPublicWorkout,
+            "The exercise is used in one of your public workouts, so it cannot become private.",
+            ct,
+            new Dictionary<string, object?> { ["publicWorkouts"] = workouts });
+
+        return true;
     }
 
     // A value equal to the stored one is an echo of an earlier save and stays valid (older documents
