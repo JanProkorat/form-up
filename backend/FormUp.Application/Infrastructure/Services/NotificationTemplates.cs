@@ -147,6 +147,9 @@ public static class NotificationTemplates
             [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
                 new("Payment not requested", "{clientName}'s payment could not be requested: set your bank account in the payment settings."),
 
+            [Key(NotificationType.WorkoutExerciseCopied)] =
+                new("Exercise is no longer shared", "The exercise \"{exerciseName}\" was made private. Your workouts keep a copy of it: {workoutNames}."),
+
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline changes need a look", "{clientName} synced {count} offline action(s) that no longer match the plan \"{planName}\"."),
 
@@ -264,6 +267,9 @@ public static class NotificationTemplates
             [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
                 new("Platba nebyla vyžádána", "Platbu klienta {clientName} se nepodařilo vyžádat: nastavte si bankovní účet v nastavení plateb."),
 
+            [Key(NotificationType.WorkoutExerciseCopied)] =
+                new("Cvik už není sdílený", "Cvik \"{exerciseName}\" byl nastaven jako soukromý. Vaše tréninky si ponechávají jeho kopii: {workoutNames}."),
+
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline změny ke kontrole", "{clientName} nahrál(a) offline akce ({count}), které už neodpovídají jídelníčku \"{planName}\". Podívejte se na ně."),
 
@@ -380,6 +386,9 @@ public static class NotificationTemplates
                 new("Zahlung überfällig", "Die Zahlung von {clientName} über {amount} war am {dueDate} fällig und ist noch offen."),
             [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
                 new("Zahlung nicht angefordert", "Die Zahlung von {clientName} konnte nicht angefordert werden: Hinterlegen Sie Ihr Bankkonto in den Zahlungseinstellungen."),
+
+            [Key(NotificationType.WorkoutExerciseCopied)] =
+                new("Übung wird nicht mehr geteilt", "Die Übung \"{exerciseName}\" wurde auf privat gestellt. Ihre Workouts behalten eine Kopie davon: {workoutNames}."),
 
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline-Änderungen prüfen", "{clientName} hat {count} Offline-Aktion(en) synchronisiert, die nicht mehr zum Plan \"{planName}\" passen. Bitte prüfen Sie diese."),

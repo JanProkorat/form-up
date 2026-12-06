@@ -51,23 +51,36 @@ public class WorkoutTemplateResponse
     /// <summary>The caller's own tags on this template. Empty when none are assigned.</summary>
     public List<TrainingTagDto> Tags { get; set; } = [];
 
+    /// <summary>Exercise snapshots this workout holds. Sent to the owner only; empty for other readers.</summary>
+    public List<WorkoutExerciseCopyDto> ExerciseCopies { get; set; } = [];
+
+    /// <summary>Flags that need the owner's attention. Sent to the owner only; empty for other readers.</summary>
+    public List<WorkoutAttentionDto> Attention { get; set; } = [];
+
     /// <summary>Maps a <see cref="WorkoutTemplate"/> document to the response DTO.</summary>
     public static WorkoutTemplateResponse FromDocument(
-        WorkoutTemplate t, Guid callerId, List<TrainingTagDto>? tags = null) => new()
+        WorkoutTemplate t, Guid callerId, List<TrainingTagDto>? tags = null)
     {
-        TemplateId = t.ExternalId,
-        Name = t.Name,
-        Notes = t.Notes,
-        DefaultFormat = t.DefaultFormat?.ToString(),
-        DefaultFormatConfig = t.DefaultFormatConfig,
-        RestBetweenSetsSeconds = t.RestBetweenSetsSeconds,
-        RestBetweenExercisesSeconds = t.RestBetweenExercisesSeconds,
-        DefaultExercises = t.DefaultExercises,
-        Version = t.Version,
-        CreatedAt = t.CreatedAt,
-        UpdatedAt = t.UpdatedAt,
-        Visibility = t.Visibility,
-        IsOwn = callerId != Guid.Empty && t.OwnerTrainerId == callerId,
-        Tags = tags ?? []
-    };
+        var isOwn = callerId != Guid.Empty && t.OwnerTrainerId == callerId;
+
+        return new()
+        {
+            TemplateId = t.ExternalId,
+            Name = t.Name,
+            Notes = t.Notes,
+            DefaultFormat = t.DefaultFormat?.ToString(),
+            DefaultFormatConfig = t.DefaultFormatConfig,
+            RestBetweenSetsSeconds = t.RestBetweenSetsSeconds,
+            RestBetweenExercisesSeconds = t.RestBetweenExercisesSeconds,
+            DefaultExercises = t.DefaultExercises,
+            Version = t.Version,
+            CreatedAt = t.CreatedAt,
+            UpdatedAt = t.UpdatedAt,
+            Visibility = t.Visibility,
+            IsOwn = isOwn,
+            Tags = tags ?? [],
+            ExerciseCopies = isOwn ? t.ExerciseCopies.Select(WorkoutExerciseCopyDto.FromDocument).ToList() : [],
+            Attention = isOwn ? t.Attention.Select(WorkoutAttentionDto.FromDocument).ToList() : []
+        };
+    }
 }

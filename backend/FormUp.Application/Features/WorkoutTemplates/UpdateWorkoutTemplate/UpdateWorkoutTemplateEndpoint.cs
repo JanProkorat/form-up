@@ -108,6 +108,11 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
         }).ToList();
         template.Visibility = req.Visibility ?? template.Visibility;
 
+        // A copy lives only while a row still uses it; saving the workout is the owner's review.
+        var referencedIds = template.DefaultExercises.Select(e => e.ExerciseExternalId).ToHashSet();
+        template.ExerciseCopies = template.ExerciseCopies.Where(copy => referencedIds.Contains(copy.CopyId)).ToList();
+        template.Attention = [];
+
         // Nothing is written yet, so the in-memory mutation is discarded on a refusal.
         if (template.Visibility == LibraryVisibility.Public
             && await this.TryRefusePrivateExercisesAsync(mongo, template.DefaultExercises, ct))

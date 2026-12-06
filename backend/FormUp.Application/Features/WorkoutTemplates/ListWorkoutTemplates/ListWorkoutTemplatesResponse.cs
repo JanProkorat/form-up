@@ -64,6 +64,9 @@ public class WorkoutTemplateListItem
     /// <summary>Full name of the owning trainer. Null for the caller's own templates.</summary>
     public string? OwnerName { get; set; }
 
+    /// <summary>True when the calling owner has unread exercise-change flags on this workout. Always false for other trainers' workouts.</summary>
+    public bool NeedsAttention { get; set; }
+
     /// <summary>Optimistic concurrency version, needed to delete or update.</summary>
     public int Version { get; set; }
 
