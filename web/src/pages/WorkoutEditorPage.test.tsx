@@ -42,7 +42,7 @@ function renderEditor() {
   return renderWithProviders(
     [
       { path: '/workouts/:templateId', element: <WorkoutEditorPage /> },
-      { path: '/workouts', element: <p>Workouts library</p> },
+      { path: '/workouts', element: <div data-testid="library-route" /> },
     ],
     { ...trainer, initialEntries: [ROUTE] },
   );
