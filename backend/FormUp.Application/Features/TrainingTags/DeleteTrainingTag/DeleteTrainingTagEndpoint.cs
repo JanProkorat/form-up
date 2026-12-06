@@ -67,6 +67,11 @@ internal sealed class DeleteTrainingTagEndpoint(IMongoContext mongo) : Endpoint<
             Builders<TrainingTagAssignment>.Update.Pull(a => a.TagIds, req.TagId),
             cancellationToken: ct);
 
+        await mongo.WorkoutTagAssignments.UpdateManyAsync(
+            a => a.OwnerUserId == ownerUserId && a.TagIds.Contains(req.TagId),
+            Builders<WorkoutTagAssignment>.Update.Pull(a => a.TagIds, req.TagId),
+            cancellationToken: ct);
+
         await Send.NoContentAsync(ct);
     }
 }

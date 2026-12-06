@@ -22,6 +22,9 @@ public class CreateWorkoutTemplateRequest
 
     /// <summary>Default exercises to pre-populate when applying this template.</summary>
     public List<CreateWorkoutTemplateExerciseRequest> DefaultExercises { get; set; } = [];
+
+    /// <summary>Who may read the template. Private when omitted.</summary>
+    public LibraryVisibility Visibility { get; set; } = LibraryVisibility.Private;
 }
 
 /// <summary>

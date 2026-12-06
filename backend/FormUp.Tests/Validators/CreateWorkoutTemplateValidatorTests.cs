@@ -42,6 +42,15 @@ public class CreateWorkoutTemplateValidatorTests
     }
 
     [Fact]
+    public void Visibility_Undefined_FailsValidation()
+    {
+        var req = ValidRequest();
+        req.Visibility = (LibraryVisibility)99;
+
+        _validator.TestValidate(req).ShouldHaveValidationErrorFor(x => x.Visibility);
+    }
+
+    [Fact]
     public void Name_Empty_FailsValidation()
     {
         var req = ValidRequest();

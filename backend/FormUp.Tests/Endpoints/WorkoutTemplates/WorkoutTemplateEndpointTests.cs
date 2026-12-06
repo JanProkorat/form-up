@@ -22,7 +22,9 @@ namespace FormUp.Tests.Endpoints.WorkoutTemplates;
 
 /// <summary>
 /// Unit tests for WorkoutTemplate CRUD endpoints:
-/// Create, Get, List, Update, Delete — plus ownership isolation and optimistic-concurrency (409).
+/// Create, Get, Update, Delete — plus ownership isolation and optimistic-concurrency (409).
+/// The mocked collection ignores filters, so list and visibility filtering live in
+/// <see cref="WorkoutTemplateVisibilityIntegrationTests"/>.
 /// </summary>
 public class WorkoutTemplateEndpointTests
 {
@@ -128,9 +130,6 @@ public class WorkoutTemplateEndpointTests
 
     private GetWorkoutTemplateEndpoint CreateGetEndpoint(IMongoContext mongo, MemoryStream? responseBody = null) =>
         Factory.Create<GetWorkoutTemplateEndpoint>(TrainerAuth(responseBody), mongo);
-
-    private ListWorkoutTemplatesEndpoint CreateListEndpoint(IMongoContext mongo) =>
-        Factory.Create<ListWorkoutTemplatesEndpoint>(TrainerAuth(), mongo);
 
     private UpdateWorkoutTemplateEndpoint CreateUpdateEndpoint(IMongoContext mongo, MemoryStream? responseBody = null) =>
         Factory.Create<UpdateWorkoutTemplateEndpoint>(TrainerAuth(responseBody), mongo);
@@ -249,32 +248,6 @@ public class WorkoutTemplateEndpointTests
         using var doc = await JsonDocument.ParseAsync(responseBody);
         doc.RootElement.GetProperty("errorCode").GetString()
             .Should().Be(ErrorCodes.WorkoutTemplateNotFound);
-    }
-
-    // ── LIST ──────────────────────────────────────────────────────────────────
-
-    [Fact]
-    public async Task List_ReturnsOnlyOwnedTemplatesUnderOwnTemplates()
-    {
-        var t1 = MakeTemplate();
-        t1.Name = "Block A";
-        var t2 = MakeTemplate();
-        t2.Name = "Block B";
-
-        // The WorkoutTemplate mongo mock returns whatever list is provided regardless of the
-        // query filter (matching the codebase's established test convention — see
-        // CreateMockCollection); own-template scoping via OwnerTrainerId happens at the Mongo
-        // query level in production and is unchanged by this issue. This test proves the
-        // response wrapper still surfaces the caller's own templates under OwnTemplates.
-        var mongo = CreateMockMongo([t1, t2]);
-        var ep = CreateListEndpoint(mongo);
-
-        var req = new ListWorkoutTemplatesRequest { Page = 1, PageSize = 20 };
-        await ep.HandleAsync(req, TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(200);
-        ep.Response.OwnTemplates.Should().HaveCount(2);
-        ep.Response.OwnTemplates.Select(r => r.Name).Should().Contain(["Block A", "Block B"]);
     }
 
     // ── UPDATE ────────────────────────────────────────────────────────────────
@@ -434,7 +407,7 @@ public class WorkoutTemplateEndpointTests
         var mongo = CreateMockMongo([template]);
         var ep = CreateDeleteEndpoint(mongo);
 
-        var req = new DeleteWorkoutTemplateRequest { TemplateId = template.ExternalId };
+        var req = new DeleteWorkoutTemplateRequest { TemplateId = template.ExternalId, Version = 1 };
         await ep.HandleAsync(req, TestContext.Current.CancellationToken);
 
         ep.HttpContext.Response.StatusCode.Should().Be(204);

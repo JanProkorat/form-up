@@ -28,10 +28,13 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Update workout template";
-            s.Description = "Replaces name, format, and default exercises. Uses optimistic concurrency via the Version field. Another trainer's template returns 404, identical to a genuinely missing template, and is checked before the version comparison.";
-            s.Responses[StatusCodes.Status200OK] = "Updated workout template";
-            s.Responses[StatusCodes.Status404NotFound] = "Workout template not found, or not owned by the caller";
-            s.Responses[StatusCodes.Status409Conflict] = "Version conflict — the template was modified by another request";
+            s.Description = "Replaces name, format, default exercises and optionally visibility. Uses optimistic concurrency via the Version field. Another trainer's private template returns 404, identical to a genuinely missing template; their public template returns 403. Both are checked before the version comparison.";
+            s.Response<WorkoutTemplateResponse>(StatusCodes.Status200OK, "Updated workout template");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status403Forbidden, "Readable but owned by another trainer");
+            s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "Workout template not found, or another trainer's private template");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Version conflict: the template was modified by another request");
         });
     }
 
@@ -47,28 +50,25 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
 
         var trainerId = Guid.Parse(userId);
 
-        // Load
-        using var cursor = await mongo.WorkoutTemplates.FindAsync(
-            Builders<WorkoutTemplate>.Filter.Eq(t => t.ExternalId, req.TemplateId),
-            cancellationToken: ct);
-        var template = await cursor.FirstOrDefaultAsync(ct);
+        var template = await WorkoutTemplateAccess.FindByExternalIdAsync(mongo, req.TemplateId, ct);
 
-        // Existence + ownership check — collapsed into one 404 so a non-owner cannot
-        // distinguish "not yours" from "does not exist" (see WorkoutTemplateErrors remarks).
-        // Must run before the Version comparison below: otherwise a non-owner could read a
-        // version oracle off a 400 vs. 404 split.
-        if (template is null || template.OwnerTrainerId != trainerId)
+        if (template is null)
         {
-            await this.SendProblemAsync(404, ErrorCodes.WorkoutTemplateNotFound, WorkoutTemplateErrors.NotFoundDetail, ct);
+            await this.SendLibraryNotFoundAsync(WorkoutTemplateErrors.Denial, ct);
             return;
         }
 
-        // Optimistic concurrency — check version before mutating. 409, not the 400
-        // ThrowErrorWithCode hardcodes — every sibling library slice returns 409 for the
-        // equivalent conflict (#939).
+        // Another trainer's private template is a 404, their public one a 403. The denial must
+        // run before the version comparison below, or a non-owner could read a version oracle.
+        if (await this.TryDenyWriteAsync(
+                trainerId, template.OwnerTrainerId, template.Visibility, WorkoutTemplateErrors.Denial, ct))
+        {
+            return;
+        }
+
         if (template.Version != req.Version)
         {
-            await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict, "Version conflict. The template was modified by another request.", ct);
+            await this.SendLibraryVersionConflictAsync(WorkoutTemplateErrors.Denial, ct);
             return;
         }
 
@@ -99,6 +99,7 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
                 RestSeconds = s.RestSeconds
             }).ToList()
         }).ToList();
+        template.Visibility = req.Visibility ?? template.Visibility;
         template.UpdatedAt = DateTime.UtcNow;
         template.Version += 1;
 
@@ -110,10 +111,10 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
 
         if (result.ModifiedCount == 0)
         {
-            await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict, "Version conflict. The template was modified by another request.", ct);
+            await this.SendLibraryVersionConflictAsync(WorkoutTemplateErrors.Denial, ct);
             return;
         }
 
-        await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template), ct);
+        await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template, trainerId), ct);
     }
 }

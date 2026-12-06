@@ -583,6 +583,23 @@ public class MongoIndexInitializer : IHostedService
 
         await _mongo.TrainingTagAssignments.Indexes.CreateManyAsync(
             [assignmentOwnerExerciseIndex, assignmentOwnerTagsIndex], ct);
+
+        // Workout tags live in their own collection: the exercise assignment index above is unique
+        // on (ownerUserId, exerciseExternalId) and cannot hold workout rows.
+        var workoutAssignmentOwnerWorkoutIndex = new CreateIndexModel<WorkoutTagAssignment>(
+            Builders<WorkoutTagAssignment>.IndexKeys
+                .Ascending(a => a.OwnerUserId)
+                .Ascending(a => a.WorkoutExternalId),
+            new CreateIndexOptions { Name = "idx_workouttagassignment_ownerUserId_workoutExternalId", Unique = true });
+
+        var workoutAssignmentOwnerTagsIndex = new CreateIndexModel<WorkoutTagAssignment>(
+            Builders<WorkoutTagAssignment>.IndexKeys
+                .Ascending(a => a.OwnerUserId)
+                .Ascending(a => a.TagIds),
+            new CreateIndexOptions { Name = "idx_workouttagassignment_ownerUserId_tagIds" });
+
+        await _mongo.WorkoutTagAssignments.Indexes.CreateManyAsync(
+            [workoutAssignmentOwnerWorkoutIndex, workoutAssignmentOwnerTagsIndex], ct);
     }
 
     /// <summary>

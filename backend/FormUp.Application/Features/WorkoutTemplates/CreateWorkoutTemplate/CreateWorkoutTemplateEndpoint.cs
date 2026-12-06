@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.WorkoutTemplates.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
+using Microsoft.AspNetCore.Http;
 
 namespace FormUp.Application.Features.WorkoutTemplates.CreateWorkoutTemplate;
 
@@ -25,7 +26,10 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Create workout template";
-            s.Description = "Creates a new reusable training workout template owned by the calling trainer.";
+            s.Description = "Creates a new reusable training workout template owned by the calling trainer. Private unless visibility says Public.";
+            s.Response<WorkoutTemplateResponse>(StatusCodes.Status201Created, "Created workout template");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
         });
     }
 
@@ -74,13 +78,14 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
             }).ToList(),
             CreatedAt = now,
             UpdatedAt = now,
-            Version = 1
+            Version = 1,
+            Visibility = req.Visibility
         };
 
         await mongo.WorkoutTemplates.InsertOneAsync(template, cancellationToken: ct);
 
         await HttpContext.Response.SendAsync(
-            WorkoutTemplateResponse.FromDocument(template),
+            WorkoutTemplateResponse.FromDocument(template, trainerId),
             201,
             cancellation: ct);
     }

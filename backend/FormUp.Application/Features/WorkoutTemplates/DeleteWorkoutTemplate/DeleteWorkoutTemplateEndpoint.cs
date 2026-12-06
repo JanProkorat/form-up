@@ -28,9 +28,13 @@ public class DeleteWorkoutTemplateEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Delete workout template";
-            s.Description = "Permanently deletes a workout template. Another trainer's template returns 404, identical to a genuinely missing template.";
-            s.Responses[StatusCodes.Status204NoContent] = "Workout template deleted";
-            s.Responses[StatusCodes.Status404NotFound] = "Workout template not found, or not owned by the caller";
+            s.Description = "Permanently deletes a workout template the caller owns. Takes the expected version as the version query parameter. Another trainer's private template returns 404, identical to a genuinely missing template; another trainer's public template returns 403.";
+            s.Response(StatusCodes.Status204NoContent, "Workout template deleted");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Missing or invalid version");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status403Forbidden, "Readable but owned by another trainer");
+            s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "Workout template not found, or another trainer's private template");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Version conflict: the template was modified by another request");
         });
     }
 
@@ -46,21 +50,41 @@ public class DeleteWorkoutTemplateEndpoint(IMongoContext mongo)
 
         var trainerId = Guid.Parse(userId);
 
-        // Load to verify ownership before deleting
-        using var cursor = await mongo.WorkoutTemplates.FindAsync(
-            Builders<WorkoutTemplate>.Filter.Eq(t => t.ExternalId, req.TemplateId),
-            cancellationToken: ct);
-        var template = await cursor.FirstOrDefaultAsync(ct);
+        var template = await WorkoutTemplateAccess.FindByExternalIdAsync(mongo, req.TemplateId, ct);
 
-        if (template is null || template.OwnerTrainerId != trainerId)
+        if (template is null)
         {
-            await this.SendProblemAsync(404, ErrorCodes.WorkoutTemplateNotFound, WorkoutTemplateErrors.NotFoundDetail, ct);
+            await this.SendLibraryNotFoundAsync(WorkoutTemplateErrors.Denial, ct);
             return;
         }
 
-        await mongo.WorkoutTemplates.DeleteOneAsync(
-            Builders<WorkoutTemplate>.Filter.Eq(t => t.ExternalId, req.TemplateId),
+        // The denial runs before the version comparison so a non-owner learns nothing from the 409.
+        if (await this.TryDenyWriteAsync(
+                trainerId, template.OwnerTrainerId, template.Visibility, WorkoutTemplateErrors.Denial, ct))
+        {
+            return;
+        }
+
+        if (template.Version != req.Version)
+        {
+            await this.SendLibraryVersionConflictAsync(WorkoutTemplateErrors.Denial, ct);
+            return;
+        }
+
+        var deleted = await mongo.WorkoutTemplates.DeleteOneAsync(
+            Builders<WorkoutTemplate>.Filter.Eq(t => t.ExternalId, req.TemplateId)
+            & Builders<WorkoutTemplate>.Filter.Eq(t => t.Version, req.Version),
             cancellationToken: ct);
+
+        if (deleted.DeletedCount == 0)
+        {
+            await this.SendLibraryVersionConflictAsync(WorkoutTemplateErrors.Denial, ct);
+            return;
+        }
+
+        // Tag assignments of every trainer who tagged this workout are now dangling.
+        await mongo.WorkoutTagAssignments.DeleteManyAsync(
+            a => a.WorkoutExternalId == req.TemplateId, ct);
 
         await Send.NoContentAsync(ct);
     }

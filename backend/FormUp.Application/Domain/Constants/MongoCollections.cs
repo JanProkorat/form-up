@@ -123,6 +123,12 @@ public static class MongoCollections
     public const string TrainingTagAssignments = "trainingTagAssignments";
 
     /// <summary>
+    /// Per-owner, per-workout tag assignment collection — one document per
+    /// (ownerUserId, workoutExternalId) pair.
+    /// </summary>
+    public const string WorkoutTagAssignments = "workoutTagAssignments";
+
+    /// <summary>
     /// Shopping-list tick documents — one per (client, plan, week number, food).
     /// </summary>
     public const string ShoppingListTicks = "shoppingListTicks";

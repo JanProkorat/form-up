@@ -36,6 +36,8 @@ public class CreateWorkoutTemplateValidator : Validator<CreateWorkoutTemplateReq
 
         TrainingContentRuleSet.ApplyFormatConfigRules(this, x => x.DefaultFormat, x => x.DefaultFormatConfig, "Workout");
 
+        RuleFor(x => x.Visibility).IsInEnum();
+
         RuleFor(x => x.DefaultExercises)
             .Must(exercises => exercises.Count <= 30).WithMessage("A template may not have more than 30 exercises.");
 

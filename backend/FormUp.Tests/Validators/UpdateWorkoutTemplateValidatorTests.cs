@@ -46,6 +46,18 @@ public class UpdateWorkoutTemplateValidatorTests
     }
 
     [Fact]
+    public void Visibility_UndefinedFails_OmittedPasses()
+    {
+        var req = ValidRequest();
+        req.Visibility = (LibraryVisibility)99;
+
+        _validator.TestValidate(req).ShouldHaveValidationErrorFor(x => x.Visibility);
+
+        req.Visibility = null;
+        _validator.TestValidate(req).ShouldNotHaveValidationErrorFor(x => x.Visibility);
+    }
+
+    [Fact]
     public void TemplateId_Empty_FailsValidation()
     {
         var req = ValidRequest();
