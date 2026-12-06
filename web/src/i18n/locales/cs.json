@@ -4629,6 +4629,16 @@
         "remove": "Odebrat ze všech workoutů",
         "cancel": "Nejdřív upravit workouty"
       },
+      "deleteWorkoutsDialog": {
+        "title": "Tento cvik používáte ve workoutech",
+        "description": "Cvik „{{name}}“ se chystáte smazat, ale používají ho tyto vaše workouty. Vyberte, co s nimi bude.",
+        "workouts": "Workouty s tímto cvikem",
+        "public": "Veřejný",
+        "keepCopy": "Ponechat kopii ve workoutech",
+        "keepCopyHint": "Veřejné workouty se změní na soukromé.",
+        "remove": "Odebrat ze všech workoutů",
+        "cancel": "Zrušit"
+      },
       "media": {
         "section": "Video a obrázek",
         "video": {
@@ -4753,7 +4763,7 @@
       "banner": {
         "copied": "Cvik „{{name}}“ už nemáte k dispozici. Tento workout si ponechává jeho kopii.",
         "madePrivate": "Tento workout se přesunul do Moje knihovny, protože cvik „{{name}}“ je teď soukromý.",
-        "removed": "Cvik „{{name}}“ byl z tohoto workoutu odebrán, protože je teď soukromý.",
+        "removed": "Cvik „{{name}}“ byl z tohoto workoutu odebrán.",
         "other": "Cvik v tomto workoutu se změnil: „{{name}}“.",
         "dismiss": "Skrýt"
       }

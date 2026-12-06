@@ -4469,6 +4469,16 @@
         "remove": "Remove from all workouts",
         "cancel": "Edit the workouts first"
       },
+      "deleteWorkoutsDialog": {
+        "title": "Your workouts use this exercise",
+        "description": "\"{{name}}\" is about to be deleted, but these workouts of yours use it. Choose what happens to them.",
+        "workouts": "Workouts using this exercise",
+        "public": "Public",
+        "keepCopy": "Keep a copy in my workouts",
+        "keepCopyHint": "Public workouts become private.",
+        "remove": "Remove from all workouts",
+        "cancel": "Cancel"
+      },
       "media": {
         "section": "Video & picture",
         "video": {
@@ -4589,7 +4599,7 @@
       "banner": {
         "copied": "\"{{name}}\" is no longer available to you. This workout keeps a copy of it.",
         "madePrivate": "This workout moved to My library because \"{{name}}\" is now private.",
-        "removed": "\"{{name}}\" was removed from this workout because it is now private.",
+        "removed": "\"{{name}}\" was removed from this workout.",
         "other": "An exercise in this workout changed: \"{{name}}\".",
         "dismiss": "Dismiss"
       }

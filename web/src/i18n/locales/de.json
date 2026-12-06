@@ -4468,6 +4468,16 @@
         "remove": "Aus allen Workouts entfernen",
         "cancel": "Workouts zuerst bearbeiten"
       },
+      "deleteWorkoutsDialog": {
+        "title": "Ihre Workouts verwenden diese Übung",
+        "description": "Die Übung „{{name}}“ soll gelöscht werden, aber diese Workouts von Ihnen verwenden sie. Legen Sie fest, was mit ihnen geschieht.",
+        "workouts": "Workouts mit dieser Übung",
+        "public": "Öffentlich",
+        "keepCopy": "Kopie in meinen Workouts behalten",
+        "keepCopyHint": "Öffentliche Workouts werden privat.",
+        "remove": "Aus allen Workouts entfernen",
+        "cancel": "Abbrechen"
+      },
       "media": {
         "section": "Video & Bild",
         "video": {
@@ -4588,7 +4598,7 @@
       "banner": {
         "copied": "Die Übung „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Dieses Workout behält eine Kopie davon.",
         "madePrivate": "Dieses Workout wurde in Meine Bibliothek verschoben, weil die Übung „{{name}}“ jetzt privat ist.",
-        "removed": "Die Übung „{{name}}“ wurde aus diesem Workout entfernt, weil sie jetzt privat ist.",
+        "removed": "Die Übung „{{name}}“ wurde aus diesem Workout entfernt.",
         "other": "Eine Übung in diesem Workout hat sich geändert: „{{name}}“.",
         "dismiss": "Ausblenden"
       }

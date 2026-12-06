@@ -13,6 +13,7 @@ import {
   ExerciseSortDirection,
   ExerciseSortField as ApiSortField,
   type CreateExerciseRequest,
+  type PublicWorkoutResolution,
   type UpdateExerciseRequest,
 } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
@@ -106,13 +107,23 @@ export function useSaveWorkoutExerciseCopy() {
 export function useDeleteExercise() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ exerciseId, version }: { exerciseId: string; version: number }) => deleteExercise(exerciseId, version),
+    mutationFn: ({
+      exerciseId,
+      version,
+      resolution,
+    }: {
+      exerciseId: string;
+      version: number;
+      resolution?: PublicWorkoutResolution;
+    }) => deleteExercise(exerciseId, version, resolution),
     onSuccess: (_data, { exerciseId }) => {
       // Skip the deleted exercise's own detail: the drawer still observes it, and a refetch would 404.
       queryClient.invalidateQueries({
         queryKey: ['exercises'],
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === exerciseId),
       });
+      // Workouts that held the exercise were relinked or changed, so their lists and attention highlights refetch.
+      queryClient.invalidateQueries({ queryKey: ['workouts'] });
     },
   });
 }

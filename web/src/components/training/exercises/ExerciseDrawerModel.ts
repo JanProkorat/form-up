@@ -279,6 +279,39 @@ export function publicWorkoutsOf(error: unknown): PublicWorkoutRef[] | null {
   return workouts.length > 0 ? workouts : null;
 }
 
+/** A workout of the caller that uses an exercise being deleted. */
+export interface WorkoutUsingExercise extends PublicWorkoutRef {
+  isPublic: boolean;
+}
+
+export const EXERCISE_USED_IN_WORKOUTS = 'EXERCISE_USED_IN_WORKOUTS';
+
+/**
+ * The workouts a refused delete names, or null when the error is another one or the list is missing or unusable
+ * (the caller then shows the generic delete-failed toast instead of an empty prompt).
+ */
+export function workoutsUsingExerciseOf(error: unknown): WorkoutUsingExercise[] | null {
+  if (getErrorCode(error) !== EXERCISE_USED_IN_WORKOUTS) {
+    return null;
+  }
+  const list = getProblemBody(error)?.workouts;
+  if (!Array.isArray(list)) {
+    return null;
+  }
+  const workouts: WorkoutUsingExercise[] = [];
+  for (const entry of list as unknown[]) {
+    if (typeof entry !== 'object' || entry === null) {
+      return null;
+    }
+    const { workoutId, name, isPublic } = entry as { workoutId?: unknown; name?: unknown; isPublic?: unknown };
+    if (typeof workoutId !== 'string' || workoutId === '' || typeof name !== 'string' || typeof isPublic !== 'boolean') {
+      return null;
+    }
+    workouts.push({ workoutId, name, isPublic });
+  }
+  return workouts.length > 0 ? workouts : null;
+}
+
 export function sameIds(a: string[], b: string[]): boolean {
   return a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
 }

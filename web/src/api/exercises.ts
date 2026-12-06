@@ -16,6 +16,7 @@ import type {
   GenerateUploadUrlResponse,
   GetCustomExercisesResponse,
   MuscleGroup,
+  PublicWorkoutResolution,
   SaveWorkoutExerciseCopyResponse,
   UpdateExerciseRequest,
 } from '@/api/generated';
@@ -84,8 +85,12 @@ export async function updateExercise(exerciseId: string, request: UpdateExercise
 }
 
 /** Delete a custom exercise (soft delete, Trainer only). Requires the last-seen version. */
-export async function deleteExercise(exerciseId: string, version: number): Promise<void> {
-  await apiClient.deleteExerciseEndpoint(exerciseId, version);
+export async function deleteExercise(
+  exerciseId: string,
+  version: number,
+  publicWorkoutResolution?: PublicWorkoutResolution,
+): Promise<void> {
+  await apiClient.deleteExerciseEndpoint(exerciseId, version, publicWorkoutResolution);
 }
 
 /**
