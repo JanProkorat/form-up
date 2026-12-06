@@ -4597,7 +4597,7 @@
       "dismissFailed": "Die Hinweise konnten nicht ausgeblendet werden. Bitte versuchen Sie es erneut.",
       "banner": {
         "copied": "Die Übung „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Dieses Workout behält eine Kopie davon.",
-        "madePrivate": "Dieses Workout wurde in Meine Bibliothek verschoben, weil die Übung „{{name}}“ jetzt privat ist.",
+        "madePrivate": "Dieses Workout wurde in Meine Bibliothek verschoben, weil es eine Kopie der Übung „{{name}}“ enthält.",
         "removed": "Die Übung „{{name}}“ wurde aus diesem Workout entfernt.",
         "other": "Eine Übung in diesem Workout hat sich geändert: „{{name}}“.",
         "dismiss": "Ausblenden"

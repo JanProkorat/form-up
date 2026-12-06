@@ -4598,7 +4598,7 @@
       "dismissFailed": "Couldn't dismiss the notes. Please try again.",
       "banner": {
         "copied": "\"{{name}}\" is no longer available to you. This workout keeps a copy of it.",
-        "madePrivate": "This workout moved to My library because \"{{name}}\" is now private.",
+        "madePrivate": "This workout moved to My library because it holds a copy of \"{{name}}\".",
         "removed": "\"{{name}}\" was removed from this workout.",
         "other": "An exercise in this workout changed: \"{{name}}\".",
         "dismiss": "Dismiss"

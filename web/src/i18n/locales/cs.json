@@ -4762,7 +4762,7 @@
       "dismissFailed": "Poznámky se nepodařilo skrýt. Zkuste to prosím znovu.",
       "banner": {
         "copied": "Cvik „{{name}}“ už nemáte k dispozici. Tento workout si ponechává jeho kopii.",
-        "madePrivate": "Tento workout se přesunul do Moje knihovny, protože cvik „{{name}}“ je teď soukromý.",
+        "madePrivate": "Tento workout se přesunul do Moje knihovny, protože obsahuje kopii cviku „{{name}}“.",
         "removed": "Cvik „{{name}}“ byl z tohoto workoutu odebrán.",
         "other": "Cvik v tomto workoutu se změnil: „{{name}}“.",
         "dismiss": "Skrýt"

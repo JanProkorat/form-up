@@ -491,7 +491,7 @@ describe('WorkoutEditorPage', () => {
       const banner = await screen.findByTestId('workout-attention-banner');
       expect(within(banner).getAllByRole('listitem').map((line) => line.textContent)).toEqual([
         '"Bench" is no longer available to you. This workout keeps a copy of it.',
-        'This workout moved to My library because "Squat" is now private.',
+        'This workout moved to My library because it holds a copy of "Squat".',
         '"Curl" was removed from this workout.',
       ]);
 
