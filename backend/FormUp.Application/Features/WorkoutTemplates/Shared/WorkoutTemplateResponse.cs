@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Services;
 
 namespace FormUp.Application.Features.WorkoutTemplates.Shared;
 
@@ -47,8 +48,12 @@ public class WorkoutTemplateResponse
     /// <summary>True when the calling trainer owns this template.</summary>
     public bool IsOwn { get; set; }
 
+    /// <summary>The caller's own tags on this template. Empty when none are assigned.</summary>
+    public List<TrainingTagDto> Tags { get; set; } = [];
+
     /// <summary>Maps a <see cref="WorkoutTemplate"/> document to the response DTO.</summary>
-    public static WorkoutTemplateResponse FromDocument(WorkoutTemplate t, Guid callerId) => new()
+    public static WorkoutTemplateResponse FromDocument(
+        WorkoutTemplate t, Guid callerId, List<TrainingTagDto>? tags = null) => new()
     {
         TemplateId = t.ExternalId,
         Name = t.Name,
@@ -62,6 +67,7 @@ public class WorkoutTemplateResponse
         CreatedAt = t.CreatedAt,
         UpdatedAt = t.UpdatedAt,
         Visibility = t.Visibility,
-        IsOwn = callerId != Guid.Empty && t.OwnerTrainerId == callerId
+        IsOwn = callerId != Guid.Empty && t.OwnerTrainerId == callerId,
+        Tags = tags ?? []
     };
 }

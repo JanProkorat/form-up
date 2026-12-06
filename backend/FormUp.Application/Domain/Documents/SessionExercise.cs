@@ -92,6 +92,14 @@ public class SessionExercise
     public int? SupersetGroup { get; set; }
 
     /// <summary>
+    /// Free-text goal of a Tabata exercise (for example "Max calories"). Null when not set. Only
+    /// workout templates with a Tabata default format use it.
+    /// </summary>
+    [BsonElement("goal")]
+    [BsonIgnoreIfNull]
+    public string? Goal { get; set; }
+
+    /// <summary>
     /// Planned sets for this exercise.
     /// </summary>
     [BsonElement("sets")]

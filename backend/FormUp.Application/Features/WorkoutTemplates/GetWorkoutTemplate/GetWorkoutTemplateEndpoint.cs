@@ -3,6 +3,7 @@ using FastEndpoints;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Extensions;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.WorkoutTemplates.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using Microsoft.AspNetCore.Http;
@@ -58,6 +59,9 @@ public class GetWorkoutTemplateEndpoint(IMongoContext mongo)
             return;
         }
 
-        await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template, trainerId), ct);
+        var tags = (await TrainingTagLookup.GetTagsByWorkoutIdAsync(mongo, trainerId, [template.ExternalId], ct))
+            .GetValueOrDefault(template.ExternalId);
+
+        await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template, trainerId, tags), ct);
     }
 }

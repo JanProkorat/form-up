@@ -30,6 +30,7 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
             s.Response<WorkoutTemplateResponse>(StatusCodes.Status201Created, "Created workout template");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "A Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES)");
         });
     }
 
@@ -68,6 +69,7 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
                 FormatConfig = e.FormatConfig,
                 Slots = e.Slots is { Count: > 0 } ? e.Slots.Order().ToList() : null,
                 SupersetGroup = e.SupersetGroup,
+                Goal = string.IsNullOrWhiteSpace(e.Goal) ? null : e.Goal.Trim(),
                 Sets = e.Sets.Select(s => new ExerciseSet
                 {
                     SetNumber = s.SetNumber,
@@ -86,6 +88,12 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
             Version = 1,
             Visibility = req.Visibility
         };
+
+        if (req.Visibility == LibraryVisibility.Public
+            && await this.TryRefusePrivateExercisesAsync(mongo, template.DefaultExercises, ct))
+        {
+            return;
+        }
 
         await mongo.WorkoutTemplates.InsertOneAsync(template, cancellationToken: ct);
 

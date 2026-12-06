@@ -150,6 +150,12 @@ internal static class SessionTemplateRuleSet
             .WithMessage("Slots are not supported on session templates.");
 
         validator.RuleFor(x => x)
+            .Must(x => AllExercises(workoutsFunc(x), standaloneExercisesFunc(x)).All(e => e.Goal is null))
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("Goal")
+            .WithMessage("Goal is not supported on session templates.");
+
+        validator.RuleFor(x => x)
             .Must(x => AllExercises(workoutsFunc(x), standaloneExercisesFunc(x)).All(e => e.SupersetGroup is null))
             .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
             .WithName("SupersetGroup")
