@@ -21,18 +21,14 @@ namespace FormUp.Application.Features.Exercises.UpdateExercise;
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
 /// <param name="blobStorage">Blob storage service, used to validate uploaded media URLs.</param>
-/// <param name="notificationService">Tells other coaches their workouts now hold a copy.</param>
-/// <param name="logger">Logger for the non-fatal notification step.</param>
+/// <param name="copier">Resolves the owner's workouts and copies the exercise into other coaches' workouts.</param>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.Refuse)]
 public class UpdateExerciseEndpoint(
     IMongoContext mongo,
     IBlobStorageService blobStorage,
-    INotificationService notificationService,
-    ILogger<UpdateExerciseEndpoint> logger)
+    IExerciseWorkoutCopier copier)
     : Endpoint<UpdateExerciseRequest, ExerciseSummary>
 {
-    private const int MaxWorkoutWriteAttempts = 3;
-
     /// <inheritdoc />
     public override void Configure()
     {
@@ -182,7 +178,7 @@ public class UpdateExerciseEndpoint(
 
         if (becomesPrivate)
         {
-            await CopyIntoOtherCoachesWorkoutsAsync(exercise, trainerId, ct);
+            await copier.CopyIntoOtherCoachesWorkoutsAsync(exercise, trainerId, ExerciseWithdrawal.MadePrivate, ct);
         }
 
         // Re-fetch for response so Version in the response reflects the bumped value
@@ -204,14 +200,7 @@ public class UpdateExerciseEndpoint(
     private async Task<bool> TryResolveOwnPublicWorkoutsAsync(
         UpdateExerciseRequest req, Exercise exercise, Guid trainerId, CancellationToken ct)
     {
-        var filter = Builders<WorkoutTemplate>.Filter.Eq(t => t.OwnerTrainerId, trainerId)
-            & Builders<WorkoutTemplate>.Filter.Eq(t => t.Visibility, LibraryVisibility.Public)
-            & Builders<WorkoutTemplate>.Filter.ElemMatch(
-                t => t.DefaultExercises, e => e.ExerciseExternalId == req.ExerciseId);
-
-        var workouts = await mongo.WorkoutTemplates.Find(filter)
-            .Project(t => new { workoutId = t.ExternalId, name = t.Name })
-            .ToListAsync(ct);
+        var workouts = await copier.FindOwnWorkoutsAsync(req.ExerciseId, trainerId, publicOnly: true, ct);
 
         if (workouts.Count == 0)
         {
@@ -227,251 +216,29 @@ public class UpdateExerciseEndpoint(
                 ct,
                 new Dictionary<string, object?>
                 {
-                    ["publicWorkouts"] = workouts,
+                    ["publicWorkouts"] = workouts.Select(w => new { workoutId = w.WorkoutId, name = w.Name }).ToList(),
                     ["resolutions"] = Enum.GetNames<PublicWorkoutResolution>()
                 });
 
             return false;
         }
 
-        var workoutIds = workouts.Select(w => w.workoutId).ToList();
+        var workoutIds = workouts.Select(w => w.WorkoutId).ToList();
 
         if (req.PublicWorkoutResolution == PublicWorkoutResolution.MakeWorkoutsPrivate)
         {
-            await MakeWorkoutsPrivateAsync(workoutIds, exercise.Name, trainerId, ct);
+            await copier.MakePublicWorkoutsPrivateAsync(workoutIds, exercise.Name, trainerId, ct);
             return true;
         }
 
-        return await RemoveExerciseFromWorkoutsAsync(workoutIds, exercise, trainerId, ct);
-    }
-
-    private async Task MakeWorkoutsPrivateAsync(
-        List<Guid> workoutIds, string exerciseName, Guid trainerId, CancellationToken ct)
-    {
-        var filter = Builders<WorkoutTemplate>.Filter.Eq(t => t.OwnerTrainerId, trainerId)
-            & Builders<WorkoutTemplate>.Filter.Eq(t => t.Visibility, LibraryVisibility.Public)
-            & Builders<WorkoutTemplate>.Filter.In(t => t.ExternalId, workoutIds);
-
-        var update = Builders<WorkoutTemplate>.Update
-            .Set(t => t.Visibility, LibraryVisibility.Private)
-            .Set(t => t.UpdatedAt, DateTime.UtcNow)
-            .Push(t => t.Attention, new WorkoutAttentionNote
-            {
-                Reason = WorkoutAttentionReason.MadePrivate,
-                ExerciseName = exerciseName
-            })
-            .Inc(t => t.Version, 1);
-
-        await mongo.WorkoutTemplates.UpdateManyAsync(filter, update, cancellationToken: ct);
-    }
-
-    // Each workout is rewritten under its own Version guard and re-read up to three times when it
-    // moved. Returns false once the 409 was written.
-    private async Task<bool> RemoveExerciseFromWorkoutsAsync(
-        List<Guid> workoutIds, Exercise exercise, Guid trainerId, CancellationToken ct)
-    {
-        foreach (var workoutId in workoutIds)
+        if (await copier.RemoveFromWorkoutsAsync(workoutIds, exercise, trainerId, ct))
         {
-            var removed = false;
-
-            for (var attempt = 0; attempt < MaxWorkoutWriteAttempts && !removed; attempt++)
-            {
-                var workout = await mongo.WorkoutTemplates
-                    .Find(t => t.ExternalId == workoutId && t.OwnerTrainerId == trainerId)
-                    .FirstOrDefaultAsync(ct);
-
-                if (workout is null || workout.DefaultExercises.All(e => e.ExerciseExternalId != exercise.ExternalId))
-                {
-                    removed = true;
-                    continue;
-                }
-
-                var readVersion = workout.Version;
-                RemoveExercise(workout, exercise);
-
-                var result = await mongo.WorkoutTemplates.ReplaceOneAsync(
-                    t => t.ExternalId == workoutId && t.Version == readVersion, workout, cancellationToken: ct);
-
-                removed = result.MatchedCount > 0;
-            }
-
-            if (!removed)
-            {
-                await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict,
-                    "One of your workouts was modified by another request. Try again.", ct);
-                return false;
-            }
+            return true;
         }
 
-        return true;
-    }
-
-    // Drops the rows, renumbers the rest and dissolves supersets left with a single member.
-    private static void RemoveExercise(WorkoutTemplate workout, Exercise exercise)
-    {
-        var kept = workout.DefaultExercises
-            .Where(e => e.ExerciseExternalId != exercise.ExternalId)
-            .OrderBy(e => e.Order)
-            .ToList();
-
-        for (var i = 0; i < kept.Count; i++)
-        {
-            kept[i].Order = i + 1;
-        }
-
-        var singleMemberGroups = kept
-            .Where(e => e.SupersetGroup.HasValue)
-            .GroupBy(e => e.SupersetGroup!.Value)
-            .Where(group => group.Count() < 2)
-            .Select(group => group.Key)
-            .ToHashSet();
-
-        foreach (var row in kept.Where(e => e.SupersetGroup.HasValue && singleMemberGroups.Contains(e.SupersetGroup.Value)))
-        {
-            row.SupersetGroup = null;
-        }
-
-        workout.DefaultExercises = kept;
-        workout.Attention.Add(new WorkoutAttentionNote
-        {
-            Reason = WorkoutAttentionReason.ExerciseRemoved,
-            ExerciseName = exercise.Name
-        });
-        workout.UpdatedAt = DateTime.UtcNow;
-        workout.Version += 1;
-    }
-
-    // Every other coach's workout holding the exercise swaps the link for a copy (one CopyId per
-    // coach), gets an attention note and a version bump so an open editor hits a conflict. A Public
-    // workout is made Private in the same write, because a workout holding a copy cannot be Public;
-    // it also gets a MadePrivate note. The notification is best effort: the exercise is already
-    // private, so a failure is only logged.
-    private async Task CopyIntoOtherCoachesWorkoutsAsync(Exercise exercise, Guid ownerId, CancellationToken ct)
-    {
-        var filter = Builders<WorkoutTemplate>.Filter.Ne(t => t.OwnerTrainerId, ownerId)
-            & Builders<WorkoutTemplate>.Filter.ElemMatch(
-                t => t.DefaultExercises, e => e.ExerciseExternalId == exercise.ExternalId);
-
-        var affected = await mongo.WorkoutTemplates.Find(filter)
-            .Project(t => new { t.OwnerTrainerId, t.ExternalId, t.Name, t.Visibility })
-            .ToListAsync(ct);
-
-        foreach (var coachWorkouts in affected.GroupBy(w => w.OwnerTrainerId))
-        {
-            var copy = BuildCopy(exercise);
-            var coachFilter = Builders<WorkoutTemplate>.Filter.Eq(t => t.OwnerTrainerId, coachWorkouts.Key)
-                & Builders<WorkoutTemplate>.Filter.ElemMatch(
-                    t => t.DefaultExercises, e => e.ExerciseExternalId == exercise.ExternalId);
-
-            // Public workouts first: once their rows point at the copy they no longer match the
-            // coach filter, so the second write only sees the workouts that were already private.
-            var publicFilter = coachFilter
-                & Builders<WorkoutTemplate>.Filter.Eq(t => t.Visibility, LibraryVisibility.Public);
-
-            await SwapLinkForCopyAsync(publicFilter, exercise, copy, movedToPrivate: true, ct);
-            await SwapLinkForCopyAsync(coachFilter, exercise, copy, movedToPrivate: false, ct);
-
-            await NotifyCoachAsync(coachWorkouts.Key, exercise.Name, copy.CopyId,
-                coachWorkouts.Select(w => (w.ExternalId, w.Name)).ToList(),
-                coachWorkouts.Where(w => w.Visibility == LibraryVisibility.Public).Select(w => w.Name).ToList(),
-                ct);
-        }
-    }
-
-    private async Task SwapLinkForCopyAsync(
-        FilterDefinition<WorkoutTemplate> filter, Exercise exercise, WorkoutExerciseCopy copy, bool movedToPrivate, CancellationToken ct)
-    {
-        // One $push with every note: two Push calls on the same field overwrite each other.
-        var notes = new List<WorkoutAttentionNote>
-        {
-            new()
-            {
-                Reason = WorkoutAttentionReason.ExerciseCopied,
-                ExerciseName = exercise.Name,
-                CopyId = copy.CopyId
-            }
-        };
-
-        if (movedToPrivate)
-        {
-            notes.Add(new WorkoutAttentionNote
-            {
-                Reason = WorkoutAttentionReason.MadePrivate,
-                ExerciseName = exercise.Name
-            });
-        }
-
-        var update = Builders<WorkoutTemplate>.Update
-            .Set("defaultExercises.$[row].exerciseExternalId", copy.CopyId)
-            .Push(t => t.ExerciseCopies, copy)
-            .PushEach(t => t.Attention, notes)
-            .Set(t => t.UpdatedAt, DateTime.UtcNow)
-            .Inc(t => t.Version, 1);
-
-        if (movedToPrivate)
-        {
-            update = update.Set(t => t.Visibility, LibraryVisibility.Private);
-        }
-
-        var options = new UpdateOptions
-        {
-            ArrayFilters =
-            [
-                new BsonDocumentArrayFilterDefinition<BsonDocument>(new BsonDocument(
-                    "row.exerciseExternalId",
-                    new BsonBinaryData(exercise.ExternalId, GuidRepresentation.Standard)))
-            ]
-        };
-
-        await mongo.WorkoutTemplates.UpdateManyAsync(filter, update, options, ct);
-    }
-
-    // Name, muscles, equipment and steps travel; uploaded media does not (the blobs belong to the
-    // original exercise), and neither the owner's id nor name is stored.
-    private static WorkoutExerciseCopy BuildCopy(Exercise exercise) => new()
-    {
-        CopyId = Guid.NewGuid(),
-        Name = exercise.Name,
-        MainMuscles = [.. exercise.MainMuscles],
-        AlsoWorkedMuscles = [.. exercise.AlsoWorkedMuscles],
-        Equipment = [.. exercise.Equipment],
-        Category = exercise.Category,
-        Difficulty = exercise.Difficulty,
-        Description = exercise.Description,
-        InstructionSteps = [.. exercise.InstructionSteps],
-        VideoUrl = ExerciseMedia.IsYouTubeUrl(exercise.VideoUrl) ? exercise.VideoUrl : null
-    };
-
-    private async Task NotifyCoachAsync(
-        Guid coachId, string exerciseName, Guid copyId, List<(Guid Id, string Name)> workouts,
-        List<string> movedToPrivateNames, CancellationToken ct)
-    {
-        try
-        {
-            var parameters = new Dictionary<string, string>
-            {
-                ["exerciseName"] = exerciseName,
-                ["workoutNames"] = string.Join(", ", workouts.Select(w => w.Name)),
-                ["workoutIds"] = string.Join(",", workouts.Select(w => w.Id)),
-                ["copyId"] = copyId.ToString()
-            };
-
-            if (movedToPrivateNames.Count > 0)
-            {
-                parameters["privateWorkoutNames"] = string.Join(", ", movedToPrivateNames);
-            }
-
-            await notificationService.CreateAsync(
-                coachId,
-                NotificationType.WorkoutExerciseCopied,
-                parameters,
-                variant: movedToPrivateNames.Count > 0 ? NotificationTemplates.WorkoutExerciseCopiedMadePrivate : null,
-                ct: ct);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            logger.LogWarning(ex, "Workout exercise copy notification failed for {CoachId}", coachId);
-        }
+        await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict,
+            "One of your workouts was modified by another request. Try again.", ct);
+        return false;
     }
 
     // A value equal to the stored one is an echo of an earlier save and stays valid (older documents

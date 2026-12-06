@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Services;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Extensions;
+using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using MongoDB.Driver;
 
@@ -16,8 +17,9 @@ namespace FormUp.Application.Features.Exercises.DeleteExercise;
 /// Uses optimistic concurrency — the client must supply the current Version.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
+/// <param name="copier">Resolves the owner's workouts and copies the exercise into other coaches' workouts.</param>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.Refuse)]
-public class DeleteExerciseEndpoint(IMongoContext mongo) : Endpoint<DeleteExerciseRequest>
+public class DeleteExerciseEndpoint(IMongoContext mongo, IExerciseWorkoutCopier copier) : Endpoint<DeleteExerciseRequest>
 {
     /// <inheritdoc />
     public override void Configure()
@@ -28,13 +30,16 @@ public class DeleteExerciseEndpoint(IMongoContext mongo) : Endpoint<DeleteExerci
         {
             s.Summary = "Delete custom exercise";
             s.Description = "Soft-deletes a custom exercise. Only the trainer who created it can delete. " +
+                            "If the caller's own workouts use it, publicWorkoutResolution is required: MakeWorkoutsPrivate keeps a copy in them " +
+                            "(Public ones become Private), RemoveFromWorkouts drops it from them. " +
+                            "Other coaches' workouts keep a copy and those coaches are notified. " +
                             "Uses optimistic concurrency via the version query parameter.";
             s.Response(StatusCodes.Status204NoContent, "Exercise deleted");
-            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "System exercise, or exercise not owned by the caller");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid publicWorkoutResolution, system exercise, or exercise not owned by the caller");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden, "Caller role may not delete exercises");
             s.Response(StatusCodes.Status404NotFound, "Exercise not found, or not visible to the caller");
-            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT)");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT), a workout changed while the exercise was being removed from it (WORKOUT_TEMPLATE_VERSION_CONFLICT), or the caller's workouts use the exercise and no publicWorkoutResolution was sent (EXERCISE_USED_IN_WORKOUTS, with the workouts and the offered resolutions)");
         });
     }
 
@@ -90,6 +95,13 @@ public class DeleteExerciseEndpoint(IMongoContext mongo) : Endpoint<DeleteExerci
             return;
         }
 
+        // Resolved before the exercise write so the owner's workouts never point at a deleted
+        // exercise; a resend after a lost exercise write finds them already resolved.
+        if (!scope.SystemOnly && !await TryResolveOwnWorkoutsAsync(req, exercise, trainerId, ct))
+        {
+            return;
+        }
+
         // Version-guarded soft-delete: filter includes current version to prevent concurrent writes.
         //
         // Legacy documents (created before optimistic concurrency was added) have no
@@ -124,6 +136,52 @@ public class DeleteExerciseEndpoint(IMongoContext mongo) : Endpoint<DeleteExerci
             return;
         }
 
+        await copier.CopyIntoOtherCoachesWorkoutsAsync(exercise, trainerId, ExerciseWithdrawal.Deleted, ct);
+
         await Send.NoContentAsync(ct);
+    }
+
+    // Own workouts (Public or Private) holding the exercise: without a resolution the delete is refused
+    // with the list and the choices; with one it is applied here. Returns false once a response was written.
+    private async Task<bool> TryResolveOwnWorkoutsAsync(
+        DeleteExerciseRequest req, Exercise exercise, Guid trainerId, CancellationToken ct)
+    {
+        var workouts = await copier.FindOwnWorkoutsAsync(req.ExerciseId, trainerId, publicOnly: false, ct);
+
+        if (workouts.Count == 0)
+        {
+            return true;
+        }
+
+        if (req.PublicWorkoutResolution is null)
+        {
+            await this.SendProblemAsync(
+                409,
+                ErrorCodes.ExerciseUsedInWorkouts,
+                "The exercise is used in your workouts. Choose what happens to them to delete it.",
+                ct,
+                new Dictionary<string, object?>
+                {
+                    ["workouts"] = workouts.Select(w => new { workoutId = w.WorkoutId, name = w.Name, isPublic = w.IsPublic }).ToList(),
+                    ["resolutions"] = Enum.GetNames<PublicWorkoutResolution>()
+                });
+
+            return false;
+        }
+
+        if (req.PublicWorkoutResolution == PublicWorkoutResolution.MakeWorkoutsPrivate)
+        {
+            await copier.KeepCopyInOwnWorkoutsAsync(exercise, trainerId, ct);
+            return true;
+        }
+
+        if (await copier.RemoveFromWorkoutsAsync(workouts.Select(w => w.WorkoutId).ToList(), exercise, trainerId, ct))
+        {
+            return true;
+        }
+
+        await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict,
+            "One of your workouts was modified by another request. Try again.", ct);
+        return false;
     }
 }

@@ -1,0 +1,56 @@
+using FormUp.Application.Domain.Documents;
+using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Services;
+
+namespace FormUp.Application.Domain.Interfaces;
+
+/// <summary>
+/// Handles the workouts that hold an exercise when it stops being shared: the owner's own
+/// workouts (resolution) and other coaches' workouts (an unlinked copy plus a notification).
+/// </summary>
+public interface IExerciseWorkoutCopier
+{
+    /// <summary>Lists the owner's workouts holding the exercise; <paramref name="publicOnly"/> limits it to Public ones.</summary>
+    /// <param name="exerciseId">Public id of the exercise.</param>
+    /// <param name="ownerId">The owner's user id.</param>
+    /// <param name="publicOnly">True to skip Private workouts.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<OwnWorkoutUsage>> FindOwnWorkoutsAsync(
+        Guid exerciseId, Guid ownerId, bool publicOnly, CancellationToken ct);
+
+    /// <summary>Moves the owner's listed Public workouts to Private with a note; the exercise link stays.</summary>
+    /// <param name="workoutIds">Workouts to move.</param>
+    /// <param name="exerciseName">Name shown in the note.</param>
+    /// <param name="ownerId">The owner's user id.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task MakePublicWorkoutsPrivateAsync(
+        IReadOnlyCollection<Guid> workoutIds, string exerciseName, Guid ownerId, CancellationToken ct);
+
+    /// <summary>
+    /// Removes the exercise from the listed workouts, each under its own version guard. Returns false
+    /// when a workout kept changing and could not be rewritten.
+    /// </summary>
+    /// <param name="workoutIds">Workouts to rewrite.</param>
+    /// <param name="exercise">The exercise to remove.</param>
+    /// <param name="ownerId">The owner's user id.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<bool> RemoveFromWorkoutsAsync(
+        IReadOnlyCollection<Guid> workoutIds, Exercise exercise, Guid ownerId, CancellationToken ct);
+
+    /// <summary>Gives the owner's workouts one copy of the exercise (Public ones become Private); no notification.</summary>
+    /// <param name="exercise">The exercise being withdrawn.</param>
+    /// <param name="ownerId">The owner's user id.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task KeepCopyInOwnWorkoutsAsync(Exercise exercise, Guid ownerId, CancellationToken ct);
+
+    /// <summary>
+    /// Gives every other coach's workouts a copy (one per coach), makes their Public ones Private and
+    /// notifies each coach. A notification failure is logged only.
+    /// </summary>
+    /// <param name="exercise">The exercise being withdrawn.</param>
+    /// <param name="ownerId">The owner's user id; their workouts are skipped.</param>
+    /// <param name="withdrawal">Why the exercise left, for the notification wording.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task CopyIntoOtherCoachesWorkoutsAsync(
+        Exercise exercise, Guid ownerId, ExerciseWithdrawal withdrawal, CancellationToken ct);
+}

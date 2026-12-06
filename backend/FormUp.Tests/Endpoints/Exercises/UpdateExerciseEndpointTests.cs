@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.Exercises.UpdateExercise;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Endpoints;
@@ -40,7 +41,7 @@ public class UpdateExerciseEndpointTests
                     ctx.Request.HttpContext.Response.Body = responseBody;
             },
             mongo, ExerciseTestHelpers.CreateBlobStorage(),
-            Substitute.For<INotificationService>(), NullLogger<UpdateExerciseEndpoint>.Instance);
+            new ExerciseWorkoutCopier(mongo, Substitute.For<INotificationService>(), NullLogger<ExerciseWorkoutCopier>.Instance));
     }
 
     [Fact]
@@ -266,11 +267,12 @@ public class UpdateExerciseEndpointTests
     public async Task HandleAsync_AdminOnlyCallerOnCoachOwnedExercise_Returns404(ExerciseVisibility visibility)
     {
         var exercise = ExerciseTestHelpers.CreateExercise(visibility: visibility, trainerId: Guid.NewGuid());
+        var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
         var ep = Factory.Create<UpdateExerciseEndpoint>(
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
                 new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(Guid.NewGuid(), AppRoles.Admin))),
-            ExerciseTestHelpers.CreateMockMongo(exercise), ExerciseTestHelpers.CreateBlobStorage(),
-            Substitute.For<INotificationService>(), NullLogger<UpdateExerciseEndpoint>.Instance);
+            mongo, ExerciseTestHelpers.CreateBlobStorage(),
+            new ExerciseWorkoutCopier(mongo, Substitute.For<INotificationService>(), NullLogger<ExerciseWorkoutCopier>.Instance));
 
         await ep.HandleAsync(
             new UpdateExerciseRequest { ExerciseId = exercise.ExternalId, Name = "Nope", MainMuscles = [MuscleGroup.Chest], Version = 1 },
