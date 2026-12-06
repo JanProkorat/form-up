@@ -28,14 +28,10 @@ export default function WorkoutCard({ workout, onDelete }: Props) {
         style={{ background: FORMAT_BG_COLORS[format], color: FORMAT_COLORS[format] }}
       >
         <FormatIcon className="size-9 opacity-60" aria-hidden="true" />
-        {/* Clears the delete button on the right; the pill wraps under the label on a narrow card. */}
-        <div className="absolute top-2.5 right-12 left-2.5 flex flex-wrap items-center gap-1.5">
-          <LibraryLabel
-            workout={workout}
-            className="inline-flex h-6 items-center gap-1.25 rounded-full bg-ink/60 px-2.25 text-caption font-semibold text-on-dark"
-          />
-          <NeedsAttentionPill workout={workout} />
-        </div>
+        <LibraryLabel
+          workout={workout}
+          className="absolute top-2.5 left-2.5 inline-flex h-6 items-center gap-1.25 rounded-full bg-ink/60 px-2.25 text-caption font-semibold text-on-dark"
+        />
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-3.5 pt-3 pb-3.5">
@@ -46,6 +42,7 @@ export default function WorkoutCard({ workout, onDelete }: Props) {
         >
           {name}
         </Link>
+        <NeedsAttentionPill workout={workout} />
         <span className="text-body text-muted-foreground">{workoutMeta(workout, t)}</span>
         {!workout.isOwn && workout.ownerName && (
           <span className="truncate text-body text-muted-foreground">
