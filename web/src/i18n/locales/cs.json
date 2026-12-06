@@ -3906,6 +3906,7 @@
   },
   "apiErrors": {
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Seznam jsme obnovili — zkuste to znovu.",
+    "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Veřejný workout může obsahovat jen sdílené cviky. Odeberte soukromé cviky nebo je nasdílejte a pak uložte znovu.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Tento workout už neexistuje.",
     "WORKOUT_SLOTS_INVALID": "Každá minuta EMOM nebo kolo Tabaty musí být mezi 1 a celkovým počtem kol.",
@@ -4819,7 +4820,8 @@
         "reload": "Zahodit moje úpravy a načíst znovu"
       },
       "errors": {
-        "saveFailed": "Workout se nepodařilo uložit. Zkontrolujte pole a zkuste to znovu."
+        "saveFailed": "Workout se nepodařilo uložit. Zkontrolujte pole a zkuste to znovu.",
+        "privateExercises": "Veřejný workout může obsahovat jen sdílené cviky. Tyto cviky jsou soukromé: {{names}}. Odeberte je z workoutu nebo je nasdílejte a pak uložte znovu."
       },
       "leave": {
         "title": "Odejít bez uložení?",
@@ -4895,6 +4897,10 @@
       },
       "target": {
         "of": "Cíl u cviku {{name}}"
+      },
+      "goal": {
+        "of": "Cíl kola u cviku {{name}}",
+        "placeholder": "Max opakování"
       },
       "weightOf": "Váha u cviku {{name}}",
       "set": {
@@ -4991,7 +4997,8 @@
         "weight": "Váha musí být nula nebo více.",
         "rpe": "RPE musí být mezi 1 a 10.",
         "rest": "Pauza musí být mezi 0 a 600 sekundami.",
-        "exerciseNoteTooLong": "Poznámka ke cviku může mít nejvýše 1000 znaků."
+        "exerciseNoteTooLong": "Poznámka ke cviku může mít nejvýše 1000 znaků.",
+        "goalTooLong": "Cíl může mít nejvýše 60 znaků."
       }
     }
   },

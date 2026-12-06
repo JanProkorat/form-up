@@ -11,6 +11,7 @@ import {
   ROW_DRAG,
 } from '@/components/training/workouts/editor/workout-editor-drag';
 import {
+  MAX_GOAL_LENGTH,
   linkWithPrevious,
   patchExercise,
   patchTarget,
@@ -267,6 +268,19 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, so
               {targetInput}
               {weightInput}
             </>
+          )}
+          {format === WorkoutFormat.Tabata && (
+            <UnitInput
+              label={t('workoutsPage.editor.goal.of', { name })}
+              value={exercise.goal}
+              placeholder={t('workoutsPage.editor.goal.placeholder')}
+              inputMode="text"
+              maxLength={MAX_GOAL_LENGTH}
+              disabled={readOnly}
+              invalid={invalid.has(`goal:${exercise.key}`)}
+              className="w-35"
+              onChange={(goal) => edit((current) => patchExercise(current, exercise.key, { goal }))}
+            />
           )}
         </div>
       </div>

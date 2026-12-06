@@ -107,7 +107,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Version conflict: the template was modified by another request", status, _responseText, _headers, result409);
+            return throwException("Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), or a Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -437,6 +437,13 @@ export class ApiClient {
         } else if (status === 403) {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("A Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15489,7 +15496,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT)", status, _responseText, _headers, result409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT), or the exercise cannot become private because one of the caller\'s Public workouts uses it (EXERCISE_USED_IN_PUBLIC_WORKOUT)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -26630,6 +26637,8 @@ export interface WorkoutTemplateResponse {
     visibility?: LibraryVisibility;
     /** True when the calling trainer owns this template. */
     isOwn?: boolean;
+    /** The caller's own tags on this template. Empty when none are assigned. */
+    tags?: TrainingTagDto[];
 }
 
 /** Configuration parameters for a WOD (Workout Of the Day) format. Which fields are meaningful depends on the WorkoutFormat. All fields are nullable — only those relevant to the chosen format are expected to be set. */
@@ -26678,6 +26687,9 @@ scheduled yet; a minute no exercise claims is rest. Only workout templates use i
     /** Superset group number. Exercises sharing a value form one superset with no rest between
 them. Null means not in a superset. Only workout templates use it. */
     supersetGroup?: number | undefined;
+    /** Free-text goal of a Tabata exercise (for example "Max calories"). Null when not set. Only
+workout templates with a Tabata default format use it. */
+    goal?: string | undefined;
     /** Planned sets for this exercise. */
     sets?: ExerciseSet[];
 }
@@ -26736,6 +26748,14 @@ export enum LibraryVisibility {
     Public = "Public",
 }
 
+/** A single coach training tag, as returned by the training-tags slice and embedded as a chip on exercise summaries and details. */
+export interface TrainingTagDto {
+    /** Public identifier of the tag. */
+    id?: string;
+    /** Tag label. */
+    name?: string;
+}
+
 /** Request for updating an existing workout template. */
 export interface UpdateWorkoutTemplateRequest {
     /** Updated display name of the template. */
@@ -26780,6 +26800,8 @@ export interface CreateWorkoutTemplateExerciseRequest {
     slots?: number[] | undefined;
     /** Superset group number; exercises sharing it form one superset. Standard workouts only. */
     supersetGroup?: number | undefined;
+    /** Free-text goal, at most 60 characters. Tabata workouts only; blank is stored as none. */
+    goal?: string | undefined;
     /** Planned sets for this exercise. */
     sets?: CreateWorkoutTemplateSetRequest[];
 }
@@ -26906,14 +26928,6 @@ export enum ExerciseEquipment {
     Bench = "Bench",
     PullUpBar = "PullUpBar",
     RowingMachine = "RowingMachine",
-}
-
-/** A single coach training tag, as returned by the training-tags slice and embedded as a chip on exercise summaries and details. */
-export interface TrainingTagDto {
-    /** Public identifier of the tag. */
-    id?: string;
-    /** Tag label. */
-    name?: string;
 }
 
 /** Request for searching the workout library the calling trainer can read. */

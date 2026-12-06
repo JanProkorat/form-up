@@ -139,8 +139,9 @@ interface EditorOptions {
 }
 
 /**
- * Serves everything the workout editor page asks for: the workout, the list row its tags are read from, the exercise
- * library, the update and the tag replace. Record what the page sends through the returned handle.
+ * Serves everything the workout editor page asks for: the workout (with the caller's tags on it), the tag catalogue,
+ * the exercise library, the update and the tag replace. The workout list is not served: the editor must not ask for it.
+ * Record what the page sends through the returned handle.
  */
 export function serveWorkoutEditorApi(
   detail: WorkoutTemplateResponse,
@@ -148,10 +149,15 @@ export function serveWorkoutEditorApi(
 ): WorkoutEditorApi {
   const catalogue = [TAG_HYPERTROPHY, TAG_FINISHER];
   const tagRequests: string[][] = [];
-  serveWorkoutDetail(detail);
+  serveWorkoutDetail({ ...detail, tags: detail.tags ?? tags });
   // The exercise library serves its own tag list, so it goes first and the workout's catalogue wins.
   serveExercisesApi();
-  serveWorkoutsApi({ items: [workoutItem({ templateId: detail.templateId, name: detail.name, tags })], tags: catalogue });
+  server.use(
+    http.get(apiUrl('/trainer/training-tags'), () => {
+      const body: GetTrainingTagsResponse = { tags: catalogue };
+      return HttpResponse.json(body);
+    }),
+  );
   const updates = serveUpdateWorkout(detail, updateResponder);
   server.use(
     http.put(apiUrl('/trainer/workout-templates/:workoutId/tags'), async ({ request, params }) => {

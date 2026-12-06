@@ -3751,6 +3751,7 @@
   },
   "apiErrors": {
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Dieses Workout wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
+    "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Ein öffentliches Workout darf nur geteilte Übungen enthalten. Entfernen Sie die privaten Übungen oder geben Sie sie frei und speichern Sie dann erneut.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Workouts ändern.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Dieses Workout existiert nicht mehr.",
     "WORKOUT_SLOTS_INVALID": "Jede EMOM-Minute und jede Tabata-Runde muss zwischen 1 und der Gesamtzahl der Runden liegen.",
@@ -4654,7 +4655,8 @@
         "reload": "Meine Änderungen verwerfen und neu laden"
       },
       "errors": {
-        "saveFailed": "Das Workout konnte nicht gespeichert werden. Prüfen Sie die Felder und versuchen Sie es erneut."
+        "saveFailed": "Das Workout konnte nicht gespeichert werden. Prüfen Sie die Felder und versuchen Sie es erneut.",
+        "privateExercises": "Ein öffentliches Workout darf nur geteilte Übungen enthalten. Diese Übungen sind privat: {{names}}. Entfernen Sie sie aus dem Workout oder geben Sie sie frei und speichern Sie dann erneut."
       },
       "leave": {
         "title": "Ohne Speichern verlassen?",
@@ -4726,6 +4728,10 @@
       },
       "target": {
         "of": "Ziel für {{name}}"
+      },
+      "goal": {
+        "of": "Rundenziel für {{name}}",
+        "placeholder": "Max. Wiederholungen"
       },
       "weightOf": "Gewicht für {{name}}",
       "set": {
@@ -4822,7 +4828,8 @@
         "weight": "Das Gewicht muss null oder mehr sein.",
         "rpe": "RPE muss zwischen 1 und 10 liegen.",
         "rest": "Die Pause muss zwischen 0 und 600 Sekunden liegen.",
-        "exerciseNoteTooLong": "Eine Übungsnotiz darf höchstens 1000 Zeichen lang sein."
+        "exerciseNoteTooLong": "Eine Übungsnotiz darf höchstens 1000 Zeichen lang sein.",
+        "goalTooLong": "Ein Ziel darf höchstens 60 Zeichen lang sein."
       }
     }
   },
