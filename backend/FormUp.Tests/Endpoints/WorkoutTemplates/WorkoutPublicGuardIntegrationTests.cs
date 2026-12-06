@@ -215,7 +215,7 @@ public class WorkoutPublicGuardIntegrationTests(FitnessApiFactory factory)
     }
 
     [Fact]
-    public async Task UpdateExercise_SharedToMineWhenOnlyAnotherCoachsPublicWorkoutUsesIt_Succeeds_AndTheOtherWorkoutKeepsACopy()
+    public async Task UpdateExercise_SharedToMineWhenOnlyAnotherCoachsPublicWorkoutUsesIt_Succeeds_AndTheOtherWorkoutKeepsACopyAndGoesPrivate()
     {
         var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
         var other = await TestActors.Trainer(factory).CreateAsync(Ct);
@@ -230,7 +230,9 @@ public class WorkoutPublicGuardIntegrationTests(FitnessApiFactory factory)
         stored.DefaultExercises.Single().ExerciseExternalId.Should().Be(copy.CopyId);
         stored.Attention.Should().ContainSingle(note =>
             note.Reason == WorkoutAttentionReason.ExerciseCopied && note.CopyId == copy.CopyId);
-        stored.Visibility.Should().Be(LibraryVisibility.Public);
+        stored.Visibility.Should().Be(LibraryVisibility.Private);
+        stored.Attention.Select(note => note.Reason).Should().Equal(
+            WorkoutAttentionReason.ExerciseCopied, WorkoutAttentionReason.MadePrivate);
 
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();

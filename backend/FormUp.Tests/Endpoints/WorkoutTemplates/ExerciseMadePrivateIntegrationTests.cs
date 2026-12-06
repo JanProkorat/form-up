@@ -173,7 +173,7 @@ public class ExerciseMadePrivateIntegrationTests(FitnessApiFactory factory)
         storedPublic.DefaultExercises.Select(e => e.ExerciseExternalId).Should().Equal(copyOfB.CopyId, other);
         storedPrivate.DefaultExercises.Single().ExerciseExternalId.Should().Be(copyOfB.CopyId);
         storedPublic.Version.Should().Be(bPublicVersion + 1);
-        storedPublic.Attention.Should().ContainSingle().Which.CopyId.Should().Be(copyOfB.CopyId);
+        storedPublic.Attention.First().CopyId.Should().Be(copyOfB.CopyId);
         copyOfB.Name.Should().Be("Bench press");
         copyOfB.MainMuscles.Should().Equal(MuscleGroup.Chest);
         copyOfB.InstructionSteps.Should().BeEmpty();
@@ -190,6 +190,13 @@ public class ExerciseMadePrivateIntegrationTests(FitnessApiFactory factory)
         (await NotificationsAsync(coachC.UserId)).Should().ContainSingle();
         (await NotificationsAsync(owner.UserId)).Should().BeEmpty();
         notification.Body.Should().Contain("soukromý").And.Contain(bPublicName).And.Contain(bPrivateName);
+        var movedPart = notification.Body[notification.Body.IndexOf("zůstaly jen ve vaší knihovně", StringComparison.Ordinal)..];
+        movedPart.Should().Contain(bPublicName).And.NotContain(bPrivateName);
+        storedPublic.Visibility.Should().Be(LibraryVisibility.Private);
+        storedPublic.Attention.Select(note => note.Reason).Should().Equal(
+            WorkoutAttentionReason.ExerciseCopied, WorkoutAttentionReason.MadePrivate);
+        storedPrivate.Visibility.Should().Be(LibraryVisibility.Private);
+        storedPrivate.Attention.Should().ContainSingle().Which.Reason.Should().Be(WorkoutAttentionReason.ExerciseCopied);
         $"{notification.Title} {notification.Body} {notification.Data}".Should().NotContain("Ownerova");
 
         using var data = JsonDocument.Parse(notification.Data!);
@@ -197,6 +204,88 @@ public class ExerciseMadePrivateIntegrationTests(FitnessApiFactory factory)
         data.RootElement.GetProperty("exerciseName").GetString().Should().Be("Bench press");
         data.RootElement.GetProperty("workoutIds").GetString()!.Split(',')
             .Select(Guid.Parse).Should().BeEquivalentTo([bPublic, bPrivate]);
+    }
+
+    [Fact]
+    public async Task OtherCoachWithOnlyPrivateWorkouts_GetsTheNormalTextWithoutMovedList()
+    {
+        var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var coach = await TestActors.Trainer(factory).WithLanguage("en").CreateAsync(Ct);
+        var shared = await WorkoutFixtures.CreateExerciseAsync(owner.Http, "Shared", ct: Ct);
+        var (workoutId, version, _) = await WorkoutFixtures.CreateWorkoutAsync(
+            coach.Http, "Private", [WorkoutFixtures.Row(shared, "Press", 1)], Ct);
+
+        (await owner.Http.PutAsJsonAsync($"/exercises/{shared}", WorkoutFixtures.ExerciseUpdate(1, "Mine"), Ct))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var notification = (await NotificationsAsync(coach.UserId)).Should().ContainSingle().Subject;
+        notification.Body.Should().Contain("keep a copy").And.NotContain("no longer public");
+        notification.Data.Should().NotContain("privateWorkoutNames");
+        var stored = await LoadWorkoutAsync(workoutId);
+        stored.Visibility.Should().Be(LibraryVisibility.Private);
+        stored.Version.Should().Be(version + 1);
+        stored.Attention.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task PublicWorkoutHoldingACopy_CannotBecomePublicAgain_UntilTheCopyIsSavedAndShared()
+    {
+        var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var shared = await WorkoutFixtures.CreateExerciseAsync(owner.Http, "Shared", "Fly", Ct);
+        var (workoutId, _, _) = await WorkoutFixtures.CreateWorkoutAsync(
+            coach.Http, "Public", [WorkoutFixtures.Row(shared, "Fly", 1)], Ct);
+        (await owner.Http.PutAsJsonAsync($"/exercises/{shared}", WorkoutFixtures.ExerciseUpdate(1, "Mine", name: "Fly"), Ct))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+        var workout = await LoadWorkoutAsync(workoutId);
+        var copyId = workout.ExerciseCopies.Single().CopyId;
+
+        // The client echoes the row as it read it; the copy comes from the stored workout.
+        var refused = await coach.Http.PutAsJsonAsync($"/training/workout-templates/{workoutId}", new
+        {
+            Name = "Back to public",
+            workout.Version,
+            Visibility = "Public",
+            DefaultExercises = new[] { WorkoutFixtures.Row(copyId, "Renamed by the client", 1) },
+        }, Ct);
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var json = await refused.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        json.GetProperty("errorCode").GetString().Should().Be(ErrorCodes.WorkoutTemplateHasPrivateExercises);
+        var offender = json.GetProperty("privateExercises").EnumerateArray().Single();
+        offender.GetProperty("exerciseId").GetGuid().Should().Be(copyId);
+        offender.GetProperty("name").GetString().Should().Be("Fly");
+        (await LoadWorkoutAsync(workoutId)).Version.Should().Be(workout.Version);
+
+        var saved = await coach.Http.PostAsJsonAsync($"/exercises/workout-copies/{copyId}/save", new { }, Ct);
+        saved.StatusCode.Should().Be(HttpStatusCode.OK);
+        var newExercise = (await saved.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("exercise");
+        var afterSave = await LoadWorkoutAsync(workoutId);
+        var publicRow = new[] { WorkoutFixtures.Row(newExercise.GetProperty("exerciseId").GetGuid(), "Fly", 1) };
+
+        // The saved exercise is Mine, so the existing private-exercise guard still blocks Public.
+        var stillRefused = await coach.Http.PutAsJsonAsync($"/training/workout-templates/{workoutId}", new
+        {
+            Name = "Public again",
+            afterSave.Version,
+            Visibility = "Public",
+            DefaultExercises = publicRow,
+        }, Ct);
+        stillRefused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+        var newId = newExercise.GetProperty("exerciseId").GetGuid();
+        (await coach.Http.PutAsJsonAsync($"/exercises/{newId}", WorkoutFixtures.ExerciseUpdate(
+            newExercise.GetProperty("version").GetInt32(), "Shared"), Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var allowed = await coach.Http.PutAsJsonAsync($"/training/workout-templates/{workoutId}", new
+        {
+            Name = "Public again",
+            afterSave.Version,
+            Visibility = "Public",
+            DefaultExercises = publicRow,
+        }, Ct);
+        allowed.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await LoadWorkoutAsync(workoutId)).Visibility.Should().Be(LibraryVisibility.Public);
     }
 
     [Fact]

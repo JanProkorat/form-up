@@ -42,6 +42,17 @@ public class WorkoutExerciseCopyIntegrationTests(FitnessApiFactory factory)
             .StatusCode.Should().Be(HttpStatusCode.OK);
 
         var copyId = (await LoadWorkoutAsync(workoutId)).ExerciseCopies.Single().CopyId;
+
+        // The copy step makes the workout Private; a Public workout holding a copy only exists as
+        // legacy data, which is what the owner-only and denial checks below need.
+        if (coachWorkoutVisibility == "Public")
+        {
+            await Mongo.WorkoutTemplates.UpdateOneAsync(
+                t => t.ExternalId == workoutId,
+                Builders<WorkoutTemplate>.Update.Set(t => t.Visibility, LibraryVisibility.Public),
+                cancellationToken: Ct);
+        }
+
         return new Scenario(owner, coach, shared, workoutId, copyId);
     }
 
@@ -55,7 +66,7 @@ public class WorkoutExerciseCopyIntegrationTests(FitnessApiFactory factory)
             $"/training/workout-templates/{scenario.WorkoutId}", Ct);
         own.GetProperty("exerciseCopies").EnumerateArray().Single().GetProperty("copyId").GetGuid()
             .Should().Be(scenario.CopyId);
-        own.GetProperty("attention").EnumerateArray().Single().GetProperty("reason").GetString()
+        own.GetProperty("attention").EnumerateArray().First().GetProperty("reason").GetString()
             .Should().Be("ExerciseCopied");
 
         var viewed = await stranger.Http.GetFromJsonAsync<JsonElement>(
@@ -180,7 +191,7 @@ public class WorkoutExerciseCopyIntegrationTests(FitnessApiFactory factory)
         (await stranger.Http.PostAsJsonAsync(
             $"/training/workout-templates/{Guid.NewGuid()}/attention/dismiss", new { }, Ct))
             .StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await LoadWorkoutAsync(publicScenario.WorkoutId)).Attention.Should().ContainSingle();
+        (await LoadWorkoutAsync(publicScenario.WorkoutId)).Attention.Should().NotBeEmpty();
     }
 
     [Fact]

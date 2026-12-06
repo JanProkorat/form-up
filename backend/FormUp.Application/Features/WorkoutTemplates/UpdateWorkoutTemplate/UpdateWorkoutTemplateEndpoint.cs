@@ -35,7 +35,7 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
             s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
             s.Response<ProblemDetails>(StatusCodes.Status403Forbidden, "Readable but owned by another trainer");
             s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "Workout template not found, or another trainer's private template");
-            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), or a Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES)");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), or a Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES, also when a row uses one of the workout's own exercise copies)");
         });
     }
 
@@ -115,7 +115,7 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
 
         // Nothing is written yet, so the in-memory mutation is discarded on a refusal.
         if (template.Visibility == LibraryVisibility.Public
-            && await this.TryRefusePrivateExercisesAsync(mongo, template.DefaultExercises, ct))
+            && await this.TryRefusePrivateExercisesAsync(mongo, template.DefaultExercises, ct, template.ExerciseCopies))
         {
             return;
         }

@@ -42,6 +42,8 @@ public class UpdateExerciseEndpoint(
         {
             s.Summary = "Update custom exercise";
             s.Description = "Updates a custom exercise. Only the trainer who created it can edit. " +
+                            "Changing a Shared exercise to Mine gives other coaches' workouts a copy and moves their Public workouts to Private; " +
+                            "the caller's own Public workouts that use it need a PublicWorkoutResolution. " +
                             "Uses optimistic concurrency via the Version field. Full replace: a null VideoUrl or ThumbnailUrl removes it.";
             s.Response<ExerciseSummary>(StatusCodes.Status200OK, "Updated exercise");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest,
@@ -340,8 +342,10 @@ public class UpdateExerciseEndpoint(
     }
 
     // Every other coach's workout holding the exercise swaps the link for a copy (one CopyId per
-    // coach), gets an attention note and a version bump so an open editor hits a conflict. The
-    // notification is best effort: the exercise is already private, so a failure is only logged.
+    // coach), gets an attention note and a version bump so an open editor hits a conflict. A Public
+    // workout is made Private in the same write, because a workout holding a copy cannot be Public;
+    // it also gets a MadePrivate note. The notification is best effort: the exercise is already
+    // private, so a failure is only logged.
     private async Task CopyIntoOtherCoachesWorkoutsAsync(Exercise exercise, Guid ownerId, CancellationToken ct)
     {
         var filter = Builders<WorkoutTemplate>.Filter.Ne(t => t.OwnerTrainerId, ownerId)
@@ -349,44 +353,77 @@ public class UpdateExerciseEndpoint(
                 t => t.DefaultExercises, e => e.ExerciseExternalId == exercise.ExternalId);
 
         var affected = await mongo.WorkoutTemplates.Find(filter)
-            .Project(t => new { t.OwnerTrainerId, t.ExternalId, t.Name })
+            .Project(t => new { t.OwnerTrainerId, t.ExternalId, t.Name, t.Visibility })
             .ToListAsync(ct);
 
         foreach (var coachWorkouts in affected.GroupBy(w => w.OwnerTrainerId))
         {
             var copy = BuildCopy(exercise);
-
             var coachFilter = Builders<WorkoutTemplate>.Filter.Eq(t => t.OwnerTrainerId, coachWorkouts.Key)
                 & Builders<WorkoutTemplate>.Filter.ElemMatch(
                     t => t.DefaultExercises, e => e.ExerciseExternalId == exercise.ExternalId);
 
-            var update = Builders<WorkoutTemplate>.Update
-                .Set("defaultExercises.$[row].exerciseExternalId", copy.CopyId)
-                .Push(t => t.ExerciseCopies, copy)
-                .Push(t => t.Attention, new WorkoutAttentionNote
-                {
-                    Reason = WorkoutAttentionReason.ExerciseCopied,
-                    ExerciseName = exercise.Name,
-                    CopyId = copy.CopyId
-                })
-                .Set(t => t.UpdatedAt, DateTime.UtcNow)
-                .Inc(t => t.Version, 1);
+            // Public workouts first: once their rows point at the copy they no longer match the
+            // coach filter, so the second write only sees the workouts that were already private.
+            var publicFilter = coachFilter
+                & Builders<WorkoutTemplate>.Filter.Eq(t => t.Visibility, LibraryVisibility.Public);
 
-            var options = new UpdateOptions
-            {
-                ArrayFilters =
-                [
-                    new BsonDocumentArrayFilterDefinition<BsonDocument>(new BsonDocument(
-                        "row.exerciseExternalId",
-                        new BsonBinaryData(exercise.ExternalId, GuidRepresentation.Standard)))
-                ]
-            };
-
-            await mongo.WorkoutTemplates.UpdateManyAsync(coachFilter, update, options, ct);
+            await SwapLinkForCopyAsync(publicFilter, exercise, copy, movedToPrivate: true, ct);
+            await SwapLinkForCopyAsync(coachFilter, exercise, copy, movedToPrivate: false, ct);
 
             await NotifyCoachAsync(coachWorkouts.Key, exercise.Name, copy.CopyId,
-                coachWorkouts.Select(w => (w.ExternalId, w.Name)).ToList(), ct);
+                coachWorkouts.Select(w => (w.ExternalId, w.Name)).ToList(),
+                coachWorkouts.Where(w => w.Visibility == LibraryVisibility.Public).Select(w => w.Name).ToList(),
+                ct);
         }
+    }
+
+    private async Task SwapLinkForCopyAsync(
+        FilterDefinition<WorkoutTemplate> filter, Exercise exercise, WorkoutExerciseCopy copy, bool movedToPrivate, CancellationToken ct)
+    {
+        // One $push with every note: two Push calls on the same field overwrite each other.
+        var notes = new List<WorkoutAttentionNote>
+        {
+            new()
+            {
+                Reason = WorkoutAttentionReason.ExerciseCopied,
+                ExerciseName = exercise.Name,
+                CopyId = copy.CopyId
+            }
+        };
+
+        if (movedToPrivate)
+        {
+            notes.Add(new WorkoutAttentionNote
+            {
+                Reason = WorkoutAttentionReason.MadePrivate,
+                ExerciseName = exercise.Name
+            });
+        }
+
+        var update = Builders<WorkoutTemplate>.Update
+            .Set("defaultExercises.$[row].exerciseExternalId", copy.CopyId)
+            .Push(t => t.ExerciseCopies, copy)
+            .PushEach(t => t.Attention, notes)
+            .Set(t => t.UpdatedAt, DateTime.UtcNow)
+            .Inc(t => t.Version, 1);
+
+        if (movedToPrivate)
+        {
+            update = update.Set(t => t.Visibility, LibraryVisibility.Private);
+        }
+
+        var options = new UpdateOptions
+        {
+            ArrayFilters =
+            [
+                new BsonDocumentArrayFilterDefinition<BsonDocument>(new BsonDocument(
+                    "row.exerciseExternalId",
+                    new BsonBinaryData(exercise.ExternalId, GuidRepresentation.Standard)))
+            ]
+        };
+
+        await mongo.WorkoutTemplates.UpdateManyAsync(filter, update, options, ct);
     }
 
     // Name, muscles, equipment and steps travel; uploaded media does not (the blobs belong to the
@@ -406,20 +443,29 @@ public class UpdateExerciseEndpoint(
     };
 
     private async Task NotifyCoachAsync(
-        Guid coachId, string exerciseName, Guid copyId, List<(Guid Id, string Name)> workouts, CancellationToken ct)
+        Guid coachId, string exerciseName, Guid copyId, List<(Guid Id, string Name)> workouts,
+        List<string> movedToPrivateNames, CancellationToken ct)
     {
         try
         {
+            var parameters = new Dictionary<string, string>
+            {
+                ["exerciseName"] = exerciseName,
+                ["workoutNames"] = string.Join(", ", workouts.Select(w => w.Name)),
+                ["workoutIds"] = string.Join(",", workouts.Select(w => w.Id)),
+                ["copyId"] = copyId.ToString()
+            };
+
+            if (movedToPrivateNames.Count > 0)
+            {
+                parameters["privateWorkoutNames"] = string.Join(", ", movedToPrivateNames);
+            }
+
             await notificationService.CreateAsync(
                 coachId,
                 NotificationType.WorkoutExerciseCopied,
-                new Dictionary<string, string>
-                {
-                    ["exerciseName"] = exerciseName,
-                    ["workoutNames"] = string.Join(", ", workouts.Select(w => w.Name)),
-                    ["workoutIds"] = string.Join(",", workouts.Select(w => w.Id)),
-                    ["copyId"] = copyId.ToString()
-                },
+                parameters,
+                variant: movedToPrivateNames.Count > 0 ? NotificationTemplates.WorkoutExerciseCopiedMadePrivate : null,
                 ct: ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

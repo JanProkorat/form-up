@@ -51,4 +51,19 @@ public class NotificationTemplatesWorkoutExerciseCopiedTests
 
         title.Should().Be("Exercise is no longer shared");
     }
+
+    [Theory]
+    [InlineData("en", "no longer public")]
+    [InlineData("cs", "už nejsou veřejné")]
+    [InlineData("de", "nicht mehr öffentlich")]
+    public void Resolve_MadePrivateVariant_ListsTheMovedWorkouts(string language, string fragment)
+    {
+        var parameters = new Dictionary<string, string>(Parameters) { ["privateWorkoutNames"] = "Push day" };
+
+        var (_, body) = NotificationTemplates.Resolve(
+            NotificationType.WorkoutExerciseCopied, language, parameters, NotificationTemplates.WorkoutExerciseCopiedMadePrivate);
+
+        body.Should().Contain(fragment).And.Contain("Push day").And.NotContain("{");
+        body.ToLowerInvariant().Should().NotContain("kouč");
+    }
 }
