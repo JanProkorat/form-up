@@ -5,10 +5,13 @@ using FluentAssertions;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.Exercises.DeleteExercise;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Endpoints;
 using FluentValidation;
+using Microsoft.Extensions.Logging.Abstractions;
 using MongoDB.Driver;
 using NSubstitute;
 
@@ -20,6 +23,9 @@ namespace FormUp.Tests.Endpoints.Exercises;
 public class DeleteExerciseEndpointTests
 {
     private readonly Guid _trainerId = Guid.NewGuid();
+
+    private static ExerciseWorkoutCopier NewCopier(IMongoContext mongo) =>
+        new(mongo, Substitute.For<INotificationService>(), NullLogger<ExerciseWorkoutCopier>.Instance);
 
     private DeleteExerciseEndpoint CreateEndpoint(
         IMongoContext mongo,
@@ -34,7 +40,7 @@ public class DeleteExerciseEndpointTests
                 if (responseBody is not null)
                     ctx.Request.HttpContext.Response.Body = responseBody;
             },
-            mongo);
+            mongo, NewCopier(mongo));
     }
 
     [Fact]
@@ -201,10 +207,11 @@ public class DeleteExerciseEndpointTests
     public async Task HandleAsync_AdminOnlyCallerOnCoachOwnedExercise_Returns404(ExerciseVisibility visibility)
     {
         var exercise = ExerciseTestHelpers.CreateExercise(visibility: visibility, trainerId: Guid.NewGuid());
+        var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
         var ep = Factory.Create<DeleteExerciseEndpoint>(
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
                 new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(Guid.NewGuid(), AppRoles.Admin))),
-            ExerciseTestHelpers.CreateMockMongo(exercise));
+            mongo, NewCopier(mongo));
 
         await ep.HandleAsync(
             new DeleteExerciseRequest { ExerciseId = exercise.ExternalId, Version = 1 },

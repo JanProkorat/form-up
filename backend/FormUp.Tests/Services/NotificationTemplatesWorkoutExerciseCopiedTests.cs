@@ -66,4 +66,24 @@ public class NotificationTemplatesWorkoutExerciseCopiedTests
         body.Should().Contain(fragment).And.Contain("Push day").And.NotContain("{");
         body.ToLowerInvariant().Should().NotContain("kouč");
     }
+
+    [Theory]
+    [InlineData("en", "was deleted", "no longer public")]
+    [InlineData("cs", "byl smazán", "už nejsou veřejné")]
+    [InlineData("de", "wurde gelöscht", "nicht mehr öffentlich")]
+    public void Resolve_DeletedVariants_SayDeletedAndOnlyTheMadePrivateOneListsMovedWorkouts(
+        string language, string deletedFragment, string movedFragment)
+    {
+        var parameters = new Dictionary<string, string>(Parameters) { ["privateWorkoutNames"] = "Push day" };
+
+        var (_, plain) = NotificationTemplates.Resolve(
+            NotificationType.WorkoutExerciseCopied, language, parameters, NotificationTemplates.WorkoutExerciseCopiedDeleted);
+        var (_, moved) = NotificationTemplates.Resolve(
+            NotificationType.WorkoutExerciseCopied, language, parameters, NotificationTemplates.WorkoutExerciseCopiedDeletedMadePrivate);
+
+        plain.Should().Contain(deletedFragment).And.Contain("Bench press").And.Contain("Push day, Chest finisher")
+            .And.NotContain(movedFragment).And.NotContain("{");
+        moved.Should().Contain(deletedFragment).And.Contain(movedFragment).And.NotContain("{");
+        $"{plain} {moved}".ToLowerInvariant().Should().NotContain("kouč");
+    }
 }

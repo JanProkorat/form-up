@@ -411,6 +411,9 @@ public static class ErrorCodes
     /// <summary>An exercise cannot become Mine while one of the caller's Public workouts uses it.</summary>
     public const string ExerciseUsedInPublicWorkout = "EXERCISE_USED_IN_PUBLIC_WORKOUT";
 
+    /// <summary>An exercise cannot be deleted while one of the caller's workouts uses it and no resolution was chosen.</summary>
+    public const string ExerciseUsedInWorkouts = "EXERCISE_USED_IN_WORKOUTS";
+
     // ── Training Workouts ────────────────────────────────────────────
     /// <summary>Session workouts list is empty.</summary>
     public const string WorkoutsRequired = "WORKOUTS_REQUIRED";
