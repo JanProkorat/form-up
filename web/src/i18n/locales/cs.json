@@ -215,7 +215,7 @@
     "settings": "Nastavení",
     "recipes": "Recepty",
     "planTemplates": "Šablony plánů",
-    "sectionTemplates": "Workouty",
+    "workouts": "Workouty",
     "messages": "Zprávy",
     "clientsSection": "KLIENTI",
     "searchClients": "Hledat klienta...",
@@ -3905,6 +3905,8 @@
     }
   },
   "apiErrors": {
+    "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Seznam jsme obnovili — zkuste to znovu.",
+    "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
     "FREE_PLAN_LOCKED": "Tarif Zdarma nejde takto změnit: jeho cena zůstává 0 a vždy se nabízí.",
     "PER_CLIENT_CHECK_IN_REQUIRES_WEEKLY_CHECK_INS": "Nastavení check-inů pro jednotlivé klienty vyžaduje týdenní check-iny. Nejdřív zapněte týdenní check-iny.",
     "SUBSCRIPTION_PLAN_CODE_ALREADY_EXISTS": "Tarif s tímto kódem už existuje.",
@@ -4687,6 +4689,114 @@
         "tagCreateFailed": "Štítek se nepodařilo vytvořit.",
         "deleteFailed": "Cvik se nepodařilo smazat."
       }
+    }
+  },
+  "workoutsPage": {
+    "title": "Workouty",
+    "searchPlaceholder": "Hledat workouty…",
+    "newWorkout": "Nový workout",
+    "filters": {
+      "bodyPart": "Partie",
+      "format": "Formát",
+      "equipment": "Vybavení"
+    },
+    "tabs": {
+      "label": "Knihovna",
+      "all": "Vše",
+      "mine": "Moje knihovna",
+      "public": "Veřejné"
+    },
+    "format": {
+      "standard": "Série a opakování",
+      "forTime": "Na čas",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "summary": {
+      "cap": "{{name}} · limit {{minutes, number}} min",
+      "minutes": "{{name}} · {{minutes, number}} min"
+    },
+    "meta": {
+      "exercises_one": "{{count}} cvik",
+      "exercises_few": "{{count}} cviky",
+      "exercises_many": "{{count}} cviku",
+      "exercises_other": "{{count}} cviků",
+      "sets_one": "{{count}} série",
+      "sets_few": "{{count}} série",
+      "sets_many": "{{count}} série",
+      "sets_other": "{{count}} sérií"
+    },
+    "card": {
+      "by": "od: {{name}}"
+    },
+    "table": {
+      "name": "Název",
+      "exercises": "Cviky",
+      "bodyParts": "Partie",
+      "format": "Formát",
+      "tags": "Štítky",
+      "library": "Knihovna",
+      "actions": "Akce"
+    },
+    "empty": "Zatím tu nejsou žádné workouty.",
+    "emptyFiltered": "Žádné workouty neodpovídají filtrům.",
+    "clearFilters": "Zrušit filtry",
+    "loadError": "Workouty se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "delete": {
+      "button": "Smazat workout {{name}}",
+      "title": "Smazat tento workout?",
+      "description": "Workout „{{name}}“ zmizí z vaší knihovny. Tuto akci nelze vrátit zpět.",
+      "confirm": "Smazat workout",
+      "failed": "Workout se nepodařilo smazat."
+    },
+    "drawer": {
+      "title": "Nový workout",
+      "subtitle": "Nastavte základ — cviky přidáte v editoru",
+      "name": "Název",
+      "namePlaceholder": "např. Horní tlaky A",
+      "notes": "Poznámka pro klienta",
+      "format": "Formát",
+      "formatHint": {
+        "Standard": "Série a opakování u každého cviku. Série naplánujete v editoru.",
+        "ForTime": "Všechny kroky popořadě, co nejrychleji. Pokud vyprší limit dřív, skóre jsou provedená opakování.",
+        "AMRAP": "Klient opakuje jedno kolo, dokud neuplyne čas, a zapíše kola a opakování navíc.",
+        "EMOM": "Nové kolo začíná každý interval. V editoru vyberete, ve kterých minutách se který cvik provádí.",
+        "Tabata": "Intervaly práce a odpočinku v kolech. V editoru vyberete, ve kterých kolech se který cvik provádí."
+      },
+      "fields": {
+        "timeCap": "Časový limit",
+        "interval": "Interval",
+        "rounds": "Kola",
+        "work": "Práce",
+        "rest": "Odpočinek"
+      },
+      "units": {
+        "min": "min",
+        "s": "s"
+      },
+      "total": "= {{minutes, number}} min celkem",
+      "library": "Knihovna",
+      "visibility": {
+        "Private": "Soukromý · jen vy",
+        "Public": "Veřejný · všichni trenéři"
+      },
+      "create": "Vytvořit a otevřít editor",
+      "validation": {
+        "nameRequired": "Zadejte název workoutu.",
+        "nameTooLong": "Název může mít nejvýše 200 znaků.",
+        "notesTooLong": "Poznámka může mít nejvýše 2000 znaků.",
+        "fieldInvalid": "Do každého zvýrazněného pole zadejte celé číslo větší než nula."
+      },
+      "errors": {
+        "saveFailed": "Workout se nepodařilo vytvořit. Zkontrolujte pole a zkuste to znovu."
+      }
+    },
+    "editor": {
+      "back": "Zpět na workouty",
+      "loadError": "Tento workout se nepodařilo načíst.",
+      "comingSoon": "Editor workoutů brzy přibude."
     }
   },
   "enums": {

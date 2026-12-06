@@ -16,28 +16,27 @@ export const FORMAT_LABEL_KEYS: Record<WorkoutFormat, string> = {
 };
 
 /**
- * Format chip colors — text color (saturated) used inline. Mirrors the
- * muscle-group chip styling on the training-plan detail page so the two
- * chip families look like one system.
+ * Format chip colors — text color (saturated) used inline. Each format has its own hue; the
+ * `--gf-format-*` tokens live in index.css with light and dark values.
  */
 export const FORMAT_COLORS: Record<WorkoutFormat, string> = {
-  Standard: 'var(--text3)',
-  AMRAP:    'var(--orange)',
-  EMOM:     'var(--purple)',
-  Tabata:   'var(--red)',
-  ForTime:  'var(--blue)',
+  Standard: 'var(--gf-format-standard)',
+  ForTime:  'var(--gf-format-fortime)',
+  AMRAP:    'var(--gf-format-amrap)',
+  EMOM:     'var(--gf-format-emom)',
+  Tabata:   'var(--gf-format-tabata)',
 };
 
 /**
- * Format chip background colors — soft 8% alpha tones from the design system.
+ * Format chip background colors — the soft tint of each format hue.
  * Pair with `FORMAT_COLORS` via inline `style={{ background, color }}`.
  */
 export const FORMAT_BG_COLORS: Record<WorkoutFormat, string> = {
-  Standard: 'var(--bg2)',
-  AMRAP:    'var(--orange-bg)',
-  EMOM:     'var(--purple-bg)',
-  Tabata:   'var(--red-bg)',
-  ForTime:  'var(--blue-bg)',
+  Standard: 'var(--gf-format-standard-soft)',
+  ForTime:  'var(--gf-format-fortime-soft)',
+  AMRAP:    'var(--gf-format-amrap-soft)',
+  EMOM:     'var(--gf-format-emom-soft)',
+  Tabata:   'var(--gf-format-tabata-soft)',
 };
 
 export const MUSCLE_ICONS: Record<string, string> = {

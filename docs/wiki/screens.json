@@ -972,6 +972,93 @@
       "notionPageId": null
     },
     {
+      "id": "web.training.workouts",
+      "app": "web",
+      "area": "Training",
+      "title": "Workouts list",
+      "route": "/workouts",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/pages/WorkoutsPage.tsx",
+        "web/src/components/training/workouts/WorkoutCard.tsx",
+        "web/src/components/training/workouts/WorkoutsTable.tsx",
+        "web/src/components/training/workouts/WorkoutFilterBar.tsx",
+        "web/src/components/training/workouts/WorkoutFormatChip.tsx",
+        "web/src/components/training/workouts/WorkoutParts.tsx",
+        "web/src/components/training/exercises/MuscleChip.tsx",
+        "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/components/library/Pagination.tsx",
+        "web/src/components/library/TrainingTagFilterPopover.tsx",
+        "web/src/components/library/ViewModeToggle.tsx",
+        "web/src/hooks/useWorkoutsQueries.ts",
+        "web/src/hooks/useWorkoutListParams.ts",
+        "web/src/hooks/useTrainingTagsQueries.ts",
+        "web/src/api/workouts.ts",
+        "web/src/api/training-tags.ts",
+        "web/src/constants/training.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /training/workout-templates",
+        "DELETE /training/workout-templates/{templateId}",
+        "GET /trainer/training-tags"
+      ],
+      "board": "PageWorkouts",
+      "shots": [
+        { "name": "default", "steps": "sign in as the trainer, open /workouts and wait for the cards to load" },
+        { "name": "table", "steps": "sign in as the trainer, open /workouts, switch the view toggle to the table and wait for the table to load" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "web.training.workout-new",
+      "app": "web",
+      "area": "Training",
+      "title": "New workout drawer",
+      "route": "/workouts",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/components/training/workouts/NewWorkoutDrawer.tsx",
+        "web/src/components/training/workouts/workoutFormatModel.ts",
+        "web/src/hooks/useWorkoutsQueries.ts",
+        "web/src/api/workouts.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "POST /training/workout-templates"
+      ],
+      "board": "PageWorkoutNew",
+      "shots": [
+        { "name": "new", "steps": "sign in as the trainer, open /workouts, click 'Nový workout' and wait for the drawer to open" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "web.training.workout-editor",
+      "app": "web",
+      "area": "Training",
+      "title": "Workout editor",
+      "route": "/workouts/:templateId",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/pages/WorkoutEditorPlaceholderPage.tsx",
+        "web/src/hooks/useWorkoutsQueries.ts",
+        "web/src/api/workouts.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /training/workout-templates/{templateId}"
+      ],
+      "board": "PageWorkoutEditor",
+      "shots": [
+        { "name": "default", "steps": "sign in as the trainer, open /workouts, click the first workout card and wait for the editor page to load" }
+      ],
+      "notionPageId": null
+    },
+    {
       "id": "web.nutrition.recipes",
       "app": "web",
       "area": "Nutrition",
