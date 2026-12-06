@@ -1,0 +1,255 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import WorkoutEditorPlaceholderPage from '@/pages/WorkoutEditorPlaceholderPage';
+import WorkoutsPage from '@/pages/WorkoutsPage';
+import { HttpResponse, problem, rfc7807 } from '@/test/msw/handlers';
+import { serveCreateWorkout, serveDeleteWorkout, serveWorkoutDetail, workoutDetail } from '@/test/msw/workouts';
+import { OTHER_AMRAP, OWN_PUSH, serveWorkoutsApi, type WorkoutsApi } from '@/test/workouts';
+import { renderWithProviders } from '@/test/render';
+import { useToastStore } from '@/stores/toast';
+
+const trainer = { auth: { roles: ['Trainer'] } };
+
+function lastList(api: WorkoutsApi): URL {
+  const url = api.listRequests().at(-1);
+  if (!url) {
+    throw new Error('no list request was sent');
+  }
+  return url;
+}
+
+function toastMessages(): string[] {
+  return useToastStore.getState().toasts.map((toast) => toast.message);
+}
+
+describe('WorkoutsPage', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    useToastStore.setState({ toasts: [] });
+  });
+
+  it('shows a workout as a card with its format, size, body parts and tags, and no session usage', async () => {
+    serveWorkoutsApi();
+    renderWithProviders(<WorkoutsPage />, trainer);
+
+    const card = (await screen.findByRole('link', { name: 'Upper push A' })).closest('div.relative') as HTMLElement;
+    const push = within(card);
+    expect(push.getByText('4 exercises · 14 sets')).toBeInTheDocument();
+    expect(push.getByText('Chest')).toBeInTheDocument();
+    expect(push.getByText('Sets & reps')).toBeInTheDocument();
+    expect(push.getByText('Hypertrophy')).toBeInTheDocument();
+    expect(push.getByText('My library')).toBeInTheDocument();
+    expect(screen.queryByText(/sessions?\b/i)).not.toBeInTheDocument();
+  });
+
+  it('counts each tab and asks for the inactive tabs one row at a time', async () => {
+    const api = serveWorkoutsApi();
+    renderWithProviders(<WorkoutsPage />, trainer);
+
+    expect(await screen.findByRole('button', { name: 'All · 36' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('button', { name: 'My library · 24' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Public · 12' })).toBeInTheDocument();
+
+    const countOwners = api.requests.filter((url) => url.searchParams.get('pageSize') === '1').map((url) => url.searchParams.get('owner'));
+    expect(countOwners.sort()).toEqual(['Mine', 'Public']);
+    expect(lastList(api).searchParams.get('owner')).toBe('All');
+    expect(lastList(api).searchParams.get('pageSize')).toBe('12');
+  });
+
+  it('switches the tab from page 3 back to page 1 with that tab’s owner', async () => {
+    const api = serveWorkoutsApi();
+    const { user } = renderWithProviders(<WorkoutsPage />, { ...trainer, initialEntries: ['/workouts?page=3'] });
+
+    await screen.findByRole('link', { name: 'Upper push A' });
+    expect(lastList(api).searchParams.get('page')).toBe('3');
+
+    await user.click(await screen.findByRole('button', { name: 'Public · 12' }));
+
+    await waitFor(() => expect(lastList(api).searchParams.get('owner')).toBe('Public'));
+    expect(lastList(api).searchParams.get('page')).toBe('1');
+    expect(screen.getByRole('button', { name: /^Public · / })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('sends a picked filter to the list and returns to page 1', async () => {
+    const api = serveWorkoutsApi();
+    const { user } = renderWithProviders(<WorkoutsPage />, { ...trainer, initialEntries: ['/workouts?page=2'] });
+
+    await screen.findByRole('link', { name: 'Upper push A' });
+    await user.click(screen.getByRole('button', { name: 'Format' }));
+    await user.click(await screen.findByRole('radio', { name: 'AMRAP' }));
+
+    await waitFor(() => expect(lastList(api).searchParams.get('format')).toBe('AMRAP'));
+    expect(lastList(api).searchParams.get('page')).toBe('1');
+    expect(screen.getByRole('button', { name: 'Format1' })).toBeInTheDocument();
+  });
+
+  it('moves to the next page', async () => {
+    const api = serveWorkoutsApi();
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await screen.findByRole('link', { name: 'Upper push A' });
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    await waitFor(() => expect(lastList(api).searchParams.get('page')).toBe('2'));
+  });
+
+  it('shows another trainer’s public workout read-only, with its owner and no delete', async () => {
+    serveWorkoutsApi();
+    renderWithProviders(<WorkoutsPage />, trainer);
+
+    const card = (await screen.findByRole('link', { name: 'Conditioning' })).closest('div.relative') as HTMLElement;
+    const conditioning = within(card);
+    expect(conditioning.getByText('by Pat Example')).toBeInTheDocument();
+    expect(conditioning.getByText('Public')).toBeInTheDocument();
+    expect(conditioning.getByText('AMRAP · 12 min')).toBeInTheDocument();
+    expect(conditioning.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete workout Upper push A' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete workout Conditioning' })).not.toBeInTheDocument();
+  });
+
+  it('lists the table view with translated body parts, format and library', async () => {
+    serveWorkoutsApi();
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await screen.findByRole('link', { name: 'Upper push A' });
+    await user.click(screen.getByRole('button', { name: 'Table' }));
+
+    const row = (await screen.findByRole('link', { name: 'Conditioning' })).closest('tr') as HTMLElement;
+    const conditioning = within(row);
+    expect(conditioning.getByText('3 exercises')).toBeInTheDocument();
+    expect(conditioning.getByText('Glutes')).toBeInTheDocument();
+    expect(conditioning.getByText('AMRAP · 12 min')).toBeInTheDocument();
+    expect(conditioning.getByText('Public')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Format' })).toBeInTheDocument();
+  });
+
+  it('deletes after confirming and sends the version as a query parameter', async () => {
+    const api = serveWorkoutsApi();
+    const deletes = serveDeleteWorkout();
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete workout Upper push A' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Delete this workout?')).toBeInTheDocument();
+    const listRequestsBefore = api.listRequests().length;
+    await user.click(within(dialog).getByRole('button', { name: 'Delete workout' }));
+
+    await waitFor(() => expect(deletes.requests).toHaveLength(1));
+    expect(deletes.requests[0].pathname).toBe(`/training/workout-templates/${OWN_PUSH.templateId}`);
+    expect(deletes.requests[0].searchParams.get('version')).toBe('3');
+    await waitFor(() => expect(api.listRequests().length).toBeGreaterThan(listRequestsBefore));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('explains a version conflict and refetches the list', async () => {
+    const api = serveWorkoutsApi();
+    serveDeleteWorkout(() => rfc7807(409, 'WORKOUT_TEMPLATE_VERSION_CONFLICT'));
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete workout Upper push A' }));
+    const listRequestsBefore = api.listRequests().length;
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete workout' }));
+
+    await waitFor(() =>
+      expect(toastMessages()).toEqual(['This workout was changed elsewhere. The list has been refreshed — try again.']),
+    );
+    await waitFor(() => expect(api.listRequests().length).toBeGreaterThan(listRequestsBefore));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('explains that a workout that is not yours cannot be deleted', async () => {
+    serveWorkoutsApi();
+    serveDeleteWorkout(() => rfc7807(403, 'WORKOUT_TEMPLATE_NOT_OWNED'));
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'Delete workout Upper push A' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete workout' }));
+
+    await waitFor(() => expect(toastMessages()).toEqual(['You can only change your own workouts.']));
+  });
+
+  it('creates the workout with its format numbers and opens the editor route', async () => {
+    serveWorkoutsApi();
+    const created = workoutDetail({ templateId: 'b0000000-0000-4000-8000-0000000000aa', name: 'Finisher AMRAP' });
+    const api = serveCreateWorkout(created);
+    serveWorkoutDetail(created);
+    const { user, router } = renderWithProviders(
+      [
+        { path: '/workouts', element: <WorkoutsPage /> },
+        { path: '/workouts/:templateId', element: <WorkoutEditorPlaceholderPage /> },
+      ],
+      { ...trainer, initialEntries: ['/workouts'] },
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'New workout' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Finisher AMRAP');
+    await user.click(within(drawer).getByRole('button', { name: 'AMRAP' }));
+    const timeCap = within(drawer).getByRole('textbox', { name: /^Time cap/ });
+    expect(timeCap).toHaveValue('12');
+    await user.clear(timeCap);
+    await user.type(timeCap, '15');
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    expect(await screen.findByRole('heading', { name: 'Finisher AMRAP' })).toBeInTheDocument();
+    expect(api.bodies).toEqual([
+      {
+        name: 'Finisher AMRAP',
+        defaultFormat: 'AMRAP',
+        defaultFormatConfig: { timeCapSeconds: 900 },
+        visibility: 'Private',
+      },
+    ]);
+    expect(router.state.location.pathname).toBe('/workouts/b0000000-0000-4000-8000-0000000000aa');
+  });
+
+  it('refuses an empty name without sending anything', async () => {
+    serveWorkoutsApi();
+    const api = serveCreateWorkout();
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'New workout' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    expect(await within(drawer).findByRole('alert')).toHaveTextContent('Enter a name for the workout.');
+    expect(api.bodies).toHaveLength(0);
+  });
+
+  it('keeps the drawer open and shows the error when the server rejects the create', async () => {
+    serveWorkoutsApi();
+    serveCreateWorkout(workoutDetail(), () => problem(400, 'INVALID_WORKOUT'));
+    const { user, router } = renderWithProviders(<WorkoutsPage />, { ...trainer, initialEntries: ['/workouts'] });
+
+    await user.click(await screen.findByRole('button', { name: 'New workout' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Upper push B');
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    expect(await within(drawer).findByRole('alert')).toHaveTextContent("Couldn't create the workout.");
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(within(drawer).getByRole('textbox', { name: /^Name/ })).toHaveValue('Upper push B');
+    expect(router.state.location.pathname).toBe('/workouts');
+  });
+
+  it('shows an error with Retry and recovers on retry', async () => {
+    // Fail only the first full-page request; the one-row tab counts are not what this test is about.
+    let pageRequests = 0;
+    serveWorkoutsApi({
+      listResponder: (_call, url) => {
+        if (url.searchParams.get('pageSize') === '1') {
+          return undefined;
+        }
+        pageRequests += 1;
+        return pageRequests === 1 ? new HttpResponse(null, { status: 500 }) : undefined;
+      },
+      items: [OTHER_AMRAP],
+    });
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    expect(await screen.findByText("Couldn't load the workouts.")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByRole('link', { name: 'Conditioning' })).toBeInTheDocument();
+  });
+});

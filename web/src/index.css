@@ -106,6 +106,17 @@
   --gf-tag-chip: rgba(100, 116, 139, 0.12);
   --gf-tag-chip-foreground: #4a5a70;
   --gf-on-training: #ffffff;
+  /* Workout format chips: one hue per format (Standard = training orange). The -soft fills are 10% tints. */
+  --gf-format-standard: #c2510c;
+  --gf-format-standard-soft: #c2510c1a;
+  --gf-format-fortime: #2563eb;
+  --gf-format-fortime-soft: #2563eb1a;
+  --gf-format-amrap: #7c3aed;
+  --gf-format-amrap-soft: #7c3aed1a;
+  --gf-format-emom: #0f766e;
+  --gf-format-emom-soft: #0f766e1a;
+  --gf-format-tabata: #be185d;
+  --gf-format-tabata-soft: #be185d1a;
 
   --gf-caution-soft: #fbefd9;
   --gf-caution-ink: #a15c00;
@@ -588,6 +599,16 @@
   --gf-tag-chip-dark: rgba(148, 163, 184, 0.16);
   --gf-tag-chip-foreground-dark: #b4c0d0;
   --gf-on-training-dark: #141414;
+  --gf-format-standard-dark: #f28c38;
+  --gf-format-standard-soft-dark: #f28c3829;
+  --gf-format-fortime-dark: #60a5fa;
+  --gf-format-fortime-soft-dark: #60a5fa29;
+  --gf-format-amrap-dark: #a78bfa;
+  --gf-format-amrap-soft-dark: #a78bfa29;
+  --gf-format-emom-dark: #2dd4bf;
+  --gf-format-emom-soft-dark: #2dd4bf29;
+  --gf-format-tabata-dark: #f472b6;
+  --gf-format-tabata-soft-dark: #f472b629;
   --gf-caution-soft-dark: rgba(240, 168, 75, 0.16);
   --gf-caution-ink-dark: #f0a84b;
   --gf-nutrition-dark: #8cc152;
@@ -649,6 +670,16 @@
   --gf-tag-chip: var(--gf-tag-chip-dark);
   --gf-tag-chip-foreground: var(--gf-tag-chip-foreground-dark);
   --gf-on-training: var(--gf-on-training-dark);
+  --gf-format-standard: var(--gf-format-standard-dark);
+  --gf-format-standard-soft: var(--gf-format-standard-soft-dark);
+  --gf-format-fortime: var(--gf-format-fortime-dark);
+  --gf-format-fortime-soft: var(--gf-format-fortime-soft-dark);
+  --gf-format-amrap: var(--gf-format-amrap-dark);
+  --gf-format-amrap-soft: var(--gf-format-amrap-soft-dark);
+  --gf-format-emom: var(--gf-format-emom-dark);
+  --gf-format-emom-soft: var(--gf-format-emom-soft-dark);
+  --gf-format-tabata: var(--gf-format-tabata-dark);
+  --gf-format-tabata-soft: var(--gf-format-tabata-soft-dark);
   --gf-caution-soft: var(--gf-caution-soft-dark);
   --gf-caution-ink: var(--gf-caution-ink-dark);
   --gf-nutrition: var(--gf-nutrition-dark);
@@ -706,6 +737,16 @@
     --gf-tag-chip: var(--gf-tag-chip-dark);
     --gf-tag-chip-foreground: var(--gf-tag-chip-foreground-dark);
     --gf-on-training: var(--gf-on-training-dark);
+    --gf-format-standard: var(--gf-format-standard-dark);
+    --gf-format-standard-soft: var(--gf-format-standard-soft-dark);
+    --gf-format-fortime: var(--gf-format-fortime-dark);
+    --gf-format-fortime-soft: var(--gf-format-fortime-soft-dark);
+    --gf-format-amrap: var(--gf-format-amrap-dark);
+    --gf-format-amrap-soft: var(--gf-format-amrap-soft-dark);
+    --gf-format-emom: var(--gf-format-emom-dark);
+    --gf-format-emom-soft: var(--gf-format-emom-soft-dark);
+    --gf-format-tabata: var(--gf-format-tabata-dark);
+    --gf-format-tabata-soft: var(--gf-format-tabata-soft-dark);
     --gf-caution-soft: var(--gf-caution-soft-dark);
     --gf-caution-ink: var(--gf-caution-ink-dark);
     --gf-nutrition: var(--gf-nutrition-dark);

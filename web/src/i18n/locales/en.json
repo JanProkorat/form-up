@@ -215,7 +215,7 @@
     "settings": "Settings",
     "recipes": "Recipes",
     "planTemplates": "Plan templates",
-    "sectionTemplates": "Workouts",
+    "workouts": "Workouts",
     "messages": "Messages",
     "clientsSection": "CLIENTS",
     "searchClients": "Search client...",
@@ -3751,6 +3751,8 @@
     }
   },
   "apiErrors": {
+    "WORKOUT_TEMPLATE_VERSION_CONFLICT": "This workout was changed elsewhere. The list has been refreshed — try again.",
+    "WORKOUT_TEMPLATE_NOT_OWNED": "You can only change your own workouts.",
     "FREE_PLAN_LOCKED": "The Free plan cannot be changed this way: its price stays at 0 and it is always offered.",
     "PER_CLIENT_CHECK_IN_REQUIRES_WEEKLY_CHECK_INS": "Per-client check-in settings need weekly check-ins. Turn on weekly check-ins first.",
     "SUBSCRIPTION_PLAN_CODE_ALREADY_EXISTS": "A plan with this code already exists.",
@@ -4527,6 +4529,110 @@
         "tagCreateFailed": "Couldn't create the tag.",
         "deleteFailed": "Couldn't delete the exercise."
       }
+    }
+  },
+  "workoutsPage": {
+    "title": "Workouts",
+    "searchPlaceholder": "Search workouts…",
+    "newWorkout": "New workout",
+    "filters": {
+      "bodyPart": "Body part",
+      "format": "Format",
+      "equipment": "Equipment"
+    },
+    "tabs": {
+      "label": "Library",
+      "all": "All",
+      "mine": "My library",
+      "public": "Public"
+    },
+    "format": {
+      "standard": "Sets & reps",
+      "forTime": "For time",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "summary": {
+      "cap": "{{name}} · cap {{minutes}} min",
+      "minutes": "{{name}} · {{minutes}} min"
+    },
+    "meta": {
+      "exercises_one": "{{count}} exercise",
+      "exercises_other": "{{count}} exercises",
+      "sets_one": "{{count}} set",
+      "sets_other": "{{count}} sets"
+    },
+    "card": {
+      "by": "by {{name}}"
+    },
+    "table": {
+      "name": "Name",
+      "exercises": "Exercises",
+      "bodyParts": "Body parts",
+      "format": "Format",
+      "tags": "Tags",
+      "library": "Library",
+      "actions": "Actions"
+    },
+    "empty": "No workouts yet.",
+    "emptyFiltered": "No workouts match your filters.",
+    "clearFilters": "Clear filters",
+    "loadError": "Couldn't load the workouts.",
+    "retry": "Retry",
+    "delete": {
+      "button": "Delete workout {{name}}",
+      "title": "Delete this workout?",
+      "description": "\"{{name}}\" will be removed from your library. This cannot be undone.",
+      "confirm": "Delete workout",
+      "failed": "Couldn't delete the workout."
+    },
+    "drawer": {
+      "title": "New workout",
+      "subtitle": "Set the basics — you'll add exercises in the editor",
+      "name": "Name",
+      "namePlaceholder": "e.g. Upper push A",
+      "notes": "Note for the client",
+      "format": "Format",
+      "formatHint": {
+        "Standard": "Sets and reps for each exercise. You plan the sets in the editor.",
+        "ForTime": "All steps in order, as fast as possible. If the cap hits first, the score is the reps done.",
+        "AMRAP": "The client repeats one round until time runs out, then logs rounds and extra reps.",
+        "EMOM": "A new round starts every interval. In the editor you pick which minutes each exercise runs in.",
+        "Tabata": "Work and rest intervals in rounds. In the editor you pick which rounds each exercise runs in."
+      },
+      "fields": {
+        "timeCap": "Time cap",
+        "interval": "Interval",
+        "rounds": "Rounds",
+        "work": "Work",
+        "rest": "Rest"
+      },
+      "units": {
+        "min": "min",
+        "s": "s"
+      },
+      "total": "= {{minutes}} min in total",
+      "library": "Library",
+      "visibility": {
+        "Private": "Private · only you",
+        "Public": "Public · all trainers"
+      },
+      "create": "Create & open editor",
+      "validation": {
+        "nameRequired": "Enter a name for the workout.",
+        "nameTooLong": "The name can have at most 200 characters.",
+        "notesTooLong": "The note can have at most 2000 characters.",
+        "fieldInvalid": "Enter a whole number greater than zero in every highlighted field."
+      },
+      "errors": {
+        "saveFailed": "Couldn't create the workout. Check the fields and try again."
+      }
+    },
+    "editor": {
+      "back": "Back to workouts",
+      "loadError": "Couldn't load this workout.",
+      "comingSoon": "The workout editor is coming soon."
     }
   },
   "enums": {

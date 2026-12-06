@@ -215,7 +215,7 @@
     "settings": "Einstellungen",
     "recipes": "Rezepte",
     "planTemplates": "Planvorlagen",
-    "sectionTemplates": "Workouts",
+    "workouts": "Workouts",
     "messages": "Nachrichten",
     "clientsSection": "KLIENTEN",
     "searchClients": "Klient suchen...",
@@ -3750,6 +3750,8 @@
     }
   },
   "apiErrors": {
+    "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Dieses Workout wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
+    "WORKOUT_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Workouts ändern.",
     "FREE_PLAN_LOCKED": "Der Plan Free lässt sich so nicht ändern: Sein Preis bleibt bei 0 und er wird immer angeboten.",
     "PER_CLIENT_CHECK_IN_REQUIRES_WEEKLY_CHECK_INS": "Check-in-Einstellungen pro Klient setzen wöchentliche Check-ins voraus. Aktivieren Sie zuerst die wöchentlichen Check-ins.",
     "SUBSCRIPTION_PLAN_CODE_ALREADY_EXISTS": "Ein Plan mit diesem Code existiert bereits.",
@@ -4526,6 +4528,110 @@
         "tagCreateFailed": "Der Tag konnte nicht erstellt werden.",
         "deleteFailed": "Die Übung konnte nicht gelöscht werden."
       }
+    }
+  },
+  "workoutsPage": {
+    "title": "Workouts",
+    "searchPlaceholder": "Workouts suchen…",
+    "newWorkout": "Neues Workout",
+    "filters": {
+      "bodyPart": "Körperpartie",
+      "format": "Format",
+      "equipment": "Equipment"
+    },
+    "tabs": {
+      "label": "Bibliothek",
+      "all": "Alle",
+      "mine": "Meine Bibliothek",
+      "public": "Öffentlich"
+    },
+    "format": {
+      "standard": "Sätze & Wiederholungen",
+      "forTime": "Auf Zeit",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "summary": {
+      "cap": "{{name}} · Limit {{minutes}} Min.",
+      "minutes": "{{name}} · {{minutes}} Min."
+    },
+    "meta": {
+      "exercises_one": "{{count}} Übung",
+      "exercises_other": "{{count}} Übungen",
+      "sets_one": "{{count}} Satz",
+      "sets_other": "{{count}} Sätze"
+    },
+    "card": {
+      "by": "von {{name}}"
+    },
+    "table": {
+      "name": "Name",
+      "exercises": "Übungen",
+      "bodyParts": "Körperpartien",
+      "format": "Format",
+      "tags": "Tags",
+      "library": "Bibliothek",
+      "actions": "Aktionen"
+    },
+    "empty": "Noch keine Workouts.",
+    "emptyFiltered": "Keine Workouts passen zu den Filtern.",
+    "clearFilters": "Filter zurücksetzen",
+    "loadError": "Die Workouts konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "delete": {
+      "button": "Workout {{name}} löschen",
+      "title": "Dieses Workout löschen?",
+      "description": "„{{name}}“ wird aus Ihrer Bibliothek entfernt. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Workout löschen",
+      "failed": "Das Workout konnte nicht gelöscht werden."
+    },
+    "drawer": {
+      "title": "Neues Workout",
+      "subtitle": "Legen Sie die Grundlagen fest — die Übungen fügen Sie im Editor hinzu",
+      "name": "Name",
+      "namePlaceholder": "z. B. Oberkörper Drücken A",
+      "notes": "Hinweis für den Klienten",
+      "format": "Format",
+      "formatHint": {
+        "Standard": "Sätze und Wiederholungen für jede Übung. Die Sätze planen Sie im Editor.",
+        "ForTime": "Alle Schritte der Reihe nach, so schnell wie möglich. Läuft zuerst das Limit ab, zählen die geschafften Wiederholungen.",
+        "AMRAP": "Der Klient wiederholt eine Runde, bis die Zeit abläuft, und trägt Runden und zusätzliche Wiederholungen ein.",
+        "EMOM": "In jedem Intervall beginnt eine neue Runde. Im Editor wählen Sie, in welchen Minuten welche Übung läuft.",
+        "Tabata": "Belastungs- und Pausenintervalle in Runden. Im Editor wählen Sie, in welchen Runden welche Übung läuft."
+      },
+      "fields": {
+        "timeCap": "Zeitlimit",
+        "interval": "Intervall",
+        "rounds": "Runden",
+        "work": "Belastung",
+        "rest": "Pause"
+      },
+      "units": {
+        "min": "Min.",
+        "s": "s"
+      },
+      "total": "= {{minutes}} Min. insgesamt",
+      "library": "Bibliothek",
+      "visibility": {
+        "Private": "Privat · nur Sie",
+        "Public": "Öffentlich · alle Trainer"
+      },
+      "create": "Erstellen & Editor öffnen",
+      "validation": {
+        "nameRequired": "Geben Sie einen Namen für das Workout ein.",
+        "nameTooLong": "Der Name darf höchstens 200 Zeichen lang sein.",
+        "notesTooLong": "Der Hinweis darf höchstens 2000 Zeichen lang sein.",
+        "fieldInvalid": "Geben Sie in jedes markierte Feld eine ganze Zahl größer als null ein."
+      },
+      "errors": {
+        "saveFailed": "Das Workout konnte nicht erstellt werden. Prüfen Sie die Felder und versuchen Sie es erneut."
+      }
+    },
+    "editor": {
+      "back": "Zurück zu den Workouts",
+      "loadError": "Dieses Workout konnte nicht geladen werden.",
+      "comingSoon": "Der Workout-Editor folgt in Kürze."
     }
   },
   "enums": {
