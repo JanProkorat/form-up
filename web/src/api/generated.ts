@@ -107,7 +107,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), or a Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES)", status, _responseText, _headers, result409);
+            return throwException("Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), or a Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES, also when a row uses one of the workout\'s own exercise copies)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -450,6 +450,76 @@ export class ApiClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<WorkoutTemplateResponse>(null as any);
+    }
+
+    /**
+     * Dismiss workout attention flags
+     * @param templateId Route parameter: the workout whose flags are dismissed.
+     * @return Flags cleared (also when there were none)
+     */
+    dismissWorkoutAttentionEndpoint(templateId: string, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/training/workout-templates/{templateId}/attention/dismiss";
+        if (templateId === undefined || templateId === null)
+            throw new globalThis.Error("The parameter 'templateId' must be defined.");
+        url_ = url_.replace("{templateId}", encodeURIComponent("" + templateId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "POST",
+            url: url_,
+            headers: {
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processDismissWorkoutAttentionEndpoint(_response);
+        });
+    }
+
+    protected processDismissWorkoutAttentionEndpoint(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 204) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or invalid credentials", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = JSON.parse(resultData403);
+            return throwException("Readable but owned by another trainer", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = JSON.parse(resultData404);
+            return throwException("Workout not found, or another trainer\'s private workout", status, _responseText, _headers, result404);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
     }
 
     /**
@@ -15496,7 +15566,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT), or the exercise cannot become private because one of the caller\'s Public workouts uses it (EXERCISE_USED_IN_PUBLIC_WORKOUT)", status, _responseText, _headers, result409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT), a workout changed while its exercise was being removed (WORKOUT_TEMPLATE_VERSION_CONFLICT), or the exercise becomes private while the caller\'s Public workouts use it and no PublicWorkoutResolution was sent (EXERCISE_USED_IN_PUBLIC_WORKOUT, with the workouts and the offered resolutions)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15754,6 +15824,74 @@ export class ApiClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<SearchExercisesResponse>(null as any);
+    }
+
+    /**
+     * Save a workout exercise copy as my exercise
+     * @param copyId Route parameter: the copy to save, from a workout's exerciseCopies.
+     * @return The new exercise and the relinked workouts
+     */
+    saveWorkoutExerciseCopyEndpoint(copyId: string, signal?: AbortSignal): Promise<SaveWorkoutExerciseCopyResponse> {
+        let url_ = this.baseUrl + "/exercises/workout-copies/{copyId}/save";
+        if (copyId === undefined || copyId === null)
+            throw new globalThis.Error("The parameter 'copyId' must be defined.");
+        url_ = url_.replace("{copyId}", encodeURIComponent("" + copyId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "POST",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processSaveWorkoutExerciseCopyEndpoint(_response);
+        });
+    }
+
+    protected processSaveWorkoutExerciseCopyEndpoint(response: AxiosResponse): Promise<SaveWorkoutExerciseCopyResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<SaveWorkoutExerciseCopyResponse>(result200);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Copy not found, or not held by one of the caller\'s workouts", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<SaveWorkoutExerciseCopyResponse>(null as any);
     }
 
     /**
@@ -26639,6 +26777,10 @@ export interface WorkoutTemplateResponse {
     isOwn?: boolean;
     /** The caller's own tags on this template. Empty when none are assigned. */
     tags?: TrainingTagDto[];
+    /** Exercise snapshots this workout holds. Sent to the owner only; empty for other readers. */
+    exerciseCopies?: WorkoutExerciseCopyDto[];
+    /** Flags that need the owner's attention. Sent to the owner only; empty for other readers. */
+    attention?: WorkoutAttentionDto[];
 }
 
 /** Configuration parameters for a WOD (Workout Of the Day) format. Which fields are meaningful depends on the WorkoutFormat. All fields are nullable — only those relevant to the chosen format are expected to be set. */
@@ -26754,6 +26896,100 @@ export interface TrainingTagDto {
     id?: string;
     /** Tag label. */
     name?: string;
+}
+
+/** An exercise snapshot a workout keeps after its owner made the exercise private. A workout row whose exerciseExternalId equals CopyId uses it. */
+export interface WorkoutExerciseCopyDto {
+    /** Identifier of the copy. */
+    copyId?: string;
+    /** Exercise name at copy time. */
+    name?: string;
+    /** Main muscles of the exercise. */
+    mainMuscles?: MuscleGroup[];
+    /** Muscles that assist. */
+    alsoWorkedMuscles?: MuscleGroup[];
+    /** Equipment required. */
+    equipment?: ExerciseEquipment[];
+    /** Exercise category. */
+    category?: ExerciseCategory;
+    /** Exercise difficulty. */
+    difficulty?: ExerciseDifficulty;
+    /** Optional description. */
+    description?: string | undefined;
+    /** Ordered how-to steps. */
+    instructionSteps?: string[];
+    /** YouTube demonstration link, when the original had one. */
+    videoUrl?: string | undefined;
+}
+
+/** Target muscle groups for exercises. */
+export enum MuscleGroup {
+    Chest = "Chest",
+    Back = "Back",
+    Shoulders = "Shoulders",
+    Biceps = "Biceps",
+    Triceps = "Triceps",
+    Forearms = "Forearms",
+    Quadriceps = "Quadriceps",
+    Hamstrings = "Hamstrings",
+    Glutes = "Glutes",
+    Calves = "Calves",
+    Abs = "Abs",
+    Obliques = "Obliques",
+    LowerBack = "LowerBack",
+    Traps = "Traps",
+    FullBody = "FullBody",
+    Hips = "Hips",
+}
+
+/** Equipment required for an exercise. */
+export enum ExerciseEquipment {
+    None = "None",
+    Dumbbells = "Dumbbells",
+    Barbell = "Barbell",
+    Machine = "Machine",
+    TRX = "TRX",
+    Kettlebell = "Kettlebell",
+    Bodyweight = "Bodyweight",
+    Bench = "Bench",
+    PullUpBar = "PullUpBar",
+    RowingMachine = "RowingMachine",
+}
+
+/** Category of exercise. */
+export enum ExerciseCategory {
+    Strength = "Strength",
+    Cardio = "Cardio",
+    Mobility = "Mobility",
+    Technique = "Technique",
+    Warmup = "Warmup",
+    Core = "Core",
+}
+
+/** Difficulty level of an exercise. */
+export enum ExerciseDifficulty {
+    Beginner = "Beginner",
+    Intermediate = "Intermediate",
+    Advanced = "Advanced",
+}
+
+/** A flag telling a workout's owner that an exercise change needs a look. */
+export interface WorkoutAttentionDto {
+    /** Why the workout needs attention. */
+    reason?: WorkoutAttentionReason;
+    /** Name of the exercise the note is about. */
+    exerciseName?: string;
+    /** The copy the note is about. Set for ExerciseCopied only. */
+    copyId?: string | undefined;
+    /** When the note was added (UTC). */
+    createdAt?: string;
+}
+
+/** Why a workout is flagged as needing the owner's attention. */
+export enum WorkoutAttentionReason {
+    ExerciseCopied = "ExerciseCopied",
+    MadePrivate = "MadePrivate",
+    ExerciseRemoved = "ExerciseRemoved",
 }
 
 /** Request for updating an existing workout template. */
@@ -26890,44 +27126,12 @@ export interface WorkoutTemplateListItem {
     isOwn?: boolean;
     /** Full name of the owning trainer. Null for the caller's own templates. */
     ownerName?: string | undefined;
+    /** True when the calling owner has unread exercise-change flags on this workout. Always false for other trainers' workouts. */
+    needsAttention?: boolean;
     /** Optimistic concurrency version, needed to delete or update. */
     version?: number;
     /** When this template was last updated. */
     updatedAt?: string;
-}
-
-/** Target muscle groups for exercises. */
-export enum MuscleGroup {
-    Chest = "Chest",
-    Back = "Back",
-    Shoulders = "Shoulders",
-    Biceps = "Biceps",
-    Triceps = "Triceps",
-    Forearms = "Forearms",
-    Quadriceps = "Quadriceps",
-    Hamstrings = "Hamstrings",
-    Glutes = "Glutes",
-    Calves = "Calves",
-    Abs = "Abs",
-    Obliques = "Obliques",
-    LowerBack = "LowerBack",
-    Traps = "Traps",
-    FullBody = "FullBody",
-    Hips = "Hips",
-}
-
-/** Equipment required for an exercise. */
-export enum ExerciseEquipment {
-    None = "None",
-    Dumbbells = "Dumbbells",
-    Barbell = "Barbell",
-    Machine = "Machine",
-    TRX = "TRX",
-    Kettlebell = "Kettlebell",
-    Bodyweight = "Bodyweight",
-    Bench = "Bench",
-    PullUpBar = "PullUpBar",
-    RowingMachine = "RowingMachine",
 }
 
 /** Request for searching the workout library the calling trainer can read. */
@@ -26943,6 +27147,10 @@ export enum WorkoutOwnerTab {
 
 /** Request for retrieving a single workout template by its public identifier. */
 export interface GetWorkoutTemplateRequest {
+}
+
+/** Request for dismissing a workout's attention flags. */
+export interface DismissWorkoutAttentionRequest {
 }
 
 /** Request for deleting a workout template. */
@@ -27719,13 +27927,6 @@ export enum PrimaryGoal {
     Health = "Health",
     Maintain = "Maintain",
     Performance = "Performance",
-}
-
-/** Difficulty level of an exercise. */
-export enum ExerciseDifficulty {
-    Beginner = "Beginner",
-    Intermediate = "Intermediate",
-    Advanced = "Advanced",
 }
 
 /** A single week within a TrainingPlanTemplate. Slim compared to TrainingWeek — no Status or DatePublished, both meaningless outside a client plan. Everything below the week — TrainingDay, TrainingSession, TrainingWorkout, SessionExercise, ExerciseSet — is reused unchanged from the client-plan shape, so copying either direction (template ↔ plan) is a straight clone of the same types. */
@@ -33385,16 +33586,6 @@ export interface ExerciseSummary {
     tags?: TrainingTagDto[];
 }
 
-/** Category of exercise. */
-export enum ExerciseCategory {
-    Strength = "Strength",
-    Cardio = "Cardio",
-    Mobility = "Mobility",
-    Technique = "Technique",
-    Warmup = "Warmup",
-    Core = "Core",
-}
-
 /** Controls who can see an exercise. */
 export enum ExerciseVisibility {
     System = "System",
@@ -33434,6 +33625,15 @@ export interface UpdateExerciseRequest {
     videoUrl?: string | undefined;
     /** Full replace; null removes the picture. Must be this exercise's own uploaded image blob. */
     thumbnailUrl?: string | undefined;
+    /** What to do with the caller's own Public workouts that use the exercise when it changes to
+Mine. Required only when such workouts exist; ignored otherwise. */
+    publicWorkoutResolution?: PublicWorkoutResolution | undefined;
+}
+
+/** What happens to the owner's own Public workouts when an exercise they use becomes private. */
+export enum PublicWorkoutResolution {
+    MakeWorkoutsPrivate = "MakeWorkoutsPrivate",
+    RemoveFromWorkouts = "RemoveFromWorkouts",
 }
 
 /** Response model for exercise search results. */
@@ -33464,6 +33664,18 @@ export enum ExerciseSortField {
 export enum ExerciseSortDirection {
     Ascending = "Ascending",
     Descending = "Descending",
+}
+
+/** The new exercise and the workouts that now link to it. */
+export interface SaveWorkoutExerciseCopyResponse {
+    /** The new exercise, owned by the caller and private (Mine). */
+    exercise?: ExerciseSummary;
+    /** Public ids of the caller's workouts that were relinked to the new exercise. */
+    workoutIds?: string[];
+}
+
+/** Request for saving a workout's exercise copy as the caller's own exercise. */
+export interface SaveWorkoutExerciseCopyRequest {
 }
 
 /** Full exercise detail DTO including video and instruction steps. */
