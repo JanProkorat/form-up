@@ -30,6 +30,14 @@ public class ExerciseSet
     public int? Reps { get; set; }
 
     /// <summary>
+    /// Upper bound of a rep range (for example 8 in 6-8). <see cref="Reps"/> stays the lower bound.
+    /// Null means a single target value.
+    /// </summary>
+    [BsonElement("repsMax")]
+    [BsonIgnoreIfNull]
+    public int? RepsMax { get; set; }
+
+    /// <summary>
     /// Target weight in kilograms.
     /// </summary>
     [BsonElement("weightKg")]

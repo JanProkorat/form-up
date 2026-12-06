@@ -23,6 +23,12 @@ public class WorkoutTemplateResponse
     /// <summary>Default format configuration.</summary>
     public WodConfig? DefaultFormatConfig { get; set; }
 
+    /// <summary>Default rest between sets in seconds. Null when not set.</summary>
+    public int? RestBetweenSetsSeconds { get; set; }
+
+    /// <summary>Default rest between exercises in seconds. Null when not set.</summary>
+    public int? RestBetweenExercisesSeconds { get; set; }
+
     /// <summary>Default exercises pre-populated when applying this template.</summary>
     public List<SessionExercise> DefaultExercises { get; set; } = [];
 
@@ -49,6 +55,8 @@ public class WorkoutTemplateResponse
         Notes = t.Notes,
         DefaultFormat = t.DefaultFormat?.ToString(),
         DefaultFormatConfig = t.DefaultFormatConfig,
+        RestBetweenSetsSeconds = t.RestBetweenSetsSeconds,
+        RestBetweenExercisesSeconds = t.RestBetweenExercisesSeconds,
         DefaultExercises = t.DefaultExercises,
         Version = t.Version,
         CreatedAt = t.CreatedAt,
