@@ -24,6 +24,12 @@ public class UpdateWorkoutTemplateRequest
     /// <summary>Updated default format configuration.</summary>
     public WodConfig? DefaultFormatConfig { get; set; }
 
+    /// <summary>Updated default rest between sets in seconds (0-600). Standard workouts only.</summary>
+    public int? RestBetweenSetsSeconds { get; set; }
+
+    /// <summary>Updated default rest between exercises in seconds (0-600). Standard workouts only.</summary>
+    public int? RestBetweenExercisesSeconds { get; set; }
+
     /// <summary>Updated default exercises.</summary>
     public List<CreateWorkoutTemplateExerciseRequest> DefaultExercises { get; set; } = [];
 

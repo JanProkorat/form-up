@@ -2,6 +2,7 @@ using FastEndpoints;
 using FluentValidation;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Services;
+using FormUp.Application.Features.WorkoutTemplates.Shared;
 
 namespace FormUp.Application.Features.WorkoutTemplates.CreateWorkoutTemplate;
 
@@ -35,6 +36,14 @@ public class CreateWorkoutTemplateValidator : Validator<CreateWorkoutTemplateReq
             .WithMessage("DefaultFormatConfig is required for non-Standard formats.");
 
         TrainingContentRuleSet.ApplyFormatConfigRules(this, x => x.DefaultFormat, x => x.DefaultFormatConfig, "Workout");
+
+        WorkoutFormatRules.Apply(
+            this,
+            x => x.DefaultFormat,
+            x => x.DefaultFormatConfig,
+            x => x.RestBetweenSetsSeconds,
+            x => x.RestBetweenExercisesSeconds,
+            x => x.DefaultExercises.Select(e => new WorkoutFormatExercise(e.Order, e.Format, e.Slots, e.SupersetGroup)));
 
         RuleFor(x => x.Visibility).IsInEnum();
 
@@ -79,6 +88,8 @@ public class CreateWorkoutTemplateValidator : Validator<CreateWorkoutTemplateReq
                 set.RuleFor(s => s.Reps)
                     .InclusiveBetween(1, 1000).When(s => s.Reps.HasValue)
                     .WithMessage("Reps must be between 1 and 1000.");
+
+                WorkoutFormatRules.ApplyRepRangeRules(set, s => s.Reps, s => s.RepsMax);
 
                 set.RuleFor(s => s.WeightKg)
                     .GreaterThanOrEqualTo(0).When(s => s.WeightKg.HasValue)

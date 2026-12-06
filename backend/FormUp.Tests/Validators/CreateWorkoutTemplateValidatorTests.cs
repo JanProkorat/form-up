@@ -60,6 +60,118 @@ public class CreateWorkoutTemplateValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Name);
     }
 
+    private static CreateWorkoutTemplateExerciseRequest Exercise(
+        int order, List<int>? slots = null, int? group = null, WorkoutFormat? format = null) => new()
+    {
+        ExerciseExternalId = Guid.NewGuid(),
+        ExerciseName = $"Exercise {order}",
+        Order = order,
+        Slots = slots,
+        SupersetGroup = group,
+        Format = format,
+        FormatConfig = format is null or WorkoutFormat.Standard ? null : new WodConfig { TimeCapSeconds = 60 },
+    };
+
+    private static CreateWorkoutTemplateRequest Emom(params CreateWorkoutTemplateExerciseRequest[] exercises) => new()
+    {
+        Name = "EMOM",
+        DefaultFormat = WorkoutFormat.EMOM,
+        DefaultFormatConfig = new WodConfig { IntervalSeconds = 60, TotalRounds = 10 },
+        DefaultExercises = [.. exercises],
+    };
+
+    private static CreateWorkoutTemplateRequest Standard(params CreateWorkoutTemplateExerciseRequest[] exercises) => new()
+    {
+        Name = "Sets and reps",
+        DefaultExercises = [.. exercises],
+    };
+
+    [Fact]
+    public void FormatFields_ValidEmomSupersetAndRepRange_Pass()
+    {
+        var emom = Emom(Exercise(1, [1, 3, 5]), Exercise(2, [2, 4]), Exercise(3));
+        var superset = Standard(Exercise(1, group: 1), Exercise(2, group: 1), Exercise(3));
+        superset.RestBetweenSetsSeconds = 90;
+        superset.RestBetweenExercisesSeconds = 0;
+        superset.DefaultExercises[2].Sets = [new CreateWorkoutTemplateSetRequest { SetNumber = 1, Reps = 6, RepsMax = 8 }];
+
+        _validator.TestValidate(emom).IsValid.Should().BeTrue();
+        _validator.TestValidate(superset).IsValid.Should().BeTrue();
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatFieldRows))]
+    public void FormatFields_Invalid_RejectsWithExpectedCode(
+        string name, Func<CreateWorkoutTemplateRequest> buildInvalid, string expectedCode)
+    {
+        var result = _validator.TestValidate(buildInvalid());
+
+        result.Errors.Should().Contain(e => e.ErrorCode == expectedCode, $"{name} must reject with {expectedCode}");
+    }
+
+    public static IEnumerable<object[]> FormatFieldRows()
+    {
+        object[] Row(string name, Func<CreateWorkoutTemplateRequest> build, string code) => [name, build, code];
+
+        yield return Row("Slot_BelowOne", () => Emom(Exercise(1, [0])), ErrorCodes.WorkoutSlotsInvalid);
+        yield return Row("Slot_AboveTotalRounds", () => Emom(Exercise(1, [11])), ErrorCodes.WorkoutSlotsInvalid);
+        yield return Row("Slot_DuplicateWithinExercise", () => Emom(Exercise(1, [2, 2])), ErrorCodes.WorkoutSlotsInvalid);
+        yield return Row("Slot_ClaimedByTwoExercises",
+            () => Emom(Exercise(1, [1, 2]), Exercise(2, [2])), ErrorCodes.WorkoutSlotConflict);
+        yield return Row("Slot_ListLongerThanCap",
+            () =>
+            {
+                var req = Emom(Exercise(1, [.. Enumerable.Range(1, 101)]));
+                req.DefaultFormatConfig!.TotalRounds = 200;
+                return req;
+            }, ErrorCodes.WorkoutSlotsInvalid);
+        yield return Row("Slots_OnStandardWorkout", () => Standard(Exercise(1, [1])), ErrorCodes.WorkoutFormatFieldNotAllowed);
+        yield return Row("Slots_OnAmrapWorkout",
+            () =>
+            {
+                var req = Standard(Exercise(1, [1]));
+                req.DefaultFormat = WorkoutFormat.AMRAP;
+                req.DefaultFormatConfig = new WodConfig { TimeCapSeconds = 600 };
+                return req;
+            }, ErrorCodes.WorkoutFormatFieldNotAllowed);
+        yield return Row("Slots_OnExerciseWithOwnFormat",
+            () => Emom(Exercise(1, [1], format: WorkoutFormat.AMRAP)), ErrorCodes.WorkoutFormatFieldNotAllowed);
+
+        yield return Row("Superset_SingleMember", () => Standard(Exercise(1, group: 1), Exercise(2)), ErrorCodes.WorkoutSupersetInvalid);
+        yield return Row("Superset_NotContiguous",
+            () => Standard(Exercise(1, group: 1), Exercise(2), Exercise(3, group: 1)), ErrorCodes.WorkoutSupersetInvalid);
+        yield return Row("Superset_GroupZero",
+            () => Standard(Exercise(1, group: 0), Exercise(2, group: 0)), ErrorCodes.WorkoutSupersetInvalid);
+        yield return Row("Superset_DuplicateOrder",
+            () => Standard(Exercise(1, group: 1), Exercise(1, group: 1)), ErrorCodes.WorkoutExerciseOrderDuplicate);
+        yield return Row("Superset_ExerciseWithOwnFormat",
+            () => Standard(Exercise(1, group: 1, format: WorkoutFormat.AMRAP), Exercise(2, group: 1)),
+            ErrorCodes.WorkoutFormatFieldNotAllowed);
+        yield return Row("Superset_OnEmomWorkout",
+            () => Emom(Exercise(1, group: 1), Exercise(2, group: 1)), ErrorCodes.WorkoutFormatFieldNotAllowed);
+
+        yield return Row("RestBetweenSets_Above600",
+            () => { var req = Standard(Exercise(1)); req.RestBetweenSetsSeconds = 601; return req; }, ErrorCodes.OutOfRange);
+        yield return Row("RestBetweenExercises_Negative",
+            () => { var req = Standard(Exercise(1)); req.RestBetweenExercisesSeconds = -1; return req; }, ErrorCodes.OutOfRange);
+        yield return Row("RestDefaults_OnEmomWorkout",
+            () => { var req = Emom(Exercise(1)); req.RestBetweenSetsSeconds = 30; return req; },
+            ErrorCodes.WorkoutFormatFieldNotAllowed);
+
+        yield return Row("RepsMax_WithoutReps", () => WithSet(new CreateWorkoutTemplateSetRequest { SetNumber = 1, RepsMax = 8 }), ErrorCodes.OutOfRange);
+        yield return Row("RepsMax_EqualToReps",
+            () => WithSet(new CreateWorkoutTemplateSetRequest { SetNumber = 1, Reps = 8, RepsMax = 8 }), ErrorCodes.OutOfRange);
+        yield return Row("RepsMax_Above1000",
+            () => WithSet(new CreateWorkoutTemplateSetRequest { SetNumber = 1, Reps = 8, RepsMax = 1001 }), ErrorCodes.OutOfRange);
+
+        static CreateWorkoutTemplateRequest WithSet(CreateWorkoutTemplateSetRequest set)
+        {
+            var req = Standard(Exercise(1));
+            req.DefaultExercises[0].Sets = [set];
+            return req;
+        }
+    }
+
     [Theory]
     [MemberData(nameof(FormatConfigMutationRows))]
     public void FormatConfig_Mutation_RejectsWithExpectedCode(

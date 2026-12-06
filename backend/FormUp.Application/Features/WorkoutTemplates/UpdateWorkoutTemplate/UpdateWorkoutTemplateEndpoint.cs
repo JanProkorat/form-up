@@ -77,6 +77,8 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
         template.Notes = req.Notes?.Trim();
         template.DefaultFormat = req.DefaultFormat;
         template.DefaultFormatConfig = req.DefaultFormatConfig;
+        template.RestBetweenSetsSeconds = req.RestBetweenSetsSeconds;
+        template.RestBetweenExercisesSeconds = req.RestBetweenExercisesSeconds;
         template.DefaultExercises = req.DefaultExercises.Select(e => new SessionExercise
         {
             ExerciseExternalId = e.ExerciseExternalId,
@@ -87,11 +89,14 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo)
             MovementType = e.MovementType,
             Format = e.Format,
             FormatConfig = e.FormatConfig,
+            Slots = e.Slots is { Count: > 0 } ? e.Slots.Order().ToList() : null,
+            SupersetGroup = e.SupersetGroup,
             Sets = e.Sets.Select(s => new ExerciseSet
             {
                 SetNumber = s.SetNumber,
                 Type = s.Type,
                 Reps = s.Reps,
+                RepsMax = s.RepsMax,
                 WeightKg = s.WeightKg,
                 DurationSeconds = s.DurationSeconds,
                 Rpe = s.Rpe,

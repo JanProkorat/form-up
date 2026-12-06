@@ -62,6 +62,21 @@ public class WorkoutTemplate
     public WodConfig? DefaultFormatConfig { get; set; }
 
     /// <summary>
+    /// Default rest between sets in seconds (0-600). Standard workouts only; an exercise's own
+    /// rest overrides it.
+    /// </summary>
+    [BsonElement("restBetweenSetsSeconds")]
+    [BsonIgnoreIfNull]
+    public int? RestBetweenSetsSeconds { get; set; }
+
+    /// <summary>
+    /// Default rest between exercises in seconds (0-600). Standard workouts only.
+    /// </summary>
+    [BsonElement("restBetweenExercisesSeconds")]
+    [BsonIgnoreIfNull]
+    public int? RestBetweenExercisesSeconds { get; set; }
+
+    /// <summary>
     /// Default exercises to pre-populate when applying this template.
     /// </summary>
     [BsonElement("defaultExercises")]

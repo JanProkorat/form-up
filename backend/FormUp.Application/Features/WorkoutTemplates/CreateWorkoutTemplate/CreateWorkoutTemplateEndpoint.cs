@@ -54,6 +54,8 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
             Notes = req.Notes?.Trim(),
             DefaultFormat = req.DefaultFormat,
             DefaultFormatConfig = req.DefaultFormatConfig,
+            RestBetweenSetsSeconds = req.RestBetweenSetsSeconds,
+            RestBetweenExercisesSeconds = req.RestBetweenExercisesSeconds,
             DefaultExercises = req.DefaultExercises.Select(e => new SessionExercise
             {
                 ExerciseExternalId = e.ExerciseExternalId,
@@ -64,11 +66,14 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
                 MovementType = e.MovementType,
                 Format = e.Format,
                 FormatConfig = e.FormatConfig,
+                Slots = e.Slots is { Count: > 0 } ? e.Slots.Order().ToList() : null,
+                SupersetGroup = e.SupersetGroup,
                 Sets = e.Sets.Select(s => new ExerciseSet
                 {
                     SetNumber = s.SetNumber,
                     Type = s.Type,
                     Reps = s.Reps,
+                    RepsMax = s.RepsMax,
                     WeightKg = s.WeightKg,
                     DurationSeconds = s.DurationSeconds,
                     Rpe = s.Rpe,
