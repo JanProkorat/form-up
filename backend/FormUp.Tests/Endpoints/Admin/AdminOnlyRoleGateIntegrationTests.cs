@@ -65,7 +65,7 @@ public class AdminOnlyRoleGateIntegrationTests(FitnessApiFactory factory)
         createdBody.GetProperty("isOwner").GetBoolean().Should().BeTrue();
 
         var search = await coach.Http.GetFromJsonAsync<System.Text.Json.JsonElement>(
-            $"/exercises/search?Query={name}", Ct);
+            $"/exercises/search?q={Uri.EscapeDataString(name)}", Ct);
         search.GetProperty("exercises").EnumerateArray()
             .Select(e => e.GetProperty("name").GetString()).Should().Contain(name);
     }
