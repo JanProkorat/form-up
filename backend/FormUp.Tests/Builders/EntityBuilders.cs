@@ -1,3 +1,7 @@
+using System.Net;
+using FluentAssertions;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Tests.Infrastructure;
@@ -1646,4 +1650,70 @@ public static class PromotionBuilder
 
         await db.Promotions.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
     }
+}
+
+/// <summary>
+/// Creates exercises and workouts through the API, for tests that exercise the exercise-visibility rules.
+/// </summary>
+public static class WorkoutFixtures
+{
+    /// <summary>Creates an exercise with the given visibility (Mine or Shared) and returns its public id.</summary>
+    public static async Task<Guid> CreateExerciseAsync(
+        HttpClient http, string visibility, string? name = null, CancellationToken ct = default)
+    {
+        var response = await http.PostAsJsonAsync("/exercises", new
+        {
+            Name = name ?? $"Fixture exercise {Guid.NewGuid():N}",
+            MainMuscles = new[] { "Chest" },
+            Category = "Strength",
+            Difficulty = "Intermediate",
+            Visibility = visibility,
+        }, ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("exerciseId").GetGuid();
+    }
+
+    /// <summary>Builds the request body of a workout row; superset group optional.</summary>
+    public static object Row(Guid exerciseId, string name, int order, int? supersetGroup = null) => new
+    {
+        ExerciseExternalId = exerciseId,
+        ExerciseName = name,
+        Order = order,
+        SupersetGroup = supersetGroup,
+        Sets = Array.Empty<object>(),
+    };
+
+    /// <summary>Creates a workout and returns its public id, version and name.</summary>
+    public static async Task<(Guid Id, int Version, string Name)> CreateWorkoutAsync(
+        HttpClient http, string visibility, object[] rows, CancellationToken ct = default)
+    {
+        var name = $"Fixture workout {Guid.NewGuid():N}";
+        var response = await http.PostAsJsonAsync("/training/workout-templates", new
+        {
+            Name = name,
+            Visibility = visibility,
+            DefaultExercises = rows,
+        }, ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+        return (json.GetProperty("templateId").GetGuid(), json.GetProperty("version").GetInt32(), name);
+    }
+
+    /// <summary>Builds a full-replace exercise update body.</summary>
+    public static object ExerciseUpdate(
+        int version, string visibility, string? resolution = null, string name = "Renamed fixture exercise") => new
+    {
+        Name = name,
+        Version = version,
+        MainMuscles = new[] { "Chest" },
+        AlsoWorkedMuscles = new[] { "Triceps" },
+        Equipment = new[] { "Barbell" },
+        Category = "Strength",
+        Difficulty = "Intermediate",
+        InstructionSteps = new[] { "Lie down", "Press" },
+        Visibility = visibility,
+        PublicWorkoutResolution = resolution,
+    };
 }

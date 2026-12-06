@@ -86,4 +86,10 @@ public class UpdateExerciseRequest
     /// Full replace; null removes the picture. Must be this exercise's own uploaded image blob.
     /// </summary>
     public string? ThumbnailUrl { get; set; }
+
+    /// <summary>
+    /// What to do with the caller's own Public workouts that use the exercise when it changes to
+    /// Mine. Required only when such workouts exist; ignored otherwise.
+    /// </summary>
+    public PublicWorkoutResolution? PublicWorkoutResolution { get; set; }
 }

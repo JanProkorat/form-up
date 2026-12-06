@@ -301,7 +301,17 @@ public class MongoIndexInitializer : IHostedService
             Builders<WorkoutTemplate>.IndexKeys.Ascending(t => t.OwnerTrainerId),
             new CreateIndexOptions { Name = "idx_workouttemplate_ownerTrainerId" });
 
-        await indexes.CreateManyAsync([externalIdIndex, ownerIndex], ct);
+        // Multikey index so "which workouts use this exercise" does not scan the collection
+        var exerciseIndex = new CreateIndexModel<WorkoutTemplate>(
+            Builders<WorkoutTemplate>.IndexKeys.Ascending("defaultExercises.exerciseExternalId"),
+            new CreateIndexOptions { Name = "idx_workouttemplate_defaultExercises_exerciseExternalId" });
+
+        // Multikey index for looking up the workouts that hold an exercise copy
+        var copyIndex = new CreateIndexModel<WorkoutTemplate>(
+            Builders<WorkoutTemplate>.IndexKeys.Ascending("exerciseCopies.copyId"),
+            new CreateIndexOptions { Name = "idx_workouttemplate_exerciseCopies_copyId" });
+
+        await indexes.CreateManyAsync([externalIdIndex, ownerIndex, exerciseIndex, copyIndex], ct);
     }
 
     private async Task CreateSessionLockIndexes(CancellationToken ct)

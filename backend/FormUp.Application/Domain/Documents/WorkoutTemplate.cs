@@ -107,4 +107,18 @@ public class WorkoutTemplate
     [BsonElement("visibility")]
     [BsonRepresentation(BsonType.String)]
     public LibraryVisibility Visibility { get; set; }
+
+    /// <summary>
+    /// Snapshots of exercises their owner made private. A row in <see cref="DefaultExercises"/>
+    /// whose <c>ExerciseExternalId</c> equals a <see cref="WorkoutExerciseCopy.CopyId"/> uses it.
+    /// </summary>
+    [BsonElement("exerciseCopies")]
+    public List<WorkoutExerciseCopy> ExerciseCopies { get; set; } = [];
+
+    /// <summary>
+    /// Flags that tell the owner an exercise change needs a look. Cleared when the owner saves
+    /// the workout or dismisses them.
+    /// </summary>
+    [BsonElement("attention")]
+    public List<WorkoutAttentionNote> Attention { get; set; } = [];
 }

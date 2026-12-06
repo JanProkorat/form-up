@@ -100,8 +100,18 @@ public class ListWorkoutTemplatesEndpoint(IMongoContext mongo, IApplicationDbCon
         Dictionary<Guid, string> ownerNames,
         List<TrainingTagDto>? tags)
     {
+        var copyTraits = template.ExerciseCopies
+            .Select(copy => new ExerciseTraits
+            {
+                ExternalId = copy.CopyId,
+                MainMuscles = copy.MainMuscles,
+                Equipment = copy.Equipment
+            })
+            .ToDictionary(traits => traits.ExternalId);
+
         var traits = template.DefaultExercises
-            .Select(e => exerciseTraits.GetValueOrDefault(e.ExerciseExternalId))
+            .Select(e => exerciseTraits.GetValueOrDefault(e.ExerciseExternalId)
+                ?? copyTraits.GetValueOrDefault(e.ExerciseExternalId))
             .OfType<ExerciseTraits>()
             .ToList();
 
@@ -121,6 +131,7 @@ public class ListWorkoutTemplatesEndpoint(IMongoContext mongo, IApplicationDbCon
             Visibility = template.Visibility,
             IsOwn = isOwn,
             OwnerName = isOwn ? null : ownerNames.GetValueOrDefault(template.OwnerTrainerId),
+            NeedsAttention = isOwn && template.Attention.Count > 0,
             Version = template.Version,
             UpdatedAt = template.UpdatedAt
         };
@@ -166,7 +177,10 @@ public class ListWorkoutTemplatesEndpoint(IMongoContext mongo, IApplicationDbCon
                 .Project(e => e.ExternalId)
                 .ToListAsync(ct);
 
-            filter &= ContainsAnyExercise(exerciseIds);
+            filter &= ContainsAnyExercise(exerciseIds)
+                | Builders<WorkoutTemplate>.Filter.ElemMatch(
+                    t => t.ExerciseCopies,
+                    Builders<WorkoutExerciseCopy>.Filter.AnyEq(c => c.MainMuscles, req.BodyPart.Value));
         }
 
         if (req.Equipment.HasValue)
@@ -176,7 +190,10 @@ public class ListWorkoutTemplatesEndpoint(IMongoContext mongo, IApplicationDbCon
                 .Project(e => e.ExternalId)
                 .ToListAsync(ct);
 
-            filter &= ContainsAnyExercise(exerciseIds);
+            filter &= ContainsAnyExercise(exerciseIds)
+                | Builders<WorkoutTemplate>.Filter.ElemMatch(
+                    t => t.ExerciseCopies,
+                    Builders<WorkoutExerciseCopy>.Filter.AnyEq(c => c.Equipment, req.Equipment.Value));
         }
 
         if (req.TagIds.Count > 0)

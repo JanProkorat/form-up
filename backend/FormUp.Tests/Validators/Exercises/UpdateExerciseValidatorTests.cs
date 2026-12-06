@@ -52,6 +52,28 @@ public class UpdateExerciseValidatorTests
             .WithErrorMessage("Visibility must be Mine or Shared.");
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(PublicWorkoutResolution.MakeWorkoutsPrivate, true)]
+    [InlineData(PublicWorkoutResolution.RemoveFromWorkouts, true)]
+    [InlineData((PublicWorkoutResolution)99, false)]
+    public void Validate_PublicWorkoutResolution_AcceptsOnlyDefinedValues(PublicWorkoutResolution? resolution, bool valid)
+    {
+        var request = Valid();
+        request.PublicWorkoutResolution = resolution;
+
+        var result = Validator.TestValidate(request);
+
+        if (valid)
+        {
+            result.ShouldNotHaveAnyValidationErrors();
+        }
+        else
+        {
+            result.ShouldHaveValidationErrorFor(x => x.PublicWorkoutResolution);
+        }
+    }
+
     [Fact]
     public void Validate_NoMainMuscle_Fails()
     {

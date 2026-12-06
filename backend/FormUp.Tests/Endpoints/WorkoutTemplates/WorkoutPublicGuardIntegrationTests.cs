@@ -4,9 +4,11 @@ using System.Text.Json;
 using FluentAssertions;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Builders;
 using FormUp.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
 
@@ -205,22 +207,38 @@ public class WorkoutPublicGuardIntegrationTests(FitnessApiFactory factory)
         var listed = json.GetProperty("publicWorkouts").EnumerateArray().Single();
         listed.GetProperty("workoutId").GetGuid().Should().Be(workoutId);
         listed.GetProperty("name").GetString().Should().Be(workoutName);
+        json.GetProperty("resolutions").EnumerateArray().Select(r => r.GetString())
+            .Should().Equal("MakeWorkoutsPrivate", "RemoveFromWorkouts");
         var stored = await Mongo.Exercises.Find(e => e.ExternalId == shared).SingleAsync(Ct);
         stored.Version.Should().Be(1);
         stored.Visibility.Should().Be(ExerciseVisibility.Shared);
     }
 
     [Fact]
-    public async Task UpdateExercise_SharedToMineWhenOnlyAnotherCoachsPublicWorkoutUsesIt_Succeeds()
+    public async Task UpdateExercise_SharedToMineWhenOnlyAnotherCoachsPublicWorkoutUsesIt_Succeeds_AndTheOtherWorkoutKeepsACopyAndGoesPrivate()
     {
         var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
         var other = await TestActors.Trainer(factory).CreateAsync(Ct);
         var shared = await CreateExerciseAsync(owner.Http, "Shared");
-        await CreateWorkoutAsync(other.Http, WorkoutBody("Public", [Exercise(shared, "Shared", 1)]));
+        var (otherWorkoutId, _) = await CreateWorkoutAsync(other.Http, WorkoutBody("Public", [Exercise(shared, "Shared", 1)]));
 
         var response = await owner.Http.PutAsJsonAsync($"/exercises/{shared}", ExerciseUpdateBody(1, "Mine"), Ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = await Mongo.WorkoutTemplates.Find(t => t.ExternalId == otherWorkoutId).SingleAsync(Ct);
+        var copy = stored.ExerciseCopies.Should().ContainSingle().Subject;
+        stored.DefaultExercises.Single().ExerciseExternalId.Should().Be(copy.CopyId);
+        stored.Attention.Should().ContainSingle(note =>
+            note.Reason == WorkoutAttentionReason.ExerciseCopied && note.CopyId == copy.CopyId);
+        stored.Visibility.Should().Be(LibraryVisibility.Private);
+        stored.Attention.Select(note => note.Reason).Should().Equal(
+            WorkoutAttentionReason.ExerciseCopied, WorkoutAttentionReason.MadePrivate);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        (await db.Notifications.AsNoTracking()
+            .CountAsync(n => n.RecipientUserId == other.UserId && n.Type == NotificationType.WorkoutExerciseCopied, Ct))
+            .Should().Be(1);
     }
 
     [Fact]
