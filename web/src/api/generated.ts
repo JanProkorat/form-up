@@ -15639,9 +15639,11 @@ export class ApiClient {
      * Delete custom exercise
      * @param exerciseId The public identifier of the exercise to delete.
      * @param version Optimistic concurrency version, sent as the version query parameter. Must match the current document version.
+     * @param publicWorkoutResolution (optional) What to do with the caller's own workouts that use the exercise, sent as the
+    publicWorkoutResolution query parameter. Required only when such workouts exist.
      * @return Exercise deleted
      */
-    deleteExerciseEndpoint(exerciseId: string, version: number, signal?: AbortSignal): Promise<void> {
+    deleteExerciseEndpoint(exerciseId: string, version: number, publicWorkoutResolution?: PublicWorkoutResolution | null | undefined, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/exercises/{exerciseId}?";
         if (exerciseId === undefined || exerciseId === null)
             throw new globalThis.Error("The parameter 'exerciseId' must be defined.");
@@ -15650,6 +15652,8 @@ export class ApiClient {
             throw new globalThis.Error("The parameter 'version' must be defined and cannot be null.");
         else
             url_ += "version=" + encodeURIComponent("" + version) + "&";
+        if (publicWorkoutResolution !== undefined && publicWorkoutResolution !== null)
+            url_ += "publicWorkoutResolution=" + encodeURIComponent("" + publicWorkoutResolution) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -15690,7 +15694,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("System exercise, or exercise not owned by the caller", status, _responseText, _headers, result400);
+            return throwException("Invalid publicWorkoutResolution, system exercise, or exercise not owned by the caller", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -15709,7 +15713,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT)", status, _responseText, _headers, result409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT), a workout changed while the exercise was being removed from it (WORKOUT_TEMPLATE_VERSION_CONFLICT), or the caller\'s workouts use the exercise and no publicWorkoutResolution was sent (EXERCISE_USED_IN_WORKOUTS, with the workouts and the offered resolutions)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
