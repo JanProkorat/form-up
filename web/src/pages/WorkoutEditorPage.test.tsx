@@ -97,6 +97,10 @@ describe('WorkoutEditorPage', () => {
       expect(screen.queryByRole('button', { name: /^Remove Bench/ })).not.toBeInTheDocument();
       expect(screen.getByRole('textbox', { name: /^Name/ })).toBeDisabled();
       expect(screen.getByRole('note')).toHaveTextContent('belongs to another trainer');
+      for (const row of screen.getAllByTestId('workout-exercise-row')) {
+        expect(row).not.toHaveAttribute('role');
+        expect(row).not.toHaveAttribute('aria-roledescription');
+      }
 
       const tags = screen.getByRole('button', { name: 'My tags' });
       await waitFor(() => expect(tags).toBeEnabled());
@@ -269,7 +273,9 @@ describe('WorkoutEditorPage', () => {
       const api = serveWorkoutEditorApi(detail({ defaultExercises: [] }));
       const { user } = renderEditor();
 
-      await user.click(await screen.findByRole('button', { name: 'Add Barbell back squat' }));
+      const add = await screen.findByRole('button', { name: 'Add Barbell back squat' });
+      expect(add.closest('[role="button"]')).toBeNull();
+      await user.click(add);
       expect(screen.getAllByTestId('workout-exercise-row')).toHaveLength(1);
       await save(user);
 

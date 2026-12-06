@@ -41,8 +41,8 @@ export default function WorkoutEditorHeader({
 }: Props) {
   const { t } = useTranslation();
   return (
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-6 py-2.5">
-      <div className="flex min-w-64 flex-1 items-center gap-2">
+    <header className="@container flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-6 py-2.5">
+      <div className="flex min-w-0 flex-1 basis-64 items-center gap-2">
         <Button
           type="button"
           variant="outline"
@@ -56,19 +56,21 @@ export default function WorkoutEditorHeader({
         <button
           type="button"
           onClick={onBack}
-          className="text-copy text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="hidden shrink-0 text-copy text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 @min-[44rem]:inline"
         >
           {t('workoutsPage.title')}
         </button>
-        <span className="text-copy text-muted-foreground" aria-hidden="true">
+        <span className="hidden text-copy text-muted-foreground @min-[44rem]:inline" aria-hidden="true">
           /
         </span>
-        <h1 className="min-w-0 truncate font-display text-auth-title font-semibold text-ink" title={name}>
+        <h1 className="min-w-24 flex-1 truncate font-display text-auth-title font-semibold text-ink" title={name}>
           {name.trim() === '' ? t('workoutsPage.editor.untitled') : name}
         </h1>
+      </div>
+      <div className="flex shrink-0 items-center gap-3">
         <WorkoutFormatChip workout={{ format, formatConfig }} />
         {!readOnly && (
-          <span role="status" data-testid="save-status" className="flex shrink-0 items-center gap-1.5 text-body text-muted-foreground">
+          <span role="status" data-testid="save-status" className="flex shrink-0 items-center gap-1.5 text-body whitespace-nowrap text-muted-foreground">
             {saving ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -84,13 +86,13 @@ export default function WorkoutEditorHeader({
             )}
           </span>
         )}
+        {!readOnly && (
+          <Button type="button" className="h-7.5 shrink-0 px-3" disabled={!dirty || saving || saveDisabled} onClick={onSave}>
+            <Check aria-hidden="true" />
+            {t('workoutsPage.editor.save')}
+          </Button>
+        )}
       </div>
-      {!readOnly && (
-        <Button type="button" className="h-7.5 px-3" disabled={!dirty || saving || saveDisabled} onClick={onSave}>
-          <Check aria-hidden="true" />
-          {t('workoutsPage.editor.save')}
-        </Button>
-      )}
     </header>
   );
 }

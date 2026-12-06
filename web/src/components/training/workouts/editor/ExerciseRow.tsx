@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSortable } from '@dnd-kit/react/sortable';
 import { ChevronDown, ChevronRight, Link2, Unlink2 } from 'lucide-react';
@@ -96,20 +96,25 @@ interface Props {
   edit: (update: (draft: WorkoutDraft) => WorkoutDraft) => void;
 }
 
-/** One exercise of the workout: sortable, with the fields its format plans (sets table, step target, minute / round picker). */
-export default function ExerciseRow({ draft, exercise, index, readOnly, invalid, superset, edit }: Props) {
+interface SortableState {
+  ref: Ref<HTMLLIElement>;
+  handleRef: Ref<HTMLButtonElement>;
+  isDragging: boolean;
+  isDropTarget: boolean;
+}
+
+interface BodyProps extends Props {
+  /** Null for a read-only row, which is a plain list item with no drag attributes. */
+  sortable: SortableState | null;
+}
+
+function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, sortable }: BodyProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(true);
-  const { ref, handleRef, isDragging, isDropTarget } = useSortable({
-    id: exercise.key,
-    index,
-    group: ROW_DRAG,
-    type: ROW_DRAG,
-    accept: [ROW_DRAG, LIBRARY_DRAG],
-    plugins: [],
-    disabled: readOnly,
-    data: { kind: 'row', key: exercise.key },
-  });
+  const ref = sortable?.ref;
+  const handleRef = sortable?.handleRef;
+  const isDragging = sortable?.isDragging ?? false;
+  const isDropTarget = sortable?.isDropTarget ?? false;
   const format = draft.format;
   const capabilities = FORMAT_CAPABILITIES[format];
   const name = exercise.exerciseName;
@@ -206,7 +211,7 @@ export default function ExerciseRow({ draft, exercise, index, readOnly, invalid,
           onNoteChange={(notes) => edit((current) => patchExercise(current, exercise.key, { notes }))}
           onRemove={() => edit((current) => removeExercise(current, exercise.key))}
         />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
           {format === WorkoutFormat.Standard && (
             <>
               {measure}
@@ -277,4 +282,24 @@ export default function ExerciseRow({ draft, exercise, index, readOnly, invalid,
       )}
     </li>
   );
+}
+
+/** A row that can be dragged: the sortable hook lives here so a read-only row never gets its attributes. */
+function SortableRow(props: Props) {
+  const { exercise, index } = props;
+  const sortable = useSortable({
+    id: exercise.key,
+    index,
+    group: ROW_DRAG,
+    type: ROW_DRAG,
+    accept: [ROW_DRAG, LIBRARY_DRAG],
+    plugins: [],
+    data: { kind: 'row', key: exercise.key },
+  });
+  return <RowBody {...props} sortable={sortable} />;
+}
+
+/** One exercise of the workout, with the fields its format plans (sets table, step target, minute / round picker). */
+export default function ExerciseRow(props: Props) {
+  return props.readOnly ? <RowBody {...props} sortable={null} /> : <SortableRow {...props} />;
 }

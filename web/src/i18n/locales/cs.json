@@ -4975,6 +4975,7 @@
         "loadError": "Cviky se nepodařilo načíst.",
         "empty": "Žádné cviky nenalezeny.",
         "add": "Přidat {{name}}",
+        "drag": "Přetáhnout {{name}} na seznam",
         "previous": "Předchozí",
         "next": "Další",
         "page": "{{page}} / {{total}}"

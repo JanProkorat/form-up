@@ -46,7 +46,7 @@ function LibraryRow({ exercise, disabled, onAdd }: RowProps) {
   const { t } = useTranslation();
   const name = exercise.name ?? exercise.rawName ?? '';
   const id = exercise.exerciseId ?? '';
-  const { ref, isDragging } = useDraggable({
+  const { ref, handleRef, isDragging } = useDraggable({
     id: `library:${id}`,
     type: LIBRARY_DRAG,
     data: { kind: 'library', exerciseId: id, name },
@@ -64,16 +64,22 @@ function LibraryRow({ exercise, disabled, onAdd }: RowProps) {
       data-testid="library-exercise"
       className={cn(
         'flex items-center gap-2 rounded-xl border border-line bg-card p-2 shadow-panel',
-        !disabled && 'cursor-grab active:cursor-grabbing',
         isDragging && 'opacity-50',
       )}
     >
-      {!disabled && <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
-      <ExerciseThumb imageUrl={exercise.thumbnailUrl} className="size-8.5" />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-copy font-semibold text-ink">{name}</span>
-        {subline && <span className="truncate text-meta text-muted-foreground">{subline}</span>}
-      </span>
+      {/* The drag handle holds no control, so the add button beside it is the row's only nested control. */}
+      <div
+        ref={handleRef}
+        aria-label={disabled ? undefined : t('workoutsPage.editor.library.drag', { name })}
+        className={cn('flex min-w-0 flex-1 items-center gap-2', !disabled && 'cursor-grab active:cursor-grabbing')}
+      >
+        {!disabled && <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+        <ExerciseThumb imageUrl={exercise.thumbnailUrl} className="size-8.5" />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-copy font-semibold text-ink">{name}</span>
+          {subline && <span className="truncate text-meta text-muted-foreground">{subline}</span>}
+        </span>
+      </div>
       {!disabled && (
         <Button
           type="button"

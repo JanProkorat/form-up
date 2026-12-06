@@ -34,7 +34,8 @@ export default function SetTable({ exercise, readOnly, invalid, edit }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-xl bg-muted px-3 py-2">
+    <div className="overflow-x-auto rounded-xl bg-muted">
+    <div className="flex min-w-136 flex-col gap-1.5 px-3 py-2">
       <div className={`${COLUMNS} text-meta font-semibold text-muted-foreground`}>
         <span>{t('workoutsPage.editor.set.number')}</span>
         <span>{t('workoutsPage.editor.set.type')}</span>
@@ -156,6 +157,7 @@ export default function SetTable({ exercise, readOnly, invalid, edit }: Props) {
           {t('workoutsPage.editor.set.add')}
         </button>
       )}
+    </div>
     </div>
   );
 }

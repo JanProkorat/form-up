@@ -4807,6 +4807,7 @@
         "loadError": "Couldn't load the exercises.",
         "empty": "No exercises found.",
         "add": "Add {{name}}",
+        "drag": "Drag {{name}} onto the list",
         "previous": "Previous",
         "next": "Next",
         "page": "{{page}} / {{total}}"

@@ -4806,6 +4806,7 @@
         "loadError": "Die Übungen konnten nicht geladen werden.",
         "empty": "Keine Übungen gefunden.",
         "add": "{{name}} hinzufügen",
+        "drag": "{{name}} auf die Liste ziehen",
         "previous": "Zurück",
         "next": "Weiter",
         "page": "{{page}} / {{total}}"

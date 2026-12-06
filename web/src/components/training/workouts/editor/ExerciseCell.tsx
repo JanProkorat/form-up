@@ -40,7 +40,7 @@ export default function ExerciseCell({ exercise, readOnly, handleRef, noteInvali
   const name = exercise.exerciseName;
 
   return (
-    <div className="flex min-w-0 flex-1 items-start gap-2">
+    <div className="flex min-w-52 flex-1 basis-52 items-start gap-2">
       {!readOnly && (
         <button
           ref={handleRef}

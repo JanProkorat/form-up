@@ -49,21 +49,20 @@ function SlotStrip({ draft }: StripProps) {
   const isEmom = draft.format === WorkoutFormat.EMOM;
   const label = t(isEmom ? 'workoutsPage.editor.strip.emom' : 'workoutsPage.editor.strip.tabata');
   return (
-    <ol role="img" aria-label={label} className="flex gap-1">
-      {Array.from({ length: total }, (_, index) => index + 1).flatMap((slot) => {
+    <ol role="img" aria-label={label} className="flex flex-wrap gap-1">
+      {Array.from({ length: total }, (_, index) => index + 1).map((slot) => {
         const owner = slotOwner(draft.exercises, slot);
         const ownerIndex = owner ? draft.exercises.indexOf(owner) : -1;
         const look = owner ? shade(draft.format, ownerIndex) : null;
         const work = (
-          <li
-            key={`slot-${slot}`}
+          <div
             data-testid="slot-cell"
             data-slot={slot}
             data-owner={owner?.exerciseExternalId ?? ''}
             style={look?.style}
             className={cn(
               'flex h-11.5 min-w-0 flex-col justify-center rounded-lg px-1.5 text-meta font-bold',
-              isEmom ? 'flex-1' : 'flex-2',
+              isEmom ? 'min-w-22 flex-1' : 'min-w-28 flex-2',
               look ? look.className : 'bg-muted text-muted-foreground',
             )}
           >
@@ -71,22 +70,27 @@ function SlotStrip({ draft }: StripProps) {
               {isEmom ? t('workoutsPage.editor.strip.min', { number: slot }) : t('workoutsPage.editor.strip.round', { number: slot, seconds: config?.workSeconds ?? 0 })}
             </span>
             <span className="truncate">{owner ? owner.exerciseName : t('workoutsPage.editor.strip.rest')}</span>
-          </li>
+          </div>
         );
         if (isEmom) {
-          return [work];
+          return (
+            <li key={slot} className="flex min-w-22 flex-1">
+              {work}
+            </li>
+          );
         }
-        return [
-          work,
-          <li
-            key={`rest-${slot}`}
-            aria-hidden="true"
-            className="flex h-11.5 min-w-0 flex-1 flex-col justify-center rounded-lg bg-muted px-1.5 text-meta font-bold text-muted-foreground"
-          >
-            <span className="truncate opacity-80">{t('workoutsPage.editor.strip.restSeconds', { seconds: config?.restSeconds ?? 0 })}</span>
-            <span className="truncate">{t('workoutsPage.editor.strip.rest')}</span>
-          </li>,
-        ];
+        return (
+          <li key={slot} className="flex min-w-44 flex-3 gap-1">
+            {work}
+            <div
+              aria-hidden="true"
+              className="flex h-11.5 min-w-16 flex-1 flex-col justify-center rounded-lg bg-muted px-1.5 text-meta font-bold text-muted-foreground"
+            >
+              <span className="truncate opacity-80">{t('workoutsPage.editor.strip.restSeconds', { seconds: config?.restSeconds ?? 0 })}</span>
+              <span className="truncate">{t('workoutsPage.editor.strip.rest')}</span>
+            </div>
+          </li>
+        );
       })}
     </ol>
   );
