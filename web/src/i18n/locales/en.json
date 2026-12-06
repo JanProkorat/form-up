@@ -3753,6 +3753,12 @@
   "apiErrors": {
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "This workout was changed elsewhere. The list has been refreshed — try again.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "You can only change your own workouts.",
+    "WORKOUT_TEMPLATE_NOT_FOUND": "This workout no longer exists.",
+    "WORKOUT_SLOTS_INVALID": "Each EMOM minute or Tabata round must be between 1 and the total number of rounds.",
+    "WORKOUT_SLOT_CONFLICT": "Two exercises claim the same minute or round. Give each minute or round to one exercise.",
+    "WORKOUT_FORMAT_FIELD_NOT_ALLOWED": "A setting you entered doesn't apply to this workout format.",
+    "WORKOUT_SUPERSET_INVALID": "A superset needs at least two exercises next to each other.",
+    "WORKOUT_EXERCISE_ORDER_DUPLICATE": "Two exercises ended up in the same position. Reorder the list and try again.",
     "FREE_PLAN_LOCKED": "The Free plan cannot be changed this way: its price stays at 0 and it is always offered.",
     "PER_CLIENT_CHECK_IN_REQUIRES_WEEKLY_CHECK_INS": "Per-client check-in settings need weekly check-ins. Turn on weekly check-ins first.",
     "SUBSCRIPTION_PLAN_CODE_ALREADY_EXISTS": "A plan with this code already exists.",
@@ -4632,7 +4638,192 @@
     "editor": {
       "back": "Back to workouts",
       "loadError": "Couldn't load this workout.",
-      "comingSoon": "The workout editor is coming soon."
+      "untitled": "Untitled workout",
+      "save": "Save",
+      "readOnly": "This workout belongs to another trainer. You can look at it and tag it, but only its author can change it.",
+      "status": {
+        "saving": "Saving…",
+        "unsaved": "Unsaved changes",
+        "saved": "Saved"
+      },
+      "notFound": {
+        "title": "Workout not found",
+        "body": "It may have been deleted, or it is not shared with you."
+      },
+      "conflict": {
+        "message": "This workout was changed elsewhere since you opened it. Your edits are still here, but they can't be saved over the newer version.",
+        "reload": "Discard my edits and reload"
+      },
+      "errors": {
+        "saveFailed": "Couldn't save the workout. Check the fields and try again."
+      },
+      "leave": {
+        "title": "Leave without saving?",
+        "body": "You have unsaved changes to this workout. If you leave now, they will be lost.",
+        "stay": "Keep editing",
+        "discard": "Discard changes"
+      },
+      "panel": {
+        "tabs": "Side panel",
+        "info": "Workout info",
+        "exercises": "Exercises",
+        "collapse": "Collapse panel",
+        "expand": "Expand panel",
+        "open": "Open {{name}}"
+      },
+      "drop": "Drop an exercise here, or press + in the library",
+      "noExercises": "This workout has no exercises yet.",
+      "main": {
+        "exercises": "Exercises",
+        "dragToReorder": "drag to reorder",
+        "steps": "Steps, in order",
+        "round": "One round",
+        "stepCount_one": "{{count}} step",
+        "stepCount_other": "{{count}} steps",
+        "repsCount_one": "{{count}} rep",
+        "repsCount_other": "{{count}} reps",
+        "minutePlan": "Minute plan",
+        "roundPlan": "Round plan",
+        "emomMeta": "{{total}} × {{interval}} s · {{work}} work minutes, {{rest}} rest",
+        "tabataMeta": "{{rounds}} rounds · {{work}} s work, {{rest}} s rest · {{minutes}} min",
+        "tapMinutes": "Tap the minutes each exercise runs in",
+        "tapRounds": "Tap the rounds each exercise runs in"
+      },
+      "banner": {
+        "cap": "cap {{time}}",
+        "forTime": "Do every step in order, as fast as possible. Score: finish time, or reps done at the cap.",
+        "amrap": "Repeat the round below until time runs out. Score: rounds + extra reps."
+      },
+      "strip": {
+        "emom": "EMOM minute plan",
+        "tabata": "Tabata round plan",
+        "min": "MIN {{number}}",
+        "round": "R{{number}} · {{seconds}} s",
+        "rest": "Rest",
+        "restSeconds": "{{seconds}} s"
+      },
+      "row": {
+        "reorder": "Reorder {{name}}",
+        "remove": "Remove {{name}}",
+        "noteLabel": "Note for {{name}}",
+        "notePlaceholder": "Note for the client",
+        "editNote": "Edit note for {{name}}",
+        "addNote": "Add note",
+        "addNoteFor": "Add note for {{name}}",
+        "collapse": "Collapse {{name}}",
+        "expand": "Expand {{name}}"
+      },
+      "superset": {
+        "link": "Superset {{name}} with the exercise above",
+        "unlink": "Take {{name}} out of its superset",
+        "badge": "Superset · no rest between"
+      },
+      "measure": {
+        "of": "Measure for {{name}}",
+        "Reps": "Reps",
+        "Time": "Time",
+        "Distance": "Distance",
+        "RepsForTime": "Reps"
+      },
+      "target": {
+        "of": "Target for {{name}}"
+      },
+      "weightOf": "Weight for {{name}}",
+      "set": {
+        "number": "Set",
+        "type": "Type",
+        "reps": "Reps",
+        "time": "Time",
+        "distance": "Distance",
+        "weight": "Weight",
+        "rpe": "RPE",
+        "rest": "Rest",
+        "add": "Add set",
+        "addFor": "Add a set to {{name}}",
+        "typeOf": "{{name}}, set {{number}}: type",
+        "repsOf": "{{name}}, set {{number}}: reps",
+        "repsMaxOf": "{{name}}, set {{number}}: reps up to",
+        "timeOf": "{{name}}, set {{number}}: time",
+        "distanceOf": "{{name}}, set {{number}}: distance",
+        "weightOf": "{{name}}, set {{number}}: weight",
+        "rpeOf": "{{name}}, set {{number}}: RPE",
+        "restOf": "{{name}}, set {{number}}: rest",
+        "removeOf": "Remove set {{number}} of {{name}}"
+      },
+      "setType": {
+        "Normal": "Normal",
+        "Warmup": "Warm-up",
+        "Dropset": "Drop set",
+        "Superset": "Superset"
+      },
+      "slots": {
+        "minute": "Minute {{number}}",
+        "round": "Round {{number}}",
+        "minutesOf": "Runs in minutes: {{name}}",
+        "roundsOf": "Runs in rounds: {{name}}",
+        "taken": "Taken by {{name}}"
+      },
+      "info": {
+        "restBetweenSets": "Rest between sets",
+        "restBetweenExercises": "Rest between exercises"
+      },
+      "score": {
+        "label": "Score",
+        "ForTime": "Time",
+        "AMRAP": "Rounds + reps"
+      },
+      "summary": {
+        "title": "Workout summary",
+        "unitSets": "sets",
+        "unitCap": "min cap",
+        "exercises": "Exercises",
+        "sets": "Sets",
+        "supersets": "Supersets",
+        "steps": "Steps",
+        "totalReps": "Total reps",
+        "distance": "Distance",
+        "repsPerRound": "Reps / round",
+        "workMinutes": "Work min",
+        "restMinutes": "Rest min",
+        "rounds": "Rounds",
+        "work": "Work"
+      },
+      "tags": {
+        "label": "Tags",
+        "saveFailed": "Couldn't update the tags. Please try again.",
+        "createFailed": "Couldn't create the tag. Please try again."
+      },
+      "library": {
+        "search": "Search exercises…",
+        "filters": "Quick filters",
+        "chip": {
+          "all": "All",
+          "mine": "Mine",
+          "Strength": "Strength",
+          "Cardio": "Cardio",
+          "Mobility": "Mobility"
+        },
+        "hint": "Drag onto the list, or press + to add at the end.",
+        "loadError": "Couldn't load the exercises.",
+        "empty": "No exercises found.",
+        "add": "Add {{name}}",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "{{page}} / {{total}}"
+      },
+      "validation": {
+        "nameRequired": "Enter a name for the workout.",
+        "nameTooLong": "The name can have at most 200 characters.",
+        "notesTooLong": "The note can have at most 2000 characters.",
+        "fieldInvalid": "Enter a number greater than zero in every highlighted workout field.",
+        "reps": "Reps must be a whole number from 1 to 1000.",
+        "repsMax": "The top of a rep range must be higher than the bottom (up to 1000).",
+        "positive": "Enter a whole number greater than zero.",
+        "weight": "Weight must be zero or more.",
+        "rpe": "RPE must be between 1 and 10.",
+        "rest": "Rest must be between 0 and 600 seconds.",
+        "exerciseNoteTooLong": "An exercise note can have at most 1000 characters."
+      }
     }
   },
   "enums": {

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
-import WorkoutEditorPlaceholderPage from '@/pages/WorkoutEditorPlaceholderPage';
+import WorkoutEditorPage from '@/pages/WorkoutEditorPage';
 import WorkoutsPage from '@/pages/WorkoutsPage';
+import { serveExercisesApi } from '@/test/exercises';
 import { HttpResponse, problem, rfc7807 } from '@/test/msw/handlers';
 import { serveCreateWorkout, serveDeleteWorkout, serveWorkoutDetail, workoutDetail } from '@/test/msw/workouts';
 import { OTHER_AMRAP, OWN_PUSH, serveWorkoutsApi, type WorkoutsApi } from '@/test/workouts';
@@ -173,10 +174,11 @@ describe('WorkoutsPage', () => {
     const created = workoutDetail({ templateId: 'b0000000-0000-4000-8000-0000000000aa', name: 'Finisher AMRAP' });
     const api = serveCreateWorkout(created);
     serveWorkoutDetail(created);
+    serveExercisesApi();
     const { user, router } = renderWithProviders(
       [
         { path: '/workouts', element: <WorkoutsPage /> },
-        { path: '/workouts/:templateId', element: <WorkoutEditorPlaceholderPage /> },
+        { path: '/workouts/:templateId', element: <WorkoutEditorPage /> },
       ],
       { ...trainer, initialEntries: ['/workouts'] },
     );
