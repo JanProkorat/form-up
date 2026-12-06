@@ -10,9 +10,14 @@ import {
   WorkoutOwnerTab,
   type GetTrainingTagsResponse,
   type ListWorkoutTemplatesResponse,
+  type ReplaceWorkoutTrainingTagsRequest,
+  type ReplaceWorkoutTrainingTagsResponse,
   type TrainingTagDto,
   type WorkoutTemplateListItem,
+  type WorkoutTemplateResponse,
 } from '@/api/generated';
+import { serveExercisesApi } from '@/test/exercises';
+import { serveUpdateWorkout, serveWorkoutDetail, type UpdateWorkoutApi } from '@/test/msw/workouts';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 
@@ -118,4 +123,46 @@ export function serveWorkoutsApi({
     // The tab counts are one-row requests; the list asks for a full page.
     listRequests: () => requests.filter((url) => url.searchParams.get('pageSize') !== '1'),
   };
+}
+
+export interface WorkoutEditorApi {
+  updates: UpdateWorkoutApi;
+  /** The tag ids of every tag-replace request, in order. */
+  tagRequests: string[][];
+}
+
+interface EditorOptions {
+  /** The caller's tags on the workout before the test starts. */
+  tags?: TrainingTagDto[];
+  /** Fails or answers a save; see `serveUpdateWorkout`. */
+  updateResponder?: (call: number) => Response | undefined;
+}
+
+/**
+ * Serves everything the workout editor page asks for: the workout, the list row its tags are read from, the exercise
+ * library, the update and the tag replace. Record what the page sends through the returned handle.
+ */
+export function serveWorkoutEditorApi(
+  detail: WorkoutTemplateResponse,
+  { tags = [], updateResponder }: EditorOptions = {},
+): WorkoutEditorApi {
+  const catalogue = [TAG_HYPERTROPHY, TAG_FINISHER];
+  const tagRequests: string[][] = [];
+  serveWorkoutDetail(detail);
+  // The exercise library serves its own tag list, so it goes first and the workout's catalogue wins.
+  serveExercisesApi();
+  serveWorkoutsApi({ items: [workoutItem({ templateId: detail.templateId, name: detail.name, tags })], tags: catalogue });
+  const updates = serveUpdateWorkout(detail, updateResponder);
+  server.use(
+    http.put(apiUrl('/trainer/workout-templates/:workoutId/tags'), async ({ request, params }) => {
+      const { tagIds } = (await request.json()) as ReplaceWorkoutTrainingTagsRequest;
+      tagRequests.push(tagIds);
+      const body: ReplaceWorkoutTrainingTagsResponse = {
+        workoutId: String(params.workoutId),
+        tags: catalogue.filter((tag) => tag.id !== undefined && tagIds.includes(tag.id)),
+      };
+      return HttpResponse.json(body);
+    }),
+  );
+  return { updates, tagRequests };
 }

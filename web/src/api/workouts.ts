@@ -7,6 +7,8 @@ import type {
   ExerciseEquipment,
   ListWorkoutTemplatesResponse,
   MuscleGroup,
+  TrainingTagDto,
+  UpdateWorkoutTemplateRequest,
   WorkoutFormat,
   WorkoutOwnerTab,
   WorkoutTemplateListItem,
@@ -62,6 +64,17 @@ export async function getWorkout(templateId: string): Promise<WorkoutTemplateRes
 /** Creates a workout template owned by the caller. */
 export async function createWorkout(request: CreateWorkoutTemplateRequest): Promise<WorkoutTemplateResponse> {
   return apiClient.createWorkoutTemplateEndpoint(request);
+}
+
+/** Saves a workout template in full. The request carries the last-seen `version`; a stale one answers 409. */
+export async function updateWorkout(templateId: string, request: UpdateWorkoutTemplateRequest): Promise<WorkoutTemplateResponse> {
+  return apiClient.updateWorkoutTemplateEndpoint(templateId, request);
+}
+
+/** Replaces the caller's whole tag set on a workout (at most 20); an empty list clears it. Allowed on any readable workout. */
+export async function replaceWorkoutTags(workoutId: string, tagIds: string[]): Promise<TrainingTagDto[]> {
+  const response = await apiClient.replaceWorkoutTrainingTagsEndpoint(workoutId, { tagIds });
+  return response.tags ?? [];
 }
 
 /** Deletes one of the caller's own workouts. Needs the last-seen version, sent as `?version=N`. */

@@ -3907,6 +3907,12 @@
   "apiErrors": {
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Seznam jsme obnovili — zkuste to znovu.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
+    "WORKOUT_TEMPLATE_NOT_FOUND": "Tento workout už neexistuje.",
+    "WORKOUT_SLOTS_INVALID": "Každá minuta EMOM nebo kolo Tabaty musí být mezi 1 a celkovým počtem kol.",
+    "WORKOUT_SLOT_CONFLICT": "Dva cviky si nárokují stejnou minutu nebo kolo. Přiřaďte každou minutu či kolo jednomu cviku.",
+    "WORKOUT_FORMAT_FIELD_NOT_ALLOWED": "Zadané nastavení se u tohoto formátu workoutu nepoužívá.",
+    "WORKOUT_SUPERSET_INVALID": "Superséria potřebuje alespoň dva cviky vedle sebe.",
+    "WORKOUT_EXERCISE_ORDER_DUPLICATE": "Dva cviky skončily na stejné pozici. Změňte pořadí v seznamu a zkuste to znovu.",
     "FREE_PLAN_LOCKED": "Tarif Zdarma nejde takto změnit: jeho cena zůstává 0 a vždy se nabízí.",
     "PER_CLIENT_CHECK_IN_REQUIRES_WEEKLY_CHECK_INS": "Nastavení check-inů pro jednotlivé klienty vyžaduje týdenní check-iny. Nejdřív zapněte týdenní check-iny.",
     "SUBSCRIPTION_PLAN_CODE_ALREADY_EXISTS": "Tarif s tímto kódem už existuje.",
@@ -4796,7 +4802,197 @@
     "editor": {
       "back": "Zpět na workouty",
       "loadError": "Tento workout se nepodařilo načíst.",
-      "comingSoon": "Editor workoutů brzy přibude."
+      "untitled": "Workout bez názvu",
+      "save": "Uložit",
+      "readOnly": "Tento workout patří jinému trenérovi. Můžete si ho prohlédnout a označit štítky, upravit ho ale může jen jeho autor.",
+      "status": {
+        "saving": "Ukládání…",
+        "unsaved": "Neuložené změny",
+        "saved": "Uloženo"
+      },
+      "notFound": {
+        "title": "Workout nenalezen",
+        "body": "Možná byl smazán nebo s vámi není sdílený."
+      },
+      "conflict": {
+        "message": "Tento workout se od otevření změnil jinde. Vaše úpravy tu zůstaly, ale nelze je uložit přes novější verzi.",
+        "reload": "Zahodit moje úpravy a načíst znovu"
+      },
+      "errors": {
+        "saveFailed": "Workout se nepodařilo uložit. Zkontrolujte pole a zkuste to znovu."
+      },
+      "leave": {
+        "title": "Odejít bez uložení?",
+        "body": "Tento workout má neuložené změny. Když teď odejdete, přijdete o ně.",
+        "stay": "Pokračovat v úpravách",
+        "discard": "Zahodit změny"
+      },
+      "panel": {
+        "tabs": "Boční panel",
+        "info": "Info o workoutu",
+        "exercises": "Cviky",
+        "collapse": "Sbalit panel",
+        "expand": "Rozbalit panel",
+        "open": "Otevřít {{name}}"
+      },
+      "drop": "Přetáhněte sem cvik, nebo stiskněte + v knihovně",
+      "noExercises": "Tento workout zatím nemá žádné cviky.",
+      "main": {
+        "exercises": "Cviky",
+        "dragToReorder": "řazení přetažením",
+        "steps": "Kroky v pořadí",
+        "round": "Jedno kolo",
+        "stepCount_one": "{{count}} krok",
+        "stepCount_few": "{{count}} kroky",
+        "stepCount_many": "{{count}} kroku",
+        "stepCount_other": "{{count}} kroků",
+        "repsCount_one": "{{count}} opakování",
+        "repsCount_few": "{{count}} opakování",
+        "repsCount_many": "{{count}} opakování",
+        "repsCount_other": "{{count}} opakování",
+        "minutePlan": "Plán minut",
+        "roundPlan": "Plán kol",
+        "emomMeta": "{{total}} × {{interval}} s · {{work}} pracovních minut, {{rest}} pauza",
+        "tabataMeta": "{{rounds}} kol · {{work}} s práce, {{rest}} s pauzy · {{minutes}} min",
+        "tapMinutes": "Klepnutím vyberte minuty, ve kterých se cvik cvičí",
+        "tapRounds": "Klepnutím vyberte kola, ve kterých se cvik cvičí"
+      },
+      "banner": {
+        "cap": "limit {{time}}",
+        "forTime": "Splňte všechny kroky v pořadí co nejrychleji. Skóre: čas dokončení, nebo opakování do limitu.",
+        "amrap": "Opakujte kolo níže, dokud nevyprší čas. Skóre: kola + opakování navíc."
+      },
+      "strip": {
+        "emom": "Plán minut EMOM",
+        "tabata": "Plán kol Tabata",
+        "min": "MIN {{number}}",
+        "round": "K{{number}} · {{seconds}} s",
+        "rest": "Pauza",
+        "restSeconds": "{{seconds}} s"
+      },
+      "row": {
+        "reorder": "Přesunout {{name}}",
+        "remove": "Odebrat {{name}}",
+        "noteLabel": "Poznámka ke cviku {{name}}",
+        "notePlaceholder": "Poznámka pro klienta",
+        "editNote": "Upravit poznámku ke cviku {{name}}",
+        "addNote": "Přidat poznámku",
+        "addNoteFor": "Přidat poznámku ke cviku {{name}}",
+        "collapse": "Sbalit {{name}}",
+        "expand": "Rozbalit {{name}}"
+      },
+      "superset": {
+        "link": "Spojit {{name}} do supersérie s cvikem výše",
+        "unlink": "Vyřadit {{name}} ze supersérie",
+        "badge": "Superséria · bez pauzy mezi"
+      },
+      "measure": {
+        "of": "Měření u cviku {{name}}",
+        "Reps": "Opakování",
+        "Time": "Čas",
+        "Distance": "Vzdálenost",
+        "RepsForTime": "Opakování"
+      },
+      "target": {
+        "of": "Cíl u cviku {{name}}"
+      },
+      "weightOf": "Váha u cviku {{name}}",
+      "set": {
+        "number": "Série",
+        "type": "Typ",
+        "reps": "Opakování",
+        "time": "Čas",
+        "distance": "Vzdálenost",
+        "weight": "Váha",
+        "rpe": "RPE",
+        "rest": "Pauza",
+        "add": "Přidat sérii",
+        "addFor": "Přidat sérii ke cviku {{name}}",
+        "typeOf": "{{name}}, série {{number}}: typ",
+        "repsOf": "{{name}}, série {{number}}: opakování",
+        "repsMaxOf": "{{name}}, série {{number}}: opakování až",
+        "timeOf": "{{name}}, série {{number}}: čas",
+        "distanceOf": "{{name}}, série {{number}}: vzdálenost",
+        "weightOf": "{{name}}, série {{number}}: váha",
+        "rpeOf": "{{name}}, série {{number}}: RPE",
+        "restOf": "{{name}}, série {{number}}: pauza",
+        "removeOf": "Odebrat sérii {{number}} cviku {{name}}"
+      },
+      "setType": {
+        "Normal": "Běžná",
+        "Warmup": "Zahřívací",
+        "Dropset": "Dropset",
+        "Superset": "Superséria"
+      },
+      "slots": {
+        "minute": "Minuta {{number}}",
+        "round": "Kolo {{number}}",
+        "minutesOf": "Cvičí se v minutách: {{name}}",
+        "roundsOf": "Cvičí se v kolech: {{name}}",
+        "taken": "Obsazeno cvikem {{name}}"
+      },
+      "info": {
+        "restBetweenSets": "Pauza mezi sériemi",
+        "restBetweenExercises": "Pauza mezi cviky"
+      },
+      "score": {
+        "label": "Skóre",
+        "ForTime": "Čas",
+        "AMRAP": "Kola + opakování"
+      },
+      "summary": {
+        "title": "Souhrn workoutu",
+        "unitSets": "sérií",
+        "unitCap": "min limit",
+        "exercises": "Cviky",
+        "sets": "Série",
+        "supersets": "Supersérie",
+        "steps": "Kroky",
+        "totalReps": "Opakování celkem",
+        "distance": "Vzdálenost",
+        "repsPerRound": "Opakování / kolo",
+        "workMinutes": "Min práce",
+        "restMinutes": "Min pauzy",
+        "rounds": "Kola",
+        "work": "Práce"
+      },
+      "tags": {
+        "label": "Štítky",
+        "saveFailed": "Štítky se nepodařilo upravit. Zkuste to prosím znovu.",
+        "createFailed": "Štítek se nepodařilo vytvořit. Zkuste to prosím znovu."
+      },
+      "library": {
+        "search": "Hledat cviky…",
+        "filters": "Rychlé filtry",
+        "chip": {
+          "all": "Vše",
+          "mine": "Moje",
+          "Strength": "Síla",
+          "Cardio": "Kardio",
+          "Mobility": "Mobilita"
+        },
+        "hint": "Přetáhněte na seznam, nebo stiskem + přidejte na konec.",
+        "loadError": "Cviky se nepodařilo načíst.",
+        "empty": "Žádné cviky nenalezeny.",
+        "add": "Přidat {{name}}",
+        "drag": "Přetáhnout {{name}} na seznam",
+        "previous": "Předchozí",
+        "next": "Další",
+        "page": "{{page}} / {{total}}"
+      },
+      "validation": {
+        "nameRequired": "Zadejte název workoutu.",
+        "nameTooLong": "Název může mít nejvýše 200 znaků.",
+        "notesTooLong": "Poznámka může mít nejvýše 2000 znaků.",
+        "fieldInvalid": "Do každého zvýrazněného pole workoutu zadejte číslo větší než nula.",
+        "reps": "Opakování musí být celé číslo od 1 do 1000.",
+        "repsMax": "Horní hranice rozsahu opakování musí být vyšší než dolní (nejvýše 1000).",
+        "positive": "Zadejte celé číslo větší než nula.",
+        "weight": "Váha musí být nula nebo více.",
+        "rpe": "RPE musí být mezi 1 a 10.",
+        "rest": "Pauza musí být mezi 0 a 600 sekundami.",
+        "exerciseNoteTooLong": "Poznámka ke cviku může mít nejvýše 1000 znaků."
+      }
     }
   },
   "enums": {

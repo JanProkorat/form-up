@@ -1,6 +1,17 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createWorkout, deleteWorkout, getWorkout, listWorkouts, type ListWorkoutsParams } from '@/api/workouts';
-import { WorkoutOwnerTab, type CreateWorkoutTemplateRequest } from '@/api/generated';
+import {
+  createWorkout,
+  deleteWorkout,
+  getWorkout,
+  listWorkouts,
+  replaceWorkoutTags,
+  updateWorkout,
+  type ListWorkoutsParams,
+} from '@/api/workouts';
+import { WorkoutOwnerTab, type CreateWorkoutTemplateRequest, type UpdateWorkoutTemplateRequest } from '@/api/generated';
+
+/** The most rows one list request returns (the backend's cap), for looking one workout up by name. */
+const LIST_LOOKUP_PAGE_SIZE = 200;
 import { useApiMutation } from '@/hooks/useApiMutation';
 import type { WorkoutListFilters } from '@/hooks/useWorkoutListParams';
 
@@ -74,6 +85,49 @@ export function useCreateWorkout() {
   return useApiMutation((request: CreateWorkoutTemplateRequest) => createWorkout(request), {
     invalidateKeys: [['workouts']],
   });
+}
+
+/** Saves a workout in full and refetches every workout list, count and detail. The caller maps a 409 / 400 error code. */
+export function useUpdateWorkout() {
+  return useApiMutation(
+    ({ templateId, request }: { templateId: string; request: UpdateWorkoutTemplateRequest }) =>
+      updateWorkout(templateId, request),
+    { invalidateKeys: [['workouts']] },
+  );
+}
+
+/**
+ * The caller's own tags on one workout. The detail response carries no tags, so they are read from the list row of
+ * this workout (found by its name, then matched on id). `undefined` data means the row was not found.
+ */
+export function useWorkoutTags(templateId: string, name: string) {
+  return useQuery({
+    queryKey: ['workouts', 'tags', templateId],
+    queryFn: async () => {
+      const result = await listWorkouts({
+        owner: WorkoutOwnerTab.All,
+        q: name || undefined,
+        tagIds: [],
+        page: 1,
+        pageSize: LIST_LOOKUP_PAGE_SIZE,
+      });
+      return result.items.find((item) => item.templateId === templateId)?.tags ?? null;
+    },
+  });
+}
+
+/** Replaces the caller's tags on a workout; works on another trainer's public workout too. */
+export function useReplaceWorkoutTags() {
+  const queryClient = useQueryClient();
+  return useApiMutation(
+    ({ templateId, tagIds }: { templateId: string; tagIds: string[] }) => replaceWorkoutTags(templateId, tagIds),
+    {
+      invalidateKeys: [['workouts', 'list']],
+      onSuccess: (tags, { templateId }) => {
+        queryClient.setQueryData(['workouts', 'tags', templateId], tags);
+      },
+    },
+  );
 }
 
 /** Deletes a workout with its version sent as `?version=N`. The caller maps the error code and refetches on a conflict. */

@@ -3752,6 +3752,12 @@
   "apiErrors": {
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Dieses Workout wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Workouts ändern.",
+    "WORKOUT_TEMPLATE_NOT_FOUND": "Dieses Workout existiert nicht mehr.",
+    "WORKOUT_SLOTS_INVALID": "Jede EMOM-Minute und jede Tabata-Runde muss zwischen 1 und der Gesamtzahl der Runden liegen.",
+    "WORKOUT_SLOT_CONFLICT": "Zwei Übungen beanspruchen dieselbe Minute oder Runde. Geben Sie jede Minute oder Runde nur einer Übung.",
+    "WORKOUT_FORMAT_FIELD_NOT_ALLOWED": "Eine eingegebene Einstellung gilt für dieses Workout-Format nicht.",
+    "WORKOUT_SUPERSET_INVALID": "Ein Superset braucht mindestens zwei Übungen direkt nebeneinander.",
+    "WORKOUT_EXERCISE_ORDER_DUPLICATE": "Zwei Übungen stehen an derselben Position. Ordnen Sie die Liste neu und versuchen Sie es erneut.",
     "FREE_PLAN_LOCKED": "Der Plan Free lässt sich so nicht ändern: Sein Preis bleibt bei 0 und er wird immer angeboten.",
     "PER_CLIENT_CHECK_IN_REQUIRES_WEEKLY_CHECK_INS": "Check-in-Einstellungen pro Klient setzen wöchentliche Check-ins voraus. Aktivieren Sie zuerst die wöchentlichen Check-ins.",
     "SUBSCRIPTION_PLAN_CODE_ALREADY_EXISTS": "Ein Plan mit diesem Code existiert bereits.",
@@ -4631,7 +4637,193 @@
     "editor": {
       "back": "Zurück zu den Workouts",
       "loadError": "Dieses Workout konnte nicht geladen werden.",
-      "comingSoon": "Der Workout-Editor folgt in Kürze."
+      "untitled": "Workout ohne Namen",
+      "save": "Speichern",
+      "readOnly": "Dieses Workout gehört einem anderen Trainer. Sie können es ansehen und mit Tags versehen, ändern kann es aber nur sein Autor.",
+      "status": {
+        "saving": "Wird gespeichert…",
+        "unsaved": "Ungespeicherte Änderungen",
+        "saved": "Gespeichert"
+      },
+      "notFound": {
+        "title": "Workout nicht gefunden",
+        "body": "Es wurde möglicherweise gelöscht oder ist nicht mit Ihnen geteilt."
+      },
+      "conflict": {
+        "message": "Dieses Workout wurde seit dem Öffnen an anderer Stelle geändert. Ihre Änderungen sind noch hier, lassen sich aber nicht über die neuere Version speichern.",
+        "reload": "Meine Änderungen verwerfen und neu laden"
+      },
+      "errors": {
+        "saveFailed": "Das Workout konnte nicht gespeichert werden. Prüfen Sie die Felder und versuchen Sie es erneut."
+      },
+      "leave": {
+        "title": "Ohne Speichern verlassen?",
+        "body": "Dieses Workout hat ungespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren.",
+        "stay": "Weiter bearbeiten",
+        "discard": "Änderungen verwerfen"
+      },
+      "panel": {
+        "tabs": "Seitenleiste",
+        "info": "Workout-Info",
+        "exercises": "Übungen",
+        "collapse": "Seitenleiste einklappen",
+        "expand": "Seitenleiste ausklappen",
+        "open": "{{name}} öffnen"
+      },
+      "drop": "Übung hierher ziehen oder in der Bibliothek + drücken",
+      "noExercises": "Dieses Workout hat noch keine Übungen.",
+      "main": {
+        "exercises": "Übungen",
+        "dragToReorder": "zum Sortieren ziehen",
+        "steps": "Schritte in Reihenfolge",
+        "round": "Eine Runde",
+        "stepCount_one": "{{count}} Schritt",
+        "stepCount_other": "{{count}} Schritte",
+        "repsCount_one": "{{count}} Wiederholung",
+        "repsCount_other": "{{count}} Wiederholungen",
+        "minutePlan": "Minutenplan",
+        "roundPlan": "Rundenplan",
+        "emomMeta": "{{total}} × {{interval}} s · {{work}} Arbeitsminuten, {{rest}} Pause",
+        "tabataMeta": "{{rounds}} Runden · {{work}} s Arbeit, {{rest}} s Pause · {{minutes}} Min.",
+        "tapMinutes": "Tippen Sie auf die Minuten, in denen die Übung läuft",
+        "tapRounds": "Tippen Sie auf die Runden, in denen die Übung läuft"
+      },
+      "banner": {
+        "cap": "Limit {{time}}",
+        "forTime": "Alle Schritte der Reihe nach so schnell wie möglich. Wertung: Zielzeit oder Wiederholungen beim Limit.",
+        "amrap": "Die Runde unten wiederholen, bis die Zeit abläuft. Wertung: Runden + zusätzliche Wiederholungen."
+      },
+      "strip": {
+        "emom": "EMOM-Minutenplan",
+        "tabata": "Tabata-Rundenplan",
+        "min": "MIN {{number}}",
+        "round": "R{{number}} · {{seconds}} s",
+        "rest": "Pause",
+        "restSeconds": "{{seconds}} s"
+      },
+      "row": {
+        "reorder": "{{name}} verschieben",
+        "remove": "{{name}} entfernen",
+        "noteLabel": "Notiz zu {{name}}",
+        "notePlaceholder": "Notiz für den Klienten",
+        "editNote": "Notiz zu {{name}} bearbeiten",
+        "addNote": "Notiz hinzufügen",
+        "addNoteFor": "Notiz zu {{name}} hinzufügen",
+        "collapse": "{{name}} einklappen",
+        "expand": "{{name}} ausklappen"
+      },
+      "superset": {
+        "link": "{{name}} mit der Übung darüber als Superset verbinden",
+        "unlink": "{{name}} aus dem Superset nehmen",
+        "badge": "Superset · keine Pause dazwischen"
+      },
+      "measure": {
+        "of": "Messung für {{name}}",
+        "Reps": "Wiederholungen",
+        "Time": "Zeit",
+        "Distance": "Distanz",
+        "RepsForTime": "Wiederholungen"
+      },
+      "target": {
+        "of": "Ziel für {{name}}"
+      },
+      "weightOf": "Gewicht für {{name}}",
+      "set": {
+        "number": "Satz",
+        "type": "Typ",
+        "reps": "Wdh.",
+        "time": "Zeit",
+        "distance": "Distanz",
+        "weight": "Gewicht",
+        "rpe": "RPE",
+        "rest": "Pause",
+        "add": "Satz hinzufügen",
+        "addFor": "Satz zu {{name}} hinzufügen",
+        "typeOf": "{{name}}, Satz {{number}}: Typ",
+        "repsOf": "{{name}}, Satz {{number}}: Wiederholungen",
+        "repsMaxOf": "{{name}}, Satz {{number}}: Wiederholungen bis",
+        "timeOf": "{{name}}, Satz {{number}}: Zeit",
+        "distanceOf": "{{name}}, Satz {{number}}: Distanz",
+        "weightOf": "{{name}}, Satz {{number}}: Gewicht",
+        "rpeOf": "{{name}}, Satz {{number}}: RPE",
+        "restOf": "{{name}}, Satz {{number}}: Pause",
+        "removeOf": "Satz {{number}} von {{name}} entfernen"
+      },
+      "setType": {
+        "Normal": "Normal",
+        "Warmup": "Aufwärmen",
+        "Dropset": "Dropset",
+        "Superset": "Superset"
+      },
+      "slots": {
+        "minute": "Minute {{number}}",
+        "round": "Runde {{number}}",
+        "minutesOf": "Läuft in Minuten: {{name}}",
+        "roundsOf": "Läuft in Runden: {{name}}",
+        "taken": "Belegt durch {{name}}"
+      },
+      "info": {
+        "restBetweenSets": "Pause zwischen Sätzen",
+        "restBetweenExercises": "Pause zwischen Übungen"
+      },
+      "score": {
+        "label": "Wertung",
+        "ForTime": "Zeit",
+        "AMRAP": "Runden + Wiederholungen"
+      },
+      "summary": {
+        "title": "Workout-Übersicht",
+        "unitSets": "Sätze",
+        "unitCap": "Min. Limit",
+        "exercises": "Übungen",
+        "sets": "Sätze",
+        "supersets": "Supersets",
+        "steps": "Schritte",
+        "totalReps": "Wiederholungen gesamt",
+        "distance": "Distanz",
+        "repsPerRound": "Wdh. / Runde",
+        "workMinutes": "Arbeitsmin.",
+        "restMinutes": "Pausenmin.",
+        "rounds": "Runden",
+        "work": "Arbeit"
+      },
+      "tags": {
+        "label": "Tags",
+        "saveFailed": "Die Tags konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+        "createFailed": "Der Tag konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+      },
+      "library": {
+        "search": "Übungen suchen…",
+        "filters": "Schnellfilter",
+        "chip": {
+          "all": "Alle",
+          "mine": "Meine",
+          "Strength": "Kraft",
+          "Cardio": "Cardio",
+          "Mobility": "Mobilität"
+        },
+        "hint": "Auf die Liste ziehen oder mit + am Ende hinzufügen.",
+        "loadError": "Die Übungen konnten nicht geladen werden.",
+        "empty": "Keine Übungen gefunden.",
+        "add": "{{name}} hinzufügen",
+        "drag": "{{name}} auf die Liste ziehen",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "page": "{{page}} / {{total}}"
+      },
+      "validation": {
+        "nameRequired": "Geben Sie einen Namen für das Workout ein.",
+        "nameTooLong": "Der Name darf höchstens 200 Zeichen lang sein.",
+        "notesTooLong": "Die Notiz darf höchstens 2000 Zeichen lang sein.",
+        "fieldInvalid": "Geben Sie in jedem markierten Workout-Feld eine Zahl größer als null ein.",
+        "reps": "Wiederholungen müssen eine ganze Zahl von 1 bis 1000 sein.",
+        "repsMax": "Das obere Ende eines Wiederholungsbereichs muss höher sein als das untere (höchstens 1000).",
+        "positive": "Geben Sie eine ganze Zahl größer als null ein.",
+        "weight": "Das Gewicht muss null oder mehr sein.",
+        "rpe": "RPE muss zwischen 1 und 10 liegen.",
+        "rest": "Die Pause muss zwischen 0 und 600 Sekunden liegen.",
+        "exerciseNoteTooLong": "Eine Übungsnotiz darf höchstens 1000 Zeichen lang sein."
+      }
     }
   },
   "enums": {

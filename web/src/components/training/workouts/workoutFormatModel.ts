@@ -9,6 +9,7 @@ import type { TFunction } from 'i18next';
 import { z } from 'zod';
 import {
   LibraryVisibility,
+  MovementType,
   WorkoutFormat,
   type CreateWorkoutTemplateRequest,
   type WodConfig,
@@ -72,6 +73,37 @@ export const FORMAT_FIELDS: Record<WorkoutFormat, readonly FormatFieldSpec[]> = 
     { id: 'rounds', configKey: 'totalRounds', unit: 'none', defaultValue: 8 },
   ],
 };
+
+/** What the backend accepts on a workout of each format; a field a format does not allow is never sent. */
+export interface FormatCapabilities {
+  /** `restBetweenSetsSeconds` and `restBetweenExercisesSeconds` on the workout. */
+  restDefaults: boolean;
+  /** `supersetGroup` on an exercise. */
+  supersets: boolean;
+  /** `slots` on an exercise: the EMOM minutes or Tabata rounds it runs in. */
+  slots: boolean;
+  /** Whether an exercise plans a table of sets; the other formats plan one target per exercise. */
+  multiSet: boolean;
+}
+
+export const FORMAT_CAPABILITIES: Record<WorkoutFormat, FormatCapabilities> = {
+  [WorkoutFormat.Standard]: { restDefaults: true, supersets: true, slots: false, multiSet: true },
+  [WorkoutFormat.ForTime]: { restDefaults: false, supersets: false, slots: false, multiSet: false },
+  [WorkoutFormat.AMRAP]: { restDefaults: false, supersets: false, slots: false, multiSet: false },
+  [WorkoutFormat.EMOM]: { restDefaults: false, supersets: false, slots: true, multiSet: false },
+  [WorkoutFormat.Tabata]: { restDefaults: false, supersets: false, slots: true, multiSet: false },
+};
+
+/** The `ExerciseSet` member a target of each measure is written to. */
+export const MEASURE_TARGET: Record<MovementType, 'reps' | 'durationSeconds' | 'distanceMeters'> = {
+  [MovementType.Reps]: 'reps',
+  [MovementType.RepsForTime]: 'reps',
+  [MovementType.Time]: 'durationSeconds',
+  [MovementType.Distance]: 'distanceMeters',
+};
+
+/** The measures a For time step can pick, in picker order; "Score" is fixed copy per format and is not saved. */
+export const STEP_MEASURES: readonly MovementType[] = [MovementType.Reps, MovementType.Time, MovementType.Distance];
 
 const MAX_NAME_LENGTH = 200;
 const MAX_NOTES_LENGTH = 2000;

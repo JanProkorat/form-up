@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
-import { LibraryVisibility, WorkoutFormat, type CreateWorkoutTemplateRequest, type WorkoutTemplateResponse } from '@/api/generated';
+import { WorkoutFormat, type CreateWorkoutTemplateRequest, type WorkoutTemplateResponse } from '@/api/generated';
 import {
   EMPTY_VALUES,
   FIELD_IDS,
@@ -18,6 +18,7 @@ import {
   workoutFormSchema,
   type WorkoutFormValues,
 } from '@/components/training/workouts/workoutFormatModel';
+import WorkoutVisibilityControl, { PICKER_PILL_CLASS } from '@/components/training/workouts/WorkoutVisibilityControl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,9 +28,6 @@ import { FORMAT_COLORS } from '@/constants/training';
 import { useCreateWorkout } from '@/hooks/useWorkoutsQueries';
 import { getApiErrorMessage, getProblemBody } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
-
-const PILL_CLASS =
-  'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-copy font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 
 const UNIT_KEYS = { min: 'workoutsPage.drawer.units.min', s: 'workoutsPage.drawer.units.s', none: null } as const;
 
@@ -141,7 +139,7 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
                   aria-pressed={active}
                   onClick={() => pickFormat(option)}
                   className={cn(
-                    PILL_CLASS,
+                    PICKER_PILL_CLASS,
                     active ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-background text-ink hover:bg-muted',
                   )}
                 >
@@ -187,30 +185,7 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
           <p className="-mt-3 text-body text-muted-foreground">{t('workoutsPage.drawer.total', { minutes: total })}</p>
         )}
 
-        <div className="flex flex-col gap-2">
-          <span id="workout-library-label" className="text-copy font-semibold text-ink">
-            {t('workoutsPage.drawer.library')}
-          </span>
-          <div role="group" aria-labelledby="workout-library-label" className="flex flex-wrap gap-2">
-            {[LibraryVisibility.Private, LibraryVisibility.Public].map((option) => {
-              const active = option === visibility;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setValue('visibility', option, { shouldDirty: true })}
-                  className={cn(
-                    PILL_CLASS,
-                    active ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-background text-ink hover:bg-muted',
-                  )}
-                >
-                  {t(`workoutsPage.drawer.visibility.${option}`)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <WorkoutVisibilityControl value={visibility} onChange={(option) => setValue('visibility', option, { shouldDirty: true })} />
 
         {bannerError && (
           <p role="alert" className="rounded-field border border-destructive/40 bg-destructive/10 px-3 py-2 text-body text-destructive">
