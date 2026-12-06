@@ -1043,14 +1043,27 @@
       "route": "/workouts/:templateId",
       "roles": ["Trainer"],
       "files": [
-        "web/src/pages/WorkoutEditorPlaceholderPage.tsx",
+        "web/src/pages/WorkoutEditorPage.tsx",
+        "web/src/components/training/workouts/editor/**",
+        "web/src/components/training/workouts/workoutFormatModel.ts",
+        "web/src/components/training/workouts/WorkoutVisibilityControl.tsx",
+        "web/src/components/training/workouts/WorkoutFormatChip.tsx",
         "web/src/hooks/useWorkoutsQueries.ts",
+        "web/src/hooks/useExercisesQueries.ts",
+        "web/src/hooks/useTrainingTagsQueries.ts",
         "web/src/api/workouts.ts",
+        "web/src/api/exercises.ts",
+        "web/src/api/training-tags.ts",
         "web/src/components/layout/**",
         "web/src/components/brand/**"
       ],
       "endpoints": [
-        "GET /training/workout-templates/{templateId}"
+        "GET /training/workout-templates/{templateId}",
+        "GET /training/workout-templates",
+        "PUT /training/workout-templates/{templateId}",
+        "PUT /trainer/workout-templates/{workoutId}/tags",
+        "GET /trainer/training-tags",
+        "GET /exercises/search"
       ],
       "board": "PageWorkoutEditor",
       "shots": [
