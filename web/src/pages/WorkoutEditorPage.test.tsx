@@ -14,7 +14,7 @@ import { server } from '@/test/msw/server';
 import { updateRuleViolation, workoutDetail } from '@/test/msw/workouts';
 import { renderWithProviders } from '@/test/render';
 import { SQUAT } from '@/test/exercises';
-import { TAG_FINISHER, serveWorkoutEditorApi } from '@/test/workouts';
+import { TAG_FINISHER, TAG_HYPERTROPHY, serveWorkoutEditorApi } from '@/test/workouts';
 
 const trainer = { auth: { roles: ['Trainer'] } };
 const ROUTE = '/workouts/b0000000-0000-4000-8000-000000000009';
@@ -229,24 +229,74 @@ describe('WorkoutEditorPage', () => {
       expect(api.updates.bodies[0]?.defaultFormatConfig).toEqual({ intervalSeconds: 60, totalRounds: 4 });
     });
 
-    it('sends the Tabata rounds as slots and shows no Goal column', async () => {
+    it('sends the Tabata rounds as slots and a trimmed goal, and leaves a blank goal out', async () => {
       const api = serveWorkoutEditorApi(
         detail({
           defaultFormat: WorkoutFormat.Tabata,
           defaultFormatConfig: { workSeconds: 20, restSeconds: 10, totalRounds: 4 },
-          defaultExercises: [exercise('Air bike', { order: 1, slots: [1] })],
+          defaultExercises: [exercise('Air bike', { order: 1, slots: [1], goal: 'Max calories' }), exercise('Row', { order: 2, slots: [2] })],
         }),
       );
       const { user } = renderEditor();
 
       const rounds = await screen.findByRole('group', { name: 'Runs in rounds: Air bike' });
       await user.click(within(rounds).getByRole('button', { name: 'Round 3' }));
-      expect(screen.queryByText('Goal')).not.toBeInTheDocument();
+      const goal = screen.getByRole('textbox', { name: 'Goal for Air bike' });
+      expect(goal).toHaveValue('Max calories');
+      await user.type(goal, '  ');
       await save(user);
 
       await waitFor(() => expect(api.updates.bodies).toHaveLength(1));
-      expect(api.updates.bodies[0]?.defaultExercises?.[0]?.slots).toEqual([1, 3]);
+      const [bike, row] = api.updates.bodies[0]?.defaultExercises ?? [];
+      expect(bike?.slots).toEqual([1, 3]);
+      expect(bike?.goal).toBe('Max calories');
+      expect(row?.goal).toBeUndefined();
       expect(api.updates.bodies[0]?.defaultFormatConfig).toEqual({ workSeconds: 20, restSeconds: 10, totalRounds: 4 });
+    });
+
+    it('shows the Tabata goal disabled on another trainer’s workout', async () => {
+      serveWorkoutEditorApi(
+        detail({
+          isOwn: false,
+          defaultFormat: WorkoutFormat.Tabata,
+          defaultFormatConfig: { workSeconds: 20, restSeconds: 10, totalRounds: 4 },
+          defaultExercises: [exercise('Air bike', { order: 1, slots: [1], goal: 'Max calories' })],
+        }),
+      );
+      renderEditor();
+
+      expect(await screen.findByRole('textbox', { name: 'Goal for Air bike' })).toBeDisabled();
+    });
+
+    it('never sends a goal outside Tabata, even when the workout had one before the format was switched', async () => {
+      const api = serveWorkoutEditorApi(
+        detail({
+          defaultFormat: WorkoutFormat.Tabata,
+          defaultFormatConfig: { workSeconds: 20, restSeconds: 10, totalRounds: 4 },
+          defaultExercises: [exercise('Air bike', { order: 1, slots: [1], goal: 'Max calories' })],
+        }),
+      );
+      const { user } = renderEditor();
+
+      await user.click(await screen.findByRole('button', { name: 'AMRAP' }));
+      expect(screen.queryByRole('textbox', { name: 'Goal for Air bike' })).not.toBeInTheDocument();
+      await save(user);
+
+      await waitFor(() => expect(api.updates.bodies).toHaveLength(1));
+      expect(api.updates.bodies[0]?.defaultExercises?.every((item) => item.goal === undefined)).toBe(true);
+    });
+
+    it('caps the Tabata goal input at 60 characters', async () => {
+      serveWorkoutEditorApi(
+        detail({
+          defaultFormat: WorkoutFormat.Tabata,
+          defaultFormatConfig: { workSeconds: 20, restSeconds: 10, totalRounds: 4 },
+          defaultExercises: [exercise('Air bike', { order: 1, slots: [1] })],
+        }),
+      );
+      renderEditor();
+
+      expect(await screen.findByRole('textbox', { name: 'Goal for Air bike' })).toHaveAttribute('maxlength', '60');
     });
 
     it('strips what the new format does not allow when the format is switched', async () => {
@@ -331,6 +381,37 @@ describe('WorkoutEditorPage', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
+    it('lists the private exercises on a refused public save, keeps the edits and offers no reload', async () => {
+      const api = serveWorkoutEditorApi(detail({ visibility: LibraryVisibility.Public }), {
+        updateResponder: () =>
+          HttpResponse.json(
+            {
+              status: 409,
+              title: 'Problem',
+              errorCode: 'WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES',
+              privateExercises: [
+                { exerciseId: 'e-Bench', name: 'Bench' },
+                { exerciseId: 'e-Row', name: 'Row' },
+              ],
+            },
+            { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+          ),
+      });
+      const { user } = renderEditor();
+
+      const name = await screen.findByRole('textbox', { name: /^Name/ });
+      await user.type(name, ' edited');
+      await save(user);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('These exercises are private: Bench, Row.');
+      expect(alert).toHaveTextContent('make them shared');
+      expect(screen.queryByRole('button', { name: 'Discard my edits and reload' })).not.toBeInTheDocument();
+      expect(name).toHaveValue('Upper push B edited');
+      expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+      expect(api.updates.bodies).toHaveLength(1);
+    });
+
     it.each([
       ['WORKOUT_SLOT_CONFLICT', 'Two exercises claim the same minute or round'],
       ['WORKOUT_SLOTS_INVALID', 'must be between 1 and the total number of rounds'],
@@ -360,8 +441,8 @@ describe('WorkoutEditorPage', () => {
   });
 
   describe('tags and leaving', () => {
-    it('replaces the workout’s tags on the tags endpoint when one is picked', async () => {
-      const api = serveWorkoutEditorApi(detail());
+    it('takes the workout’s tags from the workout itself and replaces them on the tags endpoint', async () => {
+      const api = serveWorkoutEditorApi(detail({ tags: [TAG_HYPERTROPHY] }));
       const { user } = renderEditor();
 
       const tags = await screen.findByRole('button', { name: 'My tags' });
@@ -369,7 +450,8 @@ describe('WorkoutEditorPage', () => {
       await user.click(tags);
       await user.click(await screen.findByText('Finisher'));
 
-      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_FINISHER.id]]));
+      // The picked tag is added to the one the workout came with; no workout list is requested (it is not served).
+      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_HYPERTROPHY.id, TAG_FINISHER.id]]));
       expect(api.updates.bodies).toHaveLength(0);
     });
 

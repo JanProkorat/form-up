@@ -138,6 +138,14 @@ describe('validation', () => {
     expect(validateDraft({ ...draft, restBetweenSets: '601' }).map((issue) => issue.path)).toContain('restBetweenSets');
   });
 
+  it('flags a Tabata goal over 60 characters, and accepts exactly 60', () => {
+    const tabata = { workSeconds: 20, restSeconds: 10, totalRounds: 8 };
+    const draft = draftOf(WorkoutFormat.Tabata, [exercise('a', { slots: [1], goal: 'x'.repeat(61) })], tabata);
+    const key = draft.exercises[0]?.key ?? '';
+    expect(validateDraft(draft).map((issue) => issue.path)).toEqual([`goal:${key}`]);
+    expect(validateDraft(draftOf(WorkoutFormat.Tabata, [exercise('a', { slots: [1], goal: 'x'.repeat(60) })], tabata))).toEqual([]);
+  });
+
   it('accepts a valid range and a draft with no exercises', () => {
     const draft = draftOf(WorkoutFormat.Standard, [exercise('a', { sets: [{ setNumber: 1, type: SetType.Normal, reps: 6, repsMax: 8 }] })]);
     expect(validateDraft(draft)).toEqual([]);
@@ -228,5 +236,15 @@ describe('saved workouts with empty numbers', () => {
     expect(draft.exercises[0]?.sets[0]?.weightKg).toBe('');
     expect(draft.exercises[0]?.sets[0]?.repsMax).toBe('');
     expect(validateDraft(draft)).toEqual([]);
+  });
+
+  it('opens a JSON null goal as an empty field that is left out of the request', () => {
+    const withNull = draftFromResponse({
+      ...workoutDetail({ defaultFormat: WorkoutFormat.Tabata, defaultFormatConfig: { workSeconds: 20, restSeconds: 10, totalRounds: 8 } }),
+      // The API sends null for an unset goal, although the generated type only says undefined.
+      defaultExercises: [{ ...exercise('a', { slots: [1] }), goal: null as unknown as undefined }],
+    });
+    expect(withNull.exercises[0]?.goal).toBe('');
+    expect(buildUpdateRequest(withNull, 1).defaultExercises?.[0]?.goal).toBeUndefined();
   });
 });

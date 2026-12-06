@@ -1059,7 +1059,6 @@
       ],
       "endpoints": [
         "GET /training/workout-templates/{templateId}",
-        "GET /training/workout-templates",
         "PUT /training/workout-templates/{templateId}",
         "PUT /trainer/workout-templates/{workoutId}/tags",
         "GET /trainer/training-tags",

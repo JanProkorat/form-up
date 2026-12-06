@@ -12,7 +12,9 @@ interface UnitInputProps {
   placeholder?: string;
   invalid?: boolean;
   disabled?: boolean;
-  inputMode?: 'numeric' | 'decimal';
+  inputMode?: 'numeric' | 'decimal' | 'text';
+  /** Caps what can be typed. */
+  maxLength?: number;
   className?: string;
 }
 
@@ -26,6 +28,7 @@ export function UnitInput({
   invalid = false,
   disabled = false,
   inputMode = 'numeric',
+  maxLength,
   className,
 }: UnitInputProps) {
   return (
@@ -36,6 +39,7 @@ export function UnitInput({
         aria-invalid={invalid}
         disabled={disabled}
         inputMode={inputMode}
+        maxLength={maxLength}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         className={cn('h-8 w-full text-body font-semibold', unit && 'pr-8')}

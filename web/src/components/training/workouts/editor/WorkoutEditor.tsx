@@ -26,7 +26,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useTrainingTags, useCreateTrainingTag } from '@/hooks/useTrainingTagsQueries';
 import { useUnsavedChangesBlocker } from '@/hooks/useUnsavedChangesBlocker';
-import { useReplaceWorkoutTags, useUpdateWorkout, useWorkoutTags } from '@/hooks/useWorkoutsQueries';
+import { useReplaceWorkoutTags, useUpdateWorkout } from '@/hooks/useWorkoutsQueries';
 import { getErrorCode, getProblemBody, showApiError } from '@/lib/api-errors';
 
 type SideTab = 'info' | 'library';
@@ -34,6 +34,25 @@ type SideTab = 'info' | 'library';
 const MAX_TAGS = 20;
 const DRAG_SENSORS = [PointerSensor.configure({ activationConstraints: dragActivationConstraints }), KeyboardSensor];
 const CONFLICT_CODE = 'WORKOUT_TEMPLATE_VERSION_CONFLICT';
+const PRIVATE_EXERCISES_CODE = 'WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES';
+
+/** The names of the private exercises a refused public save lists; the field is not in the generated client. */
+function privateExerciseNames(error: unknown): string[] {
+  const list = getProblemBody(error)?.privateExercises;
+  if (!Array.isArray(list)) {
+    return [];
+  }
+  const names: string[] = [];
+  for (const entry of list as unknown[]) {
+    if (typeof entry === 'object' && entry !== null) {
+      const { name } = entry as { name?: unknown };
+      if (typeof name === 'string' && name !== '') {
+        names.push(name);
+      }
+    }
+  }
+  return names;
+}
 
 /** Every code a failed request names: the top-level `errorCode`, then each error's `code` and `reason`. */
 function errorCodes(error: unknown): string[] {
@@ -117,17 +136,26 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
         setConflict(true);
         return;
       }
+      if (codes.includes(PRIVATE_EXERCISES_CODE)) {
+        const names = privateExerciseNames(error);
+        setSaveError(
+          names.length > 0
+            ? t('workoutsPage.editor.errors.privateExercises', { names: names.join(', ') })
+            : t(`apiErrors.${PRIVATE_EXERCISES_CODE}`),
+        );
+        return;
+      }
       const known = codes.find((code) => t(`apiErrors.${code}`, { defaultValue: '' }) !== '');
       setSaveError(known ? t(`apiErrors.${known}`) : t('workoutsPage.editor.errors.saveFailed'));
     }
   }
 
   // --- Tags: their own endpoint, saved on each change, and allowed on another trainer's workout. ---
-  const tagsQuery = useWorkoutTags(templateId, workout.name ?? '');
   const allTags = useTrainingTags();
   const createTag = useCreateTrainingTag();
   const replaceTags = useReplaceWorkoutTags();
-  const selectedTagIds = tagsQuery.data ? tagsQuery.data.map((tag) => tag.id ?? '').filter(Boolean) : null;
+  // The API sends JSON null for an unset list despite the generated type.
+  const selectedTagIds = (workout.tags ?? []).map((tag) => tag.id ?? '').filter(Boolean);
 
   function changeTags(ids: string[]) {
     if (ids.length > MAX_TAGS) {
@@ -145,7 +173,7 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
       try {
         const tag = await createTag.mutateAsync(name);
         if (tag.id) {
-          changeTags([...(selectedTagIds ?? []), tag.id]);
+          changeTags([...selectedTagIds, tag.id]);
         }
       } catch (error) {
         showApiError(error, 'workoutsPage.editor.tags.createFailed');

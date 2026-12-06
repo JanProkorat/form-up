@@ -30,6 +30,7 @@ export const MAX_REST_SECONDS = 600;
 export const MAX_REPS = 1000;
 const MAX_FIELD_VALUE = 9999;
 const MAX_EXERCISE_NOTE_LENGTH = 1000;
+export const MAX_GOAL_LENGTH = 60;
 const MAX_RPE = 10;
 
 export interface DraftSet {
@@ -56,6 +57,8 @@ export interface DraftExercise {
   slots: number[];
   /** Exercises sharing a number form one superset; null means none. */
   supersetGroup: number | null;
+  /** Tabata goal, free text such as "Max reps"; empty means none. */
+  goal: string;
   sets: DraftSet[];
   /** Carried through unedited, so a save does not drop what the editor has no control for. */
   restSeconds?: number;
@@ -113,6 +116,7 @@ function draftExerciseFrom(exercise: SessionExercise): DraftExercise {
     movementType: enumValue(MovementType, exercise.movementType, MovementType.Reps),
     slots: [...(exercise.slots ?? [])].sort((a, b) => a - b),
     supersetGroup: exercise.supersetGroup ?? null,
+    goal: exercise.goal ?? '',
     sets: (exercise.sets ?? []).map(draftSetFrom),
     restSeconds: exercise.restSeconds,
     format: exercise.format,
@@ -248,6 +252,7 @@ export function addExercise(draft: WorkoutDraft, ref: ExerciseRef, at: number = 
     movementType: MovementType.Reps,
     slots: [],
     supersetGroup: null,
+    goal: '',
     sets: defaultSets(draft.format),
   };
   const index = Math.min(Math.max(at, 0), draft.exercises.length);
@@ -383,6 +388,7 @@ export function switchFormat(draft: WorkoutDraft, format: WorkoutFormat): Workou
     slots: capabilities.slots ? exercise.slots : [],
     supersetGroup: capabilities.supersets ? exercise.supersetGroup : null,
     movementType: keepsMeasure ? exercise.movementType : MovementType.Reps,
+    goal: format === WorkoutFormat.Tabata ? exercise.goal : '',
   }));
   return pruneSlots({
     ...draft,
@@ -470,6 +476,9 @@ export function validateDraft(draft: WorkoutDraft): DraftIssue[] {
     if (exercise.notes.length > MAX_EXERCISE_NOTE_LENGTH) {
       issues.push({ path: `note:${exercise.key}`, messageKey: `${V}.exerciseNoteTooLong` });
     }
+    if (draft.format === WorkoutFormat.Tabata && exercise.goal.trim().length > MAX_GOAL_LENGTH) {
+      issues.push({ path: `goal:${exercise.key}`, messageKey: `${V}.goalTooLong` });
+    }
     const sent = capabilities.multiSet ? exercise.sets : exercise.sets.slice(0, 1);
     for (const set of sent) {
       issues.push(...setIssues(exercise, set));
@@ -532,6 +541,10 @@ export function buildUpdateRequest(draft: WorkoutDraft, version: number): Update
     };
     if (capabilities.slots) {
       request.slots = exercise.slots.filter((slot) => slot >= 1 && slot <= total).sort((a, b) => a - b);
+    }
+    const goal = exercise.goal.trim();
+    if (draft.format === WorkoutFormat.Tabata && goal !== '') {
+      request.goal = goal;
     }
     if (capabilities.supersets && exercise.supersetGroup !== null) {
       request.supersetGroup = exercise.supersetGroup;
