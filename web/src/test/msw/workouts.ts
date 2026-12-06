@@ -6,6 +6,7 @@ import {
   LibraryVisibility,
   WorkoutFormat,
   type CreateWorkoutTemplateRequest,
+  type UpdateWorkoutTemplateRequest,
   type WorkoutTemplateResponse,
 } from '@/api/generated';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
@@ -66,4 +67,36 @@ export function serveDeleteWorkout(responder?: (call: number) => Response | unde
     }),
   );
   return { requests };
+}
+
+export interface UpdateWorkoutApi {
+  /** The body of every update request, in order. */
+  bodies: UpdateWorkoutTemplateRequest[];
+}
+
+/**
+ * Serves PUT /training/workout-templates/:id. `responder` can fail a call; otherwise the saved workout is answered
+ * with the version one higher than the one sent.
+ */
+export function serveUpdateWorkout(
+  saved: WorkoutTemplateResponse = workoutDetail(),
+  responder?: (call: number) => Response | undefined,
+): UpdateWorkoutApi {
+  const bodies: UpdateWorkoutTemplateRequest[] = [];
+  server.use(
+    http.put(apiUrl('/training/workout-templates/:templateId'), async ({ request }) => {
+      const body = (await request.json()) as UpdateWorkoutTemplateRequest;
+      bodies.push(body);
+      return responder?.(bodies.length) ?? HttpResponse.json({ ...saved, version: (body.version ?? 0) + 1 });
+    }),
+  );
+  return { bodies };
+}
+
+/** A 400 the way the update endpoint sends a rule violation: the code sits at `errors[].reason`. */
+export function updateRuleViolation(reason: string): Response {
+  return HttpResponse.json(
+    { errors: [{ name: 'defaultExercises', reason }] },
+    { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+  );
 }
