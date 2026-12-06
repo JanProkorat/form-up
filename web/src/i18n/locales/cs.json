@@ -4714,8 +4714,8 @@
       "tabata": "Tabata"
     },
     "summary": {
-      "cap": "{{name}} · limit {{minutes}} min",
-      "minutes": "{{name}} · {{minutes}} min"
+      "cap": "{{name}} · limit {{minutes, number}} min",
+      "minutes": "{{name}} · {{minutes, number}} min"
     },
     "meta": {
       "exercises_one": "{{count}} cvik",
@@ -4776,7 +4776,7 @@
         "min": "min",
         "s": "s"
       },
-      "total": "= {{minutes}} min celkem",
+      "total": "= {{minutes, number}} min celkem",
       "library": "Knihovna",
       "visibility": {
         "Private": "Soukromý · jen vy",

@@ -4554,8 +4554,8 @@
       "tabata": "Tabata"
     },
     "summary": {
-      "cap": "{{name}} · cap {{minutes}} min",
-      "minutes": "{{name}} · {{minutes}} min"
+      "cap": "{{name}} · cap {{minutes, number}} min",
+      "minutes": "{{name}} · {{minutes, number}} min"
     },
     "meta": {
       "exercises_one": "{{count}} exercise",
@@ -4612,7 +4612,7 @@
         "min": "min",
         "s": "s"
       },
-      "total": "= {{minutes}} min in total",
+      "total": "= {{minutes, number}} min in total",
       "library": "Library",
       "visibility": {
         "Private": "Private · only you",
