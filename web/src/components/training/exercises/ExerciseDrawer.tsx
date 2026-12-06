@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useForm, useWatch, type FieldErrors, type FieldPath, type FieldPathValue } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronDown, Info, ListOrdered, Loader2, PersonStanding, Trash2, Video } from 'lucide-react';
-import { ExerciseEquipment, MuscleGroup, ExerciseCategory } from '@/api/generated';
+import { ExerciseEquipment, MuscleGroup, ExerciseCategory, type PublicWorkoutResolution } from '@/api/generated';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -20,11 +20,14 @@ import {
   exerciseFormSchema,
   isReadOnlyExercise,
   metaFromDetail,
+  publicWorkoutsOf,
   sameIds,
   valuesFromDetail,
   type ExerciseFormValues,
   type MediaSlot,
+  type PublicWorkoutRef,
 } from '@/components/training/exercises/ExerciseDrawerModel';
+import ExerciseMadePrivateDialog from '@/components/training/exercises/ExerciseMadePrivateDialog';
 import ExerciseMediaField from '@/components/training/exercises/ExerciseMediaField';
 import ExerciseTagsSelect from '@/components/training/exercises/ExerciseTagsSelect';
 import InstructionStepsEditor from '@/components/training/exercises/InstructionStepsEditor';
@@ -148,6 +151,9 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  // The own Public workouts that block the private switch; set means the choice prompt is open.
+  const [prompt, setPrompt] = useState<PublicWorkoutRef[] | null>(null);
+  const [resolving, setResolving] = useState<PublicWorkoutResolution | null>(null);
 
   const detail = detailQuery.data;
   const meta = detail ? metaFromDetail(detail) : NEW_EXERCISE_META;
@@ -189,8 +195,14 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
     toast(t('exercisesPage.drawer.errors.saveFailed'));
   }
 
-  /** Create, upload and update. Returns false after showing the failure; the drawer then stays open. */
-  async function saveExercise(submitted: ExerciseFormValues): Promise<boolean> {
+  /**
+   * Create, upload and update. `failed` means the failure was shown and the drawer stays open; `needs-choice` means
+   * the update was refused because own Public workouts use the exercise, and the prompt is open.
+   */
+  async function saveExercise(
+    submitted: ExerciseFormValues,
+    resolution?: PublicWorkoutResolution,
+  ): Promise<'saved' | 'failed' | 'needs-choice'> {
     const state = session.current;
     // The values this save sends; an upload swaps its file for the blob URL here and in the form.
     let video = submitted.video;
@@ -233,7 +245,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
       if (video.file) {
         const blobUrl = await upload('video', video.file);
         if (blobUrl === null) {
-          return false;
+          return 'failed';
         }
         // The file is stored; a retry must not upload it again, even if a later step fails.
         video = { youtubeUrl: '', blobUrl, file: null };
@@ -242,7 +254,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
       if (cover.file) {
         const blobUrl = await upload('cover', cover.file);
         if (blobUrl === null) {
-          return false;
+          return 'failed';
         }
         cover = { url: blobUrl, file: null };
         setValue('cover', cover);
@@ -251,18 +263,24 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
       if (!justCreated || uploadedAny) {
         const updated = await updateMutation.mutateAsync({
           exerciseId: id,
-          request: buildUpdateRequest({ ...submitted, video, cover }, meta, state.version),
+          request: buildUpdateRequest({ ...submitted, video, cover }, meta, state.version, resolution),
         });
         state.version = updated.version;
       }
-      return true;
+      return 'saved';
     } catch (error) {
+      // Nothing was written; the prompt owns the next step. A resend carries a resolution, so it never asks again.
+      const publicWorkouts = resolution === undefined ? publicWorkoutsOf(error) : null;
+      if (publicWorkouts) {
+        setPrompt(publicWorkouts);
+        return 'needs-choice';
+      }
       const failure = describeSaveError(error, uploading);
       toast(failure.message);
       if (failure.field) {
         setError(failure.field, { type: 'server', message: failure.message });
       }
-      return false;
+      return 'failed';
     }
   }
 
@@ -283,18 +301,34 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
     }
   }
 
-  async function onSubmit(submitted: ExerciseFormValues) {
+  async function submit(submitted: ExerciseFormValues, resolution?: PublicWorkoutResolution): Promise<boolean> {
     setSaving(true);
     try {
-      if (!readOnly && !(await saveExercise(submitted))) {
-        return;
+      if (!readOnly && (await saveExercise(submitted, resolution)) !== 'saved') {
+        return false;
       }
       if (!(await saveTags(submitted))) {
-        return;
+        return false;
       }
       onClose();
+      return true;
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function onSubmit(submitted: ExerciseFormValues) {
+    await submit(submitted);
+  }
+
+  /** Sends the same update again, now with the coach's choice. The form is read afresh: an earlier upload swapped its file for a URL. */
+  async function resolvePrompt(resolution: PublicWorkoutResolution) {
+    setResolving(resolution);
+    try {
+      await submit(getValues(), resolution);
+    } finally {
+      setResolving(null);
+      setPrompt(null);
     }
   }
 
@@ -575,6 +609,15 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
           </SheetFooter>
         </SheetContent>
       </Sheet>
+
+      <ExerciseMadePrivateDialog
+        open={prompt !== null}
+        exerciseName={name}
+        workouts={prompt ?? []}
+        resolving={resolving}
+        onResolve={(resolution) => void resolvePrompt(resolution)}
+        onCancel={() => setPrompt(null)}
+      />
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>

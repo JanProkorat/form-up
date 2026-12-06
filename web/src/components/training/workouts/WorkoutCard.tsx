@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { WorkoutFormat, type WorkoutTemplateListItem } from '@/api/generated';
-import { BodyPartChips, LibraryLabel, TagChips } from '@/components/training/workouts/WorkoutParts';
+import { BodyPartChips, LibraryLabel, NeedsAttentionPill, TagChips } from '@/components/training/workouts/WorkoutParts';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
 import { FORMAT_ICONS, workoutMeta } from '@/components/training/workouts/workoutFormatModel';
 import { FORMAT_BG_COLORS, FORMAT_COLORS } from '@/constants/training';
@@ -42,6 +42,7 @@ export default function WorkoutCard({ workout, onDelete }: Props) {
         >
           {name}
         </Link>
+        <NeedsAttentionPill workout={workout} />
         <span className="text-body text-muted-foreground">{workoutMeta(workout, t)}</span>
         {!workout.isOwn && workout.ownerName && (
           <span className="truncate text-body text-muted-foreground">

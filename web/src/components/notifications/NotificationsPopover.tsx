@@ -8,6 +8,7 @@ import {
   Camera,
   Check,
   ChevronRight,
+  Dumbbell,
   History,
   MessageSquare,
   QrCode,
@@ -46,6 +47,7 @@ const TYPE_ICON: Record<string, LucideIcon> = {
   coachplanended: CalendarX,
   coachplanrenewalcancelled: Ban,
   coachpaymentdue: QrCode,
+  workoutexercisecopied: Dumbbell,
 };
 
 const PLAN_NOTIFICATION_TYPES: ReadonlySet<string> = new Set([
@@ -58,6 +60,7 @@ const COACH_PLAN_ENDED_TYPE = 'coachplanended';
 const OFFLINE_SYNC_CONFLICT_TYPE = 'offlinesyncconflict';
 const PROGRESS_PHOTOS_SUBMITTED_TYPE = 'progressphotossubmitted';
 const COACH_PAYMENT_DUE_TYPE = 'coachpaymentdue';
+const WORKOUT_EXERCISE_COPIED_TYPE = 'workoutexercisecopied';
 
 /** Reads the client public id (`clientId`) from a photos or payment notification payload; undefined when absent. */
 function readPayloadClientId(raw: string | null | undefined): string | undefined {
@@ -67,6 +70,23 @@ function readPayloadClientId(raw: string | null | undefined): string | undefined
     if (typeof parsed !== 'object' || parsed === null) return undefined;
     const value = (parsed as Record<string, unknown>).clientId;
     return typeof value === 'string' && value.length > 0 ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The first workout of a copied-exercise notification. The payload carries `workoutIds` as one comma-joined string
+ * (a JSON array is accepted too); undefined when it names none.
+ */
+function readFirstWorkoutId(raw: string | null | undefined): string | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) return undefined;
+    const ids = (parsed as Record<string, unknown>).workoutIds;
+    const first = Array.isArray(ids) ? ids[0] : typeof ids === 'string' ? ids.split(',')[0] : undefined;
+    return typeof first === 'string' && first.trim().length > 0 ? first.trim() : undefined;
   } catch {
     return undefined;
   }
@@ -156,6 +176,13 @@ export default function NotificationsPopover({ collapsed, rowClassName, label, o
     navigate(`/clients/${encodeURIComponent(clientPublicId)}/payment`);
   }
 
+  function openWorkout(item: NotificationDto, workoutId: string) {
+    if (!item.read) markRead.mutate(item.id);
+    setOpen(false);
+    onNavigate?.();
+    navigate(`/workouts/${encodeURIComponent(workoutId)}`);
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -235,6 +262,8 @@ export default function NotificationsPopover({ collapsed, rowClassName, label, o
                 item.type === PROGRESS_PHOTOS_SUBMITTED_TYPE ? readPayloadClientId(item.actionPayload) : undefined;
               const paymentClientId =
                 item.type === COACH_PAYMENT_DUE_TYPE ? readPayloadClientId(item.actionPayload) : undefined;
+              const copiedWorkoutId =
+                item.type === WORKOUT_EXERCISE_COPIED_TYPE ? readFirstWorkoutId(item.actionPayload) : undefined;
               return (
                 <li
                   key={item.id}
@@ -302,6 +331,16 @@ export default function NotificationsPopover({ collapsed, rowClassName, label, o
                         className="inline-flex items-center gap-0.5 self-start text-label font-semibold text-foreground underline underline-offset-2"
                       >
                         {t('notifications.seePayment')}
+                        <ChevronRight className="size-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                    {copiedWorkoutId && (
+                      <button
+                        type="button"
+                        onClick={() => openWorkout(item, copiedWorkoutId)}
+                        className="inline-flex items-center gap-0.5 self-start text-label font-semibold text-foreground underline underline-offset-2"
+                      >
+                        {t('notifications.openWorkout')}
                         <ChevronRight className="size-3.5" aria-hidden="true" />
                       </button>
                     )}

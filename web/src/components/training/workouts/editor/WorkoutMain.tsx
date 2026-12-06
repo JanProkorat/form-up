@@ -11,6 +11,7 @@ import {
   slotOwner,
   summarize,
   totalRoundsOf,
+  type CopyControl,
   type DraftExercise,
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
@@ -101,6 +102,7 @@ interface ListProps {
   readOnly: boolean;
   invalid: ReadonlySet<string>;
   edit: Edit;
+  copies?: CopyControl;
 }
 
 function supersetPosition(exercises: readonly DraftExercise[], index: number): 'start' | 'middle' | 'end' | null {
@@ -114,7 +116,7 @@ function supersetPosition(exercises: readonly DraftExercise[], index: number): '
 }
 
 /** The sortable exercise list; also catches a library drop below the last row or into an empty workout. */
-function ExerciseList({ draft, readOnly, invalid, edit }: ListProps) {
+function ExerciseList({ draft, readOnly, invalid, edit, copies }: ListProps) {
   const { t } = useTranslation();
   const { ref, isDropTarget } = useDroppable({ id: LIST_ID, accept: [ROW_DRAG, LIBRARY_DRAG], disabled: readOnly });
   return (
@@ -131,6 +133,7 @@ function ExerciseList({ draft, readOnly, invalid, edit }: ListProps) {
               invalid={invalid}
               superset={supersetPosition(draft.exercises, index)}
               edit={edit}
+              copies={copies}
             />
           ))}
         </ol>
@@ -155,11 +158,11 @@ function ExerciseList({ draft, readOnly, invalid, edit }: ListProps) {
 type Props = ListProps;
 
 /** The editor's main area: the format's own cards (banner, minute / round plan, exercise list). */
-export default function WorkoutMain({ draft, readOnly, invalid, edit }: Props) {
+export default function WorkoutMain({ draft, readOnly, invalid, edit, copies }: Props) {
   const { t } = useTranslation();
   const summary = useMemo(() => summarize(draft), [draft]);
   const config = buildConfig(draft.format, draft.fields);
-  const list = <ExerciseList draft={draft} readOnly={readOnly} invalid={invalid} edit={edit} />;
+  const list = <ExerciseList draft={draft} readOnly={readOnly} invalid={invalid} edit={edit} copies={copies} />;
   const count = t('workoutsPage.meta.exercises', { count: summary.exercises });
 
   if (draft.format === WorkoutFormat.Standard) {

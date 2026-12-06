@@ -70,6 +70,20 @@ function summaryOf(detail: ExerciseDetail, overrides: Partial<ExerciseSummary>):
   };
 }
 
+/** The 409 a private switch gets while the caller's own Public workouts use the exercise; `workouts` may be left out or broken to test the fallback. */
+export function exerciseUsedInPublicWorkout(workouts?: unknown): Response {
+  return HttpResponse.json(
+    {
+      status: 409,
+      title: 'Problem',
+      errorCode: 'EXERCISE_USED_IN_PUBLIC_WORKOUT',
+      publicWorkouts: workouts,
+      resolutions: ['MakeWorkoutsPrivate', 'RemoveFromWorkouts'],
+    },
+    { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+  );
+}
+
 interface Options {
   /** The exercise GET /exercises/{id} answers; omit for a new-exercise test. */
   detail?: ExerciseDetail;

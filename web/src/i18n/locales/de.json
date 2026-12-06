@@ -3754,6 +3754,7 @@
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Ein öffentliches Workout darf nur geteilte Übungen enthalten. Entfernen Sie die privaten Übungen oder geben Sie sie frei und speichern Sie dann erneut.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Workouts ändern.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Dieses Workout existiert nicht mehr.",
+    "EXERCISE_USED_IN_PUBLIC_WORKOUT": "Ihre öffentlichen Workouts verwenden diese Übung. Speichern Sie erneut und legen Sie fest, was mit ihnen geschieht.",
     "WORKOUT_SLOTS_INVALID": "Jede EMOM-Minute und jede Tabata-Runde muss zwischen 1 und der Gesamtzahl der Runden liegen.",
     "WORKOUT_SLOT_CONFLICT": "Zwei Übungen beanspruchen dieselbe Minute oder Runde. Geben Sie jede Minute oder Runde nur einer Übung.",
     "WORKOUT_FORMAT_FIELD_NOT_ALLOWED": "Eine eingegebene Einstellung gilt für dieses Workout-Format nicht.",
@@ -4458,6 +4459,15 @@
         "description": "„{{name}}“ wird aus Ihrer Bibliothek entfernt. Dies kann nicht rückgängig gemacht werden.",
         "confirm": "Übung löschen"
       },
+      "madePrivateDialog": {
+        "title": "Ihre öffentlichen Workouts verwenden diese Übung",
+        "description": "„{{name}}“ wird privat, aber diese öffentlichen Workouts von Ihnen verwenden die Übung. Legen Sie fest, was mit ihnen geschieht.",
+        "workouts": "Öffentliche Workouts mit dieser Übung",
+        "otherCoaches": "Andere Trainer, die diese Übung bereits verwenden, behalten eine Kopie davon in ihren Workouts.",
+        "makePrivate": "In Meine Bibliothek verschieben",
+        "remove": "Aus allen Workouts entfernen",
+        "cancel": "Workouts zuerst bearbeiten"
+      },
       "media": {
         "section": "Video & Bild",
         "video": {
@@ -4572,6 +4582,17 @@
     "card": {
       "by": "von {{name}}"
     },
+    "attention": {
+      "pill": "Braucht Aufmerksamkeit",
+      "dismissFailed": "Die Hinweise konnten nicht ausgeblendet werden. Bitte versuchen Sie es erneut.",
+      "banner": {
+        "copied": "Die Übung „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Dieses Workout behält eine Kopie davon.",
+        "madePrivate": "Dieses Workout wurde in Meine Bibliothek verschoben, weil die Übung „{{name}}“ jetzt privat ist.",
+        "removed": "Die Übung „{{name}}“ wurde aus diesem Workout entfernt, weil sie jetzt privat ist.",
+        "other": "Eine Übung in diesem Workout hat sich geändert: „{{name}}“.",
+        "dismiss": "Ausblenden"
+      }
+    },
     "table": {
       "name": "Name",
       "exercises": "Übungen",
@@ -4653,6 +4674,13 @@
       "conflict": {
         "message": "Dieses Workout wurde seit dem Öffnen an anderer Stelle geändert. Ihre Änderungen sind noch hier, lassen sich aber nicht über die neuere Version speichern.",
         "reload": "Meine Änderungen verwerfen und neu laden"
+      },
+      "copy": {
+        "chip": "Kopie",
+        "save": "Als meine Übung speichern",
+        "saveFirst": "Speichern Sie zuerst Ihre Änderungen.",
+        "saved": "„{{name}}“ ist jetzt in Ihren Übungen.",
+        "saveFailed": "Die Übung konnte nicht gespeichert werden."
       },
       "errors": {
         "saveFailed": "Das Workout konnte nicht gespeichert werden. Prüfen Sie die Felder und versuchen Sie es erneut.",
@@ -5059,6 +5087,7 @@
     "seeInClientActivity": "In der Klientenaktivität ansehen",
     "seePhotos": "Fotos ansehen",
     "seePayment": "Zahlung ansehen",
+    "openWorkout": "Workout öffnen",
     "seeYourPlan": "Ihren Tarif ansehen",
     "pickClientsToKeep": "Klienten zum Behalten auswählen",
     "markRead": "Als gelesen markieren",

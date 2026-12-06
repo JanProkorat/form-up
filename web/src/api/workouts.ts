@@ -2,6 +2,7 @@
  * Workouts API module. Wraps the NSwag-generated workout-template endpoints; the types come from `@/api/generated`.
  */
 import { apiClient } from '@/api/client';
+import { postEmptyJson } from '@/api/empty-body';
 import type {
   CreateWorkoutTemplateRequest,
   ExerciseEquipment,
@@ -75,6 +76,11 @@ export async function updateWorkout(templateId: string, request: UpdateWorkoutTe
 export async function replaceWorkoutTags(workoutId: string, tagIds: string[]): Promise<TrainingTagDto[]> {
   const response = await apiClient.replaceWorkoutTrainingTagsEndpoint(workoutId, { tagIds });
   return response.tags ?? [];
+}
+
+/** Clears a workout's attention notes. Bodyless by design, so it goes out with an explicit `{}` JSON body. */
+export async function dismissWorkoutAttention(templateId: string): Promise<void> {
+  await postEmptyJson(`/training/workout-templates/${encodeURIComponent(templateId)}/attention/dismiss`);
 }
 
 /** Deletes one of the caller's own workouts. Needs the last-seen version, sent as `?version=N`. */

@@ -5,7 +5,7 @@ import WorkoutsPage from '@/pages/WorkoutsPage';
 import { serveExercisesApi } from '@/test/exercises';
 import { HttpResponse, problem, rfc7807 } from '@/test/msw/handlers';
 import { serveCreateWorkout, serveDeleteWorkout, serveWorkoutDetail, workoutDetail } from '@/test/msw/workouts';
-import { OTHER_AMRAP, OWN_PUSH, serveWorkoutsApi, type WorkoutsApi } from '@/test/workouts';
+import { OTHER_AMRAP, OWN_PUSH, serveWorkoutsApi, workoutItem, type WorkoutsApi } from '@/test/workouts';
 import { renderWithProviders } from '@/test/render';
 import { useToastStore } from '@/stores/toast';
 
@@ -41,6 +41,24 @@ describe('WorkoutsPage', () => {
     expect(push.getByText('Hypertrophy')).toBeInTheDocument();
     expect(push.getByText('My library')).toBeInTheDocument();
     expect(screen.queryByText(/sessions?\b/i)).not.toBeInTheDocument();
+  });
+
+  it('marks only the workouts that need attention, on the card and in the table', async () => {
+    const flagged = workoutItem({ templateId: 'b0000000-0000-4000-8000-000000000003', name: 'Legs and core', needsAttention: true });
+    serveWorkoutsApi({ items: [OWN_PUSH, flagged, OTHER_AMRAP] });
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    const flaggedCard = (await screen.findByRole('link', { name: 'Legs and core' })).closest('div.relative') as HTMLElement;
+    expect(within(flaggedCard).getByText('Needs attention')).toBeInTheDocument();
+    expect(within(flaggedCard).getByText('My library')).toBeInTheDocument();
+    const plainCard = screen.getByRole('link', { name: 'Upper push A' }).closest('div.relative') as HTMLElement;
+    expect(within(plainCard).queryByText('Needs attention')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Needs attention')).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Table' }));
+    const flaggedRow = (await screen.findByRole('link', { name: 'Legs and core' })).closest('tr') as HTMLElement;
+    expect(within(flaggedRow).getByText('Needs attention')).toBeInTheDocument();
+    expect(within(screen.getByRole('link', { name: 'Upper push A' }).closest('tr') as HTMLElement).queryByText('Needs attention')).not.toBeInTheDocument();
   });
 
   it('counts each tab and asks for the inactive tabs one row at a time', async () => {

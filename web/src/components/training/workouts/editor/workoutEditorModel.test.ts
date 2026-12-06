@@ -4,6 +4,7 @@ import {
   addExercise,
   addSet,
   buildUpdateRequest,
+  copyIdsOf,
   draftFromResponse,
   linkWithPrevious,
   moveExercise,
@@ -45,6 +46,17 @@ function draftOf(format: WorkoutFormat, exercises: SessionExercise[], config = {
 }
 
 const groups = (exercises: DraftExercise[]) => exercises.map((item) => item.supersetGroup);
+
+describe('copyIdsOf', () => {
+  it('collects the copy ids of a workout and skips a copy without one', () => {
+    const ids = copyIdsOf(workoutDetail({ exerciseCopies: [{ copyId: 'c-1', name: 'Bench' }, { name: 'No id' }, { copyId: 'c-2' }] }));
+    expect([...ids]).toEqual(['c-1', 'c-2']);
+  });
+
+  it('is empty when the server sent no copies', () => {
+    expect(copyIdsOf(workoutDetail()).size).toBe(0);
+  });
+});
 
 describe('supersets', () => {
   it('keeps only runs of two or more adjacent members and numbers them 1..n', () => {

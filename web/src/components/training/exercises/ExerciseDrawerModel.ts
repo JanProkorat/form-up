@@ -9,11 +9,12 @@ import {
   ExerciseEquipment,
   ExerciseVisibility,
   MuscleGroup,
+  PublicWorkoutResolution,
   type CreateExerciseRequest,
   type ExerciseDetail,
   type UpdateExerciseRequest,
 } from '@/api/generated';
-import { getApiErrorMessage, getErrorCode } from '@/lib/api-errors';
+import { getApiErrorMessage, getErrorCode, getProblemBody } from '@/lib/api-errors';
 
 export const MAX_STEPS = 20;
 export const MAX_STEP_LENGTH = 500;
@@ -202,9 +203,11 @@ export function buildUpdateRequest(
   values: ExerciseFormValues,
   meta: ExerciseMeta,
   version: number | undefined,
+  publicWorkoutResolution?: PublicWorkoutResolution,
 ): UpdateExerciseRequest {
   return {
     version,
+    publicWorkoutResolution,
     name: values.name,
     nameEn: meta.nameEn,
     nameCs: meta.nameCs,
@@ -240,6 +243,40 @@ export function describeSaveError(
     field = uploading;
   }
   return { message: getApiErrorMessage(error, 'exercisesPage.drawer.errors.saveFailed'), field };
+}
+
+/** A Public workout of the caller that blocks an exercise from becoming private. */
+export interface PublicWorkoutRef {
+  workoutId: string;
+  name: string;
+}
+
+export const EXERCISE_USED_IN_PUBLIC_WORKOUT = 'EXERCISE_USED_IN_PUBLIC_WORKOUT';
+
+/**
+ * The workouts a refused private switch names, or null when the error is another one or the list is missing or
+ * unusable (the caller then shows the generic message instead of an empty prompt). The field is not in the generated client.
+ */
+export function publicWorkoutsOf(error: unknown): PublicWorkoutRef[] | null {
+  if (getErrorCode(error) !== EXERCISE_USED_IN_PUBLIC_WORKOUT) {
+    return null;
+  }
+  const list = getProblemBody(error)?.publicWorkouts;
+  if (!Array.isArray(list)) {
+    return null;
+  }
+  const workouts: PublicWorkoutRef[] = [];
+  for (const entry of list as unknown[]) {
+    if (typeof entry !== 'object' || entry === null) {
+      return null;
+    }
+    const { workoutId, name } = entry as { workoutId?: unknown; name?: unknown };
+    if (typeof workoutId !== 'string' || workoutId === '' || typeof name !== 'string') {
+      return null;
+    }
+    workouts.push({ workoutId, name });
+  }
+  return workouts.length > 0 ? workouts : null;
 }
 
 export function sameIds(a: string[], b: string[]): boolean {

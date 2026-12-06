@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import {
   LibraryVisibility,
   MovementType,
   SetType,
+  WorkoutAttentionReason,
   WorkoutFormat,
   type SessionExercise,
   type WorkoutTemplateResponse,
@@ -11,8 +12,9 @@ import {
 import WorkoutEditorPage from '@/pages/WorkoutEditorPage';
 import { HttpResponse, apiUrl, http, problem, rfc7807 } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
-import { updateRuleViolation, workoutDetail } from '@/test/msw/workouts';
+import { serveDismissAttention, serveSaveExerciseCopy, updateRuleViolation, workoutDetail } from '@/test/msw/workouts';
 import { renderWithProviders } from '@/test/render';
+import { useToastStore } from '@/stores/toast';
 import { SQUAT } from '@/test/exercises';
 import { TAG_FINISHER, TAG_HYPERTROPHY, serveWorkoutEditorApi } from '@/test/workouts';
 
@@ -53,6 +55,10 @@ async function save(user: ReturnType<typeof renderEditor>['user']) {
 }
 
 describe('WorkoutEditorPage', () => {
+  beforeEach(() => {
+    useToastStore.setState({ toasts: [] });
+  });
+
   describe('loading states', () => {
     it('shows the workout once it is loaded', async () => {
       serveWorkoutEditorApi(detail());
@@ -382,7 +388,8 @@ describe('WorkoutEditorPage', () => {
     });
 
     it('lists the private exercises on a refused public save, keeps the edits and offers no reload', async () => {
-      const api = serveWorkoutEditorApi(detail({ visibility: LibraryVisibility.Public }), {
+      // Row is an exercise copy: the refusal lists it by its stored name, like a private exercise.
+      const api = serveWorkoutEditorApi(detail({ visibility: LibraryVisibility.Public, exerciseCopies: [{ copyId: 'e-Row', name: 'Row' }] }), {
         updateResponder: () =>
           HttpResponse.json(
             {
@@ -437,6 +444,139 @@ describe('WorkoutEditorPage', () => {
       await save(user);
 
       expect(await screen.findByRole('alert')).toHaveTextContent('You can only change your own workouts.');
+    });
+  });
+
+  describe('exercise changes that need attention', () => {
+    const TEMPLATE_ID = 'b0000000-0000-4000-8000-000000000009';
+    const COPY_ID = 'c0000000-0000-4000-8000-0000000000c1';
+    const AT = '2026-12-06T10:00:00Z';
+    const JSON_BODY = { contentType: expect.stringContaining('application/json') as unknown, body: '{}' };
+
+    /** The owner's workout whose first row is a copy of a now-private exercise, with the three kinds of note. */
+    function flagged(overrides: Partial<WorkoutTemplateResponse> = {}) {
+      return detail({
+        defaultExercises: [exercise('Bench', { order: 1, exerciseExternalId: COPY_ID }), exercise('Row', { order: 2 })],
+        exerciseCopies: [{ copyId: COPY_ID, name: 'Bench' }],
+        attention: [
+          { reason: WorkoutAttentionReason.ExerciseCopied, exerciseName: 'Bench', copyId: COPY_ID, createdAt: AT },
+          { reason: WorkoutAttentionReason.MadePrivate, exerciseName: 'Squat', createdAt: AT },
+          { reason: WorkoutAttentionReason.ExerciseRemoved, exerciseName: 'Curl', createdAt: AT },
+        ],
+        ...overrides,
+      });
+    }
+
+    /** Serves the editor with `first`; the returned setter swaps what the next GET answers. */
+    function serveFlagged(first: WorkoutTemplateResponse) {
+      let current = first;
+      serveWorkoutEditorApi(first);
+      server.use(http.get(apiUrl('/training/workout-templates/:templateId'), () => HttpResponse.json(current)));
+      return (next: WorkoutTemplateResponse) => {
+        current = next;
+      };
+    }
+
+    const benchRow = () => screen.getAllByTestId('workout-exercise-row')[0] as HTMLElement;
+
+    it('shows one line per note without naming anyone else, and dismisses them with an empty JSON body', async () => {
+      const first = flagged();
+      const setNext = serveFlagged(first);
+      const posts = serveDismissAttention(() => {
+        setNext({ ...first, attention: [] });
+        return undefined;
+      });
+      const { user } = renderEditor();
+
+      const banner = await screen.findByTestId('workout-attention-banner');
+      expect(within(banner).getAllByRole('listitem').map((line) => line.textContent)).toEqual([
+        '"Bench" is no longer available to you. This workout keeps a copy of it.',
+        'This workout moved to My library because "Squat" is now private.',
+        '"Curl" was removed from this workout because it is now private.',
+      ]);
+
+      await user.click(within(banner).getByRole('button', { name: 'Dismiss' }));
+
+      await waitFor(() => expect(screen.queryByTestId('workout-attention-banner')).not.toBeInTheDocument());
+      expect(posts).toEqual([{ id: TEMPLATE_ID, ...JSON_BODY }]);
+    });
+
+    it('keeps the banner and says why when the dismiss fails', async () => {
+      serveFlagged(flagged());
+      serveDismissAttention(() => problem(404, 'WORKOUT_TEMPLATE_NOT_FOUND'));
+      const { user } = renderEditor();
+
+      await user.click(await screen.findByRole('button', { name: 'Dismiss' }));
+
+      await waitFor(() => expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual(['This workout no longer exists.']));
+      expect(screen.getByTestId('workout-attention-banner')).toBeInTheDocument();
+    });
+
+    it('marks a copy row with a Copy chip, saves it as an own exercise with an empty JSON body and reloads the workout', async () => {
+      const first = flagged();
+      const setNext = serveFlagged(first);
+      const posts = serveSaveExerciseCopy(() => {
+        setNext(detail({ version: 5 }));
+        return undefined;
+      });
+      const { user } = renderEditor();
+
+      await screen.findByTestId('workout-attention-banner');
+      const [bench, row] = screen.getAllByTestId('workout-exercise-row') as [HTMLElement, HTMLElement];
+      expect(within(bench).getByText('Copy')).toBeInTheDocument();
+      expect(within(row).queryByText('Copy')).not.toBeInTheDocument();
+      expect(within(row).queryByRole('button', { name: 'Save as my exercise' })).not.toBeInTheDocument();
+      expect(within(bench).queryByRole('link')).not.toBeInTheDocument();
+
+      await user.click(within(bench).getByRole('button', { name: 'Save as my exercise' }));
+
+      await waitFor(() => expect(screen.queryByTestId('workout-attention-banner')).not.toBeInTheDocument());
+      expect(within(benchRow()).queryByText('Copy')).not.toBeInTheDocument();
+      expect(posts).toEqual([{ id: COPY_ID, ...JSON_BODY }]);
+      expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual(['"Bench press" is now in your exercises.']);
+    });
+
+    it('holds "Save as my exercise" back while the draft has unsaved changes, and offers it again once saved', async () => {
+      serveFlagged(flagged());
+      const posts = serveSaveExerciseCopy();
+      const { user } = renderEditor();
+
+      await user.type(await screen.findByRole('textbox', { name: /^Name/ }), ' edited');
+      const button = within(benchRow()).getByRole('button', { name: 'Save as my exercise' });
+      expect(button).toBeDisabled();
+      expect(within(benchRow()).getByText('Save your changes first.')).toBeInTheDocument();
+      expect(button).toHaveAccessibleDescription('Save your changes first.');
+
+      await save(user);
+
+      await waitFor(() => expect(within(benchRow()).getByRole('button', { name: 'Save as my exercise' })).toBeEnabled());
+      expect(within(benchRow()).queryByText('Save your changes first.')).not.toBeInTheDocument();
+      expect(posts).toEqual([]);
+    });
+
+    it('says so and reloads when the copy is already gone', async () => {
+      const first = flagged();
+      const setNext = serveFlagged(first);
+      serveSaveExerciseCopy(() => {
+        setNext(detail({ version: 5 }));
+        return new HttpResponse(null, { status: 404 });
+      });
+      const { user } = renderEditor();
+
+      await user.click(await screen.findByRole('button', { name: 'Save as my exercise' }));
+
+      await waitFor(() => expect(screen.queryByRole('button', { name: 'Save as my exercise' })).not.toBeInTheDocument());
+      expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual(["Couldn't save the exercise."]);
+    });
+
+    it('shows another trainer’s workout as plain rows: no banner, no chip, no save action', async () => {
+      serveFlagged(flagged({ isOwn: false, visibility: LibraryVisibility.Public }));
+      renderEditor();
+
+      await screen.findByRole('heading', { name: 'Upper push B' });
+      expect(screen.queryByTestId('workout-attention-banner')).not.toBeInTheDocument();
+      expect(screen.queryByText('Copy')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Save as my exercise' })).not.toBeInTheDocument();
     });
   });
 

@@ -3909,6 +3909,7 @@
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Veřejný workout může obsahovat jen sdílené cviky. Odeberte soukromé cviky nebo je nasdílejte a pak uložte znovu.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Tento workout už neexistuje.",
+    "EXERCISE_USED_IN_PUBLIC_WORKOUT": "Tento cvik používáte ve veřejných workoutech. Uložte znovu a vyberte, co s nimi bude.",
     "WORKOUT_SLOTS_INVALID": "Každá minuta EMOM nebo kolo Tabaty musí být mezi 1 a celkovým počtem kol.",
     "WORKOUT_SLOT_CONFLICT": "Dva cviky si nárokují stejnou minutu nebo kolo. Přiřaďte každou minutu či kolo jednomu cviku.",
     "WORKOUT_FORMAT_FIELD_NOT_ALLOWED": "Zadané nastavení se u tohoto formátu workoutu nepoužívá.",
@@ -4619,6 +4620,15 @@
         "description": "Cvik „{{name}}“ bude odstraněn z vaší knihovny. Tuto akci nelze vrátit.",
         "confirm": "Smazat cvik"
       },
+      "madePrivateDialog": {
+        "title": "Tento cvik používáte ve veřejných workoutech",
+        "description": "Cvik „{{name}}“ se stává soukromým, ale používají ho tyto vaše veřejné workouty. Vyberte, co s nimi bude.",
+        "workouts": "Veřejné workouty s tímto cvikem",
+        "otherCoaches": "Ostatní trenéři, kteří tento cvik už používají, si ve svých workoutech ponechají jeho kopii.",
+        "makePrivate": "Přesunout do Moje knihovny",
+        "remove": "Odebrat ze všech workoutů",
+        "cancel": "Nejdřív upravit workouty"
+      },
       "media": {
         "section": "Video a obrázek",
         "video": {
@@ -4737,6 +4747,17 @@
     "card": {
       "by": "od: {{name}}"
     },
+    "attention": {
+      "pill": "Vyžaduje pozornost",
+      "dismissFailed": "Poznámky se nepodařilo skrýt. Zkuste to prosím znovu.",
+      "banner": {
+        "copied": "Cvik „{{name}}“ už nemáte k dispozici. Tento workout si ponechává jeho kopii.",
+        "madePrivate": "Tento workout se přesunul do Moje knihovny, protože cvik „{{name}}“ je teď soukromý.",
+        "removed": "Cvik „{{name}}“ byl z tohoto workoutu odebrán, protože je teď soukromý.",
+        "other": "Cvik v tomto workoutu se změnil: „{{name}}“.",
+        "dismiss": "Skrýt"
+      }
+    },
     "table": {
       "name": "Název",
       "exercises": "Cviky",
@@ -4818,6 +4839,13 @@
       "conflict": {
         "message": "Tento workout se od otevření změnil jinde. Vaše úpravy tu zůstaly, ale nelze je uložit přes novější verzi.",
         "reload": "Zahodit moje úpravy a načíst znovu"
+      },
+      "copy": {
+        "chip": "Kopie",
+        "save": "Uložit jako můj cvik",
+        "saveFirst": "Nejdřív uložte své změny.",
+        "saved": "Cvik „{{name}}“ je teď mezi vašimi cviky.",
+        "saveFailed": "Cvik se nepodařilo uložit."
       },
       "errors": {
         "saveFailed": "Workout se nepodařilo uložit. Zkontrolujte pole a zkuste to znovu.",
@@ -5228,6 +5256,7 @@
     "seeInClientActivity": "Zobrazit v aktivitě klienta",
     "seePhotos": "Zobrazit fotky",
     "seePayment": "Zobrazit platbu",
+    "openWorkout": "Otevřít workout",
     "seeYourPlan": "Zobrazit váš tarif",
     "pickClientsToKeep": "Vybrat klienty, které si ponecháte",
     "markRead": "Označit jako přečtené",

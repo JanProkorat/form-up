@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Globe, Lock } from 'lucide-react';
+import { Globe, Lock, TriangleAlert } from 'lucide-react';
 import type { WorkoutTemplateListItem } from '@/api/generated';
 import MuscleChip from '@/components/training/exercises/MuscleChip';
+import { cn } from '@/lib/utils';
 
 interface BodyPartChipsProps {
   workout: WorkoutTemplateListItem;
@@ -37,6 +38,26 @@ export function TagChips({ workout }: { workout: WorkoutTemplateListItem }) {
         </span>
       ))}
     </div>
+  );
+}
+
+/** "Needs attention": an exercise change in the owner's workout that they have not handled yet. Nothing when there is none. */
+export function NeedsAttentionPill({ workout, className }: { workout: WorkoutTemplateListItem; className?: string }) {
+  const { t } = useTranslation();
+  if (!workout.needsAttention) {
+    return null;
+  }
+  return (
+    <span
+      data-testid="needs-attention"
+      className={cn(
+        'inline-flex h-6 w-fit items-center gap-1.25 rounded-full bg-caution-soft px-2.25 text-caption font-semibold text-caution-ink',
+        className,
+      )}
+    >
+      <TriangleAlert className="size-3.5" aria-hidden="true" />
+      {t('workoutsPage.attention.pill')}
+    </span>
   );
 }
 

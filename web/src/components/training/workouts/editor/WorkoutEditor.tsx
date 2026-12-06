@@ -8,6 +8,7 @@ import type { WorkoutTemplateResponse } from '@/api/generated';
 import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
+import WorkoutAttentionBanner from '@/components/training/workouts/editor/WorkoutAttentionBanner';
 import WorkoutEditorHeader, { WorkoutLeaveDialog } from '@/components/training/workouts/editor/WorkoutEditorHeader';
 import WorkoutInfoPanel, { type TagsControl } from '@/components/training/workouts/editor/WorkoutInfoPanel';
 import WorkoutMain from '@/components/training/workouts/editor/WorkoutMain';
@@ -16,18 +17,21 @@ import {
   addExercise,
   buildConfig,
   buildUpdateRequest,
+  copyIdsOf,
   draftFromResponse,
   draftSignature,
   moveExercise,
   validateDraft,
+  type CopyControl,
   type ExerciseRef,
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
 import { Button } from '@/components/ui/button';
 import { useTrainingTags, useCreateTrainingTag } from '@/hooks/useTrainingTagsQueries';
 import { useUnsavedChangesBlocker } from '@/hooks/useUnsavedChangesBlocker';
-import { useReplaceWorkoutTags, useUpdateWorkout } from '@/hooks/useWorkoutsQueries';
-import { getErrorCode, getProblemBody, showApiError } from '@/lib/api-errors';
+import { useSaveWorkoutExerciseCopy } from '@/hooks/useExercisesQueries';
+import { useDismissWorkoutAttention, useReplaceWorkoutTags, useUpdateWorkout } from '@/hooks/useWorkoutsQueries';
+import { getErrorCode, getErrorStatus, getProblemBody, showApiError, showSuccess } from '@/lib/api-errors';
 
 type SideTab = 'info' | 'library';
 
@@ -149,6 +153,32 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
       setSaveError(known ? t(`apiErrors.${known}`) : t('workoutsPage.editor.errors.saveFailed'));
     }
   }
+
+  // --- Exercise copies: "Save as my exercise" relinks rows and bumps the version, so it needs a clean draft. ---
+  const dismissAttention = useDismissWorkoutAttention();
+  const saveCopy = useSaveWorkoutExerciseCopy();
+  const [savingCopyId, setSavingCopyId] = useState<string | null>(null);
+  const copyIds = useMemo(() => copyIdsOf(workout), [workout]);
+
+  function saveCopyAsMine(copyId: string) {
+    setSavingCopyId(copyId);
+    saveCopy.mutate(copyId, {
+      onSuccess: (saved) => {
+        showSuccess('workoutsPage.editor.copy.saved', { name: saved.exercise?.name ?? '' });
+        onReload();
+      },
+      onError: (error) => {
+        showApiError(error, 'workoutsPage.editor.copy.saveFailed');
+        // A copy that is gone (saved already, or the race was lost) stays on screen until the editor reloads.
+        if (getErrorStatus(error) === 404) {
+          onReload();
+        }
+      },
+      onSettled: () => setSavingCopyId(null),
+    });
+  }
+
+  const copies: CopyControl = { copyIds, saveBlocked: dirty, savingCopyId, onSave: saveCopyAsMine };
 
   // --- Tags: their own endpoint, saved on each change, and allowed on another trainer's workout. ---
   const allTags = useTrainingTags();
@@ -276,7 +306,18 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
                 {saveError}
               </p>
             )}
-            <WorkoutMain draft={draft} readOnly={readOnly} invalid={invalid} edit={edit} />
+            {!readOnly && (
+              <WorkoutAttentionBanner
+                notes={workout.attention ?? []}
+                dismissing={dismissAttention.isPending}
+                onDismiss={() =>
+                  dismissAttention.mutate(templateId, {
+                    onError: (error) => showApiError(error, 'workoutsPage.attention.dismissFailed'),
+                  })
+                }
+              />
+            )}
+            <WorkoutMain draft={draft} readOnly={readOnly} invalid={invalid} edit={edit} copies={readOnly ? undefined : copies} />
           </div>
         </div>
       </div>
