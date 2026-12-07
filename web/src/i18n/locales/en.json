@@ -216,6 +216,7 @@
     "recipes": "Recipes",
     "planTemplates": "Plan templates",
     "workouts": "Workouts",
+    "sessions": "Sessions",
     "messages": "Messages",
     "clientsSection": "CLIENTS",
     "searchClients": "Search client...",
@@ -3751,6 +3752,9 @@
     }
   },
   "apiErrors": {
+    "SESSION_TEMPLATE_VERSION_CONFLICT": "This session was changed elsewhere. The list has been refreshed — try again.",
+    "SESSION_TEMPLATE_NOT_OWNED": "You can only change your own sessions.",
+    "SESSION_TEMPLATE_NOT_FOUND": "This session no longer exists.",
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "This workout was changed elsewhere. The list has been refreshed — try again.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "A public workout can only contain shared exercises. Remove the private exercises or make them shared, then save again.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "You can only change your own workouts.",
@@ -4556,6 +4560,98 @@
         "tagCreateFailed": "Couldn't create the tag.",
         "deleteFailed": "Couldn't delete the exercise."
       }
+    }
+  },
+  "sessionsPage": {
+    "title": "Sessions",
+    "subtitle": "Ready-made training days — build once, drop into any plan or template",
+    "searchPlaceholder": "Search sessions…",
+    "newSession": "New session",
+    "by": "by {{name}}",
+    "minutes": "{{count, number}} min",
+    "filters": {
+      "bodyPart": "Body part",
+      "format": "Format",
+      "level": "Level",
+      "time": "Time",
+      "timeRange": {
+        "upTo30": "Up to 30 min",
+        "from31to45": "31–45 min",
+        "from46to60": "46–60 min",
+        "over60": "Over 60 min"
+      }
+    },
+    "tabs": {
+      "label": "Library",
+      "all": "All",
+      "mine": "My library",
+      "public": "Public"
+    },
+    "table": {
+      "session": "Session",
+      "content": "Content",
+      "formats": "Formats",
+      "bodyParts": "Body parts",
+      "time": "Time",
+      "level": "Level",
+      "actions": "Actions"
+    },
+    "content": {
+      "blocks_one": "{{count}} block",
+      "blocks_other": "{{count}} blocks",
+      "exercises_one": "{{count}} exercise",
+      "exercises_other": "{{count}} exercises",
+      "empty": "Empty"
+    },
+    "rowMenu": {
+      "label": "Actions for {{name}}",
+      "open": "Open",
+      "copy": "Copy to my library",
+      "delete": "Delete"
+    },
+    "empty": "No sessions yet.",
+    "emptyFiltered": "No sessions match your filters.",
+    "clearFilters": "Clear filters",
+    "loadError": "Couldn't load the sessions.",
+    "retry": "Retry",
+    "copy": {
+      "done": "\"{{name}}\" was copied to your library.",
+      "failed": "Couldn't copy the session."
+    },
+    "delete": {
+      "title": "Delete this session?",
+      "description": "\"{{name}}\" will be removed from your library. This cannot be undone.",
+      "confirm": "Delete session",
+      "failed": "Couldn't delete the session."
+    },
+    "drawer": {
+      "title": "New session",
+      "subtitle": "Set the basics — you'll add workouts and exercises in the editor",
+      "name": "Name",
+      "namePlaceholder": "e.g. Full body D",
+      "description": "Description",
+      "descriptionPlaceholder": "Strength first, short conditioning after.",
+      "level": "Level",
+      "levelHint": "Shown to clients and used to suggest sessions in plans.",
+      "library": "Library",
+      "visibility": {
+        "Private": "My library · only you",
+        "Public": "Public · all trainers"
+      },
+      "editorHint": "In the editor you build the session from workouts and single exercises. Time and body parts are worked out from them.",
+      "create": "Create & open editor",
+      "validation": {
+        "nameRequired": "Enter a name for the session.",
+        "nameTooLong": "The name can have at most 200 characters.",
+        "descriptionTooLong": "The description can have at most 2000 characters."
+      },
+      "errors": {
+        "saveFailed": "Couldn't create the session. Check the fields and try again."
+      }
+    },
+    "editor": {
+      "back": "Back to sessions",
+      "title": "Session"
     }
   },
   "workoutsPage": {

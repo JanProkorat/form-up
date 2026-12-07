@@ -216,6 +216,7 @@
     "recipes": "Rezepte",
     "planTemplates": "Planvorlagen",
     "workouts": "Workouts",
+    "sessions": "Einheiten",
     "messages": "Nachrichten",
     "clientsSection": "KLIENTEN",
     "searchClients": "Klient suchen...",
@@ -3750,6 +3751,9 @@
     }
   },
   "apiErrors": {
+    "SESSION_TEMPLATE_VERSION_CONFLICT": "Diese Einheit wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
+    "SESSION_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Einheiten ändern.",
+    "SESSION_TEMPLATE_NOT_FOUND": "Diese Einheit existiert nicht mehr.",
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Dieses Workout wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Ein öffentliches Workout darf nur geteilte Übungen enthalten. Entfernen Sie die privaten Übungen oder geben Sie sie frei und speichern Sie dann erneut.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Workouts ändern.",
@@ -4555,6 +4559,98 @@
         "tagCreateFailed": "Der Tag konnte nicht erstellt werden.",
         "deleteFailed": "Die Übung konnte nicht gelöscht werden."
       }
+    }
+  },
+  "sessionsPage": {
+    "title": "Einheiten",
+    "subtitle": "Fertige Trainingstage — einmal erstellen, in jeden Plan oder jede Vorlage einfügen",
+    "searchPlaceholder": "Einheiten suchen…",
+    "newSession": "Neue Einheit",
+    "by": "von {{name}}",
+    "minutes": "{{count, number}} Min.",
+    "filters": {
+      "bodyPart": "Körperpartie",
+      "format": "Format",
+      "level": "Niveau",
+      "time": "Dauer",
+      "timeRange": {
+        "upTo30": "Bis 30 Min.",
+        "from31to45": "31–45 Min.",
+        "from46to60": "46–60 Min.",
+        "over60": "Über 60 Min."
+      }
+    },
+    "tabs": {
+      "label": "Bibliothek",
+      "all": "Alle",
+      "mine": "Meine Bibliothek",
+      "public": "Öffentlich"
+    },
+    "table": {
+      "session": "Einheit",
+      "content": "Inhalt",
+      "formats": "Formate",
+      "bodyParts": "Körperpartien",
+      "time": "Dauer",
+      "level": "Niveau",
+      "actions": "Aktionen"
+    },
+    "content": {
+      "blocks_one": "{{count}} Block",
+      "blocks_other": "{{count}} Blöcke",
+      "exercises_one": "{{count}} Übung",
+      "exercises_other": "{{count}} Übungen",
+      "empty": "Leer"
+    },
+    "rowMenu": {
+      "label": "Aktionen für {{name}}",
+      "open": "Öffnen",
+      "copy": "In meine Bibliothek kopieren",
+      "delete": "Löschen"
+    },
+    "empty": "Noch keine Einheiten.",
+    "emptyFiltered": "Keine Einheiten passen zu den Filtern.",
+    "clearFilters": "Filter zurücksetzen",
+    "loadError": "Die Einheiten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "copy": {
+      "done": "„{{name}}“ wurde in Ihre Bibliothek kopiert.",
+      "failed": "Die Einheit konnte nicht kopiert werden."
+    },
+    "delete": {
+      "title": "Diese Einheit löschen?",
+      "description": "„{{name}}“ wird aus Ihrer Bibliothek entfernt. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Einheit löschen",
+      "failed": "Die Einheit konnte nicht gelöscht werden."
+    },
+    "drawer": {
+      "title": "Neue Einheit",
+      "subtitle": "Legen Sie die Grundlagen fest — Workouts und Übungen fügen Sie im Editor hinzu",
+      "name": "Name",
+      "namePlaceholder": "z. B. Ganzkörper D",
+      "description": "Beschreibung",
+      "descriptionPlaceholder": "Erst Kraft, danach kurzes Konditionstraining.",
+      "level": "Niveau",
+      "levelHint": "Wird Klienten angezeigt und dient dazu, Einheiten für Pläne vorzuschlagen.",
+      "library": "Bibliothek",
+      "visibility": {
+        "Private": "Meine Bibliothek · nur Sie",
+        "Public": "Öffentlich · alle Trainer"
+      },
+      "editorHint": "Im Editor bauen Sie die Einheit aus Workouts und einzelnen Übungen auf. Dauer und Körperpartien werden daraus berechnet.",
+      "create": "Erstellen & Editor öffnen",
+      "validation": {
+        "nameRequired": "Geben Sie einen Namen für die Einheit ein.",
+        "nameTooLong": "Der Name darf höchstens 200 Zeichen lang sein.",
+        "descriptionTooLong": "Die Beschreibung darf höchstens 2000 Zeichen lang sein."
+      },
+      "errors": {
+        "saveFailed": "Die Einheit konnte nicht erstellt werden. Prüfen Sie die Felder und versuchen Sie es erneut."
+      }
+    },
+    "editor": {
+      "back": "Zurück zu den Einheiten",
+      "title": "Einheit"
     }
   },
   "workoutsPage": {

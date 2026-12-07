@@ -216,6 +216,7 @@
     "recipes": "Recepty",
     "planTemplates": "Šablony plánů",
     "workouts": "Workouty",
+    "sessions": "Tréninkové jednotky",
     "messages": "Zprávy",
     "clientsSection": "KLIENTI",
     "searchClients": "Hledat klienta...",
@@ -3905,6 +3906,9 @@
     }
   },
   "apiErrors": {
+    "SESSION_TEMPLATE_VERSION_CONFLICT": "Tato jednotka se mezitím změnila jinde. Seznam jsme obnovili — zkuste to znovu.",
+    "SESSION_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní jednotky.",
+    "SESSION_TEMPLATE_NOT_FOUND": "Tato jednotka už neexistuje.",
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Seznam jsme obnovili — zkuste to znovu.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Veřejný workout může obsahovat jen sdílené cviky. Odeberte soukromé cviky nebo je nasdílejte a pak uložte znovu.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
@@ -4716,6 +4720,102 @@
         "tagCreateFailed": "Štítek se nepodařilo vytvořit.",
         "deleteFailed": "Cvik se nepodařilo smazat."
       }
+    }
+  },
+  "sessionsPage": {
+    "title": "Tréninkové jednotky",
+    "subtitle": "Hotové tréninkové dny — postavíte je jednou a vložíte do libovolného plánu nebo šablony",
+    "searchPlaceholder": "Hledat jednotky…",
+    "newSession": "Nová jednotka",
+    "by": "od: {{name}}",
+    "minutes": "{{count, number}} min",
+    "filters": {
+      "bodyPart": "Partie",
+      "format": "Formát",
+      "level": "Úroveň",
+      "time": "Čas",
+      "timeRange": {
+        "upTo30": "Do 30 min",
+        "from31to45": "31–45 min",
+        "from46to60": "46–60 min",
+        "over60": "Přes 60 min"
+      }
+    },
+    "tabs": {
+      "label": "Knihovna",
+      "all": "Vše",
+      "mine": "Moje knihovna",
+      "public": "Veřejné"
+    },
+    "table": {
+      "session": "Jednotka",
+      "content": "Obsah",
+      "formats": "Formáty",
+      "bodyParts": "Partie",
+      "time": "Čas",
+      "level": "Úroveň",
+      "actions": "Akce"
+    },
+    "content": {
+      "blocks_one": "{{count}} blok",
+      "blocks_few": "{{count}} bloky",
+      "blocks_many": "{{count}} bloku",
+      "blocks_other": "{{count}} bloků",
+      "exercises_one": "{{count}} cvik",
+      "exercises_few": "{{count}} cviky",
+      "exercises_many": "{{count}} cviku",
+      "exercises_other": "{{count}} cviků",
+      "empty": "Prázdná"
+    },
+    "rowMenu": {
+      "label": "Akce pro jednotku {{name}}",
+      "open": "Otevřít",
+      "copy": "Kopírovat do mé knihovny",
+      "delete": "Smazat"
+    },
+    "empty": "Zatím tu nejsou žádné jednotky.",
+    "emptyFiltered": "Žádné jednotky neodpovídají filtrům.",
+    "clearFilters": "Zrušit filtry",
+    "loadError": "Jednotky se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "copy": {
+      "done": "Jednotka „{{name}}“ byla zkopírována do vaší knihovny.",
+      "failed": "Jednotku se nepodařilo zkopírovat."
+    },
+    "delete": {
+      "title": "Smazat tuto jednotku?",
+      "description": "Jednotka „{{name}}“ zmizí z vaší knihovny. Tuto akci nelze vrátit zpět.",
+      "confirm": "Smazat jednotku",
+      "failed": "Jednotku se nepodařilo smazat."
+    },
+    "drawer": {
+      "title": "Nová jednotka",
+      "subtitle": "Nastavte základ — workouty a cviky přidáte v editoru",
+      "name": "Název",
+      "namePlaceholder": "např. Celé tělo D",
+      "description": "Popis",
+      "descriptionPlaceholder": "Nejdřív síla, potom krátké kondiční zakončení.",
+      "level": "Úroveň",
+      "levelHint": "Zobrazuje se klientům a slouží k doporučování jednotek v plánech.",
+      "library": "Knihovna",
+      "visibility": {
+        "Private": "Moje knihovna · jen vy",
+        "Public": "Veřejná · všichni trenéři"
+      },
+      "editorHint": "V editoru jednotku sestavíte z workoutů a jednotlivých cviků. Čas a partie se dopočítají z nich.",
+      "create": "Vytvořit a otevřít editor",
+      "validation": {
+        "nameRequired": "Zadejte název jednotky.",
+        "nameTooLong": "Název může mít nejvýše 200 znaků.",
+        "descriptionTooLong": "Popis může mít nejvýše 2000 znaků."
+      },
+      "errors": {
+        "saveFailed": "Jednotku se nepodařilo vytvořit. Zkontrolujte pole a zkuste to znovu."
+      }
+    },
+    "editor": {
+      "back": "Zpět na jednotky",
+      "title": "Tréninková jednotka"
     }
   },
   "workoutsPage": {
