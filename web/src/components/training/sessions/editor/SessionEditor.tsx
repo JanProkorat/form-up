@@ -161,7 +161,7 @@ export default function SessionEditor({ session, onReload }: Props) {
       id: 'info',
       label: t('sessionsPage.editor.panel.info'),
       icon: Info,
-      content: <SessionInfoPanel draft={doc} autoMinutes={autoMinutes} readOnly={readOnly} invalid={invalid} edit={edit} />,
+      content: <SessionInfoPanel draft={doc} copies={session.exerciseCopies ?? []} autoMinutes={autoMinutes} readOnly={readOnly} invalid={invalid} edit={edit} />,
     },
     ...(readOnly
       ? []

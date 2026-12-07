@@ -4694,7 +4694,8 @@
         "title": "Session summary",
         "blocks": "Blocks",
         "exercises": "Exercises",
-        "formats": "Formats"
+        "formats": "Formats",
+        "bodyParts": "Body parts"
       },
       "library": {
         "tabs": "Library",

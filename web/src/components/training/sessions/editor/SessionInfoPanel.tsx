@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Lock } from 'lucide-react';
-import { ExerciseDifficulty } from '@/api/generated';
+import { ExerciseDifficulty, type SessionExerciseCopyDto } from '@/api/generated';
+import MuscleChip from '@/components/training/exercises/MuscleChip';
+import { useSessionBodyParts } from '@/components/training/sessions/editor/useSessionBodyParts';
 import {
   MAX_DESCRIPTION_LENGTH,
   MAX_NAME_LENGTH,
@@ -19,6 +21,8 @@ const LEVELS: readonly ExerciseDifficulty[] = [ExerciseDifficulty.Beginner, Exer
 
 interface Props {
   draft: SessionDraft;
+  /** The exercise snapshots the saved session keeps; their muscles feed the body parts. */
+  copies: readonly SessionExerciseCopyDto[];
   /** Minutes worked out from the blocks, shown while there is no override. */
   autoMinutes: number;
   /** Another coach's session: every control is read-only. */
@@ -37,9 +41,10 @@ function Stat({ label, value }: { label: string; value: number }) {
 }
 
 /** The "Session info" tab: name, description, level, estimated time, the summary card and the library line. */
-export default function SessionInfoPanel({ draft, autoMinutes, readOnly, invalid, edit }: Props) {
+export default function SessionInfoPanel({ draft, copies, autoMinutes, readOnly, invalid, edit }: Props) {
   const { t } = useTranslation();
   const summary = summarizeSession(draft);
+  const bodyParts = useSessionBodyParts(draft, copies);
   const overridden = draft.estimatedMinutes.trim() !== '';
   const shownMinutes = overridden ? draft.estimatedMinutes : String(autoMinutes);
 
@@ -155,6 +160,23 @@ export default function SessionInfoPanel({ draft, autoMinutes, readOnly, invalid
             <Stat label={t('sessionsPage.editor.summary.exercises')} value={summary.exercises} />
             <Stat label={t('sessionsPage.editor.summary.formats')} value={summary.formats} />
           </div>
+          {bodyParts.main.length + bodyParts.also.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-meta text-muted-foreground">{t('sessionsPage.editor.summary.bodyParts')}</span>
+              <ul className="flex flex-wrap gap-1.5" aria-label={t('sessionsPage.editor.summary.bodyParts')}>
+                {bodyParts.main.map((muscle) => (
+                  <li key={`main-${muscle}`}>
+                    <MuscleChip muscle={muscle} main />
+                  </li>
+                ))}
+                {bodyParts.also.map((muscle) => (
+                  <li key={`also-${muscle}`}>
+                    <MuscleChip muscle={muscle} main={false} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       </div>
 

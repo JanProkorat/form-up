@@ -4693,7 +4693,8 @@
         "title": "Zusammenfassung",
         "blocks": "Blöcke",
         "exercises": "Übungen",
-        "formats": "Formate"
+        "formats": "Formate",
+        "bodyParts": "Körperpartien"
       },
       "library": {
         "tabs": "Bibliothek",

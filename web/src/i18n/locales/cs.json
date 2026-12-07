@@ -4858,7 +4858,8 @@
         "title": "Souhrn jednotky",
         "blocks": "Bloky",
         "exercises": "Cviky",
-        "formats": "Formáty"
+        "formats": "Formáty",
+        "bodyParts": "Partie"
       },
       "library": {
         "tabs": "Knihovna",

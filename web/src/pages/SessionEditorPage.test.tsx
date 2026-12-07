@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import {
   LibraryVisibility,
   MovementType,
+  MuscleGroup,
   SetType,
   WorkoutFormat,
   type SessionExercise,
@@ -118,6 +119,41 @@ describe('SessionEditorPage', () => {
 
       const blockC = screen.getByRole('listitem', { name: 'Block C: Plank' });
       expect(within(blockC).getByText('Exercise')).toBeInTheDocument();
+    });
+
+    it('lists the distinct body parts of the rows, main muscles first, from library exercises and exercise copies', async () => {
+      serveSessionEditorApi(
+        detail({
+          standaloneExercises: [exercise('Plank', { order: 3, exerciseExternalId: COPY_ID })],
+          exerciseCopies: [{ copyId: COPY_ID, name: 'Plank', mainMuscles: [MuscleGroup.Abs], alsoWorkedMuscles: [MuscleGroup.Chest, MuscleGroup.Shoulders] }],
+        }),
+        {
+          exerciseMuscles: {
+            'e-Back squat': { main: [MuscleGroup.Quadriceps, MuscleGroup.Glutes], also: [MuscleGroup.Hamstrings] },
+            'e-Bench press': { main: [MuscleGroup.Chest], also: [MuscleGroup.Glutes, MuscleGroup.Shoulders] },
+          },
+        },
+      );
+      renderEditor();
+
+      const chips = within(await screen.findByRole('list', { name: 'Body parts' }));
+      await waitFor(() => expect(chips.getAllByRole('listitem')).toHaveLength(6));
+      expect(chips.getAllByRole('listitem').map((chip) => chip.textContent)).toEqual([
+        'Quadriceps',
+        'Glutes',
+        'Chest',
+        'Abs',
+        'Hamstrings',
+        'Shoulders',
+      ]);
+    });
+
+    it('hides the body parts while no exercise muscles are known', async () => {
+      serveSessionEditorApi(detail());
+      renderEditor();
+
+      await screen.findByRole('heading', { name: 'Full body C' });
+      expect(screen.queryByRole('list', { name: 'Body parts' })).not.toBeInTheDocument();
     });
 
     it('shows a not-found state with a link back to the sessions on a 404', async () => {

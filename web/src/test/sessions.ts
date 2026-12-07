@@ -7,6 +7,7 @@ import {
   LibraryVisibility,
   MuscleGroup,
   WorkoutFormat,
+  type ExerciseDetail,
   type SearchSessionTemplatesResponse,
   type SearchSessionTemplatesTabCounts,
   type SessionTemplateDetailResponse,
@@ -119,6 +120,8 @@ interface EditorOptions {
   libraryWorkout?: WorkoutTemplateResponse;
   /** Fails or answers a save; see `serveUpdateSession`. */
   updateResponder?: (call: number) => Response | undefined;
+  /** The muscles the exercise detail answers with, by exercise id; an exercise not listed works none. */
+  exerciseMuscles?: Record<string, { main: MuscleGroup[]; also?: MuscleGroup[] }>;
 }
 
 /**
@@ -128,11 +131,25 @@ interface EditorOptions {
  */
 export function serveSessionEditorApi(
   detail: SessionTemplateDetailResponse,
-  { libraryWorkout, updateResponder }: EditorOptions = {},
+  { libraryWorkout, updateResponder, exerciseMuscles = {} }: EditorOptions = {},
 ): SessionEditorApi {
   serveSessionDetail(detail);
   serveWorkoutsApi();
   serveExercisesApi();
+  server.use(
+    http.get(apiUrl('/exercises/:exerciseId'), ({ params }) => {
+      const id = String(params.exerciseId);
+      const muscles = exerciseMuscles[id];
+      const body: ExerciseDetail = {
+        exerciseId: id,
+        name: id,
+        rawName: id,
+        mainMuscles: muscles?.main ?? [],
+        alsoWorkedMuscles: muscles?.also ?? [],
+      };
+      return HttpResponse.json(body);
+    }),
+  );
   if (libraryWorkout) {
     serveWorkoutDetail(libraryWorkout);
   }

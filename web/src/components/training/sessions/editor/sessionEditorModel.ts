@@ -7,6 +7,7 @@ import {
   ExerciseDifficulty,
   LibraryVisibility,
   MovementType,
+  type MuscleGroup,
   SetType,
   WorkoutFormat,
   type ExerciseSet,
@@ -392,6 +393,40 @@ export function summarizeSession(draft: SessionDraft): SessionSummary {
     exercises: draft.blocks.reduce((total, block) => total + block.exercises.length, 0),
     formats: new Set(draft.blocks.map((block) => block.format)).size,
   };
+}
+
+/** The muscles one exercise works. */
+export interface MuscleSet {
+  main: readonly MuscleGroup[];
+  also: readonly MuscleGroup[];
+}
+
+/** The distinct exercise ids of the draft's rows, in first-seen order. */
+export function draftExerciseIds(draft: SessionDraft): string[] {
+  const ids = new Set<string>();
+  for (const block of draft.blocks) {
+    for (const exercise of block.exercises) {
+      if (exercise.exerciseExternalId) {
+        ids.add(exercise.exerciseExternalId);
+      }
+    }
+  }
+  return [...ids];
+}
+
+/**
+ * The body parts of the draft: the distinct union of its rows' muscles, main muscles first. `known` maps an exercise id
+ * (library exercise or exercise copy) to its muscles; an id with no entry yet adds nothing.
+ */
+export function sessionBodyParts(draft: SessionDraft, known: ReadonlyMap<string, MuscleSet>): { main: MuscleGroup[]; also: MuscleGroup[] } {
+  const main = new Set<MuscleGroup>();
+  const also = new Set<MuscleGroup>();
+  for (const id of draftExerciseIds(draft)) {
+    const muscles = known.get(id);
+    muscles?.main.forEach((muscle) => main.add(muscle));
+    muscles?.also.forEach((muscle) => also.add(muscle));
+  }
+  return { main: [...main], also: [...also].filter((muscle) => !main.has(muscle)) };
 }
 
 /** The override as a number, or undefined when the field is empty or not a whole number above zero. */
