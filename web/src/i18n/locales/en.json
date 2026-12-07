@@ -4499,7 +4499,8 @@
         "keepCopySessions": "Keep a copy in my workouts and sessions",
         "keepCopyHintSessions": "Public workouts and sessions become private.",
         "removeSessions": "Remove from all workouts and sessions",
-        "cancelSessions": "Cancel"
+        "cancelSessions": "Cancel",
+        "publicSession": "Public"
       },
       "media": {
         "section": "Video & picture",

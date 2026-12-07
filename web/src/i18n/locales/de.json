@@ -4498,7 +4498,8 @@
         "keepCopySessions": "Kopie in meinen Workouts und Einheiten behalten",
         "keepCopyHintSessions": "Öffentliche Workouts und Einheiten werden privat.",
         "removeSessions": "Aus allen Workouts und Einheiten entfernen",
-        "cancelSessions": "Abbrechen"
+        "cancelSessions": "Abbrechen",
+        "publicSession": "Öffentlich"
       },
       "media": {
         "section": "Video & Bild",

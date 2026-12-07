@@ -4659,7 +4659,8 @@
         "keepCopySessions": "Ponechat kopii ve workoutech a jednotkách",
         "keepCopyHintSessions": "Veřejné workouty a jednotky se změní na soukromé.",
         "removeSessions": "Odebrat ze všech workoutů a jednotek",
-        "cancelSessions": "Zrušit"
+        "cancelSessions": "Zrušit",
+        "publicSession": "Veřejná"
       },
       "media": {
         "section": "Video a obrázek",

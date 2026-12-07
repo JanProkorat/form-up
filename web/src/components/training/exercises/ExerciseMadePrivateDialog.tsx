@@ -77,7 +77,7 @@ export default function ExerciseMadePrivateDialog({
         <UsageLinkList
           label={t(`${copy}.sessions`)}
           showLabel={bothLists}
-          publicLabel={publicLabel}
+          publicLabel={deleted ? t(`${copy}.publicSession`) : undefined}
           links={sessions.map((session) => ({
             id: session.sessionId,
             name: session.name,
