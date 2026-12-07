@@ -1146,6 +1146,37 @@
       "notionPageId": null
     },
     {
+      "id": "web.training.session-editor",
+      "app": "web",
+      "area": "Training",
+      "title": "Session editor",
+      "route": "/sessions/:templateId",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/pages/SessionEditorPage.tsx",
+        "web/src/components/training/sessions/editor/**",
+        "web/src/components/training/workouts/editor/ExerciseRow.tsx",
+        "web/src/components/training/workouts/editor/SetTable.tsx",
+        "web/src/components/training/workouts/editor/ExerciseLibraryPanel.tsx",
+        "web/src/hooks/useSessionsQueries.ts",
+        "web/src/api/sessions.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /training/session-templates/{templateId}",
+        "PUT /training/session-templates/{templateId}",
+        "GET /training/workout-templates",
+        "GET /training/workout-templates/{templateId}",
+        "GET /exercises/search"
+      ],
+      "board": "PageSessionEditor",
+      "shots": [
+        { "name": "default", "steps": "sign in as the trainer, open /sessions, open a session with blocks and wait for the editor to load" }
+      ],
+      "notionPageId": null
+    },
+    {
       "id": "web.nutrition.recipes",
       "app": "web",
       "area": "Nutrition",
