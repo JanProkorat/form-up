@@ -141,6 +141,33 @@ internal static class SessionTemplateRuleSet
                 workout, w => w.Name, w => w.Format, w => w.FormatConfig, w => w.Exercises, ExerciseAccessors))
             .OverridePropertyName("Workouts");
 
+        // Workout-template-only fields: session templates share SessionExercise but must not
+        // carry slots, superset groups or rep ranges.
+        validator.RuleFor(x => x)
+            .Must(x => AllExercises(workoutsFunc(x), standaloneExercisesFunc(x)).All(e => e.Slots is null))
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("Slots")
+            .WithMessage("Slots are not supported on session templates.");
+
+        validator.RuleFor(x => x)
+            .Must(x => AllExercises(workoutsFunc(x), standaloneExercisesFunc(x)).All(e => e.Goal is null))
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("Goal")
+            .WithMessage("Goal is not supported on session templates.");
+
+        validator.RuleFor(x => x)
+            .Must(x => AllExercises(workoutsFunc(x), standaloneExercisesFunc(x)).All(e => e.SupersetGroup is null))
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("SupersetGroup")
+            .WithMessage("SupersetGroup is not supported on session templates.");
+
+        validator.RuleFor(x => x)
+            .Must(x => AllExercises(workoutsFunc(x), standaloneExercisesFunc(x))
+                .All(e => e.Sets.All(s => s.RepsMax is null)))
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("RepsMax")
+            .WithMessage("RepsMax is not supported on session templates.");
+
         validator.RuleFor(standaloneExercises)
             .Must(exercises => exercises.Count <= 30).WithErrorCode(ErrorCodes.OutOfRange);
 
@@ -148,4 +175,11 @@ internal static class SessionTemplateRuleSet
             .ChildRules(exercise => TrainingContentRuleSet.ApplyExerciseChildRules(exercise, ExerciseAccessors))
             .OverridePropertyName("StandaloneExercises");
     }
+
+    /// <summary>
+    /// Every exercise of the template: the workouts' nested ones plus the standalone ones.
+    /// </summary>
+    private static IEnumerable<SessionExercise> AllExercises(
+        List<TrainingWorkout> workouts, List<SessionExercise> standaloneExercises) =>
+        workouts.SelectMany(w => w.Exercises).Concat(standaloneExercises);
 }

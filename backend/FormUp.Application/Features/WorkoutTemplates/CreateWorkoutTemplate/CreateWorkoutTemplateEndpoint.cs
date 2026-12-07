@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.WorkoutTemplates.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
+using Microsoft.AspNetCore.Http;
 
 namespace FormUp.Application.Features.WorkoutTemplates.CreateWorkoutTemplate;
 
@@ -25,7 +26,11 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Create workout template";
-            s.Description = "Creates a new reusable training workout template owned by the calling trainer.";
+            s.Description = "Creates a new reusable training workout template owned by the calling trainer. Private unless visibility says Public.";
+            s.Response<WorkoutTemplateResponse>(StatusCodes.Status201Created, "Created workout template");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "A Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES)");
         });
     }
 
@@ -50,6 +55,8 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
             Notes = req.Notes?.Trim(),
             DefaultFormat = req.DefaultFormat,
             DefaultFormatConfig = req.DefaultFormatConfig,
+            RestBetweenSetsSeconds = req.RestBetweenSetsSeconds,
+            RestBetweenExercisesSeconds = req.RestBetweenExercisesSeconds,
             DefaultExercises = req.DefaultExercises.Select(e => new SessionExercise
             {
                 ExerciseExternalId = e.ExerciseExternalId,
@@ -60,11 +67,15 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
                 MovementType = e.MovementType,
                 Format = e.Format,
                 FormatConfig = e.FormatConfig,
+                Slots = e.Slots is { Count: > 0 } ? e.Slots.Order().ToList() : null,
+                SupersetGroup = e.SupersetGroup,
+                Goal = string.IsNullOrWhiteSpace(e.Goal) ? null : e.Goal.Trim(),
                 Sets = e.Sets.Select(s => new ExerciseSet
                 {
                     SetNumber = s.SetNumber,
                     Type = s.Type,
                     Reps = s.Reps,
+                    RepsMax = s.RepsMax,
                     WeightKg = s.WeightKg,
                     DurationSeconds = s.DurationSeconds,
                     Rpe = s.Rpe,
@@ -74,13 +85,20 @@ public class CreateWorkoutTemplateEndpoint(IMongoContext mongo)
             }).ToList(),
             CreatedAt = now,
             UpdatedAt = now,
-            Version = 1
+            Version = 1,
+            Visibility = req.Visibility
         };
+
+        if (req.Visibility == LibraryVisibility.Public
+            && await this.TryRefusePrivateExercisesAsync(mongo, template.DefaultExercises, ct))
+        {
+            return;
+        }
 
         await mongo.WorkoutTemplates.InsertOneAsync(template, cancellationToken: ct);
 
         await HttpContext.Response.SendAsync(
-            WorkoutTemplateResponse.FromDocument(template),
+            WorkoutTemplateResponse.FromDocument(template, trainerId),
             201,
             cancellation: ct);
     }

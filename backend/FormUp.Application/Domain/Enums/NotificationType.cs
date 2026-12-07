@@ -111,5 +111,8 @@ public enum NotificationType
     CoachPlanRenewalCancelled,
 
     /// <summary>A client's payment is due or overdue, or the coach has no bank account to request it with; delivered to the coach.</summary>
-    CoachPaymentDue
+    CoachPaymentDue,
+
+    /// <summary>An exercise used in the coach's workouts was made private and the workouts now hold a copy; delivered to the coach.</summary>
+    WorkoutExerciseCopied
 }

@@ -16,6 +16,8 @@ import {
   TAG_COMPOUND,
   TAG_REHAB,
   exerciseDetail,
+  exerciseUsedInPublicWorkout,
+  exerciseUsedInWorkouts,
   serveExerciseDrawerApi,
 } from '@/test/msw/exerciseDrawer';
 import { renderWithProviders } from '@/test/render';
@@ -637,5 +639,230 @@ describe('ExerciseDrawer', () => {
     expect(api.deletes).toEqual([{ exerciseId: OWN_EXERCISE_ID, version: '3', body: '' }]);
     // The deleted exercise is not fetched again (it would 404).
     expect(api.detailRequests()).toBe(detailRequestsBefore);
+  });
+
+  describe('deleting an exercise while own workouts use it', () => {
+    const WORKOUTS = [
+      { workoutId: 'b0000000-0000-4000-8000-000000000001', name: 'Upper push A', isPublic: true },
+      { workoutId: 'b0000000-0000-4000-8000-000000000002', name: 'Chest day', isPublic: false },
+    ];
+    const PROMPT = 'Your workouts use this exercise';
+
+    /** Opens an own exercise and confirms the delete; the first delete answers with `responder`. */
+    async function confirmDelete(responder: (call: number) => Response | undefined) {
+      const api = serveExerciseDrawerApi({ detail: exerciseDetail(), deleteResponder: responder });
+      const view = renderDrawer(OWN_EXERCISE_ID);
+      await screen.findByDisplayValue('Bench press');
+      await view.user.click(screen.getByRole('button', { name: 'Delete' }));
+      await view.user.click(await screen.findByRole('button', { name: 'Delete exercise' }));
+      return { api, ...view };
+    }
+
+    const refuseOnce = (workouts: unknown) => (call: number) =>
+      call === 1 ? exerciseUsedInWorkouts(workouts) : undefined;
+
+    it('closes the confirmation, lists every workout marking the Public one, and deletes nothing yet', async () => {
+      const { api, onClose } = await confirmDelete(refuseOnce(WORKOUTS));
+
+      const dialog = await screen.findByRole('dialog', { name: PROMPT });
+      const links = within(dialog).getAllByRole('link');
+      expect(links.map((link) => link.textContent)).toEqual(['Upper push A', 'Chest day']);
+      expect(links[0]).toHaveAttribute('href', `/workouts/${WORKOUTS[0]?.workoutId}`);
+      expect(within(dialog).getAllByText('Public')).toHaveLength(1);
+      expect(within(dialog).getByRole('button', { name: 'Keep a copy in my workouts' })).toBeEnabled();
+      expect(within(dialog).getByRole('button', { name: 'Remove from all workouts' })).toBeEnabled();
+      expect(screen.queryByRole('dialog', { name: 'Delete this exercise?' })).not.toBeInTheDocument();
+      expect(api.deletes).toHaveLength(1);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(toasts()).toEqual([]);
+    });
+
+    it('resends the delete with the same version and MakeWorkoutsPrivate, refetches the workouts and closes', async () => {
+      const { api, user, onClose, queryClient } = await confirmDelete(refuseOnce(WORKOUTS));
+      const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+
+      await user.click(await screen.findByRole('button', { name: 'Keep a copy in my workouts' }));
+
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(api.deletes.map((entry) => entry.version)).toEqual(['3', '3']);
+      expect(api.deleteResolutions).toEqual([null, 'MakeWorkoutsPrivate']);
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ['workouts'] });
+      expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument();
+    });
+
+    it('resends with RemoveFromWorkouts when the coach removes the exercise from the workouts', async () => {
+      const { api, user, onClose } = await confirmDelete(refuseOnce(WORKOUTS));
+
+      await user.click(await screen.findByRole('button', { name: 'Remove from all workouts' }));
+
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(api.deleteResolutions).toEqual([null, 'RemoveFromWorkouts']);
+    });
+
+    it('sends nothing more on Cancel and keeps the drawer open', async () => {
+      const { api, user, onClose } = await confirmDelete(refuseOnce(WORKOUTS));
+
+      const dialog = await screen.findByRole('dialog', { name: PROMPT });
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument());
+      expect(api.deletes).toHaveLength(1);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(toasts()).toEqual([]);
+    });
+
+    it('shows a toast, closes the prompt and never asks again when the resend fails', async () => {
+      const { api, user, onClose } = await confirmDelete((call) =>
+        call === 1 ? exerciseUsedInWorkouts(WORKOUTS) : problem(409, 'WORKOUT_TEMPLATE_VERSION_CONFLICT'),
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Keep a copy in my workouts' }));
+
+      await waitFor(() => expect(toasts()).toHaveLength(1));
+      expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument();
+      expect(api.deletes).toHaveLength(2);
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['missing', undefined],
+      ['empty', []],
+      ['malformed', [{ workoutId: 'b0000000-0000-4000-8000-000000000001', name: 'Upper push A' }]],
+    ])('shows the generic delete-failed toast and no prompt when the workouts list is %s', async (_label, workouts) => {
+      const { onClose } = await confirmDelete(refuseOnce(workouts));
+
+      await waitFor(() => expect(toasts()).toEqual(["Couldn't delete the exercise."]));
+      expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('making an exercise private while own public workouts use it', () => {
+    const WORKOUTS = [
+      { workoutId: 'b0000000-0000-4000-8000-000000000001', name: 'Upper push A' },
+      { workoutId: 'b0000000-0000-4000-8000-000000000002', name: 'Chest day' },
+    ];
+    const PROMPT = 'Your public workouts use this exercise';
+
+    /** Opens an own Shared exercise, switches it to Mine and saves; the first update answers the 409. */
+    async function saveAsPrivate(updateResponder: (call: number) => Response | undefined) {
+      const api = serveExerciseDrawerApi({
+        detail: exerciseDetail({ visibility: ExerciseVisibility.Shared }),
+        updateResponder,
+      });
+      const view = renderDrawer(OWN_EXERCISE_ID);
+      await screen.findByDisplayValue('Bench press');
+      await view.user.click(screen.getByRole('radio', { name: 'Mine' }));
+      await view.user.click(saveButton());
+      return { api, ...view };
+    }
+
+    const refuseOnce = (workouts: unknown) => (call: number) =>
+      call === 1 ? exerciseUsedInPublicWorkout(workouts) : undefined;
+
+    it('lists the workouts as links to new tabs and writes nothing until a choice is made', async () => {
+      const { api, onClose } = await saveAsPrivate(refuseOnce(WORKOUTS));
+
+      const dialog = await screen.findByRole('dialog', { name: PROMPT });
+      const links = within(dialog).getAllByRole('link');
+      expect(links.map((link) => link.textContent)).toEqual(['Upper push A', 'Chest day']);
+      expect(links[0]).toHaveAttribute('href', `/workouts/${WORKOUTS[0]?.workoutId}`);
+      expect(links[0]).toHaveAttribute('target', '_blank');
+      expect(within(dialog).getByRole('button', { name: 'Make them My library' })).toBeEnabled();
+      expect(within(dialog).getByRole('button', { name: 'Remove from all workouts' })).toBeEnabled();
+      expect(api.updates).toHaveLength(1);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(toasts()).toEqual([]);
+    });
+
+    it('resends the same update with the same version and MakeWorkoutsPrivate, refetches the workouts and closes', async () => {
+      const { api, user, onClose, queryClient } = await saveAsPrivate(refuseOnce(WORKOUTS));
+      const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+
+      await user.click(await screen.findByRole('button', { name: 'Make them My library' }));
+
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(api.updates).toHaveLength(2);
+      expect(api.updates[1]?.body).toEqual({
+        ...api.updates[0]?.body,
+        publicWorkoutResolution: 'MakeWorkoutsPrivate',
+      });
+      expect(api.updates[1]?.body.version).toBe(3);
+      expect(api.updates[0]?.body.publicWorkoutResolution).toBeUndefined();
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ['workouts'] });
+      expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument();
+    });
+
+    it('resends with RemoveFromWorkouts when the coach removes the exercise from all of them', async () => {
+      const { api, user, onClose } = await saveAsPrivate(refuseOnce(WORKOUTS));
+
+      await user.click(await screen.findByRole('button', { name: 'Remove from all workouts' }));
+
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(api.updates[1]?.body.publicWorkoutResolution).toBe('RemoveFromWorkouts');
+    });
+
+    it('keeps the drawer and its edits and sends nothing more on "Edit the workouts first"', async () => {
+      const { api, user, onClose } = await saveAsPrivate(refuseOnce(WORKOUTS));
+
+      await user.click(await screen.findByRole('button', { name: 'Edit the workouts first' }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument());
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.getByRole('radio', { name: 'Mine' })).toBeChecked();
+      expect(api.updates).toHaveLength(1);
+    });
+
+    it('treats Escape like cancel', async () => {
+      const { api, user, onClose } = await saveAsPrivate(refuseOnce(WORKOUTS));
+
+      await screen.findByRole('dialog', { name: PROMPT });
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument());
+      expect(onClose).not.toHaveBeenCalled();
+      expect(api.updates).toHaveLength(1);
+    });
+
+    it.each([
+      ['no list', undefined],
+      ['an unusable list', [{ name: 'No id' }]],
+      ['an empty list', []],
+    ])('shows the generic toast instead of an empty prompt when the 409 carries %s', async (_label, workouts) => {
+      const { api, onClose } = await saveAsPrivate(refuseOnce(workouts));
+
+      await waitFor(() => expect(toasts()).toHaveLength(1));
+      expect(toasts()[0]).toContain('Your public workouts use this exercise');
+      expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(api.updates).toHaveLength(1);
+    });
+
+    it('closes the prompt with a toast and keeps the drawer when the resend loses the workout race', async () => {
+      const { api, user, onClose } = await saveAsPrivate((call) =>
+        call === 1 ? exerciseUsedInPublicWorkout(WORKOUTS) : problem(409, 'WORKOUT_TEMPLATE_VERSION_CONFLICT'),
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Remove from all workouts' }));
+
+      await waitFor(() => expect(toasts()).toHaveLength(1));
+      expect(toasts()[0]).toContain('changed elsewhere');
+      expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(api.updates).toHaveLength(2);
+    });
+
+    it('closes the prompt with the existing stale-version toast when the resend hits EXERCISE_VERSION_CONFLICT', async () => {
+      const { user, onClose } = await saveAsPrivate((call) =>
+        call === 1 ? exerciseUsedInPublicWorkout(WORKOUTS) : problem(409, 'EXERCISE_VERSION_CONFLICT'),
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Make them My library' }));
+
+      await waitFor(() => expect(toasts()).toHaveLength(1));
+      expect(toasts()[0]).toContain('changed by someone else');
+      expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+    });
   });
 });

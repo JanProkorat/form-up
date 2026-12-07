@@ -56,6 +56,15 @@ public static class NotificationTemplates
     /// <summary>Variant of <see cref="NotificationType.CoachPaymentDue"/>: no bank account to request the payment with.</summary>
     public const string CoachPaymentDueBankAccountMissing = "bankAccountMissing";
 
+    /// <summary>Variant of <see cref="NotificationType.WorkoutExerciseCopied"/>: some of the workouts were also moved from Public to the coach's library.</summary>
+    public const string WorkoutExerciseCopiedMadePrivate = "madePrivate";
+
+    /// <summary>Variant of <see cref="NotificationType.WorkoutExerciseCopied"/>: the exercise was deleted.</summary>
+    public const string WorkoutExerciseCopiedDeleted = "deleted";
+
+    /// <summary>Variant of <see cref="NotificationType.WorkoutExerciseCopied"/>: the exercise was deleted and some workouts were also moved from Public to the coach's library.</summary>
+    public const string WorkoutExerciseCopiedDeletedMadePrivate = "deletedMadePrivate";
+
     /// <summary>Parameter key of a chat message's text; always interpolated last.</summary>
     public const string MessageTextKey = "messageText";
 
@@ -146,6 +155,15 @@ public static class NotificationTemplates
                 new("Payment overdue", "{clientName}'s payment of {amount} was due {dueDate} and is still unpaid."),
             [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
                 new("Payment not requested", "{clientName}'s payment could not be requested: set your bank account in the payment settings."),
+
+            [Key(NotificationType.WorkoutExerciseCopied)] =
+                new("Exercise is no longer shared", "The exercise \"{exerciseName}\" was made private. Your workouts keep a copy of it: {workoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedMadePrivate)] =
+                new("Exercise is no longer shared", "The exercise \"{exerciseName}\" was made private. Your workouts keep a copy of it: {workoutNames}. These workouts are no longer public and now only appear in your library: {privateWorkoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedDeleted)] =
+                new("Exercise was deleted", "The exercise \"{exerciseName}\" was deleted. Your workouts keep a copy of it: {workoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedDeletedMadePrivate)] =
+                new("Exercise was deleted", "The exercise \"{exerciseName}\" was deleted. Your workouts keep a copy of it: {workoutNames}. These workouts are no longer public and now only appear in your library: {privateWorkoutNames}."),
 
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline changes need a look", "{clientName} synced {count} offline action(s) that no longer match the plan \"{planName}\"."),
@@ -264,6 +282,15 @@ public static class NotificationTemplates
             [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
                 new("Platba nebyla vyžádána", "Platbu klienta {clientName} se nepodařilo vyžádat: nastavte si bankovní účet v nastavení plateb."),
 
+            [Key(NotificationType.WorkoutExerciseCopied)] =
+                new("Cvik už není sdílený", "Cvik \"{exerciseName}\" byl nastaven jako soukromý. Vaše tréninky si ponechávají jeho kopii: {workoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedMadePrivate)] =
+                new("Cvik už není sdílený", "Cvik \"{exerciseName}\" byl nastaven jako soukromý. Vaše tréninky si ponechávají jeho kopii: {workoutNames}. Tyto tréninky už nejsou veřejné a zůstaly jen ve vaší knihovně: {privateWorkoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedDeleted)] =
+                new("Cvik byl smazán", "Cvik \"{exerciseName}\" byl smazán. Vaše tréninky si ponechávají jeho kopii: {workoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedDeletedMadePrivate)] =
+                new("Cvik byl smazán", "Cvik \"{exerciseName}\" byl smazán. Vaše tréninky si ponechávají jeho kopii: {workoutNames}. Tyto tréninky už nejsou veřejné a zůstaly jen ve vaší knihovně: {privateWorkoutNames}."),
+
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline změny ke kontrole", "{clientName} nahrál(a) offline akce ({count}), které už neodpovídají jídelníčku \"{planName}\". Podívejte se na ně."),
 
@@ -380,6 +407,15 @@ public static class NotificationTemplates
                 new("Zahlung überfällig", "Die Zahlung von {clientName} über {amount} war am {dueDate} fällig und ist noch offen."),
             [Key(NotificationType.CoachPaymentDue, CoachPaymentDueBankAccountMissing)] =
                 new("Zahlung nicht angefordert", "Die Zahlung von {clientName} konnte nicht angefordert werden: Hinterlegen Sie Ihr Bankkonto in den Zahlungseinstellungen."),
+
+            [Key(NotificationType.WorkoutExerciseCopied)] =
+                new("Übung wird nicht mehr geteilt", "Die Übung \"{exerciseName}\" wurde auf privat gestellt. Ihre Workouts behalten eine Kopie davon: {workoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedMadePrivate)] =
+                new("Übung wird nicht mehr geteilt", "Die Übung \"{exerciseName}\" wurde auf privat gestellt. Ihre Workouts behalten eine Kopie davon: {workoutNames}. Diese Workouts sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateWorkoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedDeleted)] =
+                new("Übung wurde gelöscht", "Die Übung \"{exerciseName}\" wurde gelöscht. Ihre Workouts behalten eine Kopie davon: {workoutNames}."),
+            [Key(NotificationType.WorkoutExerciseCopied, WorkoutExerciseCopiedDeletedMadePrivate)] =
+                new("Übung wurde gelöscht", "Die Übung \"{exerciseName}\" wurde gelöscht. Ihre Workouts behalten eine Kopie davon: {workoutNames}. Diese Workouts sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateWorkoutNames}."),
 
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline-Änderungen prüfen", "{clientName} hat {count} Offline-Aktion(en) synchronisiert, die nicht mehr zum Plan \"{planName}\" passen. Bitte prüfen Sie diese."),

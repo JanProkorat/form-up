@@ -1,20 +1,22 @@
+using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Extensions;
+
 namespace FormUp.Application.Features.WorkoutTemplates.Shared;
 
 /// <summary>
-/// The workout-template feature's single pinned 404 denial message. Used identically for a
-/// genuinely-missing template and for another trainer's template, so the two are byte-for-byte
-/// indistinguishable — per the doctrine documented in
-/// <see cref="FormUp.Application.Domain.Extensions.LibraryDenialExtensions"/>'s class
-/// remarks. WorkoutTemplate is deliberately private-only (keyed on <c>OwnerTrainerId</c>, no
-/// <c>Visibility</c>) and does not implement <c>ILibraryDocument</c>, so it cannot use
-/// <see cref="FormUp.Application.Domain.Extensions.LibraryDenial"/> or
-/// <see cref="FormUp.Application.Domain.Extensions.LibraryDenialExtensions"/> directly —
-/// this is the slice-local equivalent for the one denial outcome this feature needs.
+/// The workout-template feature's single pinned <see cref="LibraryDenial"/>. A missing template and
+/// another trainer's private template share the same 404 body, so the two cannot be told apart.
 /// </summary>
 internal static class WorkoutTemplateErrors
 {
     /// <summary>
-    /// The detail message shared by the missing-template and not-owned-template 404 responses.
+    /// The workout-template 404/403/409 denial strings.
     /// </summary>
-    internal const string NotFoundDetail = "Workout template not found.";
+    internal static readonly LibraryDenial Denial = new(
+        ErrorCodes.WorkoutTemplateNotFound,
+        "Workout template not found.",
+        ErrorCodes.WorkoutTemplateNotOwned,
+        "Workout template belongs to another trainer.",
+        ErrorCodes.WorkoutTemplateVersionConflict,
+        "Workout template was modified by another request.");
 }

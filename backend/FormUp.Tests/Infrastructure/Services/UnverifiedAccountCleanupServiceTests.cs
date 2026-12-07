@@ -191,10 +191,20 @@ public class UnverifiedAccountCleanupServiceTests(FitnessApiFactory factory)
                 new TrainingTagAssignment { OwnerUserId = otherCoachId, ExerciseExternalId = Guid.NewGuid() },
             ],
             cancellationToken: ct);
+        await Mongo.WorkoutTagAssignments.InsertManyAsync(
+            [
+                new WorkoutTagAssignment { OwnerUserId = coach.UserId, WorkoutExternalId = Guid.NewGuid() },
+                new WorkoutTagAssignment { OwnerUserId = otherCoachId, WorkoutExternalId = Guid.NewGuid() },
+            ],
+            cancellationToken: ct);
 
         await Service.SweepAsync(DateTime.UtcNow, ct);
 
         (await UserExistsAsync(coach.UserId)).Should().BeFalse();
+        (await Mongo.WorkoutTagAssignments.CountDocumentsAsync(a => a.OwnerUserId == coach.UserId, cancellationToken: ct))
+            .Should().Be(0);
+        (await Mongo.WorkoutTagAssignments.CountDocumentsAsync(a => a.OwnerUserId == otherCoachId, cancellationToken: ct))
+            .Should().Be(1);
         (await Mongo.TrainingTags.CountDocumentsAsync(t => t.OwnerUserId == coach.UserId, cancellationToken: ct))
             .Should().Be(0);
         (await Mongo.TrainingTagAssignments.CountDocumentsAsync(a => a.OwnerUserId == coach.UserId, cancellationToken: ct))

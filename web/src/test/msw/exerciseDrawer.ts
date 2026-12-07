@@ -70,6 +70,34 @@ function summaryOf(detail: ExerciseDetail, overrides: Partial<ExerciseSummary>):
   };
 }
 
+/** The 409 a private switch gets while the caller's own Public workouts use the exercise; `workouts` may be left out or broken to test the fallback. */
+export function exerciseUsedInPublicWorkout(workouts?: unknown): Response {
+  return HttpResponse.json(
+    {
+      status: 409,
+      title: 'Problem',
+      errorCode: 'EXERCISE_USED_IN_PUBLIC_WORKOUT',
+      publicWorkouts: workouts,
+      resolutions: ['MakeWorkoutsPrivate', 'RemoveFromWorkouts'],
+    },
+    { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+  );
+}
+
+/** The 409 a delete gets while the caller's own workouts use the exercise; `workouts` may be left out or broken to test the fallback. */
+export function exerciseUsedInWorkouts(workouts?: unknown): Response {
+  return HttpResponse.json(
+    {
+      status: 409,
+      title: 'Problem',
+      errorCode: 'EXERCISE_USED_IN_WORKOUTS',
+      workouts,
+      resolutions: ['MakeWorkoutsPrivate', 'RemoveFromWorkouts'],
+    },
+    { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+  );
+}
+
 interface Options {
   /** The exercise GET /exercises/{id} answers; omit for a new-exercise test. */
   detail?: ExerciseDetail;
@@ -89,6 +117,8 @@ export interface ExerciseDrawerApi {
   creates: CreateExerciseRequest[];
   updates: { exerciseId: string; body: UpdateExerciseRequest }[];
   deletes: { exerciseId: string; version: string | null; body: string }[];
+  /** The `publicWorkoutResolution` query value of each delete, null when absent. */
+  deleteResolutions: (string | null)[];
   uploadUrls: { exerciseId: string; body: GenerateUploadUrlRequest }[];
   /** Every file PUT to the fake blob storage: its URL and content type. */
   blobPuts: { url: string; contentType: string | null }[];
@@ -122,6 +152,7 @@ export function serveExerciseDrawerApi({
     creates: [],
     updates: [],
     deletes: [],
+    deleteResolutions: [],
     uploadUrls: [],
     blobPuts: [],
     tagPuts: [],
@@ -170,6 +201,7 @@ export function serveExerciseDrawerApi({
     }),
     http.delete(apiUrl('/exercises/:exerciseId'), async ({ request, params }) => {
       deleteCalls += 1;
+      api.deleteResolutions.push(new URL(request.url).searchParams.get('publicWorkoutResolution'));
       api.deletes.push({
         exerciseId: String(params.exerciseId),
         version: new URL(request.url).searchParams.get('version'),

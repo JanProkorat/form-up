@@ -20,8 +20,17 @@ public class CreateWorkoutTemplateRequest
     /// <summary>Default format configuration. Null when DefaultFormat is null or Standard.</summary>
     public WodConfig? DefaultFormatConfig { get; set; }
 
+    /// <summary>Default rest between sets in seconds (0-600). Standard workouts only.</summary>
+    public int? RestBetweenSetsSeconds { get; set; }
+
+    /// <summary>Default rest between exercises in seconds (0-600). Standard workouts only.</summary>
+    public int? RestBetweenExercisesSeconds { get; set; }
+
     /// <summary>Default exercises to pre-populate when applying this template.</summary>
     public List<CreateWorkoutTemplateExerciseRequest> DefaultExercises { get; set; } = [];
+
+    /// <summary>Who may read the template. Private when omitted.</summary>
+    public LibraryVisibility Visibility { get; set; } = LibraryVisibility.Private;
 }
 
 /// <summary>
@@ -53,6 +62,15 @@ public class CreateWorkoutTemplateExerciseRequest
     /// <summary>Per-exercise format configuration. Null when Format is null or Standard.</summary>
     public WodConfig? FormatConfig { get; set; }
 
+    /// <summary>EMOM minutes or Tabata rounds (1-based) the exercise runs in. Null or empty means not scheduled.</summary>
+    public List<int>? Slots { get; set; }
+
+    /// <summary>Superset group number; exercises sharing it form one superset. Standard workouts only.</summary>
+    public int? SupersetGroup { get; set; }
+
+    /// <summary>Free-text goal, at most 60 characters. Tabata workouts only; blank is stored as none.</summary>
+    public string? Goal { get; set; }
+
     /// <summary>Planned sets for this exercise.</summary>
     public List<CreateWorkoutTemplateSetRequest> Sets { get; set; } = [];
 }
@@ -70,6 +88,9 @@ public class CreateWorkoutTemplateSetRequest
 
     /// <summary>Target number of repetitions.</summary>
     public int? Reps { get; set; }
+
+    /// <summary>Upper bound of a rep range; Reps is then the lower bound. Null means a single target.</summary>
+    public int? RepsMax { get; set; }
 
     /// <summary>Target weight in kilograms.</summary>
     public decimal? WeightKg { get; set; }

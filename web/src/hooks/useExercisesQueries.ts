@@ -4,6 +4,7 @@ import {
   deleteExercise,
   generateUploadUrl,
   getExercise,
+  saveWorkoutExerciseCopy,
   searchExercises,
   updateExercise,
 } from '@/api/exercises';
@@ -12,6 +13,7 @@ import {
   ExerciseSortDirection,
   ExerciseSortField as ApiSortField,
   type CreateExerciseRequest,
+  type PublicWorkoutResolution,
   type UpdateExerciseRequest,
 } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
@@ -86,24 +88,42 @@ export function useCreateExercise() {
   });
 }
 
+/** Also refetches the workouts: a resolved private switch makes workouts Private or drops rows from them. */
 export function useUpdateExercise() {
   return useApiMutation(
     ({ exerciseId, request }: { exerciseId: string; request: UpdateExerciseRequest }) =>
       updateExercise(exerciseId, request),
-    { invalidateKeys: INVALIDATE_EXERCISES },
+    { invalidateKeys: [...INVALIDATE_EXERCISES, ['workouts']] },
   );
+}
+
+/** Saves a workout's exercise copy as an own exercise; the workouts holding the copy are relinked, so both lists refetch. */
+export function useSaveWorkoutExerciseCopy() {
+  return useApiMutation((copyId: string) => saveWorkoutExerciseCopy(copyId), {
+    invalidateKeys: [...INVALIDATE_EXERCISES, ['workouts']],
+  });
 }
 
 export function useDeleteExercise() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ exerciseId, version }: { exerciseId: string; version: number }) => deleteExercise(exerciseId, version),
+    mutationFn: ({
+      exerciseId,
+      version,
+      resolution,
+    }: {
+      exerciseId: string;
+      version: number;
+      resolution?: PublicWorkoutResolution;
+    }) => deleteExercise(exerciseId, version, resolution),
     onSuccess: (_data, { exerciseId }) => {
       // Skip the deleted exercise's own detail: the drawer still observes it, and a refetch would 404.
       queryClient.invalidateQueries({
         queryKey: ['exercises'],
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === exerciseId),
       });
+      // Workouts that held the exercise were relinked or changed, so their lists and attention highlights refetch.
+      queryClient.invalidateQueries({ queryKey: ['workouts'] });
     },
   });
 }

@@ -47,6 +47,48 @@ public class CreateSessionTemplateValidatorTests
         result.IsValid.Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData("Slots")]
+    [InlineData("SupersetGroup")]
+    [InlineData("RepsMax")]
+    [InlineData("Goal")]
+    public void WorkoutTemplateOnlyField_OnSessionTemplate_FailsWithNotAllowedCode(string field)
+    {
+        var req = ValidRequest();
+        var exercise = req.Workouts[0].Exercises[0];
+        exercise.Sets = [new ExerciseSet { SetNumber = 1, Reps = 5 }];
+
+        switch (field)
+        {
+            case "Slots":
+                exercise.Slots = [1];
+                break;
+            case "SupersetGroup":
+                exercise.SupersetGroup = 1;
+                break;
+            case "Goal":
+                exercise.Goal = "Max calories";
+                break;
+            default:
+                exercise.Sets[0].RepsMax = 8;
+                break;
+        }
+
+        _validator.TestValidate(req).Errors.Should()
+            .Contain(e => e.ErrorCode == ErrorCodes.WorkoutFormatFieldNotAllowed && e.ErrorMessage.Contains(field));
+    }
+
+    [Fact]
+    public void WorkoutTemplateOnlyField_OnStandaloneExercise_FailsWithNotAllowedCode()
+    {
+        var req = ValidRequest();
+        req.StandaloneExercises = [MakeExercise(order: 1)];
+        req.StandaloneExercises[0].SupersetGroup = 1;
+
+        _validator.TestValidate(req).Errors.Should()
+            .Contain(e => e.ErrorCode == ErrorCodes.WorkoutFormatFieldNotAllowed);
+    }
+
     [Fact]
     public void Name_Empty_FailsWithRequiredCode()
     {

@@ -34,6 +34,7 @@ async function openPopover(items: NotificationDto[]) {
   const rendered = renderWithProviders(
     [
       { path: '/clients/:clientId/payment', element: <div>{'Payment tab'}</div> },
+      { path: '/workouts/:templateId', element: <div>{'Workout editor'}</div> },
       {
         path: '*',
         element: <NotificationsPopover collapsed={false} rowClassName="" label="Notifications" />,
@@ -61,5 +62,40 @@ describe('Notifications popover: payment due', () => {
 
     expect(await screen.findByText('Payment due soon')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'See payment' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Notifications popover: exercise copied into workouts', () => {
+  const FIRST_WORKOUT = 'b0000000-0000-4000-8000-000000000001';
+  const SECOND_WORKOUT = 'b0000000-0000-4000-8000-000000000002';
+  const copied = (actionPayload: string | null) =>
+    notification({
+      type: 'workoutexercisecopied',
+      title: 'An exercise was made private',
+      body: 'Your workouts keep a copy.',
+      actionPayload,
+    });
+
+  it('opens the first of the comma-joined workouts', async () => {
+    const { user, router } = await openPopover([
+      copied(JSON.stringify({ exerciseName: 'Bench press', workoutIds: `${FIRST_WORKOUT},${SECOND_WORKOUT}`, copyId: 'c1' })),
+    ]);
+
+    expect(await screen.findByText('An exercise was made private')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Open workout' }));
+
+    expect(router.state.location.pathname).toBe(`/workouts/${FIRST_WORKOUT}`);
+    expect(await screen.findByText('Workout editor')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['names no workout', JSON.stringify({ exerciseName: 'Bench press', workoutIds: '' })],
+    ['is not JSON', 'not json'],
+    ['is missing', null],
+  ])('shows no link when the payload %s', async (_label, payload) => {
+    await openPopover([copied(payload)]);
+
+    expect(await screen.findByText('An exercise was made private')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open workout' })).not.toBeInTheDocument();
   });
 });

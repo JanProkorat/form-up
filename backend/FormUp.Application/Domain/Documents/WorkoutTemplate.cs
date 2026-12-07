@@ -6,10 +6,10 @@ namespace FormUp.Application.Domain.Documents;
 
 /// <summary>
 /// MongoDB root aggregate for a reusable training workout template.
-/// Belongs to a specific trainer; not shared across tenants. Deliberately
-/// does not implement <see cref="ILibraryDocument"/> — keyed on
-/// <see cref="OwnerTrainerId"/> with no visibility field, since a workout
-/// block is personal shorthand and cross-trainer sharing has little value.
+/// Belongs to a specific trainer and is Private or Public (<see cref="Visibility"/>).
+/// Deliberately does not implement <see cref="ILibraryDocument"/> — it is keyed on
+/// <see cref="OwnerTrainerId"/> / <see cref="CreatedAt"/>, and the workout slices
+/// hand-roll the owner-plus-public filter.
 /// </summary>
 public class WorkoutTemplate
 {
@@ -62,6 +62,21 @@ public class WorkoutTemplate
     public WodConfig? DefaultFormatConfig { get; set; }
 
     /// <summary>
+    /// Default rest between sets in seconds (0-600). Standard workouts only; an exercise's own
+    /// rest overrides it.
+    /// </summary>
+    [BsonElement("restBetweenSetsSeconds")]
+    [BsonIgnoreIfNull]
+    public int? RestBetweenSetsSeconds { get; set; }
+
+    /// <summary>
+    /// Default rest between exercises in seconds (0-600). Standard workouts only.
+    /// </summary>
+    [BsonElement("restBetweenExercisesSeconds")]
+    [BsonIgnoreIfNull]
+    public int? RestBetweenExercisesSeconds { get; set; }
+
+    /// <summary>
     /// Default exercises to pre-populate when applying this template.
     /// </summary>
     [BsonElement("defaultExercises")]
@@ -84,4 +99,26 @@ public class WorkoutTemplate
     /// </summary>
     [BsonElement("version")]
     public int Version { get; set; } = 1;
+
+    /// <summary>
+    /// Who may read this template. Deliberately has no initializer: a document stored without
+    /// the field deserializes to Private, never Public.
+    /// </summary>
+    [BsonElement("visibility")]
+    [BsonRepresentation(BsonType.String)]
+    public LibraryVisibility Visibility { get; set; }
+
+    /// <summary>
+    /// Snapshots of exercises their owner made private. A row in <see cref="DefaultExercises"/>
+    /// whose <c>ExerciseExternalId</c> equals a <see cref="WorkoutExerciseCopy.CopyId"/> uses it.
+    /// </summary>
+    [BsonElement("exerciseCopies")]
+    public List<WorkoutExerciseCopy> ExerciseCopies { get; set; } = [];
+
+    /// <summary>
+    /// Flags that tell the owner an exercise change needs a look. Cleared when the owner saves
+    /// the workout or dismisses them.
+    /// </summary>
+    [BsonElement("attention")]
+    public List<WorkoutAttentionNote> Attention { get; set; } = [];
 }

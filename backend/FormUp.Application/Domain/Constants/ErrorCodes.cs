@@ -387,6 +387,33 @@ public static class ErrorCodes
     /// <summary>Workout template version mismatch (optimistic concurrency).</summary>
     public const string WorkoutTemplateVersionConflict = "WORKOUT_TEMPLATE_VERSION_CONFLICT";
 
+    /// <summary>Workout template is readable by the caller (public) but owned by another trainer, so it cannot be changed.</summary>
+    public const string WorkoutTemplateNotOwned = "WORKOUT_TEMPLATE_NOT_OWNED";
+
+    /// <summary>An exercise's EMOM/Tabata slots are out of range, duplicated or too many.</summary>
+    public const string WorkoutSlotsInvalid = "WORKOUT_SLOTS_INVALID";
+
+    /// <summary>Two exercises claim the same EMOM minute or Tabata round.</summary>
+    public const string WorkoutSlotConflict = "WORKOUT_SLOT_CONFLICT";
+
+    /// <summary>Superset groups are malformed (single member, non-contiguous, or a non-positive number).</summary>
+    public const string WorkoutSupersetInvalid = "WORKOUT_SUPERSET_INVALID";
+
+    /// <summary>Exercise Order values repeat while supersets are in use.</summary>
+    public const string WorkoutExerciseOrderDuplicate = "WORKOUT_EXERCISE_ORDER_DUPLICATE";
+
+    /// <summary>A slots, superset or rest-default field is set on a workout format that does not use it.</summary>
+    public const string WorkoutFormatFieldNotAllowed = "WORKOUT_FORMAT_FIELD_NOT_ALLOWED";
+
+    /// <summary>A Public workout lists exercises that only their owner can open (visibility Mine).</summary>
+    public const string WorkoutTemplateHasPrivateExercises = "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES";
+
+    /// <summary>An exercise cannot become Mine while one of the caller's Public workouts uses it.</summary>
+    public const string ExerciseUsedInPublicWorkout = "EXERCISE_USED_IN_PUBLIC_WORKOUT";
+
+    /// <summary>An exercise cannot be deleted while one of the caller's workouts uses it and no resolution was chosen.</summary>
+    public const string ExerciseUsedInWorkouts = "EXERCISE_USED_IN_WORKOUTS";
+
     // ── Training Workouts ────────────────────────────────────────────
     /// <summary>Session workouts list is empty.</summary>
     public const string WorkoutsRequired = "WORKOUTS_REQUIRED";

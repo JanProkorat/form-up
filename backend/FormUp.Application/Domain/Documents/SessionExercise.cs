@@ -76,6 +76,30 @@ public class SessionExercise
     public WodConfig? FormatConfig { get; set; }
 
     /// <summary>
+    /// EMOM minutes or Tabata rounds (1-based) this exercise runs in. Null or empty means not
+    /// scheduled yet; a minute no exercise claims is rest. Only workout templates use it.
+    /// </summary>
+    [BsonElement("slots")]
+    [BsonIgnoreIfNull]
+    public List<int>? Slots { get; set; }
+
+    /// <summary>
+    /// Superset group number. Exercises sharing a value form one superset with no rest between
+    /// them. Null means not in a superset. Only workout templates use it.
+    /// </summary>
+    [BsonElement("supersetGroup")]
+    [BsonIgnoreIfNull]
+    public int? SupersetGroup { get; set; }
+
+    /// <summary>
+    /// Free-text goal of a Tabata exercise (for example "Max calories"). Null when not set. Only
+    /// workout templates with a Tabata default format use it.
+    /// </summary>
+    [BsonElement("goal")]
+    [BsonIgnoreIfNull]
+    public string? Goal { get; set; }
+
+    /// <summary>
     /// Planned sets for this exercise.
     /// </summary>
     [BsonElement("sets")]

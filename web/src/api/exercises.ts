@@ -2,6 +2,7 @@
  * Exercises API module. Wraps the NSwag-generated exercise endpoints; the types come from `@/api/generated`.
  */
 import { apiClient } from '@/api/client';
+import api from '@/lib/api';
 import type {
   CreateExerciseRequest,
   ExerciseCategory,
@@ -15,6 +16,8 @@ import type {
   GenerateUploadUrlResponse,
   GetCustomExercisesResponse,
   MuscleGroup,
+  PublicWorkoutResolution,
+  SaveWorkoutExerciseCopyResponse,
   UpdateExerciseRequest,
 } from '@/api/generated';
 
@@ -82,8 +85,12 @@ export async function updateExercise(exerciseId: string, request: UpdateExercise
 }
 
 /** Delete a custom exercise (soft delete, Trainer only). Requires the last-seen version. */
-export async function deleteExercise(exerciseId: string, version: number): Promise<void> {
-  await apiClient.deleteExerciseEndpoint(exerciseId, version);
+export async function deleteExercise(
+  exerciseId: string,
+  version: number,
+  publicWorkoutResolution?: PublicWorkoutResolution,
+): Promise<void> {
+  await apiClient.deleteExerciseEndpoint(exerciseId, version, publicWorkoutResolution);
 }
 
 /**
@@ -92,6 +99,18 @@ export async function deleteExercise(exerciseId: string, version: number): Promi
  */
 export async function generateUploadUrl(exerciseId: string, contentType: string): Promise<GenerateUploadUrlResponse> {
   return apiClient.generateUploadUrlEndpoint(exerciseId, { contentType });
+}
+
+/**
+ * Saves a workout's exercise copy as the caller's own exercise. The generated call sends no body and no JSON
+ * content type, which the server answers with 415, so this goes through the parsing axios instance with `{}`.
+ */
+export async function saveWorkoutExerciseCopy(copyId: string): Promise<SaveWorkoutExerciseCopyResponse> {
+  const { data } = await api.post<SaveWorkoutExerciseCopyResponse>(
+    `/exercises/workout-copies/${encodeURIComponent(copyId)}/save`,
+    {},
+  );
+  return data;
 }
 
 /** Get custom exercises for the authenticated trainer. */

@@ -60,6 +60,10 @@ public class UpdateExerciseValidator : Validator<UpdateExerciseRequest>
             .NotEqual(ExerciseVisibility.System)
             .WithMessage("Visibility must be Mine or Shared.");
 
+        RuleFor(x => x.PublicWorkoutResolution)
+            .IsInEnum()
+            .When(x => x.PublicWorkoutResolution is not null);
+
         RuleFor(x => x.Description)
             .MaximumLength(2000)
             .When(x => x.Description is not null);

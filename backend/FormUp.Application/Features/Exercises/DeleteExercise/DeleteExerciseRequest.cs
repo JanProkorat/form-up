@@ -1,4 +1,5 @@
 using FastEndpoints;
+using FormUp.Application.Domain.Enums;
 
 namespace FormUp.Application.Features.Exercises.DeleteExercise;
 
@@ -17,4 +18,11 @@ public class DeleteExerciseRequest
     /// </summary>
     [QueryParam]
     public int Version { get; set; }
+
+    /// <summary>
+    /// What to do with the caller's own workouts that use the exercise, sent as the
+    /// <c>publicWorkoutResolution</c> query parameter. Required only when such workouts exist.
+    /// </summary>
+    [QueryParam]
+    public PublicWorkoutResolution? PublicWorkoutResolution { get; set; }
 }

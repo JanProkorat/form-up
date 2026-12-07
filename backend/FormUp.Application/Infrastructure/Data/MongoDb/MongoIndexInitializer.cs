@@ -301,7 +301,17 @@ public class MongoIndexInitializer : IHostedService
             Builders<WorkoutTemplate>.IndexKeys.Ascending(t => t.OwnerTrainerId),
             new CreateIndexOptions { Name = "idx_workouttemplate_ownerTrainerId" });
 
-        await indexes.CreateManyAsync([externalIdIndex, ownerIndex], ct);
+        // Multikey index so "which workouts use this exercise" does not scan the collection
+        var exerciseIndex = new CreateIndexModel<WorkoutTemplate>(
+            Builders<WorkoutTemplate>.IndexKeys.Ascending("defaultExercises.exerciseExternalId"),
+            new CreateIndexOptions { Name = "idx_workouttemplate_defaultExercises_exerciseExternalId" });
+
+        // Multikey index for looking up the workouts that hold an exercise copy
+        var copyIndex = new CreateIndexModel<WorkoutTemplate>(
+            Builders<WorkoutTemplate>.IndexKeys.Ascending("exerciseCopies.copyId"),
+            new CreateIndexOptions { Name = "idx_workouttemplate_exerciseCopies_copyId" });
+
+        await indexes.CreateManyAsync([externalIdIndex, ownerIndex, exerciseIndex, copyIndex], ct);
     }
 
     private async Task CreateSessionLockIndexes(CancellationToken ct)
@@ -583,6 +593,23 @@ public class MongoIndexInitializer : IHostedService
 
         await _mongo.TrainingTagAssignments.Indexes.CreateManyAsync(
             [assignmentOwnerExerciseIndex, assignmentOwnerTagsIndex], ct);
+
+        // Workout tags live in their own collection: the exercise assignment index above is unique
+        // on (ownerUserId, exerciseExternalId) and cannot hold workout rows.
+        var workoutAssignmentOwnerWorkoutIndex = new CreateIndexModel<WorkoutTagAssignment>(
+            Builders<WorkoutTagAssignment>.IndexKeys
+                .Ascending(a => a.OwnerUserId)
+                .Ascending(a => a.WorkoutExternalId),
+            new CreateIndexOptions { Name = "idx_workouttagassignment_ownerUserId_workoutExternalId", Unique = true });
+
+        var workoutAssignmentOwnerTagsIndex = new CreateIndexModel<WorkoutTagAssignment>(
+            Builders<WorkoutTagAssignment>.IndexKeys
+                .Ascending(a => a.OwnerUserId)
+                .Ascending(a => a.TagIds),
+            new CreateIndexOptions { Name = "idx_workouttagassignment_ownerUserId_tagIds" });
+
+        await _mongo.WorkoutTagAssignments.Indexes.CreateManyAsync(
+            [workoutAssignmentOwnerWorkoutIndex, workoutAssignmentOwnerTagsIndex], ct);
     }
 
     /// <summary>

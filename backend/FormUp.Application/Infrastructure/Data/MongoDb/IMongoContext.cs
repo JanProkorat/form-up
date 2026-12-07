@@ -133,6 +133,12 @@ public interface IMongoContext
     IMongoCollection<TrainingTagAssignment> TrainingTagAssignments { get; }
 
     /// <summary>
+    /// Per-owner, per-workout tag assignments — one document per
+    /// (ownerUserId, workoutExternalId) pair.
+    /// </summary>
+    IMongoCollection<WorkoutTagAssignment> WorkoutTagAssignments { get; }
+
+    /// <summary>
     /// Ticked shopping-list items — one document per (client, plan, week number, food).
     /// </summary>
     IMongoCollection<ShoppingListTick> ShoppingListTicks { get; }
