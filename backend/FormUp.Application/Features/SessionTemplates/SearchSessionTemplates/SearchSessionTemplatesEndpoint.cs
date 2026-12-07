@@ -133,7 +133,10 @@ internal sealed class SearchSessionTemplatesEndpoint(IMongoContext mongo, IAppli
                     t => t.Workouts,
                     Builders<TrainingWorkout>.Filter.ElemMatch(
                         w => w.Exercises,
-                        Builders<SessionExercise>.Filter.In(e => e.ExerciseExternalId, exerciseIds))));
+                        Builders<SessionExercise>.Filter.In(e => e.ExerciseExternalId, exerciseIds))),
+                builder.ElemMatch(
+                    t => t.ExerciseCopies,
+                    Builders<WorkoutExerciseCopy>.Filter.AnyEq(c => c.MainMuscles, req.BodyPart.Value)));
         }
 
         if (req.Format.HasValue)

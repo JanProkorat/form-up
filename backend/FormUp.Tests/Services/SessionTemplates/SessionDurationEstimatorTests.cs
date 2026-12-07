@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.SessionTemplates.Shared;
 using FluentAssertions;
 

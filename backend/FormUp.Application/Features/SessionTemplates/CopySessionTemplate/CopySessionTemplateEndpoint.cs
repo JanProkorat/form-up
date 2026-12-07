@@ -92,6 +92,7 @@ internal sealed class CopySessionTemplateEndpoint(IMongoContext mongo, TimeProvi
                     IsChanged = link.IsChanged
                 })
                 .ToList(),
+            ExerciseCopies = (source.ExerciseCopies ?? []).Select(CloneCopy).ToList(),
             Visibility = LibraryVisibility.Private,
             DateCreated = timeProvider.GetUtcNow().UtcDateTime,
             Version = 1
@@ -104,4 +105,18 @@ internal sealed class CopySessionTemplateEndpoint(IMongoContext mongo, TimeProvi
             SessionTemplateDetailResponse.FromDocument(copy, trainerId),
             cancellation: ct);
     }
+
+    private static WorkoutExerciseCopy CloneCopy(WorkoutExerciseCopy copy) => new()
+    {
+        CopyId = copy.CopyId,
+        Name = copy.Name,
+        MainMuscles = [.. copy.MainMuscles],
+        AlsoWorkedMuscles = [.. copy.AlsoWorkedMuscles],
+        Equipment = [.. copy.Equipment],
+        Category = copy.Category,
+        Difficulty = copy.Difficulty,
+        Description = copy.Description,
+        InstructionSteps = [.. copy.InstructionSteps],
+        VideoUrl = copy.VideoUrl
+    };
 }

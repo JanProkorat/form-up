@@ -38,4 +38,10 @@ public class UpdateWorkoutTemplateRequest
 
     /// <summary>New visibility. Null keeps the template's current visibility.</summary>
     public LibraryVisibility? Visibility { get; set; }
+
+    /// <summary>
+    /// What to do with the caller's own Public sessions that link this workout when it becomes
+    /// Private. Required only when such sessions exist.
+    /// </summary>
+    public PublicSessionResolution? PublicSessionResolution { get; set; }
 }

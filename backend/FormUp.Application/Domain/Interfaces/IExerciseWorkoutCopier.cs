@@ -37,20 +37,23 @@ public interface IExerciseWorkoutCopier
     Task<bool> RemoveFromWorkoutsAsync(
         IReadOnlyCollection<Guid> workoutIds, Exercise exercise, Guid ownerId, CancellationToken ct);
 
-    /// <summary>Gives the owner's workouts one copy of the exercise (Public ones become Private); no notification.</summary>
+    /// <summary>
+    /// Gives the owner's workouts and sessions one shared copy of the exercise (Public ones become
+    /// Private); no notification. Returns false when a session kept changing and could not be rewritten.
+    /// </summary>
     /// <param name="exercise">The exercise being withdrawn.</param>
     /// <param name="ownerId">The owner's user id.</param>
     /// <param name="ct">Cancellation token.</param>
-    Task KeepCopyInOwnWorkoutsAsync(Exercise exercise, Guid ownerId, CancellationToken ct);
+    Task<bool> KeepCopyInOwnContentAsync(Exercise exercise, Guid ownerId, CancellationToken ct);
 
     /// <summary>
-    /// Gives every other coach's workouts a copy (one per coach), makes their Public ones Private and
-    /// notifies each coach. A notification failure is logged only.
+    /// Gives every other coach's workouts and sessions a copy (one per coach, shared by both), makes
+    /// their Public ones Private and notifies each coach. A notification failure is logged only.
     /// </summary>
     /// <param name="exercise">The exercise being withdrawn.</param>
-    /// <param name="ownerId">The owner's user id; their workouts are skipped.</param>
+    /// <param name="ownerId">The owner's user id; their content is skipped.</param>
     /// <param name="withdrawal">Why the exercise left, for the notification wording.</param>
     /// <param name="ct">Cancellation token.</param>
-    Task CopyIntoOtherCoachesWorkoutsAsync(
+    Task CopyIntoOtherCoachesAsync(
         Exercise exercise, Guid ownerId, ExerciseWithdrawal withdrawal, CancellationToken ct);
 }

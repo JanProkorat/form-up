@@ -6,6 +6,8 @@ using FluentAssertions;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.WorkoutTemplates.CreateWorkoutTemplate;
 using FormUp.Application.Features.WorkoutTemplates.DeleteWorkoutTemplate;
 using FormUp.Application.Features.WorkoutTemplates.GetWorkoutTemplate;
@@ -15,6 +17,7 @@ using FormUp.Application.Features.WorkoutTemplates.UpdateWorkoutTemplate;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Endpoints;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging.Abstractions;
 using MongoDB.Driver;
 using NSubstitute;
 
@@ -125,6 +128,9 @@ public class WorkoutTemplateEndpointTests
             }
         };
 
+    private static ISessionWorkoutUnlinker NewUnlinker(IMongoContext mongo) => new SessionWorkoutUnlinker(
+        mongo, Substitute.For<INotificationService>(), TimeProvider.System, NullLogger<SessionWorkoutUnlinker>.Instance);
+
     private CreateWorkoutTemplateEndpoint CreateCreateEndpoint(IMongoContext mongo) =>
         Factory.Create<CreateWorkoutTemplateEndpoint>(TrainerAuth(), mongo);
 
@@ -132,10 +138,10 @@ public class WorkoutTemplateEndpointTests
         Factory.Create<GetWorkoutTemplateEndpoint>(TrainerAuth(responseBody), mongo);
 
     private UpdateWorkoutTemplateEndpoint CreateUpdateEndpoint(IMongoContext mongo, MemoryStream? responseBody = null) =>
-        Factory.Create<UpdateWorkoutTemplateEndpoint>(TrainerAuth(responseBody), mongo);
+        Factory.Create<UpdateWorkoutTemplateEndpoint>(TrainerAuth(responseBody), mongo, NewUnlinker(mongo));
 
     private DeleteWorkoutTemplateEndpoint CreateDeleteEndpoint(IMongoContext mongo, MemoryStream? responseBody = null) =>
-        Factory.Create<DeleteWorkoutTemplateEndpoint>(TrainerAuth(responseBody), mongo);
+        Factory.Create<DeleteWorkoutTemplateEndpoint>(TrainerAuth(responseBody), mongo, NewUnlinker(mongo));
 
     // ── CREATE ────────────────────────────────────────────────────────────────
 

@@ -89,6 +89,16 @@ public class SessionTemplateSummaryDto
     public string? OwnerName { get; set; }
 
     /// <summary>
+    /// Flags telling the owner an exercise or workout change needs a look. Owner only; empty otherwise.
+    /// </summary>
+    public List<SessionAttentionDto> Attention { get; set; } = [];
+
+    /// <summary>
+    /// Exercise snapshots this template keeps after their owner made the exercise private. Owner only; empty otherwise.
+    /// </summary>
+    public List<SessionExerciseCopyDto> ExerciseCopies { get; set; } = [];
+
+    /// <summary>
     /// Optimistic concurrency version, needed to delete or update the template.
     /// </summary>
     public int Version { get; set; }
@@ -119,6 +129,7 @@ public class SessionTemplateSummaryDto
     {
         var isOwn = template.OwnerId == currentUserId;
         var computed = SessionDurationEstimator.ComputedOrEstimate(template);
+        var copyMuscles = (template.ExerciseCopies ?? []).ToDictionary(c => c.CopyId, c => c.MainMuscles);
 
         return new SessionTemplateSummaryDto
         {
@@ -135,12 +146,16 @@ public class SessionTemplateSummaryDto
             ExerciseCount = template.AllExercises.Count,
             Formats = EffectiveFormats(template),
             BodyParts = template.AllExercises
-                .SelectMany(e => musclesByExercise.GetValueOrDefault(e.ExerciseExternalId) ?? [])
+                .SelectMany(e => musclesByExercise.GetValueOrDefault(e.ExerciseExternalId)
+                    ?? copyMuscles.GetValueOrDefault(e.ExerciseExternalId)
+                    ?? [])
                 .Distinct()
                 .ToList(),
             Visibility = template.Visibility,
             IsOwn = isOwn,
             OwnerName = isOwn ? null : ownerNames.GetValueOrDefault(template.OwnerId),
+            Attention = isOwn ? (template.Attention ?? []).Select(SessionAttentionDto.FromDocument).ToList() : [],
+            ExerciseCopies = isOwn ? (template.ExerciseCopies ?? []).Select(SessionExerciseCopyDto.FromDocument).ToList() : [],
             Version = template.Version,
             DateCreated = template.DateCreated,
             UpdatedAt = template.DateUpdated ?? template.DateCreated

@@ -4,7 +4,7 @@ using System.Text;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 
-namespace FormUp.Application.Features.SessionTemplates.Shared;
+namespace FormUp.Application.Domain.Services;
 
 /// <summary>
 /// Hashes the part of a workout a session block can carry, so a block and its source workout can be
