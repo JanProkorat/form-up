@@ -52,8 +52,8 @@ interface Props {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col">
-      <span className="truncate text-meta text-muted-foreground">{label}</span>
+    <div className="flex min-w-0 flex-col justify-between">
+      <span className="text-meta break-words text-muted-foreground">{label}</span>
       <span className="truncate text-body font-bold text-ink">{value}</span>
     </div>
   );
