@@ -4,7 +4,7 @@ import SessionEditorPage from '@/pages/SessionEditorPage';
 import SessionsPage from '@/pages/SessionsPage';
 import { HttpResponse, problem, rfc7807 } from '@/test/msw/handlers';
 import { serveCopySession, serveCreateSession, serveDeleteSession, sessionDetail } from '@/test/msw/sessions';
-import { OTHER_ENGINE, OWN_FULL_BODY, serveSessionsApi, type SessionsApi } from '@/test/sessions';
+import { OTHER_ENGINE, OWN_FULL_BODY, serveSessionEditorApi, serveSessionsApi, type SessionsApi } from '@/test/sessions';
 import { renderWithProviders } from '@/test/render';
 import { useToastStore } from '@/stores/toast';
 
@@ -116,6 +116,7 @@ describe('SessionsPage', () => {
     serveSessionsApi();
     const created = sessionDetail({ templateId: 'c0000000-0000-4000-8000-0000000000aa', name: 'Full body D' });
     const api = serveCreateSession(created);
+    serveSessionEditorApi(created);
     const { user, router } = renderWithProviders(
       [
         { path: '/sessions', element: <SessionsPage /> },
@@ -131,7 +132,7 @@ describe('SessionsPage', () => {
     await user.click(within(drawer).getByRole('button', { name: /^Public/ }));
     await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
 
-    expect(await screen.findByRole('heading', { name: 'Session' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Full body D' })).toBeInTheDocument();
     expect(api.bodies).toEqual([{ name: 'Full body D', difficulty: 'Advanced', visibility: 'Public' }]);
     expect(router.state.location.pathname).toBe('/sessions/c0000000-0000-4000-8000-0000000000aa');
   });

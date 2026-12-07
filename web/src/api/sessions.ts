@@ -10,6 +10,7 @@ import type {
   SessionOwnerTab,
   SessionTemplateDetailResponse,
   SessionTemplateSummaryDto,
+  UpdateSessionTemplateRequest,
   WorkoutFormat,
 } from '@/api/generated';
 
@@ -71,6 +72,11 @@ export async function getSession(templateId: string): Promise<SessionTemplateDet
 /** Creates a session template owned by the caller. */
 export async function createSession(request: CreateSessionTemplateRequest): Promise<SessionTemplateDetailResponse> {
   return apiClient.createSessionTemplateEndpoint(request);
+}
+
+/** Saves a session template in full. The request carries the last-seen `version`; a stale one answers 409. */
+export async function updateSession(templateId: string, request: UpdateSessionTemplateRequest): Promise<SessionTemplateDetailResponse> {
+  return apiClient.updateSessionTemplateEndpoint(templateId, request);
 }
 
 /** Copies a readable session into the caller's own library; the copy is always Private. */
