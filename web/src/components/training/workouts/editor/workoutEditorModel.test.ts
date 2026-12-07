@@ -8,6 +8,8 @@ import {
   draftFromResponse,
   linkWithPrevious,
   moveExercise,
+  patchExercise,
+  patchSet,
   removeExercise,
   repairSupersets,
   setFormatField,
@@ -213,6 +215,25 @@ describe('update request', () => {
     const request = buildUpdateRequest(draftOf(WorkoutFormat.ForTime, [step], { timeCapSeconds: 1200 }), 1);
     expect(request.defaultExercises?.[0]).toMatchObject({ movementType: 'Distance' });
     expect(request.defaultExercises?.[0]?.sets?.[0]).toMatchObject({ distanceMeters: 1000 });
+  });
+
+  it('drops the leftover reps of a step whose measure was switched away from Reps', () => {
+    const base = draftOf(WorkoutFormat.ForTime, [exercise('a', { sets: [{ setNumber: 1, type: SetType.Normal, reps: 10 }] })], { timeCapSeconds: 1200 });
+    const key = base.exercises[0]?.key ?? '';
+    const setKey = base.exercises[0]?.sets[0]?.key ?? '';
+    const asTime = patchSet(patchExercise(base, key, { movementType: MovementType.Time }), key, setKey, { durationSeconds: '90' });
+    const timeSet = buildUpdateRequest(asTime, 1).defaultExercises?.[0]?.sets?.[0];
+    expect(timeSet).toMatchObject({ durationSeconds: 90 });
+    expect(timeSet?.reps).toBeUndefined();
+    expect(timeSet?.repsMax).toBeUndefined();
+    const asDistance = patchSet(patchExercise(base, key, { movementType: MovementType.Distance }), key, setKey, {
+      distanceMeters: '400',
+      durationSeconds: '90',
+    });
+    const distanceSet = buildUpdateRequest(asDistance, 1).defaultExercises?.[0]?.sets?.[0];
+    expect(distanceSet).toMatchObject({ distanceMeters: 400 });
+    expect(distanceSet?.reps).toBeUndefined();
+    expect(distanceSet?.durationSeconds).toBeUndefined();
   });
 
   it('numbers exercises 1..n in list order regardless of the saved order values', () => {

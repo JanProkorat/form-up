@@ -525,16 +525,18 @@ export function buildConfig(format: WorkoutFormat, fields: FormatFieldValues): W
   return config;
 }
 
-function buildSet(set: DraftSet, index: number): CreateWorkoutTemplateSetRequest {
+/** One set; only the target field of the exercise's measure is sent, never a hidden leftover from another measure. */
+function buildSet(set: DraftSet, index: number, movementType: MovementType): CreateWorkoutTemplateSetRequest {
+  const target = MEASURE_TARGET[movementType];
   return {
     setNumber: index + 1,
     type: set.type,
-    reps: numberOrUndefined(set.reps),
-    repsMax: numberOrUndefined(set.repsMax),
+    reps: target === 'reps' ? numberOrUndefined(set.reps) : undefined,
+    repsMax: target === 'reps' ? numberOrUndefined(set.repsMax) : undefined,
     weightKg: numberOrUndefined(set.weightKg),
-    durationSeconds: numberOrUndefined(set.durationSeconds),
+    durationSeconds: target === 'durationSeconds' ? numberOrUndefined(set.durationSeconds) : undefined,
     rpe: numberOrUndefined(set.rpe),
-    distanceMeters: numberOrUndefined(set.distanceMeters),
+    distanceMeters: target === 'distanceMeters' ? numberOrUndefined(set.distanceMeters) : undefined,
     restSeconds: numberOrUndefined(set.restSeconds),
   };
 }
@@ -559,7 +561,7 @@ export function buildUpdateRequest(draft: WorkoutDraft, version: number): Update
       movementType: exercise.movementType,
       format: exercise.format,
       formatConfig: exercise.formatConfig,
-      sets: (capabilities.multiSet ? exercise.sets : exercise.sets.slice(0, 1)).map(buildSet),
+      sets: (capabilities.multiSet ? exercise.sets : exercise.sets.slice(0, 1)).map((set, setIndex) => buildSet(set, setIndex, exercise.movementType)),
     };
     if (capabilities.slots) {
       request.slots = exercise.slots.filter((slot) => slot >= 1 && slot <= total).sort((a, b) => a - b);

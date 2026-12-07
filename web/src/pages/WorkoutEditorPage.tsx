@@ -37,7 +37,8 @@ export default function WorkoutEditorPage() {
     );
   }
 
-  if (workoutQuery.isError) {
+  // A failed background refetch keeps the cached data: keep the editor mounted so unsaved edits survive.
+  if (workoutQuery.isError && workoutQuery.data === undefined) {
     const notFound = getErrorStatus(workoutQuery.error) === 404 || getErrorCode(workoutQuery.error) === 'WORKOUT_TEMPLATE_NOT_FOUND';
     return (
       <div className="flex h-full flex-col gap-4 p-6">

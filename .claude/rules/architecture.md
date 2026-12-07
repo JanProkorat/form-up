@@ -76,13 +76,14 @@ are in the shared library contract. Do not re-enumerate them here — a fifth
 library would leave this copy stale while nothing failed.
 
 `WorkoutTemplate` is the one template document deliberately **outside** it. It
-is keyed on `OwnerTrainerId` with no visibility field, and
-`Features/WorkoutTemplates/` is plain per-owner CRUD with no `Copy*` or
-`Search*` action — a workout block is personal shorthand, so cross-trainer
-sharing has little value. Reusing the library *error shape* (see
+is keyed on `OwnerTrainerId` and has a Private/Public visibility (#2488), but
+the owner-plus-public filter is hand-rolled in
+`Features/WorkoutTemplates/Shared/WorkoutTemplateAccess.cs`, and
+`PublicWorkoutGuard` refuses Public while a workout uses private exercises.
+Reusing the library *error shape* (see
 `Features/WorkoutTemplates/Shared/WorkoutTemplateErrors.cs`) is not contract
-membership. Do not file this asymmetry as an inconsistency, and do not
-"complete" it without a product decision.
+membership. Do not file this asymmetry as an inconsistency, and do not move it
+into `ILibraryDocument` without a product decision.
 
 Being outside the contract is not unique to templates: `SearchFoodsEndpoint`
 and `SearchRecipesEndpoint` hand-roll the same own-plus-public filter without
