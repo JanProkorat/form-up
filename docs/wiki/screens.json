@@ -1166,9 +1166,11 @@
       "endpoints": [
         "GET /training/session-templates/{templateId}",
         "PUT /training/session-templates/{templateId}",
+        "POST /training/session-templates/{templateId}/copy",
         "GET /training/workout-templates",
         "GET /training/workout-templates/{templateId}",
-        "GET /exercises/search"
+        "GET /exercises/search",
+        "GET /exercises/{exerciseId}"
       ],
       "board": "PageSessionEditor",
       "shots": [
