@@ -15,14 +15,35 @@ public class SearchSessionTemplatesRequest
     public string? Search { get; set; }
 
     /// <summary>
-    /// Optional difficulty filter.
+    /// Which sessions to show. Defaults to <see cref="SessionOwnerTab.All"/>.
+    /// </summary>
+    public SessionOwnerTab Owner { get; set; } = SessionOwnerTab.All;
+
+    /// <summary>
+    /// Optional level filter.
     /// </summary>
     public ExerciseDifficulty? Difficulty { get; set; }
 
     /// <summary>
-    /// Optional maximum estimated duration in minutes (inclusive).
+    /// Optional body part filter: sessions with an exercise whose main muscles include it.
     /// </summary>
-    public int? MaxEstimatedDurationMinutes { get; set; }
+    public MuscleGroup? BodyPart { get; set; }
+
+    /// <summary>
+    /// Optional format filter: sessions where any block has this format. Standard also matches
+    /// blocks with no format of their own when the session itself is Standard.
+    /// </summary>
+    public WorkoutFormat? Format { get; set; }
+
+    /// <summary>
+    /// Optional minimum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
+    /// </summary>
+    public int? MinMinutes { get; set; }
+
+    /// <summary>
+    /// Optional maximum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
+    /// </summary>
+    public int? MaxMinutes { get; set; }
 
     /// <summary>
     /// Page number (1-based). Defaults to 1.

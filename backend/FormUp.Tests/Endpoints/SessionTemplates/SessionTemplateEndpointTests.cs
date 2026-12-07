@@ -9,7 +9,6 @@ using FormUp.Application.Features.SessionTemplates.CopySessionTemplate;
 using FormUp.Application.Features.SessionTemplates.DeleteSessionTemplate;
 using FormUp.Application.Features.SessionTemplates.GetSessionTemplate;
 using FormUp.Application.Features.SessionTemplates.SaveSessionTemplateFromPlan;
-using FormUp.Application.Features.SessionTemplates.SearchSessionTemplates;
 using FormUp.Application.Features.SessionTemplates.UpdateSessionTemplate;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Infrastructure;
@@ -71,6 +70,9 @@ public class SessionTemplateEndpointTests : IAsyncLifetime
         var mongoContext = Substitute.For<IMongoContext>();
         mongoContext.SessionTemplates.Returns(_templates);
         mongoContext.TrainingPlans.Returns(_plans);
+        // The Public-content guard reads these two on a Public save.
+        mongoContext.Exercises.Returns(database.GetCollection<Exercise>("exercises"));
+        mongoContext.WorkoutTemplates.Returns(database.GetCollection<WorkoutTemplate>("workoutTemplates"));
         _mongoContext = mongoContext;
     }
 
@@ -201,25 +203,7 @@ public class SessionTemplateEndpointTests : IAsyncLifetime
         ep.HttpContext.Response.StatusCode.Should().Be(404);
     }
 
-    // ── SearchSessionTemplates — visibility filter ────────────────────────────
-
-    [Fact]
-    public async Task SearchSessionTemplates_ReturnsOwnAtAnyVisibilityPlusOthersPublic_NeverOthersPrivate()
-    {
-        var callerId = Guid.NewGuid();
-        var otherId = Guid.NewGuid();
-
-        var ownPrivate = await InsertTemplateAsync(callerId, LibraryVisibility.Private, "Own Private");
-        var ownPublic = await InsertTemplateAsync(callerId, LibraryVisibility.Public, "Own Public");
-        var othersPublic = await InsertTemplateAsync(otherId, LibraryVisibility.Public, "Others Public");
-        await InsertTemplateAsync(otherId, LibraryVisibility.Private, "Others Private");
-
-        var ep = CreateEndpoint<SearchSessionTemplatesEndpoint>(callerId, _mongoContext);
-        await ep.HandleAsync(new SearchSessionTemplatesRequest { Page = 1, PageSize = 20 }, TestContext.Current.CancellationToken);
-
-        ep.Response.Templates.Select(t => t.TemplateId).Should().BeEquivalentTo(
-            [ownPrivate.ExternalId, ownPublic.ExternalId, othersPublic.ExternalId]);
-    }
+    // Search visibility, tabs and counts are proven against the full host in SessionLibraryIntegrationTests.
 
     // ── UpdateSessionTemplate — ownership + Version CAS ───────────────────────
 
@@ -327,7 +311,9 @@ public class SessionTemplateEndpointTests : IAsyncLifetime
         var template = await InsertTemplateAsync(ownerId);
 
         var ep = CreateEndpoint<DeleteSessionTemplateEndpoint>(ownerId, _mongoContext);
-        await ep.HandleAsync(new DeleteSessionTemplateRequest { TemplateId = template.ExternalId }, TestContext.Current.CancellationToken);
+        await ep.HandleAsync(
+            new DeleteSessionTemplateRequest { TemplateId = template.ExternalId, Version = template.Version },
+            TestContext.Current.CancellationToken);
 
         ep.HttpContext.Response.StatusCode.Should().Be(204);
         (await FindByExternalIdAsync(template.ExternalId)).Should().BeNull();

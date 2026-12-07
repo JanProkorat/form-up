@@ -482,6 +482,12 @@ public static class ErrorCodes
     /// <summary>Session template version mismatch (optimistic concurrency).</summary>
     public const string SessionTemplateVersionConflict = "SESSION_TEMPLATE_VERSION_CONFLICT";
 
+    /// <summary>A Public session lists private workouts or exercises that only their owner can open.</summary>
+    public const string SessionTemplateHasPrivateContent = "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT";
+
+    /// <summary>A session block links a source workout that is missing or not readable by the caller.</summary>
+    public const string SessionSourceWorkoutNotFound = "SESSION_SOURCE_WORKOUT_NOT_FOUND";
+
     /// <summary>Nutrition plan template not found, or belongs to another owner and is Private.</summary>
     public const string NutritionPlanTemplateNotFound = "NUTRITION_PLAN_TEMPLATE_NOT_FOUND";
 

@@ -26,16 +26,17 @@ internal sealed class DeleteSessionTemplateEndpoint(IMongoContext mongo)
     {
         Delete("/training/session-templates/{TemplateId}");
         Roles(AppRoles.Trainer);
-        DontCatchExceptions();
         Description(b => b.WithName(nameof(DeleteSessionTemplateEndpoint)));
         Summary(s =>
         {
             s.Summary = "Delete session template";
-            s.Description = "Permanently deletes a session template owned by the calling trainer. Visibility never grants write access.";
-            s.Responses[StatusCodes.Status204NoContent] = "Session template deleted";
-            s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status403Forbidden] = "Readable but owned by another trainer";
-            s.Responses[StatusCodes.Status404NotFound] = "Session template not found, or another owner's private template";
+            s.Description = "Permanently deletes a session template owned by the calling trainer. Takes the expected version as the version query parameter. Visibility never grants write access.";
+            s.Response(StatusCodes.Status204NoContent, "Session template deleted");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Missing or invalid version");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status403Forbidden, "Readable but owned by another trainer");
+            s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "Session template not found, or another owner's private template");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Version conflict: the template was modified by another request");
         });
     }
 
@@ -60,8 +61,23 @@ internal sealed class DeleteSessionTemplateEndpoint(IMongoContext mongo)
             return;
         }
 
-        await mongo.SessionTemplates.DeleteOneAsync(
-            Builders<SessionTemplate>.Filter.Eq(t => t.ExternalId, template.ExternalId), ct);
+        // The denial above runs before the version comparison, so a non-owner learns nothing from the 409.
+        if (template.Version != req.Version)
+        {
+            await this.SendLibraryVersionConflictAsync(SessionTemplateErrors.Denial, ct);
+            return;
+        }
+
+        var deleted = await mongo.SessionTemplates.DeleteOneAsync(
+            Builders<SessionTemplate>.Filter.Eq(t => t.ExternalId, template.ExternalId)
+            & Builders<SessionTemplate>.Filter.Eq(t => t.Version, req.Version),
+            ct);
+
+        if (deleted.DeletedCount == 0)
+        {
+            await this.SendLibraryVersionConflictAsync(SessionTemplateErrors.Denial, ct);
+            return;
+        }
 
         await Send.NoContentAsync(ct);
     }

@@ -1,10 +1,9 @@
 using FastEndpoints;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
-using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Extensions;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data.MongoDb;
-using MongoDB.Driver;
 
 namespace FormUp.Application.Features.WorkoutTemplates.Shared;
 
@@ -34,11 +33,7 @@ internal static class PublicWorkoutGuard
             return false;
         }
 
-        var filter = Builders<Exercise>.Filter.In(e => e.ExternalId, referencedIds)
-            & Builders<Exercise>.Filter.Eq(e => e.IsActive, true)
-            & Builders<Exercise>.Filter.Eq(e => e.Visibility, ExerciseVisibility.Mine);
-
-        var privateIds = (await mongo.Exercises.Find(filter).Project(e => e.ExternalId).ToListAsync(ct)).ToHashSet();
+        var privateIds = await PrivateExerciseLookup.FindPrivateIdsAsync(mongo, referencedIds, ct);
         var copyNames = (copies ?? []).ToDictionary(copy => copy.CopyId, copy => copy.Name);
 
         var offenders = exercises

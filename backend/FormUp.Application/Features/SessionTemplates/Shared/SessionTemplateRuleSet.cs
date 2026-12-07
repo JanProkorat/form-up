@@ -71,7 +71,8 @@ internal static class SessionTemplateRuleSet
         Func<TRequest, WorkoutFormat> format,
         Expression<Func<TRequest, WodConfig?>> formatConfig,
         Expression<Func<TRequest, List<TrainingWorkout>>> workouts,
-        Expression<Func<TRequest, List<SessionExercise>>> standaloneExercises)
+        Expression<Func<TRequest, List<SessionExercise>>> standaloneExercises,
+        Func<TRequest, List<SessionWorkoutSourceInput>> workoutSourcesFunc)
     {
         var estimatedDurationMinutesFunc = estimatedDurationMinutes.Compile();
         var formatConfigFunc = formatConfig.Compile();
@@ -97,15 +98,21 @@ internal static class SessionTemplateRuleSet
         validator.RuleFor(visibility)
             .IsInEnum().WithErrorCode(ErrorCodes.OutOfRange);
 
-        // A template must have at least one workout or standalone exercise — mirrors
-        // UpdateTrainingPlanValidator's session-level rule (#857 phase 3a). Whole-object rule —
-        // there is no single real property to bind PropertyName to here, so WithName is genuinely
-        // required (matching UpdateTrainingPlanValidator's identical pattern), not a workaround
-        // for a lost expression tree.
+        // A session may have no blocks yet: the editor opens on an empty session. Each source link
+        // must point at a block of this request, once, and name a source workout. Whole-object rule,
+        // so WithName is required — there is no single property to bind PropertyName to.
         validator.RuleFor(x => x)
-            .Must(x => workoutsFunc(x).Count > 0 || standaloneExercisesFunc(x).Count > 0)
-            .WithErrorCode(ErrorCodes.WorkoutsRequired)
-            .WithName("Workouts");
+            .Must(x =>
+            {
+                var links = workoutSourcesFunc(x) ?? [];
+                var blockIds = workoutsFunc(x).Select(w => w.WorkoutId).ToHashSet();
+
+                return links.All(l => l.SourceWorkoutId != Guid.Empty && blockIds.Contains(l.WorkoutId))
+                    && links.Select(l => l.WorkoutId).Distinct().Count() == links.Count;
+            })
+            .WithErrorCode(ErrorCodes.OutOfRange)
+            .WithName("WorkoutSources")
+            .WithMessage("Each workout source must name a source workout and match exactly one workout block.");
 
         // No duplicate Order values within the template's workouts.
         validator.RuleFor(workouts)

@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.SessionTemplates.Shared;
 
 namespace FormUp.Application.Features.SessionTemplates.CreateSessionTemplate;
 
@@ -56,6 +57,11 @@ public class CreateSessionTemplateRequest
     /// lists is rejected.
     /// </summary>
     public List<SessionExercise> StandaloneExercises { get; set; } = [];
+
+    /// <summary>
+    /// Links from workout blocks to the library workouts they were copied from. Optional.
+    /// </summary>
+    public List<SessionWorkoutSourceInput> WorkoutSources { get; set; } = [];
 
     /// <summary>
     /// Who can read this template besides the caller. Defaults to
