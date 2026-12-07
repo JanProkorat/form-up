@@ -91,6 +91,16 @@ public class SessionTemplateDetailResponse
     public bool IsOwnedByCurrentUser { get; set; }
 
     /// <summary>
+    /// Exercise snapshots this template keeps after their owner made the exercise private. Owner only; empty otherwise.
+    /// </summary>
+    public List<SessionExerciseCopyDto> ExerciseCopies { get; set; } = [];
+
+    /// <summary>
+    /// Flags telling the owner an exercise or workout change needs a look. Owner only; empty otherwise.
+    /// </summary>
+    public List<SessionAttentionDto> Attention { get; set; } = [];
+
+    /// <summary>
     /// When the template was created.
     /// </summary>
     public DateTime DateCreated { get; set; }
@@ -111,25 +121,32 @@ public class SessionTemplateDetailResponse
     /// <param name="template">The source session template document.</param>
     /// <param name="currentUserId">Id of the authenticated caller.</param>
     /// <returns>A full detail response.</returns>
-    public static SessionTemplateDetailResponse FromDocument(SessionTemplate template, Guid currentUserId) => new()
+    public static SessionTemplateDetailResponse FromDocument(SessionTemplate template, Guid currentUserId)
     {
-        TemplateId = template.ExternalId,
-        Name = template.Name,
-        LocalizedNames = template.LocalizedNames,
-        Description = template.Description,
-        Difficulty = template.Difficulty,
-        EstimatedDurationMinutes = template.EstimatedDurationMinutes,
-        ComputedDurationMinutes = SessionDurationEstimator.ComputedOrEstimate(template),
-        WorkoutSources = (template.WorkoutSources ?? []).Select(SessionWorkoutSourceDto.FromDocument).ToList(),
-        Format = template.Format,
-        FormatConfig = template.FormatConfig,
-        Workouts = template.Workouts,
-        StandaloneExercises = template.StandaloneExercises,
-        AllExercises = template.AllExercises,
-        Visibility = template.Visibility,
-        IsOwnedByCurrentUser = template.OwnerId == currentUserId,
-        DateCreated = template.DateCreated,
-        DateUpdated = template.DateUpdated,
-        Version = template.Version
-    };
+        var isOwn = template.OwnerId == currentUserId;
+
+        return new()
+        {
+            TemplateId = template.ExternalId,
+            Name = template.Name,
+            LocalizedNames = template.LocalizedNames,
+            Description = template.Description,
+            Difficulty = template.Difficulty,
+            EstimatedDurationMinutes = template.EstimatedDurationMinutes,
+            ComputedDurationMinutes = SessionDurationEstimator.ComputedOrEstimate(template),
+            WorkoutSources = (template.WorkoutSources ?? []).Select(SessionWorkoutSourceDto.FromDocument).ToList(),
+            Format = template.Format,
+            FormatConfig = template.FormatConfig,
+            Workouts = template.Workouts,
+            StandaloneExercises = template.StandaloneExercises,
+            AllExercises = template.AllExercises,
+            Visibility = template.Visibility,
+            IsOwnedByCurrentUser = isOwn,
+            ExerciseCopies = isOwn ? (template.ExerciseCopies ?? []).Select(SessionExerciseCopyDto.FromDocument).ToList() : [],
+            Attention = isOwn ? (template.Attention ?? []).Select(SessionAttentionDto.FromDocument).ToList() : [],
+            DateCreated = template.DateCreated,
+            DateUpdated = template.DateUpdated,
+            Version = template.Version
+        };
+    }
 }
