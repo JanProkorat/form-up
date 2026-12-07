@@ -30,18 +30,19 @@ internal sealed class UpdateSessionTemplateEndpoint(
     {
         Put("/training/session-templates/{TemplateId}");
         Roles(AppRoles.Trainer);
-        DontCatchExceptions();
         Description(b => b.WithName(nameof(UpdateSessionTemplateEndpoint)));
         Summary(s =>
         {
             s.Summary = "Update session template";
-            s.Description = "Updates a session template owned by the calling trainer. Visibility grants read access only — writing always requires ownership.";
-            s.Responses[StatusCodes.Status200OK] = "Session template updated";
-            s.Responses[StatusCodes.Status400BadRequest] = "Invalid request body";
-            s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status403Forbidden] = "Readable but owned by another trainer";
-            s.Responses[StatusCodes.Status404NotFound] = "Session template not found, or another owner's private template";
-            s.Responses[StatusCodes.Status409Conflict] = "Stale Version — the template was modified by another request";
+            s.Description = "Updates a session template owned by the calling trainer. Visibility grants read access only — writing always requires ownership. "
+                + "EstimatedDurationMinutes is the coach override: null clears it and the computed minutes show again. "
+                + "A Public session cannot contain private exercises or blocks copied from private workouts.";
+            s.Response<SessionTemplateDetailResponse>(StatusCodes.Status200OK, "Session template updated");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request body");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status403Forbidden, "Readable but owned by another trainer");
+            s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "Session template not found, another owner's private template, or a linked source workout that is missing or not readable");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version, or a Public session containing private exercises or workouts (SESSION_TEMPLATE_HAS_PRIVATE_CONTENT)");
         });
     }
 
@@ -65,21 +66,41 @@ internal sealed class UpdateSessionTemplateEndpoint(
             SessionTemplateErrors.Denial,
             req.Version,
             guard,
-            mutate: (template, _) =>
+            mutate: async (template, mutateCt) =>
             {
+                // Runs only after the ownership guard, so neither response below can leak
+                // anything to a caller who may not write this template.
+                var sources = await this.ResolveOrRespondAsync(
+                    mongo, trainerId, req.Workouts, req.WorkoutSources, template.WorkoutSources ?? [], mutateCt);
+
+                if (sources is null)
+                {
+                    return false;
+                }
+
+                if (req.Visibility == LibraryVisibility.Public
+                    && await this.TryRefusePrivateContentAsync(
+                        mongo, req.Workouts, req.StandaloneExercises, sources, mutateCt))
+                {
+                    return false;
+                }
+
                 template.Name = req.Name;
                 template.LocalizedNames = req.LocalizedNames;
                 template.Description = req.Description;
                 template.Difficulty = req.Difficulty;
                 template.EstimatedDurationMinutes = req.EstimatedDurationMinutes;
+                template.ComputedDurationMinutes = SessionDurationEstimator.EstimateMinutes(
+                    req.Format, req.FormatConfig, req.Workouts, req.StandaloneExercises);
                 template.Format = req.Format;
                 template.FormatConfig = req.FormatConfig;
                 template.Workouts = req.Workouts;
                 template.StandaloneExercises = req.StandaloneExercises;
+                template.WorkoutSources = sources;
                 template.Visibility = req.Visibility;
                 template.DateUpdated = timeProvider.GetUtcNow().UtcDateTime;
                 template.Version += 1;
-                return Task.FromResult(true);
+                return true;
             },
             ct);
 

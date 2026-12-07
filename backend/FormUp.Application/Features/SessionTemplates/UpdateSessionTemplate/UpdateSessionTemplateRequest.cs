@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.SessionTemplates.Shared;
 
 namespace FormUp.Application.Features.SessionTemplates.UpdateSessionTemplate;
 
@@ -58,6 +59,12 @@ public class UpdateSessionTemplateRequest
     /// verbatim.
     /// </summary>
     public List<SessionExercise> StandaloneExercises { get; set; } = [];
+
+    /// <summary>
+    /// Links from workout blocks to the library workouts they were copied from. A block missing
+    /// here loses its link.
+    /// </summary>
+    public List<SessionWorkoutSourceInput> WorkoutSources { get; set; } = [];
 
     /// <summary>
     /// Updated visibility.

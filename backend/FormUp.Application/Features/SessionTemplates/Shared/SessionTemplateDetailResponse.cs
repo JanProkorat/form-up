@@ -34,9 +34,19 @@ public class SessionTemplateDetailResponse
     public ExerciseDifficulty Difficulty { get; set; }
 
     /// <summary>
-    /// Estimated total duration of the session in minutes.
+    /// Coach-set duration override in minutes; null when the coach has not set one.
     /// </summary>
     public int? EstimatedDurationMinutes { get; set; }
+
+    /// <summary>
+    /// Duration computed from the blocks, in whole minutes. Shown when there is no override.
+    /// </summary>
+    public int ComputedDurationMinutes { get; set; }
+
+    /// <summary>
+    /// Source links of the workout blocks copied from library workouts.
+    /// </summary>
+    public List<SessionWorkoutSourceDto> WorkoutSources { get; set; } = [];
 
     /// <summary>
     /// Session-level workout format / scoring methodology.
@@ -109,6 +119,8 @@ public class SessionTemplateDetailResponse
         Description = template.Description,
         Difficulty = template.Difficulty,
         EstimatedDurationMinutes = template.EstimatedDurationMinutes,
+        ComputedDurationMinutes = SessionDurationEstimator.ComputedOrEstimate(template),
+        WorkoutSources = (template.WorkoutSources ?? []).Select(SessionWorkoutSourceDto.FromDocument).ToList(),
         Format = template.Format,
         FormatConfig = template.FormatConfig,
         Workouts = template.Workouts,

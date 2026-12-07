@@ -61,11 +61,26 @@ public class SessionTemplate : ILibraryDocument
     public ExerciseDifficulty Difficulty { get; set; }
 
     /// <summary>
-    /// Estimated total duration of the session in minutes.
+    /// Coach-set override of the session duration in minutes. Null means "use
+    /// <see cref="ComputedDurationMinutes"/>".
     /// </summary>
     [BsonElement("estimatedDurationMinutes")]
     [BsonIgnoreIfNull]
     public int? EstimatedDurationMinutes { get; set; }
+
+    /// <summary>
+    /// Duration computed from the blocks on every write, stored so the time filter runs in the
+    /// database. Absent on documents written before it existed.
+    /// </summary>
+    [BsonElement("computedDurationMinutes")]
+    [BsonIgnoreIfNull]
+    public int? ComputedDurationMinutes { get; set; }
+
+    /// <summary>
+    /// Links from workout blocks to the library workouts they were copied from.
+    /// </summary>
+    [BsonElement("workoutSources")]
+    public List<SessionWorkoutSource> WorkoutSources { get; set; } = [];
 
     /// <summary>
     /// Session-level workout format / scoring methodology.

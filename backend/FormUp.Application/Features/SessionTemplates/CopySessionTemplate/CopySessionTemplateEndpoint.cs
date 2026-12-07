@@ -41,9 +41,9 @@ internal sealed class CopySessionTemplateEndpoint(IMongoContext mongo, TimeProvi
         {
             s.Summary = "Copy session template";
             s.Description = "Clones any readable session template (own, or another owner's public template) into a new Private template owned by the caller, with a fresh identifier. Leaves the source untouched.";
-            s.Responses[StatusCodes.Status201Created] = "Copy created";
-            s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status404NotFound] = "Source template not found, or another owner's private template";
+            s.Response<SessionTemplateDetailResponse>(StatusCodes.Status201Created, "Copy created (always Private, so the public-content guard cannot apply)");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "Source template not found, or another owner's private template");
         });
     }
 
@@ -77,10 +77,21 @@ internal sealed class CopySessionTemplateEndpoint(IMongoContext mongo, TimeProvi
             Description = source.Description,
             Difficulty = source.Difficulty,
             EstimatedDurationMinutes = source.EstimatedDurationMinutes,
+            ComputedDurationMinutes = SessionDurationEstimator.ComputedOrEstimate(source),
             Format = source.Format,
             FormatConfig = source.FormatConfig,
             Workouts = source.Workouts,
             StandaloneExercises = source.StandaloneExercises,
+            WorkoutSources = (source.WorkoutSources ?? [])
+                .Select(link => new SessionWorkoutSource
+                {
+                    WorkoutId = link.WorkoutId,
+                    SourceWorkoutId = link.SourceWorkoutId,
+                    SourceWorkoutName = link.SourceWorkoutName,
+                    SourceContentHash = link.SourceContentHash,
+                    IsChanged = link.IsChanged
+                })
+                .ToList(),
             Visibility = LibraryVisibility.Private,
             DateCreated = timeProvider.GetUtcNow().UtcDateTime,
             Version = 1
