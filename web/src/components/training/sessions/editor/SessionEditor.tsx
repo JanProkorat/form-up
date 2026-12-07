@@ -7,6 +7,7 @@ import { Info, Layers } from 'lucide-react';
 import type { SessionTemplateDetailResponse } from '@/api/generated';
 import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
+import SessionAttentionBanner from '@/components/training/sessions/editor/SessionAttentionBanner';
 import SessionBlocks from '@/components/training/sessions/editor/SessionBlocks';
 import SessionEditorHeader from '@/components/training/sessions/editor/SessionEditorHeader';
 import SessionInfoPanel from '@/components/training/sessions/editor/SessionInfoPanel';
@@ -31,7 +32,7 @@ import { WorkoutLeaveDialog } from '@/components/training/workouts/editor/Workou
 import { readLibraryDrag, readRowDrag } from '@/components/training/workouts/editor/workout-editor-drag';
 import { moveExercise, type ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
 import { Button } from '@/components/ui/button';
-import { useCopySession, useLibraryWorkoutLoader, useUpdateSession } from '@/hooks/useSessionsQueries';
+import { useCopySession, useDismissSessionAttention, useLibraryWorkoutLoader, useUpdateSession } from '@/hooks/useSessionsQueries';
 import { useUnsavedChangesBlocker } from '@/hooks/useUnsavedChangesBlocker';
 import { showApiError } from '@/lib/api-errors';
 
@@ -69,6 +70,7 @@ export default function SessionEditor({ session, onReload }: Props) {
 
   const updateMutation = useUpdateSession();
   const copyMutation = useCopySession();
+  const dismissAttention = useDismissSessionAttention();
   const loadWorkout = useLibraryWorkoutLoader();
 
   const issues = useMemo(() => validateSession(doc), [doc]);
@@ -295,7 +297,17 @@ export default function SessionEditor({ session, onReload }: Props) {
                 {saveError}
               </p>
             )}
-            {/* Mount point: the attention banner renders here, above the blocks. */}
+            {!readOnly && (
+              <SessionAttentionBanner
+                notes={session.attention ?? []}
+                dismissing={dismissAttention.isPending}
+                onDismiss={() =>
+                  dismissAttention.mutate(templateId, {
+                    onError: (error) => showApiError(error, 'sessionsPage.attention.dismissFailed'),
+                  })
+                }
+              />
+            )}
             <SessionBlocks
               draft={doc}
               readOnly={readOnly}

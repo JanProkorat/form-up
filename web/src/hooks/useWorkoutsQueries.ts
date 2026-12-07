@@ -12,6 +12,7 @@ import {
 import {
   WorkoutOwnerTab,
   type CreateWorkoutTemplateRequest,
+  type PublicSessionResolution,
   type UpdateWorkoutTemplateRequest,
   type WorkoutTemplateResponse,
 } from '@/api/generated';
@@ -90,12 +91,15 @@ export function useCreateWorkout() {
   });
 }
 
-/** Saves a workout in full and refetches every workout list, count and detail. The caller maps a 409 / 400 error code. */
+/**
+ * Saves a workout in full and refetches every workout list, count and detail, and the sessions a resolved private
+ * switch changed. The caller maps a 409 / 400 error code.
+ */
 export function useUpdateWorkout() {
   return useApiMutation(
     ({ templateId, request }: { templateId: string; request: UpdateWorkoutTemplateRequest }) =>
       updateWorkout(templateId, request),
-    { invalidateKeys: [['workouts']] },
+    { invalidateKeys: [['workouts'], ['sessions']] },
   );
 }
 
@@ -123,17 +127,23 @@ export function useDismissWorkoutAttention() {
   });
 }
 
-/** Deletes a workout with its version sent as `?version=N`. The caller maps the error code and refetches on a conflict. */
+/**
+ * Deletes a workout with its version sent as `?version=N`, plus the sessions prompt's choice when there is one. The
+ * caller maps the error code and refetches on a conflict.
+ */
 export function useDeleteWorkout() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ templateId, version }: { templateId: string; version: number }) => deleteWorkout(templateId, version),
+    mutationFn: ({ templateId, version, resolution }: { templateId: string; version: number; resolution?: PublicSessionResolution }) =>
+      deleteWorkout(templateId, version, resolution),
     onSuccess: (_data, { templateId }) => {
       // Skip the deleted workout's own detail: nothing observes it here, and a refetch would 404.
       queryClient.invalidateQueries({
         queryKey: ['workouts'],
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === templateId),
       });
+      // Sessions that linked the workout were unlinked or lost the block.
+      queryClient.invalidateQueries({ queryKey: ['sessions'] });
     },
   });
 }

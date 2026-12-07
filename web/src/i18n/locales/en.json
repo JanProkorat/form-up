@@ -3963,7 +3963,9 @@
     "COACH_ACCOUNT_DISABLE_ENDED": "Disabling has already ended, so it can’t be undone. Add a role to reactivate your account.",
     "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "This plan template no longer exists.",
     "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "You can only change your own plan templates.",
-    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "This plan template was changed elsewhere. Reload it to see the latest version."
+    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "This plan template was changed elsewhere. Reload it to see the latest version.",
+    "WORKOUT_USED_IN_PUBLIC_SESSION": "Your public sessions use this workout. Save again and choose what happens to them.",
+    "WORKOUT_USED_IN_SESSIONS": "Your sessions use this workout. Delete again and choose what happens to them."
   },
   "nutritionGoals": {
     "title": "Goals & Macros",
@@ -4473,7 +4475,14 @@
         "otherCoaches": "Other trainers who already use this exercise keep a copy of it in their workouts.",
         "makePrivate": "Make them My library",
         "remove": "Remove from all workouts",
-        "cancel": "Edit the workouts first"
+        "cancel": "Edit the workouts first",
+        "titleSessions": "Your public workouts or sessions use this exercise",
+        "descriptionSessions": "\"{{name}}\" is becoming private, but these public workouts and sessions of yours use it. Choose what happens to them.",
+        "sessions": "Public sessions using this exercise",
+        "otherCoachesSessions": "Other trainers who already use this exercise keep a copy of it in their workouts and sessions.",
+        "makePrivateSessions": "Make them My library",
+        "removeSessions": "Remove from all workouts and sessions",
+        "cancelSessions": "Edit them first"
       },
       "deleteWorkoutsDialog": {
         "title": "Your workouts use this exercise",
@@ -4483,7 +4492,14 @@
         "keepCopy": "Keep a copy in my workouts",
         "keepCopyHint": "Public workouts become private.",
         "remove": "Remove from all workouts",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "titleSessions": "Your workouts or sessions use this exercise",
+        "descriptionSessions": "\"{{name}}\" is about to be deleted, but these workouts and sessions of yours use it. Choose what happens to them.",
+        "sessions": "Sessions using this exercise",
+        "keepCopySessions": "Keep a copy in my workouts and sessions",
+        "keepCopyHintSessions": "Public workouts and sessions become private.",
+        "removeSessions": "Remove from all workouts and sessions",
+        "cancelSessions": "Cancel"
       },
       "media": {
         "section": "Video & picture",
@@ -4750,6 +4766,18 @@
         "nameTooLong": "The name can have at most 200 characters.",
         "descriptionTooLong": "The description can have at most 2000 characters.",
         "estimateInvalid": "The estimated time must be a whole number of minutes above zero."
+      }
+    },
+    "attention": {
+      "pill": "Needs attention",
+      "dismissFailed": "Couldn't dismiss the notes. Please try again.",
+      "banner": {
+        "copied": "\"{{name}}\" is no longer available to you. This session keeps a copy of it.",
+        "madePrivate": "This session moved to My library because it holds a copy of \"{{name}}\".",
+        "removed": "\"{{name}}\" was removed from this session.",
+        "workoutUnlinked": "The workout \"{{name}}\" is no longer available to you. Its block stays in this session, no longer linked to it.",
+        "other": "Something in this session changed: \"{{name}}\".",
+        "dismiss": "Dismiss"
       }
     }
   },
@@ -5064,6 +5092,27 @@
         "rest": "Rest must be between 0 and 600 seconds.",
         "exerciseNoteTooLong": "An exercise note can have at most 1000 characters.",
         "goalTooLong": "A goal can have at most 60 characters."
+      }
+    },
+    "sessionsDialog": {
+      "public": "Public",
+      "madePrivate": {
+        "title": "Your public sessions use this workout",
+        "description": "\"{{name}}\" is becoming private, but these public sessions of yours use it. Choose what happens to them.",
+        "sessions": "Public sessions using this workout",
+        "hint": "Other trainers who use this workout keep its exercises in their sessions, no longer linked to it.",
+        "keep": "Make them My library",
+        "remove": "Remove from all sessions",
+        "cancel": "Edit the sessions first"
+      },
+      "deleted": {
+        "title": "Your sessions use this workout",
+        "description": "\"{{name}}\" is about to be deleted, but these sessions of yours use it. Choose what happens to them.",
+        "sessions": "Sessions using this workout",
+        "hint": "Keeping the block leaves its exercises in the session, no longer linked to the workout. Public sessions become private.",
+        "keep": "Keep the block in my sessions",
+        "remove": "Remove from all sessions",
+        "cancel": "Cancel"
       }
     }
   },

@@ -3962,7 +3962,9 @@
     "COACH_ACCOUNT_DISABLE_ENDED": "Die Deaktivierung ist bereits beendet und kann nicht rückgängig gemacht werden. Fügen Sie eine Rolle hinzu, um Ihr Konto zu reaktivieren.",
     "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "Diese Planvorlage existiert nicht mehr.",
     "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Planvorlagen ändern.",
-    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "Diese Planvorlage wurde an anderer Stelle geändert. Laden Sie sie neu, um die aktuelle Version zu sehen."
+    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "Diese Planvorlage wurde an anderer Stelle geändert. Laden Sie sie neu, um die aktuelle Version zu sehen.",
+    "WORKOUT_USED_IN_PUBLIC_SESSION": "Ihre öffentlichen Einheiten verwenden dieses Workout. Speichern Sie erneut und legen Sie fest, was mit ihnen geschieht.",
+    "WORKOUT_USED_IN_SESSIONS": "Ihre Einheiten verwenden dieses Workout. Löschen Sie es erneut und legen Sie fest, was mit ihnen geschieht."
   },
   "nutritionGoals": {
     "title": "Ziele & Makros",
@@ -4472,7 +4474,14 @@
         "otherCoaches": "Andere Trainer, die diese Übung bereits verwenden, behalten eine Kopie davon in ihren Workouts.",
         "makePrivate": "In Meine Bibliothek verschieben",
         "remove": "Aus allen Workouts entfernen",
-        "cancel": "Workouts zuerst bearbeiten"
+        "cancel": "Workouts zuerst bearbeiten",
+        "titleSessions": "Ihre öffentlichen Workouts oder Einheiten verwenden diese Übung",
+        "descriptionSessions": "„{{name}}“ wird privat, aber diese öffentlichen Workouts und Einheiten von Ihnen verwenden die Übung. Legen Sie fest, was mit ihnen geschieht.",
+        "sessions": "Öffentliche Einheiten mit dieser Übung",
+        "otherCoachesSessions": "Andere Trainer, die diese Übung bereits verwenden, behalten eine Kopie davon in ihren Workouts und Einheiten.",
+        "makePrivateSessions": "In Meine Bibliothek verschieben",
+        "removeSessions": "Aus allen Workouts und Einheiten entfernen",
+        "cancelSessions": "Zuerst bearbeiten"
       },
       "deleteWorkoutsDialog": {
         "title": "Ihre Workouts verwenden diese Übung",
@@ -4482,7 +4491,14 @@
         "keepCopy": "Kopie in meinen Workouts behalten",
         "keepCopyHint": "Öffentliche Workouts werden privat.",
         "remove": "Aus allen Workouts entfernen",
-        "cancel": "Abbrechen"
+        "cancel": "Abbrechen",
+        "titleSessions": "Ihre Workouts oder Einheiten verwenden diese Übung",
+        "descriptionSessions": "Die Übung „{{name}}“ soll gelöscht werden, aber diese Workouts und Einheiten von Ihnen verwenden sie. Legen Sie fest, was mit ihnen geschieht.",
+        "sessions": "Einheiten mit dieser Übung",
+        "keepCopySessions": "Kopie in meinen Workouts und Einheiten behalten",
+        "keepCopyHintSessions": "Öffentliche Workouts und Einheiten werden privat.",
+        "removeSessions": "Aus allen Workouts und Einheiten entfernen",
+        "cancelSessions": "Abbrechen"
       },
       "media": {
         "section": "Video & Bild",
@@ -4749,6 +4765,18 @@
         "nameTooLong": "Der Name darf höchstens 200 Zeichen lang sein.",
         "descriptionTooLong": "Die Beschreibung darf höchstens 2000 Zeichen lang sein.",
         "estimateInvalid": "Die geschätzte Dauer muss eine ganze Zahl von Minuten über null sein."
+      }
+    },
+    "attention": {
+      "pill": "Braucht Aufmerksamkeit",
+      "dismissFailed": "Die Hinweise konnten nicht ausgeblendet werden. Bitte versuchen Sie es erneut.",
+      "banner": {
+        "copied": "Die Übung „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Diese Einheit behält eine Kopie davon.",
+        "madePrivate": "Diese Einheit wurde in Meine Bibliothek verschoben, weil sie eine Kopie der Übung „{{name}}“ enthält.",
+        "removed": "Die Übung „{{name}}“ wurde aus dieser Einheit entfernt.",
+        "workoutUnlinked": "Das Workout „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Sein Block bleibt in dieser Einheit, nicht mehr damit verknüpft.",
+        "other": "In dieser Einheit hat sich etwas geändert: „{{name}}“.",
+        "dismiss": "Ausblenden"
       }
     }
   },
@@ -5063,6 +5091,27 @@
         "rest": "Die Pause muss zwischen 0 und 600 Sekunden liegen.",
         "exerciseNoteTooLong": "Eine Übungsnotiz darf höchstens 1000 Zeichen lang sein.",
         "goalTooLong": "Ein Ziel darf höchstens 60 Zeichen lang sein."
+      }
+    },
+    "sessionsDialog": {
+      "public": "Öffentlich",
+      "madePrivate": {
+        "title": "Ihre öffentlichen Einheiten verwenden dieses Workout",
+        "description": "„{{name}}“ wird privat, aber diese öffentlichen Einheiten von Ihnen verwenden es. Legen Sie fest, was mit ihnen geschieht.",
+        "sessions": "Öffentliche Einheiten mit diesem Workout",
+        "hint": "Andere Trainer, die dieses Workout verwenden, behalten seine Übungen in ihren Einheiten, nicht mehr damit verknüpft.",
+        "keep": "In Meine Bibliothek verschieben",
+        "remove": "Aus allen Einheiten entfernen",
+        "cancel": "Einheiten zuerst bearbeiten"
+      },
+      "deleted": {
+        "title": "Ihre Einheiten verwenden dieses Workout",
+        "description": "Das Workout „{{name}}“ soll gelöscht werden, aber diese Einheiten von Ihnen verwenden es. Legen Sie fest, was mit ihnen geschieht.",
+        "sessions": "Einheiten mit diesem Workout",
+        "hint": "Wenn Sie den Block behalten, bleiben seine Übungen in der Einheit, nicht mehr mit dem Workout verknüpft. Öffentliche Einheiten werden privat.",
+        "keep": "Block in meinen Einheiten behalten",
+        "remove": "Aus allen Einheiten entfernen",
+        "cancel": "Abbrechen"
       }
     }
   },

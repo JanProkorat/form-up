@@ -139,3 +139,21 @@ export function sessionConflict(errorCode: string, extra: Record<string, unknown
     { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
   );
 }
+
+export interface DismissedSession {
+  templateId: string;
+  contentType: string | null;
+  body: string;
+}
+
+/** Serves POST .../session-templates/:id/attention/dismiss and records what arrived; `responder` can fail a call, otherwise 204. */
+export function serveDismissSessionAttention(responder?: (call: number) => Response | undefined): DismissedSession[] {
+  const posts: DismissedSession[] = [];
+  server.use(
+    http.post(apiUrl('/training/session-templates/:templateId/attention/dismiss'), async ({ request, params }) => {
+      posts.push({ templateId: String(params.templateId), contentType: request.headers.get('Content-Type'), body: await request.text() });
+      return responder?.(posts.length) ?? new HttpResponse(null, { status: 204 });
+    }),
+  );
+  return posts;
+}

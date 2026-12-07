@@ -70,28 +70,36 @@ function summaryOf(detail: ExerciseDetail, overrides: Partial<ExerciseSummary>):
   };
 }
 
-/** The 409 a private switch gets while the caller's own Public workouts use the exercise; `workouts` may be left out or broken to test the fallback. */
-export function exerciseUsedInPublicWorkout(workouts?: unknown): Response {
+/**
+ * The 409 a private switch gets while the caller's own Public workouts or sessions use the exercise; `workouts` may be
+ * left out or broken to test the fallback.
+ */
+export function exerciseUsedInPublicWorkout(workouts?: unknown, sessions?: unknown): Response {
   return HttpResponse.json(
     {
       status: 409,
       title: 'Problem',
       errorCode: 'EXERCISE_USED_IN_PUBLIC_WORKOUT',
       publicWorkouts: workouts,
+      publicSessions: sessions,
       resolutions: ['MakeWorkoutsPrivate', 'RemoveFromWorkouts'],
     },
     { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
   );
 }
 
-/** The 409 a delete gets while the caller's own workouts use the exercise; `workouts` may be left out or broken to test the fallback. */
-export function exerciseUsedInWorkouts(workouts?: unknown): Response {
+/**
+ * The 409 a delete gets while the caller's own workouts or sessions use the exercise; `workouts` may be left out or
+ * broken to test the fallback.
+ */
+export function exerciseUsedInWorkouts(workouts?: unknown, sessions?: unknown): Response {
   return HttpResponse.json(
     {
       status: 409,
       title: 'Problem',
       errorCode: 'EXERCISE_USED_IN_WORKOUTS',
       workouts,
+      sessions,
       resolutions: ['MakeWorkoutsPrivate', 'RemoveFromWorkouts'],
     },
     { status: 409, headers: { 'Content-Type': 'application/problem+json' } },

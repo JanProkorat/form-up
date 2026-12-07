@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
 import { DragDropProvider } from '@dnd-kit/react';
 import { Dumbbell, Info } from 'lucide-react';
-import type { WorkoutTemplateResponse } from '@/api/generated';
+import type { PublicSessionResolution, WorkoutTemplateResponse } from '@/api/generated';
+import type { PublicSessionRef } from '@/components/training/exercises/ExerciseDrawerModel';
 import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
@@ -12,6 +13,8 @@ import WorkoutAttentionBanner from '@/components/training/workouts/editor/Workou
 import WorkoutEditorHeader, { WorkoutLeaveDialog } from '@/components/training/workouts/editor/WorkoutEditorHeader';
 import WorkoutInfoPanel, { type TagsControl } from '@/components/training/workouts/editor/WorkoutInfoPanel';
 import WorkoutMain from '@/components/training/workouts/editor/WorkoutMain';
+import WorkoutSessionsDialog from '@/components/training/workouts/WorkoutSessionsDialog';
+import { publicSessionsOf } from '@/components/training/workouts/workoutSessionsErrors';
 import { LIST_ID, readLibraryDrag, readRowDrag } from '@/components/training/workouts/editor/workout-editor-drag';
 import {
   addExercise,
@@ -93,6 +96,9 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
   const [conflict, setConflict] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
+  // The own Public sessions that block a private switch; set means the choice prompt is open.
+  const [sessionsPrompt, setSessionsPrompt] = useState<PublicSessionRef[] | null>(null);
+  const [resolving, setResolving] = useState<PublicSessionResolution | null>(null);
   const [sideTab, setSideTab] = useState<SideTab>(() => (!readOnly && (workout.defaultExercises?.length ?? 0) === 0 ? 'library' : 'info'));
 
   const updateMutation = useUpdateWorkout();
@@ -120,7 +126,8 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
     [],
   );
 
-  async function save() {
+  /** Saves the draft; `resolution` answers the sessions prompt, so a resend never asks again. */
+  async function save(resolution?: PublicSessionResolution) {
     if (issues.length > 0) {
       setShowErrors(true);
       setSaveError(t(issues[0]?.messageKey ?? 'workoutsPage.editor.errors.saveFailed'));
@@ -130,7 +137,10 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
     setSaveError(null);
     setShowErrors(false);
     try {
-      const saved = await updateMutation.mutateAsync({ templateId, request: buildUpdateRequest(sent, version) });
+      const saved = await updateMutation.mutateAsync({
+        templateId,
+        request: { ...buildUpdateRequest(sent, version), publicSessionResolution: resolution },
+      });
       setVersion(saved.version ?? version + 1);
       setSavedSignature(draftSignature(sent));
       setConflict(false);
@@ -138,6 +148,11 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
       const codes = errorCodes(error);
       if (codes.includes(CONFLICT_CODE)) {
         setConflict(true);
+        return;
+      }
+      const sessions = resolution === undefined ? publicSessionsOf(error) : null;
+      if (sessions) {
+        setSessionsPrompt(sessions);
         return;
       }
       if (codes.includes(PRIVATE_EXERCISES_CODE)) {
@@ -151,6 +166,17 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
       }
       const known = codes.find((code) => t(`apiErrors.${code}`, { defaultValue: '' }) !== '');
       setSaveError(known ? t(`apiErrors.${known}`) : t('workoutsPage.editor.errors.saveFailed'));
+    }
+  }
+
+  /** Sends the same save again, now with the coach's choice for their Public sessions. */
+  async function resolveSessions(resolution: PublicSessionResolution) {
+    setResolving(resolution);
+    try {
+      await save(resolution);
+    } finally {
+      setResolving(null);
+      setSessionsPrompt(null);
     }
   }
 
@@ -321,6 +347,16 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
           </div>
         </div>
       </div>
+
+      <WorkoutSessionsDialog
+        open={sessionsPrompt !== null}
+        mode="madePrivate"
+        workoutName={draft.name.trim() || (workout.name ?? '')}
+        sessions={sessionsPrompt ?? []}
+        resolving={resolving}
+        onResolve={(resolution) => void resolveSessions(resolution)}
+        onCancel={() => setSessionsPrompt(null)}
+      />
 
       <WorkoutLeaveDialog blocker={blocker} />
     </DragDropProvider>

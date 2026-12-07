@@ -3,6 +3,7 @@ import {
   copySession,
   createSession,
   deleteSession,
+  dismissSessionAttention,
   getSession,
   listSessions,
   updateSession,
@@ -93,5 +94,12 @@ export function useDeleteSession() {
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === templateId),
       });
     },
+  });
+}
+
+/** Clears the attention notes of a session and refetches the lists and the detail that carry them. */
+export function useDismissSessionAttention() {
+  return useApiMutation((templateId: string) => dismissSessionAttention(templateId), {
+    invalidateKeys: [['sessions']],
   });
 }

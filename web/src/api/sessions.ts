@@ -2,6 +2,7 @@
  * Sessions API module. Wraps the NSwag-generated session-template endpoints; the types come from `@/api/generated`.
  */
 import { apiClient } from '@/api/client';
+import { postEmptyJson } from '@/api/empty-body';
 import type {
   CreateSessionTemplateRequest,
   ExerciseDifficulty,
@@ -87,4 +88,9 @@ export async function copySession(templateId: string): Promise<SessionTemplateDe
 /** Deletes one of the caller's own sessions. Needs the last-seen version, sent as `?version=N`. */
 export async function deleteSession(templateId: string, version: number): Promise<void> {
   await apiClient.deleteSessionTemplateEndpoint(templateId, version);
+}
+
+/** Clears a session's attention notes. Bodyless by design, so it goes out with an explicit `{}` JSON body. */
+export async function dismissSessionAttention(templateId: string): Promise<void> {
+  await postEmptyJson(`/training/session-templates/${encodeURIComponent(templateId)}/attention/dismiss`);
 }

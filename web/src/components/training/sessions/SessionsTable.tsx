@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { MoreHorizontal } from 'lucide-react';
 import type { SessionTemplateSummaryDto } from '@/api/generated';
 import MuscleChip from '@/components/training/exercises/MuscleChip';
+import { AttentionPill } from '@/components/training/workouts/WorkoutParts';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -82,6 +83,10 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
                     <span className="truncate text-meta text-muted-foreground">
                       {t('sessionsPage.by', { name: session.ownerName })}
                     </span>
+                  )}
+                  {/* An exercise or workout change the owner has not handled yet; the list sends notes to the owner only. */}
+                  {(session.attention?.length ?? 0) > 0 && (
+                    <AttentionPill label={t('sessionsPage.attention.pill')} className="mt-1" />
                   )}
                 </div>
               </TableCell>

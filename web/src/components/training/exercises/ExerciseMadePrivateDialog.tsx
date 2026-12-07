@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { PublicWorkoutResolution } from '@/api/generated';
+import UsageLinkList from '@/components/training/UsageLinkList';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import type { PublicWorkoutRef } from '@/components/training/exercises/ExerciseDrawerModel';
+import type { PublicSessionRef, PublicWorkoutRef } from '@/components/training/exercises/ExerciseDrawerModel';
 
 /** `madePrivate`: the exercise is becoming private. `deleted`: it is being deleted. */
 export type ExerciseWorkoutPromptMode = 'madePrivate' | 'deleted';
@@ -16,6 +16,8 @@ interface Props {
   exerciseName: string;
   /** The caller's workouts that use the exercise: Public ones only in `madePrivate`, Public and Private in `deleted`. */
   workouts: (PublicWorkoutRef & { isPublic?: boolean })[];
+  /** The caller's sessions that use the exercise, picked the same way as `workouts`. */
+  sessions?: (PublicSessionRef & { isPublic?: boolean })[];
   /** The choice being sent, or null while the prompt waits for one. Both choices are locked while one is in flight. */
   resolving: PublicWorkoutResolution | null;
   onResolve: (resolution: PublicWorkoutResolution) => void;
@@ -24,14 +26,15 @@ interface Props {
 }
 
 /**
- * Asks what happens to the caller's own Public workouts when an exercise they use becomes private. The workouts open
- * in a new tab so the coach can look at them without losing the drawer.
+ * Asks what happens to the caller's own workouts and sessions when an exercise they use becomes private or is deleted.
+ * The server applies the same choice to both.
  */
 export default function ExerciseMadePrivateDialog({
   open,
   mode = 'madePrivate',
   exerciseName,
   workouts,
+  sessions = [],
   resolving,
   onResolve,
   onCancel,
@@ -40,6 +43,10 @@ export default function ExerciseMadePrivateDialog({
   const busy = resolving !== null;
   const deleted = mode === 'deleted';
   const copy = deleted ? 'exercisesPage.drawer.deleteWorkoutsDialog' : 'exercisesPage.drawer.madePrivateDialog';
+  // Sessions in the list switch every line to the "workouts and sessions" wording.
+  const key = (name: string) => `${copy}.${name}${sessions.length > 0 ? 'Sessions' : ''}`;
+  const bothLists = workouts.length > 0 && sessions.length > 0;
+  const publicLabel = deleted ? t(`${copy}.public`) : undefined;
 
   return (
     <Dialog
@@ -52,40 +59,38 @@ export default function ExerciseMadePrivateDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t(`${copy}.title`)}</DialogTitle>
-          <DialogDescription>{t(`${copy}.description`, { name: exerciseName })}</DialogDescription>
+          <DialogTitle>{t(key('title'))}</DialogTitle>
+          <DialogDescription>{t(key('description'), { name: exerciseName })}</DialogDescription>
         </DialogHeader>
 
-        <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto" aria-label={t(`${copy}.workouts`)}>
-          {workouts.map((workout) => (
-            <li key={workout.workoutId} className="flex items-center gap-2">
-              <Link
-                to={`/workouts/${encodeURIComponent(workout.workoutId)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex max-w-full items-center gap-1.5 text-body font-semibold text-ink underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <span className="truncate">{workout.name}</span>
-                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-              </Link>
-              {deleted && workout.isPublic && (
-                <span className="shrink-0 rounded-md bg-tag-chip px-2 py-0.5 text-meta font-semibold text-tag-chip-foreground">
-                  {t(`${copy}.public`)}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+        <UsageLinkList
+          label={t(`${copy}.workouts`)}
+          showLabel={bothLists}
+          publicLabel={publicLabel}
+          links={workouts.map((workout) => ({
+            id: workout.workoutId,
+            name: workout.name,
+            to: `/workouts/${encodeURIComponent(workout.workoutId)}`,
+            isPublic: workout.isPublic,
+          }))}
+        />
+        <UsageLinkList
+          label={t(`${copy}.sessions`)}
+          showLabel={bothLists}
+          publicLabel={publicLabel}
+          links={sessions.map((session) => ({
+            id: session.sessionId,
+            name: session.name,
+            to: `/sessions/${encodeURIComponent(session.sessionId)}`,
+            isPublic: session.isPublic,
+          }))}
+        />
 
-        {deleted ? (
-          <p className="text-body text-muted-foreground">{t(`${copy}.keepCopyHint`)}</p>
-        ) : (
-          <p className="text-body text-muted-foreground">{t('exercisesPage.drawer.madePrivateDialog.otherCoaches')}</p>
-        )}
+        <p className="text-body text-muted-foreground">{t(deleted ? key('keepCopyHint') : key('otherCoaches'))}</p>
 
         <DialogFooter className="sm:flex-wrap">
           <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
-            {t(`${copy}.cancel`)}
+            {t(key('cancel'))}
           </Button>
           <Button
             type="button"
@@ -94,11 +99,11 @@ export default function ExerciseMadePrivateDialog({
             onClick={() => onResolve(PublicWorkoutResolution.RemoveFromWorkouts)}
           >
             {resolving === PublicWorkoutResolution.RemoveFromWorkouts && <Loader2 className="animate-spin" aria-hidden="true" />}
-            {t(`${copy}.remove`)}
+            {t(key('remove'))}
           </Button>
           <Button type="button" disabled={busy} onClick={() => onResolve(PublicWorkoutResolution.MakeWorkoutsPrivate)}>
             {resolving === PublicWorkoutResolution.MakeWorkoutsPrivate && <Loader2 className="animate-spin" aria-hidden="true" />}
-            {t(deleted ? `${copy}.keepCopy` : `${copy}.makePrivate`)}
+            {t(deleted ? key('keepCopy') : key('makePrivate'))}
           </Button>
         </DialogFooter>
       </DialogContent>

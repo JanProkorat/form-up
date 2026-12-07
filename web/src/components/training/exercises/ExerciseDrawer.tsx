@@ -25,7 +25,10 @@ import {
   valuesFromDetail,
   type ExerciseFormValues,
   type MediaSlot,
+  type ExerciseUsage,
+  type PublicSessionRef,
   type PublicWorkoutRef,
+  type SessionUsingRef,
   type WorkoutUsingExercise,
   workoutsUsingExerciseOf,
 } from '@/components/training/exercises/ExerciseDrawerModel';
@@ -153,11 +156,11 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  // The own Public workouts that block the private switch; set means the choice prompt is open.
-  const [prompt, setPrompt] = useState<PublicWorkoutRef[] | null>(null);
+  // The own Public workouts and sessions that block the private switch; set means the choice prompt is open.
+  const [prompt, setPrompt] = useState<ExerciseUsage<PublicWorkoutRef, PublicSessionRef> | null>(null);
   const [resolving, setResolving] = useState<PublicWorkoutResolution | null>(null);
-  // The own workouts that block a delete; set means the delete-mode prompt is open.
-  const [deletePrompt, setDeletePrompt] = useState<WorkoutUsingExercise[] | null>(null);
+  // The own workouts and sessions that block a delete; set means the delete-mode prompt is open.
+  const [deletePrompt, setDeletePrompt] = useState<ExerciseUsage<WorkoutUsingExercise, SessionUsingRef> | null>(null);
   const [deleteResolving, setDeleteResolving] = useState<PublicWorkoutResolution | null>(null);
 
   const detail = detailQuery.data;
@@ -635,7 +638,8 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
       <ExerciseMadePrivateDialog
         open={prompt !== null}
         exerciseName={name}
-        workouts={prompt ?? []}
+        workouts={prompt?.workouts ?? []}
+        sessions={prompt?.sessions ?? []}
         resolving={resolving}
         onResolve={(resolution) => void resolvePrompt(resolution)}
         onCancel={() => setPrompt(null)}
@@ -645,7 +649,8 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
         mode="deleted"
         open={deletePrompt !== null}
         exerciseName={name}
-        workouts={deletePrompt ?? []}
+        workouts={deletePrompt?.workouts ?? []}
+        sessions={deletePrompt?.sessions ?? []}
         resolving={deleteResolving}
         onResolve={(resolution) => void resolveDeletePrompt(resolution)}
         onCancel={() => setDeletePrompt(null)}
