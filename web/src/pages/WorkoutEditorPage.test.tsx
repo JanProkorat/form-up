@@ -90,6 +90,29 @@ describe('WorkoutEditorPage', () => {
     });
   });
 
+  describe('a failed background refetch', () => {
+    it('keeps the editor, the edited value and the leave guard', async () => {
+      let fail = false;
+      serveWorkoutEditorApi(detail());
+      server.use(
+        http.get(apiUrl('/training/workout-templates/:templateId'), () => (fail ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(detail()))),
+      );
+      const { user, router, queryClient } = renderEditor();
+
+      const name = await screen.findByRole('textbox', { name: /^Name/ });
+      await user.type(name, ' edited');
+      fail = true;
+      await queryClient.refetchQueries({ queryKey: ['workouts', 'detail'] });
+      await waitFor(() => expect(queryClient.getQueryState(['workouts', 'detail', 'b0000000-0000-4000-8000-000000000009'])?.status).toBe('error'));
+
+      expect(screen.queryByText("Couldn't load this workout.")).not.toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('Upper push B edited');
+      await user.click(screen.getByRole('button', { name: 'Back to workouts' }));
+      expect(await screen.findByText('Leave without saving?')).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe(ROUTE);
+    });
+  });
+
   describe('read-only workout of another trainer', () => {
     it('offers no save, visibility, library or editing, but still takes tags', async () => {
       const api = serveWorkoutEditorApi(detail({ isOwn: false, visibility: LibraryVisibility.Public }));
@@ -117,8 +140,9 @@ describe('WorkoutEditorPage', () => {
   });
 
   describe('saving', () => {
-    it('sends Sets & reps with rep ranges, supersets, rest defaults and the version', async () => {
-      const api = serveWorkoutEditorApi(detail({ restBetweenSetsSeconds: 90, restBetweenExercisesSeconds: 120 }));
+    // The request shape per format is proven in workoutEditorModel.test.ts; here only that the UI edits reach it.
+    it('saves one request with the edits made in the UI and the loaded version', async () => {
+      const api = serveWorkoutEditorApi(detail({ restBetweenSetsSeconds: 90 }));
       const { user } = renderEditor();
 
       await user.type(await screen.findByRole('textbox', { name: 'Bench, set 1: reps up to' }), '8');
@@ -130,18 +154,9 @@ describe('WorkoutEditorPage', () => {
 
       await waitFor(() => expect(api.updates.bodies).toHaveLength(1));
       const body = api.updates.bodies[0];
-      expect(body).toMatchObject({
-        version: 4,
-        defaultFormat: 'Standard',
-        restBetweenSetsSeconds: 75,
-        restBetweenExercisesSeconds: 120,
-        visibility: 'Private',
-      });
-      expect(body?.defaultExercises?.map((item) => [item.order, item.supersetGroup, item.slots])).toEqual([
-        [1, 1, undefined],
-        [2, 1, undefined],
-      ]);
-      expect(body?.defaultExercises?.[0]?.sets?.[0]).toMatchObject({ reps: 6, repsMax: 8, weightKg: 80 });
+      expect(body).toMatchObject({ version: 4, restBetweenSetsSeconds: 75 });
+      expect(body?.defaultExercises?.map((item) => item.supersetGroup)).toEqual([1, 1]);
+      expect(body?.defaultExercises?.[0]?.sets?.[0]).toMatchObject({ repsMax: 8 });
       await waitFor(() => expect(screen.getByTestId('save-status')).toHaveTextContent('Saved'));
     });
 
@@ -160,17 +175,11 @@ describe('WorkoutEditorPage', () => {
       expect(api.updates.bodies.map((body) => body.version)).toEqual([4, 5]);
     });
 
-    it('leaves rest defaults, supersets and slots out of an AMRAP and keeps its time cap', async () => {
+    it('sends an edited AMRAP time cap in seconds', async () => {
       const api = serveWorkoutEditorApi(
         detail({
           defaultFormat: WorkoutFormat.AMRAP,
           defaultFormatConfig: { timeCapSeconds: 720 },
-          restBetweenSetsSeconds: 90,
-          restBetweenExercisesSeconds: 60,
-          defaultExercises: [
-            exercise('Bench', { order: 1, supersetGroup: 1, slots: [1] }),
-            exercise('Row', { order: 2, supersetGroup: 1 }),
-          ],
         }),
       );
       const { user } = renderEditor();
@@ -184,12 +193,9 @@ describe('WorkoutEditorPage', () => {
       await waitFor(() => expect(api.updates.bodies).toHaveLength(1));
       const body = api.updates.bodies[0];
       expect(body).toMatchObject({ defaultFormat: 'AMRAP', defaultFormatConfig: { timeCapSeconds: 900 } });
-      expect(body?.restBetweenSetsSeconds).toBeUndefined();
-      expect(body?.restBetweenExercisesSeconds).toBeUndefined();
-      expect(body?.defaultExercises?.every((item) => item.supersetGroup === undefined && item.slots === undefined)).toBe(true);
     });
 
-    it('sends a For time step with its measure and target', async () => {
+    it('sends a For time step with the measure and target picked in the UI', async () => {
       const api = serveWorkoutEditorApi(
         detail({
           defaultFormat: WorkoutFormat.ForTime,
@@ -207,7 +213,6 @@ describe('WorkoutEditorPage', () => {
       const step = api.updates.bodies[0]?.defaultExercises?.[0];
       expect(step).toMatchObject({ movementType: 'Distance' });
       expect(step?.sets?.[0]).toMatchObject({ distanceMeters: 800 });
-      expect(api.updates.bodies[0]?.defaultFormatConfig).toEqual({ timeCapSeconds: 1200 });
     });
 
     it('lets each EMOM minute go to one exercise and sends the picked minutes as slots', async () => {
@@ -305,13 +310,8 @@ describe('WorkoutEditorPage', () => {
       expect(await screen.findByRole('textbox', { name: 'Goal for Air bike' })).toHaveAttribute('maxlength', '60');
     });
 
-    it('strips what the new format does not allow when the format is switched', async () => {
-      const api = serveWorkoutEditorApi(
-        detail({
-          restBetweenSetsSeconds: 90,
-          defaultExercises: [exercise('Bench', { order: 1, supersetGroup: 1 }), exercise('Row', { order: 2, supersetGroup: 1 })],
-        }),
-      );
+    it('hides the rest defaults and saves the new format when the format is switched', async () => {
+      const api = serveWorkoutEditorApi(detail({ restBetweenSetsSeconds: 90 }));
       const { user } = renderEditor();
 
       await user.click(await screen.findByRole('button', { name: 'AMRAP' }));
@@ -319,10 +319,7 @@ describe('WorkoutEditorPage', () => {
       await save(user);
 
       await waitFor(() => expect(api.updates.bodies).toHaveLength(1));
-      const body = api.updates.bodies[0];
-      expect(body?.restBetweenSetsSeconds).toBeUndefined();
-      expect(body?.defaultExercises?.every((item) => item.supersetGroup === undefined)).toBe(true);
-      expect(body?.defaultFormatConfig).toEqual({ timeCapSeconds: 720 });
+      expect(api.updates.bodies[0]).toMatchObject({ defaultFormat: 'AMRAP', defaultFormatConfig: { timeCapSeconds: 720 } });
     });
 
     it('adds a library exercise with + and saves it with default sets', async () => {
