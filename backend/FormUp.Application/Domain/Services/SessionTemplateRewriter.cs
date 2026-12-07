@@ -81,6 +81,13 @@ internal static class SessionTemplateRewriter
             Builders<SessionTemplate>.Filter.Eq("exercises.exerciseExternalId", id));
     }
 
+    /// <summary>Filter matching sessions with a block linked to any of the workouts.</summary>
+    /// <param name="workoutIds">Public ids of the library workouts; must not be empty.</param>
+    internal static FilterDefinition<SessionTemplate> LinksAnyWorkout(IEnumerable<Guid> workoutIds) =>
+        Builders<SessionTemplate>.Filter.Or(workoutIds.Select(id =>
+            Builders<SessionTemplate>.Filter.Eq(
+                "workoutSources.sourceWorkoutId", new BsonBinaryData(id, GuidRepresentation.Standard))));
+
     // Documents written before Version existed carry no element and read back as 1.
     private static FilterDefinition<SessionTemplate> VersionFilter(Guid sessionId, int readVersion)
     {

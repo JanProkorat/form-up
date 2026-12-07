@@ -21,7 +21,11 @@ public static class ExerciseTestHelpers
         var sessions = new ExerciseSessionCopier(
             mongo, notifications, TimeProvider.System, NullLogger<ExerciseSessionCopier>.Instance);
 
-        return (new ExerciseWorkoutCopier(mongo, notifications, sessions, NullLogger<ExerciseWorkoutCopier>.Instance), sessions);
+        var unlinker = new SessionWorkoutUnlinker(
+            mongo, notifications, TimeProvider.System, NullLogger<SessionWorkoutUnlinker>.Instance);
+
+        return (new ExerciseWorkoutCopier(
+            mongo, notifications, sessions, unlinker, NullLogger<ExerciseWorkoutCopier>.Instance), sessions);
     }
 
     /// <summary>

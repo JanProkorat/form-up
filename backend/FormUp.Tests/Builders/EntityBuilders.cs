@@ -1763,6 +1763,17 @@ public static class WorkoutFixtures
         Sets = [],
     };
 
+    /// <summary>Builds a full-replace workout update body.</summary>
+    public static object WorkoutUpdate(
+        string name, int version, object[] rows, string visibility, string? sessionResolution = null) => new
+    {
+        Name = name,
+        Version = version,
+        DefaultExercises = rows,
+        Visibility = visibility,
+        PublicSessionResolution = sessionResolution,
+    };
+
     /// <summary>Builds a full-replace exercise update body.</summary>
     public static object ExerciseUpdate(
         int version, string visibility, string? resolution = null, string name = "Renamed fixture exercise") => new

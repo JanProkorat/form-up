@@ -16,5 +16,9 @@ public class DeleteWorkoutTemplateValidator : Validator<DeleteWorkoutTemplateReq
         RuleFor(x => x.TemplateId).NotEmpty();
 
         RuleFor(x => x.Version).GreaterThanOrEqualTo(1);
+
+        RuleFor(x => x.PublicSessionResolution)
+            .IsInEnum()
+            .When(x => x.PublicSessionResolution.HasValue);
     }
 }
