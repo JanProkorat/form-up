@@ -3755,6 +3755,8 @@
     "SESSION_TEMPLATE_VERSION_CONFLICT": "This session was changed elsewhere. The list has been refreshed — try again.",
     "SESSION_TEMPLATE_NOT_OWNED": "You can only change your own sessions.",
     "SESSION_TEMPLATE_NOT_FOUND": "This session no longer exists.",
+    "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT": "A public session can only contain shared workouts and exercises. Remove the private ones or make them shared, then save again.",
+    "SESSION_SOURCE_WORKOUT_NOT_FOUND": "A workout this session was built from is gone or no longer shared with you. Remove that block, then save again.",
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "This workout was changed elsewhere. The list has been refreshed — try again.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "A public workout can only contain shared exercises. Remove the private exercises or make them shared, then save again.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "You can only change your own workouts.",
@@ -4651,7 +4653,103 @@
     },
     "editor": {
       "back": "Back to sessions",
-      "title": "Session"
+      "title": "Session",
+      "loadError": "Couldn't load this session.",
+      "notFound": {
+        "title": "Session not found",
+        "body": "It may have been deleted, or it is not shared with you."
+      },
+      "header": {
+        "untitled": "Untitled session",
+        "approx": "~{{count, number}} min",
+        "undo": "Undo",
+        "redo": "Redo",
+        "save": "Save"
+      },
+      "status": {
+        "saving": "Saving…",
+        "unsaved": "Unsaved changes",
+        "saved": "Saved"
+      },
+      "panel": {
+        "tabs": "Side panel",
+        "info": "Session info",
+        "library": "Library",
+        "collapse": "Collapse panel",
+        "expand": "Expand panel",
+        "open": "Open {{name}}"
+      },
+      "info": {
+        "name": "Session name",
+        "description": "Description",
+        "level": "Level",
+        "estimated": "Estimated time",
+        "auto": "Auto",
+        "min": "min",
+        "estimatedHint": "Worked out from the blocks. Type a number to override it.",
+        "estimatedSet": "Set by you. The blocks add up to about {{count}} min.",
+        "backToAuto": "Back to auto"
+      },
+      "summary": {
+        "title": "Session summary",
+        "blocks": "Blocks",
+        "exercises": "Exercises",
+        "formats": "Formats"
+      },
+      "library": {
+        "tabs": "Library",
+        "workouts": "Workouts",
+        "exercises": "Exercises",
+        "search": "Search workouts…",
+        "workoutsHint": "Drag a workout in as its own block. It's copied, so changes here don't touch your library workout.",
+        "exercisesHint": "Drag an exercise in as its own block, or press +.",
+        "loadError": "Couldn't load the workouts.",
+        "emptyWorkouts": "No workouts found.",
+        "add": "Add {{name}}",
+        "drag": "Drag {{name}}",
+        "exercisesShort": "{{count}} ex"
+      },
+      "blocks": {
+        "label": "Block {{letter}}: {{name}}",
+        "reorder": "Reorder block {{letter}}",
+        "edit": "Edit block {{letter}}",
+        "remove": "Remove block {{letter}}",
+        "workout": "Workout",
+        "workoutFrom": "Workout · {{name}}",
+        "exercise": "Exercise",
+        "changed": "Changed for this session",
+        "drop": "Drop a workout or an exercise here",
+        "rest": "rest {{seconds}} s",
+        "score": "Score: {{score}}"
+      },
+      "empty": {
+        "title": "Build the session",
+        "body": "Drag workouts and exercises from the library. Each one becomes a block — A, B, C — in the order the client does them.",
+        "browseWorkouts": "Browse workouts",
+        "browseExercises": "Browse exercises",
+        "readOnly": "This session has no blocks yet."
+      },
+      "readOnly": {
+        "note": "This session belongs to another trainer. You can look at it, but only its author can change it. Copy it to your library to edit your own version.",
+        "copy": "Copy to my library"
+      },
+      "conflict": {
+        "message": "This session was changed elsewhere since you opened it. Your edits are still here, but they can't be saved over the newer version.",
+        "reload": "Discard my edits and reload"
+      },
+      "errors": {
+        "saveFailed": "Couldn't save the session. Check the fields and try again.",
+        "addWorkoutFailed": "Couldn't add the workout. Please try again.",
+        "privateLead": "A public session can only contain shared workouts and exercises. Remove these or make them shared, then save again:",
+        "privateWorkouts": "Workouts: {{names}}.",
+        "privateExercises": "Exercises: {{names}}."
+      },
+      "validation": {
+        "nameRequired": "Enter a name for the session.",
+        "nameTooLong": "The name can have at most 200 characters.",
+        "descriptionTooLong": "The description can have at most 2000 characters.",
+        "estimateInvalid": "The estimated time must be a whole number of minutes above zero."
+      }
     }
   },
   "workoutsPage": {

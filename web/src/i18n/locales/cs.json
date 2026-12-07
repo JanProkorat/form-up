@@ -3909,6 +3909,8 @@
     "SESSION_TEMPLATE_VERSION_CONFLICT": "Tato jednotka se mezitím změnila jinde. Seznam jsme obnovili — zkuste to znovu.",
     "SESSION_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní jednotky.",
     "SESSION_TEMPLATE_NOT_FOUND": "Tato jednotka už neexistuje.",
+    "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT": "Veřejná jednotka může obsahovat jen sdílené workouty a cviky. Odeberte soukromé nebo je nasdílejte a pak uložte znovu.",
+    "SESSION_SOURCE_WORKOUT_NOT_FOUND": "Workout, ze kterého jednotka vznikla, už neexistuje nebo s vámi není sdílený. Odeberte ten blok a pak uložte znovu.",
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Seznam jsme obnovili — zkuste to znovu.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Veřejný workout může obsahovat jen sdílené cviky. Odeberte soukromé cviky nebo je nasdílejte a pak uložte znovu.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
@@ -4815,7 +4817,103 @@
     },
     "editor": {
       "back": "Zpět na jednotky",
-      "title": "Tréninková jednotka"
+      "title": "Tréninková jednotka",
+      "loadError": "Tuto jednotku se nepodařilo načíst.",
+      "notFound": {
+        "title": "Jednotka nenalezena",
+        "body": "Mohla být smazána, nebo s vámi není sdílená."
+      },
+      "header": {
+        "untitled": "Jednotka bez názvu",
+        "approx": "~{{count, number}} min",
+        "undo": "Zpět",
+        "redo": "Znovu",
+        "save": "Uložit"
+      },
+      "status": {
+        "saving": "Ukládám…",
+        "unsaved": "Neuložené změny",
+        "saved": "Uloženo"
+      },
+      "panel": {
+        "tabs": "Boční panel",
+        "info": "Info o jednotce",
+        "library": "Knihovna",
+        "collapse": "Sbalit panel",
+        "expand": "Rozbalit panel",
+        "open": "Otevřít {{name}}"
+      },
+      "info": {
+        "name": "Název jednotky",
+        "description": "Popis",
+        "level": "Úroveň",
+        "estimated": "Odhadovaný čas",
+        "auto": "Auto",
+        "min": "min",
+        "estimatedHint": "Dopočítá se z bloků. Číslo, které napíšete, ho přepíše.",
+        "estimatedSet": "Nastavili jste ho sami. Bloky dohromady dávají zhruba {{count}} min.",
+        "backToAuto": "Zpět na automatiku"
+      },
+      "summary": {
+        "title": "Souhrn jednotky",
+        "blocks": "Bloky",
+        "exercises": "Cviky",
+        "formats": "Formáty"
+      },
+      "library": {
+        "tabs": "Knihovna",
+        "workouts": "Workouty",
+        "exercises": "Cviky",
+        "search": "Hledat workouty…",
+        "workoutsHint": "Workout přetáhněte jako samostatný blok. Zkopíruje se, takže změny tady se workoutu v knihovně nedotknou.",
+        "exercisesHint": "Cvik přetáhněte jako samostatný blok, nebo stiskněte +.",
+        "loadError": "Workouty se nepodařilo načíst.",
+        "emptyWorkouts": "Žádné workouty.",
+        "add": "Přidat {{name}}",
+        "drag": "Přetáhnout {{name}}",
+        "exercisesShort": "{{count}} cv."
+      },
+      "blocks": {
+        "label": "Blok {{letter}}: {{name}}",
+        "reorder": "Změnit pořadí bloku {{letter}}",
+        "edit": "Upravit blok {{letter}}",
+        "remove": "Odebrat blok {{letter}}",
+        "workout": "Workout",
+        "workoutFrom": "Workout · {{name}}",
+        "exercise": "Cvik",
+        "changed": "Upraveno pro tuto jednotku",
+        "drop": "Sem přetáhněte workout nebo cvik",
+        "rest": "pauza {{seconds}} s",
+        "score": "Skóre: {{score}}"
+      },
+      "empty": {
+        "title": "Sestavte jednotku",
+        "body": "Přetáhněte workouty a cviky z knihovny. Každý se stane blokem — A, B, C — v pořadí, v jakém je klient dělá.",
+        "browseWorkouts": "Procházet workouty",
+        "browseExercises": "Procházet cviky",
+        "readOnly": "Tato jednotka zatím nemá žádné bloky."
+      },
+      "readOnly": {
+        "note": "Tato jednotka patří jinému trenérovi. Můžete si ji prohlédnout, ale měnit ji může jen její autor. Zkopírujte si ji do knihovny a upravujte vlastní verzi.",
+        "copy": "Kopírovat do mé knihovny"
+      },
+      "conflict": {
+        "message": "Tato jednotka se od otevření změnila jinde. Vaše úpravy tu zůstávají, ale nejdou uložit přes novější verzi.",
+        "reload": "Zahodit moje úpravy a načíst znovu"
+      },
+      "errors": {
+        "saveFailed": "Jednotku se nepodařilo uložit. Zkontrolujte pole a zkuste to znovu.",
+        "addWorkoutFailed": "Workout se nepodařilo přidat. Zkuste to znovu.",
+        "privateLead": "Veřejná jednotka může obsahovat jen sdílené workouty a cviky. Odeberte tyto položky nebo je nasdílejte a uložte znovu:",
+        "privateWorkouts": "Workouty: {{names}}.",
+        "privateExercises": "Cviky: {{names}}."
+      },
+      "validation": {
+        "nameRequired": "Zadejte název jednotky.",
+        "nameTooLong": "Název může mít nejvýše 200 znaků.",
+        "descriptionTooLong": "Popis může mít nejvýše 2000 znaků.",
+        "estimateInvalid": "Odhadovaný čas musí být celé číslo minut větší než nula."
+      }
     }
   },
   "workoutsPage": {

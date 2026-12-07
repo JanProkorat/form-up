@@ -21,10 +21,12 @@ interface Props {
   readOnly: boolean;
   invalid: ReadonlySet<string>;
   edit: (update: (draft: WorkoutDraft) => WorkoutDraft) => void;
+  /** Leaves out the upper bound of a rep range, for lists that refuse ranges (session blocks). */
+  hideRepsMax?: boolean;
 }
 
 /** The planned sets of one Sets & reps exercise: type, the measure's target (reps or a range, time, distance), weight, RPE, rest. */
-export default function SetTable({ exercise, readOnly, invalid, edit }: Props) {
+export default function SetTable({ exercise, readOnly, invalid, edit, hideRepsMax = false }: Props) {
   const { t } = useTranslation();
   const target = MEASURE_TARGET[exercise.movementType];
   const targetKey = exercise.movementType === MovementType.Time ? 'time' : exercise.movementType === MovementType.Distance ? 'distance' : 'reps';
@@ -76,16 +78,20 @@ export default function SetTable({ exercise, readOnly, invalid, edit }: Props) {
                   invalid={bad('reps')}
                   onChange={(value) => patch(set, { reps: value })}
                 />
-                <span className="text-muted-foreground" aria-hidden="true">
-                  –
-                </span>
-                <UnitInput
-                  label={label('repsMax')}
-                  value={set.repsMax}
-                  disabled={readOnly}
-                  invalid={bad('repsMax')}
-                  onChange={(value) => patch(set, { repsMax: value })}
-                />
+                {!hideRepsMax && (
+                  <>
+                    <span className="text-muted-foreground" aria-hidden="true">
+                      –
+                    </span>
+                    <UnitInput
+                      label={label('repsMax')}
+                      value={set.repsMax}
+                      disabled={readOnly}
+                      invalid={bad('repsMax')}
+                      onChange={(value) => patch(set, { repsMax: value })}
+                    />
+                  </>
+                )}
               </div>
             ) : target === 'durationSeconds' ? (
               <UnitInput

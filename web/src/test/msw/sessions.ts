@@ -8,6 +8,7 @@ import {
   WorkoutFormat,
   type CreateSessionTemplateRequest,
   type SessionTemplateDetailResponse,
+  type UpdateSessionTemplateRequest,
 } from '@/api/generated';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
@@ -81,4 +82,60 @@ export function serveDeleteSession(responder?: (call: number) => Response | unde
     }),
   );
   return { requests };
+}
+
+/** Serves GET /training/session-templates/:id with one fixed session. */
+export function serveSessionDetail(detail: SessionTemplateDetailResponse = sessionDetail()) {
+  server.use(http.get(apiUrl('/training/session-templates/:templateId'), () => HttpResponse.json(detail)));
+}
+
+export interface UpdateSessionApi {
+  /** The body of every update request, in order. */
+  bodies: UpdateSessionTemplateRequest[];
+}
+
+/**
+ * Serves PUT /training/session-templates/:id. `responder` can fail a call; otherwise the saved session is answered
+ * with the sent blocks and links and the version one higher than the one sent.
+ */
+export function serveUpdateSession(
+  base: SessionTemplateDetailResponse = sessionDetail(),
+  responder?: (call: number) => Response | undefined,
+): UpdateSessionApi {
+  const bodies: UpdateSessionTemplateRequest[] = [];
+  server.use(
+    http.put(apiUrl('/training/session-templates/:templateId'), async ({ request }) => {
+      const body = (await request.json()) as UpdateSessionTemplateRequest;
+      bodies.push(body);
+      const failed = responder?.(bodies.length);
+      if (failed) {
+        return failed;
+      }
+      const saved: SessionTemplateDetailResponse = {
+        ...base,
+        name: body.name,
+        description: body.description,
+        difficulty: body.difficulty,
+        estimatedDurationMinutes: body.estimatedDurationMinutes,
+        visibility: body.visibility,
+        localizedNames: body.localizedNames,
+        format: body.format,
+        formatConfig: body.formatConfig,
+        workouts: body.workouts,
+        standaloneExercises: body.standaloneExercises,
+        workoutSources: (body.workoutSources ?? []).map((link) => ({ ...link, sourceWorkoutName: 'Source', isChanged: false })),
+        version: (body.version ?? 0) + 1,
+      };
+      return HttpResponse.json(saved);
+    }),
+  );
+  return { bodies };
+}
+
+/** A 409 the way the update endpoint sends a coded conflict: the code sits at the top-level `errorCode`. */
+export function sessionConflict(errorCode: string, extra: Record<string, unknown> = {}): Response {
+  return HttpResponse.json(
+    { status: 409, title: 'Conflict', errorCode, ...extra },
+    { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+  );
 }

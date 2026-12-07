@@ -9,10 +9,16 @@ import {
   WorkoutFormat,
   type SearchSessionTemplatesResponse,
   type SearchSessionTemplatesTabCounts,
+  type SessionTemplateDetailResponse,
   type SessionTemplateSummaryDto,
+  type WorkoutTemplateResponse,
 } from '@/api/generated';
+import { serveExercisesApi } from '@/test/exercises';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
+import { serveSessionDetail, serveUpdateSession, type UpdateSessionApi } from '@/test/msw/sessions';
+import { serveWorkoutDetail } from '@/test/msw/workouts';
 import { server } from '@/test/msw/server';
+import { serveWorkoutsApi } from '@/test/workouts';
 
 export function sessionItem(overrides: Partial<SessionTemplateSummaryDto> = {}): SessionTemplateSummaryDto {
   return {
@@ -102,4 +108,33 @@ export function serveSessionsApi({
     }),
   );
   return { requests };
+}
+
+export interface SessionEditorApi {
+  updates: UpdateSessionApi;
+}
+
+interface EditorOptions {
+  /** The full detail the library answers with when a workout is added as a block. */
+  libraryWorkout?: WorkoutTemplateResponse;
+  /** Fails or answers a save; see `serveUpdateSession`. */
+  updateResponder?: (call: number) => Response | undefined;
+}
+
+/**
+ * Serves everything the session editor page asks for: the session, the workout and exercise libraries of its side
+ * panel, the full detail of the library workout a test adds, and the update. Record what the page sends through the
+ * returned handle.
+ */
+export function serveSessionEditorApi(
+  detail: SessionTemplateDetailResponse,
+  { libraryWorkout, updateResponder }: EditorOptions = {},
+): SessionEditorApi {
+  serveSessionDetail(detail);
+  serveWorkoutsApi();
+  serveExercisesApi();
+  if (libraryWorkout) {
+    serveWorkoutDetail(libraryWorkout);
+  }
+  return { updates: serveUpdateSession(detail, updateResponder) };
 }

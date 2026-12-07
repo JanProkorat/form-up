@@ -5,9 +5,11 @@ import {
   deleteSession,
   getSession,
   listSessions,
+  updateSession,
   type ListSessionsParams,
 } from '@/api/sessions';
-import type { CreateSessionTemplateRequest } from '@/api/generated';
+import { getWorkout } from '@/api/workouts';
+import type { CreateSessionTemplateRequest, UpdateSessionTemplateRequest, WorkoutTemplateResponse } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
 import { SESSION_TIME_BOUNDS, type SessionListFilters } from '@/hooks/useSessionListParams';
 
@@ -50,6 +52,26 @@ export function useCreateSession() {
   return useApiMutation((request: CreateSessionTemplateRequest) => createSession(request), {
     invalidateKeys: [['sessions']],
   });
+}
+
+/** Saves a session in full and refetches its detail and the session lists. */
+export function useUpdateSession() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ templateId, request }: { templateId: string; request: UpdateSessionTemplateRequest }) =>
+      updateSession(templateId, request),
+    onSuccess: (_data, { templateId }) => {
+      void queryClient.invalidateQueries({ queryKey: ['sessions', 'detail', templateId] });
+      void queryClient.invalidateQueries({ queryKey: ['sessions', 'list'] });
+    },
+  });
+}
+
+/** Loads one library workout in full, for copying into a session block. Always fresh: a block is a snapshot. */
+export function useLibraryWorkoutLoader(): (workoutId: string) => Promise<WorkoutTemplateResponse> {
+  const queryClient = useQueryClient();
+  return (workoutId) =>
+    queryClient.fetchQuery({ queryKey: ['workouts', 'detail', workoutId], queryFn: () => getWorkout(workoutId), staleTime: 0 });
 }
 
 /** Copies a session into the caller's library and refetches every session list. */

@@ -3754,6 +3754,8 @@
     "SESSION_TEMPLATE_VERSION_CONFLICT": "Diese Einheit wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
     "SESSION_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Einheiten ändern.",
     "SESSION_TEMPLATE_NOT_FOUND": "Diese Einheit existiert nicht mehr.",
+    "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT": "Eine öffentliche Einheit darf nur geteilte Workouts und Übungen enthalten. Entfernen Sie die privaten oder geben Sie sie frei und speichern Sie dann erneut.",
+    "SESSION_SOURCE_WORKOUT_NOT_FOUND": "Ein Workout, aus dem diese Einheit aufgebaut wurde, existiert nicht mehr oder ist nicht mehr mit Ihnen geteilt. Entfernen Sie diesen Block und speichern Sie dann erneut.",
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Dieses Workout wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Ein öffentliches Workout darf nur geteilte Übungen enthalten. Entfernen Sie die privaten Übungen oder geben Sie sie frei und speichern Sie dann erneut.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Workouts ändern.",
@@ -4650,7 +4652,103 @@
     },
     "editor": {
       "back": "Zurück zu den Einheiten",
-      "title": "Einheit"
+      "title": "Einheit",
+      "loadError": "Diese Einheit konnte nicht geladen werden.",
+      "notFound": {
+        "title": "Einheit nicht gefunden",
+        "body": "Sie wurde möglicherweise gelöscht oder nicht mit Ihnen geteilt."
+      },
+      "header": {
+        "untitled": "Einheit ohne Namen",
+        "approx": "~{{count, number}} Min.",
+        "undo": "Rückgängig",
+        "redo": "Wiederholen",
+        "save": "Speichern"
+      },
+      "status": {
+        "saving": "Speichert…",
+        "unsaved": "Nicht gespeicherte Änderungen",
+        "saved": "Gespeichert"
+      },
+      "panel": {
+        "tabs": "Seitenleiste",
+        "info": "Infos zur Einheit",
+        "library": "Bibliothek",
+        "collapse": "Leiste einklappen",
+        "expand": "Leiste ausklappen",
+        "open": "{{name}} öffnen"
+      },
+      "info": {
+        "name": "Name der Einheit",
+        "description": "Beschreibung",
+        "level": "Niveau",
+        "estimated": "Geschätzte Dauer",
+        "auto": "Auto",
+        "min": "Min.",
+        "estimatedHint": "Wird aus den Blöcken berechnet. Geben Sie eine Zahl ein, um sie zu überschreiben.",
+        "estimatedSet": "Von Ihnen festgelegt. Die Blöcke ergeben etwa {{count}} Min.",
+        "backToAuto": "Zurück zu Auto"
+      },
+      "summary": {
+        "title": "Zusammenfassung",
+        "blocks": "Blöcke",
+        "exercises": "Übungen",
+        "formats": "Formate"
+      },
+      "library": {
+        "tabs": "Bibliothek",
+        "workouts": "Workouts",
+        "exercises": "Übungen",
+        "search": "Workouts suchen…",
+        "workoutsHint": "Ziehen Sie ein Workout als eigenen Block hinein. Es wird kopiert, Änderungen hier betreffen Ihr Workout in der Bibliothek nicht.",
+        "exercisesHint": "Ziehen Sie eine Übung als eigenen Block hinein oder drücken Sie +.",
+        "loadError": "Die Workouts konnten nicht geladen werden.",
+        "emptyWorkouts": "Keine Workouts gefunden.",
+        "add": "{{name}} hinzufügen",
+        "drag": "{{name}} ziehen",
+        "exercisesShort": "{{count}} Üb."
+      },
+      "blocks": {
+        "label": "Block {{letter}}: {{name}}",
+        "reorder": "Block {{letter}} verschieben",
+        "edit": "Block {{letter}} bearbeiten",
+        "remove": "Block {{letter}} entfernen",
+        "workout": "Workout",
+        "workoutFrom": "Workout · {{name}}",
+        "exercise": "Übung",
+        "changed": "Für diese Einheit geändert",
+        "drop": "Workout oder Übung hierher ziehen",
+        "rest": "Pause {{seconds}} s",
+        "score": "Wertung: {{score}}"
+      },
+      "empty": {
+        "title": "Einheit aufbauen",
+        "body": "Ziehen Sie Workouts und Übungen aus der Bibliothek hierher. Jedes wird zu einem Block — A, B, C — in der Reihenfolge, in der der Klient sie absolviert.",
+        "browseWorkouts": "Workouts durchsuchen",
+        "browseExercises": "Übungen durchsuchen",
+        "readOnly": "Diese Einheit hat noch keine Blöcke."
+      },
+      "readOnly": {
+        "note": "Diese Einheit gehört einem anderen Trainer. Sie können sie ansehen, ändern kann sie aber nur ihr Autor. Kopieren Sie sie in Ihre Bibliothek, um Ihre eigene Version zu bearbeiten.",
+        "copy": "In meine Bibliothek kopieren"
+      },
+      "conflict": {
+        "message": "Diese Einheit wurde seit dem Öffnen an anderer Stelle geändert. Ihre Änderungen bleiben hier erhalten, können aber nicht über die neuere Version gespeichert werden.",
+        "reload": "Meine Änderungen verwerfen und neu laden"
+      },
+      "errors": {
+        "saveFailed": "Die Einheit konnte nicht gespeichert werden. Prüfen Sie die Felder und versuchen Sie es erneut.",
+        "addWorkoutFailed": "Das Workout konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut.",
+        "privateLead": "Eine öffentliche Einheit darf nur geteilte Workouts und Übungen enthalten. Entfernen Sie diese oder geben Sie sie frei und speichern Sie dann erneut:",
+        "privateWorkouts": "Workouts: {{names}}.",
+        "privateExercises": "Übungen: {{names}}."
+      },
+      "validation": {
+        "nameRequired": "Geben Sie einen Namen für die Einheit ein.",
+        "nameTooLong": "Der Name darf höchstens 200 Zeichen lang sein.",
+        "descriptionTooLong": "Die Beschreibung darf höchstens 2000 Zeichen lang sein.",
+        "estimateInvalid": "Die geschätzte Dauer muss eine ganze Zahl von Minuten über null sein."
+      }
     }
   },
   "workoutsPage": {
