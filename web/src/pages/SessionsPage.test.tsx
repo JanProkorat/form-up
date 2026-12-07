@@ -1,0 +1,167 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import SessionEditorPage from '@/pages/SessionEditorPage';
+import SessionsPage from '@/pages/SessionsPage';
+import { HttpResponse, problem, rfc7807 } from '@/test/msw/handlers';
+import { serveCopySession, serveCreateSession, serveDeleteSession, sessionDetail } from '@/test/msw/sessions';
+import { OTHER_ENGINE, OWN_FULL_BODY, serveSessionsApi, type SessionsApi } from '@/test/sessions';
+import { renderWithProviders } from '@/test/render';
+import { useToastStore } from '@/stores/toast';
+
+const trainer = { auth: { roles: ['Trainer'] } };
+
+function lastList(api: SessionsApi): URL {
+  const url = api.requests.at(-1);
+  if (!url) {
+    throw new Error('no list request was sent');
+  }
+  return url;
+}
+
+function toastMessages(): string[] {
+  return useToastStore.getState().toasts.map((toast) => toast.message);
+}
+
+describe('SessionsPage', () => {
+  beforeEach(() => {
+    useToastStore.setState({ toasts: [] });
+  });
+
+  it('lists a session with its content, formats, body parts, time and level, and counts each tab', async () => {
+    serveSessionsApi();
+    renderWithProviders(<SessionsPage />, trainer);
+
+    const row = (await screen.findByRole('link', { name: 'Full body C' })).closest('tr') as HTMLElement;
+    const session = within(row);
+    expect(session.getByText('Strength, then an AMRAP finisher')).toBeInTheDocument();
+    expect(session.getByText('3 blocks · 9 exercises')).toBeInTheDocument();
+    expect(session.getByText('Sets & reps')).toBeInTheDocument();
+    expect(session.getByText('AMRAP · 12 min')).toBeInTheDocument();
+    expect(session.getByText('Quadriceps')).toBeInTheDocument();
+    expect(session.getByText('50 min')).toBeInTheDocument();
+    expect(session.getByText('Intermediate')).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'All · 24' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'My library · 15' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Public · 9' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: /used in/i })).not.toBeInTheDocument();
+  });
+
+  it('sends the picked Time range as minutes and returns to page 1', async () => {
+    const api = serveSessionsApi();
+    const { user } = renderWithProviders(<SessionsPage />, { ...trainer, initialEntries: ['/sessions?page=2'] });
+
+    await screen.findByRole('link', { name: 'Full body C' });
+    expect(lastList(api).searchParams.get('page')).toBe('2');
+    await user.click(screen.getByRole('button', { name: 'Time' }));
+    await user.click(await screen.findByRole('radio', { name: '31–45 min' }));
+
+    await waitFor(() => expect(lastList(api).searchParams.get('minMinutes')).toBe('31'));
+    expect(lastList(api).searchParams.get('maxMinutes')).toBe('45');
+    expect(lastList(api).searchParams.get('page')).toBe('1');
+  });
+
+  it('deletes after confirming and sends the version as a query parameter', async () => {
+    const api = serveSessionsApi();
+    const deletes = serveDeleteSession();
+    const { user } = renderWithProviders(<SessionsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'Actions for Full body C' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+    const dialog = await screen.findByRole('dialog');
+    const listRequestsBefore = api.requests.length;
+    await user.click(within(dialog).getByRole('button', { name: 'Delete session' }));
+
+    await waitFor(() => expect(deletes.requests).toHaveLength(1));
+    expect(deletes.requests[0].pathname).toBe(`/training/session-templates/${OWN_FULL_BODY.templateId}`);
+    expect(deletes.requests[0].searchParams.get('version')).toBe('3');
+    await waitFor(() => expect(api.requests.length).toBeGreaterThan(listRequestsBefore));
+  });
+
+  it('explains a version conflict and refetches the list', async () => {
+    const api = serveSessionsApi();
+    serveDeleteSession(() => rfc7807(409, 'SESSION_TEMPLATE_VERSION_CONFLICT'));
+    const { user } = renderWithProviders(<SessionsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'Actions for Full body C' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+    const listRequestsBefore = api.requests.length;
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete session' }));
+
+    await waitFor(() =>
+      expect(toastMessages()).toEqual(['This session was changed elsewhere. The list has been refreshed — try again.']),
+    );
+    await waitFor(() => expect(api.requests.length).toBeGreaterThan(listRequestsBefore));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('offers Open and Copy but no Delete on another trainer’s session, and copies it', async () => {
+    serveSessionsApi();
+    const copies = serveCopySession();
+    const { user } = renderWithProviders(<SessionsPage />, trainer);
+
+    const row = (await screen.findByRole('link', { name: 'Engine day' })).closest('tr') as HTMLElement;
+    expect(within(row).getByText('by Pat Example')).toBeInTheDocument();
+    await user.click(within(row).getByRole('button', { name: 'Actions for Engine day' }));
+
+    expect(await screen.findByRole('menuitem', { name: 'Open' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: 'Copy to my library' }));
+
+    await waitFor(() => expect(copies.paths).toEqual([`/training/session-templates/${OTHER_ENGINE.templateId}/copy`]));
+    await waitFor(() => expect(toastMessages()).toEqual(['"Engine day" was copied to your library.']));
+  });
+
+  it('creates an empty session and opens the editor route', async () => {
+    serveSessionsApi();
+    const created = sessionDetail({ templateId: 'c0000000-0000-4000-8000-0000000000aa', name: 'Full body D' });
+    const api = serveCreateSession(created);
+    const { user, router } = renderWithProviders(
+      [
+        { path: '/sessions', element: <SessionsPage /> },
+        { path: '/sessions/:templateId', element: <SessionEditorPage /> },
+      ],
+      { ...trainer, initialEntries: ['/sessions'] },
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'New session' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Full body D');
+    await user.click(within(drawer).getByRole('button', { name: 'Advanced' }));
+    await user.click(within(drawer).getByRole('button', { name: /^Public/ }));
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    expect(await screen.findByRole('heading', { name: 'Session' })).toBeInTheDocument();
+    expect(api.bodies).toEqual([{ name: 'Full body D', difficulty: 'Advanced', visibility: 'Public' }]);
+    expect(router.state.location.pathname).toBe('/sessions/c0000000-0000-4000-8000-0000000000aa');
+  });
+
+  it('keeps the drawer open and shows the error when the server rejects the create', async () => {
+    serveSessionsApi();
+    serveCreateSession(sessionDetail(), () => problem(400, 'INVALID_SESSION_TEMPLATE'));
+    const { user, router } = renderWithProviders(<SessionsPage />, { ...trainer, initialEntries: ['/sessions'] });
+
+    await user.click(await screen.findByRole('button', { name: 'New session' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Full body D');
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    expect(await within(drawer).findByRole('alert')).toHaveTextContent("Couldn't create the session.");
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(within(drawer).getByRole('textbox', { name: /^Name/ })).toHaveValue('Full body D');
+    expect(router.state.location.pathname).toBe('/sessions');
+  });
+
+  it('shows an error with Retry and recovers on retry', async () => {
+    serveSessionsApi({
+      listResponder: (call) => (call === 1 ? new HttpResponse(null, { status: 500 }) : undefined),
+      items: [OTHER_ENGINE],
+    });
+    const { user } = renderWithProviders(<SessionsPage />, trainer);
+
+    expect(await screen.findByText("Couldn't load the sessions.")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByRole('link', { name: 'Engine day' })).toBeInTheDocument();
+  });
+});
