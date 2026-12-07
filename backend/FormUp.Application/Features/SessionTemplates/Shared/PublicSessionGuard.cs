@@ -10,16 +10,17 @@ using MongoDB.Driver;
 namespace FormUp.Application.Features.SessionTemplates.Shared;
 
 /// <summary>
-/// Refuses a Public session that holds private exercises or blocks copied from private workouts.
-/// Mirrors the Public workout guard.
+/// Refuses a Public session that holds private exercises, one of its own exercise copies, or blocks
+/// copied from private workouts. Mirrors the Public workout guard. A block whose link was cut counts
+/// as plain content, not as a private workout.
 /// </summary>
 internal static class PublicSessionGuard
 {
     /// <summary>
     /// Writes the 409 and returns true when the session's exercises hold an active Mine
-    /// exercise, or a block in <paramref name="sources"/> links a workout that is not Public.
-    /// Names come from the request snapshot and the stored source name, never another coach's
-    /// stored document.
+    /// exercise or a row that uses one of the session's stored <paramref name="copies"/>, or a block
+    /// in <paramref name="sources"/> links a workout that is not Public. Names come from the request
+    /// snapshot, the stored copy and the stored source name, never another coach's stored document.
     /// </summary>
     internal static async Task<bool> TryRefusePrivateContentAsync(
         this IEndpoint endpoint,
@@ -27,7 +28,8 @@ internal static class PublicSessionGuard
         IReadOnlyCollection<TrainingWorkout> workouts,
         IReadOnlyCollection<SessionExercise> standaloneExercises,
         IReadOnlyCollection<SessionWorkoutSource> sources,
-        CancellationToken ct)
+        CancellationToken ct,
+        IReadOnlyCollection<WorkoutExerciseCopy>? copies = null)
     {
         var exercises = workouts.SelectMany(w => w.Exercises).Concat(standaloneExercises).ToList();
 
@@ -49,10 +51,16 @@ internal static class PublicSessionGuard
                 .Project(t => t.ExternalId)
                 .ToListAsync(ct)).ToHashSet();
 
+        var copyNames = (copies ?? []).ToDictionary(copy => copy.CopyId, copy => copy.Name);
+
         var privateExercises = exercises
             .Where(e => privateExerciseIds.Contains(e.ExerciseExternalId))
             .DistinctBy(e => e.ExerciseExternalId)
             .Select(e => new { exerciseId = e.ExerciseExternalId, name = e.ExerciseName })
+            .Concat(exercises
+                .Where(e => copyNames.ContainsKey(e.ExerciseExternalId))
+                .DistinctBy(e => e.ExerciseExternalId)
+                .Select(e => new { exerciseId = e.ExerciseExternalId, name = copyNames[e.ExerciseExternalId] }))
             .ToList();
 
         var privateWorkouts = sources

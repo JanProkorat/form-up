@@ -17,9 +17,13 @@ namespace FormUp.Application.Features.Exercises.DeleteExercise;
 /// Uses optimistic concurrency — the client must supply the current Version.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
-/// <param name="copier">Resolves the owner's workouts and copies the exercise into other coaches' workouts.</param>
+/// <param name="copier">Resolves the owner's workouts and copies the exercise into other coaches' workouts and sessions.</param>
+/// <param name="sessionCopier">Resolves the owner's sessions that hold the exercise.</param>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.Refuse)]
-public class DeleteExerciseEndpoint(IMongoContext mongo, IExerciseWorkoutCopier copier) : Endpoint<DeleteExerciseRequest>
+public class DeleteExerciseEndpoint(
+    IMongoContext mongo,
+    IExerciseWorkoutCopier copier,
+    IExerciseSessionCopier sessionCopier) : Endpoint<DeleteExerciseRequest>
 {
     /// <inheritdoc />
     public override void Configure()
@@ -30,16 +34,16 @@ public class DeleteExerciseEndpoint(IMongoContext mongo, IExerciseWorkoutCopier 
         {
             s.Summary = "Delete custom exercise";
             s.Description = "Soft-deletes a custom exercise. Only the trainer who created it can delete. " +
-                            "If the caller's own workouts use it, publicWorkoutResolution is required: MakeWorkoutsPrivate keeps a copy in them " +
+                            "If the caller's own workouts or sessions use it, publicWorkoutResolution is required: MakeWorkoutsPrivate keeps a copy in them " +
                             "(Public ones become Private), RemoveFromWorkouts drops it from them. " +
-                            "Other coaches' workouts keep a copy and those coaches are notified. " +
+                            "Other coaches' workouts and sessions keep a copy and those coaches are notified. " +
                             "Uses optimistic concurrency via the version query parameter.";
             s.Response(StatusCodes.Status204NoContent, "Exercise deleted");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid publicWorkoutResolution, system exercise, or exercise not owned by the caller");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden, "Caller role may not delete exercises");
             s.Response(StatusCodes.Status404NotFound, "Exercise not found, or not visible to the caller");
-            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT), a workout changed while the exercise was being removed from it (WORKOUT_TEMPLATE_VERSION_CONFLICT), or the caller's workouts use the exercise and no publicWorkoutResolution was sent (EXERCISE_USED_IN_WORKOUTS, with the workouts and the offered resolutions)");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT), a workout or session changed while the exercise was being resolved in it (WORKOUT_TEMPLATE_VERSION_CONFLICT, SESSION_TEMPLATE_VERSION_CONFLICT), or the caller's workouts or sessions use the exercise and no publicWorkoutResolution was sent (EXERCISE_USED_IN_WORKOUTS, with workouts, sessions and the offered resolutions)");
         });
     }
 
@@ -95,9 +99,9 @@ public class DeleteExerciseEndpoint(IMongoContext mongo, IExerciseWorkoutCopier 
             return;
         }
 
-        // Resolved before the exercise write so the owner's workouts never point at a deleted
-        // exercise; a resend after a lost exercise write finds them already resolved.
-        if (!scope.SystemOnly && !await TryResolveOwnWorkoutsAsync(req, exercise, trainerId, ct))
+        // Resolved before the exercise write so the owner's workouts and sessions never point at a
+        // deleted exercise; a resend after a lost exercise write finds them already resolved.
+        if (!scope.SystemOnly && !await TryResolveOwnContentAsync(req, exercise, trainerId, ct))
         {
             return;
         }
@@ -136,19 +140,21 @@ public class DeleteExerciseEndpoint(IMongoContext mongo, IExerciseWorkoutCopier 
             return;
         }
 
-        await copier.CopyIntoOtherCoachesWorkoutsAsync(exercise, trainerId, ExerciseWithdrawal.Deleted, ct);
+        await copier.CopyIntoOtherCoachesAsync(exercise, trainerId, ExerciseWithdrawal.Deleted, ct);
 
         await Send.NoContentAsync(ct);
     }
 
-    // Own workouts (Public or Private) holding the exercise: without a resolution the delete is refused
-    // with the list and the choices; with one it is applied here. Returns false once a response was written.
-    private async Task<bool> TryResolveOwnWorkoutsAsync(
+    // Own workouts and sessions (Public or Private) holding the exercise: without a resolution the
+    // delete is refused with the lists and the choices; with one it is applied here. Returns false
+    // once a response was written.
+    private async Task<bool> TryResolveOwnContentAsync(
         DeleteExerciseRequest req, Exercise exercise, Guid trainerId, CancellationToken ct)
     {
         var workouts = await copier.FindOwnWorkoutsAsync(req.ExerciseId, trainerId, publicOnly: false, ct);
+        var sessions = await sessionCopier.FindOwnSessionsAsync(req.ExerciseId, trainerId, publicOnly: false, ct);
 
-        if (workouts.Count == 0)
+        if (workouts.Count == 0 && sessions.Count == 0)
         {
             return true;
         }
@@ -158,11 +164,12 @@ public class DeleteExerciseEndpoint(IMongoContext mongo, IExerciseWorkoutCopier 
             await this.SendProblemAsync(
                 409,
                 ErrorCodes.ExerciseUsedInWorkouts,
-                "The exercise is used in your workouts. Choose what happens to them to delete it.",
+                "The exercise is used in your workouts or sessions. Choose what happens to them to delete it.",
                 ct,
                 new Dictionary<string, object?>
                 {
                     ["workouts"] = workouts.Select(w => new { workoutId = w.WorkoutId, name = w.Name, isPublic = w.IsPublic }).ToList(),
+                    ["sessions"] = sessions.Select(s => new { sessionId = s.SessionId, name = s.Name, isPublic = s.IsPublic }).ToList(),
                     ["resolutions"] = Enum.GetNames<PublicWorkoutResolution>()
                 });
 
@@ -171,17 +178,30 @@ public class DeleteExerciseEndpoint(IMongoContext mongo, IExerciseWorkoutCopier 
 
         if (req.PublicWorkoutResolution == PublicWorkoutResolution.MakeWorkoutsPrivate)
         {
-            await copier.KeepCopyInOwnWorkoutsAsync(exercise, trainerId, ct);
-            return true;
+            if (await copier.KeepCopyInOwnContentAsync(exercise, trainerId, ct))
+            {
+                return true;
+            }
+
+            await this.SendProblemAsync(409, ErrorCodes.SessionTemplateVersionConflict,
+                "One of your sessions was modified by another request. Try again.", ct);
+            return false;
         }
 
-        if (await copier.RemoveFromWorkoutsAsync(workouts.Select(w => w.WorkoutId).ToList(), exercise, trainerId, ct))
+        if (!await copier.RemoveFromWorkoutsAsync(workouts.Select(w => w.WorkoutId).ToList(), exercise, trainerId, ct))
         {
-            return true;
+            await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict,
+                "One of your workouts was modified by another request. Try again.", ct);
+            return false;
         }
 
-        await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict,
-            "One of your workouts was modified by another request. Try again.", ct);
-        return false;
+        if (!await sessionCopier.RemoveFromSessionsAsync(sessions.Select(s => s.SessionId).ToList(), exercise, trainerId, ct))
+        {
+            await this.SendProblemAsync(409, ErrorCodes.SessionTemplateVersionConflict,
+                "One of your sessions was modified by another request. Try again.", ct);
+            return false;
+        }
+
+        return true;
     }
 }

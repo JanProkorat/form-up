@@ -78,9 +78,13 @@ internal sealed class UpdateSessionTemplateEndpoint(
                     return false;
                 }
 
+                // A copy lives only while a row still uses it; saving the session is the owner's review.
+                var copies = await SessionExerciseCopyResolver.ResolveAsync(
+                    mongo, trainerId, req.Workouts, req.StandaloneExercises, template.ExerciseCopies ?? [], mutateCt);
+
                 if (req.Visibility == LibraryVisibility.Public
                     && await this.TryRefusePrivateContentAsync(
-                        mongo, req.Workouts, req.StandaloneExercises, sources, mutateCt))
+                        mongo, req.Workouts, req.StandaloneExercises, sources, mutateCt, copies))
                 {
                     return false;
                 }
@@ -97,6 +101,8 @@ internal sealed class UpdateSessionTemplateEndpoint(
                 template.Workouts = req.Workouts;
                 template.StandaloneExercises = req.StandaloneExercises;
                 template.WorkoutSources = sources;
+                template.ExerciseCopies = copies;
+                template.Attention = [];
                 template.Visibility = req.Visibility;
                 template.DateUpdated = timeProvider.GetUtcNow().UtcDateTime;
                 template.Version += 1;

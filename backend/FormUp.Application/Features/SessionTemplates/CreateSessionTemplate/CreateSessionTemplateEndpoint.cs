@@ -60,8 +60,11 @@ internal sealed class CreateSessionTemplateEndpoint(IMongoContext mongo, TimePro
             return;
         }
 
+        var copies = await SessionExerciseCopyResolver.ResolveAsync(
+            mongo, trainerId, req.Workouts, req.StandaloneExercises, [], ct);
+
         if (req.Visibility == LibraryVisibility.Public
-            && await this.TryRefusePrivateContentAsync(mongo, req.Workouts, req.StandaloneExercises, sources, ct))
+            && await this.TryRefusePrivateContentAsync(mongo, req.Workouts, req.StandaloneExercises, sources, ct, copies))
         {
             return;
         }
@@ -82,6 +85,7 @@ internal sealed class CreateSessionTemplateEndpoint(IMongoContext mongo, TimePro
             Workouts = req.Workouts,
             StandaloneExercises = req.StandaloneExercises,
             WorkoutSources = sources,
+            ExerciseCopies = copies,
             Visibility = req.Visibility,
             DateCreated = timeProvider.GetUtcNow().UtcDateTime,
             Version = 1

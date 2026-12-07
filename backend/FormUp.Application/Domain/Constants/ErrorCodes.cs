@@ -414,6 +414,12 @@ public static class ErrorCodes
     /// <summary>An exercise cannot be deleted while one of the caller's workouts uses it and no resolution was chosen.</summary>
     public const string ExerciseUsedInWorkouts = "EXERCISE_USED_IN_WORKOUTS";
 
+    /// <summary>A workout cannot become private while one of the caller's Public sessions links it and no resolution was chosen.</summary>
+    public const string WorkoutUsedInPublicSession = "WORKOUT_USED_IN_PUBLIC_SESSION";
+
+    /// <summary>A workout cannot be deleted while one of the caller's sessions links it and no resolution was chosen.</summary>
+    public const string WorkoutUsedInSessions = "WORKOUT_USED_IN_SESSIONS";
+
     // ── Training Workouts ────────────────────────────────────────────
     /// <summary>Session workouts list is empty.</summary>
     public const string WorkoutsRequired = "WORKOUTS_REQUIRED";

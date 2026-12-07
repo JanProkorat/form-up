@@ -114,5 +114,11 @@ public enum NotificationType
     CoachPaymentDue,
 
     /// <summary>An exercise used in the coach's workouts was made private and the workouts now hold a copy; delivered to the coach.</summary>
-    WorkoutExerciseCopied
+    WorkoutExerciseCopied,
+
+    /// <summary>An exercise used in the coach's sessions was made private or deleted and the sessions now hold a copy; delivered to the coach.</summary>
+    SessionExerciseCopied,
+
+    /// <summary>A workout linked by the coach's sessions was made private or deleted, so the blocks lost their link and some sessions became Private; delivered to the coach.</summary>
+    SessionWorkoutUnlinked
 }

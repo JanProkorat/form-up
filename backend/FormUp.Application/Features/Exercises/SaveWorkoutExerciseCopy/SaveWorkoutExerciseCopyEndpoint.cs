@@ -4,6 +4,7 @@ using FormUp.Application.Domain.Authorization;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Extensions;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.Exercises.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
@@ -14,12 +15,13 @@ using MongoDB.Driver;
 namespace FormUp.Application.Features.Exercises.SaveWorkoutExerciseCopy;
 
 /// <summary>
-/// Turns an exercise copy held by the caller's workouts into the caller's own private exercise
-/// and relinks those workouts to it.
+/// Turns an exercise copy held by the caller's workouts or sessions into the caller's own private
+/// exercise and relinks those workouts and sessions to it.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
+/// <param name="timeProvider">Clock for the session update timestamps.</param>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.Refuse)]
-public class SaveWorkoutExerciseCopyEndpoint(IMongoContext mongo)
+public class SaveWorkoutExerciseCopyEndpoint(IMongoContext mongo, TimeProvider timeProvider)
     : Endpoint<SaveWorkoutExerciseCopyRequest, SaveWorkoutExerciseCopyResponse>
 {
     /// <inheritdoc />
@@ -30,12 +32,13 @@ public class SaveWorkoutExerciseCopyEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Save a workout exercise copy as my exercise";
-            s.Description = "Creates a private exercise owned by the caller from a copy their workouts hold, "
-                + "relinks every one of the caller's workouts that uses the copy, and removes the copy and its attention note. "
+            s.Description = "Creates a private exercise owned by the caller from a copy their workouts or sessions hold, "
+                + "relinks every one of the caller's workouts and sessions that uses the copy, and removes the copy and its attention note. "
                 + "An unknown copy, another trainer's copy, or a copy already saved returns 404.";
-            s.Response<SaveWorkoutExerciseCopyResponse>(StatusCodes.Status200OK, "The new exercise and the relinked workouts");
+            s.Response<SaveWorkoutExerciseCopyResponse>(StatusCodes.Status200OK, "The new exercise and the relinked workouts and sessions");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
-            s.Response(StatusCodes.Status404NotFound, "Copy not found, or not held by one of the caller's workouts");
+            s.Response(StatusCodes.Status404NotFound, "Copy not found, or not held by one of the caller's workouts or sessions");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "A session kept changing while it was being relinked (SESSION_TEMPLATE_VERSION_CONFLICT)");
         });
     }
 
@@ -54,23 +57,32 @@ public class SaveWorkoutExerciseCopyEndpoint(IMongoContext mongo)
 
         var holdsCopy = Builders<WorkoutTemplate>.Filter.Eq(t => t.OwnerTrainerId, scope.UserId)
             & Builders<WorkoutTemplate>.Filter.ElemMatch(t => t.ExerciseCopies, c => c.CopyId == req.CopyId);
+        var sessionHoldsCopy = Builders<SessionTemplate>.Filter.Eq(t => t.OwnerId, scope.UserId)
+            & Builders<SessionTemplate>.Filter.ElemMatch(t => t.ExerciseCopies, c => c.CopyId == req.CopyId);
 
         var workouts = await mongo.WorkoutTemplates.Find(holdsCopy).ToListAsync(ct);
+        var sessions = await mongo.SessionTemplates.Find(sessionHoldsCopy).ToListAsync(ct);
 
-        if (workouts.Count == 0)
+        var copy = workouts.Select(w => w.ExerciseCopies).Concat(sessions.Select(s => s.ExerciseCopies))
+            .SelectMany(copies => copies)
+            .FirstOrDefault(c => c.CopyId == req.CopyId);
+
+        if (copy is null)
         {
             await Send.NotFoundAsync(ct);
             return;
         }
 
-        var exercise = BuildExercise(workouts[0].ExerciseCopies.First(c => c.CopyId == req.CopyId), scope.UserId);
+        var exercise = BuildExercise(copy, scope.UserId);
 
         await mongo.Exercises.InsertOneAsync(exercise, cancellationToken: ct);
 
-        var relinked = await mongo.WorkoutTemplates.UpdateManyAsync(
-            holdsCopy, BuildRelinkUpdate(req.CopyId, exercise.ExternalId), BuildRowFilterOptions(req.CopyId), ct);
+        var relinked = workouts.Count == 0
+            ? null
+            : await mongo.WorkoutTemplates.UpdateManyAsync(
+                holdsCopy, BuildRelinkUpdate(req.CopyId, exercise.ExternalId), BuildRowFilterOptions(req.CopyId), ct);
 
-        if (relinked.MatchedCount == 0)
+        if ((relinked?.MatchedCount ?? 0) == 0 && sessions.Count == 0)
         {
             // The copy vanished between the read and the write; leave no orphan exercise behind.
             await mongo.Exercises.DeleteOneAsync(e => e.ExternalId == exercise.ExternalId, ct);
@@ -78,11 +90,48 @@ public class SaveWorkoutExerciseCopyEndpoint(IMongoContext mongo)
             return;
         }
 
+        foreach (var session in sessions)
+        {
+            if (!await SessionTemplateRewriter.RewriteAsync(
+                    mongo, timeProvider, session.ExternalId, stored => RelinkSession(stored, req.CopyId, exercise.ExternalId), ct))
+            {
+                await this.SendProblemAsync(409, ErrorCodes.SessionTemplateVersionConflict,
+                    "One of your sessions was modified by another request. Try again.", ct);
+                return;
+            }
+        }
+
         await Send.OkAsync(new SaveWorkoutExerciseCopyResponse
         {
             Exercise = ExerciseSummary.FromDocument(exercise, scope),
-            WorkoutIds = workouts.Select(w => w.ExternalId).ToList()
+            WorkoutIds = workouts.Select(w => w.ExternalId).ToList(),
+            SessionIds = sessions.Select(s => s.ExternalId).ToList()
         }, ct);
+    }
+
+    // Swaps the copy id on every row, drops the copy and its note; the rewriter bumps the version so
+    // an open editor gets a conflict instead of overwriting the relink.
+    private static bool RelinkSession(SessionTemplate session, Guid copyId, Guid exerciseId)
+    {
+        var rows = session.Workouts.SelectMany(workout => workout.Exercises)
+            .Concat(session.StandaloneExercises)
+            .Where(row => row.ExerciseExternalId == copyId)
+            .ToList();
+
+        if (rows.Count == 0 && session.ExerciseCopies.All(c => c.CopyId != copyId))
+        {
+            return false;
+        }
+
+        foreach (var row in rows)
+        {
+            row.ExerciseExternalId = exerciseId;
+        }
+
+        session.ExerciseCopies.RemoveAll(c => c.CopyId == copyId);
+        session.Attention.RemoveAll(note => note.CopyId == copyId);
+        SessionTemplateRewriter.RefreshUnchangedLinkHashes(session);
+        return true;
     }
 
     private static Exercise BuildExercise(WorkoutExerciseCopy copy, Guid trainerId) => new()

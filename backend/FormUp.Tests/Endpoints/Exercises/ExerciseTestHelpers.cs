@@ -1,7 +1,9 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data.MongoDb;
+using Microsoft.Extensions.Logging.Abstractions;
 using MongoDB.Driver;
 using NSubstitute;
 
@@ -12,6 +14,16 @@ namespace FormUp.Tests.Endpoints.Exercises;
 /// </summary>
 public static class ExerciseTestHelpers
 {
+    /// <summary>Builds the real session and workout copiers over a mocked Mongo context.</summary>
+    public static (ExerciseWorkoutCopier Workouts, ExerciseSessionCopier Sessions) NewCopiers(IMongoContext mongo)
+    {
+        var notifications = Substitute.For<INotificationService>();
+        var sessions = new ExerciseSessionCopier(
+            mongo, notifications, TimeProvider.System, NullLogger<ExerciseSessionCopier>.Instance);
+
+        return (new ExerciseWorkoutCopier(mongo, notifications, sessions, NullLogger<ExerciseWorkoutCopier>.Instance), sessions);
+    }
+
     /// <summary>
     /// Creates a test <see cref="Exercise"/> document with given properties.
     /// </summary>

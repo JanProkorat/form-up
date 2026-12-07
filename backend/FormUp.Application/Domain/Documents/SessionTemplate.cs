@@ -83,6 +83,21 @@ public class SessionTemplate : ILibraryDocument
     public List<SessionWorkoutSource> WorkoutSources { get; set; } = [];
 
     /// <summary>
+    /// Exercise snapshots this session keeps after their owner made the exercise private or deleted
+    /// it. A row whose <c>ExerciseExternalId</c> equals a <see cref="WorkoutExerciseCopy.CopyId"/> uses it.
+    /// Absent on documents written before it existed.
+    /// </summary>
+    [BsonElement("exerciseCopies")]
+    public List<WorkoutExerciseCopy> ExerciseCopies { get; set; } = [];
+
+    /// <summary>
+    /// Flags that tell the owner an exercise or workout change needs a look. Cleared when the owner
+    /// saves the session or dismisses them. Absent on documents written before it existed.
+    /// </summary>
+    [BsonElement("attention")]
+    public List<SessionAttentionNote> Attention { get; set; } = [];
+
+    /// <summary>
     /// Session-level workout format / scoring methodology.
     /// </summary>
     [BsonElement("format")]

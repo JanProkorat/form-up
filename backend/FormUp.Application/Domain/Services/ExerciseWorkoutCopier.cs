@@ -14,10 +14,12 @@ namespace FormUp.Application.Domain.Services;
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
 /// <param name="notificationService">Tells other coaches their workouts now hold a copy.</param>
+/// <param name="sessionCopier">Gives the same coaches' sessions the same copy.</param>
 /// <param name="logger">Logger for the non-fatal notification step.</param>
 public class ExerciseWorkoutCopier(
     IMongoContext mongo,
     INotificationService notificationService,
+    IExerciseSessionCopier sessionCopier,
     ILogger<ExerciseWorkoutCopier> logger) : IExerciseWorkoutCopier
 {
     private const int MaxWorkoutWriteAttempts = 3;
@@ -100,40 +102,55 @@ public class ExerciseWorkoutCopier(
         return true;
     }
 
+    // Sessions first: a session that cannot be rewritten stops the resolution before any workout moved.
     /// <inheritdoc />
-    public async Task KeepCopyInOwnWorkoutsAsync(Exercise exercise, Guid ownerId, CancellationToken ct)
+    public async Task<bool> KeepCopyInOwnContentAsync(Exercise exercise, Guid ownerId, CancellationToken ct)
     {
-        await SwapForCoachAsync(exercise, ownerId, BuildCopy(exercise), ct);
+        var copy = BuildCopy(exercise);
+
+        if (!await sessionCopier.KeepCopyInOwnSessionsAsync(exercise, ownerId, copy, ct))
+        {
+            return false;
+        }
+
+        await SwapForCoachAsync(exercise, ownerId, copy, ct);
+        return true;
     }
 
-    // Every other coach's workout holding the exercise swaps the link for a copy (one CopyId per
-    // coach), gets an attention note and a version bump so an open editor hits a conflict. A Public
-    // workout is made Private in the same write, because a workout holding a copy cannot be Public;
-    // it also gets a MadePrivate note. The notification is best effort: the exercise is already
-    // withdrawn, so a failure is only logged.
+    // Every other coach's workout and session holding the exercise swaps the link for a copy (one
+    // CopyId per coach, shared by both), gets an attention note and a version bump so an open editor
+    // hits a conflict. A Public workout or session is made Private in the same write, because
+    // something holding a copy cannot be Public; it also gets a MadePrivate note. The notifications
+    // are best effort: the exercise is already withdrawn, so a failure is only logged.
     /// <inheritdoc />
-    public async Task CopyIntoOtherCoachesWorkoutsAsync(
+    public async Task CopyIntoOtherCoachesAsync(
         Exercise exercise, Guid ownerId, ExerciseWithdrawal withdrawal, CancellationToken ct)
     {
         var filter = Builders<WorkoutTemplate>.Filter.Ne(t => t.OwnerTrainerId, ownerId)
             & Builders<WorkoutTemplate>.Filter.ElemMatch(
                 t => t.DefaultExercises, e => e.ExerciseExternalId == exercise.ExternalId);
 
-        var coachIds = (await mongo.WorkoutTemplates.Find(filter)
+        var workoutCoachIds = await mongo.WorkoutTemplates.Find(filter)
             .Project(t => t.OwnerTrainerId)
-            .ToListAsync(ct)).Distinct().ToList();
+            .ToListAsync(ct);
+        var sessionCoachIds = await sessionCopier.FindOtherCoachIdsAsync(exercise.ExternalId, ownerId, ct);
 
-        foreach (var coachId in coachIds)
+        foreach (var coachId in workoutCoachIds.Concat(sessionCoachIds).Distinct().ToList())
         {
             var workouts = await FindOwnWorkoutsAsync(exercise.ExternalId, coachId, publicOnly: false, ct);
             var copy = BuildCopy(exercise);
 
-            await SwapForCoachAsync(exercise, coachId, copy, ct);
+            if (workouts.Count > 0)
+            {
+                await SwapForCoachAsync(exercise, coachId, copy, ct);
 
-            await NotifyCoachAsync(coachId, exercise.Name, copy.CopyId,
-                workouts.Select(w => (w.WorkoutId, w.Name)).ToList(),
-                workouts.Where(w => w.IsPublic).Select(w => w.Name).ToList(),
-                withdrawal, ct);
+                await NotifyCoachAsync(coachId, exercise.Name, copy.CopyId,
+                    workouts.Select(w => (w.WorkoutId, w.Name)).ToList(),
+                    workouts.Where(w => w.IsPublic).Select(w => w.Name).ToList(),
+                    withdrawal, ct);
+            }
+
+            await sessionCopier.CopyIntoCoachSessionsAsync(exercise, coachId, copy, withdrawal, ct);
         }
     }
 
