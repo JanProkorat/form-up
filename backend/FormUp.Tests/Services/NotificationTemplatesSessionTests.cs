@@ -60,7 +60,7 @@ public class NotificationTemplatesSessionTests
             NotificationType.WorkoutExerciseCopied, "cs", workoutParameters);
 
         sessionTitle.Should().NotBe(workoutTitle);
-        sessionBody.Should().Contain("knihovny Tréninky");
+        sessionBody.Should().Contain("knihovny Tréninkové jednotky");
         $"{sessionTitle} {sessionBody}".ToLowerInvariant().Should().NotContain("kouč");
     }
 

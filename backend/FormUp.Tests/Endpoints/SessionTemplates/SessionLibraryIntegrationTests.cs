@@ -175,7 +175,7 @@ public class SessionLibraryIntegrationTests(FitnessApiFactory factory)
         own.GetProperty("isOwn").GetBoolean().Should().BeTrue();
         own.GetProperty("ownerName").ValueKind.Should().Be(JsonValueKind.Null);
         own.GetProperty("difficulty").GetString().Should().Be("Intermediate");
-        own.GetProperty("blockCount").GetInt32().Should().Be(1);
+        own.GetProperty("blockCount").GetInt32().Should().Be(2);
         own.GetProperty("standaloneExerciseCount").GetInt32().Should().Be(1);
         own.GetProperty("exerciseCount").GetInt32().Should().Be(2);
         own.GetProperty("bodyParts").EnumerateArray().Select(p => p.GetString()).Should().BeEquivalentTo("Chest", "Quadriceps");

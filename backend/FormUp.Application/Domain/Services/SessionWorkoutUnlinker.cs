@@ -2,6 +2,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Features.SessionTemplates.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Application.Infrastructure.Services;
 using MongoDB.Driver;
@@ -174,7 +175,13 @@ public class SessionWorkoutUnlinker(
             var blockIds = links.Select(link => link.WorkoutId).ToHashSet();
             session.Workouts.RemoveAll(block => blockIds.Contains(block.WorkoutId));
             session.WorkoutSources!.RemoveAll(link => blockIds.Contains(link.WorkoutId));
-            session.Attention.Add(UnlinkedNote(workout.Name, now));
+            session.ComputedDurationMinutes = SessionDurationEstimator.EstimateMinutes(session);
+            session.Attention.Add(new SessionAttentionNote
+            {
+                Reason = SessionAttentionReason.WorkoutRemoved,
+                WorkoutName = workout.Name,
+                CreatedAt = now
+            });
             return true;
         }
 
