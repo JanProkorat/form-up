@@ -5,7 +5,8 @@ import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
 import { DragDropProvider } from '@dnd-kit/react';
 import { Info, Layers } from 'lucide-react';
 import type { SessionTemplateDetailResponse } from '@/api/generated';
-import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
+import { sidePanelStartsOpen } from '@/hooks/useSidePanelStartsOpen';
+import EditorSidePanel,{ type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
 import SessionAttentionBanner from '@/components/training/sessions/editor/SessionAttentionBanner';
 import SessionBlocks from '@/components/training/sessions/editor/SessionBlocks';
@@ -62,7 +63,7 @@ export default function SessionEditor({ session, onReload }: Props) {
   const [showErrors, setShowErrors] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(sidePanelStartsOpen);
   const [sideTab, setSideTab] = useState<SideTab>(() => (!readOnly && initial.blocks.length === 0 ? 'library' : 'info'));
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('workouts');
   const [editingKey, setEditingKey] = useState<string | null>(null);

@@ -38,7 +38,7 @@ export default function WorkoutSessionsDialog({ open, mode, workoutName, session
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="md:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t(`${copy}.title`)}</DialogTitle>
           <DialogDescription>{t(`${copy}.description`, { name: workoutName })}</DialogDescription>

@@ -6,7 +6,8 @@ import { DragDropProvider } from '@dnd-kit/react';
 import { Dumbbell, Info } from 'lucide-react';
 import type { PublicSessionResolution, WorkoutTemplateResponse } from '@/api/generated';
 import type { PublicSessionRef } from '@/components/training/exercises/ExerciseDrawerModel';
-import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
+import { sidePanelStartsOpen } from '@/hooks/useSidePanelStartsOpen';
+import EditorSidePanel,{ type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
 import WorkoutAttentionBanner from '@/components/training/workouts/editor/WorkoutAttentionBanner';
@@ -95,7 +96,7 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
   const [showErrors, setShowErrors] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(sidePanelStartsOpen);
   // The own Public sessions that block a private switch; set means the choice prompt is open.
   const [sessionsPrompt, setSessionsPrompt] = useState<PublicSessionRef[] | null>(null);
   const [resolving, setResolving] = useState<PublicSessionResolution | null>(null);

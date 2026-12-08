@@ -45,7 +45,7 @@ export default function SessionEditorHeader({
   return (
     <header className="@container flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-6 py-2.5">
       <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center gap-x-2 gap-y-1">
-        <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
+        <div className="flex min-w-0 flex-1 basis-96 items-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -66,7 +66,7 @@ export default function SessionEditorHeader({
           <span className="hidden text-copy text-muted-foreground @min-[44rem]:inline" aria-hidden="true">
             /
           </span>
-          <h1 className="min-w-24 flex-1 truncate font-display text-auth-title font-semibold text-ink" title={name}>
+          <h1 className="min-w-24 flex-1 line-clamp-2 break-words font-display text-auth-title font-semibold text-ink" title={name}>
             {name.trim() === '' ? t('sessionsPage.editor.header.untitled') : name}
           </h1>
         </div>

@@ -4774,6 +4774,7 @@
       "banner": {
         "copied": "Die Übung „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Diese Einheit behält eine Kopie davon.",
         "madePrivate": "Diese Einheit wurde in Meine Bibliothek verschoben, weil sie eine Kopie der Übung „{{name}}“ enthält.",
+        "madePrivateWorkout": "Diese Einheit wurde in Meine Bibliothek verschoben, weil sie das Workout „{{name}}“ verwendet, das nicht mehr öffentlich ist.",
         "removed": "Die Übung „{{name}}“ wurde aus dieser Einheit entfernt.",
         "workoutUnlinked": "Das Workout „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Sein Block bleibt in dieser Einheit, nicht mehr damit verknüpft.",
         "other": "In dieser Einheit hat sich etwas geändert: „{{name}}“.",

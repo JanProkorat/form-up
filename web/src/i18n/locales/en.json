@@ -4775,6 +4775,7 @@
       "banner": {
         "copied": "\"{{name}}\" is no longer available to you. This session keeps a copy of it.",
         "madePrivate": "This session moved to My library because it holds a copy of \"{{name}}\".",
+        "madePrivateWorkout": "This session moved to My library because it uses the workout \"{{name}}\", which is no longer public.",
         "removed": "\"{{name}}\" was removed from this session.",
         "workoutUnlinked": "The workout \"{{name}}\" is no longer available to you. Its block stays in this session, no longer linked to it.",
         "other": "Something in this session changed: \"{{name}}\".",

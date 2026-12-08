@@ -10,12 +10,13 @@ interface Props {
 }
 
 /** The note's reason as a message key; a reason this build does not know falls back to the generic line. */
-function lineKey(reason: SessionAttentionReason | undefined): string {
-  switch (reason) {
+function lineKey(note: SessionAttentionDto): string {
+  switch (note.reason) {
     case SessionAttentionReason.ExerciseCopied:
       return 'copied';
     case SessionAttentionReason.MadePrivate:
-      return 'madePrivate';
+      // A workout going private carries workoutName; an exercise copy carries exerciseName.
+      return note.exerciseName ? 'madePrivate' : note.workoutName ? 'madePrivateWorkout' : 'madePrivate';
     case SessionAttentionReason.ExerciseRemoved:
       return 'removed';
     case SessionAttentionReason.WorkoutUnlinked:
@@ -44,7 +45,7 @@ export default function SessionAttentionBanner({ notes, dismissing, onDismiss }:
       <ul className="flex min-w-0 flex-1 flex-col gap-1">
         {notes.map((note, index) => (
           <li key={`${note.reason}:${note.copyId ?? note.exerciseName ?? note.workoutName}:${index}`}>
-            {t(`sessionsPage.attention.banner.${lineKey(note.reason)}`, {
+            {t(`sessionsPage.attention.banner.${lineKey(note)}`, {
               name: note.exerciseName ?? note.workoutName ?? '',
             })}
           </li>
