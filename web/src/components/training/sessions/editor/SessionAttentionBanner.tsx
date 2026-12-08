@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Loader2, TriangleAlert } from 'lucide-react';
 import { SessionAttentionReason, type SessionAttentionDto } from '@/api/generated';
 import { Button } from '@/components/ui/button';
@@ -47,9 +47,11 @@ export default function SessionAttentionBanner({ notes, dismissing, onDismiss }:
       <ul className="flex min-w-0 flex-1 flex-col gap-1 max-sm:basis-[calc(100%-2rem)]">
         {notes.map((note, index) => (
           <li key={`${note.reason}:${note.copyId ?? note.exerciseName ?? note.workoutName}:${index}`}>
-            {t(`sessionsPage.attention.banner.${lineKey(note)}`, {
-              name: note.exerciseName ?? note.workoutName ?? '',
-            })}
+            <Trans
+              i18nKey={`sessionsPage.attention.banner.${lineKey(note)}`}
+              values={{ name: note.exerciseName ?? note.workoutName ?? '' }}
+              components={{ b: <b className="font-semibold" /> }}
+            />
           </li>
         ))}
       </ul>

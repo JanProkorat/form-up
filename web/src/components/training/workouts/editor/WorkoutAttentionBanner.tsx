@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Loader2, TriangleAlert } from 'lucide-react';
 import { WorkoutAttentionReason, type WorkoutAttentionDto } from '@/api/generated';
 import { Button } from '@/components/ui/button';
@@ -42,7 +42,11 @@ export default function WorkoutAttentionBanner({ notes, dismissing, onDismiss }:
       <ul className="flex min-w-0 flex-1 flex-col gap-1 max-sm:basis-[calc(100%-2rem)]">
         {notes.map((note, index) => (
           <li key={`${note.reason}:${note.copyId ?? note.exerciseName}:${index}`}>
-            {t(`workoutsPage.attention.banner.${lineKey(note.reason)}`, { name: note.exerciseName ?? '' })}
+            <Trans
+              i18nKey={`workoutsPage.attention.banner.${lineKey(note.reason)}`}
+              values={{ name: note.exerciseName ?? '' }}
+              components={{ b: <b className="font-semibold" /> }}
+            />
           </li>
         ))}
       </ul>

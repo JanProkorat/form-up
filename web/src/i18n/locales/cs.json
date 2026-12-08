@@ -4937,13 +4937,13 @@
       "pill": "Vyžaduje pozornost",
       "dismissFailed": "Poznámky se nepodařilo skrýt. Zkuste to prosím znovu.",
       "banner": {
-        "copied": "Cvik „{{name}}“ už nemáte k dispozici. Tato jednotka si ponechává jeho kopii.",
-        "madePrivate": "Tato jednotka se přesunula do Moje knihovny, protože obsahuje kopii cviku „{{name}}“.",
-        "madePrivateWorkout": "Tato jednotka se přesunula do Moje knihovny, protože používá workout „{{name}}“, který už není veřejný.",
-        "removed": "Cvik „{{name}}“ byl z této jednotky odebrán.",
-        "workoutUnlinked": "Workout „{{name}}“ už nemáte k dispozici. Jeho blok v této jednotce zůstává, už bez propojení s ním.",
-        "workoutRemoved": "Workout „{{name}}“ byl z této jednotky odebrán.",
-        "other": "V této jednotce se něco změnilo: „{{name}}“.",
+        "copied": "Cvik „<b>{{name}}</b>“ už nemáte k dispozici. Tato jednotka si ponechává jeho kopii.",
+        "madePrivate": "Tato jednotka se přesunula do Moje knihovny, protože obsahuje kopii cviku „<b>{{name}}</b>“.",
+        "madePrivateWorkout": "Tato jednotka se přesunula do Moje knihovny, protože používá workout „<b>{{name}}</b>“, který už není veřejný.",
+        "removed": "Cvik „<b>{{name}}</b>“ byl z této jednotky odebrán.",
+        "workoutUnlinked": "Workout „<b>{{name}}</b>“ už nemáte k dispozici. Jeho blok v této jednotce zůstává, už bez propojení s ním.",
+        "workoutRemoved": "Workout „<b>{{name}}</b>“ byl z této jednotky odebrán.",
+        "other": "V této jednotce se něco změnilo: „<b>{{name}}</b>“.",
         "dismiss": "Skrýt"
       }
     }
@@ -4991,10 +4991,10 @@
       "pill": "Vyžaduje pozornost",
       "dismissFailed": "Poznámky se nepodařilo skrýt. Zkuste to prosím znovu.",
       "banner": {
-        "copied": "Cvik „{{name}}“ už nemáte k dispozici. Tento workout si ponechává jeho kopii.",
-        "madePrivate": "Tento workout se přesunul do Moje knihovny, protože obsahuje kopii cviku „{{name}}“.",
-        "removed": "Cvik „{{name}}“ byl z tohoto workoutu odebrán.",
-        "other": "Cvik v tomto workoutu se změnil: „{{name}}“.",
+        "copied": "Cvik „<b>{{name}}</b>“ už nemáte k dispozici. Tento workout si ponechává jeho kopii.",
+        "madePrivate": "Tento workout se přesunul do Moje knihovny, protože obsahuje kopii cviku „<b>{{name}}</b>“.",
+        "removed": "Cvik „<b>{{name}}</b>“ byl z tohoto workoutu odebrán.",
+        "other": "Cvik v tomto workoutu se změnil: „<b>{{name}}</b>“.",
         "dismiss": "Skrýt"
       }
     },
