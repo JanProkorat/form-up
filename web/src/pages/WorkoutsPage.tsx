@@ -227,7 +227,7 @@ export default function WorkoutsPage() {
       />
 
       <Dialog open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
-        <DialogContent>
+        <DialogContent className="md:max-w-xl">
           <DialogHeader>
             <DialogTitle>{t('workoutsPage.delete.title')}</DialogTitle>
             <DialogDescription>{t('workoutsPage.delete.description', { name: pendingDelete?.name ?? '' })}</DialogDescription>

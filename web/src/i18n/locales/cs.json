@@ -4939,6 +4939,7 @@
       "banner": {
         "copied": "Cvik „{{name}}“ už nemáte k dispozici. Tato jednotka si ponechává jeho kopii.",
         "madePrivate": "Tato jednotka se přesunula do Moje knihovny, protože obsahuje kopii cviku „{{name}}“.",
+        "madePrivateWorkout": "Tato jednotka se přesunula do Moje knihovny, protože používá workout „{{name}}“, který už není veřejný.",
         "removed": "Cvik „{{name}}“ byl z této jednotky odebrán.",
         "workoutUnlinked": "Workout „{{name}}“ už nemáte k dispozici. Jeho blok v této jednotce zůstává, už bez propojení s ním.",
         "other": "V této jednotce se něco změnilo: „{{name}}“.",

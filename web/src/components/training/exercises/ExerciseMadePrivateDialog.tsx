@@ -57,7 +57,7 @@ export default function ExerciseMadePrivateDialog({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="md:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t(key('title'))}</DialogTitle>
           <DialogDescription>{t(key('description'), { name: exerciseName })}</DialogDescription>

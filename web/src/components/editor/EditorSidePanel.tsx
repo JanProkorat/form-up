@@ -88,7 +88,8 @@ export default function EditorSidePanel<T extends string>({
       {...containerAttributes}
       className={cn(
         'relative shrink-0 overflow-hidden transition-[width] duration-300 ease-out motion-reduce:transition-none',
-        open ? 'w-80' : 'w-13',
+        // Below md an open panel overlays the content (the container keeps the strip's width); from md up it pushes.
+        open ? 'w-13 max-md:overflow-visible md:w-80' : 'w-13',
       )}
     >
       <aside
@@ -96,7 +97,8 @@ export default function EditorSidePanel<T extends string>({
         inert={!open}
         className={cn(
           'flex h-full w-80 shrink-0 flex-col overflow-hidden border-r-2 border-line bg-sunken transition-transform duration-300 ease-out motion-reduce:transition-none',
-          !open && '-translate-x-full',
+          'max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-30',
+          open ? 'max-md:shadow-panel' : '-translate-x-full',
         )}
       >
         <div className="flex items-center gap-2 px-4 pt-4.5">
