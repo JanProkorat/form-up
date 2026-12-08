@@ -2,6 +2,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Features.SessionTemplates.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Application.Infrastructure.Services;
 using MongoDB.Driver;
@@ -238,6 +239,7 @@ public class ExerciseSessionCopier(
             ExerciseName = exercise.Name,
             CreatedAt = timeProvider.GetUtcNow().UtcDateTime
         });
+        session.ComputedDurationMinutes = SessionDurationEstimator.EstimateMinutes(session);
         SessionTemplateRewriter.RefreshUnchangedLinkHashes(session);
         return true;
     }

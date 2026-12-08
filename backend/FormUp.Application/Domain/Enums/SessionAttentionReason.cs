@@ -15,5 +15,8 @@ public enum SessionAttentionReason
     ExerciseRemoved,
 
     /// <summary>A workout block lost its link to the library workout it was copied from.</summary>
-    WorkoutUnlinked
+    WorkoutUnlinked,
+
+    /// <summary>A workout block was removed from the session because its library workout was deleted or made private.</summary>
+    WorkoutRemoved
 }

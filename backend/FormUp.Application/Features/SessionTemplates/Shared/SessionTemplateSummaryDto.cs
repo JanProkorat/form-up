@@ -49,7 +49,7 @@ public class SessionTemplateSummaryDto
     public int DurationMinutes { get; set; }
 
     /// <summary>
-    /// Number of workout blocks. Standalone exercises are counted separately.
+    /// Number of editor blocks: workout blocks plus standalone exercise rows (each is its own block).
     /// </summary>
     public int BlockCount { get; set; }
 
@@ -141,7 +141,7 @@ public class SessionTemplateSummaryDto
             EstimatedDurationMinutes = template.EstimatedDurationMinutes,
             ComputedDurationMinutes = computed,
             DurationMinutes = template.EstimatedDurationMinutes ?? computed,
-            BlockCount = template.Workouts.Count,
+            BlockCount = template.Workouts.Count + template.StandaloneExercises.Count,
             StandaloneExerciseCount = template.StandaloneExercises.Count,
             ExerciseCount = template.AllExercises.Count,
             Formats = EffectiveFormats(template),

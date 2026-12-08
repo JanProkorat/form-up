@@ -173,7 +173,7 @@ public class WorkoutWithdrawnSessionsIntegrationTests(FitnessApiFactory factory)
         stored.Workouts.Should().BeEmpty();
         stored.WorkoutSources.Should().BeEmpty();
         stored.StandaloneExercises.Should().ContainSingle();
-        stored.Attention.Should().ContainSingle().Which.Reason.Should().Be(SessionAttentionReason.WorkoutUnlinked);
+        stored.Attention.Should().ContainSingle().Which.Reason.Should().Be(SessionAttentionReason.WorkoutRemoved);
     }
 
     [Fact]
@@ -241,6 +241,54 @@ public class WorkoutWithdrawnSessionsIntegrationTests(FitnessApiFactory factory)
         stored.Visibility.Should().Be(LibraryVisibility.Public);
         stored.Workouts.Should().BeEmpty();
         stored.WorkoutSources.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RemoveFromSessions_RecomputesTheStoredMinutes_AndKeepsTheCoachOverride(bool viaDelete)
+    {
+        var me = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var (workoutId, version, name, rows) = await PublicWorkoutAsync(me);
+        var own = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, me.UserId, LibraryVisibility.Public, blockExerciseIds: [Guid.NewGuid()],
+            standaloneExerciseIds: [Guid.NewGuid()], sourceWorkoutId: workoutId, ct: Ct);
+
+        // Block = 2 min, standalone row = 3 min, so the stored value is 5 until the block goes.
+        own.Workouts[0].Exercises[0].Sets = [new ExerciseSet { DurationSeconds = 120, RestSeconds = 0 }];
+        own.StandaloneExercises[0].Sets = [new ExerciseSet { DurationSeconds = 180, RestSeconds = 0 }];
+        own.ComputedDurationMinutes = 5;
+        own.EstimatedDurationMinutes = 45;
+        await Mongo.SessionTemplates.ReplaceOneAsync(t => t.ExternalId == own.ExternalId, own, cancellationToken: Ct);
+
+        var response = viaDelete
+            ? await me.Http.DeleteAsync(DeleteUrl(workoutId, version, "RemoveFromSessions"), Ct)
+            : await me.Http.PutAsJsonAsync(
+                $"/training/workout-templates/{workoutId}",
+                WorkoutFixtures.WorkoutUpdate(name, version, rows, "Private", "RemoveFromSessions"), Ct);
+
+        response.IsSuccessStatusCode.Should().BeTrue();
+        var stored = await LoadSessionAsync(own.ExternalId);
+        stored.Workouts.Should().BeEmpty();
+        stored.ComputedDurationMinutes.Should().Be(3);
+        stored.EstimatedDurationMinutes.Should().Be(45);
+    }
+
+    [Fact]
+    public async Task RemoveFromSessions_WritesAWorkoutRemovedNoteWithTheWorkoutName()
+    {
+        var me = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var (workoutId, version, name, _) = await PublicWorkoutAsync(me);
+        var own = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, me.UserId, LibraryVisibility.Public, blockExerciseIds: [Guid.NewGuid()],
+            sourceWorkoutId: workoutId, sourceWorkoutName: name, ct: Ct);
+
+        var response = await me.Http.DeleteAsync(DeleteUrl(workoutId, version, "RemoveFromSessions"), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var note = (await LoadSessionAsync(own.ExternalId)).Attention.Should().ContainSingle().Subject;
+        note.Reason.Should().Be(SessionAttentionReason.WorkoutRemoved);
+        note.WorkoutName.Should().Be(name);
     }
 
     [Fact]

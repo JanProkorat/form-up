@@ -318,18 +318,18 @@ public static class NotificationTemplates
                 new("Cvik byl smazán", "Cvik \"{exerciseName}\" byl smazán. Vaše tréninky si ponechávají jeho kopii: {workoutNames}. Tyto tréninky už nejsou veřejné a zůstaly jen ve vaší knihovně: {privateWorkoutNames}."),
 
             [Key(NotificationType.SessionExerciseCopied)] =
-                new("Cvik v trénincích už není sdílený", "Cvik \"{exerciseName}\" byl nastaven jako soukromý. Kopii si ponechávají vaše tréninky z knihovny Tréninky: {sessionNames}."),
+                new("Cvik v jednotkách už není sdílený", "Cvik \"{exerciseName}\" byl nastaven jako soukromý. Kopii si ponechávají vaše jednotky z knihovny Tréninkové jednotky: {sessionNames}."),
             [Key(NotificationType.SessionExerciseCopied, SessionExerciseCopiedMadePrivate)] =
-                new("Cvik v trénincích už není sdílený", "Cvik \"{exerciseName}\" byl nastaven jako soukromý. Kopii si ponechávají vaše tréninky z knihovny Tréninky: {sessionNames}. Tyto tréninky už nejsou veřejné a zůstaly jen ve vaší knihovně Tréninky: {privateSessionNames}."),
+                new("Cvik v jednotkách už není sdílený", "Cvik \"{exerciseName}\" byl nastaven jako soukromý. Kopii si ponechávají vaše jednotky z knihovny Tréninkové jednotky: {sessionNames}. Tyto jednotky už nejsou veřejné a zůstaly jen ve vaší knihovně Tréninkové jednotky: {privateSessionNames}."),
             [Key(NotificationType.SessionExerciseCopied, SessionExerciseCopiedDeleted)] =
-                new("Cvik v trénincích byl smazán", "Cvik \"{exerciseName}\" byl smazán. Kopii si ponechávají vaše tréninky z knihovny Tréninky: {sessionNames}."),
+                new("Cvik v jednotkách byl smazán", "Cvik \"{exerciseName}\" byl smazán. Kopii si ponechávají vaše jednotky z knihovny Tréninkové jednotky: {sessionNames}."),
             [Key(NotificationType.SessionExerciseCopied, SessionExerciseCopiedDeletedMadePrivate)] =
-                new("Cvik v trénincích byl smazán", "Cvik \"{exerciseName}\" byl smazán. Kopii si ponechávají vaše tréninky z knihovny Tréninky: {sessionNames}. Tyto tréninky už nejsou veřejné a zůstaly jen ve vaší knihovně Tréninky: {privateSessionNames}."),
+                new("Cvik v jednotkách byl smazán", "Cvik \"{exerciseName}\" byl smazán. Kopii si ponechávají vaše jednotky z knihovny Tréninkové jednotky: {sessionNames}. Tyto jednotky už nejsou veřejné a zůstaly jen ve vaší knihovně Tréninkové jednotky: {privateSessionNames}."),
 
             [Key(NotificationType.SessionWorkoutUnlinked)] =
-                new("Workout už není sdílený", "Workouty nastavené jako soukromé: {workoutNames}. Vaše tréninky z knihovny Tréninky si ponechávají bloky z nich zkopírované, ale bloky už nejsou propojené. Tyto tréninky už nejsou veřejné a zůstaly jen ve vaší knihovně Tréninky: {privateSessionNames}."),
+                new("Workout už není sdílený", "Workouty nastavené jako soukromé: {workoutNames}. Vaše jednotky z knihovny Tréninkové jednotky si ponechávají bloky z nich zkopírované, ale bloky už nejsou propojené. Tyto jednotky už nejsou veřejné a zůstaly jen ve vaší knihovně Tréninkové jednotky: {privateSessionNames}."),
             [Key(NotificationType.SessionWorkoutUnlinked, SessionWorkoutUnlinkedDeleted)] =
-                new("Workout byl smazán", "Smazané workouty: {workoutNames}. Vaše tréninky z knihovny Tréninky si ponechávají bloky z nich zkopírované, ale bloky už nejsou propojené. Tyto tréninky už nejsou veřejné a zůstaly jen ve vaší knihovně Tréninky: {privateSessionNames}."),
+                new("Workout byl smazán", "Smazané workouty: {workoutNames}. Vaše jednotky z knihovny Tréninkové jednotky si ponechávají bloky z nich zkopírované, ale bloky už nejsou propojené. Tyto jednotky už nejsou veřejné a zůstaly jen ve vaší knihovně Tréninkové jednotky: {privateSessionNames}."),
 
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline změny ke kontrole", "{clientName} nahrál(a) offline akce ({count}), které už neodpovídají jídelníčku \"{planName}\". Podívejte se na ně."),
@@ -458,18 +458,18 @@ public static class NotificationTemplates
                 new("Übung wurde gelöscht", "Die Übung \"{exerciseName}\" wurde gelöscht. Ihre Workouts behalten eine Kopie davon: {workoutNames}. Diese Workouts sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateWorkoutNames}."),
 
             [Key(NotificationType.SessionExerciseCopied)] =
-                new("Übung wird in Trainings nicht mehr geteilt", "Die Übung \"{exerciseName}\" wurde auf privat gestellt. Ihre Trainings behalten eine Kopie davon: {sessionNames}."),
+                new("Übung wird in Einheiten nicht mehr geteilt", "Die Übung \"{exerciseName}\" wurde auf privat gestellt. Ihre Einheiten behalten eine Kopie davon: {sessionNames}."),
             [Key(NotificationType.SessionExerciseCopied, SessionExerciseCopiedMadePrivate)] =
-                new("Übung wird in Trainings nicht mehr geteilt", "Die Übung \"{exerciseName}\" wurde auf privat gestellt. Ihre Trainings behalten eine Kopie davon: {sessionNames}. Diese Trainings sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateSessionNames}."),
+                new("Übung wird in Einheiten nicht mehr geteilt", "Die Übung \"{exerciseName}\" wurde auf privat gestellt. Ihre Einheiten behalten eine Kopie davon: {sessionNames}. Diese Einheiten sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateSessionNames}."),
             [Key(NotificationType.SessionExerciseCopied, SessionExerciseCopiedDeleted)] =
-                new("Übung in Trainings wurde gelöscht", "Die Übung \"{exerciseName}\" wurde gelöscht. Ihre Trainings behalten eine Kopie davon: {sessionNames}."),
+                new("Übung in Einheiten wurde gelöscht", "Die Übung \"{exerciseName}\" wurde gelöscht. Ihre Einheiten behalten eine Kopie davon: {sessionNames}."),
             [Key(NotificationType.SessionExerciseCopied, SessionExerciseCopiedDeletedMadePrivate)] =
-                new("Übung in Trainings wurde gelöscht", "Die Übung \"{exerciseName}\" wurde gelöscht. Ihre Trainings behalten eine Kopie davon: {sessionNames}. Diese Trainings sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateSessionNames}."),
+                new("Übung in Einheiten wurde gelöscht", "Die Übung \"{exerciseName}\" wurde gelöscht. Ihre Einheiten behalten eine Kopie davon: {sessionNames}. Diese Einheiten sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateSessionNames}."),
 
             [Key(NotificationType.SessionWorkoutUnlinked)] =
-                new("Workout wird nicht mehr geteilt", "Auf privat gestellte Workouts: {workoutNames}. Ihre Trainings behalten die daraus kopierten Blöcke, die Blöcke sind aber nicht mehr verknüpft. Diese Trainings sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateSessionNames}."),
+                new("Workout wird nicht mehr geteilt", "Auf privat gestellte Workouts: {workoutNames}. Ihre Einheiten behalten die daraus kopierten Blöcke, die Blöcke sind aber nicht mehr verknüpft. Diese Einheiten sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateSessionNames}."),
             [Key(NotificationType.SessionWorkoutUnlinked, SessionWorkoutUnlinkedDeleted)] =
-                new("Workout wurde gelöscht", "Gelöschte Workouts: {workoutNames}. Ihre Trainings behalten die daraus kopierten Blöcke, die Blöcke sind aber nicht mehr verknüpft. Diese Trainings sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateSessionNames}."),
+                new("Workout wurde gelöscht", "Gelöschte Workouts: {workoutNames}. Ihre Einheiten behalten die daraus kopierten Blöcke, die Blöcke sind aber nicht mehr verknüpft. Diese Einheiten sind nicht mehr öffentlich und nur noch in Ihrer Bibliothek sichtbar: {privateSessionNames}."),
 
             [Key(NotificationType.OfflineSyncConflict)] =
                 new("Offline-Änderungen prüfen", "{clientName} hat {count} Offline-Aktion(en) synchronisiert, die nicht mehr zum Plan \"{planName}\" passen. Bitte prüfen Sie diese."),

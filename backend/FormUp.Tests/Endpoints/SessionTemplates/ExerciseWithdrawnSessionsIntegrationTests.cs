@@ -139,6 +139,34 @@ public class ExerciseWithdrawnSessionsIntegrationTests(FitnessApiFactory factory
     }
 
     [Fact]
+    public async Task RemoveFromWorkouts_RecomputesTheStoredMinutes_AndKeepsTheCoachOverride()
+    {
+        var me = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var shared = await WorkoutFixtures.CreateExerciseAsync(me.Http, "Shared", ct: Ct);
+        var keep = Guid.NewGuid();
+        var session = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, me.UserId, LibraryVisibility.Public,
+            blockExerciseIds: [shared], standaloneExerciseIds: [keep], ct: Ct);
+
+        // Block row = 2 min, standalone row = 3 min, so the stored value is 5 until the row goes.
+        session.Workouts[0].Exercises[0].Sets = [new ExerciseSet { DurationSeconds = 120, RestSeconds = 0 }];
+        session.StandaloneExercises[0].Sets = [new ExerciseSet { DurationSeconds = 180, RestSeconds = 0 }];
+        session.ComputedDurationMinutes = 5;
+        session.EstimatedDurationMinutes = 45;
+        await Mongo.SessionTemplates.ReplaceOneAsync(
+            t => t.ExternalId == session.ExternalId, session, cancellationToken: Ct);
+
+        var response = await me.Http.PutAsJsonAsync(
+            $"/exercises/{shared}", WorkoutFixtures.ExerciseUpdate(1, "Mine", "RemoveFromWorkouts"), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = await LoadSessionAsync(session.ExternalId);
+        stored.Workouts.Single().Exercises.Should().BeEmpty();
+        stored.ComputedDurationMinutes.Should().Be(3);
+        stored.EstimatedDurationMinutes.Should().Be(45);
+    }
+
+    [Fact]
     public async Task MakePrivate_OtherCoaches_GetOneSharedCopyAcrossWorkoutsAndSessions_AndAreNotified()
     {
         var owner = await TestActors.Trainer(factory).WithName("Zuzana", "Ownerova").CreateAsync(Ct);
@@ -218,7 +246,7 @@ public class ExerciseWithdrawnSessionsIntegrationTests(FitnessApiFactory factory
         var notification = (await NotificationsAsync(coach.UserId, NotificationType.SessionExerciseCopied))
             .Should().ContainSingle().Subject;
         notification.Title.Should().Contain("gelöscht");
-        notification.Body.Should().Contain("Trainings").And.Contain(session.Name);
+        notification.Body.Should().Contain("Einheiten").And.Contain(session.Name);
     }
 
     [Fact]
