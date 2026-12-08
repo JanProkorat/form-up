@@ -4,6 +4,7 @@ import {
   LibraryVisibility,
   MovementType,
   MuscleGroup,
+  SessionAttentionReason,
   SetType,
   WorkoutFormat,
   type SessionExercise,
@@ -11,7 +12,7 @@ import {
 } from '@/api/generated';
 import SessionEditorPage from '@/pages/SessionEditorPage';
 import { HttpResponse, apiUrl, http, rfc7807 } from '@/test/msw/handlers';
-import { sessionConflict, sessionDetail, serveCopySession, serveSessionDetail } from '@/test/msw/sessions';
+import { sessionConflict, sessionDetail, serveCopySession, serveDismissSessionAttention, serveSessionDetail } from '@/test/msw/sessions';
 import { server } from '@/test/msw/server';
 import { workoutDetail } from '@/test/msw/workouts';
 import { renderWithProviders } from '@/test/render';
@@ -373,6 +374,69 @@ describe('SessionEditorPage', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent('A workout this session was built from is gone');
       expect(screen.getByRole('textbox', { name: /^Session name/ })).toHaveValue('Full body E');
       expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
+    });
+  });
+
+  describe('changes that need attention', () => {
+    const AT = '2026-12-07T10:00:00Z';
+
+    /** The owner's session with one note of each kind. */
+    function flagged(overrides: Partial<SessionTemplateDetailResponse> = {}) {
+      return detail({
+        attention: [
+          { reason: SessionAttentionReason.ExerciseCopied, exerciseName: 'Bench press', copyId: COPY_ID, createdAt: AT },
+          { reason: SessionAttentionReason.MadePrivate, exerciseName: 'Back squat', createdAt: AT },
+          { reason: SessionAttentionReason.ExerciseRemoved, exerciseName: 'Curl', createdAt: AT },
+          { reason: SessionAttentionReason.WorkoutUnlinked, workoutName: 'Conditioning', createdAt: AT },
+        ],
+        ...overrides,
+      });
+    }
+
+    it('shows one line per note above the blocks, and dismisses them with an empty JSON body', async () => {
+      const first = flagged();
+      let current = first;
+      serveSessionEditorApi(first);
+      server.use(http.get(apiUrl('/training/session-templates/:templateId'), () => HttpResponse.json(current)));
+      const posts = serveDismissSessionAttention(() => {
+        current = { ...first, attention: [] };
+        return undefined;
+      });
+      const { user } = renderEditor();
+
+      const banner = await screen.findByTestId('session-attention-banner');
+      expect(within(banner).getAllByRole('listitem').map((line) => line.textContent)).toEqual([
+        '"Bench press" is no longer available to you. This session keeps a copy of it.',
+        'This session moved to My library because it holds a copy of "Back squat".',
+        '"Curl" was removed from this session.',
+        'The workout "Conditioning" is no longer available to you. Its block stays in this session, no longer linked to it.',
+      ]);
+
+      await user.click(within(banner).getByRole('button', { name: 'Dismiss' }));
+
+      await waitFor(() => expect(screen.queryByTestId('session-attention-banner')).not.toBeInTheDocument());
+      expect(posts).toEqual([
+        { templateId: SESSION_ID, contentType: expect.stringContaining('application/json') as unknown, body: '{}' },
+      ]);
+    });
+
+    it('keeps the banner and says why when the dismiss fails', async () => {
+      serveSessionEditorApi(flagged());
+      serveDismissSessionAttention(() => rfc7807(404, 'SESSION_TEMPLATE_NOT_FOUND'));
+      const { user } = renderEditor();
+
+      await user.click(await screen.findByRole('button', { name: 'Dismiss' }));
+
+      await waitFor(() => expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual(['This session no longer exists.']));
+      expect(screen.getByTestId('session-attention-banner')).toBeInTheDocument();
+    });
+
+    it("shows no banner on another trainer's session", async () => {
+      serveSessionEditorApi(flagged({ isOwnedByCurrentUser: false, visibility: LibraryVisibility.Public }));
+      renderEditor();
+
+      await screen.findByRole('heading', { name: 'Full body C' });
+      expect(screen.queryByTestId('session-attention-banner')).not.toBeInTheDocument();
     });
   });
 

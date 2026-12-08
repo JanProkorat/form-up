@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import type { WorkoutTemplateListItem } from '@/api/generated';
+import type { PublicSessionResolution, WorkoutTemplateListItem } from '@/api/generated';
+import type { SessionUsingRef } from '@/components/training/exercises/ExerciseDrawerModel';
 import Pagination from '@/components/library/Pagination';
 import NewWorkoutDrawer from '@/components/training/workouts/NewWorkoutDrawer';
 import WorkoutCard from '@/components/training/workouts/WorkoutCard';
 import WorkoutFilterBar from '@/components/training/workouts/WorkoutFilterBar';
+import WorkoutSessionsDialog from '@/components/training/workouts/WorkoutSessionsDialog';
+import { sessionsUsingWorkoutOf } from '@/components/training/workouts/workoutSessionsErrors';
 import WorkoutsTable from '@/components/training/workouts/WorkoutsTable';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -39,6 +42,9 @@ export default function WorkoutsPage() {
   const [searchInput, setSearchInput] = useState(filters.search);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<WorkoutTemplateListItem | null>(null);
+  // The own sessions that link the workout being deleted; set means the choice prompt is open.
+  const [sessionsPrompt, setSessionsPrompt] = useState<{ target: WorkoutTemplateListItem; sessions: SessionUsingRef[] } | null>(null);
+  const [resolving, setResolving] = useState<PublicSessionResolution | null>(null);
 
   // Re-sync the input when the URL's search value changes elsewhere (back/forward, clear filters).
   const [syncedSearch, setSyncedSearch] = useState(filters.search);
@@ -71,19 +77,35 @@ export default function WorkoutsPage() {
   const isError = workoutsQuery.isError;
   const isEmpty = !isPending && !isError && rows.length === 0;
 
-  async function confirmDelete() {
-    const target = pendingDelete;
+  /** Deletes `target`; `resolution` answers the sessions prompt, so a resend never asks again. */
+  async function deleteWorkout(target: WorkoutTemplateListItem | null, resolution?: PublicSessionResolution) {
     if (!target?.templateId) {
       return;
     }
     try {
-      await deleteMutation.mutateAsync({ templateId: target.templateId, version: target.version ?? 0 });
+      await deleteMutation.mutateAsync({ templateId: target.templateId, version: target.version ?? 0, resolution });
+      setSessionsPrompt(null);
     } catch (error) {
+      const sessions = resolution === undefined ? sessionsUsingWorkoutOf(error) : null;
+      if (sessions) {
+        setSessionsPrompt({ target, sessions });
+        return;
+      }
+      setSessionsPrompt(null);
       // A stale version or a workout that is no longer ours: say so, and show the list as the server has it now.
       showApiError(error, 'workoutsPage.delete.failed');
       void queryClient.invalidateQueries({ queryKey: ['workouts'] });
     } finally {
       setPendingDelete(null);
+    }
+  }
+
+  async function resolveSessions(resolution: PublicSessionResolution) {
+    setResolving(resolution);
+    try {
+      await deleteWorkout(sessionsPrompt?.target ?? null, resolution);
+    } finally {
+      setResolving(null);
     }
   }
 
@@ -218,13 +240,23 @@ export default function WorkoutsPage() {
               type="button"
               variant="destructive"
               disabled={deleteMutation.isPending}
-              onClick={() => void confirmDelete()}
+              onClick={() => void deleteWorkout(pendingDelete)}
             >
               {t('workoutsPage.delete.confirm')}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <WorkoutSessionsDialog
+        open={sessionsPrompt !== null}
+        mode="deleted"
+        workoutName={sessionsPrompt?.target.name ?? ''}
+        sessions={sessionsPrompt?.sessions ?? []}
+        resolving={resolving}
+        onResolve={(resolution) => void resolveSessions(resolution)}
+        onCancel={() => setSessionsPrompt(null)}
+      />
     </div>
   );
 }

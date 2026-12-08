@@ -7,6 +7,7 @@ import type {
   CreateWorkoutTemplateRequest,
   ExerciseEquipment,
   ListWorkoutTemplatesResponse,
+  PublicSessionResolution,
   MuscleGroup,
   TrainingTagDto,
   UpdateWorkoutTemplateRequest,
@@ -83,7 +84,10 @@ export async function dismissWorkoutAttention(templateId: string): Promise<void>
   await postEmptyJson(`/training/workout-templates/${encodeURIComponent(templateId)}/attention/dismiss`);
 }
 
-/** Deletes one of the caller's own workouts. Needs the last-seen version, sent as `?version=N`. */
-export async function deleteWorkout(templateId: string, version: number): Promise<void> {
-  await apiClient.deleteWorkoutTemplateEndpoint(templateId, version);
+/**
+ * Deletes one of the caller's own workouts. Needs the last-seen version, sent as `?version=N`. `resolution` answers the
+ * sessions prompt and is needed only while own sessions link the workout.
+ */
+export async function deleteWorkout(templateId: string, version: number, resolution?: PublicSessionResolution): Promise<void> {
+  await apiClient.deleteWorkoutTemplateEndpoint(templateId, version, resolution);
 }

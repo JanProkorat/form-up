@@ -41,12 +41,8 @@ export function TagChips({ workout }: { workout: WorkoutTemplateListItem }) {
   );
 }
 
-/** "Needs attention": an exercise change in the owner's workout that they have not handled yet. Nothing when there is none. */
-export function NeedsAttentionPill({ workout, className }: { workout: WorkoutTemplateListItem; className?: string }) {
-  const { t } = useTranslation();
-  if (!workout.needsAttention) {
-    return null;
-  }
+/** The amber "Needs attention" pill of the workout and session lists. */
+export function AttentionPill({ label, className }: { label: string; className?: string }) {
   return (
     <span
       data-testid="needs-attention"
@@ -56,9 +52,18 @@ export function NeedsAttentionPill({ workout, className }: { workout: WorkoutTem
       )}
     >
       <TriangleAlert className="size-3.5" aria-hidden="true" />
-      {t('workoutsPage.attention.pill')}
+      {label}
     </span>
   );
+}
+
+/** "Needs attention": an exercise change in the owner's workout that they have not handled yet. Nothing when there is none. */
+export function NeedsAttentionPill({ workout, className }: { workout: WorkoutTemplateListItem; className?: string }) {
+  const { t } = useTranslation();
+  if (!workout.needsAttention) {
+    return null;
+  }
+  return <AttentionPill label={t('workoutsPage.attention.pill')} className={className} />;
 }
 
 /** Where the workout lives: the caller's own library (lock) or another trainer's public one (globe). */

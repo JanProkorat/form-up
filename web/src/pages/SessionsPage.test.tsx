@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import { SessionAttentionReason } from '@/api/generated';
 import SessionEditorPage from '@/pages/SessionEditorPage';
 import SessionsPage from '@/pages/SessionsPage';
 import { HttpResponse, problem, rfc7807 } from '@/test/msw/handlers';
 import { serveCopySession, serveCreateSession, serveDeleteSession, sessionDetail } from '@/test/msw/sessions';
-import { OTHER_ENGINE, OWN_FULL_BODY, serveSessionEditorApi, serveSessionsApi, type SessionsApi } from '@/test/sessions';
+import { OTHER_ENGINE, OWN_FULL_BODY, serveSessionEditorApi, serveSessionsApi, sessionItem, type SessionsApi } from '@/test/sessions';
 import { renderWithProviders } from '@/test/render';
 import { useToastStore } from '@/stores/toast';
 
@@ -45,6 +46,20 @@ describe('SessionsPage', () => {
     expect(screen.getByRole('button', { name: 'My library · 15' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Public · 9' })).toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: /used in/i })).not.toBeInTheDocument();
+  });
+
+  it('marks only the sessions that need attention', async () => {
+    const flagged = sessionItem({
+      templateId: 'c0000000-0000-4000-8000-000000000003',
+      name: 'Legs and core',
+      attention: [{ reason: SessionAttentionReason.WorkoutUnlinked, workoutName: 'Conditioning', createdAt: '2026-12-07T10:00:00Z' }],
+    });
+    serveSessionsApi({ items: [flagged, OWN_FULL_BODY] });
+    renderWithProviders(<SessionsPage />, trainer);
+
+    const flaggedRow = (await screen.findByRole('link', { name: 'Legs and core' })).closest('tr') as HTMLElement;
+    expect(within(flaggedRow).getByText('Needs attention')).toBeInTheDocument();
+    expect(screen.getAllByText('Needs attention')).toHaveLength(1);
   });
 
   it('sends the picked Time range as minutes and returns to page 1', async () => {

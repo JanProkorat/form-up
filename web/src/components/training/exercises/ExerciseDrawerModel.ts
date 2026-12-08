@@ -251,32 +251,80 @@ export interface PublicWorkoutRef {
   name: string;
 }
 
+/** A Public session of the caller that blocks an exercise or a workout from becoming private. */
+export interface PublicSessionRef {
+  sessionId: string;
+  name: string;
+}
+
+/** The caller's own workouts and sessions a refused private switch or delete names. At least one list has an entry. */
+export interface ExerciseUsage<W, S> {
+  workouts: W[];
+  sessions: S[];
+}
+
 export const EXERCISE_USED_IN_PUBLIC_WORKOUT = 'EXERCISE_USED_IN_PUBLIC_WORKOUT';
 
 /**
- * The workouts a refused private switch names, or null when the error is another one or the list is missing or
- * unusable (the caller then shows the generic message instead of an empty prompt). The field is not in the generated client.
+ * Reads one list of a 409 body. A missing list is empty; a list with one unusable entry is null, so the caller shows
+ * the generic message instead of a half-filled prompt.
  */
-export function publicWorkoutsOf(error: unknown): PublicWorkoutRef[] | null {
-  if (getErrorCode(error) !== EXERCISE_USED_IN_PUBLIC_WORKOUT) {
-    return null;
+export function refsOf<T>(list: unknown, read: (entry: Record<string, unknown>) => T | null): T[] | null {
+  if (list === undefined || list === null) {
+    return [];
   }
-  const list = getProblemBody(error)?.publicWorkouts;
   if (!Array.isArray(list)) {
     return null;
   }
-  const workouts: PublicWorkoutRef[] = [];
+  const refs: T[] = [];
   for (const entry of list as unknown[]) {
     if (typeof entry !== 'object' || entry === null) {
       return null;
     }
-    const { workoutId, name } = entry as { workoutId?: unknown; name?: unknown };
-    if (typeof workoutId !== 'string' || workoutId === '' || typeof name !== 'string') {
+    const ref = read(entry as Record<string, unknown>);
+    if (ref === null) {
       return null;
     }
-    workouts.push({ workoutId, name });
+    refs.push(ref);
   }
-  return workouts.length > 0 ? workouts : null;
+  return refs;
+}
+
+function readWorkoutRef(entry: Record<string, unknown>): PublicWorkoutRef | null {
+  const { workoutId, name } = entry;
+  return typeof workoutId === 'string' && workoutId !== '' && typeof name === 'string' ? { workoutId, name } : null;
+}
+
+export function readSessionRef(entry: Record<string, unknown>): PublicSessionRef | null {
+  const { sessionId, name } = entry;
+  return typeof sessionId === 'string' && sessionId !== '' && typeof name === 'string' ? { sessionId, name } : null;
+}
+
+function withIsPublic<T>(read: (entry: Record<string, unknown>) => T | null) {
+  return (entry: Record<string, unknown>): (T & { isPublic: boolean }) | null => {
+    const ref = read(entry);
+    return ref !== null && typeof entry.isPublic === 'boolean' ? { ...ref, isPublic: entry.isPublic } : null;
+  };
+}
+
+export const readSessionUsingRef = withIsPublic(readSessionRef);
+
+/**
+ * The workouts and sessions a refused private switch names, or null when the error is another one or the lists are
+ * empty or unusable (the caller then shows the generic message instead of an empty prompt). The fields are not in the
+ * generated client.
+ */
+export function publicWorkoutsOf(error: unknown): ExerciseUsage<PublicWorkoutRef, PublicSessionRef> | null {
+  if (getErrorCode(error) !== EXERCISE_USED_IN_PUBLIC_WORKOUT) {
+    return null;
+  }
+  const body = getProblemBody(error);
+  const workouts = refsOf(body?.publicWorkouts, readWorkoutRef);
+  const sessions = refsOf(body?.publicSessions, readSessionRef);
+  if (workouts === null || sessions === null || workouts.length + sessions.length === 0) {
+    return null;
+  }
+  return { workouts, sessions };
 }
 
 /** A workout of the caller that uses an exercise being deleted. */
@@ -284,32 +332,28 @@ export interface WorkoutUsingExercise extends PublicWorkoutRef {
   isPublic: boolean;
 }
 
+/** A session of the caller that uses an exercise or a workout being deleted. */
+export interface SessionUsingRef extends PublicSessionRef {
+  isPublic: boolean;
+}
+
 export const EXERCISE_USED_IN_WORKOUTS = 'EXERCISE_USED_IN_WORKOUTS';
 
 /**
- * The workouts a refused delete names, or null when the error is another one or the list is missing or unusable
- * (the caller then shows the generic delete-failed toast instead of an empty prompt).
+ * The workouts and sessions a refused delete names, or null when the error is another one or the lists are empty or
+ * unusable (the caller then shows the generic delete-failed toast instead of an empty prompt).
  */
-export function workoutsUsingExerciseOf(error: unknown): WorkoutUsingExercise[] | null {
+export function workoutsUsingExerciseOf(error: unknown): ExerciseUsage<WorkoutUsingExercise, SessionUsingRef> | null {
   if (getErrorCode(error) !== EXERCISE_USED_IN_WORKOUTS) {
     return null;
   }
-  const list = getProblemBody(error)?.workouts;
-  if (!Array.isArray(list)) {
+  const body = getProblemBody(error);
+  const workouts = refsOf(body?.workouts, withIsPublic(readWorkoutRef));
+  const sessions = refsOf(body?.sessions, readSessionUsingRef);
+  if (workouts === null || sessions === null || workouts.length + sessions.length === 0) {
     return null;
   }
-  const workouts: WorkoutUsingExercise[] = [];
-  for (const entry of list as unknown[]) {
-    if (typeof entry !== 'object' || entry === null) {
-      return null;
-    }
-    const { workoutId, name, isPublic } = entry as { workoutId?: unknown; name?: unknown; isPublic?: unknown };
-    if (typeof workoutId !== 'string' || workoutId === '' || typeof name !== 'string' || typeof isPublic !== 'boolean') {
-      return null;
-    }
-    workouts.push({ workoutId, name, isPublic });
-  }
-  return workouts.length > 0 ? workouts : null;
+  return { workouts, sessions };
 }
 
 export function sameIds(a: string[], b: string[]): boolean {

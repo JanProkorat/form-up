@@ -88,19 +88,19 @@ export function useCreateExercise() {
   });
 }
 
-/** Also refetches the workouts: a resolved private switch makes workouts Private or drops rows from them. */
+/** Also refetches workouts and sessions: a resolved private switch makes them Private or drops rows from them. */
 export function useUpdateExercise() {
   return useApiMutation(
     ({ exerciseId, request }: { exerciseId: string; request: UpdateExerciseRequest }) =>
       updateExercise(exerciseId, request),
-    { invalidateKeys: [...INVALIDATE_EXERCISES, ['workouts']] },
+    { invalidateKeys: [...INVALIDATE_EXERCISES, ['workouts'], ['sessions']] },
   );
 }
 
 /** Saves a workout's exercise copy as an own exercise; the workouts holding the copy are relinked, so both lists refetch. */
 export function useSaveWorkoutExerciseCopy() {
   return useApiMutation((copyId: string) => saveWorkoutExerciseCopy(copyId), {
-    invalidateKeys: [...INVALIDATE_EXERCISES, ['workouts']],
+    invalidateKeys: [...INVALIDATE_EXERCISES, ['workouts'], ['sessions']],
   });
 }
 
@@ -122,8 +122,9 @@ export function useDeleteExercise() {
         queryKey: ['exercises'],
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === exerciseId),
       });
-      // Workouts that held the exercise were relinked or changed, so their lists and attention highlights refetch.
+      // Workouts and sessions that held the exercise were relinked or changed, so their lists and attention highlights refetch.
       queryClient.invalidateQueries({ queryKey: ['workouts'] });
+      queryClient.invalidateQueries({ queryKey: ['sessions'] });
     },
   });
 }
