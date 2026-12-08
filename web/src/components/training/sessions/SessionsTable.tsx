@@ -1,10 +1,10 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { MoreHorizontal } from 'lucide-react';
-import type { SessionTemplateSummaryDto } from '@/api/generated';
+import { ListChecks, MoreHorizontal } from 'lucide-react';
+import { ExerciseDifficulty, LibraryVisibility, type SessionTemplateSummaryDto } from '@/api/generated';
 import MuscleChip from '@/components/training/exercises/MuscleChip';
-import { AttentionPill } from '@/components/training/workouts/WorkoutParts';
+import { AttentionPill, LibraryBadge } from '@/components/training/workouts/WorkoutParts';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -15,6 +15,24 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 const HEAD_CLASS = 'px-2 py-3.5 text-meta font-semibold xl:px-4';
 const CELL_CLASS = 'px-2 py-2.75 align-middle xl:px-4';
 const BODY_PART_LIMIT = 3;
+const LEVEL_BARS: Record<ExerciseDifficulty, number> = {
+  [ExerciseDifficulty.Beginner]: 1,
+  [ExerciseDifficulty.Intermediate]: 2,
+  [ExerciseDifficulty.Advanced]: 3,
+};
+const LEVEL_BAR_HEIGHTS = ['h-1.5', 'h-2.25', 'h-3'];
+
+/** Three ascending bars, filled up to the level; decorative, the level name sits beside it. */
+function LevelBars({ difficulty }: { difficulty: ExerciseDifficulty }) {
+  const filled = LEVEL_BARS[difficulty] ?? 0;
+  return (
+    <span className="inline-flex items-end gap-0.5" aria-hidden="true">
+      {LEVEL_BAR_HEIGHTS.map((height, index) => (
+        <span key={height} className={`w-1 rounded-[1px] ${height} ${index < filled ? 'bg-ink' : 'bg-line'}`} />
+      ))}
+    </span>
+  );
+}
 
 interface Props {
   sessions: SessionTemplateSummaryDto[];
@@ -66,28 +84,43 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
               onClick={() => navigate(`/sessions/${session.templateId}`)}
             >
               <TableCell className={CELL_CLASS}>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  {/* The row click is the mouse shortcut; this link is the keyboard and screen-reader way in. */}
-                  <Link
-                    to={`/sessions/${session.templateId}`}
-                    title={name}
-                    onClick={(event) => event.stopPropagation()}
-                    className="line-clamp-2 text-copy font-semibold break-words text-ink outline-none focus-visible:underline"
+                <div className="flex items-center gap-3">
+                  <span
+                    className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-training-soft text-training-ink"
+                    aria-hidden="true"
                   >
-                    {name}
-                  </Link>
-                  {session.description && (
-                    <span className="line-clamp-1 text-meta text-muted-foreground">{session.description}</span>
-                  )}
-                  {!session.isOwn && session.ownerName && (
-                    <span className="truncate text-meta text-muted-foreground">
-                      {t('sessionsPage.by', { name: session.ownerName })}
+                    <ListChecks className="size-4.5" />
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      {/* The row click is the mouse shortcut; this link is the keyboard and screen-reader way in. */}
+                      <Link
+                        to={`/sessions/${session.templateId}`}
+                        title={name}
+                        onClick={(event) => event.stopPropagation()}
+                        className="line-clamp-2 text-copy font-semibold break-words text-ink outline-none focus-visible:underline"
+                      >
+                        {name}
+                      </Link>
+                      <LibraryBadge
+                        isPublic={session.visibility === LibraryVisibility.Public}
+                        iconOnly
+                        className="inline-flex shrink-0 text-muted-foreground"
+                      />
                     </span>
-                  )}
-                  {/* An exercise or workout change the owner has not handled yet; the list sends notes to the owner only. */}
-                  {(session.attention?.length ?? 0) > 0 && (
-                    <AttentionPill label={t('sessionsPage.attention.pill')} className="mt-1" />
-                  )}
+                    {session.description && (
+                      <span className="line-clamp-1 text-meta text-muted-foreground">{session.description}</span>
+                    )}
+                    {!session.isOwn && session.ownerName && (
+                      <span className="truncate text-meta text-muted-foreground">
+                        {t('sessionsPage.by', { name: session.ownerName })}
+                      </span>
+                    )}
+                    {/* An exercise or workout change the owner has not handled yet; the list sends notes to the owner only. */}
+                    {(session.attention?.length ?? 0) > 0 && (
+                      <AttentionPill label={t('sessionsPage.attention.pill')} className="mt-1" />
+                    )}
+                  </div>
                 </div>
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-copy text-ink`}>{contentSummary(session, t)}</TableCell>
@@ -112,7 +145,12 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
                 {session.durationMinutes ? t('sessionsPage.minutes', { count: session.durationMinutes }) : '—'}
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-copy text-ink`}>
-                {session.difficulty ? t(`enums.difficulty.${session.difficulty}`) : ''}
+                {session.difficulty && (
+                  <span className="inline-flex items-center gap-1.75">
+                    <LevelBars difficulty={session.difficulty} />
+                    {t(`enums.difficulty.${session.difficulty}`)}
+                  </span>
+                )}
               </TableCell>
               {/* The menu content is portalled but still bubbles through React, so the cell swallows its clicks. */}
               <TableCell className={`${CELL_CLASS} text-right`} onClick={(event) => event.stopPropagation()}>

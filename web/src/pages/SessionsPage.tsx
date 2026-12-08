@@ -121,9 +121,15 @@ export default function SessionsPage() {
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-display font-semibold text-ink">{t('sessionsPage.title')}</h1>
-        <p className="text-body text-muted-foreground">{t('sessionsPage.subtitle')}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-display font-semibold text-ink">{t('sessionsPage.title')}</h1>
+          <p className="text-body text-muted-foreground">{t('sessionsPage.subtitle')}</p>
+        </div>
+        <Button type="button" size="lg" className="gap-1.75 px-3.5 font-semibold" onClick={() => setDrawerOpen(true)}>
+          <Plus aria-hidden="true" />
+          {t('sessionsPage.newSession')}
+        </Button>
       </div>
 
       <SessionFilterBar
@@ -142,12 +148,6 @@ export default function SessionsPage() {
         onFormatChange={setFormat}
         onLevelChange={setLevel}
         onTimeChange={setTime}
-        action={
-          <Button type="button" size="lg" className="gap-1.75 px-3.5 font-semibold" onClick={() => setDrawerOpen(true)}>
-            <Plus aria-hidden="true" />
-            {t('sessionsPage.newSession')}
-          </Button>
-        }
       />
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-panel">

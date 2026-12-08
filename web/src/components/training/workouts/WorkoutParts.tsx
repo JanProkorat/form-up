@@ -68,12 +68,26 @@ export function NeedsAttentionPill({ workout, className }: { workout: WorkoutTem
 
 /** Where the workout lives: the caller's own library (lock) or another trainer's public one (globe). */
 export function LibraryLabel({ workout, className }: { workout: WorkoutTemplateListItem; className?: string }) {
+  return <LibraryBadge isPublic={!workout.isOwn} className={className} />;
+}
+
+/** Lock (my library) or globe (public) with its label; `iconOnly` keeps the label as a tooltip and for screen readers. */
+export function LibraryBadge({
+  isPublic,
+  iconOnly = false,
+  className,
+}: {
+  isPublic: boolean;
+  iconOnly?: boolean;
+  className?: string;
+}) {
   const { t } = useTranslation();
-  const Icon = workout.isOwn ? Lock : Globe;
+  const Icon = isPublic ? Globe : Lock;
+  const label = isPublic ? t('library.badge.publicLibrary') : t('library.badge.myLibrary');
   return (
-    <span className={className}>
+    <span className={className} title={iconOnly ? label : undefined}>
       <Icon className="size-3.5" aria-hidden="true" />
-      {workout.isOwn ? t('library.badge.myLibrary') : t('library.badge.publicLibrary')}
+      {iconOnly ? <span className="sr-only">{label}</span> : label}
     </span>
   );
 }
