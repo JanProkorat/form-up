@@ -35,16 +35,16 @@ internal sealed class SaveSessionTemplateFromPlanEndpoint(
     {
         Post("/training/session-templates/from-plan");
         Roles(AppRoles.Trainer);
-        DontCatchExceptions();
         Description(b => b.WithName(nameof(SaveSessionTemplateFromPlanEndpoint)));
         Summary(s =>
         {
             s.Summary = "Save session template from plan";
             s.Description = "Copies the addressed TrainingSession's standalone exercises, workouts, exercises, sets, formats and format configs into a new session template owned by the caller. The plan and week/day/session must all resolve and the plan must belong to the caller.";
-            s.Responses[StatusCodes.Status201Created] = "Session template created from the plan session";
-            s.Responses[StatusCodes.Status400BadRequest] = "Invalid request body";
-            s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status404NotFound] = "Plan not found/not owned by the caller, or the week/day/session is not present";
+            s.Response<SessionTemplateDetailResponse>(StatusCodes.Status201Created, "Session template created from the plan session");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request body");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "Plan not found/not owned by the caller, or the week/day/session is not present");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "A Public session contains private exercises (SESSION_TEMPLATE_HAS_PRIVATE_CONTENT)");
         });
     }
 
@@ -78,6 +78,15 @@ internal sealed class SaveSessionTemplateFromPlanEndpoint(
         // a permanent lockout on a template this same POST just returned 201 for (#892 review).
         // Deriving FormatConfig from the coalesced format, not the source session, closes it.
         var format = sourceSession.Format ?? WorkoutFormat.Standard;
+        var formatConfig = format == WorkoutFormat.Standard ? null : sourceSession.FormatConfig;
+
+        // Plan blocks carry no source workout, so only the exercises can be private.
+        if (req.Visibility == LibraryVisibility.Public
+            && await this.TryRefusePrivateContentAsync(
+                mongo, sourceSession.Workouts, sourceSession.StandaloneExercises, [], ct))
+        {
+            return;
+        }
 
         var template = new SessionTemplate
         {
@@ -89,8 +98,10 @@ internal sealed class SaveSessionTemplateFromPlanEndpoint(
             // CLR default (Beginner) rather than guess a value the source data doesn't have.
             // The trainer can edit it afterwards via UpdateSessionTemplate.
             Difficulty = default,
+            ComputedDurationMinutes = SessionDurationEstimator.EstimateMinutes(
+                format, formatConfig, sourceSession.Workouts, sourceSession.StandaloneExercises),
             Format = format,
-            FormatConfig = format == WorkoutFormat.Standard ? null : sourceSession.FormatConfig,
+            FormatConfig = formatConfig,
             Workouts = sourceSession.Workouts,
             StandaloneExercises = sourceSession.StandaloneExercises,
             Visibility = req.Visibility,

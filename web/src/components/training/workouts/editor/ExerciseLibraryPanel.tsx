@@ -101,10 +101,12 @@ function LibraryRow({ exercise, disabled, onAdd }: RowProps) {
 interface Props {
   readOnly: boolean;
   onAdd: (ref: ExerciseRef) => void;
+  /** Replaces the hint under the filters, for editors that do not build a workout. */
+  hint?: string;
 }
 
 /** The "Exercises" tab: the Exercises library with a search and quick filters, draggable onto the workout. */
-export default function ExerciseLibraryPanel({ readOnly, onAdd }: Props) {
+export default function ExerciseLibraryPanel({ readOnly, onAdd, hint }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
   const [chip, setChip] = useState<Chip>('all');
@@ -149,7 +151,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd }: Props) {
           </button>
         ))}
       </div>
-      {!readOnly && <p className="text-meta text-muted-foreground">{t('workoutsPage.editor.library.hint')}</p>}
+      {!readOnly && <p className="text-meta text-muted-foreground">{hint ?? t('workoutsPage.editor.library.hint')}</p>}
 
       <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
         {query.isPending && (

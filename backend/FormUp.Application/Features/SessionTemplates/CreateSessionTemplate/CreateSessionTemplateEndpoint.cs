@@ -25,15 +25,17 @@ internal sealed class CreateSessionTemplateEndpoint(IMongoContext mongo, TimePro
     {
         Post("/training/session-templates");
         Roles(AppRoles.Trainer);
-        DontCatchExceptions();
         Description(b => b.WithName(nameof(CreateSessionTemplateEndpoint)));
         Summary(s =>
         {
             s.Summary = "Create session template";
-            s.Description = "Creates a new reusable session template (workouts + standalone exercises) owned by the calling trainer.";
-            s.Responses[StatusCodes.Status201Created] = "Session template created";
-            s.Responses[StatusCodes.Status400BadRequest] = "Invalid request body";
-            s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
+            s.Description = "Creates a new reusable session template owned by the calling trainer. Blocks are optional: a session with only a name can be created and filled in later. "
+                + "A Public session cannot contain private exercises or blocks copied from private workouts.";
+            s.Response<SessionTemplateDetailResponse>(StatusCodes.Status201Created, "Session template created");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request body");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response<ProblemDetails>(StatusCodes.Status404NotFound, "A linked source workout is missing or not readable by the caller");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "A Public session contains private exercises or workouts (SESSION_TEMPLATE_HAS_PRIVATE_CONTENT)");
         });
     }
 
@@ -50,6 +52,23 @@ internal sealed class CreateSessionTemplateEndpoint(IMongoContext mongo, TimePro
 
         var trainerId = Guid.Parse(userId);
 
+        var sources = await this.ResolveOrRespondAsync(
+            mongo, trainerId, req.Workouts, req.WorkoutSources, [], ct);
+
+        if (sources is null)
+        {
+            return;
+        }
+
+        var copies = await SessionExerciseCopyResolver.ResolveAsync(
+            mongo, trainerId, req.Workouts, req.StandaloneExercises, [], ct);
+
+        if (req.Visibility == LibraryVisibility.Public
+            && await this.TryRefusePrivateContentAsync(mongo, req.Workouts, req.StandaloneExercises, sources, ct, copies))
+        {
+            return;
+        }
+
         var template = new SessionTemplate
         {
             ExternalId = Guid.NewGuid(),
@@ -59,10 +78,14 @@ internal sealed class CreateSessionTemplateEndpoint(IMongoContext mongo, TimePro
             Description = req.Description,
             Difficulty = req.Difficulty,
             EstimatedDurationMinutes = req.EstimatedDurationMinutes,
+            ComputedDurationMinutes = SessionDurationEstimator.EstimateMinutes(
+                req.Format, req.FormatConfig, req.Workouts, req.StandaloneExercises),
             Format = req.Format,
             FormatConfig = req.FormatConfig,
             Workouts = req.Workouts,
             StandaloneExercises = req.StandaloneExercises,
+            WorkoutSources = sources,
+            ExerciseCopies = copies,
             Visibility = req.Visibility,
             DateCreated = timeProvider.GetUtcNow().UtcDateTime,
             Version = 1

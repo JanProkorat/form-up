@@ -80,14 +80,14 @@ public class UpdateSessionTemplateValidatorTests
     }
 
     [Fact]
-    public void NoWorkoutsAndNoStandaloneExercises_FailsWithWorkoutsRequiredCode()
+    public void NoWorkoutsAndNoStandaloneExercises_PassesValidation()
     {
+        // An empty session is a valid save: the editor can clear every block.
         var req = ValidRequest();
         req.Workouts = [];
         req.StandaloneExercises = [];
 
-        var result = _validator.TestValidate(req);
-        result.Errors.Should().Contain(e => e.ErrorCode == ErrorCodes.WorkoutsRequired);
+        _validator.TestValidate(req).ShouldNotHaveAnyValidationErrors();
     }
 
     [Fact]

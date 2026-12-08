@@ -21,12 +21,14 @@ namespace FormUp.Application.Features.Exercises.UpdateExercise;
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
 /// <param name="blobStorage">Blob storage service, used to validate uploaded media URLs.</param>
-/// <param name="copier">Resolves the owner's workouts and copies the exercise into other coaches' workouts.</param>
+/// <param name="copier">Resolves the owner's workouts and copies the exercise into other coaches' workouts and sessions.</param>
+/// <param name="sessionCopier">Resolves the owner's sessions that hold the exercise.</param>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.Refuse)]
 public class UpdateExerciseEndpoint(
     IMongoContext mongo,
     IBlobStorageService blobStorage,
-    IExerciseWorkoutCopier copier)
+    IExerciseWorkoutCopier copier,
+    IExerciseSessionCopier sessionCopier)
     : Endpoint<UpdateExerciseRequest, ExerciseSummary>
 {
     /// <inheritdoc />
@@ -38,8 +40,8 @@ public class UpdateExerciseEndpoint(
         {
             s.Summary = "Update custom exercise";
             s.Description = "Updates a custom exercise. Only the trainer who created it can edit. " +
-                            "Changing a Shared exercise to Mine gives other coaches' workouts a copy and moves their Public workouts to Private; " +
-                            "the caller's own Public workouts that use it need a PublicWorkoutResolution. " +
+                            "Changing a Shared exercise to Mine gives other coaches' workouts and sessions a copy and moves their Public ones to Private; " +
+                            "the caller's own Public workouts and sessions that use it need a PublicWorkoutResolution. " +
                             "Uses optimistic concurrency via the Version field. Full replace: a null VideoUrl or ThumbnailUrl removes it.";
             s.Response<ExerciseSummary>(StatusCodes.Status200OK, "Updated exercise");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest,
@@ -47,7 +49,7 @@ public class UpdateExerciseEndpoint(
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden, "Caller role may not update exercises");
             s.Response(StatusCodes.Status404NotFound, "Exercise not found, or not visible to the caller");
-            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT), a workout changed while its exercise was being removed (WORKOUT_TEMPLATE_VERSION_CONFLICT), or the exercise becomes private while the caller's Public workouts use it and no PublicWorkoutResolution was sent (EXERCISE_USED_IN_PUBLIC_WORKOUT, with the workouts and the offered resolutions)");
+            s.Response<ProblemDetails>(StatusCodes.Status409Conflict, "Stale Version (EXERCISE_VERSION_CONFLICT), a workout or session changed while its exercise was being removed (WORKOUT_TEMPLATE_VERSION_CONFLICT, SESSION_TEMPLATE_VERSION_CONFLICT), or the exercise becomes private while the caller's Public workouts or sessions use it and no PublicWorkoutResolution was sent (EXERCISE_USED_IN_PUBLIC_WORKOUT, with publicWorkouts, publicSessions and the offered resolutions)");
         });
     }
 
@@ -110,9 +112,9 @@ public class UpdateExerciseEndpoint(
             && exercise.Visibility != ExerciseVisibility.Mine
             && req.Visibility == ExerciseVisibility.Mine;
 
-        // Resolved before the exercise write so the owner's Public workouts never hold a Mine
-        // exercise; a resend after a lost exercise write finds them already resolved.
-        if (becomesPrivate && !await TryResolveOwnPublicWorkoutsAsync(req, exercise, trainerId, ct))
+        // Resolved before the exercise write so the owner's Public workouts and sessions never hold a
+        // Mine exercise; a resend after a lost exercise write finds them already resolved.
+        if (becomesPrivate && !await TryResolveOwnPublicContentAsync(req, exercise, trainerId, ct))
         {
             return;
         }
@@ -178,7 +180,7 @@ public class UpdateExerciseEndpoint(
 
         if (becomesPrivate)
         {
-            await copier.CopyIntoOtherCoachesWorkoutsAsync(exercise, trainerId, ExerciseWithdrawal.MadePrivate, ct);
+            await copier.CopyIntoOtherCoachesAsync(exercise, trainerId, ExerciseWithdrawal.MadePrivate, ct);
         }
 
         // Re-fetch for response so Version in the response reflects the bumped value
@@ -195,14 +197,16 @@ public class UpdateExerciseEndpoint(
         await Send.OkAsync(ExerciseSummary.FromDocument(updated, scope, tags: tags), ct);
     }
 
-    // Own Public workouts holding the exercise: without a resolution the change is refused with the
-    // list and the choices; with one it is applied here. Returns false once a response was written.
-    private async Task<bool> TryResolveOwnPublicWorkoutsAsync(
+    // Own Public workouts and sessions holding the exercise: without a resolution the change is
+    // refused with the lists and the choices; with one it is applied here. Returns false once a
+    // response was written.
+    private async Task<bool> TryResolveOwnPublicContentAsync(
         UpdateExerciseRequest req, Exercise exercise, Guid trainerId, CancellationToken ct)
     {
         var workouts = await copier.FindOwnWorkoutsAsync(req.ExerciseId, trainerId, publicOnly: true, ct);
+        var sessions = await sessionCopier.FindOwnSessionsAsync(req.ExerciseId, trainerId, publicOnly: true, ct);
 
-        if (workouts.Count == 0)
+        if (workouts.Count == 0 && sessions.Count == 0)
         {
             return true;
         }
@@ -212,11 +216,12 @@ public class UpdateExerciseEndpoint(
             await this.SendProblemAsync(
                 409,
                 ErrorCodes.ExerciseUsedInPublicWorkout,
-                "The exercise is used in your public workouts. Choose what happens to them to make it private.",
+                "The exercise is used in your public workouts or sessions. Choose what happens to them to make it private.",
                 ct,
                 new Dictionary<string, object?>
                 {
                     ["publicWorkouts"] = workouts.Select(w => new { workoutId = w.WorkoutId, name = w.Name }).ToList(),
+                    ["publicSessions"] = sessions.Select(s => new { sessionId = s.SessionId, name = s.Name }).ToList(),
                     ["resolutions"] = Enum.GetNames<PublicWorkoutResolution>()
                 });
 
@@ -224,21 +229,30 @@ public class UpdateExerciseEndpoint(
         }
 
         var workoutIds = workouts.Select(w => w.WorkoutId).ToList();
+        var sessionIds = sessions.Select(s => s.SessionId).ToList();
 
         if (req.PublicWorkoutResolution == PublicWorkoutResolution.MakeWorkoutsPrivate)
         {
             await copier.MakePublicWorkoutsPrivateAsync(workoutIds, exercise.Name, trainerId, ct);
+            await sessionCopier.MakePublicSessionsPrivateAsync(sessionIds, exercise.Name, trainerId, ct);
             return true;
         }
 
-        if (await copier.RemoveFromWorkoutsAsync(workoutIds, exercise, trainerId, ct))
+        if (!await copier.RemoveFromWorkoutsAsync(workoutIds, exercise, trainerId, ct))
         {
-            return true;
+            await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict,
+                "One of your workouts was modified by another request. Try again.", ct);
+            return false;
         }
 
-        await this.SendProblemAsync(409, ErrorCodes.WorkoutTemplateVersionConflict,
-            "One of your workouts was modified by another request. Try again.", ct);
-        return false;
+        if (!await sessionCopier.RemoveFromSessionsAsync(sessionIds, exercise, trainerId, ct))
+        {
+            await this.SendProblemAsync(409, ErrorCodes.SessionTemplateVersionConflict,
+                "One of your sessions was modified by another request. Try again.", ct);
+            return false;
+        }
+
+        return true;
     }
 
     // A value equal to the stored one is an echo of an earlier save and stays valid (older documents

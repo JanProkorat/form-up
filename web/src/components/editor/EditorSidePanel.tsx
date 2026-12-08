@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { MD_BREAKPOINT_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 
 export interface EditorSideTabDef<T extends string> {
@@ -67,6 +68,23 @@ export default function EditorSidePanel<T extends string>({
     (open ? collapseRef : expandRef).current?.focus({ preventScroll: true });
   }, [open]);
 
+  // Below md the open panel is an overlay: Escape closes it. Focus then moves to the expand button (effect above)
+  // and the panel goes inert, so it is never left behind the closed overlay.
+  const isDesktop = useMediaQuery(MD_BREAKPOINT_QUERY);
+  useEffect(() => {
+    if (!open || isDesktop) {
+      return;
+    }
+    function onEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        toggled.current = true;
+        onOpenChange(false);
+      }
+    }
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [open, isDesktop, onOpenChange]);
+
   function toggle(next: boolean) {
     toggled.current = true;
     onOpenChange(next);
@@ -88,7 +106,8 @@ export default function EditorSidePanel<T extends string>({
       {...containerAttributes}
       className={cn(
         'relative shrink-0 overflow-hidden transition-[width] duration-300 ease-out motion-reduce:transition-none',
-        open ? 'w-80' : 'w-13',
+        // Below md an open panel overlays the content (the container keeps the strip's width); from md up it pushes.
+        open ? 'w-13 max-md:overflow-visible md:w-80' : 'w-13',
       )}
     >
       <aside
@@ -96,7 +115,8 @@ export default function EditorSidePanel<T extends string>({
         inert={!open}
         className={cn(
           'flex h-full w-80 shrink-0 flex-col overflow-hidden border-r-2 border-line bg-sunken transition-transform duration-300 ease-out motion-reduce:transition-none',
-          !open && '-translate-x-full',
+          'max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-30',
+          open ? 'max-md:shadow-panel' : '-translate-x-full',
         )}
       >
         <div className="flex items-center gap-2 px-4 pt-4.5">

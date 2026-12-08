@@ -46,6 +46,15 @@ public class UpdateWorkoutTemplateValidatorTests
     }
 
     [Fact]
+    public void PublicSessionResolution_OutOfRange_Fails()
+    {
+        var req = ValidRequest();
+        req.PublicSessionResolution = (PublicSessionResolution)99;
+
+        _validator.TestValidate(req).IsValid.Should().BeFalse();
+    }
+
+    [Fact]
     public void Slots_ShrunkTotalRoundsLeavesSlotOutOfRange_FailsWithSlotsCode()
     {
         var req = ValidRequest();

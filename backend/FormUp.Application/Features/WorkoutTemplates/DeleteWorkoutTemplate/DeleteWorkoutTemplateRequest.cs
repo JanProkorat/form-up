@@ -1,4 +1,5 @@
 using FastEndpoints;
+using FormUp.Application.Domain.Enums;
 
 namespace FormUp.Application.Features.WorkoutTemplates.DeleteWorkoutTemplate;
 
@@ -16,4 +17,11 @@ public class DeleteWorkoutTemplateRequest
     /// </summary>
     [QueryParam]
     public int Version { get; set; }
+
+    /// <summary>
+    /// What to do with the caller's own sessions that link the workout, sent as the
+    /// <c>publicSessionResolution</c> query parameter. Required only when such sessions exist.
+    /// </summary>
+    [QueryParam]
+    public PublicSessionResolution? PublicSessionResolution { get; set; }
 }

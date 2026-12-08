@@ -13,9 +13,14 @@ public class SearchSessionTemplatesResponse
     public List<SessionTemplateSummaryDto> Templates { get; set; } = [];
 
     /// <summary>
-    /// Total number of matching templates.
+    /// Total number of templates on the selected tab.
     /// </summary>
     public long TotalCount { get; set; }
+
+    /// <summary>
+    /// Counts per owner tab for the same filters, so the tab badges stay correct.
+    /// </summary>
+    public SearchSessionTemplatesTabCounts TabCounts { get; set; } = new();
 
     /// <summary>
     /// Current page number.

@@ -14,6 +14,7 @@ import {
   HelpCircle,
   Layers,
   LayoutGrid,
+  ListChecks,
   Lock,
   MessageSquare,
   Package,
@@ -82,6 +83,7 @@ const NAV_SECTIONS: readonly NavSection[] = [
       { to: '/plan-templates', labelKey: 'sidebar.planTemplates', Icon: CalendarDays, requiredRole: 'Nutritionist' },
       { to: '/exercises', labelKey: 'sidebar.exercises', Icon: Dumbbell, requiredRole: 'Trainer' },
       { to: '/workouts', labelKey: 'sidebar.workouts', Icon: ClipboardList, requiredRole: 'Trainer' },
+      { to: '/sessions', labelKey: 'sidebar.sessions', Icon: ListChecks, requiredRole: 'Trainer' },
     ],
   },
   {

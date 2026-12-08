@@ -2,6 +2,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.SessionTemplates.CreateSessionTemplate;
+using FormUp.Application.Features.SessionTemplates.Shared;
 using FluentAssertions;
 using FluentValidation.TestHelper;
 
@@ -120,14 +121,46 @@ public class CreateSessionTemplateValidatorTests
     }
 
     [Fact]
-    public void NoWorkoutsAndNoStandaloneExercises_FailsWithWorkoutsRequiredCode()
+    public void NoWorkoutsAndNoStandaloneExercises_PassesValidation()
     {
+        // An empty session opens the editor, so blocks are optional.
         var req = ValidRequest();
         req.Workouts = [];
         req.StandaloneExercises = [];
 
-        var result = _validator.TestValidate(req);
-        result.Errors.Should().Contain(e => e.ErrorCode == ErrorCodes.WorkoutsRequired);
+        _validator.TestValidate(req).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
+    public void WorkoutSource_PointingAtNoBlock_FailsWithOutOfRangeCode()
+    {
+        var req = ValidRequest();
+        req.WorkoutSources = [new SessionWorkoutSourceInput { WorkoutId = Guid.NewGuid(), SourceWorkoutId = Guid.NewGuid() }];
+
+        _validator.TestValidate(req).Errors.Should().Contain(e => e.ErrorCode == ErrorCodes.OutOfRange);
+    }
+
+    [Fact]
+    public void WorkoutSource_TwoLinksForOneBlock_FailsWithOutOfRangeCode()
+    {
+        var req = ValidRequest();
+        var blockId = req.Workouts[0].WorkoutId;
+        req.WorkoutSources =
+        [
+            new SessionWorkoutSourceInput { WorkoutId = blockId, SourceWorkoutId = Guid.NewGuid() },
+            new SessionWorkoutSourceInput { WorkoutId = blockId, SourceWorkoutId = Guid.NewGuid() }
+        ];
+
+        _validator.TestValidate(req).Errors.Should().Contain(e => e.ErrorCode == ErrorCodes.OutOfRange);
+    }
+
+    [Fact]
+    public void WorkoutSource_OneLinkPerBlock_PassesValidation()
+    {
+        var req = ValidRequest();
+        req.WorkoutSources = [new SessionWorkoutSourceInput { WorkoutId = req.Workouts[0].WorkoutId, SourceWorkoutId = Guid.NewGuid() }];
+
+        _validator.TestValidate(req).ShouldNotHaveAnyValidationErrors();
     }
 
     [Fact]

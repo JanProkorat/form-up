@@ -24,8 +24,8 @@ public class DeleteExerciseEndpointTests
 {
     private readonly Guid _trainerId = Guid.NewGuid();
 
-    private static ExerciseWorkoutCopier NewCopier(IMongoContext mongo) =>
-        new(mongo, Substitute.For<INotificationService>(), NullLogger<ExerciseWorkoutCopier>.Instance);
+    private static (ExerciseWorkoutCopier Workouts, ExerciseSessionCopier Sessions) NewCopiers(IMongoContext mongo) =>
+        ExerciseTestHelpers.NewCopiers(mongo);
 
     private DeleteExerciseEndpoint CreateEndpoint(
         IMongoContext mongo,
@@ -40,7 +40,7 @@ public class DeleteExerciseEndpointTests
                 if (responseBody is not null)
                     ctx.Request.HttpContext.Response.Body = responseBody;
             },
-            mongo, NewCopier(mongo));
+            mongo, NewCopiers(mongo).Workouts, NewCopiers(mongo).Sessions);
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class DeleteExerciseEndpointTests
         var ep = Factory.Create<DeleteExerciseEndpoint>(
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
                 new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(Guid.NewGuid(), AppRoles.Admin))),
-            mongo, NewCopier(mongo));
+            mongo, NewCopiers(mongo).Workouts, NewCopiers(mongo).Sessions);
 
         await ep.HandleAsync(
             new DeleteExerciseRequest { ExerciseId = exercise.ExternalId, Version = 1 },

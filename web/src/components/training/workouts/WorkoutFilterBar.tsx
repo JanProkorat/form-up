@@ -8,6 +8,7 @@ import {
   WorkoutOwnerTab,
   type TrainingTagDto,
 } from '@/api/generated';
+import LibraryOwnerTabs from '@/components/library/LibraryOwnerTabs';
 import TrainingTagFilterPopover from '@/components/library/TrainingTagFilterPopover';
 import ViewModeToggle from '@/components/library/ViewModeToggle';
 import SingleSelectFilterPopover from '@/components/training/exercises/SingleSelectFilterPopover';
@@ -15,7 +16,6 @@ import { FORMAT_NAME_KEYS, WORKOUT_FORMATS } from '@/components/training/workout
 import { Input } from '@/components/ui/input';
 import type { ViewMode } from '@/hooks/useViewMode';
 import type { WorkoutTabCounts } from '@/hooks/useWorkoutsQueries';
-import { cn } from '@/lib/utils';
 
 export interface WorkoutFilterValues {
   owner: WorkoutOwnerTab;
@@ -123,31 +123,13 @@ export default function WorkoutFilterBar({
       />
 
       <div className="ml-auto flex flex-wrap items-center gap-3">
-        <div
-          role="group"
-          aria-label={t('workoutsPage.tabs.label')}
-          className="inline-flex gap-0.5 rounded-lg bg-line p-0.75"
-        >
-          {TABS.map(({ tab, labelKey }) => {
-            const count = counts[tab];
-            const label = count === undefined ? t(labelKey) : `${t(labelKey)} · ${count}`;
-            const active = values.owner === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onOwnerChange(tab)}
-                className={cn(
-                  'h-7.5 cursor-pointer rounded-md px-3 text-body outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                  active ? 'bg-card font-semibold text-ink' : 'font-medium text-muted-foreground hover:text-ink',
-                )}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        <LibraryOwnerTabs
+          tabs={TABS}
+          value={values.owner}
+          onChange={onOwnerChange}
+          counts={counts}
+          groupLabelKey="workoutsPage.tabs.label"
+        />
         <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
         {action}
       </div>

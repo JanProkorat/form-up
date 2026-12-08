@@ -61,11 +61,41 @@ public class SessionTemplate : ILibraryDocument
     public ExerciseDifficulty Difficulty { get; set; }
 
     /// <summary>
-    /// Estimated total duration of the session in minutes.
+    /// Coach-set override of the session duration in minutes. Null means "use
+    /// <see cref="ComputedDurationMinutes"/>".
     /// </summary>
     [BsonElement("estimatedDurationMinutes")]
     [BsonIgnoreIfNull]
     public int? EstimatedDurationMinutes { get; set; }
+
+    /// <summary>
+    /// Duration computed from the blocks on every write, stored so the time filter runs in the
+    /// database. Absent on documents written before it existed.
+    /// </summary>
+    [BsonElement("computedDurationMinutes")]
+    [BsonIgnoreIfNull]
+    public int? ComputedDurationMinutes { get; set; }
+
+    /// <summary>
+    /// Links from workout blocks to the library workouts they were copied from.
+    /// </summary>
+    [BsonElement("workoutSources")]
+    public List<SessionWorkoutSource> WorkoutSources { get; set; } = [];
+
+    /// <summary>
+    /// Exercise snapshots this session keeps after their owner made the exercise private or deleted
+    /// it. A row whose <c>ExerciseExternalId</c> equals a <see cref="WorkoutExerciseCopy.CopyId"/> uses it.
+    /// Absent on documents written before it existed.
+    /// </summary>
+    [BsonElement("exerciseCopies")]
+    public List<WorkoutExerciseCopy> ExerciseCopies { get; set; } = [];
+
+    /// <summary>
+    /// Flags that tell the owner an exercise or workout change needs a look. Cleared when the owner
+    /// saves the session or dismisses them. Absent on documents written before it existed.
+    /// </summary>
+    [BsonElement("attention")]
+    public List<SessionAttentionNote> Attention { get; set; } = [];
 
     /// <summary>
     /// Session-level workout format / scoring methodology.

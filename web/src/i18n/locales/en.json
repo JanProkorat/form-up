@@ -216,6 +216,7 @@
     "recipes": "Recipes",
     "planTemplates": "Plan templates",
     "workouts": "Workouts",
+    "sessions": "Sessions",
     "messages": "Messages",
     "clientsSection": "CLIENTS",
     "searchClients": "Search client...",
@@ -3751,6 +3752,11 @@
     }
   },
   "apiErrors": {
+    "SESSION_TEMPLATE_VERSION_CONFLICT": "This session was changed elsewhere. The list has been refreshed — try again.",
+    "SESSION_TEMPLATE_NOT_OWNED": "You can only change your own sessions.",
+    "SESSION_TEMPLATE_NOT_FOUND": "This session no longer exists.",
+    "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT": "A public session can only contain shared workouts and exercises. Remove the private ones or make them shared, then save again.",
+    "SESSION_SOURCE_WORKOUT_NOT_FOUND": "A workout this session was built from is gone or no longer shared with you. Remove that block, then save again.",
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "This workout was changed elsewhere. The list has been refreshed — try again.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "A public workout can only contain shared exercises. Remove the private exercises or make them shared, then save again.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "You can only change your own workouts.",
@@ -3957,7 +3963,9 @@
     "COACH_ACCOUNT_DISABLE_ENDED": "Disabling has already ended, so it can’t be undone. Add a role to reactivate your account.",
     "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "This plan template no longer exists.",
     "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "You can only change your own plan templates.",
-    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "This plan template was changed elsewhere. Reload it to see the latest version."
+    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "This plan template was changed elsewhere. Reload it to see the latest version.",
+    "WORKOUT_USED_IN_PUBLIC_SESSION": "Your public sessions use this workout. Save again and choose what happens to them.",
+    "WORKOUT_USED_IN_SESSIONS": "Your sessions use this workout. Delete again and choose what happens to them."
   },
   "nutritionGoals": {
     "title": "Goals & Macros",
@@ -4467,7 +4475,14 @@
         "otherCoaches": "Other trainers who already use this exercise keep a copy of it in their workouts.",
         "makePrivate": "Make them My library",
         "remove": "Remove from all workouts",
-        "cancel": "Edit the workouts first"
+        "cancel": "Edit the workouts first",
+        "titleSessions": "Your public workouts or sessions use this exercise",
+        "descriptionSessions": "\"{{name}}\" is becoming private, but these public workouts and sessions of yours use it. Choose what happens to them.",
+        "sessions": "Public sessions using this exercise",
+        "otherCoachesSessions": "Other trainers who already use this exercise keep a copy of it in their workouts and sessions.",
+        "makePrivateSessions": "Make them My library",
+        "removeSessions": "Remove from all workouts and sessions",
+        "cancelSessions": "Edit them first"
       },
       "deleteWorkoutsDialog": {
         "title": "Your workouts use this exercise",
@@ -4477,7 +4492,15 @@
         "keepCopy": "Keep a copy in my workouts",
         "keepCopyHint": "Public workouts become private.",
         "remove": "Remove from all workouts",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "titleSessions": "Your workouts or sessions use this exercise",
+        "descriptionSessions": "\"{{name}}\" is about to be deleted, but these workouts and sessions of yours use it. Choose what happens to them.",
+        "sessions": "Sessions using this exercise",
+        "keepCopySessions": "Keep a copy in my workouts and sessions",
+        "keepCopyHintSessions": "Public workouts and sessions become private.",
+        "removeSessions": "Remove from all workouts and sessions",
+        "cancelSessions": "Cancel",
+        "publicSession": "Public"
       },
       "media": {
         "section": "Video & picture",
@@ -4558,6 +4581,209 @@
       }
     }
   },
+  "sessionsPage": {
+    "title": "Sessions",
+    "subtitle": "Ready-made training days — build once, drop into any plan or template",
+    "searchPlaceholder": "Search sessions…",
+    "newSession": "New session",
+    "by": "by {{name}}",
+    "minutes": "{{count, number}} min",
+    "filters": {
+      "bodyPart": "Body part",
+      "format": "Format",
+      "level": "Level",
+      "time": "Time",
+      "timeRange": {
+        "upTo30": "Up to 30 min",
+        "from31to45": "31–45 min",
+        "from46to60": "46–60 min",
+        "over60": "Over 60 min"
+      }
+    },
+    "tabs": {
+      "label": "Library",
+      "all": "All",
+      "mine": "My library",
+      "public": "Public"
+    },
+    "table": {
+      "session": "Session",
+      "content": "Content",
+      "formats": "Formats",
+      "bodyParts": "Body parts",
+      "time": "Time",
+      "level": "Level",
+      "actions": "Actions"
+    },
+    "content": {
+      "blocks_one": "{{count}} block",
+      "blocks_other": "{{count}} blocks",
+      "exercises_one": "{{count}} exercise",
+      "exercises_other": "{{count}} exercises",
+      "empty": "Empty"
+    },
+    "rowMenu": {
+      "label": "Actions for {{name}}",
+      "open": "Open",
+      "copy": "Copy to my library",
+      "delete": "Delete"
+    },
+    "empty": "No sessions yet.",
+    "emptyFiltered": "No sessions match your filters.",
+    "clearFilters": "Clear filters",
+    "loadError": "Couldn't load the sessions.",
+    "retry": "Retry",
+    "copy": {
+      "done": "\"{{name}}\" was copied to your library.",
+      "failed": "Couldn't copy the session."
+    },
+    "delete": {
+      "title": "Delete this session?",
+      "description": "\"{{name}}\" will be removed from your library. This cannot be undone.",
+      "confirm": "Delete session",
+      "failed": "Couldn't delete the session."
+    },
+    "drawer": {
+      "title": "New session",
+      "subtitle": "Set the basics — you'll add workouts and exercises in the editor",
+      "name": "Name",
+      "namePlaceholder": "e.g. Full body D",
+      "description": "Description",
+      "descriptionPlaceholder": "Strength first, short conditioning after.",
+      "level": "Level",
+      "levelHint": "Shown to clients and used to suggest sessions in plans.",
+      "library": "Library",
+      "visibility": {
+        "Private": "My library · only you",
+        "Public": "Public · all trainers"
+      },
+      "editorHint": "In the editor you build the session from workouts and single exercises. Time and body parts are worked out from them.",
+      "create": "Create & open editor",
+      "validation": {
+        "nameRequired": "Enter a name for the session.",
+        "nameTooLong": "The name can have at most 200 characters.",
+        "descriptionTooLong": "The description can have at most 2000 characters."
+      },
+      "errors": {
+        "saveFailed": "Couldn't create the session. Check the fields and try again."
+      }
+    },
+    "editor": {
+      "back": "Back to sessions",
+      "title": "Session",
+      "loadError": "Couldn't load this session.",
+      "notFound": {
+        "title": "Session not found",
+        "body": "It may have been deleted, or it is not shared with you."
+      },
+      "header": {
+        "untitled": "Untitled session",
+        "approx": "~{{count, number}} min",
+        "undo": "Undo",
+        "redo": "Redo",
+        "save": "Save"
+      },
+      "status": {
+        "saving": "Saving…",
+        "unsaved": "Unsaved changes",
+        "saved": "Saved"
+      },
+      "panel": {
+        "tabs": "Side panel",
+        "info": "Session info",
+        "library": "Library",
+        "collapse": "Collapse panel",
+        "expand": "Expand panel",
+        "open": "Open {{name}}"
+      },
+      "info": {
+        "name": "Session name",
+        "description": "Description",
+        "level": "Level",
+        "estimated": "Estimated time",
+        "auto": "Auto",
+        "min": "min",
+        "estimatedHint": "Worked out from the blocks. Type a number to override it.",
+        "estimatedSet": "Set by you. The blocks add up to about {{count}} min.",
+        "backToAuto": "Back to auto"
+      },
+      "summary": {
+        "title": "Session summary",
+        "blocks": "Blocks",
+        "exercises": "Exercises",
+        "formats": "Formats",
+        "bodyParts": "Body parts"
+      },
+      "library": {
+        "tabs": "Library",
+        "workouts": "Workouts",
+        "exercises": "Exercises",
+        "search": "Search workouts…",
+        "workoutsHint": "Drag a workout in as its own block. It's copied, so changes here don't touch your library workout.",
+        "exercisesHint": "Drag an exercise in as its own block, or press +.",
+        "loadError": "Couldn't load the workouts.",
+        "emptyWorkouts": "No workouts found.",
+        "add": "Add {{name}}",
+        "drag": "Drag {{name}}",
+        "exercisesShort": "{{count}} ex"
+      },
+      "blocks": {
+        "label": "Block {{letter}}: {{name}}",
+        "reorder": "Reorder block {{letter}}",
+        "edit": "Edit block {{letter}}",
+        "remove": "Remove block {{letter}}",
+        "workout": "Workout",
+        "workoutFrom": "Workout · {{name}}",
+        "exercise": "Exercise",
+        "changed": "Changed for this session",
+        "drop": "Drop a workout or an exercise here",
+        "rest": "rest {{seconds}} s",
+        "score": "Score: {{score}}"
+      },
+      "empty": {
+        "title": "Build the session",
+        "body": "Drag workouts and exercises from the library. Each one becomes a block — A, B, C — in the order the client does them.",
+        "browseWorkouts": "Browse workouts",
+        "browseExercises": "Browse exercises",
+        "readOnly": "This session has no blocks yet."
+      },
+      "readOnly": {
+        "note": "This session belongs to another trainer. You can look at it, but only its author can change it. Copy it to your library to edit your own version.",
+        "copy": "Copy to my library"
+      },
+      "conflict": {
+        "message": "This session was changed elsewhere since you opened it. Your edits are still here, but they can't be saved over the newer version.",
+        "reload": "Discard my edits and reload"
+      },
+      "errors": {
+        "saveFailed": "Couldn't save the session. Check the fields and try again.",
+        "addWorkoutFailed": "Couldn't add the workout. Please try again.",
+        "privateLead": "A public session can only contain shared workouts and exercises. Remove these or make them shared, then save again:",
+        "privateWorkouts": "Workouts: {{names}}.",
+        "privateExercises": "Exercises: {{names}}."
+      },
+      "validation": {
+        "nameRequired": "Enter a name for the session.",
+        "nameTooLong": "The name can have at most 200 characters.",
+        "descriptionTooLong": "The description can have at most 2000 characters.",
+        "estimateInvalid": "The estimated time must be a whole number of minutes above zero."
+      }
+    },
+    "attention": {
+      "pill": "Needs attention",
+      "dismissFailed": "Couldn't dismiss the notes. Please try again.",
+      "banner": {
+        "copied": "\"<b>{{name}}</b>\" is no longer available to you. This session keeps a copy of it.",
+        "madePrivate": "This session moved to My library because it holds a copy of \"<b>{{name}}</b>\".",
+        "madePrivateWorkout": "This session moved to My library because it uses the workout \"<b>{{name}}</b>\", which is no longer public.",
+        "removed": "\"<b>{{name}}</b>\" was removed from this session.",
+        "workoutUnlinked": "The workout \"<b>{{name}}</b>\" is no longer available to you. Its block stays in this session, no longer linked to it.",
+        "workoutRemoved": "The workout \"<b>{{name}}</b>\" was removed from this session.",
+        "other": "Something in this session changed: \"<b>{{name}}</b>\".",
+        "dismiss": "Dismiss"
+      }
+    }
+  },
   "workoutsPage": {
     "title": "Workouts",
     "searchPlaceholder": "Search workouts…",
@@ -4597,10 +4823,10 @@
       "pill": "Needs attention",
       "dismissFailed": "Couldn't dismiss the notes. Please try again.",
       "banner": {
-        "copied": "\"{{name}}\" is no longer available to you. This workout keeps a copy of it.",
-        "madePrivate": "This workout moved to My library because it holds a copy of \"{{name}}\".",
-        "removed": "\"{{name}}\" was removed from this workout.",
-        "other": "An exercise in this workout changed: \"{{name}}\".",
+        "copied": "\"<b>{{name}}</b>\" is no longer available to you. This workout keeps a copy of it.",
+        "madePrivate": "This workout moved to My library because it holds a copy of \"<b>{{name}}</b>\".",
+        "removed": "\"<b>{{name}}</b>\" was removed from this workout.",
+        "other": "An exercise in this workout changed: \"<b>{{name}}</b>\".",
         "dismiss": "Dismiss"
       }
     },
@@ -4869,6 +5095,27 @@
         "rest": "Rest must be between 0 and 600 seconds.",
         "exerciseNoteTooLong": "An exercise note can have at most 1000 characters.",
         "goalTooLong": "A goal can have at most 60 characters."
+      }
+    },
+    "sessionsDialog": {
+      "public": "Public",
+      "madePrivate": {
+        "title": "Your public sessions use this workout",
+        "description": "\"{{name}}\" is becoming private, but these public sessions of yours use it. Choose what happens to them.",
+        "sessions": "Public sessions using this workout",
+        "hint": "Other trainers who use this workout keep its exercises in their sessions, no longer linked to it.",
+        "keep": "Make them My library",
+        "remove": "Remove from all sessions",
+        "cancel": "Edit the sessions first"
+      },
+      "deleted": {
+        "title": "Your sessions use this workout",
+        "description": "\"{{name}}\" is about to be deleted, but these sessions of yours use it. Choose what happens to them.",
+        "sessions": "Sessions using this workout",
+        "hint": "Keeping the block leaves its exercises in the session, no longer linked to the workout. Public sessions become private.",
+        "keep": "Keep the block in my sessions",
+        "remove": "Remove from all sessions",
+        "cancel": "Cancel"
       }
     }
   },

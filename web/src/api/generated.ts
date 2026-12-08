@@ -107,7 +107,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), or a Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES, also when a row uses one of the workout\'s own exercise copies)", status, _responseText, _headers, result409);
+            return throwException("Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), a Public workout lists private exercises (WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES, also when a row uses one of the workout\'s own exercise copies), a session changed while it was being resolved (SESSION_TEMPLATE_VERSION_CONFLICT), or the workout becomes private while the caller\'s Public sessions link it and no PublicSessionResolution was sent (WORKOUT_USED_IN_PUBLIC_SESSION, with the sessions and the offered resolutions)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -189,9 +189,11 @@ export class ApiClient {
      * @param templateId The template's public identifier (route parameter).
      * @param version Optimistic concurrency version, sent as the version query parameter. Must match the
     current document version.
+     * @param publicSessionResolution (optional) What to do with the caller's own sessions that link the workout, sent as the
+    publicSessionResolution query parameter. Required only when such sessions exist.
      * @return Workout template deleted
      */
-    deleteWorkoutTemplateEndpoint(templateId: string, version: number, signal?: AbortSignal): Promise<void> {
+    deleteWorkoutTemplateEndpoint(templateId: string, version: number, publicSessionResolution?: PublicSessionResolution | null | undefined, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/training/workout-templates/{templateId}?";
         if (templateId === undefined || templateId === null)
             throw new globalThis.Error("The parameter 'templateId' must be defined.");
@@ -200,6 +202,8 @@ export class ApiClient {
             throw new globalThis.Error("The parameter 'version' must be defined and cannot be null.");
         else
             url_ += "version=" + encodeURIComponent("" + version) + "&";
+        if (publicSessionResolution !== undefined && publicSessionResolution !== null)
+            url_ += "publicSessionResolution=" + encodeURIComponent("" + publicSessionResolution) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -240,7 +244,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Missing or invalid version", status, _responseText, _headers, result400);
+            return throwException("Missing or invalid version, or an invalid publicSessionResolution", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -265,7 +269,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Version conflict: the template was modified by another request", status, _responseText, _headers, result409);
+            return throwException("Version conflict (WORKOUT_TEMPLATE_VERSION_CONFLICT), a session changed while it was being resolved (SESSION_TEMPLATE_VERSION_CONFLICT), or the caller\'s sessions link the workout and no publicSessionResolution was sent (WORKOUT_USED_IN_SESSIONS, with the sessions and the offered resolutions)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -6732,7 +6736,24 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Readable but owned by another trainer", status, _responseText, _headers);
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = JSON.parse(resultData403);
+            return throwException("Readable but owned by another trainer", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = JSON.parse(resultData404);
+            return throwException("Session template not found, another owner\'s private template, or a linked source workout that is missing or not readable", status, _responseText, _headers, result404);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("Stale Version, or a Public session containing private exercises or workouts (SESSION_TEMPLATE_HAS_PRIVATE_CONTENT)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -6808,13 +6829,19 @@ export class ApiClient {
     /**
      * Delete session template
      * @param templateId Public identifier of the session template to delete.
+     * @param version Optimistic concurrency version, sent as the version query parameter. Must match the
+    current document version.
      * @return Session template deleted
      */
-    deleteSessionTemplateEndpoint(templateId: string, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/training/session-templates/{templateId}";
+    deleteSessionTemplateEndpoint(templateId: string, version: number, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/training/session-templates/{templateId}?";
         if (templateId === undefined || templateId === null)
             throw new globalThis.Error("The parameter 'templateId' must be defined.");
         url_ = url_.replace("{templateId}", encodeURIComponent("" + templateId));
+        if (version === undefined || version === null)
+            throw new globalThis.Error("The parameter 'version' must be defined and cannot be null.");
+        else
+            url_ += "version=" + encodeURIComponent("" + version) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -6850,13 +6877,37 @@ export class ApiClient {
             const _responseText = response.data;
             return Promise.resolve<void>(null as any);
 
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Missing or invalid version", status, _responseText, _headers, result400);
+
         } else if (status === 401) {
             const _responseText = response.data;
             return throwException("Missing or invalid credentials", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Readable but owned by another trainer", status, _responseText, _headers);
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = JSON.parse(resultData403);
+            return throwException("Readable but owned by another trainer", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = JSON.parse(resultData404);
+            return throwException("Session template not found, or another owner\'s private template", status, _responseText, _headers, result404);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("Version conflict: the template was modified by another request", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -6867,15 +6918,24 @@ export class ApiClient {
 
     /**
      * Search session templates
+     * @param owner Which sessions to show. Defaults to All.
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Number of items per page. Defaults to 20.
      * @param search (optional) Optional search term to filter templates by name.
-     * @param difficulty (optional) Optional difficulty filter.
-     * @param maxEstimatedDurationMinutes (optional) Optional maximum estimated duration in minutes (inclusive).
-     * @return Paged session template results
+     * @param difficulty (optional) Optional level filter.
+     * @param bodyPart (optional) Optional body part filter: sessions with an exercise whose main muscles include it.
+     * @param format (optional) Optional format filter: sessions where any block has this format. Standard also matches
+    blocks with no format of their own when the session itself is Standard.
+     * @param minMinutes (optional) Optional minimum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
+     * @param maxMinutes (optional) Optional maximum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
+     * @return One page of session templates with per-tab counts
      */
-    searchSessionTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, maxEstimatedDurationMinutes?: number | null | undefined, signal?: AbortSignal): Promise<SearchSessionTemplatesResponse> {
+    searchSessionTemplatesEndpoint(owner: SessionOwnerTab, page: number, pageSize: number, search?: string | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, bodyPart?: MuscleGroup | null | undefined, format?: WorkoutFormat | null | undefined, minMinutes?: number | null | undefined, maxMinutes?: number | null | undefined, signal?: AbortSignal): Promise<SearchSessionTemplatesResponse> {
         let url_ = this.baseUrl + "/training/session-templates?";
+        if (owner === undefined || owner === null)
+            throw new globalThis.Error("The parameter 'owner' must be defined and cannot be null.");
+        else
+            url_ += "owner=" + encodeURIComponent("" + owner) + "&";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -6888,8 +6948,14 @@ export class ApiClient {
             url_ += "search=" + encodeURIComponent("" + search) + "&";
         if (difficulty !== undefined && difficulty !== null)
             url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
-        if (maxEstimatedDurationMinutes !== undefined && maxEstimatedDurationMinutes !== null)
-            url_ += "maxEstimatedDurationMinutes=" + encodeURIComponent("" + maxEstimatedDurationMinutes) + "&";
+        if (bodyPart !== undefined && bodyPart !== null)
+            url_ += "bodyPart=" + encodeURIComponent("" + bodyPart) + "&";
+        if (format !== undefined && format !== null)
+            url_ += "format=" + encodeURIComponent("" + format) + "&";
+        if (minMinutes !== undefined && minMinutes !== null)
+            url_ += "minMinutes=" + encodeURIComponent("" + minMinutes) + "&";
+        if (maxMinutes !== undefined && maxMinutes !== null)
+            url_ += "maxMinutes=" + encodeURIComponent("" + maxMinutes) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -6929,6 +6995,13 @@ export class ApiClient {
             result200 = JSON.parse(resultData200);
             return Promise.resolve<SearchSessionTemplatesResponse>(result200);
 
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid paging or filter value", status, _responseText, _headers, result400);
+
         } else if (status === 401) {
             const _responseText = response.data;
             return throwException("Missing or invalid credentials", status, _responseText, _headers);
@@ -6946,7 +7019,7 @@ export class ApiClient {
 
     /**
      * Create session template
-     * @return Success
+     * @return Session template created
      */
     createSessionTemplateEndpoint(createSessionTemplateRequest: CreateSessionTemplateRequest, signal?: AbortSignal): Promise<SessionTemplateDetailResponse> {
         let url_ = this.baseUrl + "/training/session-templates";
@@ -6986,12 +7059,12 @@ export class ApiClient {
                 }
             }
         }
-        if (status === 200) {
+        if (status === 201) {
             const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<SessionTemplateDetailResponse>(result200);
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<SessionTemplateDetailResponse>(result201);
 
         } else if (status === 400) {
             const _responseText = response.data;
@@ -7008,6 +7081,20 @@ export class ApiClient {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
 
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = JSON.parse(resultData404);
+            return throwException("A linked source workout is missing or not readable by the caller", status, _responseText, _headers, result404);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("A Public session contains private exercises or workouts (SESSION_TEMPLATE_HAS_PRIVATE_CONTENT)", status, _responseText, _headers, result409);
+
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -7017,7 +7104,7 @@ export class ApiClient {
 
     /**
      * Save session template from plan
-     * @return Success
+     * @return Session template created from the plan session
      */
     saveSessionTemplateFromPlanEndpoint(saveSessionTemplateFromPlanRequest: SaveSessionTemplateFromPlanRequest, signal?: AbortSignal): Promise<SessionTemplateDetailResponse> {
         let url_ = this.baseUrl + "/training/session-templates/from-plan";
@@ -7057,12 +7144,12 @@ export class ApiClient {
                 }
             }
         }
-        if (status === 200) {
+        if (status === 201) {
             const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<SessionTemplateDetailResponse>(result200);
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<SessionTemplateDetailResponse>(result201);
 
         } else if (status === 400) {
             const _responseText = response.data;
@@ -7079,6 +7166,20 @@ export class ApiClient {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
 
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = JSON.parse(resultData404);
+            return throwException("Plan not found/not owned by the caller, or the week/day/session is not present", status, _responseText, _headers, result404);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("A Public session contains private exercises (SESSION_TEMPLATE_HAS_PRIVATE_CONTENT)", status, _responseText, _headers, result409);
+
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -7087,9 +7188,79 @@ export class ApiClient {
     }
 
     /**
+     * Dismiss session attention flags
+     * @param templateId Route parameter: the session whose flags are dismissed.
+     * @return Flags cleared (also when there were none)
+     */
+    dismissSessionAttentionEndpoint(templateId: string, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/training/session-templates/{templateId}/attention/dismiss";
+        if (templateId === undefined || templateId === null)
+            throw new globalThis.Error("The parameter 'templateId' must be defined.");
+        url_ = url_.replace("{templateId}", encodeURIComponent("" + templateId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "POST",
+            url: url_,
+            headers: {
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processDismissSessionAttentionEndpoint(_response);
+        });
+    }
+
+    protected processDismissSessionAttentionEndpoint(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 204) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or invalid credentials", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            let result403: any = null;
+            let resultData403  = _responseText;
+            result403 = JSON.parse(resultData403);
+            return throwException("Readable but owned by another trainer", status, _responseText, _headers, result403);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = JSON.parse(resultData404);
+            return throwException("Session not found, or another trainer\'s private session", status, _responseText, _headers, result404);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
      * Copy session template
      * @param templateId Public identifier of the source session template to copy.
-     * @return Success
+     * @return Copy created (always Private, so the public-content guard cannot apply)
      */
     copySessionTemplateEndpoint(templateId: string, signal?: AbortSignal): Promise<SessionTemplateDetailResponse> {
         let url_ = this.baseUrl + "/training/session-templates/{templateId}/copy";
@@ -7128,12 +7299,12 @@ export class ApiClient {
                 }
             }
         }
-        if (status === 200) {
+        if (status === 201) {
             const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<SessionTemplateDetailResponse>(result200);
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<SessionTemplateDetailResponse>(result201);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -7142,6 +7313,13 @@ export class ApiClient {
         } else if (status === 403) {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            let result404: any = null;
+            let resultData404  = _responseText;
+            result404 = JSON.parse(resultData404);
+            return throwException("Source template not found, or another owner\'s private template", status, _responseText, _headers, result404);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15566,7 +15744,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT), a workout changed while its exercise was being removed (WORKOUT_TEMPLATE_VERSION_CONFLICT), or the exercise becomes private while the caller\'s Public workouts use it and no PublicWorkoutResolution was sent (EXERCISE_USED_IN_PUBLIC_WORKOUT, with the workouts and the offered resolutions)", status, _responseText, _headers, result409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT), a workout or session changed while its exercise was being removed (WORKOUT_TEMPLATE_VERSION_CONFLICT, SESSION_TEMPLATE_VERSION_CONFLICT), or the exercise becomes private while the caller\'s Public workouts or sessions use it and no PublicWorkoutResolution was sent (EXERCISE_USED_IN_PUBLIC_WORKOUT, with publicWorkouts, publicSessions and the offered resolutions)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15713,7 +15891,7 @@ export class ApiClient {
             let result409: any = null;
             let resultData409  = _responseText;
             result409 = JSON.parse(resultData409);
-            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT), a workout changed while the exercise was being removed from it (WORKOUT_TEMPLATE_VERSION_CONFLICT), or the caller\'s workouts use the exercise and no publicWorkoutResolution was sent (EXERCISE_USED_IN_WORKOUTS, with the workouts and the offered resolutions)", status, _responseText, _headers, result409);
+            return throwException("Stale Version (EXERCISE_VERSION_CONFLICT), a workout or session changed while the exercise was being resolved in it (WORKOUT_TEMPLATE_VERSION_CONFLICT, SESSION_TEMPLATE_VERSION_CONFLICT), or the caller\'s workouts or sessions use the exercise and no publicWorkoutResolution was sent (EXERCISE_USED_IN_WORKOUTS, with workouts, sessions and the offered resolutions)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15833,7 +16011,7 @@ export class ApiClient {
     /**
      * Save a workout exercise copy as my exercise
      * @param copyId Route parameter: the copy to save, from a workout's exerciseCopies.
-     * @return The new exercise and the relinked workouts
+     * @return The new exercise and the relinked workouts and sessions
      */
     saveWorkoutExerciseCopyEndpoint(copyId: string, signal?: AbortSignal): Promise<SaveWorkoutExerciseCopyResponse> {
         let url_ = this.baseUrl + "/exercises/workout-copies/{copyId}/save";
@@ -15889,7 +16067,14 @@ export class ApiClient {
 
         } else if (status === 404) {
             const _responseText = response.data;
-            return throwException("Copy not found, or not held by one of the caller\'s workouts", status, _responseText, _headers);
+            return throwException("Copy not found, or not held by one of the caller\'s workouts or sessions", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            let result409: any = null;
+            let resultData409  = _responseText;
+            result409 = JSON.parse(resultData409);
+            return throwException("A session kept changing while it was being relinked (SESSION_TEMPLATE_VERSION_CONFLICT)", status, _responseText, _headers, result409);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -27016,6 +27201,9 @@ export interface UpdateWorkoutTemplateRequest {
     version?: number;
     /** New visibility. Null keeps the template's current visibility. */
     visibility?: LibraryVisibility | undefined;
+    /** What to do with the caller's own Public sessions that link this workout when it becomes
+Private. Required only when such sessions exist. */
+    publicSessionResolution?: PublicSessionResolution | undefined;
 }
 
 /** An exercise entry in a workout template. */
@@ -27066,6 +27254,12 @@ export interface CreateWorkoutTemplateSetRequest {
     distanceMeters?: number | undefined;
     /** Rest time after this set in seconds. */
     restSeconds?: number | undefined;
+}
+
+/** What happens to the owner's own sessions when a workout they link becomes private or is deleted. */
+export enum PublicSessionResolution {
+    MakeSessionsPrivate = "MakeSessionsPrivate",
+    RemoveFromSessions = "RemoveFromSessions",
 }
 
 /** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
@@ -30374,8 +30568,12 @@ export interface SessionTemplateDetailResponse {
     description?: string | undefined;
     /** Difficulty level of the template. */
     difficulty?: ExerciseDifficulty;
-    /** Estimated total duration of the session in minutes. */
+    /** Coach-set duration override in minutes; null when the coach has not set one. */
     estimatedDurationMinutes?: number | undefined;
+    /** Duration computed from the blocks, in whole minutes. Shown when there is no override. */
+    computedDurationMinutes?: number;
+    /** Source links of the workout blocks copied from library workouts. */
+    workoutSources?: SessionWorkoutSourceDto[];
     /** Session-level workout format / scoring methodology. */
     format?: WorkoutFormat;
     /** Format configuration for the session. Null when Format is Standard. */
@@ -30397,6 +30595,10 @@ persist every nested workout exercise a second time, compounding on each save. *
     visibility?: LibraryVisibility;
     /** True when the authenticated caller is the trainer who owns this template. */
     isOwnedByCurrentUser?: boolean;
+    /** Exercise snapshots this template keeps after their owner made the exercise private. Owner only; empty otherwise. */
+    exerciseCopies?: SessionExerciseCopyDto[];
+    /** Flags telling the owner an exercise or workout change needs a look. Owner only; empty otherwise. */
+    attention?: SessionAttentionDto[];
     /** When the template was created. */
     dateCreated?: string;
     /** When the template was last updated. */
@@ -30413,6 +30615,65 @@ export interface LocalizedNames {
     cs?: string | undefined;
     /** German name. */
     de?: string | undefined;
+}
+
+/** Source link of one workout block as returned to clients. */
+export interface SessionWorkoutSourceDto {
+    /** The block's workoutId within this session. */
+    workoutId?: string;
+    /** The library workout the block was copied from. Null once the link is cut. */
+    sourceWorkoutId?: string | undefined;
+    /** Name of the source workout when it was linked. */
+    sourceWorkoutName?: string;
+    /** True when the block's content differs from the source it was linked to. */
+    isChanged?: boolean;
+}
+
+/** An exercise snapshot a session keeps after its owner made the exercise private. A session row whose exerciseExternalId equals CopyId uses it. */
+export interface SessionExerciseCopyDto {
+    /** Identifier of the copy. */
+    copyId?: string;
+    /** Exercise name at copy time. */
+    name?: string;
+    /** Main muscles of the exercise. */
+    mainMuscles?: MuscleGroup[];
+    /** Muscles that assist. */
+    alsoWorkedMuscles?: MuscleGroup[];
+    /** Equipment required. */
+    equipment?: ExerciseEquipment[];
+    /** Exercise category. */
+    category?: ExerciseCategory;
+    /** Exercise difficulty. */
+    difficulty?: ExerciseDifficulty;
+    /** Optional description. */
+    description?: string | undefined;
+    /** Ordered how-to steps. */
+    instructionSteps?: string[];
+    /** YouTube demonstration link, when the original had one. */
+    videoUrl?: string | undefined;
+}
+
+/** A flag telling a session's owner that an exercise or workout change needs a look. */
+export interface SessionAttentionDto {
+    /** Why the session needs attention. */
+    reason?: SessionAttentionReason;
+    /** Name of the exercise the note is about, when it is about one. */
+    exerciseName?: string | undefined;
+    /** Name of the workout the note is about, when it is about one. */
+    workoutName?: string | undefined;
+    /** The copy the note is about. Set for ExerciseCopied only. */
+    copyId?: string | undefined;
+    /** When the note was added (UTC). */
+    createdAt?: string;
+}
+
+/** Why a session template is flagged as needing the owner's attention. */
+export enum SessionAttentionReason {
+    ExerciseCopied = "ExerciseCopied",
+    MadePrivate = "MadePrivate",
+    ExerciseRemoved = "ExerciseRemoved",
+    WorkoutUnlinked = "WorkoutUnlinked",
+    WorkoutRemoved = "WorkoutRemoved",
 }
 
 /** Request model for updating an existing session template. */
@@ -30436,6 +30697,9 @@ export interface UpdateSessionTemplateRequest {
     /** Updated standalone exercises — the existing SessionExercise snapshot shape,
 verbatim. */
     standaloneExercises?: SessionExercise[];
+    /** Links from workout blocks to the library workouts they were copied from. A block missing
+here loses its link. */
+    workoutSources?: SessionWorkoutSourceInput[];
     /** Updated visibility. */
     visibility?: LibraryVisibility;
     /** The version the caller last read. Used for optimistic-concurrency CAS; a stale value
@@ -30443,19 +30707,29 @@ returns 409. */
     version?: number;
 }
 
+/** Request item linking one workout block to the library workout it was copied from. The server derives the source name and content hash. */
+export interface SessionWorkoutSourceInput {
+    /** The block's workoutId within this session. */
+    workoutId?: string;
+    /** The library workout the block was copied from. */
+    sourceWorkoutId?: string;
+}
+
 /** Paginated response for session template search results. */
 export interface SearchSessionTemplatesResponse {
     /** List of matching session templates. */
     templates?: SessionTemplateSummaryDto[];
-    /** Total number of matching templates. */
+    /** Total number of templates on the selected tab. */
     totalCount?: number;
+    /** Counts per owner tab for the same filters, so the tab badges stay correct. */
+    tabCounts?: SearchSessionTemplatesTabCounts;
     /** Current page number. */
     page?: number;
     /** Number of items per page. */
     pageSize?: number;
 }
 
-/** Lightweight session template summary for search/list views. */
+/** Session template card for the library list. */
 export interface SessionTemplateSummaryDto {
     /** Public identifier of the session template. */
     templateId?: string;
@@ -30467,24 +30741,67 @@ export interface SessionTemplateSummaryDto {
     description?: string | undefined;
     /** Difficulty level of the template. */
     difficulty?: ExerciseDifficulty;
-    /** Estimated total duration of the session in minutes. */
+    /** Coach-set duration override in minutes; null when none is set. */
     estimatedDurationMinutes?: number | undefined;
-    /** Session-level workout format / scoring methodology. */
-    format?: WorkoutFormat;
-    /** Number of workouts in this template. */
-    workoutCount?: number;
-    /** Number of standalone exercises (not grouped under any workout) in this template. */
+    /** Duration computed from the blocks, in whole minutes. */
+    computedDurationMinutes?: number;
+    /** The duration to show: the override when set, otherwise the computed minutes. */
+    durationMinutes?: number;
+    /** Number of editor blocks: workout blocks plus standalone exercise rows (each is its own block). */
+    blockCount?: number;
+    /** Number of standalone exercises (not grouped under any workout block). */
     standaloneExerciseCount?: number;
+    /** Total exercises: those inside blocks plus the standalone ones. */
+    exerciseCount?: number;
+    /** Distinct block formats with their config. A block with no format of its own uses the session format. */
+    formats?: SessionFormatSummaryDto[];
+    /** Main muscle groups of all exercises, without duplicates. */
+    bodyParts?: MuscleGroup[];
     /** Who can read this template besides its owner. */
     visibility?: LibraryVisibility;
     /** True when the authenticated caller is the trainer who owns this template. */
-    isOwnedByCurrentUser?: boolean;
+    isOwn?: boolean;
+    /** Name of the owner when another trainer owns the template; null for the caller's own. */
+    ownerName?: string | undefined;
+    /** Flags telling the owner an exercise or workout change needs a look. Owner only; empty otherwise. */
+    attention?: SessionAttentionDto[];
+    /** Exercise snapshots this template keeps after their owner made the exercise private. Owner only; empty otherwise. */
+    exerciseCopies?: SessionExerciseCopyDto[];
+    /** Optimistic concurrency version, needed to delete or update the template. */
+    version?: number;
     /** When the template was created. */
     dateCreated?: string;
+    /** When the template was last changed: the update time, or the creation time if never updated. */
+    updatedAt?: string;
+}
+
+/** One distinct block format of a session with its config, e.g. AMRAP with a 12 minute cap. */
+export interface SessionFormatSummaryDto {
+    /** The block format. */
+    format?: WorkoutFormat;
+    /** The format's config; null for Standard or when none is set. */
+    formatConfig?: WodConfig | undefined;
+}
+
+/** How many sessions each owner tab would show for the current filters. */
+export interface SearchSessionTemplatesTabCounts {
+    /** Count for the All tab: own sessions plus other trainers' Public ones. */
+    all?: number;
+    /** Count for the Mine tab. */
+    mine?: number;
+    /** Count for the Public tab: other trainers' Public sessions only. */
+    public?: number;
 }
 
 /** Request model for searching session templates. */
 export interface SearchSessionTemplatesRequest {
+}
+
+/** Which sessions the library list shows. */
+export enum SessionOwnerTab {
+    All = "All",
+    Mine = "Mine",
+    Public = "Public",
 }
 
 /** Request model for saving a session template from an existing training plan session. */
@@ -30509,6 +30826,10 @@ session. */
 
 /** Request model for retrieving a single session template. */
 export interface GetSessionTemplateRequest {
+}
+
+/** Request for dismissing a session's attention flags. */
+export interface DismissSessionAttentionRequest {
 }
 
 /** Request model for deleting a session template. */
@@ -30539,6 +30860,8 @@ shape, verbatim. Shares one ordering sequence with Workouts: a duplicate
 Order/Order across the two
 lists is rejected. */
     standaloneExercises?: SessionExercise[];
+    /** Links from workout blocks to the library workouts they were copied from. Optional. */
+    workoutSources?: SessionWorkoutSourceInput[];
     /** Who can read this template besides the caller. Defaults to
 Private when omitted. */
     visibility?: LibraryVisibility;
@@ -33670,12 +33993,14 @@ export enum ExerciseSortDirection {
     Descending = "Descending",
 }
 
-/** The new exercise and the workouts that now link to it. */
+/** The new exercise and the workouts and sessions that now link to it. */
 export interface SaveWorkoutExerciseCopyResponse {
     /** The new exercise, owned by the caller and private (Mine). */
     exercise?: ExerciseSummary;
     /** Public ids of the caller's workouts that were relinked to the new exercise. */
     workoutIds?: string[];
+    /** Public ids of the caller's sessions that were relinked to the new exercise. */
+    sessionIds?: string[];
 }
 
 /** Request for saving a workout's exercise copy as the caller's own exercise. */

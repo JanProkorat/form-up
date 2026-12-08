@@ -303,6 +303,8 @@ builder.Services.AddScoped<ICoachRevenueService, CoachRevenueService>();
 builder.Services.AddScoped<ICoachEventRecorder, CoachEventRecorder>();
 builder.Services.AddScoped<ICoachDisciplineAccess, CoachDisciplineAccess>();
 builder.Services.AddScoped<ICoachRoleRemover, CoachRoleRemover>();
+builder.Services.AddScoped<IExerciseSessionCopier, ExerciseSessionCopier>();
+builder.Services.AddScoped<ISessionWorkoutUnlinker, SessionWorkoutUnlinker>();
 builder.Services.AddScoped<IExerciseWorkoutCopier, ExerciseWorkoutCopier>();
 builder.Services.AddScoped<IPrDetectionService, PrDetectionService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();

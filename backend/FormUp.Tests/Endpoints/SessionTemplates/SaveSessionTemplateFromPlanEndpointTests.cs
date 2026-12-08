@@ -52,7 +52,8 @@ public class SaveSessionTemplateFromPlanEndpointTests(FitnessApiFactory factory)
         return (client, user.Id);
     }
 
-    private async Task<(TrainingPlan Plan, TrainingSession Session)> InsertPlanWithSessionAsync(Guid trainerId)
+    private async Task<(TrainingPlan Plan, TrainingSession Session)> InsertPlanWithSessionAsync(
+        Guid trainerId, Guid? standaloneExerciseId = null)
     {
         // The route authorizes on the caller's live link to the plan's client, not on authorship
         // alone, so the source plan needs a real linked client rather than a fabricated id.
@@ -86,7 +87,7 @@ public class SaveSessionTemplateFromPlanEndpointTests(FitnessApiFactory factory)
             [
                 new SessionExercise
                 {
-                    ExerciseExternalId = Guid.NewGuid(),
+                    ExerciseExternalId = standaloneExerciseId ?? Guid.NewGuid(),
                     ExerciseName = "Plank",
                     Order = 1
                 }
@@ -152,6 +153,51 @@ public class SaveSessionTemplateFromPlanEndpointTests(FitnessApiFactory factory)
         persisted!.OwnerId.Should().Be(trainerId);
         persisted.Workouts.Should().HaveCount(1);
         persisted.StandaloneExercises.Should().HaveCount(1);
+    }
+
+    [Fact]
+    public async Task SaveSessionTemplateFromPlan_PublicWithPrivateExercise_Returns409AndSavesNothing()
+    {
+        var (client, trainerId) = await RegisterTrainerAsync();
+        var privateExerciseId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IMongoContext>().Exercises.InsertOneAsync(
+                new Exercise
+                {
+                    ExternalId = privateExerciseId,
+                    Name = $"Private plank {privateExerciseId:N}",
+                    Visibility = ExerciseVisibility.Mine,
+                    TrainerId = trainerId,
+                    DateCreated = DateTime.UtcNow
+                },
+                cancellationToken: TestContext.Current.CancellationToken);
+        }
+
+        var (plan, session) = await InsertPlanWithSessionAsync(trainerId, privateExerciseId);
+        var name = $"From plan public {Guid.NewGuid():N}";
+
+        var response = await client.PostAsJsonAsync(
+            "/training/session-templates/from-plan",
+            new
+            {
+                PlanId = plan.ExternalId,
+                WeekNumber = 1,
+                DayOfWeek = 1,
+                SessionId = session.SessionId,
+                Name = name,
+                Visibility = LibraryVisibility.Public
+            },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
+            .Should().Contain("SESSION_TEMPLATE_HAS_PRIVATE_CONTENT").And.Contain("Plank");
+
+        using var checkScope = factory.Services.CreateScope();
+        var mongo = checkScope.ServiceProvider.GetRequiredService<IMongoContext>();
+        (await mongo.SessionTemplates.CountDocumentsAsync(
+            t => t.Name == name, cancellationToken: TestContext.Current.CancellationToken)).Should().Be(0);
     }
 
     /// <summary>

@@ -4,7 +4,7 @@ using FormUp.Application.Domain.Enums;
 namespace FormUp.Application.Features.SessionTemplates.Shared;
 
 /// <summary>
-/// Lightweight session template summary for search/list views.
+/// Session template card for the library list.
 /// </summary>
 public class SessionTemplateSummaryDto
 {
@@ -34,24 +34,44 @@ public class SessionTemplateSummaryDto
     public ExerciseDifficulty Difficulty { get; set; }
 
     /// <summary>
-    /// Estimated total duration of the session in minutes.
+    /// Coach-set duration override in minutes; null when none is set.
     /// </summary>
     public int? EstimatedDurationMinutes { get; set; }
 
     /// <summary>
-    /// Session-level workout format / scoring methodology.
+    /// Duration computed from the blocks, in whole minutes.
     /// </summary>
-    public WorkoutFormat Format { get; set; }
+    public int ComputedDurationMinutes { get; set; }
 
     /// <summary>
-    /// Number of workouts in this template.
+    /// The duration to show: the override when set, otherwise the computed minutes.
     /// </summary>
-    public int WorkoutCount { get; set; }
+    public int DurationMinutes { get; set; }
 
     /// <summary>
-    /// Number of standalone exercises (not grouped under any workout) in this template.
+    /// Number of editor blocks: workout blocks plus standalone exercise rows (each is its own block).
+    /// </summary>
+    public int BlockCount { get; set; }
+
+    /// <summary>
+    /// Number of standalone exercises (not grouped under any workout block).
     /// </summary>
     public int StandaloneExerciseCount { get; set; }
+
+    /// <summary>
+    /// Total exercises: those inside blocks plus the standalone ones.
+    /// </summary>
+    public int ExerciseCount { get; set; }
+
+    /// <summary>
+    /// Distinct block formats with their config. A block with no format of its own uses the session format.
+    /// </summary>
+    public List<SessionFormatSummaryDto> Formats { get; set; } = [];
+
+    /// <summary>
+    /// Main muscle groups of all exercises, without duplicates.
+    /// </summary>
+    public List<MuscleGroup> BodyParts { get; set; } = [];
 
     /// <summary>
     /// Who can read this template besides its owner.
@@ -61,7 +81,27 @@ public class SessionTemplateSummaryDto
     /// <summary>
     /// True when the authenticated caller is the trainer who owns this template.
     /// </summary>
-    public bool IsOwnedByCurrentUser { get; set; }
+    public bool IsOwn { get; set; }
+
+    /// <summary>
+    /// Name of the owner when another trainer owns the template; null for the caller's own.
+    /// </summary>
+    public string? OwnerName { get; set; }
+
+    /// <summary>
+    /// Flags telling the owner an exercise or workout change needs a look. Owner only; empty otherwise.
+    /// </summary>
+    public List<SessionAttentionDto> Attention { get; set; } = [];
+
+    /// <summary>
+    /// Exercise snapshots this template keeps after their owner made the exercise private. Owner only; empty otherwise.
+    /// </summary>
+    public List<SessionExerciseCopyDto> ExerciseCopies { get; set; } = [];
+
+    /// <summary>
+    /// Optimistic concurrency version, needed to delete or update the template.
+    /// </summary>
+    public int Version { get; set; }
 
     /// <summary>
     /// When the template was created.
@@ -69,24 +109,76 @@ public class SessionTemplateSummaryDto
     public DateTime DateCreated { get; set; }
 
     /// <summary>
-    /// Maps a <see cref="SessionTemplate"/> document to a <see cref="SessionTemplateSummaryDto"/>.
+    /// When the template was last changed: the update time, or the creation time if never updated.
+    /// </summary>
+    public DateTime UpdatedAt { get; set; }
+
+    /// <summary>
+    /// Maps a <see cref="SessionTemplate"/> document to a list card.
     /// </summary>
     /// <param name="template">The source session template document.</param>
     /// <param name="currentUserId">Id of the authenticated caller.</param>
+    /// <param name="musclesByExercise">Main muscles per exercise id; unknown ids add none.</param>
+    /// <param name="ownerNames">Owner display names by user id.</param>
     /// <returns>A summary DTO.</returns>
-    public static SessionTemplateSummaryDto FromDocument(SessionTemplate template, Guid currentUserId) => new()
+    public static SessionTemplateSummaryDto FromDocument(
+        SessionTemplate template,
+        Guid currentUserId,
+        IReadOnlyDictionary<Guid, List<MuscleGroup>> musclesByExercise,
+        IReadOnlyDictionary<Guid, string> ownerNames)
     {
-        TemplateId = template.ExternalId,
-        Name = template.Name,
-        LocalizedNames = template.LocalizedNames,
-        Description = template.Description,
-        Difficulty = template.Difficulty,
-        EstimatedDurationMinutes = template.EstimatedDurationMinutes,
-        Format = template.Format,
-        WorkoutCount = template.Workouts.Count,
-        StandaloneExerciseCount = template.StandaloneExercises.Count,
-        Visibility = template.Visibility,
-        IsOwnedByCurrentUser = template.OwnerId == currentUserId,
-        DateCreated = template.DateCreated
-    };
+        var isOwn = template.OwnerId == currentUserId;
+        var computed = SessionDurationEstimator.ComputedOrEstimate(template);
+        var copyMuscles = (template.ExerciseCopies ?? []).ToDictionary(c => c.CopyId, c => c.MainMuscles);
+
+        return new SessionTemplateSummaryDto
+        {
+            TemplateId = template.ExternalId,
+            Name = template.Name,
+            LocalizedNames = template.LocalizedNames,
+            Description = template.Description,
+            Difficulty = template.Difficulty,
+            EstimatedDurationMinutes = template.EstimatedDurationMinutes,
+            ComputedDurationMinutes = computed,
+            DurationMinutes = template.EstimatedDurationMinutes ?? computed,
+            BlockCount = template.Workouts.Count + template.StandaloneExercises.Count,
+            StandaloneExerciseCount = template.StandaloneExercises.Count,
+            ExerciseCount = template.AllExercises.Count,
+            Formats = EffectiveFormats(template),
+            BodyParts = template.AllExercises
+                .SelectMany(e => musclesByExercise.GetValueOrDefault(e.ExerciseExternalId)
+                    ?? copyMuscles.GetValueOrDefault(e.ExerciseExternalId)
+                    ?? [])
+                .Distinct()
+                .ToList(),
+            Visibility = template.Visibility,
+            IsOwn = isOwn,
+            OwnerName = isOwn ? null : ownerNames.GetValueOrDefault(template.OwnerId),
+            Attention = isOwn ? (template.Attention ?? []).Select(SessionAttentionDto.FromDocument).ToList() : [],
+            ExerciseCopies = isOwn ? (template.ExerciseCopies ?? []).Select(SessionExerciseCopyDto.FromDocument).ToList() : [],
+            Version = template.Version,
+            DateCreated = template.DateCreated,
+            UpdatedAt = template.DateUpdated ?? template.DateCreated
+        };
+    }
+
+    private static List<SessionFormatSummaryDto> EffectiveFormats(SessionTemplate template) =>
+        template.Workouts
+            .Select(w => w.Format is null
+                ? new SessionFormatSummaryDto { Format = template.Format, FormatConfig = template.FormatConfig }
+                : new SessionFormatSummaryDto { Format = w.Format.Value, FormatConfig = w.FormatConfig })
+            .Concat(template.StandaloneExercises.Select(e => new SessionFormatSummaryDto
+            {
+                Format = e.Format ?? WorkoutFormat.Standard,
+                FormatConfig = e.FormatConfig
+            }))
+            .Select(f => f.Format == WorkoutFormat.Standard ? new SessionFormatSummaryDto { Format = f.Format } : f)
+            .DistinctBy(f => (
+                f.Format,
+                f.FormatConfig?.TimeCapSeconds,
+                f.FormatConfig?.IntervalSeconds,
+                f.FormatConfig?.TotalRounds,
+                f.FormatConfig?.WorkSeconds,
+                f.FormatConfig?.RestSeconds))
+            .ToList();
 }

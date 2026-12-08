@@ -27,6 +27,7 @@ internal sealed class UpdateSessionTemplateValidator : Validator<UpdateSessionTe
             x => x.Format,
             x => x.FormatConfig,
             x => x.Workouts,
-            x => x.StandaloneExercises);
+            x => x.StandaloneExercises,
+            x => x.WorkoutSources);
     }
 }

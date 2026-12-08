@@ -98,6 +98,10 @@ interface Props {
   edit: (update: (draft: WorkoutDraft) => WorkoutDraft) => void;
   /** Present for the owner; lets a copy row offer "Save as my exercise". */
   copies?: CopyControl;
+  /** Sortable group of the row; rows of one list share it. Defaults to the workout editor's. */
+  group?: string;
+  /** The row lives in a session block: no supersets, minute / round slots, Tabata goal or rep ranges. */
+  sessionRules?: boolean;
 }
 
 interface SortableState {
@@ -112,7 +116,7 @@ interface BodyProps extends Props {
   sortable: SortableState | null;
 }
 
-function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, copies, sortable }: BodyProps) {
+function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, copies, sessionRules = false, sortable }: BodyProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(true);
   const ref = sortable?.ref;
@@ -229,7 +233,7 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
             <>
               {measure}
               {!expanded && <span className="text-copy font-semibold text-ink">{setLine(exercise)}</span>}
-              {capabilities.supersets && !readOnly && index > 0 && !grouped && (
+              {capabilities.supersets && !sessionRules && !readOnly && index > 0 && !grouped && (
                 <button
                   type="button"
                   aria-label={t('workoutsPage.editor.superset.link', { name })}
@@ -240,7 +244,7 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
                   <Link2 className="size-4" aria-hidden="true" />
                 </button>
               )}
-              {capabilities.supersets && !readOnly && grouped && (
+              {capabilities.supersets && !sessionRules && !readOnly && grouped && (
                 <button
                   type="button"
                   aria-label={t('workoutsPage.editor.superset.unlink', { name })}
@@ -281,7 +285,7 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
               {weightInput}
             </>
           )}
-          {format === WorkoutFormat.Tabata && (
+          {format === WorkoutFormat.Tabata && !sessionRules && (
             <UnitInput
               label={t('workoutsPage.editor.goal.of', { name })}
               value={exercise.goal}
@@ -296,14 +300,14 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
           )}
         </div>
       </div>
-      {capabilities.slots && (
+      {capabilities.slots && !sessionRules && (
         <div className="pl-7">
           <SlotPicker draft={draft} exercise={exercise} readOnly={readOnly} edit={edit} />
         </div>
       )}
       {format === WorkoutFormat.Standard && expanded && (
         <div className="pl-7">
-          <SetTable exercise={exercise} readOnly={readOnly} invalid={invalid} edit={edit} />
+          <SetTable exercise={exercise} readOnly={readOnly} invalid={invalid} edit={edit} hideRepsMax={sessionRules} />
         </div>
       )}
     </li>
@@ -316,7 +320,7 @@ function SortableRow(props: Props) {
   const sortable = useSortable({
     id: exercise.key,
     index,
-    group: ROW_DRAG,
+    group: props.group ?? ROW_DRAG,
     type: ROW_DRAG,
     accept: [ROW_DRAG, LIBRARY_DRAG],
     plugins: [],

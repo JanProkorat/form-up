@@ -41,7 +41,7 @@ public class UpdateExerciseEndpointTests
                     ctx.Request.HttpContext.Response.Body = responseBody;
             },
             mongo, ExerciseTestHelpers.CreateBlobStorage(),
-            new ExerciseWorkoutCopier(mongo, Substitute.For<INotificationService>(), NullLogger<ExerciseWorkoutCopier>.Instance));
+            ExerciseTestHelpers.NewCopiers(mongo).Workouts, ExerciseTestHelpers.NewCopiers(mongo).Sessions);
     }
 
     [Fact]
@@ -272,7 +272,7 @@ public class UpdateExerciseEndpointTests
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
                 new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(Guid.NewGuid(), AppRoles.Admin))),
             mongo, ExerciseTestHelpers.CreateBlobStorage(),
-            new ExerciseWorkoutCopier(mongo, Substitute.For<INotificationService>(), NullLogger<ExerciseWorkoutCopier>.Instance));
+            ExerciseTestHelpers.NewCopiers(mongo).Workouts, ExerciseTestHelpers.NewCopiers(mongo).Sessions);
 
         await ep.HandleAsync(
             new UpdateExerciseRequest { ExerciseId = exercise.ExternalId, Name = "Nope", MainMuscles = [MuscleGroup.Chest], Version = 1 },

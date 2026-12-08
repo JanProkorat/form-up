@@ -677,6 +677,28 @@ describe('ExerciseDrawer', () => {
       expect(toasts()).toEqual([]);
     });
 
+    it('lists the sessions too, under their own heading, and words the choices for workouts and sessions', async () => {
+      const sessions = [{ sessionId: 'c0000000-0000-4000-8000-000000000001', name: 'Full body C', isPublic: true }];
+      const { api, user, onClose, queryClient } = await confirmDelete((call) =>
+        call === 1 ? exerciseUsedInWorkouts(WORKOUTS, sessions) : undefined,
+      );
+      const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+
+      const dialog = await screen.findByRole('dialog', { name: 'Your workouts or sessions use this exercise' });
+      const sessionList = within(dialog).getByRole('list', { name: 'Sessions using this exercise' });
+      const link = within(sessionList).getByRole('link', { name: 'Full body C' });
+      expect(link).toHaveAttribute('href', `/sessions/${sessions[0]?.sessionId}`);
+      expect(within(sessionList).getByText('Public')).toBeInTheDocument();
+      expect(within(dialog).getByText('Workouts using this exercise')).toBeInTheDocument();
+      expect(within(dialog).getByText('Public workouts and sessions become private.')).toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Keep a copy in my workouts and sessions' }));
+
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(api.deleteResolutions).toEqual([null, 'MakeWorkoutsPrivate']);
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ['sessions'] });
+    });
+
     it('resends the delete with the same version and MakeWorkoutsPrivate, refetches the workouts and closes', async () => {
       const { api, user, onClose, queryClient } = await confirmDelete(refuseOnce(WORKOUTS));
       const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -773,6 +795,22 @@ describe('ExerciseDrawer', () => {
       expect(api.updates).toHaveLength(1);
       expect(onClose).not.toHaveBeenCalled();
       expect(toasts()).toEqual([]);
+    });
+
+    it('asks when only own public sessions use the exercise, and removes it from them on request', async () => {
+      const sessions = [{ sessionId: 'c0000000-0000-4000-8000-000000000001', name: 'Full body C' }];
+      const { api, user, onClose } = await saveAsPrivate((call) => (call === 1 ? exerciseUsedInPublicWorkout([], sessions) : undefined));
+
+      const dialog = await screen.findByRole('dialog', { name: 'Your public workouts or sessions use this exercise' });
+      expect(within(dialog).getAllByRole('link').map((link) => link.textContent)).toEqual(['Full body C']);
+      expect(within(dialog).getByRole('link', { name: 'Full body C' })).toHaveAttribute('href', `/sessions/${sessions[0]?.sessionId}`);
+      // One list only, so no headings.
+      expect(within(dialog).queryByText('Public sessions using this exercise')).not.toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Remove from all workouts and sessions' }));
+
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(api.updates).toHaveLength(2);
     });
 
     it('resends the same update with the same version and MakeWorkoutsPrivate, refetches the workouts and closes', async () => {

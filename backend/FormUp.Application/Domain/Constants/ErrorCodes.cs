@@ -414,6 +414,12 @@ public static class ErrorCodes
     /// <summary>An exercise cannot be deleted while one of the caller's workouts uses it and no resolution was chosen.</summary>
     public const string ExerciseUsedInWorkouts = "EXERCISE_USED_IN_WORKOUTS";
 
+    /// <summary>A workout cannot become private while one of the caller's Public sessions links it and no resolution was chosen.</summary>
+    public const string WorkoutUsedInPublicSession = "WORKOUT_USED_IN_PUBLIC_SESSION";
+
+    /// <summary>A workout cannot be deleted while one of the caller's sessions links it and no resolution was chosen.</summary>
+    public const string WorkoutUsedInSessions = "WORKOUT_USED_IN_SESSIONS";
+
     // ── Training Workouts ────────────────────────────────────────────
     /// <summary>Session workouts list is empty.</summary>
     public const string WorkoutsRequired = "WORKOUTS_REQUIRED";
@@ -481,6 +487,12 @@ public static class ErrorCodes
 
     /// <summary>Session template version mismatch (optimistic concurrency).</summary>
     public const string SessionTemplateVersionConflict = "SESSION_TEMPLATE_VERSION_CONFLICT";
+
+    /// <summary>A Public session lists private workouts or exercises that only their owner can open.</summary>
+    public const string SessionTemplateHasPrivateContent = "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT";
+
+    /// <summary>A session block links a source workout that is missing or not readable by the caller.</summary>
+    public const string SessionSourceWorkoutNotFound = "SESSION_SOURCE_WORKOUT_NOT_FOUND";
 
     /// <summary>Nutrition plan template not found, or belongs to another owner and is Private.</summary>
     public const string NutritionPlanTemplateNotFound = "NUTRITION_PLAN_TEMPLATE_NOT_FOUND";

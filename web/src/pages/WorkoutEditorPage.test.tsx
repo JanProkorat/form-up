@@ -384,6 +384,67 @@ describe('WorkoutEditorPage', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
+    describe('making the workout private while own public sessions use it', () => {
+      const SESSIONS = [{ sessionId: 'c0000000-0000-4000-8000-000000000001', name: 'Full body C' }];
+      const PROMPT = 'Your public sessions use this workout';
+
+      function usedInPublicSession(sessions: unknown) {
+        return HttpResponse.json(
+          {
+            status: 409,
+            title: 'Problem',
+            errorCode: 'WORKOUT_USED_IN_PUBLIC_SESSION',
+            publicSessions: sessions,
+            resolutions: ['MakeSessionsPrivate', 'RemoveFromSessions'],
+          },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        );
+      }
+
+      async function saveAsPrivate(updateResponder: (call: number) => Response | undefined) {
+        const api = serveWorkoutEditorApi(detail({ visibility: LibraryVisibility.Public }), { updateResponder });
+        const view = renderEditor();
+        await view.user.click(await screen.findByRole('button', { name: 'Private · only you' }));
+        await save(view.user);
+        return { api, ...view };
+      }
+
+      it('lists the sessions, then resends the same save with the chosen resolution', async () => {
+        const { api, user } = await saveAsPrivate((call) => (call === 1 ? usedInPublicSession(SESSIONS) : undefined));
+
+        const dialog = await screen.findByRole('dialog', { name: PROMPT });
+        const link = within(dialog).getByRole('link', { name: 'Full body C' });
+        expect(link).toHaveAttribute('href', `/sessions/${SESSIONS[0]?.sessionId}`);
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(api.updates.bodies).toHaveLength(1);
+        expect(api.updates.bodies[0]?.publicSessionResolution).toBeUndefined();
+
+        await user.click(within(dialog).getByRole('button', { name: 'Make them My library' }));
+
+        await waitFor(() => expect(api.updates.bodies).toHaveLength(2));
+        expect(api.updates.bodies[1]).toMatchObject({ visibility: 'Private', version: 4, publicSessionResolution: 'MakeSessionsPrivate' });
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument());
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      });
+
+      it('resends with RemoveFromSessions when the coach removes the workout from the sessions', async () => {
+        const removed = await saveAsPrivate((call) => (call === 1 ? usedInPublicSession(SESSIONS) : undefined));
+        await removed.user.click(await screen.findByRole('button', { name: 'Remove from all sessions' }));
+        await waitFor(() => expect(removed.api.updates.bodies).toHaveLength(2));
+        expect(removed.api.updates.bodies[1]?.publicSessionResolution).toBe('RemoveFromSessions');
+      });
+
+      it('sends nothing more when the coach edits the sessions first', async () => {
+        const { api, user } = await saveAsPrivate((call) => (call === 1 ? usedInPublicSession(SESSIONS) : undefined));
+
+        await user.click(await screen.findByRole('button', { name: 'Edit the sessions first' }));
+
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument());
+        expect(api.updates.bodies).toHaveLength(1);
+        expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+      });
+    });
+
     it('lists the private exercises on a refused public save, keeps the edits and offers no reload', async () => {
       // Row is an exercise copy: the refusal lists it by its stored name, like a private exercise.
       const api = serveWorkoutEditorApi(detail({ visibility: LibraryVisibility.Public, exerciseCopies: [{ copyId: 'e-Row', name: 'Row' }] }), {

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Check } from 'lucide-react';
 import { LibraryVisibility } from '@/api/generated';
 import { cn } from '@/lib/utils';
 
@@ -10,17 +11,27 @@ interface Props {
   value: LibraryVisibility;
   onChange: (value: LibraryVisibility) => void;
   disabled?: boolean;
+  /** Id of the label element, so two controls on one page never share it. Defaults to the workout one. */
+  labelId?: string;
+  /** Translation key prefix: `<prefix>.library` is the label, `<prefix>.visibility.<option>` the pills. */
+  copyPrefix?: string;
 }
 
-/** "My library / Public" choice for a workout. Ink marks the chosen pill; the copy lives under `workoutsPage.drawer`. */
-export default function WorkoutVisibilityControl({ value, onChange, disabled = false }: Props) {
+/** "My library / Public" choice for a workout or a session. Ink marks the chosen pill; copy defaults to `workoutsPage.drawer`. */
+export default function WorkoutVisibilityControl({
+  value,
+  onChange,
+  disabled = false,
+  labelId = 'workout-library-label',
+  copyPrefix = 'workoutsPage.drawer',
+}: Props) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-2">
-      <span id="workout-library-label" className="text-copy font-semibold text-ink">
-        {t('workoutsPage.drawer.library')}
+      <span id={labelId} className="text-copy font-semibold text-ink">
+        {t(`${copyPrefix}.library`)}
       </span>
-      <div role="group" aria-labelledby="workout-library-label" className="flex flex-wrap gap-2">
+      <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2">
         {[LibraryVisibility.Private, LibraryVisibility.Public].map((option) => {
           const active = option === value;
           return (
@@ -35,7 +46,8 @@ export default function WorkoutVisibilityControl({ value, onChange, disabled = f
                 active ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-background text-ink hover:bg-muted',
               )}
             >
-              {t(`workoutsPage.drawer.visibility.${option}`)}
+              {active && <Check className="size-3.5" aria-hidden="true" />}
+              {t(`${copyPrefix}.visibility.${option}`)}
             </button>
           );
         })}

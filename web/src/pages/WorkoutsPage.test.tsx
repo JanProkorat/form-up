@@ -160,6 +160,83 @@ describe('WorkoutsPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
+  describe('deleting a workout that own sessions use', () => {
+    const SESSIONS = [
+      { sessionId: 'c0000000-0000-4000-8000-000000000001', name: 'Full body C', isPublic: true },
+      { sessionId: 'c0000000-0000-4000-8000-000000000002', name: 'Legs and core', isPublic: false },
+    ];
+    const PROMPT = 'Your sessions use this workout';
+
+    function usedInSessions(sessions: unknown) {
+      return HttpResponse.json(
+        {
+          status: 409,
+          title: 'Problem',
+          errorCode: 'WORKOUT_USED_IN_SESSIONS',
+          sessions,
+          resolutions: ['MakeSessionsPrivate', 'RemoveFromSessions'],
+        },
+        { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+      );
+    }
+
+    async function confirmDelete(responder: (call: number) => Response | undefined) {
+      serveWorkoutsApi();
+      const deletes = serveDeleteWorkout(responder);
+      const view = renderWithProviders(<WorkoutsPage />, trainer);
+      await view.user.click(await screen.findByRole('button', { name: 'Delete workout Upper push A' }));
+      await view.user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete workout' }));
+      return { deletes, ...view };
+    }
+
+    it('lists the sessions, marks the Public one, and resends the delete with the chosen resolution', async () => {
+      const { deletes, user } = await confirmDelete((call) => (call === 1 ? usedInSessions(SESSIONS) : undefined));
+
+      const dialog = await screen.findByRole('dialog', { name: PROMPT });
+      const links = within(dialog).getAllByRole('link');
+      expect(links.map((link) => link.textContent)).toEqual(['Full body C', 'Legs and core']);
+      expect(links[0]).toHaveAttribute('href', `/sessions/${SESSIONS[0]?.sessionId}`);
+      expect(links[0]).toHaveAttribute('target', '_blank');
+      expect(within(dialog).getAllByText('Public')).toHaveLength(1);
+      expect(deletes.requests).toHaveLength(1);
+
+      await user.click(within(dialog).getByRole('button', { name: 'Keep the block in my sessions' }));
+
+      await waitFor(() => expect(deletes.requests).toHaveLength(2));
+      expect(deletes.requests.map((url) => url.searchParams.get('publicSessionResolution'))).toEqual([null, 'MakeSessionsPrivate']);
+      expect(deletes.requests[1]?.searchParams.get('version')).toBe('3');
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument());
+      expect(toastMessages()).toEqual([]);
+    });
+
+    it('resends with RemoveFromSessions when the coach removes the block from the sessions', async () => {
+      const first = await confirmDelete((call) => (call === 1 ? usedInSessions(SESSIONS) : undefined));
+      await first.user.click(await screen.findByRole('button', { name: 'Remove from all sessions' }));
+      await waitFor(() => expect(first.deletes.requests).toHaveLength(2));
+      expect(first.deletes.requests[1]?.searchParams.get('publicSessionResolution')).toBe('RemoveFromSessions');
+    });
+
+    it('sends nothing more on Cancel', async () => {
+      const { deletes, user } = await confirmDelete((call) => (call === 1 ? usedInSessions(SESSIONS) : undefined));
+
+      const dialog = await screen.findByRole('dialog', { name: PROMPT });
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument());
+      expect(deletes.requests).toHaveLength(1);
+      expect(toastMessages()).toEqual([]);
+    });
+
+    it('shows the delete-failed message and no prompt when the sessions list is unusable', async () => {
+      await confirmDelete((call) => (call === 1 ? usedInSessions([{ sessionId: 'x', name: 'No flag' }]) : undefined));
+
+      await waitFor(() =>
+        expect(toastMessages()).toEqual(['Your sessions use this workout. Delete again and choose what happens to them.']),
+      );
+      expect(screen.queryByRole('dialog', { name: PROMPT })).not.toBeInTheDocument();
+    });
+  });
+
   it('explains a version conflict and refetches the list', async () => {
     const api = serveWorkoutsApi();
     serveDeleteWorkout(() => rfc7807(409, 'WORKOUT_TEMPLATE_VERSION_CONFLICT'));

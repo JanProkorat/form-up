@@ -1701,6 +1701,79 @@ public static class WorkoutFixtures
         return (json.GetProperty("templateId").GetGuid(), json.GetProperty("version").GetInt32(), name);
     }
 
+    /// <summary>
+    /// Inserts a session template straight into Mongo: one block holding <paramref name="blockExerciseIds"/>,
+    /// standalone rows for <paramref name="standaloneExerciseIds"/>, and optionally a link from the block
+    /// to <paramref name="sourceWorkoutId"/> that matches the block (not changed).
+    /// </summary>
+    public static async Task<FormUp.Application.Domain.Documents.SessionTemplate> InsertSessionAsync(
+        FormUp.Application.Infrastructure.Data.MongoDb.IMongoContext mongo,
+        Guid ownerId,
+        LibraryVisibility visibility,
+        Guid[]? blockExerciseIds = null,
+        Guid[]? standaloneExerciseIds = null,
+        Guid? sourceWorkoutId = null,
+        string sourceWorkoutName = "Source workout",
+        CancellationToken ct = default)
+    {
+        var block = new FormUp.Application.Domain.Documents.TrainingWorkout
+        {
+            WorkoutId = Guid.NewGuid(),
+            Order = 0,
+            Name = "Block",
+            Exercises = (blockExerciseIds ?? []).Select((id, index) => SessionRow(id, index + 1)).ToList(),
+        };
+
+        var session = new FormUp.Application.Domain.Documents.SessionTemplate
+        {
+            ExternalId = Guid.NewGuid(),
+            OwnerId = ownerId,
+            Name = $"Fixture session {Guid.NewGuid():N}",
+            Visibility = visibility,
+            Workouts = blockExerciseIds is null ? [] : [block],
+            StandaloneExercises = (standaloneExerciseIds ?? []).Select((id, index) => SessionRow(id, index + 10)).ToList(),
+            DateCreated = DateTime.UtcNow,
+            Version = 1,
+        };
+
+        if (sourceWorkoutId is not null && blockExerciseIds is not null)
+        {
+            session.WorkoutSources =
+            [
+                new FormUp.Application.Domain.Documents.SessionWorkoutSource
+                {
+                    WorkoutId = block.WorkoutId,
+                    SourceWorkoutId = sourceWorkoutId,
+                    SourceWorkoutName = sourceWorkoutName,
+                    SourceContentHash = FormUp.Application.Domain.Services.SessionWorkoutContentHash.ForBlock(block),
+                    IsChanged = false,
+                },
+            ];
+        }
+
+        await mongo.SessionTemplates.InsertOneAsync(session, cancellationToken: ct);
+        return session;
+    }
+
+    private static FormUp.Application.Domain.Documents.SessionExercise SessionRow(Guid exerciseId, int order) => new()
+    {
+        ExerciseExternalId = exerciseId,
+        ExerciseName = "Fixture row",
+        Order = order,
+        Sets = [],
+    };
+
+    /// <summary>Builds a full-replace workout update body.</summary>
+    public static object WorkoutUpdate(
+        string name, int version, object[] rows, string visibility, string? sessionResolution = null) => new
+    {
+        Name = name,
+        Version = version,
+        DefaultExercises = rows,
+        Visibility = visibility,
+        PublicSessionResolution = sessionResolution,
+    };
+
     /// <summary>Builds a full-replace exercise update body.</summary>
     public static object ExerciseUpdate(
         int version, string visibility, string? resolution = null, string name = "Renamed fixture exercise") => new

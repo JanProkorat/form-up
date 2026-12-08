@@ -946,6 +946,7 @@
         "web/src/components/training/exercises/ExerciseTagsSelect.tsx",
         "web/src/components/training/exercises/InstructionStepsEditor.tsx",
         "web/src/components/training/exercises/MuscleMultiSelect.tsx",
+        "web/src/components/training/UsageLinkList.tsx",
         "web/src/components/library/VisibilityToggle.tsx",
         "web/src/components/library/pictureUpload.ts",
         "web/src/hooks/useExercisesQueries.ts",
@@ -986,9 +987,13 @@
         "web/src/components/training/workouts/WorkoutFilterBar.tsx",
         "web/src/components/training/workouts/WorkoutFormatChip.tsx",
         "web/src/components/training/workouts/WorkoutParts.tsx",
+        "web/src/components/training/workouts/WorkoutSessionsDialog.tsx",
+        "web/src/components/training/workouts/workoutSessionsErrors.ts",
+        "web/src/components/training/UsageLinkList.tsx",
         "web/src/components/training/workouts/workoutFormatModel.ts",
         "web/src/components/training/exercises/MuscleChip.tsx",
         "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/components/library/LibraryOwnerTabs.tsx",
         "web/src/components/library/Pagination.tsx",
         "web/src/components/library/TrainingTagFilterPopover.tsx",
         "web/src/components/library/ViewModeToggle.tsx",
@@ -1054,10 +1059,14 @@
         "web/src/components/training/workouts/workoutFormatModel.ts",
         "web/src/components/training/workouts/WorkoutVisibilityControl.tsx",
         "web/src/components/training/workouts/WorkoutFormatChip.tsx",
+        "web/src/components/training/workouts/WorkoutSessionsDialog.tsx",
+        "web/src/components/training/workouts/workoutSessionsErrors.ts",
+        "web/src/components/training/UsageLinkList.tsx",
         "web/src/components/training/exercises/ExerciseTagsSelect.tsx",
         "web/src/components/editor/EditorSidePanel.tsx",
         "web/src/components/forms/builder/form-builder-drag.ts",
         "web/src/hooks/useUnsavedChangesBlocker.ts",
+        "web/src/hooks/useSidePanelStartsOpen.ts",
         "web/src/hooks/useExerciseListParams.ts",
         "web/src/hooks/useDebouncedValue.ts",
         "web/src/hooks/useWorkoutsQueries.ts",
@@ -1082,6 +1091,108 @@
       "board": "PageWorkoutEditor",
       "shots": [
         { "name": "default", "steps": "sign in as the trainer, open /workouts, click the first workout card and wait for the editor page to load" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "web.training.sessions",
+      "app": "web",
+      "area": "Training",
+      "title": "Sessions list",
+      "route": "/sessions",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/pages/SessionsPage.tsx",
+        "web/src/components/training/sessions/SessionsTable.tsx",
+        "web/src/components/training/sessions/SessionFilterBar.tsx",
+        "web/src/components/library/LibraryOwnerTabs.tsx",
+        "web/src/components/library/Pagination.tsx",
+        "web/src/components/training/workouts/WorkoutFormatChip.tsx",
+        "web/src/components/training/workouts/WorkoutParts.tsx",
+        "web/src/components/training/workouts/workoutFormatModel.ts",
+        "web/src/components/training/exercises/MuscleChip.tsx",
+        "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/constants/training.ts",
+        "web/src/hooks/useSessionsQueries.ts",
+        "web/src/hooks/useSessionListParams.ts",
+        "web/src/hooks/useDebouncedValue.ts",
+        "web/src/api/sessions.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /training/session-templates",
+        "POST /training/session-templates/{templateId}/copy",
+        "DELETE /training/session-templates/{templateId}"
+      ],
+      "board": "PageSessions",
+      "shots": [
+        { "name": "default", "steps": "sign in as the trainer, open /sessions and wait for the table to load" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "web.training.session-new",
+      "app": "web",
+      "area": "Training",
+      "title": "New session drawer",
+      "route": "/sessions",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/components/training/sessions/NewSessionDrawer.tsx",
+        "web/src/components/training/workouts/WorkoutVisibilityControl.tsx",
+        "web/src/hooks/useSessionsQueries.ts",
+        "web/src/api/sessions.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "POST /training/session-templates"
+      ],
+      "board": "PageSessionNew",
+      "shots": [
+        { "name": "new", "steps": "sign in as the trainer, open /sessions, click 'Nová jednotka' and wait for the drawer to open" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "web.training.session-editor",
+      "app": "web",
+      "area": "Training",
+      "title": "Session editor",
+      "route": "/sessions/:templateId",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/pages/SessionEditorPage.tsx",
+        "web/src/components/training/sessions/editor/**",
+        "web/src/components/editor/**",
+        "web/src/components/training/workouts/editor/**",
+        "web/src/components/training/workouts/WorkoutFormatChip.tsx",
+        "web/src/components/training/workouts/workoutFormatModel.ts",
+        "web/src/components/training/exercises/MuscleChip.tsx",
+        "web/src/constants/training.ts",
+        "web/src/hooks/useSessionsQueries.ts",
+        "web/src/hooks/useSidePanelStartsOpen.ts",
+        "web/src/hooks/useWorkoutsQueries.ts",
+        "web/src/hooks/useExercisesQueries.ts",
+        "web/src/hooks/useDebouncedValue.ts",
+        "web/src/api/sessions.ts",
+        "web/src/api/exercises.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /training/session-templates/{templateId}",
+        "PUT /training/session-templates/{templateId}",
+        "POST /training/session-templates/{templateId}/copy",
+        "GET /training/workout-templates",
+        "GET /training/workout-templates/{templateId}",
+        "GET /exercises/search",
+        "GET /exercises/{exerciseId}"
+      ],
+      "board": "PageSessionEditor",
+      "shots": [
+        { "name": "default", "steps": "sign in as the trainer, open /sessions, open a session with blocks and wait for the editor to load" }
       ],
       "notionPageId": null
     },
