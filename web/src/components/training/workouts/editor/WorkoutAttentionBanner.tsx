@@ -39,14 +39,14 @@ export default function WorkoutAttentionBanner({ notes, dismissing, onDismiss }:
       className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-xl border border-caution-ink/40 bg-caution-soft px-4 py-3 text-body text-caution-ink"
     >
       <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <ul className="flex min-w-0 flex-1 flex-col gap-1">
+      <ul className="flex min-w-0 flex-1 flex-col gap-1 max-sm:basis-[calc(100%-2rem)]">
         {notes.map((note, index) => (
           <li key={`${note.reason}:${note.copyId ?? note.exerciseName}:${index}`}>
             {t(`workoutsPage.attention.banner.${lineKey(note.reason)}`, { name: note.exerciseName ?? '' })}
           </li>
         ))}
       </ul>
-      <Button type="button" variant="outline" size="sm" disabled={dismissing} onClick={onDismiss}>
+      <Button type="button" variant="outline" size="sm" className="max-sm:ml-7" disabled={dismissing} onClick={onDismiss}>
         {dismissing && <Loader2 className="animate-spin" aria-hidden="true" />}
         {t('workoutsPage.attention.banner.dismiss')}
       </Button>
