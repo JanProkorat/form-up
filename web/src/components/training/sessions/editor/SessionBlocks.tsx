@@ -279,7 +279,7 @@ function BlockCardBody({
           </span>
           {block.source?.isChanged && <span className={chipClass}>{t('sessionsPage.editor.blocks.changed')}</span>}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           <WorkoutFormatChip workout={{ format: block.format, formatConfig: block.formatConfig }} />
           <span className="text-copy whitespace-nowrap text-muted-foreground">
             {t('sessionsPage.editor.header.approx', { count: blockMinutes(block) })}

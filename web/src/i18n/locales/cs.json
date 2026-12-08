@@ -4942,7 +4942,7 @@
         "madePrivateWorkout": "Tato jednotka se přesunula do Moje knihovny, protože používá workout „{{name}}“, který už není veřejný.",
         "removed": "Cvik „{{name}}“ byl z této jednotky odebrán.",
         "workoutUnlinked": "Workout „{{name}}“ už nemáte k dispozici. Jeho blok v této jednotce zůstává, už bez propojení s ním.",
-        "workoutRemoved": "Workout „{{name}}“ už nemáte k dispozici, proto byl z této jednotky odebrán.",
+        "workoutRemoved": "Workout „{{name}}“ byl z této jednotky odebrán.",
         "other": "V této jednotce se něco změnilo: „{{name}}“.",
         "dismiss": "Skrýt"
       }

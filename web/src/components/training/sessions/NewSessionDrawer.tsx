@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-react';
+import { Check, Info, Loader2 } from 'lucide-react';
 import {
   ExerciseDifficulty,
   LibraryVisibility,
@@ -133,6 +133,7 @@ function NewSessionForm({ create, pending, onCancel, onCreated }: FormProps) {
                     active ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-background text-ink hover:bg-muted',
                   )}
                 >
+                  {active && <Check className="size-3.5" aria-hidden="true" />}
                   {t(`enums.difficulty.${option}`)}
                 </button>
               );
@@ -148,7 +149,10 @@ function NewSessionForm({ create, pending, onCancel, onCreated }: FormProps) {
           copyPrefix="sessionsPage.drawer"
         />
 
-        <p className="text-body text-muted-foreground">{t('sessionsPage.drawer.editorHint')}</p>
+        <div className="flex gap-2.5 rounded-xl bg-sunken px-3.5 py-3 text-body leading-snug text-ink">
+          <Info className="mt-0.5 size-4 shrink-0 text-training" aria-hidden="true" />
+          <p>{t('sessionsPage.drawer.editorHint')}</p>
+        </div>
 
         {bannerError && (
           <p role="alert" className="rounded-field border border-destructive/40 bg-destructive/10 px-3 py-2 text-body text-destructive">

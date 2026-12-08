@@ -4777,7 +4777,7 @@
         "madePrivateWorkout": "Diese Einheit wurde in Meine Bibliothek verschoben, weil sie das Workout „{{name}}“ verwendet, das nicht mehr öffentlich ist.",
         "removed": "Die Übung „{{name}}“ wurde aus dieser Einheit entfernt.",
         "workoutUnlinked": "Das Workout „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Sein Block bleibt in dieser Einheit, nicht mehr damit verknüpft.",
-        "workoutRemoved": "Das Workout „{{name}}“ steht Ihnen nicht mehr zur Verfügung und wurde deshalb aus dieser Einheit entfernt.",
+        "workoutRemoved": "Das Workout „{{name}}“ wurde aus dieser Einheit entfernt.",
         "other": "In dieser Einheit hat sich etwas geändert: „{{name}}“.",
         "dismiss": "Ausblenden"
       }
