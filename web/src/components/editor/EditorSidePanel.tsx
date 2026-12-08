@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { MD_BREAKPOINT_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 
 export interface EditorSideTabDef<T extends string> {
@@ -66,6 +67,23 @@ export default function EditorSidePanel<T extends string>({
     }
     (open ? collapseRef : expandRef).current?.focus({ preventScroll: true });
   }, [open]);
+
+  // Below md the open panel is an overlay: Escape closes it. Focus then moves to the expand button (effect above)
+  // and the panel goes inert, so it is never left behind the closed overlay.
+  const isDesktop = useMediaQuery(MD_BREAKPOINT_QUERY);
+  useEffect(() => {
+    if (!open || isDesktop) {
+      return;
+    }
+    function onEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        toggled.current = true;
+        onOpenChange(false);
+      }
+    }
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [open, isDesktop, onOpenChange]);
 
   function toggle(next: boolean) {
     toggled.current = true;

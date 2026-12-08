@@ -67,7 +67,7 @@ export default function WorkoutEditorHeader({
           {name.trim() === '' ? t('workoutsPage.editor.untitled') : name}
         </h1>
       </div>
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <WorkoutFormatChip workout={{ format, formatConfig }} />
         {!readOnly && (
           <span role="status" data-testid="save-status" className="flex shrink-0 items-center gap-1.5 text-body whitespace-nowrap text-muted-foreground">

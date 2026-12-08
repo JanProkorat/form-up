@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Check } from 'lucide-react';
 import { LibraryVisibility } from '@/api/generated';
 import { cn } from '@/lib/utils';
 
@@ -45,6 +46,7 @@ export default function WorkoutVisibilityControl({
                 active ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-background text-ink hover:bg-muted',
               )}
             >
+              {active && <Check className="size-3.5" aria-hidden="true" />}
               {t(`${copyPrefix}.visibility.${option}`)}
             </button>
           );
