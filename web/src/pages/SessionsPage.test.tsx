@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
-import { SessionAttentionReason } from '@/api/generated';
+import { LibraryVisibility, SessionAttentionReason } from '@/api/generated';
 import SessionEditorPage from '@/pages/SessionEditorPage';
 import SessionsPage from '@/pages/SessionsPage';
 import { HttpResponse, problem, rfc7807 } from '@/test/msw/handlers';
@@ -60,6 +60,20 @@ describe('SessionsPage', () => {
     const flaggedRow = (await screen.findByRole('link', { name: 'Legs and core' })).closest('tr') as HTMLElement;
     expect(within(flaggedRow).getByText('Needs attention')).toBeInTheDocument();
     expect(screen.getAllByText('Needs attention')).toHaveLength(1);
+  });
+
+  it('labels each row with its library: My library for a Private session, Public for a Public one', async () => {
+    const privateOwn = sessionItem({ templateId: 'c0000000-0000-4000-8000-000000000004', name: 'Private own', visibility: LibraryVisibility.Private });
+    const publicOwn = sessionItem({ templateId: 'c0000000-0000-4000-8000-000000000005', name: 'Public own', visibility: LibraryVisibility.Public });
+    serveSessionsApi({ items: [privateOwn, publicOwn] });
+    renderWithProviders(<SessionsPage />, trainer);
+
+    const privateRow = (await screen.findByRole('link', { name: 'Private own' })).closest('tr') as HTMLElement;
+    const publicRow = (await screen.findByRole('link', { name: 'Public own' })).closest('tr') as HTMLElement;
+    expect(within(privateRow).getByText('My library')).toBeInTheDocument();
+    expect(within(privateRow).queryByText('Public')).not.toBeInTheDocument();
+    expect(within(publicRow).getByText('Public')).toBeInTheDocument();
+    expect(within(publicRow).queryByText('My library')).not.toBeInTheDocument();
   });
 
   it('sends the picked Time range as minutes and returns to page 1', async () => {
