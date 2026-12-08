@@ -11,23 +11,23 @@ function renderBanner(notes: Parameters<typeof SessionAttentionBanner>[0]['notes
 }
 
 describe('SessionAttentionBanner made-private lines', () => {
-  it('names the exercise when a copy of an exercise made the session private', () => {
+  it('names the exercise, in bold, when a copy of an exercise made the session private', () => {
     renderBanner([{ reason: SessionAttentionReason.MadePrivate, exerciseName: 'Back squat', createdAt: AT }]);
-    expect(screen.getByText(/holds a copy of "Back squat"/)).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveTextContent(/holds a copy of "Back squat"/);
+    expect(screen.getByText('Back squat').tagName).toBe('B');
   });
 
   it('names the workout, not an exercise copy, when a workout it uses was made private', () => {
     renderBanner([{ reason: SessionAttentionReason.MadePrivate, workoutName: 'Conditioning', createdAt: AT }]);
-    expect(screen.getByText(/uses the workout "Conditioning", which is no longer public/)).toBeInTheDocument();
-    expect(screen.queryByText(/holds a copy/)).not.toBeInTheDocument();
+    const line = screen.getByRole('listitem');
+    expect(line).toHaveTextContent(/uses the workout "Conditioning", which is no longer public/);
+    expect(line).not.toHaveTextContent(/holds a copy/);
   });
 });
 
 describe('SessionAttentionBanner workout-removed line', () => {
   it('names the workout that was removed from the session', () => {
     renderBanner([{ reason: SessionAttentionReason.WorkoutRemoved, workoutName: 'Conditioning', createdAt: AT }]);
-    expect(
-      screen.getByText('The workout "Conditioning" was removed from this session.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveTextContent('The workout "Conditioning" was removed from this session.');
   });
 });

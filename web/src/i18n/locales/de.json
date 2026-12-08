@@ -4772,13 +4772,13 @@
       "pill": "Braucht Aufmerksamkeit",
       "dismissFailed": "Die Hinweise konnten nicht ausgeblendet werden. Bitte versuchen Sie es erneut.",
       "banner": {
-        "copied": "Die Übung „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Diese Einheit behält eine Kopie davon.",
-        "madePrivate": "Diese Einheit wurde in Meine Bibliothek verschoben, weil sie eine Kopie der Übung „{{name}}“ enthält.",
-        "madePrivateWorkout": "Diese Einheit wurde in Meine Bibliothek verschoben, weil sie das Workout „{{name}}“ verwendet, das nicht mehr öffentlich ist.",
-        "removed": "Die Übung „{{name}}“ wurde aus dieser Einheit entfernt.",
-        "workoutUnlinked": "Das Workout „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Sein Block bleibt in dieser Einheit, nicht mehr damit verknüpft.",
-        "workoutRemoved": "Das Workout „{{name}}“ wurde aus dieser Einheit entfernt.",
-        "other": "In dieser Einheit hat sich etwas geändert: „{{name}}“.",
+        "copied": "Die Übung „<b>{{name}}</b>“ steht Ihnen nicht mehr zur Verfügung. Diese Einheit behält eine Kopie davon.",
+        "madePrivate": "Diese Einheit wurde in Meine Bibliothek verschoben, weil sie eine Kopie der Übung „<b>{{name}}</b>“ enthält.",
+        "madePrivateWorkout": "Diese Einheit wurde in Meine Bibliothek verschoben, weil sie das Workout „<b>{{name}}</b>“ verwendet, das nicht mehr öffentlich ist.",
+        "removed": "Die Übung „<b>{{name}}</b>“ wurde aus dieser Einheit entfernt.",
+        "workoutUnlinked": "Das Workout „<b>{{name}}</b>“ steht Ihnen nicht mehr zur Verfügung. Sein Block bleibt in dieser Einheit, nicht mehr damit verknüpft.",
+        "workoutRemoved": "Das Workout „<b>{{name}}</b>“ wurde aus dieser Einheit entfernt.",
+        "other": "In dieser Einheit hat sich etwas geändert: „<b>{{name}}</b>“.",
         "dismiss": "Ausblenden"
       }
     }
@@ -4822,10 +4822,10 @@
       "pill": "Braucht Aufmerksamkeit",
       "dismissFailed": "Die Hinweise konnten nicht ausgeblendet werden. Bitte versuchen Sie es erneut.",
       "banner": {
-        "copied": "Die Übung „{{name}}“ steht Ihnen nicht mehr zur Verfügung. Dieses Workout behält eine Kopie davon.",
-        "madePrivate": "Dieses Workout wurde in Meine Bibliothek verschoben, weil es eine Kopie der Übung „{{name}}“ enthält.",
-        "removed": "Die Übung „{{name}}“ wurde aus diesem Workout entfernt.",
-        "other": "Eine Übung in diesem Workout hat sich geändert: „{{name}}“.",
+        "copied": "Die Übung „<b>{{name}}</b>“ steht Ihnen nicht mehr zur Verfügung. Dieses Workout behält eine Kopie davon.",
+        "madePrivate": "Dieses Workout wurde in Meine Bibliothek verschoben, weil es eine Kopie der Übung „<b>{{name}}</b>“ enthält.",
+        "removed": "Die Übung „<b>{{name}}</b>“ wurde aus diesem Workout entfernt.",
+        "other": "Eine Übung in diesem Workout hat sich geändert: „<b>{{name}}</b>“.",
         "dismiss": "Ausblenden"
       }
     },
