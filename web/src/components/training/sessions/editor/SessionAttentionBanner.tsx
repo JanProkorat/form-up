@@ -21,6 +21,8 @@ function lineKey(note: SessionAttentionDto): string {
       return 'removed';
     case SessionAttentionReason.WorkoutUnlinked:
       return 'workoutUnlinked';
+    case SessionAttentionReason.WorkoutRemoved:
+      return 'workoutRemoved';
     default:
       return 'other';
   }

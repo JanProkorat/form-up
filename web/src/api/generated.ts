@@ -30673,6 +30673,7 @@ export enum SessionAttentionReason {
     MadePrivate = "MadePrivate",
     ExerciseRemoved = "ExerciseRemoved",
     WorkoutUnlinked = "WorkoutUnlinked",
+    WorkoutRemoved = "WorkoutRemoved",
 }
 
 /** Request model for updating an existing session template. */
@@ -30746,7 +30747,7 @@ export interface SessionTemplateSummaryDto {
     computedDurationMinutes?: number;
     /** The duration to show: the override when set, otherwise the computed minutes. */
     durationMinutes?: number;
-    /** Number of workout blocks. Standalone exercises are counted separately. */
+    /** Number of editor blocks: workout blocks plus standalone exercise rows (each is its own block). */
     blockCount?: number;
     /** Number of standalone exercises (not grouped under any workout block). */
     standaloneExerciseCount?: number;

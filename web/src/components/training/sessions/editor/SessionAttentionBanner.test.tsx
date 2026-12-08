@@ -22,3 +22,12 @@ describe('SessionAttentionBanner made-private lines', () => {
     expect(screen.queryByText(/holds a copy/)).not.toBeInTheDocument();
   });
 });
+
+describe('SessionAttentionBanner workout-removed line', () => {
+  it('names the workout that was removed from the session', () => {
+    renderBanner([{ reason: SessionAttentionReason.WorkoutRemoved, workoutName: 'Conditioning', createdAt: AT }]);
+    expect(
+      screen.getByText('The workout "Conditioning" is no longer available to you, so it was removed from this session.'),
+    ).toBeInTheDocument();
+  });
+});
