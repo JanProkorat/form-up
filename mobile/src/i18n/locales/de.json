@@ -2253,6 +2253,67 @@
       "body": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
     }
   },
+  "nutritionLibrary": {
+    "macroLetters": {
+      "protein": "E",
+      "carbs": "K",
+      "fat": "F",
+      "fiber": "B"
+    },
+    "plans": {
+      "title": "Pläne",
+      "now": "Jetzt",
+      "preparing": "In Vorbereitung",
+      "other": "Weitere Pläne",
+      "from": "Ab {{date}}",
+      "running": "Läuft",
+      "finished": "Beendet",
+      "kcalADay": "{{value}} kcal pro Tag",
+      "weeksOf": "von {{total}} Wochen",
+      "weeks": "Wochen"
+    },
+    "week": {
+      "finishedRange": "Beendet · {{range}}",
+      "percentEaten": "% gegessen",
+      "kcalADay": "kcal pro Tag",
+      "target": "Ziel",
+      "dayToday": "{{day}} · heute",
+      "eatenOf": "{{done}} von {{total}} gegessen",
+      "ofKcal": "/ {{target}} kcal",
+      "skipped": "Übersprungen",
+      "today": "heute",
+      "noteFor": "Notiz · {{day}}"
+    },
+    "filters": {
+      "title": "Filter",
+      "button": "Filter",
+      "buttonCount": "Filter · {{count}}",
+      "onlyInPlan": "Nur in meinem Plan",
+      "onlyInPlanHint": "Ausgeschaltet zeigt es Rezepte aus allen Ihren Plänen.",
+      "meal": "Mahlzeit",
+      "diet": "Ernährungsform",
+      "leaveOut": "Allergene weglassen",
+      "fromProfile": "{{names}} ist aus Ihrem Profil aktiv",
+      "time": "Zeit",
+      "anyTime": "Beliebig",
+      "clear": "Zurücksetzen",
+      "show_one": "{{count}} Rezept anzeigen",
+      "show_other": "{{count}} Rezepte anzeigen",
+      "without": "Ohne {{name}}",
+      "upTo": "Bis {{value}} Min."
+    },
+    "recipe": {
+      "kcal": "kcal",
+      "min": "Min.",
+      "note": "Hinweis Ihres Ernährungsberaters",
+      "stepsCount_one": "Schritte · {{count}}",
+      "stepsCount_other": "Schritte · {{count}}",
+      "noSteps": "Dieses Rezept hat noch keine Schritte."
+    },
+    "cook": {
+      "back": "Zurück"
+    }
+  },
   "coachPending": {
     "title": "Ihr Coach-Konto ist bereit",
     "body": "Die Coach-Werkzeuge gibt es vorerst im Web. Öffnen Sie das Form Up Portal am Computer, um Ihre Klienten und Pläne zu verwalten.",

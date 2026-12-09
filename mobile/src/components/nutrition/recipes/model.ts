@@ -1,31 +1,56 @@
-import type { ClientRecipeListItem } from '@/api/generated';
+import type { Allergen, ClientRecipeListItem, DietaryPreference } from '@/api/generated';
 import { MealKind } from '@/api/generated';
 
-export type RecipeChip = 'all' | 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealChip = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 
-export const RECIPE_CHIPS: readonly RecipeChip[] = ['all', 'breakfast', 'lunch', 'dinner', 'snack'];
+export const MEAL_CHIPS: readonly MealChip[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
-/** Planned meal kinds each chip stands for; pre- and post-workout recipes only appear under "all". */
-const CHIP_KINDS: Record<Exclude<RecipeChip, 'all'>, readonly MealKind[]> = {
+/** The time choices of the filter sheet, in minutes; 0 means any. */
+export const TIME_LIMITS: readonly number[] = [0, 15, 30, 60];
+
+/** Planned meal kinds each chip stands for; pre- and post-workout recipes only appear with no meal chosen. */
+const CHIP_KINDS: Record<MealChip, readonly MealKind[]> = {
   breakfast: [MealKind.Breakfast],
   lunch: [MealKind.Lunch],
   dinner: [MealKind.Dinner],
   snack: [MealKind.MorningSnack, MealKind.AfternoonSnack],
 };
 
+/** What the filter sheet and the search field have chosen; empty lists and no limit mean "everything". */
+export type RecipeFilters = {
+  meals: readonly MealChip[];
+  /** A recipe must satisfy every chosen diet. */
+  diets: readonly DietaryPreference[];
+  /** A recipe is left out when it contains any of these. */
+  allergens: readonly Allergen[];
+  /** Longest prep plus cook time in minutes, or undefined for any. */
+  maxMinutes: number | undefined;
+  query: string;
+};
+
 const normalize = (value: string): string => value.trim().toLocaleLowerCase();
 
-/** Applies the meal-kind chip and the name search to the loaded list. */
-export function filterRecipes(
-  items: readonly ClientRecipeListItem[],
-  chip: RecipeChip,
-  query: string,
-): ClientRecipeListItem[] {
-  const needle = normalize(query);
+/** Preparation plus cooking time of a recipe; 0 when neither is known. */
+export const totalMinutes = (item: ClientRecipeListItem): number =>
+  (item.prepTimeMinutes ?? 0) + (item.cookTimeMinutes ?? 0);
+
+/** Applies the sheet's filters and the name search to the loaded list. A recipe with no known time fails a time limit. */
+export function filterRecipes(items: readonly ClientRecipeListItem[], filters: RecipeFilters): ClientRecipeListItem[] {
+  const needle = normalize(filters.query);
   return items.filter((item) => {
-    if (chip !== 'all') {
-      const kinds = CHIP_KINDS[chip];
-      if (!(item.mealKinds ?? []).some((kind) => kinds.includes(kind))) return false;
+    if (
+      filters.meals.length > 0 &&
+      !filters.meals.some((chip) => (item.mealKinds ?? []).some((kind) => CHIP_KINDS[chip].includes(kind)))
+    ) {
+      return false;
+    }
+    const diets = item.dietaryPreferences ?? [];
+    if (!filters.diets.every((diet) => diets.includes(diet))) return false;
+    const allergens = item.allergens ?? [];
+    if (filters.allergens.some((allergen) => allergens.includes(allergen))) return false;
+    if (filters.maxMinutes !== undefined) {
+      const minutes = totalMinutes(item);
+      if (minutes === 0 || minutes > filters.maxMinutes) return false;
     }
     return needle === '' || normalize(item.name ?? '').includes(needle);
   });
