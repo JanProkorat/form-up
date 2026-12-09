@@ -40,7 +40,7 @@ const START_GRAMS = 100;
 export default function AddFoodAmountScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ foodId?: string; mealId?: string }>();
+  const params = useLocalSearchParams<{ foodId?: string; mealId?: string; from?: string }>();
   const foodId = typeof params.foodId === 'string' ? params.foodId : '';
   const valid = isNutritionId(foodId);
   const query = useFoodDetail(foodId, valid);
@@ -61,13 +61,18 @@ export default function AddFoodAmountScreen() {
   }
 
   return (
-    <AmountContent food={query.data} mealId={typeof params.mealId === 'string' ? params.mealId : undefined} onBack={goBack} />
+    <AmountContent
+      food={query.data}
+      mealId={typeof params.mealId === 'string' ? params.mealId : undefined}
+      fromMeal={params.from === 'meal'}
+      onBack={goBack}
+    />
   );
 }
 
-type AmountContentProps = { food: FoodSummary; mealId?: string; onBack: () => void };
+type AmountContentProps = { food: FoodSummary; mealId?: string; fromMeal: boolean; onBack: () => void };
 
-function AmountContent({ food, mealId, onBack }: AmountContentProps) {
+function AmountContent({ food, mealId, fromMeal, onBack }: AmountContentProps) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
@@ -98,7 +103,8 @@ function AmountContent({ food, mealId, onBack }: AmountContentProps) {
     add.mutate(
       { entryId: newClientId(), food, amountGrams: grams, ...(meal ? { mealId: meal.mealId } : {}) },
       {
-        onSuccess: () => (router.canDismiss() ? router.dismiss(2) : router.replace('/nutrition')),
+        // From a meal the stack is [meal, search, amount]; from the tab, search is the stack root, so leave the day stack.
+        onSuccess: () => (fromMeal ? router.dismiss(2) : router.dismissTo('/nutrition')),
         onError: (error) => {
           const code = getTopLevelErrorCode(error);
           const next =

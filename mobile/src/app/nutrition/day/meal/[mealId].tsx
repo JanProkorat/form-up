@@ -176,7 +176,7 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
   };
 
   const addFood = () =>
-    router.push({ pathname: '/nutrition/day/add-food', params: { mealId: meal.mealId } });
+    router.push({ pathname: '/nutrition/day/add-food', params: { mealId: meal.mealId, from: 'meal' } });
 
   return (
     <Screen

@@ -37,7 +37,7 @@ export default function AddFoodSearchScreen() {
   const router = useRouter();
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const params = useLocalSearchParams<{ mealId?: string }>();
+  const params = useLocalSearchParams<{ mealId?: string; from?: string }>();
   const weekPlan = useNutritionWeekPlan();
   const day = useMealDay(weekPlan.data?.days, null);
   const [term, setTerm] = useState('');
@@ -56,7 +56,7 @@ export default function AddFoodSearchScreen() {
     if (!foodId) return;
     router.push({
       pathname: '/nutrition/day/add-food/[foodId]',
-      params: { foodId, ...(chosen ? { mealId: chosen.mealId } : {}) },
+      params: { foodId, ...(chosen ? { mealId: chosen.mealId } : {}), ...(params.from === 'meal' ? { from: 'meal' } : {}) },
     });
   };
 
