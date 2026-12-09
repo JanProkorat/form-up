@@ -40,6 +40,7 @@ export const radii = {
   mixSegmentItem: 18,
   mixChip: 18,
   mixTag: 14,
+  stepTag: 10,
   mixDialog: 28,
   xs: 4,
   sm: 10,
@@ -280,4 +281,14 @@ export const sizes = {
   noteRowThumbWidth: 64,
   noteRowThumbHeight: 86,
   noteRowRemove: 24,
+  // Today (mix.css `.dr`, `.slot`, `.tli`, TodayTasks `.tr`).
+  areaDisc: 56,
+  areaRowMin: 96,
+  slotMin: 80,
+  todoMin: 76,
+  todoButton: 38,
+  stepRowCompact: 44,
+  mealDot: 30,
+  playGlyph: 24,
+  playGlyphLarge: 28,
 } as const;

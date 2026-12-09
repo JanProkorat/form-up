@@ -18,7 +18,7 @@ import {
 } from '@/api/register';
 import type { VerifiedAccount, VerifyFailure } from '@/api/register';
 import { AuthField } from '@/components/AuthField';
-import { BackTitleRow } from '@/components/BackTitleRow';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { StatusHero } from '@/components/StatusHero';
 import { Text } from '@/components/Text';
@@ -208,10 +208,11 @@ export default function VerifyEmailScreen() {
   if (view.step === 'profileError') {
     return (
       <Screen scroll contentStyle={styles.scrollContent} {...screenProps}>
-        <BackTitleRow
-          backLabel={t('checkEmail.backSignOut')}
+        <MixHeader
           title={t('verifyLink.header')}
+          backLabel={t('checkEmail.backSignOut')}
           onBack={leave}
+          offlineBanner={false}
         />
         <View style={styles.main}>
           <StatusHero
@@ -231,7 +232,7 @@ export default function VerifyEmailScreen() {
 
   return (
     <Screen scroll contentStyle={styles.scrollContent} {...screenProps}>
-      <BackTitleRow backLabel={backLabel} title={t('verifyLink.header')} onBack={leave} />
+      <MixHeader title={t('verifyLink.header')} backLabel={backLabel} onBack={leave} offlineBanner={false} />
       <View style={styles.main}>
         <StatusHero
           symbol="xmark"

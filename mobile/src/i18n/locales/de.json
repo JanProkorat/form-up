@@ -1200,6 +1200,32 @@
     "stepCurrent": "Aktueller Schritt"
   },
   "todayMix": {
+    "running": {
+      "today": "Heute",
+      "sessionsLabel": "Heutige Einheiten",
+      "sessionOf": "{{index}} von {{total}}",
+      "nextMeal": "Nächste Mahlzeit · {{kcal}} kcal",
+      "next": "Nächste · {{meal}}",
+      "nutritionToday": "Ernährung heute",
+      "mealsDone": "Alles gegessen",
+      "mealsLabel": "Heutige Mahlzeiten",
+      "kcalLeft": "kcal übrig",
+      "lastWeek": "Letzte Woche · nächster Plan bereit",
+      "planEnds": "Plan endet am {{date}}",
+      "weeks_one": "Woche",
+      "weeks_other": "Wochen",
+      "weeksLeft_one": "Woche übrig",
+      "weeksLeft_other": "Wochen übrig",
+      "shopping": "Einkauf",
+      "items_one": "Artikel",
+      "items_other": "Artikel",
+      "building": {
+        "training": "Training wird erstellt",
+        "nutrition": "Ernährungsplan wird erstellt"
+      },
+      "allDone": "Alles erledigt",
+      "tomorrow": "Morgen"
+    },
     "title": "Heute",
     "now": "Jetzt",
     "add": {
