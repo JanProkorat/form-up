@@ -1,4 +1,7 @@
 import { api } from '@/api/client';
+import { getErrorStatus, isNetworkError } from '@/api/errors';
+import { ALLOWED_TYPES, MAX_PHOTO_BYTES, normalizeType } from '@/api/photos';
+import type { PickedPhoto } from '@/api/photos';
 import type { ConversationDto, MessageDto, SendMessageResponse } from '@/api/generated';
 
 export type Conversation = ConversationDto;
@@ -62,4 +65,91 @@ export function sendMessage(
 
 export function markConversationRead(conversationId: string): Promise<void> {
   return api.markConversationReadEndpoint(conversationId);
+}
+
+/** A picked chat image; width and height are layout hints for the receiver. */
+export type ChatImage = PickedPhoto & { width?: number; height?: number };
+
+export type ChatImageFailure =
+  | 'tooLarge'
+  | 'unsupportedType'
+  | 'unreadable'
+  | 'upload'
+  | 'rejected'
+  | 'gone'
+  | 'network'
+  | 'generic';
+
+/** Thrown before the send is made; `failure` picks the message shown to the user. */
+export class ChatImageError extends Error {
+  readonly failure: ChatImageFailure;
+
+  constructor(failure: ChatImageFailure) {
+    super(`Chat image failed: ${failure}`);
+    this.name = 'ChatImageError';
+    this.failure = failure;
+  }
+}
+
+/** Maps anything `sendChatImage` can throw to the failure the screen shows. */
+export function classifyChatImageError(error: unknown): ChatImageFailure {
+  if (error instanceof ChatImageError) return error.failure;
+  if (isNetworkError(error)) return 'network';
+  switch (getErrorStatus(error)) {
+    case 413:
+      return 'tooLarge';
+    case 404:
+      return 'gone';
+    case 400:
+      return 'rejected';
+    default:
+      return 'generic';
+  }
+}
+
+/**
+ * Sends one image with optional text: signed upload URL, direct PUT, then the message that
+ * references the upload. Always online; a failed attempt starts again with a fresh upload.
+ */
+export async function sendChatImage(
+  conversationId: string,
+  image: ChatImage,
+  text: string,
+  clientMessageId: string,
+): Promise<SendMessageResponse> {
+  let blob: Blob;
+  try {
+    blob = await (await fetch(image.uri)).blob();
+  } catch {
+    throw new ChatImageError('unreadable');
+  }
+  const contentType = normalizeType(image.mimeType ?? blob.type);
+  if (!ALLOWED_TYPES.has(contentType)) throw new ChatImageError('unsupportedType');
+  const sizeBytes = image.fileSize ?? blob.size;
+  if (sizeBytes > MAX_PHOTO_BYTES) throw new ChatImageError('tooLarge');
+
+  const { uploadUrl, uploadId } = await api.generateChatImageUploadUrlEndpoint(conversationId, {
+    contentType,
+    sizeBytes,
+  });
+  if (!uploadUrl || !uploadId) throw new ChatImageError('upload');
+
+  // Plain fetch on purpose: the shared client would add the bearer token, and blob storage
+  // must only ever see the query signature.
+  let put: Response;
+  try {
+    put = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: blob });
+  } catch {
+    throw new ChatImageError('upload');
+  }
+  if (!put.ok) throw new ChatImageError('upload');
+
+  const caption = text.trim();
+  return api.sendMessageEndpoint(conversationId, {
+    text: caption.length > 0 ? caption : undefined,
+    imageUploadId: uploadId,
+    imageWidth: image.width,
+    imageHeight: image.height,
+    clientMessageId,
+  });
 }

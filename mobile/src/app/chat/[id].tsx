@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Animated, { FadeInUp, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
+import { classifyChatImageError } from '@/api/conversations';
+import type { ChatImage } from '@/api/conversations';
 import { getErrorStatus } from '@/api/errors';
 import { ChatMessageKind } from '@/api/generated';
 import { ChatEventCard } from '@/components/messages/ChatEventCard';
+import { ChatEventLine } from '@/components/messages/ChatEventLine';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { ChatHeader } from '@/components/messages/ChatHeader';
 import { Composer } from '@/components/messages/Composer';
@@ -16,10 +19,14 @@ import { MessageBubble } from '@/components/messages/MessageBubble';
 import { buildChatItems } from '@/components/messages/chatItems';
 import type { ChatItem } from '@/components/messages/chatItems';
 import { daySeparator } from '@/components/messages/format';
+import { pickChatImage } from '@/components/messages/pickChatImage';
+import type { ChatImageSource } from '@/components/messages/pickChatImage';
 import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { useConversationMessages, useRefreshConversationMessages } from '@/hooks/useConversationMessages';
 import { useConversations } from '@/hooks/useConversations';
 import { useMarkConversationRead } from '@/hooks/useMarkConversationRead';
+import { useSendChatImage } from '@/hooks/useSendChatImage';
 import { useSendMessage } from '@/hooks/useSendMessage';
 import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { useRealtimeEvent, useRealtimeReconnected } from '@/realtime/useRealtimeEvent';
@@ -43,7 +50,9 @@ export default function ChatScreen() {
   const refreshMessages = useRefreshConversationMessages(id);
   const markRead = useMarkConversationRead(id);
   const send = useSendMessage(id);
+  const sendImage = useSendChatImage(id);
   const [draft, setDraft] = useState('');
+  const [image, setImage] = useState<ChatImage | null>(null);
 
   const conversation = conversations.data?.find((candidate) => candidate.id === id);
   const participantId = conversation?.participant?.id;
@@ -108,8 +117,39 @@ export default function ChatScreen() {
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
+  const choosePhoto = async (source: ChatImageSource) => {
+    const result = await pickChatImage(source);
+    if (result.kind === 'picked') setImage(result.image);
+    else if (result.kind === 'denied') Alert.alert(t('chat.image.denied.title'), t('chat.image.denied.body'));
+  };
+
+  const onPickImage = () => {
+    Alert.alert(t('chat.image.add'), undefined, [
+      { text: t('chat.image.camera'), onPress: () => void choosePhoto('camera') },
+      { text: t('chat.image.library'), onPress: () => void choosePhoto('library') },
+      { text: t('chat.image.cancel'), style: 'cancel' },
+    ]);
+  };
+
   const onSend = () => {
     const text = draft.trim();
+    if (image) {
+      if (sendImage.isPending) return;
+      sendImage.mutate(
+        { image, text },
+        {
+          onSuccess: () => {
+            setImage(null);
+            setDraft((current) => (current.trim() === text ? '' : current));
+          },
+          onError: (error) => {
+            const failure = classifyChatImageError(error);
+            Alert.alert(t(`chat.image.errors.${failure}.title`), t(`chat.image.errors.${failure}.body`));
+          },
+        },
+      );
+      return;
+    }
     if (!text || send.isPending) return;
     send.mutate(text, {
       // Clear the field only when the user has not typed on since pressing send.
@@ -123,15 +163,11 @@ export default function ChatScreen() {
   if (notFound) {
     return (
       <View style={[styles.root, styles.center]}>
-        <Text variant="subtitle">{t('chat.notFound.title')}</Text>
-        <Text variant="bodyLarge" color="muted" style={styles.centerText}>
+        <Text variant="mixCardTitle">{t('chat.notFound.title')}</Text>
+        <Text variant="mixBody" color="mu" style={styles.centerText}>
           {t('chat.notFound.body')}
         </Text>
-        <Pressable accessibilityRole="button" onPress={leave}>
-          <Text variant="link" color="accent">
-            {t('chat.notFound.back')}
-          </Text>
-        </Pressable>
+        <Button label={t('chat.notFound.back')} variant="soft" onPress={leave} />
       </View>
     );
   }
@@ -162,7 +198,7 @@ export default function ChatScreen() {
         style={styles.item}
       >
         {item.dayStart ? (
-          <Text variant="caption" color="muted" style={styles.separator}>
+          <Text variant="mixSectionLabel" color="mu" style={styles.separator}>
             {daySeparator(t, i18n.language, item.message.timestamp)}
           </Text>
         ) : null}
@@ -171,12 +207,23 @@ export default function ChatScreen() {
             <ChatEventCard
               conversation={conversation}
               message={item.message}
-              settledAt={item.settledAt}
               own={own}
             />
           ) : null
+        ) : item.kind === 'line' ? (
+          <ChatEventLine
+            message={item.message}
+            cardKind={item.cardKind}
+            coachName={conversation?.participant?.name ?? ''}
+          />
         ) : (
-          <MessageBubble text={item.message.text ?? ''} own={own} />
+          <MessageBubble
+            text={item.message.text ?? ''}
+            own={own}
+            imageUrl={item.message.imageUrl}
+            imageWidth={item.message.imageWidth}
+            imageHeight={item.message.imageHeight}
+          />
         )}
       </Animated.View>
     );
@@ -198,10 +245,10 @@ export default function ChatScreen() {
 
       {notSaved ? (
         <View style={styles.center}>
-          <Text variant="subtitle" style={styles.centerText}>
+          <Text variant="mixCardTitle" style={styles.centerText}>
             {t('offline.notSaved.title')}
           </Text>
-          <Text variant="bodyLarge" color="muted" style={styles.centerText}>
+          <Text variant="mixBody" color="mu" style={styles.centerText}>
             {t('offline.notSaved.body')}
           </Text>
         </View>
@@ -214,13 +261,13 @@ export default function ChatScreen() {
           }}
           style={styles.center}
         >
-          <Text variant="bodyLarge" color="muted" style={styles.centerText}>
+          <Text variant="mixBody" color="mu" style={styles.centerText}>
             {t('chat.loadError')}
           </Text>
         </Pressable>
       ) : loading ? (
         <View style={styles.center}>
-          <ActivityIndicator color={theme.colors.accent} />
+          <ActivityIndicator color={theme.colors.mu} />
         </View>
       ) : (
         <Animated.FlatList
@@ -240,10 +287,10 @@ export default function ChatScreen() {
           onEndReached={loadOlder}
           onEndReachedThreshold={0.5}
           ListFooterComponent={
-            isFetchingNextPage ? <ActivityIndicator color={theme.colors.accent} style={styles.pageLoader} /> : undefined
+            isFetchingNextPage ? <ActivityIndicator color={theme.colors.mu} style={styles.pageLoader} /> : undefined
           }
           ListEmptyComponent={
-            <Text variant="bodyLarge" color="muted" style={[styles.centerText, styles.empty]}>
+            <Text variant="mixBody" color="mu" style={[styles.centerText, styles.empty]}>
               {t('chat.empty')}
             </Text>
           }
@@ -252,7 +299,7 @@ export default function ChatScreen() {
 
       <View style={styles.footer}>
         {readOnly || locked ? (
-          <Text variant="bodySmall" color="muted" style={styles.centerText}>
+          <Text variant="mixSub" color="mu" style={styles.centerText}>
             {readOnly ? t('chat.readOnly') : t('chat.locked')}
           </Text>
         ) : (
@@ -260,8 +307,12 @@ export default function ChatScreen() {
             draft={draft}
             onChangeDraft={setDraft}
             onSend={onSend}
-            sending={send.isPending}
-            failed={send.isError}
+            sending={send.isPending || sendImage.isPending}
+            failed={send.isError || sendImage.isError}
+            image={image}
+            onPickImage={onPickImage}
+            onRemoveImage={() => setImage(null)}
+            imageEnabled={!readOnly && !locked}
           />
         )}
       </View>
@@ -273,7 +324,7 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
   StyleSheet.create({
     root: {
       flex: 1,
-      backgroundColor: theme.colors.ground,
+      backgroundColor: theme.colors.bg,
     },
     header: {
       gap: theme.spacing.md,
