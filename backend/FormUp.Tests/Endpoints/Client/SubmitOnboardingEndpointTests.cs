@@ -85,7 +85,12 @@ public class SubmitOnboardingEndpointTests
     public async Task HappyPath_StoresDietaryPreferences_AndEmptyStaysEmpty()
     {
         var clientProfile = EntityBuilder.ClientProfile.WithUserId(UserId).Build();
-        var db = new MockDbBuilder().With(clientProfile).Build();
+        clientProfile.OnboardingData = EntityBuilder.ClientOnboardingData
+            .WithClientProfileId(clientProfile.Id).Build();
+        var db = new MockDbBuilder()
+            .With(clientProfile)
+            .With(clientProfile.OnboardingData)
+            .Build();
         var request = ValidRequest();
         request.DietaryPreferences = [DietaryPreference.Vegan, DietaryPreference.GlutenFree];
 

@@ -21,6 +21,12 @@ public class ClientOnboardingAnswersIntegrationTests(FitnessApiFactory factory)
 {
     private const string Route = "/client/onboarding/answers";
 
+    // The API serializes enums as strings, so enum-typed responses need the matching converter.
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+    };
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private async Task SeedOnboardingAsync(Actor client)
@@ -207,9 +213,9 @@ public class ClientOnboardingAnswersIntegrationTests(FitnessApiFactory factory)
         var set = await client.Http.PatchAsJsonAsync(Route, new { dietaryPreferences = new[] { "Vegan", "Keto" } }, Ct);
         var sameSetReordered = await client.Http.PatchAsJsonAsync(Route, new { dietaryPreferences = new[] { "Keto", "Vegan" } }, Ct);
         var omitted = await client.Http.PatchAsJsonAsync(Route, new { gymAccess = "Yes" }, Ct);
-        var afterOmitted = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, Ct);
+        var afterOmitted = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, JsonOptions, Ct);
         var unknown = await client.Http.PatchAsJsonAsync(Route, new { dietaryPreferences = new[] { "Carnivore" } }, Ct);
-        var afterUnknown = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, Ct);
+        var afterUnknown = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, JsonOptions, Ct);
 
         set.StatusCode.Should().Be(HttpStatusCode.OK);
         sameSetReordered.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -220,7 +226,7 @@ public class ClientOnboardingAnswersIntegrationTests(FitnessApiFactory factory)
         (await NotificationsForAsync(coach.UserId)).Should().ContainSingle();
 
         var cleared = await client.Http.PatchAsJsonAsync(Route, new { dietaryPreferences = Array.Empty<string>() }, Ct);
-        var afterCleared = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, Ct);
+        var afterCleared = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, JsonOptions, Ct);
 
         cleared.StatusCode.Should().Be(HttpStatusCode.OK);
         afterCleared!.DietaryPreferences.Should().BeEmpty();
