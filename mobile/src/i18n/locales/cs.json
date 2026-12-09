@@ -1609,6 +1609,7 @@
       "noMeal": "Mimo plán"
     },
     "food": {
+      "title": "Potravina",
       "inRecipe_one": "V receptu {{recipe}} · {{count}} porce",
       "inRecipe_few": "V receptu {{recipe}} · {{count}} porce",
       "inRecipe_many": "V receptu {{recipe}} · {{count}} porce",

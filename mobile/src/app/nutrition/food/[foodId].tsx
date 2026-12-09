@@ -29,7 +29,7 @@ const parseGrams = (value: string | undefined): number | undefined => {
 export default function FoodDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ foodId?: string; grams?: string; meal?: string; mealId?: string; itemId?: string }>();
+  const params = useLocalSearchParams<{ foodId?: string; grams?: string; meal?: string; mealId?: string; itemId?: string; recipeName?: string; servings?: string }>();
   const foodId = typeof params.foodId === 'string' ? params.foodId : '';
   const valid = isNutritionId(foodId);
   const query = useFoodDetail(foodId, valid);
@@ -56,6 +56,8 @@ export default function FoodDetailScreen() {
       mealKind={typeof params.meal === 'string' ? params.meal : undefined}
       mealId={typeof params.mealId === 'string' ? params.mealId : undefined}
       itemId={typeof params.itemId === 'string' ? params.itemId : undefined}
+      recipeName={typeof params.recipeName === 'string' && params.recipeName.trim() ? params.recipeName.trim() : undefined}
+      servings={typeof params.servings === 'string' && Number(params.servings) > 0 ? Number(params.servings) : undefined}
       onBack={goBack}
     />
   );
@@ -68,10 +70,13 @@ type FoodDetailContentProps = {
   /** The plan meal and item the food was opened from; present only from a row that can log today. */
   mealId?: string;
   itemId?: string;
+  /** Set when the food is an ingredient of a recipe: the recipe's name and its portion count. */
+  recipeName?: string;
+  servings?: number;
   onBack: () => void;
 };
 
-function FoodDetailContent({ food, grams, mealKind, mealId, itemId, onBack }: FoodDetailContentProps) {
+function FoodDetailContent({ food, grams, mealKind, mealId, itemId, recipeName, servings, onBack }: FoodDetailContentProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -87,20 +92,26 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, onBack }: Fo
       imageUri={food.imageUrl}
       backLabel={t('onboarding.back')}
       onBack={onBack}
+      title={t('nutritionDay.food.title')}
       footer={markEaten}
     >
       <View style={styles.title}>
-        <Text variant="profileName" accessibilityRole="header">
+        {recipeName && servings !== undefined ? (
+          <Text variant="mixSectionLabel" color="mu">
+            {t('nutritionDay.food.inRecipe', { recipe: recipeName, count: servings })}
+          </Text>
+        ) : null}
+        <Text variant="mixH1" accessibilityRole="header">
           {foodSummaryName(food, language)}
         </Text>
       </View>
 
       {used && grams !== undefined ? (
         <View style={styles.used}>
-          <Text variant="labelStrong" color="nutritionInk" style={styles.usedLabel}>
+          <Text variant="mixSectionLabel" color="mu" style={styles.usedLabel}>
             {mealLabel ? t('nutritionFood.inMeal', { meal: mealLabel }) : t('nutritionFood.eaten')}
           </Text>
-          <Text variant="bodyStrong">
+          <Text variant="mixBodyStrong">
             {t('nutritionFood.usedAmount', {
               grams: formatWhole(language, grams),
               kcal: formatWhole(language, used.kcal),
@@ -118,6 +129,7 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, onBack }: Fo
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     title: {
+      gap: theme.spacing.xs,
       paddingHorizontal: theme.spacing.xxs,
     },
     used: {
@@ -127,8 +139,8 @@ const makeStyles = (theme: Theme) =>
       gap: theme.spacing.md,
       paddingVertical: theme.spacing.md,
       paddingHorizontal: theme.spacing.lg,
-      borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.nutritionSoft,
+      borderRadius: theme.radii.mixOption,
+      backgroundColor: theme.colors.gT,
     },
     usedLabel: {
       flex: 1,

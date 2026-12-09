@@ -2,10 +2,10 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FoodSummary } from '@/api/generated';
-import { Chip } from '@/components/Chip';
 import { DetailCard } from '@/components/nutrition/meal/DetailCard';
 import { formatWhole } from '@/components/nutrition/meal/format';
 import { Text } from '@/components/Text';
+import { AllergenTag, DietTag } from '@/components/ui';
 import { servingUnitLabel } from '@/components/nutrition/food/servingUnit';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -27,32 +27,36 @@ export function FoodFacts({ food }: FoodFactsProps) {
       <View style={styles.content}>
         {diets.length > 0 ? (
           <View style={styles.block}>
-            <Text variant="body" color="muted">
+            <Text variant="mixSectionLabel" color="mu">
               {t('nutritionFood.suits')}
             </Text>
             <View style={styles.chips}>
               {diets.map((diet) => (
-                <Chip key={diet} variant="nutrition" label={t(`nutritionFood.diets.${diet}`)} />
+                <DietTag key={diet} value={diet} />
               ))}
             </View>
           </View>
         ) : null}
         <View style={styles.block}>
-          <Text variant="body" color="muted">
+          <Text variant="mixSectionLabel" color="mu">
             {t('nutritionFood.allergens')}
           </Text>
-          <Text variant="bodyLarge">
-            {allergens.length > 0
-              ? allergens.map((allergen) => t(`nutritionFood.allergenNames.${allergen}`)).join(', ')
-              : t('nutritionFood.noAllergens')}
-          </Text>
+          {allergens.length > 0 ? (
+            <View style={styles.chips}>
+              {allergens.map((allergen) => (
+                <AllergenTag key={allergen} value={allergen} />
+              ))}
+            </View>
+          ) : (
+            <Text variant="mixBody">{t('nutritionFood.noAllergens')}</Text>
+          )}
         </View>
         {servingGrams ? (
           <View style={styles.block}>
-            <Text variant="body" color="muted">
+            <Text variant="mixSectionLabel" color="mu">
               {t('nutritionFood.serving')}
             </Text>
-            <Text variant="bodyLarge">
+            <Text variant="mixBody">
               {t('nutritionFood.servingValue', {
                 label: serving?.label
                   ? servingUnitLabel(t, serving.label)

@@ -1550,6 +1550,7 @@
       "noMeal": "Outside the plan"
     },
     "food": {
+      "title": "Food",
       "inRecipe_one": "In {{recipe}} · {{count}} portion",
       "inRecipe_other": "In {{recipe}} · {{count}} portions"
     },
