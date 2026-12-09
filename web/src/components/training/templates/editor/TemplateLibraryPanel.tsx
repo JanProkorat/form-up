@@ -5,6 +5,7 @@ import { GripVertical, Loader2, Plus, Search, Timer } from 'lucide-react';
 import { SessionOwnerTab, WorkoutOwnerTab, type SessionTemplateSummaryDto } from '@/api/generated';
 import { WorkoutRow } from '@/components/training/sessions/editor/SessionLibraryPanel';
 import { LIBRARY_SESSION_DRAG } from '@/components/training/templates/editor/template-editor-drag';
+import type { ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
 import { LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
 import { Button } from '@/components/ui/button';
@@ -153,8 +154,8 @@ interface Props {
   addingId: string | null;
   onAddSession: (sessionTemplateId: string) => void;
   onAddWorkout: (workoutId: string) => void;
-  /** An exercise "+" has no place in the Program view. */
-  onAddExercise: () => void;
+  /** An exercise "+": it has no place in the Program view, the Session view appends it as a block. */
+  onAddExercise: (ref: ExerciseRef) => void;
 }
 
 /** The "Library" tab of the editor: Sessions, Workouts, Exercises and Templates sub-tabs with counts. */

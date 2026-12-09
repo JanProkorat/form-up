@@ -1212,7 +1212,7 @@
       "id": "web.training.template-editor",
       "app": "web",
       "area": "Training",
-      "title": "Training template editor (Program view)",
+      "title": "Training template editor (Program and Session views)",
       "route": "/training-templates/:templateId",
       "roles": ["Trainer"],
       "files": [
@@ -1233,11 +1233,14 @@
         "GET /training/workout-templates",
         "GET /training/workout-templates/{templateId}",
         "GET /exercises/search",
+        "GET /exercises/{exerciseId}",
+        "POST /training/session-templates",
         "GET /training/plan-templates"
       ],
       "board": "PageTrainingTemplateEditor",
       "shots": [
-        { "name": "default", "steps": "sign in as the trainer, open /training-templates, open a template and wait for the week grid to load" }
+        { "name": "default", "steps": "sign in as the trainer, open /training-templates, open a template and wait for the week grid to load" },
+        { "name": "session", "steps": "sign in as the trainer, open /training-templates, open a template, click a session chip and wait for the blocks to load" }
       ],
       "notionPageId": null
     },

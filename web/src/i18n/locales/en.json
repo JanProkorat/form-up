@@ -3520,9 +3520,49 @@
         "openSession": "Open {{name}}"
       },
       "sessionView": {
-        "custom": "New session · Week {{week}}, {{day}}",
         "none": "Open a session from the Program view to see it here.",
-        "placeholder": "The Session view is coming soon."
+        "dayLong": {
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday",
+          "5": "Friday",
+          "6": "Saturday",
+          "7": "Sunday"
+        },
+        "restDay": "Rest day",
+        "goToDay": "Week {{week}}, {{day}}",
+        "earlier": "Earlier weeks",
+        "later": "Later weeks",
+        "addSession": "Add session",
+        "newSession": "New session",
+        "newSessionCrumb": "new session",
+        "dayWeek": "{{day}} · week {{week}}",
+        "name": "Session name",
+        "namePlaceholder": "e.g. Friday conditioning",
+        "nameRequired": "Give the session a name.",
+        "nameFirst": "Name the session first, then add its first block.",
+        "emptyTitle": "Drag workouts or exercises here",
+        "emptyBody": "Each becomes a block (A, B, C) in the order the client does them. Or press + on a library card. A saved session dropped here replaces this empty one.",
+        "note": "Session note",
+        "notePlaceholder": "Add a note for this session…",
+        "copy": {
+          "button": "Copy to other weeks",
+          "title": "Copy to other weeks",
+          "description": "Copies \"{{name}}\" to the same day ({{day}}) of each week you choose.",
+          "noWeeks": "This template has no other weeks yet.",
+          "weeks": "Weeks",
+          "all": "All weeks",
+          "none": "None",
+          "cancel": "Cancel",
+          "confirm": "Copy",
+          "done": "Session copied to the chosen weeks."
+        },
+        "saveToMine": {
+          "button": "Save to my sessions",
+          "done": "\"{{name}}\" is saved to your sessions.",
+          "failed": "Could not save the session to your library."
+        }
       },
       "refused": {
         "weeks": "A template can have at most 52 weeks.",
