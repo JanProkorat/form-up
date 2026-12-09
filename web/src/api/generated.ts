@@ -27262,27 +27262,20 @@ export enum PublicSessionResolution {
     RemoveFromSessions = "RemoveFromSessions",
 }
 
-/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
-    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
-/** the error details object */
 export interface ProblemDetails_Error {
-    /** the name of the error or property of the dto that caused the error */
     name?: string;
-    /** the reason for the error */
     reason?: string;
-    /** the code of the error */
     code?: string | undefined;
-    /** the severity of the error */
     severity?: string | undefined;
 }
 
@@ -30026,8 +30019,8 @@ export interface OnboardingDataDto {
     injuries?: string | undefined;
     /** Meals per day. */
     mealsPerDay?: string | undefined;
-    /** Dietary style. */
-    dietaryStyle?: string | undefined;
+    /** Dietary preferences; null when the caller may not view nutrition plans. */
+    dietaryPreferences?: DietaryPreference[] | undefined;
     /** Allergies (comma-separated). */
     allergies?: string | undefined;
     /** Plan experience. */
@@ -30063,6 +30056,18 @@ export interface OnboardingDataDto {
     /** Later of the onboarding and nutrition-target update dates (creation date if never updated).
 Target dates count only when the caller can view nutrition plans. */
     dateUpdated?: string | undefined;
+}
+
+/** Dietary preference tags that can be attached to a food item. */
+export enum DietaryPreference {
+    Vegan = "Vegan",
+    Vegetarian = "Vegetarian",
+    Pescatarian = "Pescatarian",
+    GlutenFree = "GlutenFree",
+    LactoseFree = "LactoseFree",
+    DairyFree = "DairyFree",
+    Keto = "Keto",
+    LowCarb = "LowCarb",
 }
 
 /** Request model for retrieving a client's dashboard summary. */
@@ -31274,18 +31279,6 @@ export enum RecipeMealType {
     Dinner = "Dinner",
     Snack = "Snack",
     Dessert = "Dessert",
-}
-
-/** Dietary preference tags that can be attached to a food item. */
-export enum DietaryPreference {
-    Vegan = "Vegan",
-    Vegetarian = "Vegetarian",
-    Pescatarian = "Pescatarian",
-    GlutenFree = "GlutenFree",
-    LactoseFree = "LactoseFree",
-    DairyFree = "DairyFree",
-    Keto = "Keto",
-    LowCarb = "LowCarb",
 }
 
 /** The 14 allergens the EU Food Information for Consumers Regulation (1169/2011) requires to be declared. */
@@ -36532,8 +36525,8 @@ export interface SubmitOnboardingRequest {
     injuries?: string[];
     /** Meals per day. */
     mealsPerDay: string;
-    /** Dietary style. */
-    dietaryStyle: string;
+    /** Dietary preferences (optional; at most 8 distinct values, empty = none). */
+    dietaryPreferences?: DietaryPreference[] | undefined;
     /** Food allergies/intolerances. */
     allergies?: string[];
     /** Foods the client dislikes. At most 20 items of 1-60 characters. */
@@ -36782,8 +36775,8 @@ export interface ClientOnboardingAnswersResponse {
     gymAccess?: string;
     /** Injuries or limitations. */
     injuries?: string[];
-    /** Dietary style (enum name). */
-    dietaryStyle?: string;
+    /** Dietary preferences the client picked; empty = none. */
+    dietaryPreferences?: DietaryPreference[];
     /** Food allergies and intolerances. */
     allergies?: string[];
     /** Foods the client dislikes. */
@@ -36822,8 +36815,8 @@ export interface UpdateClientOnboardingAnswersRequest {
     gymAccess?: string | undefined;
     /** Injuries or limitations; replaces the stored list. */
     injuries?: string[] | undefined;
-    /** Dietary style (enum name). */
-    dietaryStyle?: string | undefined;
+    /** Dietary preferences; null leaves the stored list unchanged, an empty list clears it. */
+    dietaryPreferences?: DietaryPreference[] | undefined;
     /** Food allergies and intolerances; replaces the stored list. */
     allergies?: string[] | undefined;
     /** Foods the client dislikes; replaces the stored list. */
@@ -36993,11 +36986,11 @@ export interface ClientPaymentItemDto {
     paidOn?: string | undefined;
     /** Whether the payment belongs to a collaboration that ended before the current one with this coach. */
     isEarlierCollaboration?: boolean;
-    /** The coach's IBAN; requested payments only. */
+    /** The coach's IBAN; requested and paid payments only. */
     iban?: string | undefined;
-    /** Name of the account holder; requested payments only. */
+    /** Name of the account holder; requested and paid payments only. */
     accountHolder?: string | undefined;
-    /** Variable symbol to put on the transfer; requested payments only. */
+    /** Variable symbol of the transfer; requested and paid payments only. */
     variableSymbol?: string | undefined;
     /** Transfer message; requested payments only. */
     message?: string | undefined;
