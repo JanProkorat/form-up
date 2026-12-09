@@ -4237,6 +4237,38 @@
       "notionPageId": null
     },
     {
+      "id": "client.profile.requests",
+      "app": "client",
+      "area": "Profile",
+      "title": "To do",
+      "route": "/requests",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/requests.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/Screen.tsx",
+        "mobile/src/components/Text.tsx",
+        "mobile/src/components/requests/RequestRow.tsx",
+        "mobile/src/components/requests/doneLately.ts",
+        "mobile/src/components/today/tasks/todoItems.ts",
+        "mobile/src/components/measurements/AddMeasurementSheet.tsx",
+        "mobile/src/hooks/useMeasurementHistory.ts",
+        "mobile/src/hooks/usePendingQuestionnaires.ts"
+      ],
+      "endpoints": [
+        "GET /client/questionnaires/pending",
+        "GET /client/questionnaires/submitted",
+        "GET /client/photo-diary-requests",
+        "GET /client/payments",
+        "GET /client/invites"
+      ],
+      "board": "Requests",
+      "shots": [
+        { "name": "default", "steps": "tap the task counter on Today; client with an open form, photo request and a due payment" }
+      ],
+      "notionPageId": null
+    },
+    {
       "id": "client.profile.check-in-answers",
       "app": "client",
       "area": "Profile",
@@ -4693,7 +4725,8 @@
         "mobile/src/components/Text.tsx",
         "mobile/src/components/checkIns/model.ts",
         "mobile/src/components/invites/format.ts",
-        "mobile/src/components/photoRequest/SentCard.tsx",
+        "mobile/src/components/StatusHero.tsx",
+        "mobile/src/components/questionnaire/SentSummary.tsx",
         "mobile/src/components/photoRequest/format.ts",
         "mobile/src/components/photoRequest/hooks.ts",
         "mobile/src/components/photoRequest/model.ts",
@@ -4805,7 +4838,8 @@
         "mobile/src/components/Text.tsx",
         "mobile/src/components/checkIns/model.ts",
         "mobile/src/components/invites/format.ts",
-        "mobile/src/components/photoRequest/SentCard.tsx",
+        "mobile/src/components/StatusHero.tsx",
+        "mobile/src/components/questionnaire/SentSummary.tsx",
         "mobile/src/components/photoRequest/format.ts",
         "mobile/src/components/photoRequest/hooks.ts",
         "mobile/src/components/photoRequest/model.ts",

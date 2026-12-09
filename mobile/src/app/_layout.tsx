@@ -59,6 +59,7 @@ function AppStack({ phase, onRetry }: { phase: ReturnType<typeof useAuthPhase>['
         <Stack.Screen name="profile" />
         <Stack.Screen name="invite/[id]" />
         <Stack.Screen name="request/[id]" />
+        <Stack.Screen name="requests" />
         <Stack.Screen name="chat/[id]" />
         <Stack.Screen name="payments" />
         <Stack.Screen name="training" />

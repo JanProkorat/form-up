@@ -644,6 +644,80 @@ public class GetClientPendingQuestionnairesEndpointTests(FitnessApiFactory facto
     }
 
     [Fact]
+    public async Task AnsweredCount_PartlyAnsweredForm_CountsNonEmptyAnswersOnly()
+    {
+        SeedQuestion[] questions =
+        [
+            new("a", QuestionTypes.ShortText),
+            new("b", QuestionTypes.Number),
+            new("c", QuestionTypes.ShortText),
+        ];
+        var scenario = await QuestionnaireAnswerScenario.CreateAsync(
+            factory, questions, status: QuestionnaireResponseStatus.InProgress);
+        await AddAnswersAsync(scenario, ("a", "yes", null), ("b", null, 0m), ("c", "  ", null));
+
+        var items = await GetItemsAsync(scenario.Client.Http);
+
+        var item = items.Should().ContainSingle(i => i.ResponsePublicId == scenario.ResponsePublicId).Which;
+        item.QuestionCount.Should().Be(3);
+        item.AnsweredCount.Should().Be(2, "a zero is an answer; blank text is not");
+    }
+
+    [Fact]
+    public async Task AnsweredCount_FormNotYetOpened_IsZero()
+    {
+        var opened = await QuestionnaireAnswerScenario.CreateAsync(factory, MixedQuestions);
+        var fallback = await QuestionnaireAnswerScenario.CreateAsync(
+            factory, MixedQuestions, existingClient: opened.Client, withResponse: false);
+
+        var items = await GetItemsAsync(opened.Client.Http);
+
+        items.Should().ContainSingle(i => i.ResponsePublicId == opened.ResponsePublicId)
+            .Which.AnsweredCount.Should().Be(0, "a pending response with no saved answers");
+        items.Should().ContainSingle(i => i.LinkPublicId == fallback.LinkPublicId)
+            .Which.AnsweredCount.Should().Be(0, "the link-level fallback has no response");
+    }
+
+    [Fact]
+    public async Task AnsweredCount_AnswersOnHiddenHeadingOrFileQuestions_AreNotCounted()
+    {
+        var scenario = await QuestionnaireAnswerScenario.CreateAsync(
+            factory, MixedQuestions, status: QuestionnaireResponseStatus.InProgress);
+        await scenario.AddFileAnswerAsync(factory, "upload", "https://files.example/answer.png");
+        await AddAnswersAsync(scenario, ("a", "yes", null), ("heading", "stray", null), ("secret", "stray", null));
+
+        var items = await GetItemsAsync(scenario.Client.Http);
+
+        var item = items.Should().ContainSingle(i => i.ResponsePublicId == scenario.ResponsePublicId).Which;
+        item.QuestionCount.Should().Be(2);
+        item.AnsweredCount.Should().Be(1);
+    }
+
+    private async Task AddAnswersAsync(
+        QuestionnaireAnswerScenario scenario, params (string Key, string? Text, decimal? Number)[] answers)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var questionIds = await db.QuestionnaireQuestions
+            .Where(q => scenario.QuestionIds.Values.Contains(q.PublicId))
+            .ToDictionaryAsync(q => q.Label, q => q.Id, ct);
+        foreach (var (key, text, number) in answers)
+        {
+            db.QuestionnaireAnswers.Add(new QuestionnaireAnswer
+            {
+                PublicId = Guid.NewGuid(),
+                ResponseId = scenario.ResponseId,
+                QuestionId = questionIds[key],
+                ValueText = text,
+                ValueNumber = number,
+            });
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    [Fact]
     public async Task SentAt_ExistingResponse_IsResponseCreationTime()
     {
         var sentAt = DateTime.UtcNow.AddDays(-3);
@@ -725,7 +799,8 @@ public class GetClientPendingQuestionnairesEndpointTests(FitnessApiFactory facto
         Guid? ResponsePublicId = null,
         string? ResponseStatus = null,
         int QuestionCount = 0,
-        DateTime SentAt = default);
+        DateTime SentAt = default,
+        int AnsweredCount = 0);
 
     private record BannerResponse(
         List<DiaryItem> PendingDiaryRequests,

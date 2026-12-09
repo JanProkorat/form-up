@@ -22,7 +22,7 @@ export function ReviewValue({ question, draft }: ReviewValueProps) {
 
   if (answerState(question, draft) !== 'answered') {
     return (
-      <Text variant="bodyLarge" color="muted">
+      <Text variant="mixCardTitle" color="mu">
         {t('questionnaireFill.notAnswered')}
       </Text>
     );
@@ -35,13 +35,13 @@ export function ReviewValue({ question, draft }: ReviewValueProps) {
         accessibilityLabel={t('questionnaireFill.rating.ofMax', { value: draft.number, max: RATING_MAX })}
         style={styles.stars}
       >
-        <Stars value={draft.number} size={theme.sizes.mealStatusGlyph} color={theme.colors.trainingInk} />
+        <Stars value={draft.number} size={theme.sizes.mealStatusGlyph} color={theme.colors.ink} />
       </View>
     );
   }
 
   return (
-    <Text variant="subtitle">{formatAnswer(question, draft, t)}</Text>
+    <Text variant="mixCardTitle">{formatAnswer(question, draft, t)}</Text>
   );
 }
 

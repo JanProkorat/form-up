@@ -42,7 +42,7 @@ export function DayPhotoGallery({ date, photos, onOpen }: DayPhotoGalleryProps) 
               <Image source={{ uri: photo.displayUrl }} style={styles.image} contentFit="cover" />
               {note ? (
                 <View pointerEvents="none" style={styles.scrim}>
-                  <Text variant="caption" numberOfLines={2} style={styles.note}>
+                  <Text variant="mixSub" numberOfLines={2} style={styles.note}>
                     {note}
                   </Text>
                 </View>
@@ -70,9 +70,9 @@ const makeStyles = (theme: Theme) =>
     },
     photo: {
       aspectRatio: 3 / 4,
-      borderRadius: theme.radii.md,
+      borderRadius: theme.radii.mixOption,
       overflow: 'hidden',
-      backgroundColor: theme.colors.field,
+      backgroundColor: theme.colors.soft,
     },
     pressed: {
       opacity: theme.opacity.pressed,
