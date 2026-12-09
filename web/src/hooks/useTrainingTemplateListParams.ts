@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PrimaryGoal } from '@/api/generated';
+import { TrainingTemplateGoal } from '@/api/generated';
 
 export const TRAINING_TEMPLATES_PAGE_SIZE = 25;
 
@@ -21,7 +21,7 @@ export const MAX_DAYS_PER_WEEK = 7;
 
 export interface TrainingTemplateListFilters {
   search: string;
-  goal: PrimaryGoal | null;
+  goal: TrainingTemplateGoal | null;
   length: TrainingTemplateLength | null;
   /** Training days per week, 1-7. */
   daysPerWeek: number | null;
@@ -34,7 +34,7 @@ export interface UseTrainingTemplateListParamsResult {
   filters: TrainingTemplateListFilters;
   /** Sets the search text (replaces the history entry); resets the page to 1. */
   setSearch: (value: string) => void;
-  setGoal: (value: PrimaryGoal | null) => void;
+  setGoal: (value: TrainingTemplateGoal | null) => void;
   setLength: (value: TrainingTemplateLength | null) => void;
   setDaysPerWeek: (value: number | null) => void;
   setInUse: (value: boolean | null) => void;
@@ -43,9 +43,9 @@ export interface UseTrainingTemplateListParamsResult {
   clearFilters: () => void;
 }
 
-function parseGoal(value: string | null): PrimaryGoal | null {
-  const valid: readonly string[] = Object.values(PrimaryGoal);
-  return value !== null && valid.includes(value) ? (value as PrimaryGoal) : null;
+function parseGoal(value: string | null): TrainingTemplateGoal | null {
+  const valid: readonly string[] = Object.values(TrainingTemplateGoal);
+  return value !== null && valid.includes(value) ? (value as TrainingTemplateGoal) : null;
 }
 
 function parseLength(value: string | null): TrainingTemplateLength | null {
@@ -112,7 +112,7 @@ export function useTrainingTemplateListParams(): UseTrainingTemplateListParamsRe
   );
 
   const setSearch = useCallback((value: string) => update({ q: value || null, page: null }, { replace: true }), [update]);
-  const setGoal = useCallback((value: PrimaryGoal | null) => update({ goal: value, page: null }), [update]);
+  const setGoal = useCallback((value: TrainingTemplateGoal | null) => update({ goal: value, page: null }), [update]);
   const setLength = useCallback((value: TrainingTemplateLength | null) => update({ length: value, page: null }), [update]);
   const setDaysPerWeek = useCallback(
     (value: number | null) => update({ days: value === null ? null : String(value), page: null }),

@@ -2839,7 +2839,7 @@ export class ApiClient {
      * @param inUse (optional) Optional filter: true keeps templates the caller has clients on, false keeps the rest.
      * @return Page of templates
      */
-    searchTrainingPlanTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, goal?: PrimaryGoal | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, weekCount?: number | null | undefined, minWeeks?: number | null | undefined, maxWeeks?: number | null | undefined, daysPerWeek?: number | null | undefined, inUse?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchTrainingPlanTemplatesResponse> {
+    searchTrainingPlanTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, goal?: TrainingTemplateGoal | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, weekCount?: number | null | undefined, minWeeks?: number | null | undefined, maxWeeks?: number | null | undefined, daysPerWeek?: number | null | undefined, inUse?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchTrainingPlanTemplatesResponse> {
         let url_ = this.baseUrl + "/training/plan-templates?";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
@@ -28116,7 +28116,7 @@ export interface TrainingPlanTemplateDetailDto {
     /** Optional free-text description. */
     description?: string | undefined;
     /** Primary fitness goal this template targets. */
-    goal?: PrimaryGoal | undefined;
+    goal?: TrainingTemplateGoal | undefined;
     /** Difficulty level this template targets. */
     difficulty?: ExerciseDifficulty | undefined;
     /** All weeks in the template with their days, sessions, workouts, and exercises. */
@@ -28143,8 +28143,8 @@ exercise in the week tree; exercises that no longer exist are absent. */
     exerciseBodyParts?: { [key: string]: MuscleGroup[]; };
 }
 
-/** Primary fitness or health goal selected during onboarding. */
-export enum PrimaryGoal {
+/** Goal a training plan template targets. Superset of PrimaryGoal by name; the trailing three values exist only on templates. */
+export enum TrainingTemplateGoal {
     LoseFat = "LoseFat",
     GainMuscle = "GainMuscle",
     Recomposition = "Recomposition",
@@ -28152,6 +28152,9 @@ export enum PrimaryGoal {
     Health = "Health",
     Maintain = "Maintain",
     Performance = "Performance",
+    Strength = "Strength",
+    Endurance = "Endurance",
+    Mobility = "Mobility",
 }
 
 /** A single week within a TrainingPlanTemplate. Slim compared to TrainingWeek — no Status or DatePublished, both meaningless outside a client plan. Everything below the week — TrainingDay, TrainingSession, TrainingWorkout, SessionExercise, ExerciseSet — is reused unchanged from the client-plan shape, so copying either direction (template ↔ plan) is a straight clone of the same types. */
@@ -28238,7 +28241,7 @@ export interface UpdateTrainingPlanTemplateRequest {
     /** Updated free-text description. */
     description?: string | undefined;
     /** Updated primary fitness goal. */
-    goal?: PrimaryGoal | undefined;
+    goal?: TrainingTemplateGoal | undefined;
     /** Updated difficulty level. */
     difficulty?: ExerciseDifficulty | undefined;
     /** Updated weekdays (1 = Monday … 7 = Sunday) the template trains on. Each 1-7, no duplicates;
@@ -28378,7 +28381,7 @@ export interface TrainingPlanTemplateSummaryDto {
     /** Optional free-text description. */
     description?: string | undefined;
     /** Primary fitness goal this template targets. */
-    goal?: PrimaryGoal | undefined;
+    goal?: TrainingTemplateGoal | undefined;
     /** Difficulty level this template targets. */
     difficulty?: ExerciseDifficulty | undefined;
     /** Number of weeks, server-computed from the template's week tree. */
@@ -28456,7 +28459,7 @@ export interface CreateTrainingPlanTemplateRequest {
     /** Optional free-text description. */
     description?: string | undefined;
     /** Optional primary fitness goal this template targets. */
-    goal?: PrimaryGoal | undefined;
+    goal?: TrainingTemplateGoal | undefined;
     /** Optional difficulty level this template targets. */
     difficulty?: ExerciseDifficulty | undefined;
     /** A materialisation instruction for the empty-weeks path: creates this many weeks, each
@@ -28810,6 +28813,17 @@ export interface UpdateExerciseSetRequest {
     distanceMeters?: number | undefined;
     /** Rest time after this set in seconds. */
     restSeconds?: number | undefined;
+}
+
+/** Primary fitness or health goal selected during onboarding. */
+export enum PrimaryGoal {
+    LoseFat = "LoseFat",
+    GainMuscle = "GainMuscle",
+    Recomposition = "Recomposition",
+    Fitness = "Fitness",
+    Health = "Health",
+    Maintain = "Maintain",
+    Performance = "Performance",
 }
 
 /** Request to acquire an Editing lock on a published training session. */

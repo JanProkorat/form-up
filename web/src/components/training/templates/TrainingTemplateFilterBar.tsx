@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import { PrimaryGoal } from '@/api/generated';
-import { GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
+import { TrainingTemplateGoal } from '@/api/generated';
+import { TRAINING_GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
 import SingleSelectFilterPopover from '@/components/training/exercises/SingleSelectFilterPopover';
 import { Input } from '@/components/ui/input';
 import {
@@ -11,7 +11,7 @@ import {
 } from '@/hooks/useTrainingTemplateListParams';
 
 export interface TrainingTemplateFilterValues {
-  goal: PrimaryGoal | null;
+  goal: TrainingTemplateGoal | null;
   length: TrainingTemplateLength | null;
   daysPerWeek: number | null;
   inUse: boolean | null;
@@ -23,7 +23,7 @@ interface Props {
   searchInput: string;
   onSearchInputChange: (value: string) => void;
   values: TrainingTemplateFilterValues;
-  onGoalChange: (value: PrimaryGoal | null) => void;
+  onGoalChange: (value: TrainingTemplateGoal | null) => void;
   onLengthChange: (value: TrainingTemplateLength | null) => void;
   onDaysPerWeekChange: (value: number | null) => void;
   onInUseChange: (value: boolean | null) => void;
@@ -61,7 +61,7 @@ export default function TrainingTemplateFilterBar({
       </div>
       <SingleSelectFilterPopover
         label={t('trainingTemplates.filters.goal')}
-        options={GOAL_ORDER.map((value) => ({ value, label: t(`nutritionGoals.goal_${value}`) }))}
+        options={TRAINING_GOAL_ORDER.map((value) => ({ value, label: t(`trainingTemplates.goals.goal_${value}`) }))}
         selected={values.goal}
         onChange={onGoalChange}
       />

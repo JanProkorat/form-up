@@ -5,7 +5,7 @@
 import {
   ExerciseDifficulty,
   LibraryVisibility,
-  PrimaryGoal,
+  TrainingTemplateGoal,
   type CreateTrainingPlanTemplateRequest,
   type TrainingPlanTemplateSummaryDto,
 } from '@/api/generated';
@@ -18,7 +18,7 @@ export function trainingTemplateSummary(
   return {
     templateId: 'd0000000-0000-4000-8000-000000000009',
     name: 'Strength base',
-    goal: PrimaryGoal.Performance,
+    goal: TrainingTemplateGoal.Performance,
     difficulty: ExerciseDifficulty.Beginner,
     weekCount: 8,
     trainingDays: [],

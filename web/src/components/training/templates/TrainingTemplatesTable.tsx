@@ -102,7 +102,7 @@ export default function TrainingTemplatesTable({ templates, onCopy, onDelete }: 
                 {template.goal ? (
                   <Badge variant="outline" className="gap-1.5 px-2.5 py-1 text-meta font-semibold">
                     <GoalDot goal={template.goal} />
-                    {t(`nutritionGoals.goal_${template.goal}`)}
+                    {t(`trainingTemplates.goals.goal_${template.goal}`)}
                   </Badge>
                 ) : isOwned ? (
                   <Button

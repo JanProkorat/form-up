@@ -13,7 +13,7 @@ public class TrainingPlanTemplateBuilder
     private Guid _ownerId = Guid.NewGuid();
     private string _name = "Test Template";
     private string? _description;
-    private PrimaryGoal? _goal;
+    private TrainingTemplateGoal? _goal;
     private ExerciseDifficulty? _difficulty;
     private LibraryVisibility _visibility = LibraryVisibility.Private;
     private int _version = 1;
@@ -36,7 +36,7 @@ public class TrainingPlanTemplateBuilder
     public TrainingPlanTemplateBuilder WithDescription(string? description) { _description = description; return this; }
 
     /// <summary>Sets the primary fitness goal filter.</summary>
-    public TrainingPlanTemplateBuilder WithGoal(PrimaryGoal? goal) { _goal = goal; return this; }
+    public TrainingPlanTemplateBuilder WithGoal(TrainingTemplateGoal? goal) { _goal = goal; return this; }
 
     /// <summary>Sets the difficulty filter.</summary>
     public TrainingPlanTemplateBuilder WithDifficulty(ExerciseDifficulty? difficulty) { _difficulty = difficulty; return this; }

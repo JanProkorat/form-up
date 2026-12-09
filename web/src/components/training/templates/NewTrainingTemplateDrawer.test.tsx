@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import NewTrainingTemplateDrawer from '@/components/training/templates/NewTrainingTemplateDrawer';
 import { problem } from '@/test/msw/handlers';
 import { serveCreateTrainingTemplate } from '@/test/msw/trainingTemplates';
@@ -28,6 +28,20 @@ describe('NewTrainingTemplateDrawer', () => {
     expect(await within(drawer).findByText('Choose a goal.')).toBeInTheDocument();
     expect(api.bodies).toEqual([]);
     expect(onCreated).not.toHaveBeenCalled();
+  });
+
+  it('offers the ten training goals and sends a training-only goal', async () => {
+    const api = serveCreateTrainingTemplate();
+    const { user } = renderDrawer();
+    const drawer = await screen.findByRole('dialog');
+
+    expect(within(drawer).getAllByRole('radio', { name: /^(Lose fat|Gain muscle|Maintain|Performance|Recomposition|Fitness|Health|Strength|Endurance|Mobility)$/ })).toHaveLength(10);
+    await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Strength base');
+    await user.click(within(drawer).getByRole('radio', { name: 'Strength' }));
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    await waitFor(() => expect(api.bodies).toHaveLength(1));
+    expect(api.bodies[0]).toMatchObject({ goal: 'Strength' });
   });
 
   it('keeps the stepper between 1 and 52 weeks and shows the day count', async () => {

@@ -119,7 +119,7 @@ public class TrainingPlanTemplateSerializationTests
             ExternalId = Guid.NewGuid(),
             OwnerId = Guid.NewGuid(),
             Name = "Round Trip Template",
-            Goal = PrimaryGoal.GainMuscle,
+            Goal = TrainingTemplateGoal.GainMuscle,
             Difficulty = ExerciseDifficulty.Intermediate,
             Visibility = LibraryVisibility.Public,
             DateCreated = DateTime.UtcNow,
@@ -168,8 +168,39 @@ public class TrainingPlanTemplateSerializationTests
         session.SessionId.Should().Be(sessionId);
         session.Workouts.Should().ContainSingle().Which.WorkoutId.Should().Be(workoutId);
         session.Workouts[0].Exercises.Should().ContainSingle().Which.ExerciseId.Should().Be(exerciseId);
-        deserialized.Goal.Should().Be(PrimaryGoal.GainMuscle);
+        deserialized.Goal.Should().Be(TrainingTemplateGoal.GainMuscle);
         deserialized.Difficulty.Should().Be(ExerciseDifficulty.Intermediate);
+    }
+
+    [Fact]
+    public void Goal_StoredPlanGoalName_ReadsAsTemplateGoal()
+    {
+        var bsonDoc = new TrainingPlanTemplate
+        {
+            ExternalId = Guid.NewGuid(),
+            OwnerId = Guid.NewGuid(),
+            Name = "Stored",
+            DateCreated = DateTime.UtcNow
+        }.ToBsonDocument();
+        bsonDoc["goal"] = "GainMuscle";
+
+        BsonSerializer.Deserialize<TrainingPlanTemplate>(bsonDoc).Goal.Should().Be(TrainingTemplateGoal.GainMuscle);
+    }
+
+    [Fact]
+    public void Goal_TemplateOnlyValue_StoredAsString()
+    {
+        var bsonDoc = new TrainingPlanTemplate
+        {
+            ExternalId = Guid.NewGuid(),
+            OwnerId = Guid.NewGuid(),
+            Name = "Strength",
+            Goal = TrainingTemplateGoal.Strength,
+            DateCreated = DateTime.UtcNow
+        }.ToBsonDocument();
+
+        bsonDoc["goal"].Should().Be(new BsonString("Strength"));
+        BsonSerializer.Deserialize<TrainingPlanTemplate>(bsonDoc).Goal.Should().Be(TrainingTemplateGoal.Strength);
     }
 
     /// <summary>

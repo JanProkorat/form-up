@@ -6,12 +6,12 @@ import { z } from 'zod';
 import { Check, Info, Loader2, Minus, Plus } from 'lucide-react';
 import {
   ExerciseDifficulty,
-  PrimaryGoal,
+  TrainingTemplateGoal,
   type CreateTrainingPlanTemplateRequest,
   type TrainingPlanTemplateSummaryDto,
 } from '@/api/generated';
 import GoalDot from '@/components/plan-templates/GoalDot';
-import { GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
+import { TRAINING_GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
 import { PICKER_PILL_CLASS } from '@/components/training/workouts/WorkoutVisibilityControl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,7 +38,7 @@ const templateFormSchema = z.object({
     .min(1, 'trainingTemplates.new.validation.nameRequired')
     .max(NAME_MAX, 'trainingTemplates.new.validation.nameTooLong'),
   description: z.string().trim().max(DESCRIPTION_MAX, 'trainingTemplates.new.validation.descriptionTooLong'),
-  goal: z.enum(PrimaryGoal, 'trainingTemplates.new.validation.goalRequired'),
+  goal: z.enum(TrainingTemplateGoal, 'trainingTemplates.new.validation.goalRequired'),
   weeks: z.number().int().min(MIN_WEEKS).max(MAX_WEEKS),
   trainingDays: z.array(z.number().int().min(1).max(DAYS_PER_WEEK)),
   level: z.enum(ExerciseDifficulty),
@@ -147,7 +147,7 @@ function NewTrainingTemplateForm({ create, pending, onCancel, onCreated }: FormP
             {t('trainingTemplates.new.goal')} <span className="text-destructive">*</span>
           </span>
           <div role="radiogroup" aria-labelledby="training-template-goal-label" className="flex flex-wrap gap-2">
-            {GOAL_ORDER.map((value) => {
+            {TRAINING_GOAL_ORDER.map((value) => {
               const active = goal === value;
               return (
                 <button
@@ -162,7 +162,7 @@ function NewTrainingTemplateForm({ create, pending, onCancel, onCreated }: FormP
                   )}
                 >
                   <GoalDot goal={value} />
-                  {t(`nutritionGoals.goal_${value}`)}
+                  {t(`trainingTemplates.goals.goal_${value}`)}
                 </button>
               );
             })}

@@ -156,7 +156,7 @@ public class InstantiateTrainingPlanTemplateEndpoint(
             TrainerId = trainerId,
             Name = req.Name,
             Status = TrainingPlanStatus.Draft,
-            Goal = template.Goal,
+            Goal = TrainingTemplateGoalMapping.ToPrimaryGoal(template.Goal),
             SourceTemplateId = template.ExternalId,
             Weeks = TemplateContentCloner.CloneWeeksAsPlan(template.Weeks),
             Version = 1,

@@ -99,6 +99,17 @@ describe('TrainingTemplatesPage', () => {
     await waitFor(() => expect(lastList(api).searchParams.get('inUse')).toBe('false'));
   });
 
+  it('offers the ten training goals and sends a goal from the URL as the search parameter', async () => {
+    const api = serveTrainingTemplatesApi();
+    const { user } = renderWithProviders(<TrainingTemplatesPage />, { ...trainer, initialEntries: ['/training-templates?goal=Mobility'] });
+
+    await rowOf('Strength base — 8 weeks');
+    expect(lastList(api).searchParams.get('goal')).toBe('Mobility');
+
+    await user.click(screen.getByRole('button', { name: /^Goal/ }));
+    expect(await screen.findAllByRole('radio', { name: /^(Lose fat|Gain muscle|Maintain|Performance|Recomposition|Fitness|Health|Strength|Endurance|Mobility)$/ })).toHaveLength(10);
+  });
+
   it('deletes an own template after confirming', async () => {
     const api = serveTrainingTemplatesApi();
     const deletes = serveDeleteTrainingTemplate();

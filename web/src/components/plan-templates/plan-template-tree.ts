@@ -3,6 +3,7 @@ import {
   PrimaryGoal,
   type NutritionPlanTemplateWeekRequest,
 } from '@/api/nutrition-plan-templates';
+import { TrainingTemplateGoal } from '@/api/generated';
 import { compareSlots, normalizeMealName, type SlotRef } from '@/components/plan-editor/plan-editor-ops';
 
 /** Days in a template week, Monday (1) to Sunday (7). */
@@ -103,4 +104,32 @@ export const GOAL_ORDER: readonly PrimaryGoal[] = [
   PrimaryGoal.Recomposition,
   PrimaryGoal.Fitness,
   PrimaryGoal.Health,
+];
+
+/** Goal dot colours for training templates: the shared seven match nutrition, the three new ones use ink/status tokens. */
+export const TRAINING_GOAL_STYLES: Record<TrainingTemplateGoal, GoalStyle> = {
+  [TrainingTemplateGoal.LoseFat]: { dotClass: 'bg-training' },
+  [TrainingTemplateGoal.GainMuscle]: { dotClass: 'bg-macro-protein' },
+  [TrainingTemplateGoal.Maintain]: { dotClass: 'bg-nutrition' },
+  [TrainingTemplateGoal.Performance]: { dotClass: 'bg-macro-carbs' },
+  [TrainingTemplateGoal.Recomposition]: { dotClass: 'bg-macro-fat' },
+  [TrainingTemplateGoal.Fitness]: { dotClass: 'bg-macro-fibre' },
+  [TrainingTemplateGoal.Health]: { dotClass: 'bg-nutrition-bright' },
+  [TrainingTemplateGoal.Strength]: { dotClass: 'bg-goal-strength' },
+  [TrainingTemplateGoal.Endurance]: { dotClass: 'bg-goal-endurance' },
+  [TrainingTemplateGoal.Mobility]: { dotClass: 'bg-goal-mobility' },
+};
+
+/** All ten training goals: the shared seven in nutrition order, then the training-only three. */
+export const TRAINING_GOAL_ORDER: readonly TrainingTemplateGoal[] = [
+  TrainingTemplateGoal.LoseFat,
+  TrainingTemplateGoal.GainMuscle,
+  TrainingTemplateGoal.Maintain,
+  TrainingTemplateGoal.Performance,
+  TrainingTemplateGoal.Recomposition,
+  TrainingTemplateGoal.Fitness,
+  TrainingTemplateGoal.Health,
+  TrainingTemplateGoal.Strength,
+  TrainingTemplateGoal.Endurance,
+  TrainingTemplateGoal.Mobility,
 ];

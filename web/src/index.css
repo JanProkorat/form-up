@@ -141,6 +141,11 @@
   --gf-macro-fat: #b53c7e;
   --gf-macro-fibre: #2e9cb0;
 
+  /* Training-only template goals (#2594): hues no other goal dot uses. */
+  --gf-goal-strength: #475569;
+  --gf-goal-endurance: #b7791f;
+  --gf-goal-mobility: #0f766e;
+
   /* ---- Toast stacking (#1109) ----
      A plain custom property, deliberately NOT declared inside the
      `@theme inline` block below: Tailwind v4 has no `--z-*` theme
@@ -617,6 +622,9 @@
   --gf-on-nutrition-dark: #141414;
   --gf-error-dark: #f2705f;
   --gf-error-soft-dark: #3a1a17;
+  --gf-goal-strength-dark: #94a3b8;
+  --gf-goal-endurance-dark: #f6c453;
+  --gf-goal-mobility-dark: #2dd4bf;
 }
 
 :root[data-theme='light'] {
@@ -688,6 +696,9 @@
   --gf-on-nutrition: var(--gf-on-nutrition-dark);
   --gf-error: var(--gf-error-dark);
   --gf-error-soft: var(--gf-error-soft-dark);
+  --gf-goal-strength: var(--gf-goal-strength-dark);
+  --gf-goal-endurance: var(--gf-goal-endurance-dark);
+  --gf-goal-mobility: var(--gf-goal-mobility-dark);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -755,6 +766,9 @@
     --gf-on-nutrition: var(--gf-on-nutrition-dark);
     --gf-error: var(--gf-error-dark);
     --gf-error-soft: var(--gf-error-soft-dark);
+    --gf-goal-strength: var(--gf-goal-strength-dark);
+    --gf-goal-endurance: var(--gf-goal-endurance-dark);
+    --gf-goal-mobility: var(--gf-goal-mobility-dark);
   }
 }
 
@@ -873,6 +887,9 @@
   --color-macro-carbs: var(--gf-macro-carbs);
   --color-macro-fat: var(--gf-macro-fat);
   --color-macro-fibre: var(--gf-macro-fibre);
+  --color-goal-strength: var(--gf-goal-strength);
+  --color-goal-endurance: var(--gf-goal-endurance);
+  --color-goal-mobility: var(--gf-goal-mobility);
 
   --container-home: var(--gf-container-home);
 

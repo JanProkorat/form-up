@@ -18,11 +18,14 @@ interface DayCellProps {
   rest: boolean;
   readOnly: boolean;
   selectedSessionId: string | null;
+  /** This day is the one library "+" adds to. */
+  daySelected: boolean;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
+  onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
 }
 
-function DayCell({ weekNumber, day, rest, readOnly, selectedSessionId, onOpenSession, onAddSession }: DayCellProps) {
+function DayCell({ weekNumber, day, rest, readOnly, selectedSessionId, daySelected, onOpenSession, onAddSession, onSelectDay }: DayCellProps) {
   const { t } = useTranslation();
   const dayOfWeek = day.dayOfWeek ?? 0;
   const sessions = day.sessions ?? [];
@@ -33,35 +36,53 @@ function DayCell({ weekNumber, day, rest, readOnly, selectedSessionId, onOpenSes
     <div
       ref={ref}
       data-testid={`day-${weekNumber}-${dayOfWeek}`}
-      className={cn('flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl', isDropTarget && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training')}
+      className={cn(
+        'relative flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl',
+        daySelected && 'bg-training-soft outline-2 -outline-offset-2 outline-solid outline-training',
+        isDropTarget && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+      )}
     >
-      {sessions.map((session) => (
-        <TemplateSessionChip
-          key={session.sessionId}
-          session={session}
-          selected={session.sessionId === selectedSessionId}
-          readOnly={readOnly}
-          onOpen={onOpenSession}
+      {/* The empty area of the cell selects the day; chips and "+" sit above it. */}
+      {!readOnly && (
+        <button
+          type="button"
+          aria-pressed={daySelected}
+          aria-label={t('trainingTemplates.editor.program.selectDay', { week: weekNumber, day: dayName })}
+          title={t('trainingTemplates.editor.program.selectDayHint')}
+          onClick={() => onSelectDay(weekNumber, dayOfWeek)}
+          className="absolute inset-0 cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
+      )}
+      {sessions.map((session) => (
+        <div key={session.sessionId} className="relative">
+          <TemplateSessionChip
+            session={session}
+            selected={session.sessionId === selectedSessionId}
+            readOnly={readOnly}
+            onOpen={onOpenSession}
+          />
+        </div>
       ))}
       {sessions.length === 0 &&
         (rest ? (
-          <div className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line text-body text-muted-foreground">
+          <div className="pointer-events-none flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line text-body text-muted-foreground">
             <Moon className="size-3.5" aria-hidden="true" />
             {t('trainingTemplates.editor.program.rest')}
           </div>
         ) : readOnly ? (
           <div className="flex-1 rounded-xl bg-muted/50" />
         ) : (
-          <button
-            type="button"
-            aria-label={t('trainingTemplates.editor.program.addSession', { week: weekNumber, day: dayName })}
-            title={t('trainingTemplates.editor.program.addSessionHint')}
-            onClick={() => onAddSession(weekNumber, dayOfWeek)}
-            className="flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-muted text-muted-foreground outline-none hover:bg-line hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <Plus className="size-4" aria-hidden="true" />
-          </button>
+          <div className="pointer-events-none flex flex-1 items-center justify-center">
+            <button
+              type="button"
+              aria-label={t('trainingTemplates.editor.program.addSession', { week: weekNumber, day: dayName })}
+              title={t('trainingTemplates.editor.program.addSessionHint')}
+              onClick={() => onAddSession(weekNumber, dayOfWeek)}
+              className="pointer-events-auto relative flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted text-muted-foreground outline-none hover:bg-line hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </button>
+          </div>
         ))}
     </div>
   );
@@ -74,14 +95,17 @@ interface Props {
   /** The biggest weekly load in the template: the bar's full width. */
   maxLoad: number;
   selectedSessionId: string | null;
+  /** The day library "+" adds to, if one is picked. */
+  selectedDay: { weekNumber: number; dayOfWeek: number } | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
+  onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
   /** The "..." menu of the week; #2564 supplies it. Without one the row shows the inert button of the board. */
   menu?: ReactNode;
 }
 
 /** One week of the Program grid: handle, title and session count, seven day cells and the week's load. */
-export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad, selectedSessionId, onOpenSession, onAddSession, menu }: Props) {
+export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad, selectedSessionId, selectedDay, onOpenSession, onAddSession, onSelectDay, menu }: Props) {
   const { t } = useTranslation();
   const weekNumber = week.weekNumber ?? 0;
   const count = weekSessionCount(week);
@@ -131,8 +155,10 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
           rest={trainingDays.length > 0 && !trainingDays.includes(day.dayOfWeek ?? 0)}
           readOnly={readOnly}
           selectedSessionId={selectedSessionId}
+          daySelected={selectedDay?.weekNumber === weekNumber && selectedDay.dayOfWeek === day.dayOfWeek}
           onOpenSession={onOpenSession}
           onAddSession={onAddSession}
+          onSelectDay={onSelectDay}
         />
       ))}
       <div className="flex flex-col items-end gap-1 pt-1">

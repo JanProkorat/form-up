@@ -79,7 +79,7 @@ describe('TemplateAddWeekMenu', () => {
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'Copy last weekWeek 9 = week 8, same sessions',
       'Copy with progressionSame sessions, +2.5 kg or +1 rep on sets & reps',
-      'Empty weekTraining days from Plan info, nothing in them',
+      'Empty weekTraining days from Template info, nothing in them',
     ]);
     await user.click(screen.getByRole('menuitem', { name: /Copy last week/ }));
     expect(onCopyLast).toHaveBeenCalledTimes(1);

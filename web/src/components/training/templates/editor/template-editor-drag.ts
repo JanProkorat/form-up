@@ -1,4 +1,5 @@
 import { WORKOUT_DRAG, readWorkoutDrag } from '@/components/training/sessions/editor/session-editor-drag';
+import { LIBRARY_DRAG, readLibraryDrag } from '@/components/training/workouts/editor/workout-editor-drag';
 import { locateSession, type TemplateDoc } from '@/components/training/templates/editor/templateEditorModel';
 
 /** `type` of a library session's drag. */
@@ -11,8 +12,8 @@ export const WEEK_DRAG = 'template-week';
 export const LIBRARY_TEMPLATE_DRAG = 'library-template';
 /** Drag types a week row takes: another week to reorder, or a library template. Day cells and chips do not take them. */
 export const WEEK_ACCEPTS = [WEEK_DRAG, LIBRARY_TEMPLATE_DRAG];
-/** Drag types a day cell takes. Library exercises are not accepted: the Program view has no drop for them. */
-export const DAY_ACCEPTS = [LIBRARY_SESSION_DRAG, WORKOUT_DRAG, CHIP_DRAG];
+/** Drag types a day cell takes. A library exercise starts a new session on the day. */
+export const DAY_ACCEPTS = [LIBRARY_SESSION_DRAG, WORKOUT_DRAG, CHIP_DRAG, LIBRARY_DRAG];
 /** Drag types a session chip takes: a workout joins it as its next block, another chip lands on its day. */
 export const CHIP_ACCEPTS = [WORKOUT_DRAG, CHIP_DRAG, LIBRARY_SESSION_DRAG];
 
@@ -109,6 +110,7 @@ export function readDropTarget(id: unknown): DropTarget | null {
 export type DropPlan =
   | { kind: 'addLibrarySession'; templateId: string; weekNumber: number; dayOfWeek: number }
   | { kind: 'newSessionFromWorkout'; workoutId: string; weekNumber: number; dayOfWeek: number }
+  | { kind: 'newSessionFromExercise'; exerciseId: string; name: string; weekNumber: number; dayOfWeek: number }
   | { kind: 'appendWorkout'; workoutId: string; sessionId: string }
   | { kind: 'applyTemplate'; templateId: string; weekNumber: number }
   | { kind: 'reorderWeek'; fromWeekNumber: number; toWeekNumber: number }
@@ -119,8 +121,8 @@ const NONE: DropPlan = { kind: 'none' };
 
 /**
  * Maps a drag source and a drop target to an outcome. A library session lands as a copy on the day; a workout dropped
- * on a day starts a new session (block A) and dropped on a chip joins it as the next block; a chip moves, or copies
- * with Alt. Library exercises have no drop here.
+ * on a day starts a new session (block A) and dropped on a chip joins it as the next block; a library exercise
+ * dropped on a day starts a new session and has no drop on a chip or a week; a chip moves, or copies with Alt.
  */
 export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknown, alt: boolean): DropPlan {
   const target = readDropTarget(targetId);
@@ -145,6 +147,12 @@ export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknow
   const librarySession = readLibrarySessionDrag(sourceData);
   const workout = readWorkoutDrag(sourceData);
   const chip = readChipDrag(sourceData);
+  const exercise = readLibraryDrag(sourceData);
+  if (exercise) {
+    return target.kind === 'day'
+      ? { kind: 'newSessionFromExercise', exerciseId: exercise.exerciseId, name: exercise.name, weekNumber: target.weekNumber, dayOfWeek: target.dayOfWeek }
+      : NONE;
+  }
   const place = target.kind === 'day' ? target : locateSession(doc, target.sessionId);
   if (!place) {
     return NONE;

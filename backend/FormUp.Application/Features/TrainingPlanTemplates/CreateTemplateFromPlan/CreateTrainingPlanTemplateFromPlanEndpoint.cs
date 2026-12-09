@@ -92,7 +92,7 @@ public class CreateTrainingPlanTemplateFromPlanEndpoint(
             OwnerId = ownerId,
             Name = req.Name,
             Description = req.Description,
-            Goal = plan.Goal,
+            Goal = TrainingTemplateGoalMapping.FromPrimaryGoal(plan.Goal),
             Weeks = weeks,
             WeekCount = weeks.Count,
             TrainingDays = trainingDays,
