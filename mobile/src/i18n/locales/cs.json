@@ -582,6 +582,7 @@
     "expiresIn_other": "Vyprší za {{count}} dnů",
     "expiresToday": "Vyprší dnes",
     "detail": {
+      "eyebrow": "Zve vás",
       "back": "Zpět",
       "alsoOnline": "i online",
       "invitedYouAt": "{{name}} vás zve · {{time}}",
@@ -846,6 +847,70 @@
     }
   },
   "chat": {
+    "line": {
+      "you": "Vy",
+      "invite": {
+        "Accepted": "{{actor}}: pozvánka přijata",
+        "Declined": "{{actor}}: pozvánka odmítnuta",
+        "Withdrawn": "{{actor}}: pozvánka stažena"
+      },
+      "request": {
+        "Accepted": "{{actor}}: požadavek přijat",
+        "Declined": "{{actor}}: požadavek odmítnut",
+        "Withdrawn": "{{actor}}: požadavek stažen"
+      },
+      "proposal": {
+        "Accepted": "{{actor}}: balíček přijat",
+        "Declined": "{{actor}}: balíček odmítnut",
+        "Withdrawn": "{{actor}}: nabídka balíčku stažena"
+      }
+    },
+    "image": {
+      "add": "Přidat fotku",
+      "attached": "Fotka v chatu",
+      "remove": "Odebrat fotku",
+      "camera": "Vyfotit",
+      "library": "Vybrat z knihovny",
+      "cancel": "Zrušit",
+      "denied": {
+        "title": "Fotoaparát je vypnutý",
+        "body": "Povolte přístup k fotoaparátu v Nastavení."
+      },
+      "errors": {
+        "tooLarge": {
+          "title": "Fotka je příliš velká",
+          "body": "Vyberte menší fotku. Nic se neodeslalo."
+        },
+        "unsupportedType": {
+          "title": "Formát není podporovaný",
+          "body": "Použijte fotku ve formátu JPEG, PNG nebo WebP."
+        },
+        "unreadable": {
+          "title": "Fotku se nepodařilo načíst",
+          "body": "Vyberte ji znovu."
+        },
+        "upload": {
+          "title": "Fotku se nepodařilo nahrát",
+          "body": "Fotka zůstala připravená. Zkuste to znovu."
+        },
+        "rejected": {
+          "title": "Fotka nebyla přijata",
+          "body": "Vyberte jinou fotku nebo to zkuste znovu."
+        },
+        "gone": {
+          "title": "Chat není dostupný",
+          "body": "Tato konverzace už neexistuje."
+        },
+        "network": {
+          "title": "Bez připojení",
+          "body": "Zkontrolujte připojení. Fotka zůstala připravená."
+        },
+        "generic": {
+          "title": "Fotku se nepodařilo odeslat",
+          "body": "Fotka zůstala připravená. Zkuste to znovu."
+        }
+      }
+    },
     "back": "Zpět",
     "composerPlaceholder": "Zpráva",
     "send": "Odeslat zprávu",
@@ -862,6 +927,34 @@
     "dayToday": "Dnes {{time}}",
     "dayYesterday": "Včera {{time}}",
     "card": {
+      "heading": {
+        "invite": "Pozvánka",
+        "proposal": "Balíček",
+        "request": "Požadavek",
+        "requestSent": "Požadavek odeslán"
+      },
+      "outcome": {
+        "Accepted": "Přijato",
+        "Declined": "Odmítnuto",
+        "Cancelled": "Staženo",
+        "Expired": "Vypršelo"
+      },
+      "requestTo": "Pro {{name}}",
+      "withdraw": "Stáhnout",
+      "withdrawErrors": {
+        "gone": {
+          "title": "Na požadavek už bylo odpovězeno",
+          "body": "Už ho nelze stáhnout. Karta ukazuje výsledek."
+        },
+        "network": {
+          "title": "Bez připojení",
+          "body": "Zkontrolujte připojení a zkuste to znovu."
+        },
+        "generic": {
+          "title": "Požadavek se nepodařilo stáhnout",
+          "body": "Zkuste to za chvíli znovu."
+        }
+      },
       "invite": {
         "title": "Spolupráce s poradcem {{name}}",
         "labels": {
@@ -925,6 +1018,17 @@
     }
   },
   "coachSearch": {
+    "open": "Volno",
+    "filterOpen": "Přijímá klienty",
+    "filterTitle": "Hledání a filtry",
+    "filtersLabel": "Filtry",
+    "reset": "Zrušit filtry",
+    "show_one": "Zobrazit {{count}} poradce",
+    "show_few": "Zobrazit {{count}} poradce",
+    "show_many": "Zobrazit {{count}} poradce",
+    "show_other": "Zobrazit {{count}} poradců",
+    "switchHint": "Přepíná mezi trenéry a výživovými poradci",
+    "switchLabel": "Přepnout trenéry a výživové poradce",
     "title": {
       "All": "Najděte si poradce",
       "Trainer": "Najděte si trenéra",
@@ -967,6 +1071,15 @@
     }
   },
   "packages": {
+    "billingLabel": "Platba",
+    "runsFor": {
+      "label": "Trvá",
+      "payments_one": "{{count}} platbu",
+      "payments_few": "{{count}} platby",
+      "payments_many": "{{count}} platby",
+      "payments_other": "{{count}} plateb",
+      "untilCancelled": "Do zrušení"
+    },
     "chip": {
       "monthly": "Každý měsíc",
       "everyNWeeks_one": "Každý týden",
@@ -985,6 +1098,7 @@
     }
   },
   "coachProfile": {
+    "title": "Profil poradce",
     "alsoOnline": "i online",
     "packages": "Balíčky",
     "how": {
@@ -1023,7 +1137,7 @@
     "subtitle": "Představte se v pár slovech.",
     "cancel": "Zrušit",
     "messageLabel": "Zpráva (nepovinné)",
-    "messagePlaceholder": "Napište, na čem chcete pracovat",
+    "messagePlaceholder": "Pozdravte a napište {{name}}, čeho chcete dosáhnout…",
     "historyLabel": "Sdílet mou historii",
     "historyHint": {
       "Trainer": "Měření, záznamy, rekordy a fotky z doby před spoluprací s tímto trenérem.",
@@ -1045,6 +1159,8 @@
     }
   },
   "requestProposal": {
+    "title": "Nabídka balíčku",
+    "eyebrow": "Navrhuje balíček · {{time}}",
     "back": "Zpět",
     "closed": {
       "title": "Není co potvrzovat",
@@ -1574,6 +1690,143 @@
         "Soy": "Sója",
         "Sesame": "Sezam"
       }
+    }
+  },
+  "training": {
+    "back": "Zpět",
+    "retry": "Zkusit znovu",
+    "more": "Celý plán a historie",
+    "error": {
+      "title": "Trénink se nepodařilo načíst",
+      "body": "Zkontrolujte připojení a zkuste to znovu."
+    },
+    "empty": {
+      "title": "Zatím žádný tréninkový plán",
+      "body": "Až vám trenér zveřejní plán, uvidíte tady své tréninky."
+    },
+    "notFound": {
+      "title": "Nenalezeno",
+      "body": "Tento trénink už není k dispozici."
+    },
+    "errors": {
+      "title": "Nelze pokračovat",
+      "notFound": "Tento trénink už není ve vašem plánu.",
+      "forbidden": "Tento trénink nelze zahájit. Plán už možná skončil.",
+      "locked": "Váš trenér tento trénink právě upravuje. Zkuste to za chvíli.",
+      "alreadyCompleted": "Tento trénink je už dokončený.",
+      "other": "Něco se nepovedlo. Zkontrolujte připojení a zkuste to znovu."
+    },
+    "today": {
+      "label": "Dnes · {{kind}}",
+      "restTitle": "Den volna",
+      "restBody": "Na dnes nemáte nic naplánováno."
+    },
+    "kind": {
+      "strength": "síla",
+      "mixed": "mix",
+      "forTime": "na čas",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "format": {
+      "standard": "Série a opakování",
+      "forTime": "Na čas",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata",
+      "withMinutes": "{{name}} · {{minutes}} min"
+    },
+    "units": {
+      "min": "min",
+      "exercises_one": "cvik",
+      "exercises_few": "cviky",
+      "exercises_many": "cviku",
+      "exercises_other": "cviků",
+      "sets_one": "série",
+      "sets_few": "série",
+      "sets_many": "série",
+      "sets_other": "sérií",
+      "tonnes": "tun"
+    },
+    "weekdays": {
+      "letter": { "1": "P", "2": "Ú", "3": "S", "4": "Č", "5": "P", "6": "S", "7": "N" },
+      "short": { "1": "Po", "2": "Út", "3": "St", "4": "Čt", "5": "Pá", "6": "So", "7": "Ne" }
+    },
+    "week": {
+      "stripLabel": "Tento týden, od pondělí do neděle",
+      "thisWeek": "Tento týden",
+      "of": "Týden {{week}} z {{total}}",
+      "done": "hotovo"
+    },
+    "session": {
+      "exercises": "Cviky",
+      "locked": "Váš trenér tento trénink právě upravuje. Zahájit ho můžete, až skončí.",
+      "readOnly": "Tento plán skončil, takže si ho můžete jen prohlédnout.",
+      "start": "Zahájit trénink"
+    },
+    "live": {
+      "measure": { "reps": "opakování", "seconds": "sekund", "meters": "metrů" },
+      "position": "{{current}} z {{total}}",
+      "set": "série",
+      "kg": "kg",
+      "next": "Další · {{name}}",
+      "lastExercise": "Poslední cvik",
+      "logSet": "Zapsat sérii",
+      "left": "zbývá",
+      "round": "Kolo {{current}} / {{total}}",
+      "work": "Práce",
+      "rest": "Pauza",
+      "done": "Hotovo",
+      "elapsed": "uplynulo",
+      "cap": "Limit {{time}}",
+      "rounds": "kol",
+      "eachRound": "V každém kole",
+      "finish": "Dokončit",
+      "end": "Ukončit trénink",
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "endTitle": "Ukončit trénink?",
+      "endLogged": "To, co jste zatím zapsali, zůstane uloženo a uvidíte shrnutí.",
+      "endNothing": "Zatím jste nic nezapsali, takže se tento trénink neuloží.",
+      "endConfirm": "Ukončit trénink",
+      "keepGoing": "Pokračovat v tréninku",
+      "emptyTitle": "Tady není co dělat",
+      "emptyBody": "V tomto tréninku zatím nejsou žádné cviky."
+    },
+    "summary": {
+      "title": "Trénink",
+      "done": "Hotovo",
+      "week": "Týden {{week}}",
+      "records": "Osobní rekord",
+      "noteFor": "Poznámka pro {{name}}",
+      "note": "Poznámka pro trenéra",
+      "noteFailed": "Poznámka se neuložila. Zkuste to znovu, nebo ji smažte a dokončete bez ní.",
+      "finish": "Hotovo"
+    },
+    "plan": {
+      "title": "Celý plán",
+      "notFoundTitle": "Plán nenalezen",
+      "notFoundBody": "Tento plán už není k dispozici.",
+      "tabPlan": "Plán",
+      "tabHistory": "Historie",
+      "ends": "končí {{date}}",
+      "ofWeeks": "/ {{total}}\ntýdnů",
+      "week": "Týden {{week}}",
+      "weeks": "Týdny {{from}}–{{to}}",
+      "sessions_one": "{{count}} trénink",
+      "sessions_few": "{{count}} tréninky",
+      "sessions_many": "{{count}} tréninku",
+      "sessions_other": "{{count}} tréninků",
+      "preparing": "připravuje se"
+    },
+    "history": {
+      "empty": "Zatím žádné dokončené tréninky.",
+      "minutes_one": "{{count}} min",
+      "minutes_few": "{{count}} min",
+      "minutes_many": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "record": "osobní rekord"
     }
   },
   "nutritionUpcoming": {

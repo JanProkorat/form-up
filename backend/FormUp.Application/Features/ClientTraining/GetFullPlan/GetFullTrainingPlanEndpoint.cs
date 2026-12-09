@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Extensions;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Features.ClientTraining;
+using FormUp.Application.Features.SessionTemplates.Shared;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using Microsoft.EntityFrameworkCore;
@@ -516,7 +517,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                     Notes = session.Notes,
                     CompletedExerciseCount = completedExerciseCount,
                     TotalExerciseCount = exerciseDtos.Count,
-                    EstimatedDurationMinutes = null, // deferred — requires product-defined set-duration heuristic
+                    EstimatedDurationMinutes = SessionDurationEstimator.EstimateMinutes(session),
                     Workouts = workoutDtos,
                     AllExercises = exerciseDtos,
                     StandaloneExercises = standaloneExerciseDtos,

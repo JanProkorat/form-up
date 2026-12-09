@@ -560,6 +560,7 @@
     "expiresIn_other": "Läuft in {{count}} Tagen ab",
     "expiresToday": "Läuft heute ab",
     "detail": {
+      "eyebrow": "Lädt Sie ein",
       "back": "Zurück",
       "alsoOnline": "auch online",
       "invitedYouAt": "{{name}} hat Sie eingeladen · {{time}}",
@@ -819,6 +820,70 @@
     }
   },
   "chat": {
+    "line": {
+      "you": "Sie",
+      "invite": {
+        "Accepted": "{{actor}}: Einladung angenommen",
+        "Declined": "{{actor}}: Einladung abgelehnt",
+        "Withdrawn": "{{actor}}: Einladung zurückgezogen"
+      },
+      "request": {
+        "Accepted": "{{actor}}: Anfrage angenommen",
+        "Declined": "{{actor}}: Anfrage abgelehnt",
+        "Withdrawn": "{{actor}}: Anfrage zurückgezogen"
+      },
+      "proposal": {
+        "Accepted": "{{actor}}: Paket angenommen",
+        "Declined": "{{actor}}: Paket abgelehnt",
+        "Withdrawn": "{{actor}}: Paketvorschlag zurückgezogen"
+      }
+    },
+    "image": {
+      "add": "Foto hinzufügen",
+      "attached": "Foto im Chat",
+      "remove": "Foto entfernen",
+      "camera": "Foto aufnehmen",
+      "library": "Aus der Mediathek wählen",
+      "cancel": "Abbrechen",
+      "denied": {
+        "title": "Kamera ist ausgeschaltet",
+        "body": "Erlauben Sie den Kamerazugriff in den Einstellungen."
+      },
+      "errors": {
+        "tooLarge": {
+          "title": "Foto zu groß",
+          "body": "Wählen Sie ein kleineres Foto. Es wurde nichts gesendet."
+        },
+        "unsupportedType": {
+          "title": "Format nicht unterstützt",
+          "body": "Verwenden Sie ein Foto als JPEG, PNG oder WebP."
+        },
+        "unreadable": {
+          "title": "Foto konnte nicht gelesen werden",
+          "body": "Wählen Sie es erneut aus."
+        },
+        "upload": {
+          "title": "Foto konnte nicht hochgeladen werden",
+          "body": "Das Foto ist noch da. Versuchen Sie es erneut."
+        },
+        "rejected": {
+          "title": "Foto nicht akzeptiert",
+          "body": "Wählen Sie ein anderes Foto oder versuchen Sie es erneut."
+        },
+        "gone": {
+          "title": "Chat nicht verfügbar",
+          "body": "Diese Unterhaltung gibt es nicht mehr."
+        },
+        "network": {
+          "title": "Keine Verbindung",
+          "body": "Prüfen Sie Ihre Verbindung. Das Foto ist noch da."
+        },
+        "generic": {
+          "title": "Foto konnte nicht gesendet werden",
+          "body": "Das Foto ist noch da. Versuchen Sie es erneut."
+        }
+      }
+    },
     "back": "Zurück",
     "composerPlaceholder": "Nachricht",
     "send": "Nachricht senden",
@@ -835,6 +900,34 @@
     "dayToday": "Heute {{time}}",
     "dayYesterday": "Gestern {{time}}",
     "card": {
+      "heading": {
+        "invite": "Einladung",
+        "proposal": "Paket",
+        "request": "Anfrage",
+        "requestSent": "Anfrage gesendet"
+      },
+      "outcome": {
+        "Accepted": "Angenommen",
+        "Declined": "Abgelehnt",
+        "Cancelled": "Zurückgezogen",
+        "Expired": "Abgelaufen"
+      },
+      "requestTo": "An {{name}}",
+      "withdraw": "Zurückziehen",
+      "withdrawErrors": {
+        "gone": {
+          "title": "Anfrage bereits beantwortet",
+          "body": "Sie kann nicht mehr zurückgezogen werden. Die Karte zeigt das Ergebnis."
+        },
+        "network": {
+          "title": "Keine Verbindung",
+          "body": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        },
+        "generic": {
+          "title": "Anfrage konnte nicht zurückgezogen werden",
+          "body": "Versuchen Sie es gleich noch einmal."
+        }
+      },
       "invite": {
         "title": "Zusammenarbeit mit {{name}}",
         "labels": {
@@ -896,6 +989,15 @@
     }
   },
   "coachSearch": {
+    "open": "Frei",
+    "filterOpen": "Nimmt Klienten an",
+    "filterTitle": "Suche und Filter",
+    "filtersLabel": "Filter",
+    "reset": "Zurücksetzen",
+    "show_one": "{{count}} Coach anzeigen",
+    "show_other": "{{count}} Coaches anzeigen",
+    "switchHint": "Wechselt zwischen Trainern und Ernährungsberatern",
+    "switchLabel": "Zwischen Trainern und Ernährungsberatern wechseln",
     "title": {
       "All": "Finden Sie einen Coach",
       "Trainer": "Finden Sie einen Trainer",
@@ -934,6 +1036,13 @@
     }
   },
   "packages": {
+    "billingLabel": "Abrechnung",
+    "runsFor": {
+      "label": "Laufzeit",
+      "payments_one": "{{count}} Zahlung",
+      "payments_other": "{{count}} Zahlungen",
+      "untilCancelled": "Bis zur Kündigung"
+    },
     "chip": {
       "monthly": "Jeden Monat",
       "everyNWeeks_one": "Jede Woche",
@@ -948,6 +1057,7 @@
     }
   },
   "coachProfile": {
+    "title": "Coach-Profil",
     "alsoOnline": "auch online",
     "packages": "Pakete",
     "how": {
@@ -986,7 +1096,7 @@
     "subtitle": "Stellen Sie sich in ein, zwei Sätzen vor.",
     "cancel": "Abbrechen",
     "messageLabel": "Nachricht (optional)",
-    "messagePlaceholder": "Schreiben Sie, woran Sie arbeiten möchten",
+    "messagePlaceholder": "Sagen Sie Hallo und erzählen Sie {{name}} von Ihrem Ziel …",
     "historyLabel": "Meinen Verlauf teilen",
     "historyHint": {
       "Trainer": "Messungen, Protokolle, Rekorde und Fotos aus der Zeit vor der Zusammenarbeit mit diesem Trainer.",
@@ -1008,6 +1118,8 @@
     }
   },
   "requestProposal": {
+    "title": "Paketvorschlag",
+    "eyebrow": "Schlägt ein Paket vor · {{time}}",
     "back": "Zurück",
     "closed": {
       "title": "Kein Paket zu beantworten",
@@ -1515,6 +1627,135 @@
         "Soy": "Soja",
         "Sesame": "Sesam"
       }
+    }
+  },
+  "training": {
+    "back": "Zurück",
+    "retry": "Erneut versuchen",
+    "more": "Gesamter Plan und Verlauf",
+    "error": {
+      "title": "Ihr Training konnte nicht geladen werden",
+      "body": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+    },
+    "empty": {
+      "title": "Noch kein Trainingsplan",
+      "body": "Sobald Ihr Trainer einen Plan veröffentlicht, erscheinen Ihre Einheiten hier."
+    },
+    "notFound": {
+      "title": "Nicht gefunden",
+      "body": "Diese Einheit ist nicht mehr verfügbar."
+    },
+    "errors": {
+      "title": "Weiter nicht möglich",
+      "notFound": "Diese Einheit gehört nicht mehr zu Ihrem Plan.",
+      "forbidden": "Sie können diese Einheit nicht starten. Der Plan ist möglicherweise beendet.",
+      "locked": "Ihr Trainer bearbeitet diese Einheit gerade. Versuchen Sie es gleich noch einmal.",
+      "alreadyCompleted": "Dieses Training ist bereits abgeschlossen.",
+      "other": "Etwas ist schiefgelaufen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+    },
+    "today": {
+      "label": "Heute · {{kind}}",
+      "restTitle": "Ruhetag",
+      "restBody": "Für heute ist nichts geplant."
+    },
+    "kind": {
+      "strength": "Kraft",
+      "mixed": "gemischt",
+      "forTime": "auf Zeit",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "format": {
+      "standard": "Sätze & Wiederholungen",
+      "forTime": "Auf Zeit",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata",
+      "withMinutes": "{{name}} · {{minutes}} Min."
+    },
+    "units": {
+      "min": "Min.",
+      "exercises_one": "Übung",
+      "exercises_other": "Übungen",
+      "sets_one": "Satz",
+      "sets_other": "Sätze",
+      "tonnes": "Tonnen"
+    },
+    "weekdays": {
+      "letter": { "1": "M", "2": "D", "3": "M", "4": "D", "5": "F", "6": "S", "7": "S" },
+      "short": { "1": "Mo", "2": "Di", "3": "Mi", "4": "Do", "5": "Fr", "6": "Sa", "7": "So" }
+    },
+    "week": {
+      "stripLabel": "Diese Woche, Montag bis Sonntag",
+      "thisWeek": "Diese Woche",
+      "of": "Woche {{week}} von {{total}}",
+      "done": "erledigt"
+    },
+    "session": {
+      "exercises": "Übungen",
+      "locked": "Ihr Trainer bearbeitet diese Einheit gerade. Sie können starten, sobald er fertig ist.",
+      "readOnly": "Dieser Plan ist beendet, Sie können ihn nur ansehen.",
+      "start": "Training starten"
+    },
+    "live": {
+      "measure": { "reps": "Wdh.", "seconds": "Sekunden", "meters": "Meter" },
+      "position": "{{current}} von {{total}}",
+      "set": "Satz",
+      "kg": "kg",
+      "next": "Als Nächstes · {{name}}",
+      "lastExercise": "Letzte Übung",
+      "logSet": "Satz eintragen",
+      "left": "übrig",
+      "round": "Runde {{current}} / {{total}}",
+      "work": "Belastung",
+      "rest": "Pause",
+      "done": "Fertig",
+      "elapsed": "vergangen",
+      "cap": "Limit {{time}}",
+      "rounds": "Runden",
+      "eachRound": "In jeder Runde",
+      "finish": "Beenden",
+      "end": "Training beenden",
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "endTitle": "Training beenden?",
+      "endLogged": "Was Sie bisher eingetragen haben, bleibt erhalten und Sie sehen die Zusammenfassung.",
+      "endNothing": "Sie haben noch nichts eingetragen, daher wird dieses Training nicht gespeichert.",
+      "endConfirm": "Training beenden",
+      "keepGoing": "Weitermachen",
+      "emptyTitle": "Hier gibt es nichts zu tun",
+      "emptyBody": "Diese Einheit enthält noch keine Übungen."
+    },
+    "summary": {
+      "title": "Training",
+      "done": "Fertig",
+      "week": "Woche {{week}}",
+      "records": "Persönlicher Rekord",
+      "noteFor": "Notiz für {{name}}",
+      "note": "Notiz für Ihren Trainer",
+      "noteFailed": "Ihre Notiz wurde nicht gespeichert. Versuchen Sie es erneut oder löschen Sie die Notiz, um ohne sie abzuschließen.",
+      "finish": "Fertig"
+    },
+    "plan": {
+      "title": "Gesamter Plan",
+      "notFoundTitle": "Plan nicht gefunden",
+      "notFoundBody": "Dieser Plan ist nicht mehr verfügbar.",
+      "tabPlan": "Plan",
+      "tabHistory": "Verlauf",
+      "ends": "endet am {{date}}",
+      "ofWeeks": "/ {{total}}\nWochen",
+      "week": "Woche {{week}}",
+      "weeks": "Wochen {{from}}–{{to}}",
+      "sessions_one": "{{count}} Einheit",
+      "sessions_other": "{{count}} Einheiten",
+      "preparing": "in Vorbereitung"
+    },
+    "history": {
+      "empty": "Noch keine abgeschlossenen Trainings.",
+      "minutes_one": "{{count}} Min.",
+      "minutes_other": "{{count}} Min.",
+      "record": "persönlicher Rekord"
     }
   },
   "nutritionUpcoming": {

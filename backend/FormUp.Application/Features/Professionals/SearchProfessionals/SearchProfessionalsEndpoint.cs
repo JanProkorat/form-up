@@ -34,7 +34,7 @@ public class SearchProfessionalsEndpoint(
         Summary(s =>
         {
             s.Summary = "Search professionals";
-            s.Description = "Returns a paginated list of professionals visible in the marketplace, including those not accepting new clients. A professional is online while they have a live connection to the app. Optionally filtered by online status.";
+            s.Description = "Returns a paginated list of professionals visible in the marketplace, including those not accepting new clients. A professional is online while they have a live connection to the app. Optionally filtered by online status and by whether they accept new clients.";
         });
     }
 
@@ -71,6 +71,12 @@ public class SearchProfessionalsEndpoint(
             query = query.Where(p =>
                 p.User.FirstName.ToLower().Contains(search) ||
                 p.User.LastName.ToLower().Contains(search));
+        }
+
+        // Filter by accepting-new-clients flag so total count and paging stay correct
+        if (req.AcceptNewClients.HasValue)
+        {
+            query = query.Where(p => p.AcceptNewClients == req.AcceptNewClients.Value);
         }
 
         // Materialize the filtered profiles (professional count is expected to be small)

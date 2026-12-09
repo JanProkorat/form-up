@@ -19,6 +19,22 @@ export { allergenColours, dietColours, tagTintAlpha, withAlpha };
 export type { Glass, GlassBlur, Shadows };
 export { glass, launchGlowShapes, launchMotion, opacity, radii, sizes, spacing };
 
+/** Display-number sizes of the Mix training boards (inline sizes in `Training`, `Workout`, `SessionSummary`). */
+export const trainingScale = {
+  heroTitle: { fontSize: 42, lineHeight: 42 },
+  heroNumber: { fontSize: 52, lineHeight: 46 },
+  timer: { fontSize: 120, lineHeight: 104 },
+  clock: { fontSize: 28, lineHeight: 26 },
+  tileNumber: { fontSize: 40, lineHeight: 36 },
+  doneTitle: { fontSize: 40, lineHeight: 38 },
+  exerciseTitle: { fontSize: 44, lineHeight: 42 },
+  rowNumber: { fontSize: 28, lineHeight: 26 },
+  weekNumber: { fontSize: 44, lineHeight: 40 },
+  doneRing: 104,
+  playButton: 72,
+  weekStripCell: 40,
+} as const;
+
 export type Theme = {
   scheme: ColorScheme;
   colors: Colors;
