@@ -1,3 +1,4 @@
+using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
@@ -45,8 +46,8 @@ public class ExerciseWorkoutCopier(
     }
 
     /// <inheritdoc />
-    public async Task MakePublicWorkoutsPrivateAsync(
-        IReadOnlyCollection<Guid> workoutIds, string exerciseName, Guid ownerId, CancellationToken ct)
+    public async Task<bool> MakePublicWorkoutsPrivateAsync(
+        IReadOnlyCollection<Guid> workoutIds, Guid exerciseId, string exerciseName, Guid ownerId, CancellationToken ct)
     {
         var filter = Builders<WorkoutTemplate>.Filter.Eq(t => t.OwnerTrainerId, ownerId)
             & Builders<WorkoutTemplate>.Filter.Eq(t => t.Visibility, LibraryVisibility.Public)
@@ -55,6 +56,12 @@ public class ExerciseWorkoutCopier(
         var moving = (await mongo.WorkoutTemplates.Find(filter)
             .Project(t => new OwnWorkoutUsage(t.ExternalId, t.Name, true))
             .ToListAsync(ct)).Select(w => new WithdrawnWorkout(w.WorkoutId, w.Name)).ToList();
+
+        // Sessions first: one that cannot be rewritten stops the change before any workout moved.
+        if (!await sessionUnlinker.MakeLinkingSessionsPrivateAsync(moving, exerciseId, ownerId, ct))
+        {
+            return false;
+        }
 
         var update = Builders<WorkoutTemplate>.Update
             .Set(t => t.Visibility, LibraryVisibility.Private)
@@ -68,6 +75,7 @@ public class ExerciseWorkoutCopier(
 
         await mongo.WorkoutTemplates.UpdateManyAsync(filter, update, cancellationToken: ct);
         await sessionUnlinker.UnlinkOtherCoachesSessionsAsync(moving, ownerId, WorkoutWithdrawal.MadePrivate, ct);
+        return true;
     }
 
     // Each workout is rewritten under its own Version guard and re-read up to three times when it moved.
@@ -120,8 +128,7 @@ public class ExerciseWorkoutCopier(
             return false;
         }
 
-        await SwapForCoachAsync(exercise, ownerId, copy, ct);
-        return true;
+        return await SwapForCoachAsync(exercise, ownerId, copy, ct);
     }
 
     // Every other coach's workout and session holding the exercise swaps the link for a copy (one
@@ -149,24 +156,40 @@ public class ExerciseWorkoutCopier(
 
             if (workouts.Count > 0)
             {
-                await SwapForCoachAsync(exercise, coachId, copy, ct);
-
-                await NotifyCoachAsync(coachId, exercise.Name, copy.CopyId,
-                    workouts.Select(w => (w.WorkoutId, w.Name)).ToList(),
-                    workouts.Where(w => w.IsPublic).Select(w => w.Name).ToList(),
-                    withdrawal, ct);
+                if (await SwapForCoachAsync(exercise, coachId, copy, ct))
+                {
+                    await NotifyCoachAsync(coachId, exercise.Name, copy.CopyId,
+                        workouts.Select(w => (w.WorkoutId, w.Name)).ToList(),
+                        workouts.Where(w => w.IsPublic).Select(w => w.Name).ToList(),
+                        withdrawal, ct);
+                }
+                else
+                {
+                    logger.LogWarning(
+                        "Some sessions of {CoachId} could not be made private, so their workouts kept exercise {ExerciseId}",
+                        coachId, exercise.ExternalId);
+                }
             }
 
             await sessionCopier.CopyIntoCoachSessionsAsync(exercise, coachId, copy, withdrawal, ct);
         }
     }
 
-    // The workouts that go from Public to Private run the workout trigger for the sessions linking them.
-    private async Task SwapForCoachAsync(Exercise exercise, Guid coachId, WorkoutExerciseCopy copy, CancellationToken ct)
+    // The workouts that go from Public to Private run the workout trigger for the sessions linking them:
+    // the coach's own Public sessions that link them but do not hold the exercise go Private first
+    // (false when one cannot be rewritten, before any workout moved), other coaches' sessions are unlinked.
+    private async Task<bool> SwapForCoachAsync(Exercise exercise, Guid coachId, WorkoutExerciseCopy copy, CancellationToken ct)
     {
         var movingToPrivate = (await FindOwnWorkoutsAsync(exercise.ExternalId, coachId, publicOnly: true, ct))
             .Select(w => new WithdrawnWorkout(w.WorkoutId, w.Name))
             .ToList();
+
+        // Catalog sessions stay Public, as in the session copier.
+        if (coachId != SystemUsers.AdminId
+            && !await sessionUnlinker.MakeLinkingSessionsPrivateAsync(movingToPrivate, exercise.ExternalId, coachId, ct))
+        {
+            return false;
+        }
 
         var coachFilter = Builders<WorkoutTemplate>.Filter.Eq(t => t.OwnerTrainerId, coachId)
             & Builders<WorkoutTemplate>.Filter.ElemMatch(
@@ -181,6 +204,7 @@ public class ExerciseWorkoutCopier(
         await SwapLinkForCopyAsync(coachFilter, exercise, copy, movedToPrivate: false, ct);
 
         await sessionUnlinker.UnlinkOtherCoachesSessionsAsync(movingToPrivate, coachId, WorkoutWithdrawal.MadePrivate, ct);
+        return true;
     }
 
     private async Task SwapLinkForCopyAsync(

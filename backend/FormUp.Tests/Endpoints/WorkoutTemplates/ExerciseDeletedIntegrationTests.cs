@@ -110,6 +110,29 @@ public class ExerciseDeletedIntegrationTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task MakeWorkoutsPrivate_OwnPublicSessionLinkingTheWorkoutWithoutTheExercise_GoesPrivateKeepingTheLink()
+    {
+        var me = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var shared = await WorkoutFixtures.CreateExerciseAsync(me.Http, "Shared", "Bench press", Ct);
+        var (workoutId, _, workoutName) = await WorkoutFixtures.CreateWorkoutAsync(
+            me.Http, "Public", [WorkoutFixtures.Row(shared, "Bench press", 1)], Ct);
+        var diverged = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, me.UserId, LibraryVisibility.Public, blockExerciseIds: [Guid.NewGuid()],
+            sourceWorkoutId: workoutId, sourceWorkoutName: workoutName, ct: Ct);
+
+        var response = await me.Http.DeleteAsync(DeleteUrl(shared, 1, "MakeWorkoutsPrivate"), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await LoadWorkoutAsync(workoutId)).Visibility.Should().Be(LibraryVisibility.Private);
+        var stored = await Mongo.SessionTemplates.Find(t => t.ExternalId == diverged.ExternalId).SingleAsync(Ct);
+        stored.Visibility.Should().Be(LibraryVisibility.Private);
+        stored.WorkoutSources.Single().SourceWorkoutId.Should().Be(workoutId);
+        var note = stored.Attention.Should().ContainSingle().Subject;
+        note.Reason.Should().Be(SessionAttentionReason.MadePrivate);
+        note.WorkoutName.Should().Be(workoutName);
+    }
+
+    [Fact]
     public async Task RemoveFromWorkouts_DropsRowsFromEveryOwnWorkout_AndDeletes()
     {
         var me = await TestActors.Trainer(factory).CreateAsync(Ct);

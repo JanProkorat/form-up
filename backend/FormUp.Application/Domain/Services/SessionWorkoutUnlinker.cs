@@ -67,6 +67,33 @@ public class SessionWorkoutUnlinker(
         return true;
     }
 
+    // One session linking two moving workouts goes Private on the first pass and drops out of the
+    // Public filter of the second, so it gets a single note.
+    /// <inheritdoc />
+    public async Task<bool> MakeLinkingSessionsPrivateAsync(
+        IReadOnlyCollection<WithdrawnWorkout> workouts, Guid exerciseId, Guid ownerId, CancellationToken ct)
+    {
+        foreach (var workout in workouts)
+        {
+            var filter = Builders<SessionTemplate>.Filter.Eq(t => t.OwnerId, ownerId)
+                & Builders<SessionTemplate>.Filter.Eq(t => t.Visibility, LibraryVisibility.Public)
+                & SessionTemplateRewriter.LinksAnyWorkout([workout.WorkoutId])
+                & Builders<SessionTemplate>.Filter.Not(SessionTemplateRewriter.HoldsExercise(exerciseId));
+
+            var sessionIds = await mongo.SessionTemplates.Find(filter)
+                .Project(t => t.ExternalId)
+                .ToListAsync(ct);
+
+            if (!await ResolveOwnSessionsAsync(
+                    sessionIds, workout, ownerId, PublicSessionResolution.MakeSessionsPrivate, WorkoutWithdrawal.MadePrivate, ct))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     // The catalog owner keeps its sessions Public and is not notified: nobody reads that inbox.
     /// <inheritdoc />
     public async Task UnlinkOtherCoachesSessionsAsync(
