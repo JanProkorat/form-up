@@ -1,15 +1,15 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import { changeUnverifiedEmail, classifyChangeEmailError } from '@/api/register';
 import type { ChangeEmailFailure, ChangedEmail } from '@/api/register';
-import { Button } from '@/components/Button';
-import { Input } from '@/components/Input';
+import { AuthField } from '@/components/AuthField';
+import { PasswordField } from '@/components/PasswordField';
 import { Text } from '@/components/Text';
+import { Button, Sheet } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -30,17 +30,14 @@ type ChangeEmailSheetProps = {
   onLimitReached: () => void;
 };
 
-export function ChangeEmailSheet({ visible, ...rest }: ChangeEmailSheetProps) {
+/** Change-email bottom sheet over the check-email screen (board ChangeEmail). */
+export function ChangeEmailSheet({ visible, onClose, ...rest }: ChangeEmailSheetProps) {
+  const { t } = useTranslation();
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={rest.onClose}
-    >
+    <Sheet visible={visible} title={t('changeEmail.title')} onClose={onClose}>
       <SheetContent {...rest} />
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -48,15 +45,14 @@ const EMAIL_FAILURES: ChangeEmailFailure[] = ['alreadyInUse', 'invalid'];
 
 function SheetContent({
   currentEmail,
-  onClose,
   onChanged,
   onAlreadyVerified,
   onLimitReached,
-}: Omit<ChangeEmailSheetProps, 'visible'>) {
+}: Omit<ChangeEmailSheetProps, 'visible' | 'onClose'>) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const styles = makeStyles(theme, insets);
+  const styles = makeStyles(theme);
+  const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -86,118 +82,65 @@ function SheetContent({
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <View
-        accessibilityViewIsModal
-        accessibilityLabel={t('changeEmail.title')}
-        style={styles.sheet}
-      >
-        <View style={styles.handle} />
-        <View style={styles.header}>
-          <Text variant="heading" accessibilityRole="header" style={styles.title}>
-            {t('changeEmail.title')}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={theme.spacing.xs}
-            onPress={onClose}
-            style={styles.cancel}
-          >
-            <Text variant="body" color="muted">
-              {t('changeEmail.cancel')}
-            </Text>
-          </Pressable>
-        </View>
-        <Text variant="label" color="muted" style={styles.explain}>
-          {t('changeEmail.explainStart')} <Text variant="labelStrong">{currentEmail}</Text>{' '}
-          {t('changeEmail.explainEnd')}
+    <View style={styles.content}>
+      <Text variant="mixSub" color="mu">
+        {t('changeEmail.explainStart')} <Text variant="mixSubStrong">{currentEmail}</Text>{' '}
+        {t('changeEmail.explainEnd')}
+      </Text>
+      <AuthField
+        label={t('changeEmail.newEmail')}
+        value={email}
+        onChangeText={(value) => {
+          setEmail(value);
+          if (mutation.isError) mutation.reset();
+        }}
+        invalid={failure !== null && EMAIL_FAILURES.includes(failure)}
+        autoFocus
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        textContentType="emailAddress"
+        maxLength={100}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+      />
+      <PasswordField
+        label={t('changeEmail.password')}
+        showLabel={t('changeEmail.showPassword')}
+        hideLabel={t('changeEmail.hidePassword')}
+        value={password}
+        onChangeText={(value) => {
+          setPassword(value);
+          if (mutation.isError) mutation.reset();
+        }}
+        invalid={failure === 'wrongPassword'}
+        inputRef={passwordRef}
+        maxLength={100}
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="send"
+        onSubmitEditing={submit}
+      />
+      {failure ? (
+        <Text variant="mixSub" color="redI" accessibilityRole="alert">
+          {t(`changeEmail.errors.${failure}`)}
         </Text>
-        <Input
-          label={t('changeEmail.newEmail')}
-          value={email}
-          onChangeText={(value) => {
-            setEmail(value);
-            if (mutation.isError) mutation.reset();
-          }}
-          invalid={failure !== null && EMAIL_FAILURES.includes(failure)}
-          autoFocus
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          textContentType="emailAddress"
-          maxLength={100}
-          returnKeyType="next"
-        />
-        <Input
-          label={t('changeEmail.password')}
-          value={password}
-          onChangeText={(value) => {
-            setPassword(value);
-            if (mutation.isError) mutation.reset();
-          }}
-          invalid={failure === 'wrongPassword'}
-          secureTextEntry
-          maxLength={100}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="current-password"
-          textContentType="password"
-          returnKeyType="send"
-          onSubmitEditing={submit}
-        />
-        <Button
-          label={t('changeEmail.submit')}
-          onPress={submit}
-          disabled={mutation.isPending || mutation.isSuccess || !canSubmit}
-        />
-        {failure ? (
-          <Text variant="label" color="error" accessibilityRole="alert">
-            {t(`changeEmail.errors.${failure}`)}
-          </Text>
-        ) : null}
-      </View>
-    </KeyboardAvoidingView>
+      ) : null}
+      <Button
+        label={t('changeEmail.submit')}
+        size="full"
+        onPress={submit}
+        disabled={mutation.isPending || mutation.isSuccess || !canSubmit}
+      />
+    </View>
   );
 }
 
-const makeStyles = (theme: Theme, insets: EdgeInsets) =>
+const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    root: {
-      flex: 1,
-      justifyContent: 'flex-end',
-      backgroundColor: theme.glass.sheet.backdrop[theme.scheme],
-    },
-    sheet: {
-      gap: theme.spacing.lg,
-      paddingTop: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xxl,
-      paddingBottom: Math.max(insets.bottom, theme.spacing.xl),
-      borderTopLeftRadius: theme.glass.sheet.radius,
-      borderTopRightRadius: theme.glass.sheet.radius,
-      backgroundColor: theme.colors.surface,
-    },
-    handle: {
-      alignSelf: 'center',
-      width: theme.glass.sheet.handleWidth,
-      height: theme.glass.sheet.handleHeight,
-      borderRadius: theme.radii.xs,
-      backgroundColor: theme.colors.lineStrong,
-    },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    title: {
-      flex: 1,
-    },
-    cancel: {
-      paddingHorizontal: theme.spacing.xxs,
-    },
-    explain: {
-      lineHeight: theme.typography.body.lineHeight,
+    content: {
+      gap: theme.spacing.md,
     },
   });
