@@ -1,47 +1,46 @@
 import { useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import type { ClientOwnPlanItem } from '@/api/generated';
-import { formatWhole } from '@/components/nutrition/meal/format';
+import type { ClientOwnPlanItem, FullPlanWeek } from '@/api/generated';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { formatRange, isoDay, localToday } from '@/components/nutrition/plan/model';
-import { PlansSection } from '@/components/nutrition/plans/PlansSection';
-import type { PlanListRow } from '@/components/nutrition/plans/PlansSection';
-import { groupNutritionPlans, planEnd, planWeeks } from '@/components/nutrition/plans/model';
-import { daysUntil } from '@/components/nutrition/upcoming/format';
+import { ScreenBar } from '@/components/nutrition/plan/ScreenBar';
+import { formatShortDate, isoDay, localToday } from '@/components/nutrition/plan/model';
+import { OtherPlans } from '@/components/nutrition/plans/OtherPlans';
+import type { OtherPlanRow } from '@/components/nutrition/plans/OtherPlans';
+import { PlanHero } from '@/components/nutrition/plans/PlanHero';
+import { PlanTimeline } from '@/components/nutrition/plans/PlanTimeline';
+import { groupNutritionPlans, planWeeks } from '@/components/nutrition/plans/model';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
+import { Card } from '@/components/ui';
 import { useClientPlans } from '@/hooks/useClientPlans';
+import { useCollaborations } from '@/hooks/useCollaborations';
+import { useFullNutritionPlan } from '@/hooks/useFullNutritionPlan';
 import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-/** "Mon 19 Oct" in the app language. */
-const formatStart = (language: string, iso: string): string =>
-  new Intl.DateTimeFormat(language, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${iso}T00:00:00Z`),
-  );
-
-/** "Your plans": the client's nutrition plans as Upcoming, Current and Past; a row opens that plan. */
+/** Plans: the running plan with its week timeline (overview merged), then the client's other plans. */
 export default function NutritionPlansScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const router = useRouter();
   const plans = useClientPlans();
+  const collaborations = useCollaborations();
   const language = i18n.language;
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/nutrition'));
+  const screenTitle = t('nutritionLibrary.plans.title');
 
   const today = localToday();
   const sections = useMemo(() => groupNutritionPlans(plans.data, today), [plans.data, today]);
 
   if (plans.isPending) {
-    return <PlanState kind="pending" onBack={goBack} />;
+    return <PlanState kind="pending" screenTitle={screenTitle} onBack={goBack} />;
   }
   if (isOfflineEmpty(plans)) {
-    return <PlanState kind="offline" onBack={goBack} />;
+    return <PlanState kind="offline" screenTitle={screenTitle} onBack={goBack} />;
   }
   if (showsError(plans)) {
     return (
@@ -49,57 +48,42 @@ export default function NutritionPlansScreen() {
         kind="error"
         title={t('nutritionPlan.error.title')}
         body={t('nutritionPlan.error.body')}
+        screenTitle={screenTitle}
         onBack={goBack}
         onRetry={() => void plans.refetch()}
       />
     );
   }
-  if (sections.upcoming.length + sections.current.length + sections.past.length === 0) {
+
+  const focus = sections.current[0] ?? sections.upcoming[0] ?? sections.past[0];
+  if (!focus) {
     return (
       <PlanState
         kind="empty"
         title={t('nutritionPlans.empty.title')}
         body={t('nutritionPlans.empty.body')}
+        screenTitle={screenTitle}
         onBack={goBack}
       />
     );
   }
 
-  const weeks = (plan: ClientOwnPlanItem) => t('nutritionUpcoming.weeks', { count: planWeeks(plan) });
-  const range = (plan: ClientOwnPlanItem) =>
-    formatRange(language, isoDay(plan.startDate), planEnd(plan));
-  const kcal = (plan: ClientOwnPlanItem) =>
-    plan.dailyKcal ? t('nutritionPlan.meal.kcal', { value: formatWhole(language, plan.dailyKcal) }) : undefined;
+  const nutritionist = (collaborations.data ?? []).find((entry) => entry.role?.includes('Nutritionist'));
+  const detailOf = (plan: ClientOwnPlanItem, kind: 'upcoming' | 'current' | 'past'): string =>
+    kind === 'upcoming'
+      ? t('nutritionLibrary.plans.from', { date: formatShortDate(language, isoDay(plan.startDate)) })
+      : kind === 'current'
+        ? t('nutritionLibrary.plans.running')
+        : t('nutritionLibrary.plans.finished');
+  const others: OtherPlanRow[] = [
+    ...sections.upcoming.map((plan) => ({ plan, kind: 'upcoming' as const })),
+    ...sections.current.map((plan) => ({ plan, kind: 'current' as const })),
+    ...sections.past.map((plan) => ({ plan, kind: 'past' as const })),
+  ]
+    .filter(({ plan }) => plan !== focus)
+    .map(({ plan, kind }) => ({ planId: plan.planId ?? '', title: plan.planName ?? '', detail: detailOf(plan, kind) }));
 
-  const upcoming: PlanListRow[] = sections.upcoming.map((plan) => ({
-    planId: plan.planId ?? '',
-    kind: 'future',
-    title: plan.planName ?? '',
-    subtitle: t('nutritionPlans.from', { date: formatStart(language, isoDay(plan.startDate)), weeks: weeks(plan) }),
-    detail: t('nutritionUpcoming.inDays', { count: daysUntil(isoDay(plan.startDate), today) }),
-    detailTone: 'accent',
-  }));
-  const current: PlanListRow[] = sections.current.map((plan) => ({
-    planId: plan.planId ?? '',
-    kind: 'current',
-    title: plan.planName ?? '',
-    subtitle: t('nutritionPlans.running', {
-      range: range(plan),
-      week: t('nutritionPlan.plan.weekOf', { week: plan.currentWeek ?? 1, total: planWeeks(plan) }),
-    }),
-    detail: kcal(plan),
-    detailTone: 'muted',
-  }));
-  const past: PlanListRow[] = sections.past.map((plan) => ({
-    planId: plan.planId ?? '',
-    kind: 'past',
-    title: plan.planName ?? '',
-    subtitle: t('nutritionPlans.range', { range: range(plan), weeks: weeks(plan) }),
-    detail: kcal(plan),
-    detailTone: 'muted',
-  }));
-
-  const open = (planId: string) => router.push({ pathname: '/nutrition/plan', params: { planId } });
+  const openPlan = (planId: string) => router.push({ pathname: '/nutrition/plan', params: { planId } });
 
   return (
     <Screen
@@ -109,23 +93,51 @@ export default function NutritionPlansScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <ScreenHeader
-        title={t('nutritionPlans.title')}
-        subtitle={t('today.areaBlocks.area.nutrition').toUpperCase()}
-        subtitleColor="nutritionInk"
-        backLabel={t('onboarding.back')}
-        onBack={goBack}
+      <ScreenBar title={screenTitle} backLabel={t('onboarding.back')} onBack={goBack} />
+      <PlanHero
+        planName={focus.planName ?? ''}
+        coachName={nutritionist?.professionalName}
+        dailyKcal={focus.dailyKcal}
+        currentWeek={focus.currentWeek}
+        totalWeeks={planWeeks(focus)}
       />
-      <PlansSection title={t('nutritionPlans.upcoming')} rows={upcoming} onOpen={open} />
-      <PlansSection title={t('nutritionPlans.current')} rows={current} onOpen={open} />
-      <PlansSection title={t('nutritionPlans.past')} rows={past} onOpen={open} />
+      <FocusTimeline planId={focus.planId ?? ''} />
+      <OtherPlans rows={others} onOpen={openPlan} />
     </Screen>
   );
+}
+
+/** The week timeline of the plan at the top; a plan that cannot be loaded leaves just the hero card. */
+function FocusTimeline({ planId }: { planId: string }) {
+  const theme = useTheme();
+  const styles = makeStyles(theme);
+  const router = useRouter();
+  const plan = useFullNutritionPlan(planId);
+
+  if (plan.isPending) {
+    return (
+      <Card padded style={styles.pending}>
+        <ActivityIndicator color={theme.colors.ink} />
+      </Card>
+    );
+  }
+  if (!plan.data) return null;
+
+  const openWeek = (week: FullPlanWeek) =>
+    router.push({
+      pathname: '/nutrition/plan/week/[weekNumber]',
+      params: { weekNumber: String(week.weekNumber ?? 1), planId },
+    });
+  return <PlanTimeline plan={plan.data} onOpenWeek={openWeek} />;
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     content: {
-      gap: theme.spacing.md,
+      gap: theme.spacing.lg,
+    },
+    pending: {
+      alignItems: 'center',
+      paddingVertical: theme.spacing.huge,
     },
   });
