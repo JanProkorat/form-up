@@ -25,10 +25,10 @@ export function MonthSection({ month, onOpen }: MonthSectionProps) {
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
-        <Text variant="link" accessibilityRole="header">
+        <Text variant="mixSectionLabel" color="mu" accessibilityRole="header" style={styles.upper}>
           {monthLabel(language, month.yearMonth)}
         </Text>
-        <Text variant="caption" color="muted">
+        <Text variant="mixSub" color="mu">
           {t('photos.count', { count: month.photos.length })}
         </Text>
       </View>
@@ -73,9 +73,12 @@ const makeStyles = (theme: Theme) =>
     },
     thumb: {
       aspectRatio: 3 / 4,
-      borderRadius: theme.radii.md,
+      borderRadius: theme.radii.mixCard,
       overflow: 'hidden',
-      backgroundColor: theme.colors.field,
+      backgroundColor: theme.colors.soft,
+    },
+    upper: {
+      textTransform: 'uppercase',
     },
     image: {
       flex: 1,

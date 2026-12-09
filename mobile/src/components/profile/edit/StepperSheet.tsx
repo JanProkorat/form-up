@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { Stepper } from '@/components/onboarding/Stepper';
 import { SheetCancel, SheetFrame } from '@/components/profile/edit/SheetFrame';
+import { Button, Stepper } from '@/components/ui';
 
 type StepperSheetProps = {
   visible: boolean;
@@ -22,7 +21,7 @@ type StepperSheetProps = {
   onClose: () => void;
 };
 
-/** Bottom sheet with the onboarding stepper, for a number changed in small steps. */
+/** Number sheet (board EditNumberSheet): big minus / number / plus and a Done button. */
 export function StepperSheet({ visible, ...rest }: StepperSheetProps) {
   // A fresh content tree per opening, so the stepper starts from the current value.
   return visible ? <OpenSheet {...rest} /> : null;
@@ -46,18 +45,18 @@ function OpenSheet({
   const clamp = (next: number) => Math.min(max, Math.max(min, normalize(next)));
 
   return (
-    <SheetFrame visible title={title} onClose={onClose} action={<SheetCancel onPress={onClose} />}>
+    <SheetFrame visible title={title} dismissOnBackdrop onClose={onClose} action={<SheetCancel onPress={onClose} />}>
       <Stepper
-        label={title}
-        display={String(draft)}
+        value={draft}
         unit={unit}
-        canDecrease={draft > min}
-        canIncrease={draft < max}
-        onDecrease={() => setDraft(clamp(draft - step))}
-        onIncrease={() => setDraft(clamp(draft + step))}
+        canDecrement={draft > min}
+        canIncrement={draft < max}
+        onDecrement={() => setDraft(clamp(draft - step))}
+        onIncrement={() => setDraft(clamp(draft + step))}
       />
       <Button
         label={t('onboarding.sheet.done')}
+        size="full"
         onPress={() => {
           onSave(draft);
           onClose();

@@ -1,5 +1,9 @@
 import { api } from '@/api/client';
-import type { MyCheckInHistoryItem, MyCheckInScheduleItem } from '@/api/generated';
+import type {
+  GetClientResponseByIdResponse,
+  MyCheckInHistoryItem,
+  MyCheckInScheduleItem,
+} from '@/api/generated';
 
 export type CheckInHistoryItem = MyCheckInHistoryItem;
 
@@ -31,6 +35,16 @@ export function isCheckInReminderType(type: unknown): boolean {
 export async function fetchCheckInSchedule(signal?: AbortSignal): Promise<CheckInScheduleItem[]> {
   const response = await api.getMyCheckInScheduleEndpoint(signal);
   return response.items ?? [];
+}
+
+/** The answers of one submitted check-in; a history item's id is the response id. */
+export type CheckInAnswers = GetClientResponseByIdResponse;
+
+export const checkInAnswersQueryKey = (responseId: string) => [...CHECK_IN_QUERY_KEY, 'answers', responseId] as const;
+
+/** GET /client/questionnaire/response/{responseId}: the client's own submitted answers. */
+export function fetchCheckInAnswers(responseId: string, signal?: AbortSignal): Promise<CheckInAnswers> {
+  return api.getClientResponseByIdEndpoint(responseId, signal);
 }
 
 /** One page of GET /client/weekly-check-ins/history. */

@@ -2581,5 +2581,55 @@
         "cardMeta_other": "{{count}} new · day {{day}} of {{total}} · today at {{time}}"
       }
     }
+  },
+  "mixProfile": {
+    "title": "Profile",
+    "requestsCount": "{{count}} open",
+    "kg": "kg",
+    "save": "Save",
+    "personal": "Personal",
+    "rows": {
+      "journey": "Journey",
+      "body": "Body",
+      "photos": "Photos",
+      "checkIns": "Check-ins",
+      "requests": "Requests"
+    },
+    "allergies": {
+      "hint": "Tap everything you avoid.",
+      "somethingElse": "Something else",
+      "addLabel": "Add something else",
+      "placeholder": "Type and press return"
+    },
+    "journey": {
+      "now": "Now",
+      "summary": "Summary"
+    },
+    "summary": {
+      "title": "Plan summary",
+      "weekByWeek": "Week by week",
+      "mealsEaten": "Meals eaten",
+      "weekShort": "W{{number}}",
+      "noMeals": "no planned meals"
+    },
+    "log": {
+      "title": "Log",
+      "weight": "Weight",
+      "photo": "Photo",
+      "food": "Food"
+    },
+    "answers": {
+      "title": "Check-in",
+      "submitted": "Submitted {{date}}",
+      "noAnswer": "No answer",
+      "notFound": {
+        "title": "Check-in not found",
+        "body": "This check-in does not exist or is not yours."
+      },
+      "error": {
+        "title": "Could not load the check-in",
+        "body": "Check your connection and try again."
+      }
+    }
   }
 }

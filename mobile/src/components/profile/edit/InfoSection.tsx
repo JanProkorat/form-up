@@ -15,22 +15,23 @@ import {
 import { DATE_OF_BIRTH_AGE, formatDateOnly, parseDateOnly, roundHeight } from '@/api/onboardingAnswers';
 import type { AnswerError, AnswerField, EditableAnswers } from '@/api/onboardingAnswers';
 import { ChipSheet } from '@/components/onboarding/ChipSheet';
-import { allergyNames } from '@/components/profile/aboutMe';
+import { AllergiesSheet } from '@/components/profile/edit/AllergiesSheet';
 import { ChoiceSheet } from '@/components/profile/edit/ChoiceSheet';
 import { DateOfBirthSheet, openDateOfBirthDialog } from '@/components/profile/edit/DateOfBirthSheet';
 import { DietSheet } from '@/components/profile/edit/DietSheet';
+import { InfoGroup } from '@/components/profile/edit/InfoGroup';
 import { InfoRow } from '@/components/profile/edit/InfoRow';
 import { SegmentedSheet } from '@/components/profile/edit/SegmentedSheet';
 import { StepperSheet } from '@/components/profile/edit/StepperSheet';
 import { StressSheet } from '@/components/profile/edit/StressSheet';
 import { WeightSheet } from '@/components/profile/edit/WeightSheet';
-import { ListCard } from '@/components/profile/ListCard';
-import { SectionHeader } from '@/components/profile/SectionHeader';
+import { parseAllergies } from '@/components/profile/edit/allergies';
 import { Text } from '@/components/Text';
+import { AllergenTag } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-const LIST_FIELDS = ['activities', 'injuries', 'allergies', 'dislikes', 'habits'] as const;
+const LIST_FIELDS = ['activities', 'injuries', 'dislikes', 'habits'] as const;
 type ListField = (typeof LIST_FIELDS)[number];
 
 /** Where the steppers start when an answer has no value yet. */
@@ -76,10 +77,11 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
   const listValue = (items: string[]): string | null => (items.length > 0 ? items.join(', ') : null);
   const listField = (field: ListField) => ({
     label: t(`editProfile.info.${field}`),
-    value: listValue(field === 'allergies' ? allergyNames(t, answers.allergies) : answers[field]),
+    value: listValue(answers[field]),
     error: errorText(field),
     onPress: () => setOpen(field),
   });
+  const allergyDraft = parseAllergies(answers.allergies);
   const perWeek = (days: number) => t('editProfile.info.perWeekValue', { count: days });
   const number = (value: number) =>
     new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(value);
@@ -107,17 +109,15 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
   return (
     <View style={styles.root}>
       <View style={styles.intro}>
-        <Text variant="subtitle" accessibilityRole="header">
+        <Text variant="mixDl" accessibilityRole="header">
           {t('editProfile.info.title')}
         </Text>
-        <Text variant="label" color="muted">
+        <Text variant="mixSub" color="mu">
           {t('editProfile.info.subtitle')}
         </Text>
       </View>
 
-      <View style={styles.group}>
-        <SectionHeader title={t('editProfile.info.aboutSection')} />
-        <ListCard>
+      <InfoGroup title={t('editProfile.info.aboutSection')}>
           <InfoRow
             label={t('editProfile.info.dateOfBirth')}
             value={dateOfBirthValue}
@@ -139,12 +139,9 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
             error={errorText('heightCm')}
             onPress={() => setOpen('heightCm')}
           />
-        </ListCard>
-      </View>
+        </InfoGroup>
 
-      <View style={styles.group}>
-        <SectionHeader title={t('editProfile.info.goalSection')} />
-        <ListCard>
+      <InfoGroup title={t('editProfile.info.goalSection')}>
           <InfoRow
             label={t('editProfile.info.goal')}
             value={answers.goal ? t(`profile.goals.${answers.goal}`) : null}
@@ -160,12 +157,9 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
             error={errorText('targetWeightKg')}
             onPress={() => setOpen('targetWeightKg')}
           />
-        </ListCard>
-      </View>
+        </InfoGroup>
 
-      <View style={styles.group}>
-        <SectionHeader title={t('editProfile.info.trainingSection')} />
-        <ListCard>
+      <InfoGroup title={t('editProfile.info.trainingSection')}>
           <InfoRow
             label={t('editProfile.info.currentFrequency')}
             value={
@@ -187,12 +181,9 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
           />
           <InfoRow {...listField('activities')} />
           <InfoRow {...listField('injuries')} />
-        </ListCard>
-      </View>
+        </InfoGroup>
 
-      <View style={styles.group}>
-        <SectionHeader title={t('editProfile.info.lifestyleSection')} />
-        <ListCard>
+      <InfoGroup title={t('editProfile.info.lifestyleSection')}>
           <InfoRow
             label={t('editProfile.info.job')}
             value={answers.jobType ? t(`onboarding.lifestyle.work.${answers.jobType}.title`) : null}
@@ -221,12 +212,9 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
             error={errorText('stressLevel')}
             onPress={() => setOpen('stressLevel')}
           />
-        </ListCard>
-      </View>
+        </InfoGroup>
 
-      <View style={styles.group}>
-        <SectionHeader title={t('editProfile.info.eatingSection')} />
-        <ListCard>
+      <InfoGroup title={t('editProfile.info.eatingSection')}>
           <InfoRow
             label={t('editProfile.info.meals')}
             value={answers.mealsPerDay ? t(`onboarding.eating.meals.${answers.mealsPerDay}`) : null}
@@ -241,11 +229,29 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
             }
             onPress={() => setOpen('diets')}
           />
-          <InfoRow {...listField('allergies')} />
+          <InfoRow
+            label={t('editProfile.info.allergies')}
+            value={listValue(answers.allergies)}
+            valueNode={
+              allergyDraft.selected.length + allergyDraft.extras.length > 0 ? (
+                <View style={styles.tags}>
+                  {allergyDraft.selected.map((allergen) => (
+                    <AllergenTag key={allergen} value={allergen} />
+                  ))}
+                  {allergyDraft.extras.map((entry) => (
+                    <Text key={entry} variant="mixTag" color="mu">
+                      {entry}
+                    </Text>
+                  ))}
+                </View>
+              ) : undefined
+            }
+            error={errorText('allergies')}
+            onPress={() => setOpen('allergies')}
+          />
           <InfoRow {...listField('dislikes')} />
           <InfoRow {...listField('habits')} />
-        </ListCard>
-      </View>
+        </InfoGroup>
 
       <DateOfBirthSheet
         visible={open === 'dateOfBirth'}
@@ -372,6 +378,12 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
         onSave={(diets) => onChange('diets', diets)}
         onClose={close}
       />
+      <AllergiesSheet
+        visible={open === 'allergies'}
+        items={answers.allergies}
+        onChange={(items) => onChange('allergies', items)}
+        onClose={close}
+      />
       {LIST_FIELDS.map((field) => (
         <ChipSheet
           key={field}
@@ -389,13 +401,18 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
-      gap: theme.spacing.xl,
+      gap: theme.spacing.md,
     },
     intro: {
       gap: theme.spacing.xxs,
       paddingHorizontal: theme.spacing.xxs,
+      paddingTop: theme.spacing.xs,
     },
-    group: {
-      gap: theme.spacing.snug,
+    tags: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-end',
+      alignItems: 'center',
+      gap: theme.spacing.xxs,
     },
   });
