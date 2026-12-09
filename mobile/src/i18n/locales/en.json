@@ -1376,6 +1376,135 @@
       }
     }
   },
+  "training": {
+    "back": "Back",
+    "retry": "Try again",
+    "more": "Full plan and history",
+    "error": {
+      "title": "Couldn't load your training",
+      "body": "Check your connection and try again."
+    },
+    "empty": {
+      "title": "No training plan yet",
+      "body": "When your trainer publishes a plan, your sessions show up here."
+    },
+    "notFound": {
+      "title": "Not found",
+      "body": "This session or workout isn't available any more."
+    },
+    "errors": {
+      "title": "Couldn't continue",
+      "notFound": "This session isn't in your plan any more.",
+      "forbidden": "You can't start this session. The plan may have ended.",
+      "locked": "Your trainer is editing this session. Try again in a moment.",
+      "alreadyCompleted": "This workout is already finished.",
+      "other": "Something went wrong. Check your connection and try again."
+    },
+    "today": {
+      "label": "Today · {{kind}}",
+      "restTitle": "Rest day",
+      "restBody": "Nothing planned for today."
+    },
+    "kind": {
+      "strength": "strength",
+      "mixed": "mixed",
+      "forTime": "for time",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "format": {
+      "standard": "Sets & reps",
+      "forTime": "For time",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata",
+      "withMinutes": "{{name}} · {{minutes}} min"
+    },
+    "units": {
+      "min": "min",
+      "exercises_one": "exercise",
+      "exercises_other": "exercises",
+      "sets_one": "set",
+      "sets_other": "sets",
+      "tonnes": "tonnes"
+    },
+    "weekdays": {
+      "letter": { "1": "M", "2": "T", "3": "W", "4": "T", "5": "F", "6": "S", "7": "S" },
+      "short": { "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" }
+    },
+    "week": {
+      "stripLabel": "This week, Monday to Sunday",
+      "thisWeek": "This week",
+      "of": "Week {{week}} of {{total}}",
+      "done": "done"
+    },
+    "session": {
+      "exercises": "Exercises",
+      "locked": "Your trainer is editing this session. You can start once they're done.",
+      "readOnly": "This plan has ended, so you can look but not start.",
+      "start": "Start workout"
+    },
+    "live": {
+      "measure": { "reps": "reps", "seconds": "seconds", "meters": "meters" },
+      "position": "{{current}} of {{total}}",
+      "set": "set",
+      "kg": "kg",
+      "next": "Next · {{name}}",
+      "lastExercise": "Last exercise",
+      "logSet": "Log set",
+      "left": "left",
+      "round": "Round {{current}} / {{total}}",
+      "work": "Work",
+      "rest": "Rest",
+      "done": "Done",
+      "elapsed": "elapsed",
+      "cap": "Cap {{time}}",
+      "rounds": "rounds",
+      "eachRound": "Each round",
+      "finish": "Finish",
+      "end": "End workout",
+      "pause": "Pause",
+      "resume": "Resume",
+      "endTitle": "End workout?",
+      "endLogged": "What you've logged so far is kept and you'll see your summary.",
+      "endNothing": "You haven't logged anything yet, so this workout won't be saved.",
+      "endConfirm": "End workout",
+      "keepGoing": "Keep going",
+      "emptyTitle": "Nothing to do here",
+      "emptyBody": "This session has no exercises yet."
+    },
+    "summary": {
+      "title": "Workout",
+      "done": "Done",
+      "week": "Week {{week}}",
+      "records": "Personal record",
+      "noteFor": "Note for {{name}}",
+      "note": "Note for your trainer",
+      "noteFailed": "Your note wasn't saved. Try again, or clear the note to finish without it.",
+      "finish": "Done"
+    },
+    "plan": {
+      "title": "Full plan",
+      "notFoundTitle": "Plan not found",
+      "notFoundBody": "This plan isn't available any more.",
+      "tabPlan": "Plan",
+      "tabHistory": "History",
+      "ends": "ends {{date}}",
+      "ofWeeks": "/ {{total}}\nweeks",
+      "week": "Week {{week}}",
+      "weeks": "Weeks {{from}}–{{to}}",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "preparing": "preparing"
+    },
+    "history": {
+      "empty": "No finished workouts yet.",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "record": "personal record"
+    }
+  },
   "nutritionUpcoming": {
     "published": "published your plan",
     "title": "Your plan starts {{when}}",
