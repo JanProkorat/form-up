@@ -390,10 +390,14 @@ export function fetchWeekPlan(signal?: AbortSignal): Promise<GetWeekPlanResponse
 /** The server rejects an off-plan amount above this. */
 export const OFF_PLAN_MAX_GRAMS = 10000;
 
-/** Logs a food eaten outside the plan today (POST /client/nutrition/log/off-plan-foods). */
-export function addOffPlanFood(foodExternalId: string, amountGrams: number): Promise<AddOffPlanFoodResponse> {
-  return api.addOffPlanFoodEndpoint({ foodExternalId, amountGrams });
+/** Logs a food eaten outside the plan today (POST /client/nutrition/log/off-plan-foods); `mealId` links it to a plan meal. */
+export function addOffPlanFood(foodExternalId: string, amountGrams: number, mealId?: string): Promise<AddOffPlanFoodResponse> {
+  return api.addOffPlanFoodEndpoint({ foodExternalId, amountGrams, mealId });
 }
+
+/** Error codes the server sends when a meal, or its whole day, can no longer be changed. */
+export const MEAL_LOCKED = 'MEAL_LOCKED';
+export const PAST_DAY_LOCKED = 'PAST_DAY_LOCKED';
 
 /** Removes an off-plan entry of today (DELETE /client/nutrition/log/off-plan-foods/{entryId}). */
 export function removeOffPlanFood(entryId: string): Promise<void> {

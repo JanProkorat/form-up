@@ -163,13 +163,13 @@ export function MealRow({
           <SymbolView
             name={expanded ? 'chevron.up' : 'chevron.down'}
             weight="semibold"
-            tintColor={theme.colors.muted}
+            tintColor={theme.colors.mu}
             size={theme.sizes.mealChevron}
           />
           <View style={styles.titles}>
             <View style={styles.titleLine}>
-              <Text variant="bodyStrong">{kindLabel}</Text>
-              <Text variant="label" color="muted">
+              <Text variant="mixCardTitle">{kindLabel}</Text>
+              <Text variant="mixSub" color="mu">
                 {t('nutritionPlan.meal.kcal', { value: kcal })}
               </Text>
               {note && !expanded ? (
@@ -182,7 +182,7 @@ export function MealRow({
                 />
               ) : null}
               {partialCount ? (
-                <Text variant="label" color="nutritionInk" numberOfLines={1}>
+                <Text variant="mixSub" color="gI" numberOfLines={1}>
                   {t('nutritionPlan.meal.partial', { done: eatenCount, count: items.length })}
                 </Text>
               ) : null}
@@ -191,13 +191,13 @@ export function MealRow({
               <PendingMark />
             ) : !expanded && firstItem ? (
               <View style={styles.preview}>
-                <Text variant="label" color="muted" numberOfLines={1} style={styles.previewName}>
+                <Text variant="mixSub" color="mu" numberOfLines={1} style={styles.previewName}>
                   {firstItem.name}
                 </Text>
                 {more > 0 ? (
                   <Text
-                    variant="labelStrong"
-                    color="muted"
+                    variant="mixSubStrong"
+                    color="mu"
                     accessibilityLabel={t('nutritionPlan.meal.more', { count: more })}
                   >
                     {`+${more}`}
@@ -232,17 +232,17 @@ export function MealRow({
             {items.map((item) => {
               const content = (
                 <>
-                  <Text variant="body" numberOfLines={2} style={styles.itemName}>
+                  <Text variant="mixBody" numberOfLines={2} style={styles.itemName}>
                     {item.name}
                   </Text>
-                  <Text variant="label" color="muted" style={styles.itemAmount}>
+                  <Text variant="mixSub" color="mu" style={styles.itemAmount}>
                     {item.amount}
                   </Text>
                   {item.onPress ? (
                     <SymbolView
                       name="chevron.right"
                       weight="medium"
-                      tintColor={theme.colors.muted}
+                      tintColor={theme.colors.mu}
                       size={theme.sizes.mealItemChevron}
                     />
                   ) : null}
@@ -311,7 +311,7 @@ const makeStyles = (theme: Theme) =>
     },
     divider: {
       borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.lineStrong,
+      borderTopColor: theme.colors.line,
     },
     header: {
       flexDirection: 'row',
@@ -393,6 +393,6 @@ const makeStyles = (theme: Theme) =>
       width: theme.sizes.mealThumb,
       height: theme.sizes.mealThumb,
       borderRadius: theme.radii.sm,
-      backgroundColor: theme.colors.field,
+      backgroundColor: theme.colors.soft,
     },
   });

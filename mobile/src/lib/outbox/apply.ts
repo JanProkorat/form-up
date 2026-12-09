@@ -100,6 +100,7 @@ export function applyOffPlanAdded(
     amountGrams: payload.amountGrams,
     ...eaten,
     loggedAt: occurredAt,
+    mealId: payload.mealId,
   };
   return shiftTotals({ ...log, offPlanFoods: [...rows, row] }, eaten, 1);
 }

@@ -1,10 +1,10 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import { formatShortDate, localToday } from '@/components/nutrition/plan/model';
-import { SheetFrame } from '@/components/profile/edit/SheetFrame';
 import { Text } from '@/components/Text';
+import { Button, Sheet } from '@/components/ui';
 import { coveredCollaborations } from '@/components/today/collaborationRoles';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import type { DroppedEntry, EntryLabel, SyncConflict } from '@/lib/outbox/types';
@@ -32,17 +32,17 @@ function NoticeRow({ tone, title, body, first }: NoticeRowProps) {
 
   return (
     <View accessible accessibilityLabel={`${title}. ${body}`} style={[styles.row, !first && styles.divider]}>
-      <View style={[styles.badge, caution ? styles.badgeCaution : styles.badgeInfo]}>
+      <View style={[styles.badge, caution && styles.badgeCaution]}>
         <SymbolView
-          name={caution ? 'exclamationmark.triangle' : 'info.circle'}
+          name={caution ? 'flag' : 'arrow.triangle.2.circlepath'}
           weight="medium"
-          tintColor={caution ? theme.colors.cautionInk : theme.colors.ink2}
+          tintColor={caution ? theme.colors.rI : theme.colors.ink}
           size={theme.sizes.noticeGlyph}
         />
       </View>
       <View style={styles.copy}>
-        <Text variant="bodyStrong">{title}</Text>
-        <Text variant="label" color="muted">
+        <Text variant="mixRowTitle">{title}</Text>
+        <Text variant="mixSub" color="mu">
           {body}
         </Text>
       </View>
@@ -120,15 +120,10 @@ export function SyncNoticeSheet({ visible, onClose, onAcknowledge }: SyncNoticeS
   const hasConflicts = conflicts.length > 0;
 
   return (
-    <SheetFrame
-      visible={visible}
-      title={hasConflicts ? t('offlineSync.title') : t('offlineSync.titleDropped')}
-      dismissOnBackdrop
-      onClose={onClose}
-    >
+    <Sheet visible={visible} title={hasConflicts ? t('offlineSync.title') : t('offlineSync.titleDropped')} onClose={onClose}>
       <View style={styles.body}>
         {hasConflicts ? (
-          <Text variant="bodySmall" color="muted">
+          <Text variant="mixBody" color="mu">
             {t('offlineSync.subtitle', { who })}
           </Text>
         ) : null}
@@ -137,16 +132,9 @@ export function SyncNoticeSheet({ visible, onClose, onAcknowledge }: SyncNoticeS
             <NoticeRow key={row.key} tone={row.tone} title={row.title} body={row.body} first={index === 0} />
           ))}
         </ScrollView>
+        <Button label={t('offlineSync.gotIt')} variant="ink" size="full" onPress={onAcknowledge} />
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('offlineSync.gotIt')}
-        onPress={onAcknowledge}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-      >
-        <Text variant="bodyStrong">{t('offlineSync.gotIt')}</Text>
-      </Pressable>
-    </SheetFrame>
+    </Sheet>
   );
 }
 
@@ -167,35 +155,23 @@ const makeStyles = (theme: Theme) =>
     divider: {
       paddingTop: theme.spacing.md,
       borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.lineStrong,
+      borderTopColor: theme.colors.line,
     },
     badge: {
-      width: theme.sizes.noticeIcon,
-      height: theme.sizes.noticeIcon,
+      width: theme.sizes.mixIconTile,
+      height: theme.sizes.mixIconTile,
       flexShrink: 0,
-      borderRadius: theme.radii.pill,
+      borderRadius: theme.radii.field,
       alignItems: 'center',
       justifyContent: 'center',
-    },
-    badgeInfo: {
-      backgroundColor: theme.colors.tabSelected,
+      backgroundColor: theme.colors.soft,
     },
     badgeCaution: {
-      backgroundColor: theme.colors.cautionSoft,
+      backgroundColor: theme.colors.rT,
     },
     copy: {
       flex: 1,
       minWidth: 0,
       gap: theme.spacing.hair,
-    },
-    button: {
-      height: theme.sizes.buttonMedium,
-      borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.tabSelected,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    pressed: {
-      opacity: theme.opacity.pressed,
     },
   });

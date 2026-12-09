@@ -1962,6 +1962,100 @@
       }
     }
   },
+  "nutritionDay": {
+    "macroLetter": {
+      "protein": "P",
+      "carbs": "C",
+      "fat": "F",
+      "fiber": "Fb"
+    },
+    "menu": {
+      "open": "More",
+      "plans": "Plans",
+      "recipes": "Recipes",
+      "shopping": "Shopping list"
+    },
+    "strip": {
+      "done": "{{day}}, all meals eaten",
+      "today": "{{day}}, today"
+    },
+    "tab": {
+      "kcalLeft": "kcal left",
+      "kcalEaten": "kcal eaten",
+      "kcalPlanned": "kcal planned",
+      "headToday": "Today · {{done}} of {{total}} eaten",
+      "headDay": "{{day}} · {{done}} of {{total}} eaten",
+      "headFuture": "{{day}} · {{count}} meals",
+      "headFuture_one": "{{day}} · {{count}} meal",
+      "now": "Now",
+      "half": "Half",
+      "missed": "Missed",
+      "addFood": "Add food"
+    },
+    "note": {
+      "from": "{{name}}'s note",
+      "generic": "Note from your nutritionist"
+    },
+    "errors": {
+      "locked": "This meal can no longer be changed.",
+      "remove": "Could not remove the food. Please try again."
+    },
+    "meal": {
+      "metaTime": "{{day}} · {{time}} · {{done}} of {{total}} eaten",
+      "meta": "{{day}} · {{done}} of {{total}} eaten",
+      "items": "Foods",
+      "outside": "Outside the plan",
+      "ateAll": "Ate it all",
+      "addFood": "Add food to {{meal}}",
+      "photos": "Photos",
+      "removeFood": "Remove {{name}}",
+      "tick": "Mark {{name}} as eaten",
+      "untick": "{{name}} eaten, tap to undo",
+      "notFoundTitle": "Meal not found",
+      "notFoundBody": "This meal is no longer in your plan."
+    },
+    "addFood": {
+      "title": "Add food",
+      "meal": "Meal",
+      "recent": "Recent",
+      "searchOpen": "Search foods",
+      "searchClose": "Close search",
+      "eyebrowMeal": "To {{meal}} · {{kcal}} kcal / 100 g",
+      "eyebrowOutside": "Outside the plan · {{kcal}} kcal / 100 g",
+      "add": "Add",
+      "error": "Could not add the food. Please try again.",
+      "noMeal": "Outside the plan"
+    },
+    "food": {
+      "inPlan": "In your plan",
+      "title": "Food",
+      "inRecipe_one": "In {{recipe}} · {{count}} portion",
+      "inRecipe_other": "In {{recipe}} · {{count}} portions"
+    },
+    "noCoach": {
+      "steps": {
+        "find": "Choose one",
+        "request": "They reply",
+        "plan": "Your plan"
+      },
+      "eyebrow": {
+        "none": "No nutritionist yet",
+        "pending": "Request sent",
+        "linked": "Nutritionist linked"
+      },
+      "none": {
+        "title": "Meals made for you"
+      },
+      "pending": {
+        "title": "Waiting for a reply"
+      },
+      "linked": {
+        "title": "Your plan is being prepared",
+        "body": "{{name}} is putting your nutrition plan together. It shows up here as soon as it is published.",
+        "bodyGeneric": "Your nutritionist is putting your nutrition plan together. It shows up here as soon as it is published."
+      }
+    }
+  },
   "nutritionFood": {
     "per100": "Per 100 g",
     "suits": "Suits",

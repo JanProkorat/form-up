@@ -7,11 +7,13 @@ import { getErrorStatus } from '@/api/errors';
 import type { FoodSummary } from '@/api/generated';
 import { isNutritionId } from '@/api/nutrition';
 import { FoodFacts } from '@/components/nutrition/food/FoodFacts';
-import { FoodMacros } from '@/components/nutrition/food/FoodMacros';
+import { BowlBadge } from '@/components/nutrition/day/BowlBadge';
+import { MacroRow } from '@/components/nutrition/day/MacroRow';
 import { DetailLayout } from '@/components/nutrition/meal/DetailLayout';
 import { DetailState } from '@/components/nutrition/meal/DetailState';
 import { useMarkEatenFooter } from '@/components/nutrition/meal/MarkEatenButton';
 import { formatWhole, macrosOf, scaleMacros } from '@/components/nutrition/meal/format';
+import { DetailCard } from '@/components/nutrition/meal/DetailCard';
 import { Text } from '@/components/Text';
 import { useFoodDetail } from '@/hooks/useFoodDetail';
 import { isOfflineEmpty } from '@/lib/queryState';
@@ -29,7 +31,7 @@ const parseGrams = (value: string | undefined): number | undefined => {
 export default function FoodDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ foodId?: string; grams?: string; meal?: string; mealId?: string; itemId?: string }>();
+  const params = useLocalSearchParams<{ foodId?: string; grams?: string; meal?: string; mealId?: string; itemId?: string; recipeName?: string; servings?: string }>();
   const foodId = typeof params.foodId === 'string' ? params.foodId : '';
   const valid = isNutritionId(foodId);
   const query = useFoodDetail(foodId, valid);
@@ -56,6 +58,8 @@ export default function FoodDetailScreen() {
       mealKind={typeof params.meal === 'string' ? params.meal : undefined}
       mealId={typeof params.mealId === 'string' ? params.mealId : undefined}
       itemId={typeof params.itemId === 'string' ? params.itemId : undefined}
+      recipeName={typeof params.recipeName === 'string' && params.recipeName.trim() ? params.recipeName.trim() : undefined}
+      servings={typeof params.servings === 'string' && Number(params.servings) > 0 ? Number(params.servings) : undefined}
       onBack={goBack}
     />
   );
@@ -68,10 +72,13 @@ type FoodDetailContentProps = {
   /** The plan meal and item the food was opened from; present only from a row that can log today. */
   mealId?: string;
   itemId?: string;
+  /** Set when the food is an ingredient of a recipe: the recipe's name and its portion count. */
+  recipeName?: string;
+  servings?: number;
   onBack: () => void;
 };
 
-function FoodDetailContent({ food, grams, mealKind, mealId, itemId, onBack }: FoodDetailContentProps) {
+function FoodDetailContent({ food, grams, mealKind, mealId, itemId, recipeName, servings, onBack }: FoodDetailContentProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -80,6 +87,14 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, onBack }: Fo
   const used = grams === undefined ? undefined : scaleMacros(per100, grams / 100);
   const mealLabel = mealKind ? t(`nutritionMeal.kind.${mealKind}`, { defaultValue: '' }) : '';
   const markEaten = useMarkEatenFooter(mealId, itemId);
+  // Without a portion (library food, ingredient) the figures are per 100 g.
+  const shownGrams = grams ?? 100;
+  const shown = used ?? per100;
+  const eyebrow = grams === undefined
+    ? t('nutritionFood.per100')
+    : mealLabel
+      ? `${mealLabel} · ${t('nutritionDay.food.inPlan')}`
+      : t('nutritionDay.addFood.noMeal');
 
   return (
     <DetailLayout
@@ -87,29 +102,45 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, onBack }: Fo
       imageUri={food.imageUrl}
       backLabel={t('onboarding.back')}
       onBack={onBack}
+      title={t('nutritionDay.food.title')}
       footer={markEaten}
     >
+      <View style={styles.eyebrow}>
+        <BowlBadge />
+        <Text variant="mixSectionLabel" color="mu" style={styles.grow}>
+          {eyebrow}
+        </Text>
+      </View>
+
       <View style={styles.title}>
-        <Text variant="profileName" accessibilityRole="header">
+        {recipeName && servings !== undefined ? (
+          <Text variant="mixSectionLabel" color="mu">
+            {t('nutritionDay.food.inRecipe', { recipe: recipeName, count: servings })}
+          </Text>
+        ) : null}
+        <Text variant="mixH1" accessibilityRole="header">
           {foodSummaryName(food, language)}
         </Text>
       </View>
 
-      {used && grams !== undefined ? (
-        <View style={styles.used}>
-          <Text variant="labelStrong" color="nutritionInk" style={styles.usedLabel}>
-            {mealLabel ? t('nutritionFood.inMeal', { meal: mealLabel }) : t('nutritionFood.eaten')}
-          </Text>
-          <Text variant="bodyStrong">
-            {t('nutritionFood.usedAmount', {
-              grams: formatWhole(language, grams),
-              kcal: formatWhole(language, used.kcal),
-            })}
-          </Text>
+      <DetailCard>
+        <View style={styles.amount}>
+          <View style={styles.figure}>
+            <Text variant="mixNum">{formatWhole(language, shownGrams)}</Text>
+            <Text variant="mixSectionLabel" color="mu">
+              {t('nutritionTab.sheet.unit')}
+            </Text>
+          </View>
+          <View style={styles.figure}>
+            <Text variant="mixNum">{formatWhole(language, shown.kcal)}</Text>
+            <Text variant="mixSectionLabel" color="mu">
+              {t('nutritionMeal.macros.kcal')}
+            </Text>
+          </View>
         </View>
-      ) : null}
+      </DetailCard>
 
-      <FoodMacros per100={per100} />
+      <MacroRow macros={shown} />
       <FoodFacts food={food} />
     </DetailLayout>
   );
@@ -118,20 +149,27 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, onBack }: Fo
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     title: {
+      gap: theme.spacing.xs,
       paddingHorizontal: theme.spacing.xxs,
     },
-    used: {
+    eyebrow: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
       gap: theme.spacing.md,
-      paddingVertical: theme.spacing.md,
-      paddingHorizontal: theme.spacing.lg,
-      borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.nutritionSoft,
     },
-    usedLabel: {
+    grow: {
       flex: 1,
       minWidth: 0,
+    },
+    amount: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing.xs,
+    },
+    figure: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: theme.spacing.snug,
     },
   });

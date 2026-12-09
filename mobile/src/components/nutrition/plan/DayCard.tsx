@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { formatWhole } from '@/components/nutrition/meal/format';
 import type { Macros } from '@/components/nutrition/meal/format';
-import { MacroBadges } from '@/components/nutrition/plan/MacroBadges';
+import { MacroRow } from '@/components/nutrition/day/MacroRow';
 import { ProgressFill } from '@/components/ProgressFill';
 import { Text } from '@/components/Text';
 import { Card } from '@/components/ui';
@@ -63,7 +63,7 @@ export function DayCard({ title, eatenMeals, totalMeals, eaten, targetKcal, chil
         </View>
       ) : null}
 
-      <MacroBadges macros={eaten} />
+      <MacroRow macros={eaten} />
 
       <View style={styles.rows}>{children}</View>
     </Card>

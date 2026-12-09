@@ -12,6 +12,8 @@ export { GhostNumber } from './GhostNumber';
 export type { GhostNumberProps } from './GhostNumber';
 export { ListRow } from './ListRow';
 export type { ListRowProps } from './ListRow';
+export { MacroBadge } from './MacroBadge';
+export type { MacroBadgeKey, MacroBadgeProps } from './MacroBadge';
 export { OptionCard } from './OptionCard';
 export type { OptionCardProps } from './OptionCard';
 export { ProgressSegments } from './ProgressSegments';
