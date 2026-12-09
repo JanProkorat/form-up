@@ -101,6 +101,11 @@ public class SessionTemplateDetailResponse
     public List<SessionAttentionDto> Attention { get; set; } = [];
 
     /// <summary>
+    /// Number of the caller's plan templates and client plans that use this session; 0 when unused.
+    /// </summary>
+    public int UsedInPlanCount { get; set; }
+
+    /// <summary>
     /// When the template was created.
     /// </summary>
     public DateTime DateCreated { get; set; }
@@ -120,8 +125,9 @@ public class SessionTemplateDetailResponse
     /// </summary>
     /// <param name="template">The source session template document.</param>
     /// <param name="currentUserId">Id of the authenticated caller.</param>
+    /// <param name="usedInPlanCount">The caller's plan templates and client plans using this session; 0 for a new document.</param>
     /// <returns>A full detail response.</returns>
-    public static SessionTemplateDetailResponse FromDocument(SessionTemplate template, Guid currentUserId)
+    public static SessionTemplateDetailResponse FromDocument(SessionTemplate template, Guid currentUserId, int usedInPlanCount)
     {
         var isOwn = template.OwnerId == currentUserId;
 
@@ -144,6 +150,7 @@ public class SessionTemplateDetailResponse
             IsOwnedByCurrentUser = isOwn,
             ExerciseCopies = isOwn ? (template.ExerciseCopies ?? []).Select(SessionExerciseCopyDto.FromDocument).ToList() : [],
             Attention = isOwn ? (template.Attention ?? []).Select(SessionAttentionDto.FromDocument).ToList() : [],
+            UsedInPlanCount = usedInPlanCount,
             DateCreated = template.DateCreated,
             DateUpdated = template.DateUpdated,
             Version = template.Version

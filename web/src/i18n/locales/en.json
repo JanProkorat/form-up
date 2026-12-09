@@ -4613,6 +4613,9 @@
       "bodyParts": "Body parts",
       "time": "Time",
       "level": "Level",
+      "usedIn": "Used in",
+      "planCount_one": "{{count}} plan",
+      "planCount_other": "{{count}} plans",
       "actions": "Actions"
     },
     "content": {

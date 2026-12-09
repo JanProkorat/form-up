@@ -54,6 +54,10 @@ internal sealed class GetSessionTemplateEndpoint(IMongoContext mongo)
             return;
         }
 
-        await Send.OkAsync(SessionTemplateDetailResponse.FromDocument(template, trainerId), ct);
+        var usage = await SessionTemplateUsage.LoadCallerUsageAsync(mongo, trainerId, [template.ExternalId], ct);
+
+        await Send.OkAsync(
+            SessionTemplateDetailResponse.FromDocument(template, trainerId, usage.GetValueOrDefault(template.ExternalId)),
+            ct);
     }
 }

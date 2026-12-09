@@ -45,7 +45,10 @@ describe('SessionsPage', () => {
     expect(screen.getByRole('button', { name: 'All · 24' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'My library · 15' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Public · 9' })).toBeInTheDocument();
-    expect(screen.queryByRole('columnheader', { name: /used in/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Used in' })).toBeInTheDocument();
+    expect(session.getByText('3 plans')).toBeInTheDocument();
+    const unusedRow = screen.getByRole('link', { name: 'Engine day' }).closest('tr') as HTMLElement;
+    expect(within(unusedRow).getByText('—')).toBeInTheDocument();
   });
 
   it('marks only the sessions that need attention', async () => {

@@ -4773,6 +4773,11 @@
       "bodyParts": "Partie",
       "time": "Čas",
       "level": "Úroveň",
+      "usedIn": "Použito v",
+      "planCount_one": "{{count}} plán",
+      "planCount_few": "{{count}} plány",
+      "planCount_many": "{{count}} plánu",
+      "planCount_other": "{{count}} plánů",
       "actions": "Akce"
     },
     "content": {

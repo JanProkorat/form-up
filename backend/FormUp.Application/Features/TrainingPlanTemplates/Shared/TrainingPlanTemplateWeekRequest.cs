@@ -77,6 +77,11 @@ public class TemplateSessionRequest
     public WodConfig? FormatConfig { get; set; }
 
     /// <summary>
+    /// Id of the library session this one was copied from. Informational; not checked.
+    /// </summary>
+    public Guid? SourceSessionTemplateId { get; set; }
+
+    /// <summary>
     /// Ordered workouts in this session. Each workout contains its own exercises.
     /// </summary>
     public List<TemplateWorkoutRequest> Workouts { get; set; } = [];

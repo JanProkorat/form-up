@@ -102,7 +102,7 @@ internal sealed class CopySessionTemplateEndpoint(IMongoContext mongo, TimeProvi
 
         await Send.CreatedAtAsync<GetSessionTemplateEndpoint>(
             new { TemplateId = copy.ExternalId },
-            SessionTemplateDetailResponse.FromDocument(copy, trainerId),
+            SessionTemplateDetailResponse.FromDocument(copy, trainerId, 0),
             cancellation: ct);
     }
 

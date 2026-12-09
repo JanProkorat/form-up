@@ -54,6 +54,14 @@ public class TrainingSession
     public WodConfig? FormatConfig { get; set; }
 
     /// <summary>
+    /// <see cref="SessionTemplate.ExternalId"/> of the library session this one was copied from.
+    /// Informational only: never checked on write, and deleting or privatising the library session leaves it.
+    /// </summary>
+    [BsonElement("sourceSessionTemplateId")]
+    [BsonIgnoreIfNull]
+    public Guid? SourceSessionTemplateId { get; set; }
+
+    /// <summary>
     /// Workouts in this session. Each workout contains its own exercises. Every document is
     /// created directly in this shape — there is no production data predating the workouts
     /// model, so no migration or read-time backfill from a legacy flat <c>exercises</c> field
