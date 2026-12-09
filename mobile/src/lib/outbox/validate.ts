@@ -51,7 +51,8 @@ function isPayload(kind: unknown, payload: unknown): boolean {
         isText(payload.foodExternalId) &&
         typeof payload.foodName === 'string' &&
         isNumber(payload.amountGrams) &&
-        isMacroSet(payload.per100)
+        isMacroSet(payload.per100) &&
+        (payload.mealId === undefined || isText(payload.mealId))
       );
     case 'offPlanRemoved':
       return isText(payload.entryId);

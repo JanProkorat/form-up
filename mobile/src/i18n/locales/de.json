@@ -1938,6 +1938,100 @@
       }
     }
   },
+  "nutritionDay": {
+    "macroLetter": {
+      "protein": "E",
+      "carbs": "K",
+      "fat": "F",
+      "fiber": "B"
+    },
+    "menu": {
+      "open": "Mehr",
+      "plans": "Pläne",
+      "recipes": "Rezepte",
+      "shopping": "Einkaufsliste"
+    },
+    "strip": {
+      "done": "{{day}}, alle Mahlzeiten gegessen",
+      "today": "{{day}}, heute"
+    },
+    "tab": {
+      "kcalLeft": "kcal übrig",
+      "kcalEaten": "kcal gegessen",
+      "kcalPlanned": "kcal geplant",
+      "headToday": "Heute · {{done}} von {{total}} gegessen",
+      "headDay": "{{day}} · {{done}} von {{total}} gegessen",
+      "headFuture_one": "{{day}} · {{count}} Mahlzeit",
+      "headFuture_other": "{{day}} · {{count}} Mahlzeiten",
+      "now": "Jetzt",
+      "half": "Halb",
+      "missed": "Verpasst",
+      "addFood": "Lebensmittel hinzufügen"
+    },
+    "note": {
+      "from": "Notiz von {{name}}",
+      "generic": "Notiz von Ihrem Ernährungsberater"
+    },
+    "errors": {
+      "locked": "Diese Mahlzeit kann nicht mehr geändert werden.",
+      "remove": "Das Lebensmittel konnte nicht entfernt werden. Bitte versuchen Sie es erneut."
+    },
+    "meal": {
+      "metaTime": "{{day}} · {{time}} · {{done}} von {{total}} gegessen",
+      "meta": "{{day}} · {{done}} von {{total}} gegessen",
+      "items": "Lebensmittel",
+      "outside": "Außerhalb des Plans",
+      "ateAll": "Alles gegessen",
+      "addFood": "Lebensmittel zu {{meal}} hinzufügen",
+      "photos": "Fotos",
+      "removeFood": "{{name}} entfernen",
+      "tick": "{{name}} als gegessen markieren",
+      "untick": "{{name}} gegessen, zum Rückgängigmachen tippen",
+      "notFoundTitle": "Mahlzeit nicht gefunden",
+      "notFoundBody": "Diese Mahlzeit ist nicht mehr in Ihrem Plan."
+    },
+    "addFood": {
+      "title": "Lebensmittel hinzufügen",
+      "meal": "Mahlzeit",
+      "recent": "Zuletzt",
+      "searchOpen": "Lebensmittel suchen",
+      "searchClose": "Suche schließen",
+      "eyebrowMeal": "Zu {{meal}} · {{kcal}} kcal / 100 g",
+      "eyebrowOutside": "Außerhalb des Plans · {{kcal}} kcal / 100 g",
+      "add": "Hinzufügen",
+      "error": "Das Lebensmittel konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut.",
+      "noMeal": "Außerhalb des Plans"
+    },
+    "food": {
+      "inPlan": "In Ihrem Plan",
+      "title": "Lebensmittel",
+      "inRecipe_one": "In {{recipe}} · {{count}} Portion",
+      "inRecipe_other": "In {{recipe}} · {{count}} Portionen"
+    },
+    "noCoach": {
+      "steps": {
+        "find": "Berater wählen",
+        "request": "Er antwortet",
+        "plan": "Ihr Plan"
+      },
+      "eyebrow": {
+        "none": "Noch kein Ernährungsberater",
+        "pending": "Anfrage gesendet",
+        "linked": "Berater verbunden"
+      },
+      "none": {
+        "title": "Mahlzeiten für Sie"
+      },
+      "pending": {
+        "title": "Warten auf Antwort"
+      },
+      "linked": {
+        "title": "Ihr Plan wird vorbereitet",
+        "body": "{{name}} erstellt Ihren Ernährungsplan. Er erscheint hier, sobald er veröffentlicht ist.",
+        "bodyGeneric": "Ihr Ernährungsberater erstellt Ihren Ernährungsplan. Er erscheint hier, sobald er veröffentlicht ist."
+      }
+    }
+  },
   "nutritionFood": {
     "per100": "Pro 100 g",
     "suits": "Geeignet für",

@@ -60,4 +60,11 @@ public class OffPlanFoodEntry
     [BsonElement("basedOnPlanVersion")]
     [BsonIgnoreIfNull]
     public int? BasedOnPlanVersion { get; set; }
+
+    /// <summary>
+    /// The <c>PlanMeal.MealId</c> this food is linked to. Null for unlinked entries and older documents.
+    /// </summary>
+    [BsonElement("mealId")]
+    [BsonIgnoreIfNull]
+    public Guid? MealId { get; set; }
 }

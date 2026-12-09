@@ -36215,6 +36215,8 @@ export interface TodayOffPlanFoodDto {
     fiber?: number;
     /** UTC time the entry was added. */
     loggedAt?: string;
+    /** The plan meal the food is linked to, or null when unlinked (including older entries). */
+    mealId?: string | undefined;
 }
 
 /** Response model for the client's day-level diary log for today. */
@@ -36402,6 +36404,8 @@ export interface AddOffPlanFoodResponse {
     fiber?: number;
     /** UTC time the entry was added. */
     loggedAt?: string;
+    /** The plan meal the food is linked to, or null when unlinked. */
+    mealId?: string | undefined;
 }
 
 /** Request for logging a food eaten outside the plan. */
@@ -36420,6 +36424,8 @@ at most 5 minutes ahead and 7 days back. */
     clientRequestId?: string | undefined;
     /** The NutritionPlan.Version the client saw when it queued the request. */
     basedOnPlanVersion?: number | undefined;
+    /** The plan meal (PlanMeal.MealId) to link the food to. An id not in today's plan day is saved as unlinked. */
+    mealId?: string | undefined;
 }
 
 /** Aggregated statistics for a client's body weight measurements. */

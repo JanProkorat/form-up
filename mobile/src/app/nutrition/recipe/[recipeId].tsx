@@ -7,7 +7,7 @@ import { getErrorStatus } from '@/api/errors';
 import type { GetRecipeResponse } from '@/api/generated';
 import { isNutritionId } from '@/api/nutrition';
 import { DayNote } from '@/components/nutrition/plan/DayNote';
-import { MacroBadges } from '@/components/nutrition/plan/MacroBadges';
+import { MacroRow } from '@/components/nutrition/day/MacroRow';
 import { DetailLayout } from '@/components/nutrition/meal/DetailLayout';
 import { DetailState } from '@/components/nutrition/meal/DetailState';
 import { foodName, formatAmount, formatWhole, macrosOf, scaleMacros } from '@/components/nutrition/meal/format';
@@ -122,6 +122,7 @@ function RecipeDetailContent({ recipe, planServings, mealId, itemId }: RecipeDet
     <DetailLayout
       heroHeight={theme.sizes.recipeHero}
       imageUri={recipe.imageUrl}
+      title={recipe.name ?? ''}
       backLabel={t('onboarding.back')}
       onBack={() => router.back()}
       footer={markEaten}
@@ -147,7 +148,7 @@ function RecipeDetailContent({ recipe, planServings, mealId, itemId }: RecipeDet
             </>
           ) : null}
         </View>
-        <MacroBadges macros={shownMacros} />
+        <MacroRow macros={shownMacros} />
         {tags ? <View style={styles.tags}>{tags}</View> : null}
       </View>
 

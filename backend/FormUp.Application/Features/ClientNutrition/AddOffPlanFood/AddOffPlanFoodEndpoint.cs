@@ -112,6 +112,11 @@ internal sealed class AddOffPlanFoodEndpoint(IMongoContext mongo, IApplicationDb
         entry.EntryId = req.EntryId ?? entry.EntryId;
         entry.BasedOnPlanVersion = req.BasedOnPlanVersion;
 
+        // An unknown meal id is stored as unlinked rather than refused, so an offline replay never loses the food.
+        entry.MealId = req.MealId is { } mealId && NutritionPlanDayResolver.FindMeal(plan, todayUtc, mealId) is not null
+            ? mealId
+            : null;
+
         var logFilter = TodayDayLogFilter.Build(clientId, plan.ExternalId, todayUtc, windowStartUtc, windowEndUtc);
         using var logCursor = await mongo.DayLogs.FindAsync(logFilter, cancellationToken: ct);
         var existingLog = await logCursor.FirstOrDefaultAsync(ct);

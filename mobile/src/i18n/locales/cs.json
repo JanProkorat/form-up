@@ -2035,6 +2035,104 @@
       }
     }
   },
+  "nutritionDay": {
+    "macroLetter": {
+      "protein": "B",
+      "carbs": "S",
+      "fat": "T",
+      "fiber": "V"
+    },
+    "menu": {
+      "open": "Více",
+      "plans": "Plány",
+      "recipes": "Recepty",
+      "shopping": "Nákupní seznam"
+    },
+    "strip": {
+      "done": "{{day}}, všechna jídla snědena",
+      "today": "{{day}}, dnes"
+    },
+    "tab": {
+      "kcalLeft": "kcal zbývá",
+      "kcalEaten": "kcal snězeno",
+      "kcalPlanned": "kcal v plánu",
+      "headToday": "Dnes · snězeno {{done}} z {{total}}",
+      "headDay": "{{day}} · snězeno {{done}} z {{total}}",
+      "headFuture_one": "{{day}} · {{count}} jídlo",
+      "headFuture_few": "{{day}} · {{count}} jídla",
+      "headFuture_many": "{{day}} · {{count}} jídla",
+      "headFuture_other": "{{day}} · {{count}} jídel",
+      "now": "Teď",
+      "half": "Půlka",
+      "missed": "Vynecháno",
+      "addFood": "Přidat jídlo"
+    },
+    "note": {
+      "from": "Poznámka od {{name}}",
+      "generic": "Poznámka od vašeho nutričního poradce"
+    },
+    "errors": {
+      "locked": "Toto jídlo už nelze změnit.",
+      "remove": "Jídlo se nepodařilo odebrat. Zkuste to prosím znovu."
+    },
+    "meal": {
+      "metaTime": "{{day}} · {{time}} · snězeno {{done}} z {{total}}",
+      "meta": "{{day}} · snězeno {{done}} z {{total}}",
+      "items": "Potraviny",
+      "outside": "Mimo plán",
+      "ateAll": "Vše snězeno",
+      "addFood": "Přidat potravinu k jídlu {{meal}}",
+      "photos": "Fotky",
+      "removeFood": "Odebrat {{name}}",
+      "tick": "Označit {{name}} jako snězené",
+      "untick": "{{name}} snězeno, klepnutím zrušíte",
+      "notFoundTitle": "Jídlo nenalezeno",
+      "notFoundBody": "Toto jídlo už ve vašem plánu není."
+    },
+    "addFood": {
+      "title": "Přidat jídlo",
+      "meal": "Jídlo",
+      "recent": "Naposledy",
+      "searchOpen": "Hledat potraviny",
+      "searchClose": "Zavřít hledání",
+      "eyebrowMeal": "K jídlu {{meal}} · {{kcal}} kcal / 100 g",
+      "eyebrowOutside": "Mimo plán · {{kcal}} kcal / 100 g",
+      "add": "Přidat",
+      "error": "Potravinu se nepodařilo přidat. Zkuste to prosím znovu.",
+      "noMeal": "Mimo plán"
+    },
+    "food": {
+      "inPlan": "Ve vašem plánu",
+      "title": "Potravina",
+      "inRecipe_one": "V receptu {{recipe}} · {{count}} porce",
+      "inRecipe_few": "V receptu {{recipe}} · {{count}} porce",
+      "inRecipe_many": "V receptu {{recipe}} · {{count}} porce",
+      "inRecipe_other": "V receptu {{recipe}} · {{count}} porcí"
+    },
+    "noCoach": {
+      "steps": {
+        "find": "Vyberte poradce",
+        "request": "Poradce odpoví",
+        "plan": "Váš plán"
+      },
+      "eyebrow": {
+        "none": "Zatím bez nutričního poradce",
+        "pending": "Žádost odeslána",
+        "linked": "Poradce propojen"
+      },
+      "none": {
+        "title": "Jídlo šité na míru"
+      },
+      "pending": {
+        "title": "Čekáte na odpověď"
+      },
+      "linked": {
+        "title": "Váš plán se připravuje",
+        "body": "{{name}} pro vás sestavuje jídelní plán. Objeví se tady, jakmile ho zveřejní.",
+        "bodyGeneric": "Váš nutriční poradce pro vás sestavuje jídelní plán. Objeví se tady, jakmile ho zveřejní."
+      }
+    }
+  },
   "nutritionFood": {
     "per100": "Na 100 g",
     "suits": "Hodí se pro",

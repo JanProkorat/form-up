@@ -62,7 +62,11 @@ export function describeEntry(entry: OutboxEntry): EntryLabel {
     case 'mealItemUnlogged':
       return { mealKind: mealKindOf(entry.payload.mealId), date };
     case 'offPlanAdded':
-      return { name: entry.payload.foodName || undefined, date };
+      return {
+        name: entry.payload.foodName || undefined,
+        mealKind: entry.payload.mealId ? mealKindOf(entry.payload.mealId) : undefined,
+        date,
+      };
     case 'offPlanRemoved': {
       const log = queryClient.getQueryData<GetTodayLogResponse>(TODAY_LOG_KEY);
       const row = log?.offPlanFoods?.find((candidate) => candidate.entryId === entry.payload.entryId);

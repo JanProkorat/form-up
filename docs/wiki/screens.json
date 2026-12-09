@@ -3182,10 +3182,17 @@
         "mobile/src/components/nutrition/plan/DayStrip.tsx",
         "mobile/src/components/nutrition/plan/DaySummary.tsx",
         "mobile/src/components/nutrition/plan/model.ts",
-        "mobile/src/components/nutrition/tab/NutritionEmpty.tsx",
+        "mobile/src/components/nutrition/tab/KcalLeftCard.tsx",
+        "mobile/src/components/nutrition/tab/NutritionMenu.tsx",
+        "mobile/src/components/nutrition/tab/NutritionNoCoach.tsx",
         "mobile/src/components/nutrition/tab/NutritionPlanView.tsx",
         "mobile/src/components/nutrition/tab/NutritionUpcoming.tsx",
-        "mobile/src/components/nutrition/tab/NutritionWaiting.tsx",
+        "mobile/src/components/nutrition/tab/WeekStrip.tsx",
+        "mobile/src/components/nutrition/day/BowlBadge.tsx",
+        "mobile/src/components/nutrition/day/RoundButton.tsx",
+        "mobile/src/components/nutrition/day/Timeline.tsx",
+        "mobile/src/components/nutrition/day/useMealDay.ts",
+        "mobile/src/components/ui/MacroBadge.tsx",
         "mobile/src/components/nutrition/tab/OffPlanGroup.tsx",
         "mobile/src/components/nutrition/tab/OffPlanSheet.tsx",
         "mobile/src/components/nutrition/tab/TabHeader.tsx",
@@ -3274,11 +3281,12 @@
         "GET /client/me/photos",
         "GET /client/photo-diary-requests"
       ],
-      "board": "GlassNutrition",
+      "board": "Nutrition",
       "shots": [
         { "name": "default", "steps": "client with an active published nutrition plan; tap the Nutrition tab" },
-        { "name": "empty", "steps": "client without a nutritionist; tap the Nutrition tab (board GlassNutritionEmpty)" },
-        { "name": "waiting", "steps": "client whose nutritionist has not published a plan yet; tap the Nutrition tab (board GlassNutritionWaiting)" },
+        { "name": "menu", "steps": "on the Nutrition tab, tap the round ... button (board NutritionMenu)" },
+        { "name": "empty", "steps": "client without a nutritionist; tap the Nutrition tab (board NutritionNoCoach)" },
+        { "name": "waiting", "steps": "client whose nutritionist has not published a plan yet; tap the Nutrition tab (board NutritionNoCoach, step 2 done)" },
         { "name": "upcoming", "steps": "client whose published plan starts later; tap the Nutrition tab" }
       ],
       "notionPageId": null
@@ -3380,7 +3388,7 @@
         "mobile/src/components/nutrition/plan/DayCard.tsx",
         "mobile/src/components/nutrition/plan/PlanMealRow.tsx",
         "mobile/src/components/nutrition/plan/DayNote.tsx",
-        "mobile/src/components/nutrition/plan/MacroBadges.tsx",
+        "mobile/src/components/nutrition/day/MacroRow.tsx",
         "mobile/src/components/nutrition/plan/RoundIconButton.tsx",
         "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/nutrition/week/model.ts",
@@ -3542,7 +3550,7 @@
         "mobile/src/components/nutrition/meal/format.ts",
         "mobile/src/components/nutrition/recipe/PortionStepper.tsx",
         "mobile/src/components/nutrition/recipe/RecipeIngredients.tsx",
-        "mobile/src/components/nutrition/plan/MacroBadges.tsx",
+        "mobile/src/components/nutrition/day/MacroRow.tsx",
         "mobile/src/components/nutrition/recipe/RecipeSteps.tsx",
         "mobile/src/components/nutrition/recipe/steps.ts",
         "mobile/src/hooks/useRecipeDetail.ts",
@@ -3653,8 +3661,9 @@
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/food/FoodFacts.tsx",
-        "mobile/src/components/nutrition/food/FoodMacros.tsx",
         "mobile/src/components/nutrition/food/servingUnit.ts",
+        "mobile/src/components/nutrition/day/BowlBadge.tsx",
+        "mobile/src/components/ui/MacroBadge.tsx",
         "mobile/src/components/nutrition/meal/DetailCard.tsx",
         "mobile/src/components/nutrition/meal/DetailLayout.tsx",
         "mobile/src/components/nutrition/meal/DetailState.tsx",
@@ -3673,9 +3682,106 @@
         "POST /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
         "DELETE /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten"
       ],
-      "board": "GlassIngredientDetail",
+      "board": "MealFood",
       "shots": [
-        { "name": "default", "steps": "on the Nutrition tab, expand a meal and tap one of its foods" }
+        { "name": "default", "steps": "on the Nutrition tab, open a meal and tap one of its foods" },
+        { "name": "ingredient", "steps": "open a recipe and tap one of its ingredients (board IngredientFood)" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.nutrition.meal",
+      "app": "client",
+      "area": "Nutrition",
+      "title": "Meal",
+      "route": "/nutrition/day/meal/:mealId",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/nutrition/day/_layout.tsx",
+        "mobile/src/app/nutrition/day/meal/*.tsx",
+        "mobile/src/api/nutrition.ts",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/nutrition/day/BowlBadge.tsx",
+        "mobile/src/components/nutrition/day/MacroRow.tsx",
+        "mobile/src/components/nutrition/day/RoundButton.tsx",
+        "mobile/src/components/nutrition/day/mealTitle.ts",
+        "mobile/src/components/nutrition/day/toggleError.ts",
+        "mobile/src/components/nutrition/day/useMealDay.ts",
+        "mobile/src/components/nutrition/day/useNoteLabel.ts",
+        "mobile/src/components/nutrition/meal/DetailState.tsx",
+        "mobile/src/components/nutrition/meals/MealPhotoViewer.tsx",
+        "mobile/src/components/nutrition/meals/NoteBox.tsx",
+        "mobile/src/components/ui/MacroBadge.tsx",
+        "mobile/src/hooks/useAddDayMealPhoto.ts",
+        "mobile/src/hooks/useMealEaten.ts",
+        "mobile/src/hooks/useMealItemEaten.ts",
+        "mobile/src/hooks/useOffPlanFood.ts",
+        "mobile/src/hooks/useTodayMealLog.ts"
+      ],
+      "endpoints": [
+        "GET /client/nutrition/log/today",
+        "GET /client/nutrition/plan/week",
+        "POST /client/nutrition/log/meals/{mealId}/eaten",
+        "DELETE /client/nutrition/log/meals/{mealId}/eaten",
+        "POST /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
+        "DELETE /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
+        "DELETE /client/nutrition/log/off-plan-foods/{entryId}",
+        "POST /client/nutrition/log/meals/{mealId}/photo-upload-url",
+        "POST /client/nutrition/log/meals/{mealId}/photos"
+      ],
+      "board": "Meal",
+      "shots": [
+        { "name": "default", "steps": "on the Nutrition tab, tap a meal row" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.nutrition.add-food",
+      "app": "client",
+      "area": "Nutrition",
+      "title": "Add food",
+      "route": "/nutrition/day/add-food",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/nutrition/day/add-food/index.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/nutrition/day/FoodSearchField.tsx",
+        "mobile/src/components/nutrition/day/useMealDay.ts",
+        "mobile/src/hooks/useFoodSearch.ts",
+        "mobile/src/hooks/useTodayMealLog.ts"
+      ],
+      "endpoints": [
+        "GET /foods/search",
+        "GET /client/nutrition/log/today"
+      ],
+      "board": "AddFoodSearch",
+      "shots": [
+        { "name": "default", "steps": "on the Nutrition tab, tap Add food, then tap the round search button and type a food name" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.nutrition.add-food-amount",
+      "app": "client",
+      "area": "Nutrition",
+      "title": "Add food: amount",
+      "route": "/nutrition/day/add-food/:foodId",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/nutrition/day/add-food/*.tsx",
+        "mobile/src/components/ui/MacroBadge.tsx",
+        "mobile/src/hooks/useFoodDetail.ts",
+        "mobile/src/hooks/useOffPlanFood.ts",
+        "mobile/src/lib/outbox/send.ts",
+        "mobile/src/lib/outbox/types.ts"
+      ],
+      "endpoints": [
+        "GET /foods/{foodId}",
+        "POST /client/nutrition/log/off-plan-foods"
+      ],
+      "board": "AddFoodAmount",
+      "shots": [
+        { "name": "default", "steps": "on the Add food page, search for a food and tap it" }
       ],
       "notionPageId": null
     },
