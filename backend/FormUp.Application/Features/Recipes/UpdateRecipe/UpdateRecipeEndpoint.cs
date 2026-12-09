@@ -148,7 +148,7 @@ public class UpdateRecipeEndpoint(IMongoContext mongo)
         }
 
         var response = GetRecipeResponse.FromDocument(
-            recipe, nutritionistId, RecipeContent.DeriveAllergens(recipe, foodLookup));
+            recipe, nutritionistId, RecipeAllergenDeriver.DeriveAllergens(recipe, foodLookup));
 
         var tagsByRecipeId = await FoodTagLookup.GetTagsByRecipeIdAsync(mongo, nutritionistId, [recipe.ExternalId], ct);
         response.Tags = tagsByRecipeId.GetValueOrDefault(recipe.ExternalId, []);

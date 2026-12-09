@@ -12,6 +12,8 @@ import { addMacros, EMPTY_MACROS, foodMacros, recipeMacros } from '@/components/
 import type { Macros } from '@/components/nutrition/meal/format';
 import { mealMacros } from '@/components/nutrition/meals/model';
 
+export { mealMacros };
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The `yyyy-MM-dd` part of an API date or date-time. */

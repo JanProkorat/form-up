@@ -3,10 +3,15 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
+using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.ClientNutrition.SearchClientRecipes;
+using FormUp.Application.Infrastructure.Data;
+using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Builders;
 using FormUp.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Driver;
 
 namespace FormUp.Tests.Endpoints.ClientNutrition;
 
@@ -167,6 +172,70 @@ public class SearchClientRecipesEndpointTests(FitnessApiFactory factory)
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Headers.GetValues("X-Total-Count").Single().Should().Be("3");
         (await ReadAsync(response)).Items.Select(i => i.Name).Should().Equal("Recipe C");
+    }
+
+    [Fact]
+    public async Task Search_RecipeWithDietIngredientsAndCookTime_ReturnsFilterFieldsAndProfileAllergens()
+    {
+        var client = await TestActors.Client(factory).CreateAsync(TestContext.Current.CancellationToken);
+        var milkFoodId = Guid.NewGuid();
+        var peanutFoodId = Guid.NewGuid();
+        var recipe = await ClientNutritionFixtures.InsertRecipeAsync(factory, "Peanut pudding");
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+            await mongo.Foods.InsertManyAsync(
+                [
+                    new Food { ExternalId = milkFoodId, Name = "Milk", Allergens = ["Milk"], Visibility = FoodVisibility.Public },
+                    new Food { ExternalId = peanutFoodId, Name = "Peanuts", Allergens = ["Peanuts", "Milk"], Visibility = FoodVisibility.Public },
+                ],
+                cancellationToken: TestContext.Current.CancellationToken);
+            await mongo.Recipes.UpdateOneAsync(
+                r => r.ExternalId == recipe.ExternalId,
+                Builders<Recipe>.Update
+                    .Set(r => r.CookTimeMinutes, 25)
+                    .Set(r => r.DietaryPreferences, ["Vegetarian", "GlutenFree"])
+                    .Set(r => r.Foods,
+                    [
+                        new MealFood { FoodExternalId = milkFoodId, FoodName = "Milk", AmountGrams = 100 },
+                        new MealFood { FoodExternalId = peanutFoodId, FoodName = "Peanuts", AmountGrams = 50 },
+                    ]),
+                cancellationToken: TestContext.Current.CancellationToken);
+
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var onboarding = EntityBuilder.ClientOnboardingData
+                .WithGeneratedId()
+                .WithClientProfileId(client.ProfileId)
+                .Build();
+            onboarding.Allergies = "lactose,nuts";
+            db.ClientOnboardingData.Add(onboarding);
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        await ClientNutritionFixtures.InsertPlanAsync(factory, client.UserId, NutritionPlanStatus.Active, Start, null, null,
+            ClientNutritionFixtures.Week(1, WeekStatus.Published, ClientNutritionFixtures.MealWithRecipes(MealKind.Lunch, recipe)));
+
+        var response = await client.Http.GetAsync("/client/nutrition/recipes", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await ReadAsync(response);
+        var item = body.Items.Single(i => i.RecipeId == recipe.ExternalId);
+        item.CookTimeMinutes.Should().Be(25);
+        item.DietaryPreferences.Should().BeEquivalentTo([DietaryPreference.Vegetarian, DietaryPreference.GlutenFree]);
+        item.Allergens.Should().Equal(Allergen.Peanuts, Allergen.Milk);
+        body.ProfileAllergens.Should().BeEquivalentTo([Allergen.Milk, Allergen.TreeNuts, Allergen.Peanuts]);
+    }
+
+    [Fact]
+    public async Task Search_NoOnboardingAllergies_ReturnsEmptyProfileAllergens()
+    {
+        var client = await TestActors.Client(factory).CreateAsync(TestContext.Current.CancellationToken);
+
+        var response = await client.Http.GetAsync("/client/nutrition/recipes", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ReadAsync(response)).ProfileAllergens.Should().BeEmpty();
     }
 
     [Fact]
