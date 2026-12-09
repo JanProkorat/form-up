@@ -233,7 +233,13 @@ public class UpdateExerciseEndpoint(
 
         if (req.PublicWorkoutResolution == PublicWorkoutResolution.MakeWorkoutsPrivate)
         {
-            await copier.MakePublicWorkoutsPrivateAsync(workoutIds, exercise.Name, trainerId, ct);
+            if (!await copier.MakePublicWorkoutsPrivateAsync(workoutIds, exercise.ExternalId, exercise.Name, trainerId, ct))
+            {
+                await this.SendProblemAsync(409, ErrorCodes.SessionTemplateVersionConflict,
+                    "One of your sessions was modified by another request. Try again.", ct);
+                return false;
+            }
+
             await sessionCopier.MakePublicSessionsPrivateAsync(sessionIds, exercise.Name, trainerId, ct);
             return true;
         }

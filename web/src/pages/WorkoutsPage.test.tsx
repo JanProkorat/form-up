@@ -247,7 +247,7 @@ describe('WorkoutsPage', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete workout' }));
 
     await waitFor(() =>
-      expect(toastMessages()).toEqual(['This workout was changed elsewhere. The list has been refreshed — try again.']),
+      expect(toastMessages()).toEqual(['This workout was changed elsewhere. Please try again.']),
     );
     await waitFor(() => expect(api.listRequests().length).toBeGreaterThan(listRequestsBefore));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

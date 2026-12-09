@@ -121,7 +121,7 @@ describe('SessionsPage', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete session' }));
 
     await waitFor(() =>
-      expect(toastMessages()).toEqual(['This session was changed elsewhere. The list has been refreshed — try again.']),
+      expect(toastMessages()).toEqual(['This session was changed elsewhere. Please try again.']),
     );
     await waitFor(() => expect(api.requests.length).toBeGreaterThan(listRequestsBefore));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

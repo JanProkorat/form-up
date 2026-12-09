@@ -37,6 +37,19 @@ public interface ISessionWorkoutUnlinker
         CancellationToken ct);
 
     /// <summary>
+    /// Makes the owner's Public sessions Private (link kept, one note naming the workout) when they link
+    /// a workout that just went Private but do not hold the exercise that caused it; sessions holding
+    /// the exercise are handled by the exercise's own resolution. Returns false when a session kept
+    /// changing and could not be rewritten.
+    /// </summary>
+    /// <param name="workouts">The owner's workouts that are going Private.</param>
+    /// <param name="exerciseId">Public id of the exercise being withdrawn.</param>
+    /// <param name="ownerId">The owner's user id.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<bool> MakeLinkingSessionsPrivateAsync(
+        IReadOnlyCollection<WithdrawnWorkout> workouts, Guid exerciseId, Guid ownerId, CancellationToken ct);
+
+    /// <summary>
     /// Cuts the link of every other coach's block that was copied from one of the workouts, flags the
     /// session, makes their Public sessions Private and notifies each coach. Sessions owned by the
     /// system admin keep their visibility and get no notification. A failure is logged only: the

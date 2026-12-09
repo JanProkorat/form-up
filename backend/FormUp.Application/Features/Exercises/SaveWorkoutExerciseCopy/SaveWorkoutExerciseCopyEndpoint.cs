@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using FastEndpoints;
 using FormUp.Application.Domain.Authorization;
 using FormUp.Application.Domain.Constants;
@@ -73,9 +74,7 @@ public class SaveWorkoutExerciseCopyEndpoint(IMongoContext mongo, TimeProvider t
             return;
         }
 
-        var exercise = BuildExercise(copy, scope.UserId);
-
-        await mongo.Exercises.InsertOneAsync(exercise, cancellationToken: ct);
+        var (exercise, inserted) = await FindOrCreateExerciseAsync(copy, scope.UserId, ct);
 
         var relinked = workouts.Count == 0
             ? null
@@ -84,8 +83,13 @@ public class SaveWorkoutExerciseCopyEndpoint(IMongoContext mongo, TimeProvider t
 
         if ((relinked?.MatchedCount ?? 0) == 0 && sessions.Count == 0)
         {
-            // The copy vanished between the read and the write; leave no orphan exercise behind.
-            await mongo.Exercises.DeleteOneAsync(e => e.ExternalId == exercise.ExternalId, ct);
+            // The copy vanished between the read and the write; leave no orphan exercise behind, but never
+            // delete one an earlier attempt already linked rows to.
+            if (inserted)
+            {
+                await mongo.Exercises.DeleteOneAsync(e => e.ExternalId == exercise.ExternalId, ct);
+            }
+
             await Send.NotFoundAsync(ct);
             return;
         }
@@ -134,9 +138,63 @@ public class SaveWorkoutExerciseCopyEndpoint(IMongoContext mongo, TimeProvider t
         return true;
     }
 
-    private static Exercise BuildExercise(WorkoutExerciseCopy copy, Guid trainerId) => new()
+    // The exercise id is derived from the caller and the copy, so a retry after a failed save finds the
+    // exercise the first attempt created instead of inserting a second one.
+    private async Task<(Exercise Exercise, bool Inserted)> FindOrCreateExerciseAsync(
+        WorkoutExerciseCopy copy, Guid trainerId, CancellationToken ct)
     {
-        ExternalId = Guid.NewGuid(),
+        var derivedId = DeriveExerciseId(trainerId, copy.CopyId);
+        var existing = await FindOwnExerciseAsync(derivedId, trainerId, ct);
+
+        if (existing is { IsActive: true })
+        {
+            return (existing, false);
+        }
+
+        // A soft-deleted exercise is never relinked to; the copy gets a fresh exercise instead.
+        var exercise = BuildExercise(copy, trainerId, existing is null ? derivedId : Guid.NewGuid());
+
+        try
+        {
+            await mongo.Exercises.InsertOneAsync(exercise, cancellationToken: ct);
+            return (exercise, true);
+        }
+        catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        {
+            // A concurrent save of the same copy inserted it first.
+            var winner = await FindOwnExerciseAsync(derivedId, trainerId, ct);
+
+            if (winner is { IsActive: true })
+            {
+                return (winner, false);
+            }
+
+            throw;
+        }
+    }
+
+    private Task<Exercise?> FindOwnExerciseAsync(Guid exerciseId, Guid trainerId, CancellationToken ct) =>
+        mongo.Exercises.Find(e => e.ExternalId == exerciseId && e.TrainerId == trainerId).FirstOrDefaultAsync(ct)!;
+
+    // Deterministic UUID (RFC 9562 version 8 layout) from the caller id and the copy id.
+    private static Guid DeriveExerciseId(Guid trainerId, Guid copyId)
+    {
+        Span<byte> input = stackalloc byte[32];
+        trainerId.TryWriteBytes(input[..16], bigEndian: true, out _);
+        copyId.TryWriteBytes(input[16..], bigEndian: true, out _);
+
+        Span<byte> hash = stackalloc byte[32];
+        SHA256.HashData(input, hash);
+
+        var bytes = hash[..16];
+        bytes[6] = (byte)((bytes[6] & 0x0F) | 0x80);
+        bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80);
+        return new Guid(bytes, bigEndian: true);
+    }
+
+    private static Exercise BuildExercise(WorkoutExerciseCopy copy, Guid trainerId, Guid exerciseId) => new()
+    {
+        ExternalId = exerciseId,
         Name = copy.Name,
         Description = copy.Description,
         MainMuscles = [.. copy.MainMuscles],
