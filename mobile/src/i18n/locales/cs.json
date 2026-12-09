@@ -5,6 +5,7 @@
   },
   "auth": {
     "login": {
+      "title": "Přihlášení",
       "heading": "Trénink a výživa\nna jednom místě.",
       "email": "E-mail",
       "emailPlaceholder": "jan@example.com",
@@ -1195,6 +1196,146 @@
     "stepTodo": "Nezačato",
     "stepCurrent": "Aktuální krok"
   },
+  "todayMix": {
+    "title": "Dnes",
+    "now": "Teď",
+    "add": {
+      "open": "Přidat",
+      "title": "Přidat"
+    },
+    "offline": {
+      "title": "Offline",
+      "retry": "Zkusit znovu"
+    },
+    "fresh": {
+      "title": "Najděte svého trenéra"
+    },
+    "how": {
+      "title": "Jak to funguje",
+      "pick": "Vyberte si trenéra",
+      "pickMeta": "Žádost",
+      "plan": "Dostanete plán",
+      "planMeta": "Pár dní",
+      "train": "Trénink · jídlo · check-in",
+      "trainMeta": "Týdně"
+    },
+    "next": {
+      "title": "Co bude dál"
+    },
+    "invite": {
+      "label": "Pozvánka",
+      "accept": "Přijmout pozvánku"
+    },
+    "request": {
+      "eyebrow": "Žádost odeslána · čeká se",
+      "cancel": "Zrušit",
+      "keep": "Ponechat",
+      "cancelTitle": "Zrušit žádost?",
+      "cancelBody": "{{name}} už vaši žádost neuvidí.",
+      "cancelFailed": "Žádost se nepodařilo zrušit. Zkuste to znovu.",
+      "sent": "Žádost odeslána",
+      "replies": "{{name}} odpoví",
+      "waiting": "Čeká se"
+    },
+    "steps": {
+      "aboutYou": "O vás",
+      "payment": "Platba",
+      "qr": "QR",
+      "yourPlan": "Váš plán",
+      "startPhotos": "Úvodní fotky",
+      "photos": "Fotky",
+      "firstWeek": "První týden",
+      "checkInDay": "Check-in {{day}}",
+      "planInProgress": "Plán se připravuje",
+      "startWeight": "Úvodní váha"
+    },
+    "progress": {
+      "accepted": "Pozvánka přijata",
+      "step": "Krok {{step}} ze {{total}} · pro {{name}}",
+      "building": "{{name}} ho připravuje",
+      "gettingStarted": "Začínáme"
+    },
+    "making": {
+      "title": "Připravuje se",
+      "training": "Trénink",
+      "nutrition": "Výživa",
+      "setup": "Nastavení",
+      "building": "Příprava plánu"
+    },
+    "starts": {
+      "title": "Začíná {{weekday}}",
+      "days_one": "den",
+      "days_few": "dny",
+      "days_many": "dne",
+      "days_other": "dní",
+      "getReady": "Připravte se",
+      "published": "Plán zveřejněn",
+      "firstSession": "První trénink"
+    },
+    "tasks": {
+      "count_one": "{{count}} úkol",
+      "count_few": "{{count}} úkoly",
+      "count_many": "{{count}} úkolu",
+      "count_other": "{{count}} úkolů",
+      "toDo": "K řešení",
+      "more": "+ {{rest}}",
+      "actions": {
+        "fillIn": "Vyplnit",
+        "start": "Začít",
+        "add": "Přidat",
+        "pay": "Zaplatit",
+        "view": "Zobrazit",
+        "log": "Zapsat"
+      },
+      "checkIn": {
+        "title": "Check-in",
+        "by": "do {{when}}"
+      },
+      "form": {
+        "title": "Formulář od {{name}}",
+        "titleNoName": "Formulář od vašeho trenéra",
+        "questions_one": "{{count}} otázka",
+        "questions_few": "{{count}} otázky",
+        "questions_many": "{{count}} otázky",
+        "questions_other": "{{count}} otázek"
+      },
+      "photos": {
+        "day": "Fotky · den {{day}}",
+        "dayOpen": "z {{total}} · dnes zatím žádná",
+        "dayDone": "z {{total}} · dnes odeslány",
+        "everyDay": "Fotky každý den",
+        "days_one": "{{count}} den",
+        "days_few": "{{count}} dny",
+        "days_many": "{{count}} dne",
+        "days_other": "{{count}} dní",
+        "once": "Úvodní fotky"
+      },
+      "payment": {
+        "title": "Zaplaťte: {{name}}",
+        "titleNoName": "Platba k úhradě",
+        "by": "do {{date}}",
+        "late_one": "{{count}} den po splatnosti",
+        "late_few": "{{count}} dny po splatnosti",
+        "late_many": "{{count}} dne po splatnosti",
+        "late_other": "{{count}} dní po splatnosti",
+        "overdue": "Po splatnosti"
+      },
+      "invite": {
+        "title": "Pozvánka",
+        "daysLeft_one": "zbývá {{count}} den",
+        "daysLeft_few": "zbývají {{count}} dny",
+        "daysLeft_many": "zbývá {{count}} dne",
+        "daysLeft_other": "zbývá {{count}} dní"
+      },
+      "proposal": {
+        "title": "Nový balíček"
+      },
+      "weight": {
+        "title": "Váha",
+        "sub": "tento týden nezapsána"
+      }
+    }
+  },
   "offline": {
     "banner": "Jste offline",
     "detail": ". Změny se odešlou, až budete zpět online.",
@@ -1272,6 +1413,8 @@
     "resent": "E-mail odeslán.",
     "openEmailApp": "Otevřít e-mail",
     "backSignOut": "Zpět, odhlásit se",
+    "header": "Registrace",
+    "resendCountdown": "Znovu odeslat za {{time}}",
     "wrongAddress": "Špatná adresa?",
     "changeEmail": "Změnit e-mail",
     "errors": {
@@ -1336,6 +1479,8 @@
     "newEmail": "Nová e-mailová adresa",
     "password": "Vaše heslo",
     "submit": "Poslat nový odkaz",
+    "showPassword": "Zobrazit",
+    "hidePassword": "Skrýt",
     "errors": {
       "wrongPassword": "Heslo není správné.",
       "alreadyInUse": "Tato e-mailová adresa se už používá.",
@@ -1351,6 +1496,8 @@
     "verifying": "Ověřujeme váš e-mail",
     "signIn": "Přihlásit se",
     "backToSignIn": "Zpět na přihlášení",
+    "header": "Odkaz z e-mailu",
+    "resendCountdown": "Odeslat znovu za {{time}}",
     "retry": "Zkusit znovu",
     "invalid": {
       "title": "Tento odkaz není platný",
@@ -2066,7 +2213,10 @@
   },
   "coachPending": {
     "title": "Váš trenérský účet je připravený",
-    "body": "Nástroje pro trenéry v aplikaci zatím nejsou. Klienty spravujte ve webovém portálu Form Up."
+    "body": "Nástroje pro trenéry jsou zatím na webu. Otevřete portál Form Up na počítači a spravujte své klienty a plány.",
+    "openPortal": "Otevřít portál",
+    "copyAddress": "Zkopírovat adresu portálu",
+    "copied": "Adresa zkopírována"
   },
   "questionnaireFill": {
     "back": "Zpět",
