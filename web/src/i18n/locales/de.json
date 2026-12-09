@@ -3426,6 +3426,18 @@
     }
   },
   "trainingTemplates": {
+    "goals": {
+      "goal_LoseFat": "Fett verlieren",
+      "goal_GainMuscle": "Muskeln aufbauen",
+      "goal_Maintain": "Halten",
+      "goal_Performance": "Leistung",
+      "goal_Recomposition": "Rekomposition",
+      "goal_Fitness": "Fitness",
+      "goal_Health": "Gesundheit",
+      "goal_Strength": "Kraft",
+      "goal_Endurance": "Ausdauer",
+      "goal_Mobility": "Mobilität"
+    },
     "sidebar": "Trainingsvorlagen",
     "title": "Trainingsvorlagen",
     "subtitle": "Wiederverwendbare Trainingspläne — einmal erstellen, jedem Klienten zuweisen",

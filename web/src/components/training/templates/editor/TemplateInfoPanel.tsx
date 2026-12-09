@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Globe, Lock, User } from 'lucide-react';
 import { ExerciseDifficulty, LibraryVisibility, type MuscleGroup } from '@/api/generated';
 import GoalDot from '@/components/plan-templates/GoalDot';
-import { GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
+import { TRAINING_GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
 import MuscleChip from '@/components/training/exercises/MuscleChip';
 import {
   DAYS_IN_WEEK,
@@ -93,7 +93,7 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
           {t('trainingTemplates.editor.info.goal')}
         </span>
         <div role="radiogroup" aria-labelledby="template-info-goal-label" className="flex flex-wrap gap-2">
-          {GOAL_ORDER.map((value) => {
+          {TRAINING_GOAL_ORDER.map((value) => {
             const active = doc.goal === value;
             return (
               <button
@@ -106,7 +106,7 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
                 className={cn(PICKER_PILL_CLASS, active ? ACTIVE_PILL : IDLE_PILL)}
               >
                 <GoalDot goal={value} />
-                {t(`nutritionGoals.goal_${value}`)}
+                {t(`trainingTemplates.goals.goal_${value}`)}
               </button>
             );
           })}

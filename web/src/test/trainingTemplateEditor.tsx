@@ -7,7 +7,7 @@ import {
   LibraryVisibility,
   MovementType,
   MuscleGroup,
-  PrimaryGoal,
+  TrainingTemplateGoal,
   SetType,
   type SessionExercise,
   type TrainingPlanTemplateDetailDto,
@@ -68,7 +68,7 @@ export function templateDetail(overrides: Partial<TrainingPlanTemplateDetailDto>
     templateId: TEMPLATE_ID,
     name: 'Strength base — 8 weeks',
     description: 'Heavy lifts early in the week',
-    goal: PrimaryGoal.Performance,
+    goal: TrainingTemplateGoal.Performance,
     difficulty: ExerciseDifficulty.Intermediate,
     trainingDays: [1, 3, 5],
     weeks: [
