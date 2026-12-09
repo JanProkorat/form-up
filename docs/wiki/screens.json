@@ -1156,6 +1156,59 @@
       "notionPageId": null
     },
     {
+      "id": "web.training.templates",
+      "app": "web",
+      "area": "Training",
+      "title": "Training templates list",
+      "route": "/training-templates",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/pages/TrainingTemplatesPage.tsx",
+        "web/src/components/training/templates/TrainingTemplatesTable.tsx",
+        "web/src/components/training/templates/TrainingTemplateFilterBar.tsx",
+        "web/src/components/library/Pagination.tsx",
+        "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/hooks/useTrainingTemplatesQueries.ts",
+        "web/src/hooks/useTrainingTemplateListParams.ts",
+        "web/src/api/training-plan-templates.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /training/plan-templates",
+        "POST /training/plan-templates/{templateId}/copy",
+        "DELETE /training/plan-templates/{templateId}"
+      ],
+      "board": "PageTrainingTemplates",
+      "shots": [
+        { "name": "default", "steps": "sign in as the trainer, open /training-templates and wait for the table to load" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "web.training.template-new",
+      "app": "web",
+      "area": "Training",
+      "title": "New training template drawer",
+      "route": "/training-templates",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/components/training/templates/NewTrainingTemplateDrawer.tsx",
+        "web/src/hooks/useTrainingTemplatesQueries.ts",
+        "web/src/api/training-plan-templates.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "POST /training/plan-templates"
+      ],
+      "board": "PageTrainingTemplateNew",
+      "shots": [
+        { "name": "new", "steps": "sign in as the trainer, open /training-templates, click 'Nová šablona' and wait for the drawer to open" }
+      ],
+      "notionPageId": null
+    },
+    {
       "id": "web.training.session-editor",
       "app": "web",
       "area": "Training",
