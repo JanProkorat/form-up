@@ -2,8 +2,8 @@ import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -24,7 +24,7 @@ export function RecipesState({ kind, title, body, actionLabel, onAction }: Recip
   if (kind === 'pending') {
     return (
       <View style={styles.state}>
-        <ActivityIndicator color={theme.colors.accent} />
+        <ActivityIndicator color={theme.colors.ink} />
       </View>
     );
   }
@@ -33,21 +33,18 @@ export function RecipesState({ kind, title, body, actionLabel, onAction }: Recip
     <View style={styles.state}>
       {offline ? (
         <View style={styles.iconCircle}>
-          <SymbolView
-            name="icloud.slash"
-            weight="medium"
-            tintColor={theme.colors.muted}
-            size={theme.sizes.offlineGlyph}
-          />
+          <SymbolView name="icloud.slash" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.offlineGlyph} />
         </View>
       ) : null}
-      <Text variant="heading" accessibilityRole="header" style={styles.centered}>
+      <Text variant="mixH2" accessibilityRole="header" style={styles.centered}>
         {offline ? t('offline.notSaved.title') : title}
       </Text>
-      <Text variant="body" color="muted" style={styles.centered}>
+      <Text variant="mixBody" color="mu" style={styles.centered}>
         {offline ? t('offline.notSaved.body') : body}
       </Text>
-      {!offline && actionLabel && onAction ? <Button label={actionLabel} onPress={onAction} /> : null}
+      {!offline && actionLabel && onAction ? (
+        <Button label={actionLabel} onPress={onAction} style={styles.action} />
+      ) : null}
     </View>
   );
 }
@@ -61,6 +58,9 @@ const makeStyles = (theme: Theme) =>
     centered: {
       textAlign: 'center',
     },
+    action: {
+      alignSelf: 'center',
+    },
     iconCircle: {
       alignSelf: 'center',
       alignItems: 'center',
@@ -68,6 +68,6 @@ const makeStyles = (theme: Theme) =>
       width: theme.sizes.offlineIcon,
       height: theme.sizes.offlineIcon,
       borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.tabSelected,
+      backgroundColor: theme.colors.soft,
     },
   });
