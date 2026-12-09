@@ -1,15 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { LIMITS } from '@/api/onboarding';
 import { isValidTargetWeight } from '@/api/onboardingAnswers';
-import { Button } from '@/components/Button';
-import { Input } from '@/components/Input';
-import { SheetFrame } from '@/components/profile/edit/SheetFrame';
-import { Text } from '@/components/Text';
-import { useTheme } from '@/theme';
-import type { Theme } from '@/theme';
+import { SheetCancel, SheetFrame } from '@/components/profile/edit/SheetFrame';
+import { Button, FormField } from '@/components/ui';
 
 type WeightSheetProps = {
   visible: boolean;
@@ -33,8 +28,6 @@ export function WeightSheet({ visible, ...rest }: WeightSheetProps) {
 
 function OpenSheet({ value, onSave, onClose }: Omit<WeightSheetProps, 'visible'>) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const styles = makeStyles(theme);
   const [text, setText] = useState(value === null ? '' : String(value));
 
   const kg = parseKg(text);
@@ -51,49 +44,22 @@ function OpenSheet({ value, onSave, onClose }: Omit<WeightSheetProps, 'visible'>
     <SheetFrame
       visible
       title={t('editProfile.info.targetWeight')}
+      dismissOnBackdrop
       onClose={onClose}
-      action={
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={theme.spacing.xs}
-          onPress={onClose}
-          style={styles.cancel}
-        >
-          <Text variant="body" color="muted">
-            {t('editProfile.cancel')}
-          </Text>
-        </Pressable>
-      }
+      action={<SheetCancel onPress={onClose} />}
     >
-      <Input
-        label={t('editProfile.weightLabel')}
+      <FormField
+        label={`${t('editProfile.weightLabel')} (${t('onboarding.basics.weightUnit')})`}
         value={text}
         onChangeText={setText}
-        invalid={showError}
+        error={showError ? t('editProfile.errors.weightRange', LIMITS.weightKg) : undefined}
         autoFocus
         keyboardType="decimal-pad"
         maxLength={5}
         returnKeyType="done"
         onSubmitEditing={submit}
-        trailing={
-          <Text variant="body" color="muted">
-            {t('onboarding.basics.weightUnit')}
-          </Text>
-        }
       />
-      {showError ? (
-        <Text variant="label" color="error" accessibilityRole="alert">
-          {t('editProfile.errors.weightRange', LIMITS.weightKg)}
-        </Text>
-      ) : null}
-      <Button label={t('onboarding.sheet.done')} onPress={submit} disabled={!valid} />
+      <Button label={t('onboarding.sheet.done')} size="full" onPress={submit} disabled={!valid} />
     </SheetFrame>
   );
 }
-
-const makeStyles = (theme: Theme) =>
-  StyleSheet.create({
-    cancel: {
-      paddingHorizontal: theme.spacing.xxs,
-    },
-  });

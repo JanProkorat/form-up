@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 
-import { CoachAvatar } from '@/components/coach/CoachAvatar';
+import { coachInitials } from '@/api/professionals';
 import { ImageViewer } from '@/components/photos/ImageViewer';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
@@ -13,22 +14,25 @@ type ProfileHeaderProps = {
   lastName?: string;
   avatarBlobUrl?: string;
   name: string;
-  subtitle: string;
 };
 
-/** Avatar, name and the goal line at the top of the Profile screen. */
-export function ProfileHeader({ firstName, lastName, avatarBlobUrl, name, subtitle }: ProfileHeaderProps) {
+/** Neutral avatar and the name at the top of the Profile card (board `.av.l` + `.dl`). */
+export function ProfileHeader({ firstName, lastName, avatarBlobUrl, name }: ProfileHeaderProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const [viewerOpen, setViewerOpen] = useState(false);
 
   const avatar = (
-    <CoachAvatar
-      coach={{ firstName, lastName, avatarBlobUrl }}
-      size={theme.sizes.profileAvatar}
-      initialsVariant="profileInitials"
-    />
+    <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {avatarBlobUrl ? (
+        <Image source={{ uri: avatarBlobUrl }} style={styles.image} contentFit="cover" />
+      ) : (
+        <Text variant="mixNumSmall" style={styles.initials}>
+          {coachInitials({ firstName, lastName })}
+        </Text>
+      )}
+    </View>
   );
 
   return (
@@ -53,13 +57,8 @@ export function ProfileHeader({ firstName, lastName, avatarBlobUrl, name, subtit
         avatar
       )}
       {name ? (
-        <Text variant="profileName" accessibilityRole="header" style={styles.centered}>
-          {name}
-        </Text>
-      ) : null}
-      {subtitle ? (
-        <Text variant="label" color="muted" style={styles.centered}>
-          {subtitle}
+        <Text variant="mixDl" accessibilityRole="header" numberOfLines={1} style={styles.name}>
+          {firstName || name}
         </Text>
       ) : null}
     </View>
@@ -69,11 +68,30 @@ export function ProfileHeader({ firstName, lastName, avatarBlobUrl, name, subtit
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
+      flex: 1,
+      minWidth: 0,
+      flexDirection: 'row',
       alignItems: 'center',
-      gap: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xxs,
+      gap: theme.spacing.md,
     },
-    centered: {
-      textAlign: 'center',
+    avatar: {
+      width: theme.sizes.profileAvatar - theme.spacing.xxs,
+      height: theme.sizes.profileAvatar - theme.spacing.xxs,
+      borderRadius: theme.radii.pill,
+      overflow: 'hidden',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.soft,
+    },
+    image: {
+      width: '100%',
+      height: '100%',
+    },
+    initials: {
+      color: theme.colors.ink,
+    },
+    name: {
+      flex: 1,
+      minWidth: 0,
     },
   });

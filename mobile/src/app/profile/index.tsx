@@ -1,39 +1,38 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
+import { ROLE_NUTRITIONIST } from '@/api/profile';
 import { coachFullName, primaryRole } from '@/api/professionals';
-import { BackButton } from '@/components/BackButton';
-import { Button } from '@/components/Button';
-import { CoachAvatar } from '@/components/coach/CoachAvatar';
-import { CoachRoleChip } from '@/components/coach/CoachRoleChip';
-import { AboutMeCard } from '@/components/profile/AboutMeCard';
 import { GlassButton } from '@/components/profile/GlassButton';
-import { ListCard } from '@/components/profile/ListCard';
-import { ListRow, RowIcon } from '@/components/profile/ListRow';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
-import { SectionHeader } from '@/components/profile/SectionHeader';
-import { Sparkline } from '@/components/profile/Sparkline';
 import { StatsStrip } from '@/components/profile/StatsStrip';
-import {
-  countLabel,
-  subtitleLabel,
-  weightChangeLabel,
-  weightLabel,
-} from '@/components/profile/format';
+import { countLabel, weightLabel } from '@/components/profile/format';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
+import { PageHeader } from '@/components/profile/PageHeader';
+import { Button, Card, ListRow } from '@/components/ui';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import { usePaymentsEnabled } from '@/hooks/usePaymentsEnabled';
 import { useProfile } from '@/hooks/useProfile';
 import { useProfileSummary } from '@/hooks/useProfileSummary';
-import { useWeightSeries } from '@/hooks/useWeightSeries';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-/** The client's own profile: headline numbers, their coaches and the progress entry points. */
+const MINUS = '−';
+
+/** Signed kg change without the unit, such as "−3.7"; the unit is the stat's own label. */
+function kgChangeNumber(language: string, kg: number | undefined): string {
+  if (kg === undefined || !Number.isFinite(kg)) return '—';
+  const rounded = Math.round(kg * 10) / 10;
+  const value = new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(Math.abs(rounded));
+  if (rounded === 0) return value;
+  return `${rounded < 0 ? MINUS : '+'}${value}`;
+}
+
+/** The client's own profile: headline numbers, progress entry points and their coaches. */
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
@@ -44,10 +43,10 @@ export default function ProfileScreen() {
   const summaryQuery = useProfileSummary();
   const coachesQuery = useCollaborations();
   const summary = summaryQuery.data;
-  const { data: weightSeries } = useWeightSeries();
   const { enabled: paymentsEnabled } = usePaymentsEnabled();
 
   const name = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ');
+  const coaches = coachesQuery.data ?? [];
 
   return (
     <Screen
@@ -57,58 +56,102 @@ export default function ProfileScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <View style={styles.topBar}>
-        <BackButton label={t('onboarding.back')} onPress={() => router.back()} />
-        <GlassButton label={t('profile.edit')} onPress={() => router.push('/profile/edit')}>
-          <SymbolView name="pencil" tintColor={theme.colors.ink} size={theme.sizes.backIcon} />
-        </GlassButton>
-      </View>
-
-      <ProfileHeader
-        firstName={profile?.firstName}
-        lastName={profile?.lastName}
-        avatarBlobUrl={profile?.avatarBlobUrl}
-        name={name}
-        subtitle={summary ? subtitleLabel(t, language, summary.goal, summary.memberSince) : ''}
+      <PageHeader
+        title={t('mixProfile.title')}
+        backLabel={t('onboarding.back')}
+        onBack={() => router.back()}
+        trailing={
+          <GlassButton label={t('profile.settings')} onPress={() => router.push('/profile/settings')}>
+            <SymbolView name="gearshape" tintColor={theme.colors.ink} size={theme.sizes.backIcon} />
+          </GlassButton>
+        }
       />
 
       <OfflineBanner />
 
-      {summaryQuery.isPending ? (
-        <View style={styles.state}>
-          <ActivityIndicator color={theme.colors.accent} />
+      <Card padded>
+        <View style={styles.hero}>
+          <View style={styles.heroTop}>
+            <ProfileHeader
+              firstName={profile?.firstName}
+              lastName={profile?.lastName}
+              avatarBlobUrl={profile?.avatarBlobUrl}
+              name={name}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('profile.edit')}
+              hitSlop={theme.spacing.md}
+              onPress={() => router.push('/profile/edit')}
+            >
+              <SymbolView name="pencil" tintColor={theme.colors.mu} size={theme.sizes.backIcon} />
+            </Pressable>
+          </View>
+          {summaryQuery.isPending ? (
+            <View style={styles.state}>
+              <ActivityIndicator color={theme.colors.mu} />
+            </View>
+          ) : summary ? (
+            <StatsStrip
+              stats={[
+                {
+                  key: 'sinceStart',
+                  value: kgChangeNumber(language, summary.weightChangeSinceStartKg),
+                  label: t('mixProfile.kg'),
+                },
+                {
+                  key: 'workouts',
+                  value: countLabel(language, summary.completedWorkoutCount),
+                  label: t('profile.stats.workouts'),
+                },
+                { key: 'plans', value: countLabel(language, summary.planCount), label: t('profile.stats.plans') },
+              ]}
+            />
+          ) : (
+            <SectionError
+              message={t('profile.error.summary')}
+              retryLabel={t('profile.error.retry')}
+              onRetry={() => void summaryQuery.refetch()}
+            />
+          )}
         </View>
-      ) : summary ? (
-        <StatsStrip
-          stats={[
-            { key: 'plans', value: countLabel(language, summary.planCount), label: t('profile.stats.plans') },
-            {
-              key: 'workouts',
-              value: countLabel(language, summary.completedWorkoutCount),
-              label: t('profile.stats.workouts'),
-            },
-            {
-              key: 'sinceStart',
-              value: weightChangeLabel(t, language, summary.weightChangeSinceStartKg),
-              label: t('profile.stats.sinceStart'),
-            },
-          ]}
-        />
-      ) : (
-        <SectionError
-          message={t('profile.error.summary')}
-          retryLabel={t('profile.error.retry')}
-          onRetry={() => void summaryQuery.refetch()}
-        />
-      )}
+      </Card>
 
-      <AboutMeCard />
+      {summary ? (
+        <Card>
+          <ListRow
+            icon="chart.line.uptrend.xyaxis"
+            title={t('mixProfile.rows.journey')}
+            onPress={() => router.push('/profile/journey')}
+          />
+          <ListRow
+            divider
+            icon="scalemass"
+            title={t('mixProfile.rows.body')}
+            value={weightLabel(t, language, summary.latestWeightKg)}
+            onPress={() => router.push('/profile/measurements')}
+          />
+          <ListRow
+            divider
+            icon="camera"
+            title={t('mixProfile.rows.photos')}
+            value={countLabel(language, summary.progressPhotoCount)}
+            onPress={() => router.push('/profile/photos')}
+          />
+          <ListRow
+            divider
+            icon="list.clipboard"
+            title={t('mixProfile.rows.checkIns')}
+            value={countLabel(language, summary.checkInCount)}
+            onPress={() => router.push('/profile/check-ins')}
+          />
+        </Card>
+      ) : null}
 
-      <View style={styles.section}>
-        <SectionHeader title={t('profile.coaches.title')} />
+      <Card>
         {coachesQuery.isPending ? (
           <View style={styles.state}>
-            <ActivityIndicator color={theme.colors.accent} />
+            <ActivityIndicator color={theme.colors.mu} />
           </View>
         ) : coachesQuery.data === undefined ? (
           <SectionError
@@ -116,94 +159,40 @@ export default function ProfileScreen() {
             retryLabel={t('profile.error.retry')}
             onRetry={() => void coachesQuery.refetch()}
           />
-        ) : coachesQuery.data.length === 0 ? (
-          <ListCard>
-            <View style={styles.empty}>
-              <Text variant="body" color="muted">
-                {t('profile.coaches.empty')}
-              </Text>
-            </View>
-          </ListCard>
+        ) : coaches.length === 0 ? (
+          <View style={styles.empty}>
+            <Text variant="mixBody" color="mu">
+              {t('profile.coaches.empty')}
+            </Text>
+          </View>
         ) : (
-          <ListCard>
-            {coachesQuery.data.map((coach) => {
-              const role = primaryRole([coach.role ?? '']);
-              const coachName = coach.professionalName ?? '';
-              const [firstName = '', ...rest] = coachName.trim().split(/\s+/);
-              const publicId = coach.professionalPublicId;
-              return (
-                <ListRow
-                  key={coach.publicId ?? publicId ?? coachName}
-                  leading={
-                    <CoachAvatar
-                      coach={{
-                        firstName,
-                        lastName: rest.join(' '),
-                        avatarBlobUrl: coach.avatarBlobUrl,
-                      }}
-                      size={theme.sizes.profileCoachAvatar}
-                      initialsVariant="captionStrong"
-                    />
-                  }
-                  label={coachFullName({ firstName, lastName: rest.join(' ') })}
-                  caption={role ? <CoachRoleChip role={role} size="sm" /> : undefined}
-                  onPress={publicId ? () => router.push(`/coach/${publicId}`) : undefined}
-                />
-              );
-            })}
-          </ListCard>
+          coaches.map((coach, index) => {
+            const role = primaryRole([coach.role ?? '']);
+            const coachName = coach.professionalName ?? '';
+            const [firstName = '', ...rest] = coachName.trim().split(/\s+/);
+            const publicId = coach.professionalPublicId;
+            return (
+              <ListRow
+                key={coach.publicId ?? publicId ?? coachName}
+                divider={index > 0}
+                icon="person"
+                iconTone={role === ROLE_NUTRITIONIST ? 'nutrition' : 'training'}
+                title={coachFullName({ firstName, lastName: rest.join(' ') })}
+                subtitle={role ? t(`coachSearch.roles.${role}`) : undefined}
+                onPress={publicId ? () => router.push(`/coach/${publicId}`) : undefined}
+              />
+            );
+          })
         )}
-      </View>
-
-      {summary ? (
-        <View style={styles.section}>
-          <SectionHeader title={t('profile.progress.title')} />
-          <ListCard>
-            <ListRow
-              leading={<RowIcon symbol="point.topleft.down.to.point.bottomright.curvepath" tone="accent" />}
-              label={t('profile.progress.journey')}
-              trailing={<Sparkline values={weightSeries ?? []} />}
-              onPress={() => router.push('/profile/journey')}
-            />
-            <ListRow
-              leading={<RowIcon symbol="ruler" tone="nutrition" />}
-              label={t('profile.progress.measurements')}
-              value={weightLabel(t, language, summary.latestWeightKg)}
-              onPress={() => router.push('/profile/measurements')}
-            />
-            <ListRow
-              leading={<RowIcon symbol="photo" tone="training" />}
-              label={t('profile.progress.photos')}
-              value={countLabel(language, summary.progressPhotoCount)}
-              onPress={() => router.push('/profile/photos')}
-            />
-            <ListRow
-              leading={<RowIcon symbol="list.clipboard" tone="neutral" />}
-              label={t('profile.progress.checkIns')}
-              value={countLabel(language, summary.checkInCount)}
-              onPress={() => router.push('/profile/check-ins')}
-            />
-          </ListCard>
-        </View>
-      ) : null}
-
-      {paymentsEnabled ? (
-        <ListCard>
+        {paymentsEnabled ? (
           <ListRow
-            leading={<RowIcon symbol="creditcard" tone="neutral" />}
-            label={t('profile.payments')}
+            divider
+            icon="qrcode"
+            title={t('profile.payments')}
             onPress={() => router.push('/payments')}
           />
-        </ListCard>
-      ) : null}
-
-      <ListCard>
-        <ListRow
-          leading={<RowIcon symbol="gearshape" tone="neutral" />}
-          label={t('profile.settings')}
-          onPress={() => router.push('/profile/settings')}
-        />
-      </ListCard>
+        ) : null}
+      </Card>
     </Screen>
   );
 }
@@ -221,10 +210,10 @@ function SectionError({
   const styles = makeStyles(theme);
   return (
     <View style={styles.error}>
-      <Text variant="body" color="muted" style={styles.centered}>
+      <Text variant="mixBody" color="mu" style={styles.centered}>
         {message}
       </Text>
-      <Button label={retryLabel} onPress={onRetry} />
+      <Button label={retryLabel} variant="soft" onPress={onRetry} />
     </View>
   );
 }
@@ -232,15 +221,15 @@ function SectionError({
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     content: {
+      gap: theme.spacing.md,
+    },
+    hero: {
       gap: theme.spacing.lg,
     },
-    topBar: {
+    heroTop: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-    },
-    section: {
-      gap: theme.spacing.snug,
+      gap: theme.spacing.md,
     },
     state: {
       alignItems: 'center',
@@ -250,6 +239,7 @@ const makeStyles = (theme: Theme) =>
       paddingVertical: theme.spacing.lg,
     },
     error: {
+      alignItems: 'center',
       gap: theme.spacing.md,
       paddingVertical: theme.spacing.xl,
     },

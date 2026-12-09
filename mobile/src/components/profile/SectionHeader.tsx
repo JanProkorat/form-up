@@ -11,13 +11,13 @@ type SectionHeaderProps = {
   trailing?: ReactNode;
 };
 
-/** Small uppercase label above a list card. */
+/** Small uppercase label above a card (board `.blk-tl`). */
 export function SectionHeader({ title, trailing }: SectionHeaderProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const heading = (
-    <Text variant="overline" color="muted" accessibilityRole="header" style={styles.title}>
-      {title.toUpperCase()}
+    <Text variant="mixSectionLabel" color="mu" accessibilityRole="header" style={styles.title}>
+      {title}
     </Text>
   );
 
@@ -34,8 +34,8 @@ export function SectionHeader({ title, trailing }: SectionHeaderProps) {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     title: {
+      textTransform: 'uppercase',
       paddingHorizontal: theme.spacing.xxs,
-      letterSpacing: theme.typography.overline.letterSpacing,
     },
     row: {
       flexDirection: 'row',
