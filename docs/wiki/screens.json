@@ -2987,7 +2987,7 @@
         "mobile/src/app/training/_layout.tsx",
         "mobile/src/app/training/session/*.tsx",
         "mobile/src/components/training/SessionRows.tsx",
-        "mobile/src/components/training/PageTop.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/training/FooterBar.tsx",
         "mobile/src/components/training/sessionGate.tsx",
         "mobile/src/components/training/useSessionTarget.ts",
@@ -3065,6 +3065,7 @@
       ],
       "files": [
         "mobile/src/app/training/summary/*.tsx",
+        "mobile/src/components/training/CloseTitleRow.tsx",
         "mobile/src/components/training/live.ts",
         "mobile/src/components/training/useTrainerName.ts",
         "mobile/src/hooks/useWorkoutLog.ts",
@@ -3102,7 +3103,7 @@
       ],
       "files": [
         "mobile/src/app/training/plan/*.tsx",
-        "mobile/src/components/training/PageTop.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/training/TimelineRow.tsx",
         "mobile/src/hooks/useFullTrainingPlan.ts",
         "mobile/src/hooks/useWorkoutLogs.ts",
