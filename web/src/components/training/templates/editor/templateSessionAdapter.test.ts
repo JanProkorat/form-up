@@ -26,7 +26,7 @@ function allIds(s: ReturnType<typeof session>): string[] {
 }
 
 describe('session <-> block draft round trip', () => {
-  it('keeps workout and exercise ids, renumbers orders 0..n-1 and writes edited reps as numbers', () => {
+  it('keeps workout and exercise ids, renumbers orders 1..n and writes edited reps as numbers', () => {
     const original = session('s1', 'Full body', 1, 2);
     const ids: ExerciseIds = new Map();
     const blocks = blocksFromSession(original, ids);
@@ -38,7 +38,7 @@ describe('session <-> block draft round trip', () => {
     const back = sessionFromBlocks(original, edited, ids);
 
     expect(back.workouts?.map((w) => w.workoutId)).toEqual(['s1-w0', 's1-w1']);
-    expect(back.workouts?.map((w) => w.order)).toEqual([0, 1]);
+    expect(back.workouts?.map((w) => w.order)).toEqual([1, 2]);
     expect(back.workouts?.[0]?.exercises?.[0]?.exerciseId).toBe('i-Full body 0');
     expect(back.workouts?.[0]?.exercises?.[0]?.sets?.[0]?.reps).toBe(12);
     expect(back.workouts?.[1]?.exercises?.[0]?.sets?.[0]?.reps).toBe(8);
@@ -58,7 +58,7 @@ describe('session <-> block draft round trip', () => {
     expect(new Set(orders).size).toBe(orders.length);
     expect(first.standaloneExercises?.[0]?.exerciseId).toMatch(/^[0-9a-f-]{36}$/);
     expect(second.standaloneExercises?.[0]?.exerciseId).toBe(first.standaloneExercises?.[0]?.exerciseId);
-    expect(first.standaloneExercises?.[0]?.order).toBe(1);
+    expect(first.standaloneExercises?.[0]?.order).toBe(2);
   });
 });
 

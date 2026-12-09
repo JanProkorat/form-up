@@ -19,7 +19,9 @@ describe('NewTrainingTemplateDrawer', () => {
     const drawer = await screen.findByRole('dialog');
 
     await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
-    expect(await within(drawer).findByRole('alert')).toHaveTextContent('Enter a name for the template.');
+    const nameField = within(drawer).getByRole('textbox', { name: /^Name/ });
+    expect(await within(drawer).findByText('Enter a name for the template.')).toHaveAttribute('id', nameField.getAttribute('aria-describedby'));
+    expect(within(drawer).queryByRole('alert')).not.toBeInTheDocument();
 
     await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Strength base');
     await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));

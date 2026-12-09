@@ -93,7 +93,7 @@ export function draftFromSession(session: TrainingSession, ids: ExerciseIds): Se
 }
 
 /**
- * `base` with the blocks written back. Blocks are numbered 0..n-1 in one sequence over workouts and standalone
+ * `base` with the blocks written back. Blocks are numbered 1..n in one sequence over workouts and standalone
  * exercises. A row with no saved id gets one (recorded in `ids`, so the next write-back keeps it).
  */
 export function sessionFromBlocks(base: TrainingSession, blocks: readonly SessionBlock[], ids: ExerciseIds): TrainingSession {
@@ -114,13 +114,13 @@ export function sessionFromBlocks(base: TrainingSession, blocks: readonly Sessio
     return {
       ...workout,
       workoutId: block?.workoutId || newId(),
-      order: (workout.order ?? 1) - 1,
+      order: workout.order ?? 1,
       exercises: (workout.exercises ?? []).map((exercise, row) => ({ ...exercise, exerciseId: idFor(block?.exercises[row]?.key ?? '') })),
     };
   });
   const standaloneExercises = (request.standaloneExercises ?? []).map((exercise, index) => ({
     ...exercise,
-    order: (exercise.order ?? 1) - 1,
+    order: exercise.order ?? 1,
     exerciseId: idFor(exerciseBlocks[index]?.exercises[0]?.key ?? ''),
   }));
   return { ...base, workouts, standaloneExercises, allExercises: undefined };
@@ -128,7 +128,7 @@ export function sessionFromBlocks(base: TrainingSession, blocks: readonly Sessio
 
 /** A block for a library workout (fresh ids). */
 export function newBlockFromWorkout(workout: WorkoutTemplateResponse, ids: ExerciseIds): SessionBlock {
-  const [block] = blocksFromSession({ workouts: [workoutFromLibrary(workout, 0)], standaloneExercises: [] }, ids);
+  const [block] = blocksFromSession({ workouts: [workoutFromLibrary(workout, 1)], standaloneExercises: [] }, ids);
   if (!block) {
     throw new Error('A library workout always makes one block.');
   }

@@ -255,7 +255,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pt-3">
-      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className="flex gap-1 px-4">
+      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className="flex flex-wrap gap-1 px-4">
         {tabs.map(({ id, label }) => {
           const selected = tab === id;
           return (
