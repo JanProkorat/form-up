@@ -56,9 +56,9 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
         )}
       >
         <span className="truncate text-copy font-bold text-ink">{name}</span>
-        <span className="flex items-center justify-between gap-1.5">
-          <span className="text-meta text-muted-foreground">{t('trainingTemplates.editor.program.minutes', { count: sessionMinutes(session) })}</span>
-          <span className="flex items-center gap-1">
+        <span className="flex flex-wrap items-center justify-between gap-1">
+          <span className="shrink-0 text-meta whitespace-nowrap text-muted-foreground">{t('trainingTemplates.editor.program.minutes', { count: sessionMinutes(session) })}</span>
+          <span className="flex items-center gap-0.5">
             {formats.map((format) => {
               const Icon = FORMAT_ICONS[format];
               return (
@@ -67,7 +67,7 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
                   role="img"
                   aria-label={t(FORMAT_NAME_KEYS[format])}
                   title={t(FORMAT_NAME_KEYS[format])}
-                  className="flex size-5 items-center justify-center rounded-full"
+                  className="flex size-5 shrink-0 items-center justify-center rounded-full"
                   style={{ background: FORMAT_BG_COLORS[format], color: FORMAT_COLORS[format] }}
                 >
                   <Icon className="size-3" aria-hidden="true" />

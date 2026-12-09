@@ -64,7 +64,7 @@ export default function TemplateEditorHeader({
           <span className="hidden text-copy text-muted-foreground @min-[44rem]:inline" aria-hidden="true">
             /
           </span>
-          <h1 className="min-w-24 flex-1 line-clamp-2 break-words font-display text-auth-title font-semibold text-ink" title={name}>
+          <h1 className="min-w-24 flex-1 truncate font-display text-auth-title font-semibold text-ink" title={name}>
             {name.trim() === '' ? t('trainingTemplates.editor.header.untitled') : name}
           </h1>
         </div>

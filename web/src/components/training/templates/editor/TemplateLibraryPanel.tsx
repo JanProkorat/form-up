@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable } from '@dnd-kit/react';
-import { CalendarDays, Dumbbell, GripVertical, Layers, ListChecks, Loader2, Plus, Search } from 'lucide-react';
-import { FoodSortDirection } from '@/api/food-types';
+import { GripVertical, Loader2, Plus, Search, Timer } from 'lucide-react';
 import { SessionOwnerTab, WorkoutOwnerTab, type SessionTemplateSummaryDto } from '@/api/generated';
 import { WorkoutRow } from '@/components/training/sessions/editor/SessionLibraryPanel';
 import { LIBRARY_SESSION_DRAG } from '@/components/training/templates/editor/template-editor-drag';
@@ -12,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useExercises } from '@/hooks/useExercisesQueries';
 import { useSessions } from '@/hooks/useSessionsQueries';
 import { useTrainingTemplates } from '@/hooks/useTrainingTemplatesQueries';
 import { useWorkouts } from '@/hooks/useWorkoutsQueries';
@@ -56,6 +54,9 @@ function SessionRow({ session, adding, onAdd }: SessionRowProps) {
         className="flex min-w-0 flex-1 cursor-grab items-center gap-2 active:cursor-grabbing"
       >
         <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-training-soft text-training" aria-hidden="true">
+          <Timer className="size-4" />
+        </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-copy font-semibold text-ink">{name}</span>
           <span className="truncate text-meta text-muted-foreground">{subline}</span>
@@ -165,19 +166,6 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
 
   const sessions = useSessions({ search, owner: SessionOwnerTab.All, bodyPart: null, format: null, level: null, time: null, page, pageSize: PAGE_SIZE });
   const workouts = useWorkouts({ search, owner: WorkoutOwnerTab.All, bodyPart: null, format: null, equipment: null, tags: [], page, pageSize: PAGE_SIZE });
-  // The unfiltered exercise count shares its cache entry with the Exercises tab's own first page.
-  const exerciseCount = useExercises({
-    search: '',
-    bodyPart: null,
-    equipment: null,
-    category: null,
-    owner: null,
-    tags: [],
-    sortBy: 'name',
-    sortDir: FoodSortDirection.Ascending,
-    page: 1,
-    pageSize: PAGE_SIZE,
-  });
   const templates = useTrainingTemplates({ search, goal: null, length: null, daysPerWeek: null, inUse: null, page, pageSize: PAGE_SIZE });
 
   function switchTab(next: TemplateLibraryTab) {
@@ -191,11 +179,12 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
     setPage(1);
   }
 
-  const tabs: { id: TemplateLibraryTab; label: string; count: number | undefined; icon: typeof Layers }[] = [
-    { id: 'sessions', label: t('trainingTemplates.editor.library.sessions'), count: sessions.data?.totalCount, icon: ListChecks },
-    { id: 'workouts', label: t('trainingTemplates.editor.library.workouts'), count: workouts.data?.totalCount, icon: Layers },
-    { id: 'exercises', label: t('trainingTemplates.editor.library.exercises'), count: exerciseCount.data?.totalCount, icon: Dumbbell },
-    { id: 'templates', label: t('trainingTemplates.editor.library.templates'), count: templates.data?.totalCount, icon: CalendarDays },
+  // The board shows the four sub-tabs on one line, without counts.
+  const tabs: { id: TemplateLibraryTab; label: string }[] = [
+    { id: 'sessions', label: t('trainingTemplates.editor.library.sessions') },
+    { id: 'workouts', label: t('trainingTemplates.editor.library.workouts') },
+    { id: 'exercises', label: t('trainingTemplates.editor.library.exercises') },
+    { id: 'templates', label: t('trainingTemplates.editor.library.templates') },
   ];
 
   const sessionItems = sessions.data?.items ?? [];
@@ -204,8 +193,8 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pt-3">
-      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className="flex flex-wrap gap-1.5 px-4">
-        {tabs.map(({ id, label, count }) => {
+      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className="flex gap-1 px-4">
+        {tabs.map(({ id, label }) => {
           const selected = tab === id;
           return (
             <button
@@ -215,12 +204,11 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
               aria-selected={selected}
               onClick={() => switchTab(id)}
               className={cn(
-                'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-copy font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                'inline-flex h-9 min-w-0 cursor-pointer shrink-0 items-center rounded-full border px-2 text-copy font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                 selected ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-card text-ink hover:bg-muted',
               )}
             >
               {label}
-              {count !== undefined && <span className={cn('font-medium', selected ? 'opacity-80' : 'text-muted-foreground')}>{count}</span>}
             </button>
           );
         })}

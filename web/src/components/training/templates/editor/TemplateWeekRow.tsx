@@ -9,7 +9,7 @@ import { weekLoad, weekSessionCount } from '@/components/training/templates/edit
 import { cn } from '@/lib/utils';
 
 /** One column template for the header and every week row, so the columns line up. */
-export const WEEK_GRID_COLUMNS = 'grid-cols-[8.5rem_repeat(7,minmax(5.5rem,1fr))_4.5rem]';
+export const WEEK_GRID_COLUMNS = 'grid-cols-[7rem_repeat(7,minmax(5rem,1fr))_3.75rem]';
 
 interface DayCellProps {
   weekNumber: number;

@@ -33,7 +33,7 @@ export default function TemplateProgramGrid({
   const maxLoad = weeks.reduce((highest, week) => Math.max(highest, weekLoad(week)), 0);
 
   return (
-    <div role="table" aria-label={t('trainingTemplates.editor.program.label')} className="flex min-w-[56rem] flex-col">
+    <div role="table" aria-label={t('trainingTemplates.editor.program.label')} className="flex min-w-[50rem] flex-col">
       <div role="row" className={cn('grid gap-x-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>
         <span />
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => (
