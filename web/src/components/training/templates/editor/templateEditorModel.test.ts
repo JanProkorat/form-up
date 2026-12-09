@@ -13,6 +13,7 @@ import {
   addSession,
   addWeek,
   addWorkoutToSession,
+  applyTemplateByDay,
   applyTemplateWeeks,
   buildUpdateRequest,
   clearWeek,
@@ -46,6 +47,7 @@ import {
   type OpResult,
   type TemplateDoc,
 } from '@/components/training/templates/editor/templateEditorModel';
+import { sessionFromExercise } from '@/components/training/templates/editor/templateSessionAdapter';
 import { exercise, session, templateDetail } from '@/test/trainingTemplateEditor';
 
 function doc(): TemplateDoc {
@@ -225,8 +227,7 @@ describe('planDrop', () => {
     expect(planDrop(doc(), chip, 'template-chip:s-pull', false)).toEqual({ kind: 'moveSession', sessionId: 's-full', weekNumber: 1, dayOfWeek: 5 });
   });
 
-  it('ignores a library exercise and unknown targets', () => {
-    expect(planDrop(doc(), { kind: 'library', exerciseId: 'e1', name: 'Squat' }, 'template-day:1:1', false)).toEqual({ kind: 'none' });
+  it('ignores unknown targets', () => {
     expect(planDrop(doc(), chip, 'something-else', false)).toEqual({ kind: 'none' });
     expect(planDrop(doc(), chip, 'template-chip:missing', false)).toEqual({ kind: 'none' });
   });
@@ -559,5 +560,96 @@ describe('week operations', () => {
     expect(DAY_ACCEPTS).not.toContain(LIBRARY_TEMPLATE_DRAG);
     expect(CHIP_ACCEPTS).not.toContain(WEEK_DRAG);
     expect(CHIP_ACCEPTS).not.toContain(LIBRARY_TEMPLATE_DRAG);
+  });
+});
+
+describe('sessionFromExercise', () => {
+  it('is a session named after the exercise with it as the only standalone block at order 1', () => {
+    const made = sessionFromExercise({ exerciseId: 'ex-1', name: 'Back squat' });
+    expect(made.name).toBe('Back squat');
+    expect(made.order).toBe(1);
+    expect(made.workouts).toEqual([]);
+    expect(made.standaloneExercises).toHaveLength(1);
+    const only = made.standaloneExercises?.[0];
+    expect(only).toMatchObject({ exerciseExternalId: 'ex-1', exerciseName: 'Back squat', order: 1 });
+    expect(only?.exerciseId).toBeTruthy();
+    expect(only?.sets?.length).toBeGreaterThan(0);
+  });
+
+  it('caps a long exercise name at the session name limit', () => {
+    expect(sessionFromExercise({ exerciseId: 'ex-1', name: 'x'.repeat(300) }).name).toHaveLength(200);
+  });
+});
+
+describe('applyTemplateByDay', () => {
+  /** A source: week 1 has A on Monday and B on Friday, week 2 has C on Monday. */
+  function source() {
+    return docFromDetail(
+      templateDetail({
+        weeks: [
+          { weekNumber: 1, days: [{ dayOfWeek: 1, sessions: [session('a', 'A', 1)] }, { dayOfWeek: 5, sessions: [session('b', 'B', 1)] }] },
+          { weekNumber: 2, days: [{ dayOfWeek: 1, sessions: [session('c', 'C', 1)] }] },
+        ],
+      }),
+    ).weeks;
+  }
+
+  it('Append puts the source sessions after the existing ones on the same week and day, with fresh ids', () => {
+    const next = ok(applyTemplateByDay(doc(), source(), 'append'));
+    expect(namesOn(next, 1, 1)).toEqual(['Full body C', 'Mobility reset', 'A']);
+    expect(namesOn(next, 1, 5)).toEqual(['Pull day', 'B']);
+    expect(namesOn(next, 2, 1)).toEqual(['Full body C', 'C']);
+    const orders = (dayOf(next.weeks[0]!, 1)?.sessions ?? []).map((item) => item.order);
+    expect(orders).toEqual([1, 2, 3]);
+    const added = dayOf(next.weeks[0]!, 1)?.sessions?.[2];
+    expect(added?.sessionId).not.toBe('a');
+  });
+
+  it('Override replaces the sessions only of the days the source fills', () => {
+    const next = ok(applyTemplateByDay(doc(), source(), 'override'));
+    expect(namesOn(next, 1, 1)).toEqual(['A']);
+    expect(namesOn(next, 1, 5)).toEqual(['B']);
+    expect(namesOn(next, 2, 1)).toEqual(['C']);
+    expect(namesOn(doc(), 1, 1)).toEqual(['Full body C', 'Mobility reset']);
+  });
+
+  it('Override keeps days the source leaves empty', () => {
+    const only = docFromDetail(templateDetail({ weeks: [{ weekNumber: 1, days: [{ dayOfWeek: 3, sessions: [session('z', 'Z', 1)] }] }] })).weeks;
+    const next = ok(applyTemplateByDay(doc(), only, 'override'));
+    expect(namesOn(next, 1, 1)).toEqual(['Full body C', 'Mobility reset']);
+    expect(namesOn(next, 1, 3)).toEqual(['Z']);
+    expect(namesOn(next, 2, 1)).toEqual(['Full body C']);
+  });
+
+  it('appends source weeks beyond this template length as new weeks', () => {
+    const three = [...source(), ...docFromDetail(templateDetail({ weeks: [{ weekNumber: 3, days: [{ dayOfWeek: 2, sessions: [session('d', 'D', 1)] }] }] })).weeks];
+    const next = ok(applyTemplateByDay(doc(), three, 'append'));
+    expect(next.weeks.map((week) => week.weekNumber)).toEqual([1, 2, 3]);
+    expect(namesOn(next, 3, 2)).toEqual(['D']);
+  });
+
+  it('leaves the document alone when the source has no sessions', () => {
+    const empty = docFromDetail(templateDetail({ weeks: [{ weekNumber: 1, days: [] }] })).weeks;
+    const base = doc();
+    expect(ok(applyTemplateByDay(base, empty, 'append'))).toBe(base);
+  });
+
+  it('refuses Append past 14 sessions in a week and changes nothing', () => {
+    const result = applyTemplateByDay(fullWeekDoc(MAX_SESSIONS_PER_WEEK), source(), 'append');
+    expect(result).toEqual({ ok: false, reason: 'weekSessions' });
+  });
+
+  it('Override can fit a full week because it replaces the day', () => {
+    expect(applyTemplateByDay(fullWeekDoc(MAX_SESSIONS_PER_WEEK), source().slice(0, 1), 'override').ok).toBe(true);
+  });
+
+  it('refuses a source that would take the template past 52 weeks', () => {
+    const base = doc();
+    let full = base;
+    while (full.weeks.length < MAX_WEEKS) {
+      full = ok(addWeek(full));
+    }
+    const long = Array.from({ length: MAX_WEEKS + 1 }, (_, index) => ({ weekNumber: index + 1, days: [{ dayOfWeek: 1, sessions: [session(`l-${index}`, 'L', 1)] }] }));
+    expect(applyTemplateByDay(full, long, 'append')).toEqual({ ok: false, reason: 'weeks' });
   });
 });

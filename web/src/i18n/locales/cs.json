@@ -3653,15 +3653,16 @@
         "searchSessions": "Hledat jednotky…",
         "searchWorkouts": "Hledat workouty…",
         "searchTemplates": "Hledat šablony…",
-        "sessionsHint": "Přetáhněte na den, nebo stiskněte + a použije se nejbližší volný den. V jednom dni může být víc jednotek.",
+        "sessionsHint": "Přetáhněte na den, nebo vyberte den a stiskněte +. V jednom dni může být víc jednotek.",
         "workoutsHint": "Pusťte na den a vznikne nová jednotka s tímto workoutem, nebo na jednotku a přidá se jako další blok.",
-        "exercisesHint": "Cviky patří do workoutu nebo do jednotky. Otevřete jednotku a přidejte je tam.",
-        "templatesHint": "Pusťte na týden a zkopírují se týdny z té šablony. Jde to vrátit zpět.",
+        "exercisesHint": "Přetáhněte cvik na den a vznikne z něj nová jednotka, nebo vyberte den a stiskněte +.",
+        "templatesHint": "Pusťte na týden a zkopírují se týdny z té šablony, nebo stiskněte + a jednotky se rozloží do této šablony týden po týdnu. Jde to vrátit zpět.",
         "emptySessions": "Žádné jednotky.",
         "emptyTemplates": "Žádné další šablony.",
         "loadError": "Seznam se nepodařilo načíst.",
         "drag": "Přetáhnout {{name}} na den",
-        "add": "Přidat {{name}} na nejbližší volný den",
+        "selectDayHint": "Nejdřív vyberte den v zobrazení Program.",
+        "add": "Přidat {{name}} na vybraný den",
         "sessionMinutes": "{{count, number}} min",
         "sessionBlocks_one": "{{count}} blok",
         "sessionBlocks_few": "{{count}} bloky",
@@ -3669,7 +3670,7 @@
         "sessionBlocks_other": "{{count}} bloků",
         "exerciseNotHere": "Cviky nejde přidat na den. Přidejte je do jednotky.",
         "dragTemplate": "Přetáhněte {{name}} na týden",
-        "addTemplate": "Zkopírovat týdny šablony {{name}} na první prázdný týden"
+        "addTemplate": "Použít jednotky šablony {{name}} v této šabloně"
       },
       "weekOps": {
         "addEyebrow": "Přidat týden {{number}}",
@@ -3709,6 +3710,8 @@
         "rest": "Volno",
         "addSession": "Přidat jednotku do týdne {{week}}, {{day}}",
         "addSessionHint": "Přidat jednotku",
+        "selectDay": "Vybrat týden {{week}}, {{day}}",
+        "selectDayHint": "Vybrat tento den pro + v knihovně",
         "addWeek": "Přidat týden",
         "chipHint": "Klikněte pro otevření v zobrazení Jednotka · přetažením přesunete · Alt + přetažení kopíruje",
         "openSession": "Otevřít {{name}}"
@@ -3757,6 +3760,15 @@
           "done": "Jednotka „{{name}}“ je uložena do vašich jednotek.",
           "failed": "Jednotku se nepodařilo uložit do knihovny."
         }
+      },
+      "apply": {
+        "title": "Použít {{name}}",
+        "description": "Tato šablona už jednotky obsahuje. Jednotky druhé šablony se po týdnech a dnech mohou přidat k vašim, nebo je nahradit.",
+        "append": "Přidat",
+        "appendHint": "Přidají se za jednotky, které už ve stejném dni jsou.",
+        "override": "Přepsat",
+        "overrideHint": "Nahradí jednotky ve všech dnech, které druhá šablona vyplňuje. Ostatní dny zůstanou.",
+        "cancel": "Zrušit"
       },
       "refused": {
         "weeks": "Šablona může mít nejvýše 52 týdnů.",

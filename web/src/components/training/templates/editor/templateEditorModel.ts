@@ -580,6 +580,55 @@ export function applyTemplateWeeks(doc: TemplateDoc, weekNumber: number, source:
   return { ok: true, doc: withWeeks(doc, weeks) };
 }
 
+/** How {@link applyTemplateByDay} treats a day that already holds sessions. */
+export type ApplyMode = 'append' | 'override';
+
+/** How many sessions a list of weeks holds in all. */
+export function sessionCountOf(weeks: readonly TrainingTemplateWeek[]): number {
+  return weeks.reduce((total, week) => total + weekSessionCount(week), 0);
+}
+
+/**
+ * Lays another template's sessions over this one, week for week and day for day: the k-th source week goes onto this
+ * template's k-th week. Append puts a source day's sessions after the ones already on that day; Override replaces the
+ * sessions of the days the source fills and leaves the rest alone. Source weeks beyond this template's length become
+ * new weeks at the end. Every session is a copy with fresh ids. Refused past 52 weeks or 14 sessions in a week.
+ */
+export function applyTemplateByDay(doc: TemplateDoc, source: readonly TrainingTemplateWeek[], mode: ApplyMode): OpResult {
+  const ordered = [...source].sort((a, b) => (a.weekNumber ?? 0) - (b.weekNumber ?? 0)).map(normalizeWeek);
+  if (sessionCountOf(ordered) === 0) {
+    return { ok: true, doc };
+  }
+  if (Math.max(doc.weeks.length, ordered.length) > MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  const merged: TrainingTemplateWeek[] = [];
+  for (let index = 0; index < ordered.length; index += 1) {
+    const incoming = cloneWeek(ordered[index] as TrainingTemplateWeek);
+    const existing = doc.weeks[index];
+    if (!existing) {
+      if (weekSessionCount(incoming) > MAX_SESSIONS_PER_WEEK) {
+        return { ok: false, reason: 'weekSessions' };
+      }
+      merged.push(incoming);
+      continue;
+    }
+    const days: TrainingDay[] = (existing.days ?? []).map((day) => {
+      const added = dayOf(incoming, day.dayOfWeek ?? 0)?.sessions ?? [];
+      if (added.length === 0) {
+        return day;
+      }
+      return { ...day, sessions: renumber(mode === 'append' ? [...(day.sessions ?? []), ...added] : added) };
+    });
+    const week = { ...existing, days };
+    if (weekSessionCount(week) > MAX_SESSIONS_PER_WEEK) {
+      return { ok: false, reason: 'weekSessions' };
+    }
+    merged.push(week);
+  }
+  return { ok: true, doc: withWeeks(doc, [...merged, ...doc.weeks.slice(ordered.length)]) };
+}
+
 // --- Guard -------------------------------------------------------------------------------------------------
 
 export interface TemplateIssue {

@@ -3507,21 +3507,22 @@
         "searchSessions": "Search sessions…",
         "searchWorkouts": "Search workouts…",
         "searchTemplates": "Search templates…",
-        "sessionsHint": "Drag onto a day, or press + to use the next free day. A day can hold several sessions.",
+        "sessionsHint": "Drag onto a day, or select a day and press +. A day can hold several sessions.",
         "workoutsHint": "Drop on a day to start a new session with it, or onto a session to add it as a block.",
-        "exercisesHint": "Exercises go into a workout or a session. Open a session to add them.",
-        "templatesHint": "Drop on a week to copy that template's weeks from there. You can undo it.",
+        "exercisesHint": "Drag an exercise onto a day to start a new session with it, or select a day and press +.",
+        "templatesHint": "Drop on a week to copy that template's weeks from there, or press + to lay its sessions over this template, week by week. You can undo it.",
         "emptySessions": "No sessions.",
         "emptyTemplates": "No other templates.",
         "loadError": "Couldn't load the list.",
         "drag": "Drag {{name}} onto a day",
-        "add": "Add {{name}} to the next free day",
+        "selectDayHint": "Select a day in the Program view first.",
+        "add": "Add {{name}} to the selected day",
         "sessionMinutes": "{{count, number}} min",
         "sessionBlocks_one": "{{count}} block",
         "sessionBlocks_other": "{{count}} blocks",
         "exerciseNotHere": "Exercises can't be added to a day. Add them to a session instead.",
         "dragTemplate": "Drag {{name}} onto a week",
-        "addTemplate": "Copy the weeks of {{name}} to the first empty week"
+        "addTemplate": "Apply the sessions of {{name}} to this template"
       },
       "weekOps": {
         "addEyebrow": "Add week {{number}}",
@@ -3557,6 +3558,8 @@
         "rest": "Rest",
         "addSession": "Add a session to week {{week}}, {{day}}",
         "addSessionHint": "Add a session",
+        "selectDay": "Select week {{week}}, {{day}}",
+        "selectDayHint": "Select this day for the library +",
         "addWeek": "Add week",
         "chipHint": "Click to open in Session view · drag to move · Alt-drag copies",
         "openSession": "Open {{name}}"
@@ -3605,6 +3608,15 @@
           "done": "\"{{name}}\" is saved to your sessions.",
           "failed": "Could not save the session to your library."
         }
+      },
+      "apply": {
+        "title": "Apply {{name}}",
+        "description": "This template already has sessions. Week by week and day by day, the other template's sessions can go next to yours or replace them.",
+        "append": "Append",
+        "appendHint": "Add them after the sessions already on the same day.",
+        "override": "Override",
+        "overrideHint": "Replace the sessions on every day the other template fills. Other days stay.",
+        "cancel": "Cancel"
       },
       "refused": {
         "weeks": "A template can have at most 52 weeks.",

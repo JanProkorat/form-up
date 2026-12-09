@@ -38,11 +38,13 @@ function filtersFor(chip: Chip, search: string, page: number): ExerciseListFilte
 interface RowProps {
   exercise: ExerciseSummary;
   disabled: boolean;
+  /** "+" is off but the row still drags. */
+  addDisabled: boolean;
   onAdd: (ref: ExerciseRef) => void;
 }
 
 /** One library exercise: the row drags onto the list, "+" adds it at the end. */
-function LibraryRow({ exercise, disabled, onAdd }: RowProps) {
+function LibraryRow({ exercise, disabled, addDisabled, onAdd }: RowProps) {
   const { t } = useTranslation();
   const name = exercise.name ?? exercise.rawName ?? '';
   const id = exercise.exerciseId ?? '';
@@ -86,6 +88,7 @@ function LibraryRow({ exercise, disabled, onAdd }: RowProps) {
           variant="outline"
           size="icon"
           data-no-drag
+          disabled={addDisabled}
           className="shrink-0 rounded-full"
           aria-label={t('workoutsPage.editor.library.add', { name })}
           onPointerDown={(event) => event.stopPropagation()}
@@ -103,10 +106,12 @@ interface Props {
   onAdd: (ref: ExerciseRef) => void;
   /** Replaces the hint under the filters, for editors that do not build a workout. */
   hint?: string;
+  /** When set, "+" is disabled and this text replaces the hint; rows still drag. */
+  addDisabledHint?: string;
 }
 
 /** The "Exercises" tab: the Exercises library with a search and quick filters, draggable onto the workout. */
-export default function ExerciseLibraryPanel({ readOnly, onAdd, hint }: Props) {
+export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisabledHint }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
   const [chip, setChip] = useState<Chip>('all');
@@ -151,7 +156,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint }: Props) {
           </button>
         ))}
       </div>
-      {!readOnly && <p className="text-meta text-muted-foreground">{hint ?? t('workoutsPage.editor.library.hint')}</p>}
+      {!readOnly && <p className="text-meta text-muted-foreground">{addDisabledHint ?? hint ?? t('workoutsPage.editor.library.hint')}</p>}
 
       <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
         {query.isPending && (
@@ -172,7 +177,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint }: Props) {
         {query.isSuccess && (
           <ul className="flex flex-col gap-2">
             {exercises.map((exercise) => (
-              <LibraryRow key={exercise.exerciseId} exercise={exercise} disabled={readOnly} onAdd={onAdd} />
+              <LibraryRow key={exercise.exerciseId} exercise={exercise} disabled={readOnly} addDisabled={addDisabledHint !== undefined} onAdd={onAdd} />
             ))}
             {exercises.length === 0 && <li className="text-body text-muted-foreground">{t('workoutsPage.editor.library.empty')}</li>}
           </ul>

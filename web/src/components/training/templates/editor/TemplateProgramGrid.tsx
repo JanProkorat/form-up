@@ -12,8 +12,11 @@ interface Props {
   trainingDays: readonly number[];
   readOnly: boolean;
   selectedSessionId: string | null;
+  /** The day library "+" adds to, if one is picked. */
+  selectedDay: { weekNumber: number; dayOfWeek: number } | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
+  onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
   /** Adds an empty week. */
   onAddWeek: () => void;
   onCopyLastWeek: () => void;
@@ -28,8 +31,10 @@ export default function TemplateProgramGrid({
   trainingDays,
   readOnly,
   selectedSessionId,
+  selectedDay,
   onOpenSession,
   onAddSession,
+  onSelectDay,
   onAddWeek,
   onCopyLastWeek,
   onCopyWeekWithProgression,
@@ -59,8 +64,10 @@ export default function TemplateProgramGrid({
           readOnly={readOnly}
           maxLoad={maxLoad}
           selectedSessionId={selectedSessionId}
+          selectedDay={selectedDay}
           onOpenSession={onOpenSession}
           onAddSession={onAddSession}
+          onSelectDay={onSelectDay}
           menu={renderWeekMenu?.(week)}
         />
       ))}
