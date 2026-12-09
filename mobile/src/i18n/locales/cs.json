@@ -2475,6 +2475,7 @@
   },
   "mixProfile": {
     "title": "Profil",
+    "requestsCount": "{{count}} otevřených",
     "kg": "kg",
     "save": "Uložit",
     "personal": "Osobní údaje",
@@ -2482,7 +2483,8 @@
       "journey": "Moje cesta",
       "body": "Tělo",
       "photos": "Fotky",
-      "checkIns": "Check-iny"
+      "checkIns": "Check-iny",
+      "requests": "Žádosti"
     },
     "allergies": {
       "hint": "Klepněte na vše, čemu se vyhýbáte.",

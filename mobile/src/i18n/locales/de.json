@@ -2370,6 +2370,7 @@
   },
   "mixProfile": {
     "title": "Profil",
+    "requestsCount": "{{count}} offen",
     "kg": "kg",
     "save": "Speichern",
     "personal": "Persönliches",
@@ -2377,7 +2378,8 @@
       "journey": "Mein Weg",
       "body": "Körper",
       "photos": "Fotos",
-      "checkIns": "Check-ins"
+      "checkIns": "Check-ins",
+      "requests": "Anfragen"
     },
     "allergies": {
       "hint": "Tippen Sie alles an, was Sie meiden.",

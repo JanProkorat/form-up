@@ -9,9 +9,11 @@ import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { StatsStrip } from '@/components/profile/StatsStrip';
 import { countLabel, weightLabel } from '@/components/profile/format';
 import { Screen } from '@/components/Screen';
+import { TabFade } from '@/components/TabFade';
 import { Text } from '@/components/Text';
 import { MixHeader } from '@/components/MixHeader';
 import { Button, Card, ListRow, RoundButton } from '@/components/ui';
+import { useTodoItems } from '@/components/today/tasks/todoItems';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import { usePaymentsEnabled } from '@/hooks/usePaymentsEnabled';
 import { useProfile } from '@/hooks/useProfile';
@@ -30,8 +32,16 @@ function kgChangeNumber(language: string, kg: number | undefined): string {
   return `${rounded < 0 ? MINUS : '+'}${value}`;
 }
 
-/** The client's own profile: headline numbers, progress entry points and their coaches. */
+/** The client's own profile tab: headline numbers, progress entry points, requests and their coaches. */
 export default function ProfileScreen() {
+  return (
+    <TabFade>
+      <ProfileContent />
+    </TabFade>
+  );
+}
+
+function ProfileContent() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -42,6 +52,9 @@ export default function ProfileScreen() {
   const coachesQuery = useCollaborations();
   const summary = summaryQuery.data;
   const { enabled: paymentsEnabled } = usePaymentsEnabled();
+  const { items: todos } = useTodoItems();
+  const requestCount = todos.filter((item) => item.kind === 'proposal').length;
+  const barClearance = theme.sizes.tabBar + theme.sizes.tabBarBottom + theme.spacing.xxl;
 
   const name = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ');
   const coaches = coachesQuery.data ?? [];
@@ -49,15 +62,14 @@ export default function ProfileScreen() {
   return (
     <Screen
       scroll
+      collapseTabBar
       gutter={theme.spacing.xl}
       topGap={theme.spacing.safeAreaGap}
-      bottomInset={theme.spacing.huge}
+      bottomInset={barClearance}
       contentStyle={styles.content}
     >
       <MixHeader
         title={t('mixProfile.title')}
-        backLabel={t('onboarding.back')}
-        onBack={() => router.back()}
         trailing={
           <RoundButton icon="gearshape" label={t('profile.settings')} onPress={() => router.push('/profile/settings')} />
         }
@@ -138,6 +150,21 @@ export default function ProfileScreen() {
             title={t('mixProfile.rows.checkIns')}
             value={countLabel(language, summary.checkInCount)}
             onPress={() => router.push('/profile/check-ins')}
+          />
+        </Card>
+      ) : null}
+
+      {requestCount > 0 ? (
+        <Card>
+          <ListRow
+            icon="tray"
+            title={t('mixProfile.rows.requests')}
+            trailing={
+              <Text variant="mixNumSmall" color="redI" accessibilityLabel={t('mixProfile.requestsCount', { count: requestCount })}>
+                {requestCount}
+              </Text>
+            }
+            onPress={() => router.push('/requests')}
           />
         </Card>
       ) : null}
