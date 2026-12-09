@@ -5,6 +5,7 @@
   },
   "auth": {
     "login": {
+      "title": "Sign in",
       "heading": "Training & nutrition\nin one place.",
       "email": "Email",
       "emailPlaceholder": "jan@example.com",
@@ -1113,6 +1114,8 @@
     "resent": "Email sent.",
     "openEmailApp": "Open email app",
     "backSignOut": "Back, sign out",
+    "header": "Sign up",
+    "resendCountdown": "Resend in {{time}}",
     "wrongAddress": "Wrong address?",
     "changeEmail": "Change email",
     "errors": {
@@ -1173,6 +1176,8 @@
     "newEmail": "New email address",
     "password": "Your password",
     "submit": "Send new link",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
     "errors": {
       "wrongPassword": "That password isn't correct.",
       "alreadyInUse": "This email address is already in use.",
@@ -1188,6 +1193,8 @@
     "verifying": "Verifying your email",
     "signIn": "Sign in",
     "backToSignIn": "Back to sign in",
+    "header": "Email link",
+    "resendCountdown": "Send again in {{time}}",
     "retry": "Try again",
     "invalid": {
       "title": "This link isn't valid",
@@ -1879,7 +1886,10 @@
   },
   "coachPending": {
     "title": "Your coach account is ready",
-    "body": "Coach tools aren't in the app yet. Use the Form Up web portal to manage your clients."
+    "body": "Coach tools are on the web for now. Open the Form Up portal on a computer to manage your clients and plans.",
+    "openPortal": "Open the portal",
+    "copyAddress": "Copy portal address",
+    "copied": "Address copied"
   },
   "questionnaireFill": {
     "back": "Back",

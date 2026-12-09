@@ -5,6 +5,7 @@
   },
   "auth": {
     "login": {
+      "title": "Přihlášení",
       "heading": "Trénink a výživa\nna jednom místě.",
       "email": "E-mail",
       "emailPlaceholder": "jan@example.com",
@@ -1156,6 +1157,8 @@
     "resent": "E-mail odeslán.",
     "openEmailApp": "Otevřít e-mail",
     "backSignOut": "Zpět, odhlásit se",
+    "header": "Registrace",
+    "resendCountdown": "Znovu odeslat za {{time}}",
     "wrongAddress": "Špatná adresa?",
     "changeEmail": "Změnit e-mail",
     "errors": {
@@ -1220,6 +1223,8 @@
     "newEmail": "Nová e-mailová adresa",
     "password": "Vaše heslo",
     "submit": "Poslat nový odkaz",
+    "showPassword": "Zobrazit",
+    "hidePassword": "Skrýt",
     "errors": {
       "wrongPassword": "Heslo není správné.",
       "alreadyInUse": "Tato e-mailová adresa se už používá.",
@@ -1235,6 +1240,8 @@
     "verifying": "Ověřujeme váš e-mail",
     "signIn": "Přihlásit se",
     "backToSignIn": "Zpět na přihlášení",
+    "header": "Odkaz z e-mailu",
+    "resendCountdown": "Odeslat znovu za {{time}}",
     "retry": "Zkusit znovu",
     "invalid": {
       "title": "Tento odkaz není platný",
@@ -1950,7 +1957,10 @@
   },
   "coachPending": {
     "title": "Váš trenérský účet je připravený",
-    "body": "Nástroje pro trenéry v aplikaci zatím nejsou. Klienty spravujte ve webovém portálu Form Up."
+    "body": "Nástroje pro trenéry jsou zatím na webu. Otevřete portál Form Up na počítači a spravujte své klienty a plány.",
+    "openPortal": "Otevřít portál",
+    "copyAddress": "Zkopírovat adresu portálu",
+    "copied": "Adresa zkopírována"
   },
   "questionnaireFill": {
     "back": "Zpět",
