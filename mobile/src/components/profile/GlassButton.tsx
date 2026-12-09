@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { BlurView } from 'expo-blur';
 
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -12,11 +11,10 @@ type GlassButtonProps = {
   onPress?: () => void;
 };
 
-/** Round glass control that holds an icon or initials; the sibling of `BackButton`. */
+/** Round Mix control (board `.ib`) that holds an icon or initials; the sibling of `BackButton`. */
 export function GlassButton({ label, children, onPress }: GlassButtonProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const tint = theme.scheme === 'dark' ? 'systemThinMaterialDark' : 'systemThinMaterialLight';
 
   return (
     <Pressable
@@ -25,31 +23,26 @@ export function GlassButton({ label, children, onPress }: GlassButtonProps) {
       accessibilityState={{ disabled: !onPress }}
       disabled={!onPress}
       onPress={onPress}
-      style={styles.shadow}
+      style={({ pressed }) => [styles.round, pressed && styles.pressed]}
     >
-      <BlurView intensity={theme.glass.control.intensity} tint={tint} style={styles.blur}>
-        {children}
-      </BlurView>
+      {children}
     </Pressable>
   );
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    shadow: {
-      width: theme.sizes.backButton,
-      height: theme.sizes.backButton,
-      borderRadius: theme.radii.pill,
-      boxShadow: theme.shadows.glass,
-    },
-    blur: {
-      flex: 1,
-      overflow: 'hidden',
-      alignItems: 'center',
-      justifyContent: 'center',
+    round: {
+      width: theme.sizes.mixButton,
+      height: theme.sizes.mixButton,
       borderRadius: theme.radii.pill,
       borderWidth: theme.sizes.border,
-      borderColor: theme.colors.glassBorder,
-      backgroundColor: theme.colors.glassFill,
+      borderColor: theme.colors.line,
+      backgroundColor: theme.colors.sf,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pressed: {
+      opacity: theme.opacity.pressed,
     },
   });

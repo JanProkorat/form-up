@@ -48,7 +48,7 @@ export function StarField({ question, draft, onChange }: FieldProps) {
             >
               <SymbolView
                 name={filled ? 'star.fill' : 'star'}
-                tintColor={filled ? theme.colors.trainingInk : theme.colors.muted}
+                tintColor={filled ? theme.colors.ink : theme.colors.mu}
                 size={theme.sizes.paymentGlyph + theme.spacing.xxs}
               />
             </Pressable>
@@ -56,7 +56,7 @@ export function StarField({ question, draft, onChange }: FieldProps) {
         })}
       </View>
       {draft.number !== null ? (
-        <Text variant="bodyStrong">{t('questionnaireFill.rating.ofMax', { value: draft.number, max: RATING_MAX })}</Text>
+        <Text variant="mixBodyStrong">{t('questionnaireFill.rating.ofMax', { value: draft.number, max: RATING_MAX })}</Text>
       ) : null}
     </View>
   );

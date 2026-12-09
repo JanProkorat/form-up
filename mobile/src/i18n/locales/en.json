@@ -1091,6 +1091,50 @@
       "body": "This profile isn't available any more."
     }
   },
+  "requests": {
+    "title": "To do",
+    "back": "Back",
+    "count_one": "{{count}} to do",
+    "count_other": "{{count}} to do",
+    "loading": "Loading",
+    "error": "Couldn't load your to-do list. Tap to try again.",
+    "empty": "Nothing to do right now.",
+    "doneLately": "Done lately",
+    "doneLatelyCount_one": "{{count}} done lately",
+    "doneLatelyCount_other": "{{count}} done lately",
+    "kind": {
+      "checkIn": "Check-in",
+      "form": "Form",
+      "photos": "Photos",
+      "payment": "Payment",
+      "invite": "Invite",
+      "proposal": "New package",
+      "weight": "Weight"
+    },
+    "by": "by {{when}}",
+    "byDate": "by {{date}}",
+    "progress": "{{done}} / {{total}}",
+    "questions_one": "{{count}} question",
+    "questions_other": "{{count}} questions",
+    "dayOf": "Day {{day}} / {{total}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "everyDay": "Every day",
+    "once": "Once",
+    "overdue": "Overdue",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "weightSub": "Not logged this week",
+    "actions": {
+      "fillIn": "Fill in",
+      "start": "Start",
+      "goOn": "Go on",
+      "add": "Add",
+      "view": "View",
+      "pay": "Pay",
+      "log": "Log"
+    }
+  },
   "requestSheet": {
     "title": "Request {{name}}",
     "subtitle": "Introduce yourself in a line or two.",
@@ -2353,6 +2397,7 @@
     "loading": "Loading questions",
     "retry": "Try again",
     "start": "Start",
+    "next": "Next",
     "continue": "Continue",
     "reviewAnswers": "Review answers",
     "backToReview": "Back to review",
@@ -2396,6 +2441,7 @@
     "review": {
       "progress": "Review",
       "title": "Check your answers",
+      "answered": "{{answered}} of {{total}} answered.",
       "subtitle": "Nothing is sent until you confirm.",
       "note": "Once sent, {{name}} sees your answers and you can't change them."
     },
@@ -2527,9 +2573,10 @@
       "empty": "Add the photos {{name}} asked for. You can write a note on each one.",
       "addMore": "Add more photos",
       "alreadySent": "Already sent",
+      "private": "Only you and {{name}} see these.",
       "noteLabel": "Note",
       "optional": "(optional)",
-      "notePlaceholder": "What should {{name}} notice?",
+      "notePlaceholder": "Note for {{name}}",
       "photoLabel": "Photo {{position}}",
       "removeLabel": "Remove photo {{position}}",
       "uploaded": "Photo {{position}} sent",
@@ -2558,6 +2605,7 @@
     },
     "daily": {
       "title": "Progress photos",
+      "dayLabel": "Day",
       "dayOf": "Day {{day}} of {{total}}",
       "sentDays_one": "{{count}} day sent",
       "sentDays_other": "{{count}} days sent",
@@ -2581,6 +2629,56 @@
         "cardTitle": "Progress photos",
         "cardMeta_one": "{{count}} new · day {{day}} of {{total}} · today at {{time}}",
         "cardMeta_other": "{{count}} new · day {{day}} of {{total}} · today at {{time}}"
+      }
+    }
+  },
+  "mixProfile": {
+    "title": "Profile",
+    "requestsCount": "{{count}} open",
+    "kg": "kg",
+    "save": "Save",
+    "personal": "Personal",
+    "rows": {
+      "journey": "Journey",
+      "body": "Body",
+      "photos": "Photos",
+      "checkIns": "Check-ins",
+      "requests": "Requests"
+    },
+    "allergies": {
+      "hint": "Tap everything you avoid.",
+      "somethingElse": "Something else",
+      "addLabel": "Add something else",
+      "placeholder": "Type and press return"
+    },
+    "journey": {
+      "now": "Now",
+      "summary": "Summary"
+    },
+    "summary": {
+      "title": "Plan summary",
+      "weekByWeek": "Week by week",
+      "mealsEaten": "Meals eaten",
+      "weekShort": "W{{number}}",
+      "noMeals": "no planned meals"
+    },
+    "log": {
+      "title": "Log",
+      "weight": "Weight",
+      "photo": "Photo",
+      "food": "Food"
+    },
+    "answers": {
+      "title": "Check-in",
+      "submitted": "Submitted {{date}}",
+      "noAnswer": "No answer",
+      "notFound": {
+        "title": "Check-in not found",
+        "body": "This check-in does not exist or is not yours."
+      },
+      "error": {
+        "title": "Could not load the check-in",
+        "body": "Check your connection and try again."
       }
     }
   }

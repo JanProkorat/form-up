@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
-import { RatingEnds } from '@/components/onboarding/RatingEnds';
+import { Text } from '@/components/Text';
 import { RATING_MAX } from '@/components/questionnaire/fillModel';
 import type { FieldProps } from '@/components/questionnaire/fieldProps';
 import { useTheme } from '@/theme';
@@ -24,12 +24,12 @@ export function SmileyField({ question, draft, onChange }: FieldProps) {
   const styles = makeStyles(theme);
 
   return (
-    <View>
+    <View style={styles.root}>
       <View accessibilityRole="radiogroup" accessibilityLabel={question.label} style={styles.row}>
         {MOUTHS.map((mouth, index) => {
           const value = index + 1;
           const selected = draft.number === value;
-          const color = selected ? theme.colors.ink : theme.colors.muted;
+          const color = selected ? theme.colors.onAct : theme.colors.ink;
           return (
             <Pressable
               key={mouth}
@@ -50,7 +50,14 @@ export function SmileyField({ question, draft, onChange }: FieldProps) {
         })}
       </View>
       {question.lowLabel || question.highLabel ? (
-        <RatingEnds low={question.lowLabel ?? ''} high={question.highLabel ?? ''} />
+        <View style={styles.ends}>
+          <Text variant="mixSub" color="mu">
+            {question.lowLabel ?? ''}
+          </Text>
+          <Text variant="mixSub" color="mu">
+            {question.highLabel ?? ''}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
@@ -58,6 +65,9 @@ export function SmileyField({ question, draft, onChange }: FieldProps) {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
+    root: {
+      gap: theme.spacing.xs,
+    },
     row: {
       flexDirection: 'row',
       gap: theme.spacing.xs,
@@ -68,16 +78,20 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.lineStrong,
-      backgroundColor: theme.colors.surface,
+      borderWidth: theme.sizes.borderStrong,
+      borderColor: theme.colors.line,
+      backgroundColor: theme.colors.sf,
     },
     faceSelected: {
-      borderWidth: theme.sizes.borderStrong,
-      borderColor: theme.colors.primary,
+      borderColor: theme.colors.act,
+      backgroundColor: theme.colors.act,
     },
     glyph: {
       width: '62%',
       height: '62%',
+    },
+    ends: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
     },
   });

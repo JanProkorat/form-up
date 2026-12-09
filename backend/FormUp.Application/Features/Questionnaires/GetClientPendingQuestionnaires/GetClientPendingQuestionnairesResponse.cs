@@ -70,6 +70,9 @@ public class PendingQuestionnaireItem
     /// <summary>Questions the client answers in the app: not hidden, not a heading, not a file upload.</summary>
     public int QuestionCount { get; set; }
 
+    /// <summary>How many of the counted questions already have a non-empty saved answer; 0 when there is no response yet.</summary>
+    public int AnsweredCount { get; set; }
+
     /// <summary>
     /// When the questionnaire was sent (UTC): response creation time, else link activation time,
     /// else link creation time.

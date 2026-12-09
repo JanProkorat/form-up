@@ -240,6 +240,8 @@ public class GetClientPendingQuestionnairesEndpoint(
             });
         }
 
+        await FillAnsweredCountsAsync(questionnaireItems, ct);
+
         // ── 3. Return: diary first, questionnaires second (oldest first) ──────
 
         await Send.OkAsync(new GetClientPendingQuestionnairesResponse
@@ -251,6 +253,47 @@ public class GetClientPendingQuestionnairesEndpoint(
                 .ThenBy(item => item.ResponsePublicId)
                 .ToList(),
         }, ct);
+    }
+
+    /// <summary>
+    /// Sets <see cref="PendingQuestionnaireItem.AnsweredCount"/> for every item with an open response in one query.
+    /// An answer counts when its question is answerable and it holds text, a number or JSON; the save endpoint
+    /// deletes blank answers, so the blank check only guards against stray rows.
+    /// </summary>
+    private async Task FillAnsweredCountsAsync(List<PendingQuestionnaireItem> items, CancellationToken ct)
+    {
+        var responseIds = items
+            .Where(item => item.ResponsePublicId.HasValue)
+            .Select(item => item.ResponsePublicId!.Value)
+            .ToList();
+
+        if (responseIds.Count == 0)
+        {
+            return;
+        }
+
+        var counts = await db.QuestionnaireAnswers
+            .AsNoTracking()
+            .Where(a => responseIds.Contains(a.Response.PublicId)
+                        && (!string.IsNullOrWhiteSpace(a.ValueText)
+                            || a.ValueNumber != null
+                            || !string.IsNullOrWhiteSpace(a.ValueJson)))
+            .Join(
+                db.QuestionnaireQuestions.Where(ClientAnswerableQuestion.Predicate),
+                a => a.QuestionId,
+                q => q.Id,
+                (a, _) => a.Response.PublicId)
+            .GroupBy(responsePublicId => responsePublicId)
+            .Select(g => new { ResponsePublicId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.ResponsePublicId, x => x.Count, ct);
+
+        foreach (var item in items)
+        {
+            if (item.ResponsePublicId is { } responsePublicId && counts.TryGetValue(responsePublicId, out var count))
+            {
+                item.AnsweredCount = count;
+            }
+        }
     }
 
     private Task<int> CountAnswerableQuestionsAsync(long questionnaireId, CancellationToken ct) =>

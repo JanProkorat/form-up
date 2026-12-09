@@ -10,13 +10,14 @@ import { TabBarCollapseProvider, useTabBarCollapse } from '@/components/TabBarCo
 import { useUnreadMessageCount } from '@/hooks/useConversations';
 import { useTheme } from '@/theme';
 
-type TabKey = 'index' | 'training' | 'nutrition' | 'messages';
+type TabKey = 'index' | 'training' | 'nutrition' | 'messages' | 'profile';
 
 const TAB_SYMBOLS: Record<TabKey, SFSymbol> = {
   index: 'house',
   training: 'figure.strengthtraining.traditional',
   nutrition: 'leaf',
   messages: 'bubble.left',
+  profile: 'person',
 };
 
 const TAB_LABEL_KEYS: Record<TabKey, string> = {
@@ -24,6 +25,7 @@ const TAB_LABEL_KEYS: Record<TabKey, string> = {
   training: 'tabs.training',
   nutrition: 'tabs.nutrition',
   messages: 'tabs.messages',
+  profile: 'mixProfile.title',
 };
 
 const noop = () => {};
@@ -105,6 +107,7 @@ function TabsNavigator() {
       <Tabs.Screen name="training" />
       <Tabs.Screen name="nutrition" />
       <Tabs.Screen name="messages" />
+      <Tabs.Screen name="profile" />
     </Tabs>
   );
 }
