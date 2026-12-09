@@ -115,6 +115,10 @@ internal sealed class UpdateSessionTemplateEndpoint(
             return;
         }
 
-        await Send.OkAsync(SessionTemplateDetailResponse.FromDocument(updated, trainerId), ct);
+        var usage = await SessionTemplateUsage.LoadCallerUsageAsync(mongo, trainerId, [updated.ExternalId], ct);
+
+        await Send.OkAsync(
+            SessionTemplateDetailResponse.FromDocument(updated, trainerId, usage.GetValueOrDefault(updated.ExternalId)),
+            ct);
     }
 }

@@ -85,11 +85,13 @@ internal sealed class SearchSessionTemplatesEndpoint(IMongoContext mongo, IAppli
 
         var musclesByExercise = await LoadMusclesAsync(items, ct);
         var ownerNames = await LoadOwnerNamesAsync(items, trainerId, ct);
+        var usageCounts = await SessionTemplateUsage.LoadCallerUsageAsync(
+            mongo, trainerId, items.Select(t => t.ExternalId).ToList(), ct);
 
         await Send.OkAsync(new SearchSessionTemplatesResponse
         {
             Templates = items
-                .Select(t => SessionTemplateSummaryDto.FromDocument(t, trainerId, musclesByExercise, ownerNames))
+                .Select(t => SessionTemplateSummaryDto.FromDocument(t, trainerId, musclesByExercise, ownerNames, usageCounts))
                 .ToList(),
             TotalCount = totalCount,
             TabCounts = tabCounts,

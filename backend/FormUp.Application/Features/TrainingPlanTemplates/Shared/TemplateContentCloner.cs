@@ -94,6 +94,7 @@ internal static class TemplateContentCloner
         Notes = session.Notes,
         Format = session.Format,
         FormatConfig = session.FormatConfig,
+        SourceSessionTemplateId = session.SourceSessionTemplateId,
         Workouts = session.Workouts.Select(workout => CloneWorkout(workout, mintFreshIds)).ToList(),
         // Clone the persisted StandaloneExercises list ONLY — never the computed AllExercises
         // flat view. See this type's class remarks.

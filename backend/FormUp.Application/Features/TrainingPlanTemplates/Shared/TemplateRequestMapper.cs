@@ -51,6 +51,7 @@ internal static class TemplateRequestMapper
         Notes = session.Notes?.Trim(),
         Format = session.Format,
         FormatConfig = session.FormatConfig,
+        SourceSessionTemplateId = session.SourceSessionTemplateId,
         Workouts = session.Workouts.Select(ToWorkout).ToList(),
         StandaloneExercises = session.StandaloneExercises.Select(ToExercise).ToList()
     };

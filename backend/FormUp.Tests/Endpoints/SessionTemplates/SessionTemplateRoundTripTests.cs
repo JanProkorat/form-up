@@ -145,7 +145,7 @@ public class SessionTemplateRoundTripTests
     public async Task SessionTemplate_EmbeddedIntoPlan_RoundTripsStandaloneAndWorkoutExerciseCountsSeparately()
     {
         var template = MakeTemplate(_trainerId);
-        var response = SessionTemplateDetailResponse.FromDocument(template, _trainerId);
+        var response = SessionTemplateDetailResponse.FromDocument(template, _trainerId, 0);
 
         // AllExercises is the computed, read-only flat view — assert it is never what gets sent.
         response.AllExercises.Should().HaveCount(3); // 1 standalone + 2 nested
@@ -249,7 +249,7 @@ public class SessionTemplateRoundTripTests
             Version = 1
         };
 
-        var response = SessionTemplateDetailResponse.FromDocument(template, _trainerId);
+        var response = SessionTemplateDetailResponse.FromDocument(template, _trainerId, 0);
 
         var planId = Guid.NewGuid();
         var plan = TrainingPlanTestHelpers.CreatePlan(externalId: planId, trainerId: _trainerId, weekCount: 1);

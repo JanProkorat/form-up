@@ -95,7 +95,7 @@ internal sealed class CreateSessionTemplateEndpoint(IMongoContext mongo, TimePro
 
         await Send.CreatedAtAsync<GetSessionTemplateEndpoint>(
             new { TemplateId = template.ExternalId },
-            SessionTemplateDetailResponse.FromDocument(template, trainerId),
+            SessionTemplateDetailResponse.FromDocument(template, trainerId, 0),
             cancellation: ct);
     }
 }
