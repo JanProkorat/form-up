@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Route,
   RouterProvider,
@@ -45,6 +46,7 @@ import IngredientsPage from '@/pages/IngredientsPage';
 import ExercisesPage from '@/pages/ExercisesPage';
 import SessionEditorPage from '@/pages/SessionEditorPage';
 import SessionsPage from '@/pages/SessionsPage';
+import TrainingTemplatesPage from '@/pages/TrainingTemplatesPage';
 import WorkoutEditorPage from '@/pages/WorkoutEditorPage';
 import WorkoutsPage from '@/pages/WorkoutsPage';
 import RecipesPage from '@/pages/RecipesPage';
@@ -75,6 +77,12 @@ import { ErrorFallback } from '@/ErrorBoundary';
 function RootErrorElement() {
   const error = useRouteError();
   return <ErrorFallback error={error instanceof Error ? error : null} />;
+}
+
+/** Stands in for the training template editor until its page lands. */
+function TrainingTemplateEditorPlaceholder() {
+  const { t } = useTranslation();
+  return <p className="text-body text-muted-foreground">{t('trainingTemplates.editorPlaceholder')}</p>;
 }
 
 /*
@@ -162,6 +170,8 @@ const router = createBrowserRouter(
             <Route path="/workouts/:templateId" element={<WorkoutEditorPage />} />
             <Route path="/sessions" element={<SessionsPage />} />
             <Route path="/sessions/:templateId" element={<SessionEditorPage />} />
+            <Route path="/training-templates" element={<TrainingTemplatesPage />} />
+            <Route path="/training-templates/:templateId" element={<TrainingTemplateEditorPlaceholder />} />
           </Route>
           <Route element={<RoleGuard allowedRoles={['Admin']} />}>
             <Route path="/admin" element={<AdminOverviewPage />} />
