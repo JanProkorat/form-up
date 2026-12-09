@@ -37001,11 +37001,11 @@ export interface ClientPaymentItemDto {
     paidOn?: string | undefined;
     /** Whether the payment belongs to a collaboration that ended before the current one with this coach. */
     isEarlierCollaboration?: boolean;
-    /** The coach's IBAN; requested payments only. */
+    /** The coach's IBAN; requested and paid payments only. */
     iban?: string | undefined;
-    /** Name of the account holder; requested payments only. */
+    /** Name of the account holder; requested and paid payments only. */
     accountHolder?: string | undefined;
-    /** Variable symbol to put on the transfer; requested payments only. */
+    /** Variable symbol of the transfer; requested and paid payments only. */
     variableSymbol?: string | undefined;
     /** Transfer message; requested payments only. */
     message?: string | undefined;
