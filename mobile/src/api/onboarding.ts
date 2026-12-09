@@ -1,4 +1,5 @@
 import { api } from '@/api/client';
+import { Allergen, DietaryPreference } from '@/api/generated';
 import type { SubmitOnboardingRequest } from '@/api/generated';
 import { isNetworkError } from '@/api/errors';
 
@@ -49,24 +50,29 @@ export type GymAccess = (typeof GYM_ACCESS)[number];
 export const MEALS_PER_DAY = ['TwoToThree', 'FourToFive', 'SixPlus'] as const;
 export type MealsPerDay = (typeof MEALS_PER_DAY)[number];
 
-/** What the client picks; the backend calls "Anything" Standard. */
-export const DIET_STYLES = ['Anything', 'Vegetarian', 'Vegan', 'GlutenFree'] as const;
-export type DietStyleChoice = (typeof DIET_STYLES)[number];
-export const DIET_STYLE_VALUES: Record<DietStyleChoice, string> = {
-  Anything: 'Standard',
-  Vegetarian: 'Vegetarian',
-  Vegan: 'Vegan',
-  GlutenFree: 'GlutenFree',
-};
+/** Every diet the client can pick: any number of them, or none. */
+export const DIETS: readonly DietaryPreference[] = Object.values(DietaryPreference);
+
+/** The 14 EU allergens, stored by their enum name in the allergies list. */
+export const ALLERGENS: readonly Allergen[] = Object.values(Allergen);
+
+export function isAllergen(value: string): value is Allergen {
+  return ALLERGENS.some((allergen) => allergen === value);
+}
+
+/** The stored diets in the picker's order; unknown values are dropped. */
+export function dietsFromBackend(values: readonly string[] | undefined): DietaryPreference[] {
+  return DIETS.filter((diet) => values?.some((value) => value === diet));
+}
+
+/** `items` with `item` added, or removed when it is already there. */
+export function toggleItem<T>(items: readonly T[], item: T): T[] {
+  return items.includes(item) ? items.filter((existing) => existing !== item) : [...items, item];
+}
 
 /** The days-a-week choice for a backend frequency name, or `null` when it is not one of the four. */
 export function desiredDaysFromBackend(value: string | undefined): DesiredDays | null {
   return DESIRED_DAYS.find((days) => DESIRED_FREQUENCY_VALUES[days] === value) ?? null;
-}
-
-/** The diet choice for a backend dietary-style name, or `null` when it is not one of the four. */
-export function dietStyleFromBackend(value: string | undefined): DietStyleChoice | null {
-  return DIET_STYLES.find((style) => DIET_STYLE_VALUES[style] === value) ?? null;
 }
 
 export const PLAN_EXPERIENCES = ['Never', 'TriedFailed', 'TriedSucceeded'] as const;
@@ -117,7 +123,7 @@ export type OnboardingAnswers = {
   fitness: number | null;
   gymAccess: GymAccess | null;
   mealsPerDay: MealsPerDay | null;
-  dietStyle: DietStyleChoice | null;
+  diets: DietaryPreference[];
   dietRating: number | null;
   planExperience: PlanExperience | null;
   motivation: Motivation | null;
@@ -141,7 +147,7 @@ export const INITIAL_ANSWERS: OnboardingAnswers = {
   fitness: null,
   gymAccess: null,
   mealsPerDay: null,
-  dietStyle: null,
+  diets: [],
   dietRating: null,
   planExperience: null,
   motivation: null,
@@ -150,28 +156,47 @@ export const INITIAL_ANSWERS: OnboardingAnswers = {
 
 export const TOTAL_STEPS = 6;
 
+/** A required answer; the name picks the hint shown above Continue (`onboarding.hint.<name>`). */
+export type MissingAnswer =
+  | 'goal'
+  | 'horizon'
+  | 'sex'
+  | 'bodyType'
+  | 'jobType'
+  | 'stress'
+  | 'currentFrequency'
+  | 'desiredDays'
+  | 'fitness'
+  | 'mealsPerDay'
+  | 'motivation'
+  | 'planExperience';
+
+/** The first required answer of the 1-based step that is still missing, or `null` when the step is complete. */
+export function firstMissingAnswer(step: number, answers: OnboardingAnswers): MissingAnswer | null {
+  const required = (name: MissingAnswer, value: unknown): [MissingAnswer, boolean] => [
+    name,
+    value !== null,
+  ];
+  const byStep: Record<number, [MissingAnswer, boolean][]> = {
+    1: [required('goal', answers.goal), required('horizon', answers.horizon)],
+    2: [required('sex', answers.sex), required('bodyType', answers.bodyType)],
+    3: [required('jobType', answers.jobType), required('stress', answers.stress)],
+    4: [
+      required('currentFrequency', answers.currentFrequency),
+      required('desiredDays', answers.desiredDays),
+      required('fitness', answers.fitness),
+    ],
+    5: [required('mealsPerDay', answers.mealsPerDay)],
+    6: [required('motivation', answers.motivation), required('planExperience', answers.planExperience)],
+  };
+  const list = byStep[step];
+  if (list === undefined) return null;
+  return list.find(([, answered]) => !answered)?.[0] ?? null;
+}
+
 /** True when every required answer of the 1-based step is set. */
 export function isStepComplete(step: number, answers: OnboardingAnswers): boolean {
-  switch (step) {
-    case 1:
-      return answers.goal !== null && answers.horizon !== null;
-    case 2:
-      return answers.sex !== null && answers.bodyType !== null;
-    case 3:
-      return answers.jobType !== null && answers.stress !== null;
-    case 4:
-      return (
-        answers.currentFrequency !== null &&
-        answers.desiredDays !== null &&
-        answers.fitness !== null
-      );
-    case 5:
-      return answers.mealsPerDay !== null && answers.dietStyle !== null;
-    case 6:
-      return answers.planExperience !== null && answers.motivation !== null;
-    default:
-      return false;
-  }
+  return step >= 1 && step <= TOTAL_STEPS && firstMissingAnswer(step, answers) === null;
 }
 
 /**
@@ -205,7 +230,6 @@ export function buildOnboardingRequest(answers: OnboardingAnswers): SubmitOnboar
     desiredDays,
     fitness,
     mealsPerDay,
-    dietStyle,
     planExperience,
     motivation,
   } = answers;
@@ -220,7 +244,6 @@ export function buildOnboardingRequest(answers: OnboardingAnswers): SubmitOnboar
     desiredDays === null ||
     fitness === null ||
     mealsPerDay === null ||
-    dietStyle === null ||
     planExperience === null ||
     motivation === null
   ) {
@@ -246,7 +269,7 @@ export function buildOnboardingRequest(answers: OnboardingAnswers): SubmitOnboar
     preferredActivities: lists.activities,
     injuries: lists.injuries,
     mealsPerDay,
-    dietaryStyle: DIET_STYLE_VALUES[dietStyle],
+    dietaryPreferences: answers.diets,
     allergies: lists.allergies,
     dislikes: lists.dislikes,
     habits: lists.habits,

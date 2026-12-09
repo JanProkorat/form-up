@@ -4,26 +4,22 @@ import { useTranslation } from 'react-i18next';
 
 import { JOB_TYPES, LIMITS } from '@/api/onboarding';
 import type { JobType } from '@/api/onboarding';
-import { ChoiceCard } from '@/components/onboarding/ChoiceCard';
-import type { ChoiceTone } from '@/components/onboarding/ChoiceCard';
-import { FieldLabel } from '@/components/onboarding/FieldLabel';
-import { FormCard } from '@/components/onboarding/FormCard';
-import { RatingEnds } from '@/components/onboarding/RatingEnds';
-import { RatingScale } from '@/components/onboarding/RatingScale';
+import { NumberScale } from '@/components/onboarding/NumberScale';
+import { OptionTile } from '@/components/onboarding/OptionTile';
 import { StepBody, StepGroup } from '@/components/onboarding/StepBody';
+import { StepLabel } from '@/components/onboarding/StepLabel';
+import { StepperRow } from '@/components/onboarding/StepperRow';
 import type { StepProps } from '@/components/onboarding/stepProps';
-import { Stepper } from '@/components/onboarding/Stepper';
 import { Text } from '@/components/Text';
+import { Card, OptionCard } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-const JOB_LOOKS: Record<JobType, { symbol: SFSymbol; tone: ChoiceTone }> = {
-  Sedentary: { symbol: 'desktopcomputer', tone: 'info' },
-  Standing: { symbol: 'figure.walk', tone: 'training' },
-  Physical: { symbol: 'shippingbox', tone: 'nutrition' },
+const JOB_SYMBOLS: Record<JobType, SFSymbol> = {
+  Sedentary: 'person',
+  Standing: 'bolt',
+  Physical: 'dumbbell',
 };
-
-const NO_READOUT = ' ';
 
 export function LifestyleStep({ form }: StepProps) {
   const { t } = useTranslation();
@@ -35,27 +31,22 @@ export function LifestyleStep({ form }: StepProps) {
   return (
     <StepBody>
       <StepGroup>
-        <Text variant="body" color="muted">
-          {t('onboarding.lifestyle.workLabel')}
-        </Text>
+        <StepLabel label={t('onboarding.lifestyle.workLabel')} />
         <View accessibilityRole="radiogroup" style={styles.cards}>
           {JOB_TYPES.map((job) => (
-            <View key={job} style={styles.cardRow}>
-              <ChoiceCard
-                title={t(`onboarding.lifestyle.work.${job}.title`)}
-                hint={t(`onboarding.lifestyle.work.${job}.hint`)}
-                symbol={JOB_LOOKS[job].symbol}
-                tone={JOB_LOOKS[job].tone}
-                selected={answers.jobType === job}
-                indicator
-                onPress={() => set('jobType', job)}
-              />
-            </View>
+            <OptionCard
+              key={job}
+              title={t(`onboarding.lifestyle.work.${job}.title`)}
+              subtitle={t(`onboarding.lifestyle.work.${job}.hint`)}
+              leading={<OptionTile symbol={JOB_SYMBOLS[job]} tone="training" />}
+              selected={answers.jobType === job}
+              onPress={() => set('jobType', job)}
+            />
           ))}
         </View>
       </StepGroup>
-      <FormCard>
-        <Stepper
+      <Card>
+        <StepperRow
           label={t('onboarding.lifestyle.sleep')}
           display={String(sleepHours)}
           unit={t('onboarding.lifestyle.sleepUnit')}
@@ -64,26 +55,28 @@ export function LifestyleStep({ form }: StepProps) {
           onDecrease={() => set('sleepHours', sleepHours - 1)}
           onIncrease={() => set('sleepHours', sleepHours + 1)}
         />
-        <View>
-          <FieldLabel
-            label={t('onboarding.lifestyle.stress')}
-            readout={stress === null ? NO_READOUT : t(`onboarding.lifestyle.stressWords.${stress}`)}
-          />
-          <View style={styles.scale}>
-            <RatingScale
-              min={LIMITS.stress.min}
-              max={LIMITS.stress.max}
-              value={stress}
-              onChange={(value) => set('stress', value)}
-              accessibilityLabel={t('onboarding.lifestyle.stress')}
-            />
+        <View style={styles.stress}>
+          <View style={styles.stressHead}>
+            <Text variant="mixCardTitle" style={styles.stressLabel}>
+              {t('onboarding.lifestyle.stress')}
+            </Text>
+            {stress === null ? null : (
+              <Text variant="mixSectionLabel" color="mu">
+                {t(`onboarding.lifestyle.stressWords.${stress}`)}
+              </Text>
+            )}
           </View>
-          <RatingEnds
+          <NumberScale
+            min={LIMITS.stress.min}
+            max={LIMITS.stress.max}
+            value={stress}
+            onChange={(value) => set('stress', value)}
+            accessibilityLabel={t('onboarding.lifestyle.stress')}
             low={t(`onboarding.lifestyle.stressWords.${LIMITS.stress.min}`)}
             high={t(`onboarding.lifestyle.stressWords.${LIMITS.stress.max}`)}
           />
         </View>
-      </FormCard>
+      </Card>
     </StepBody>
   );
 }
@@ -93,10 +86,18 @@ const makeStyles = (theme: Theme) =>
     cards: {
       gap: theme.spacing.xs,
     },
-    cardRow: {
-      flexDirection: 'row',
+    stress: {
+      gap: theme.spacing.md,
+      paddingVertical: theme.spacing.lg,
+      borderTopWidth: theme.sizes.border,
+      borderTopColor: theme.colors.line,
     },
-    scale: {
-      paddingTop: theme.spacing.xs,
+    stressHead: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+    },
+    stressLabel: {
+      flex: 1,
     },
   });

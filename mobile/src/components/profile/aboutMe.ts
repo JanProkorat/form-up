@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import { isAllergen } from '@/api/onboarding';
 import type { EditableAnswers } from '@/api/onboardingAnswers';
 import { EMPTY_VALUE } from '@/components/profile/format';
 
@@ -14,6 +15,10 @@ const join = (parts: (string | null)[]): string => {
   return shown.length > 0 ? shown.join(SEPARATOR) : EMPTY_VALUE;
 };
 
+/** Stored allergies shown by name: an EU allergen by its translated name, typed text as it is. */
+export const allergyNames = (t: TFunction, allergies: readonly string[]): string[] =>
+  allergies.map((item) => (isAllergen(item) ? t(`nutritionFood.allergenNames.${item}`) : item));
+
 /** The four About me rows; a row with nothing to show gets a dash. */
 export function aboutMeRows(t: TFunction, language: string, answers: EditableAnswers): AboutMeRow[] {
   const kg =
@@ -22,7 +27,7 @@ export function aboutMeRows(t: TFunction, language: string, answers: EditableAns
       : new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(answers.targetWeightKg);
   const noAllergies =
     answers.allergies.length > 0
-      ? t('profile.aboutMe.noAllergies', { list: answers.allergies.join(', ') })
+      ? t('profile.aboutMe.noAllergies', { list: allergyNames(t, answers.allergies).join(', ') })
       : null;
 
   return [
@@ -48,7 +53,9 @@ export function aboutMeRows(t: TFunction, language: string, answers: EditableAns
       key: 'eating',
       label: t('profile.aboutMe.eating'),
       value: join([
-        answers.dietStyle ? t(`onboarding.eating.style.${answers.dietStyle}`) : null,
+        answers.diets.length > 0
+          ? answers.diets.map((diet) => t(`nutritionFood.diets.${diet}`)).join(', ')
+          : null,
         noAllergies,
       ]),
     },

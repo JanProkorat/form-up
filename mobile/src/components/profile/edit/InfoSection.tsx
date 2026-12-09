@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
   CURRENT_FREQUENCIES,
   DESIRED_DAYS,
-  DIET_STYLES,
   GOALS,
   GYM_ACCESS,
   JOB_TYPES,
@@ -16,8 +15,10 @@ import {
 import { DATE_OF_BIRTH_AGE, formatDateOnly, parseDateOnly, roundHeight } from '@/api/onboardingAnswers';
 import type { AnswerError, AnswerField, EditableAnswers } from '@/api/onboardingAnswers';
 import { ChipSheet } from '@/components/onboarding/ChipSheet';
+import { allergyNames } from '@/components/profile/aboutMe';
 import { ChoiceSheet } from '@/components/profile/edit/ChoiceSheet';
 import { DateOfBirthSheet, openDateOfBirthDialog } from '@/components/profile/edit/DateOfBirthSheet';
+import { DietSheet } from '@/components/profile/edit/DietSheet';
 import { InfoRow } from '@/components/profile/edit/InfoRow';
 import { SegmentedSheet } from '@/components/profile/edit/SegmentedSheet';
 import { StepperSheet } from '@/components/profile/edit/StepperSheet';
@@ -28,8 +29,6 @@ import { SectionHeader } from '@/components/profile/SectionHeader';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
-
-const ALLERGY_SUGGESTIONS = ['Lactose', 'Eggs', 'Shellfish', 'TreeNuts', 'Soy', 'Sesame'] as const;
 
 const LIST_FIELDS = ['activities', 'injuries', 'allergies', 'dislikes', 'habits'] as const;
 type ListField = (typeof LIST_FIELDS)[number];
@@ -77,7 +76,7 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
   const listValue = (items: string[]): string | null => (items.length > 0 ? items.join(', ') : null);
   const listField = (field: ListField) => ({
     label: t(`editProfile.info.${field}`),
-    value: listValue(answers[field]),
+    value: listValue(field === 'allergies' ? allergyNames(t, answers.allergies) : answers[field]),
     error: errorText(field),
     onPress: () => setOpen(field),
   });
@@ -235,8 +234,12 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
           />
           <InfoRow
             label={t('editProfile.info.diet')}
-            value={answers.dietStyle ? t(`onboarding.eating.style.${answers.dietStyle}`) : null}
-            onPress={() => setOpen('dietStyle')}
+            value={
+              answers.diets.length > 0
+                ? answers.diets.map((diet) => t(`nutritionFood.diets.${diet}`)).join(', ')
+                : null
+            }
+            onPress={() => setOpen('diets')}
           />
           <InfoRow {...listField('allergies')} />
           <InfoRow {...listField('dislikes')} />
@@ -362,15 +365,11 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
         onSelect={(meals) => onChange('mealsPerDay', meals)}
         onClose={close}
       />
-      <ChoiceSheet
-        visible={open === 'dietStyle'}
+      <DietSheet
+        visible={open === 'diets'}
         title={t('editProfile.info.diet')}
-        options={DIET_STYLES.map((style) => ({
-          value: style,
-          title: t(`onboarding.eating.style.${style}`),
-        }))}
-        value={answers.dietStyle}
-        onSelect={(style) => onChange('dietStyle', style)}
+        value={answers.diets}
+        onSave={(diets) => onChange('diets', diets)}
         onClose={close}
       />
       {LIST_FIELDS.map((field) => (
@@ -379,11 +378,6 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
           visible={open === field}
           title={t(`onboarding.chips.${field}.label`)}
           items={answers[field]}
-          suggestions={
-            field === 'allergies'
-              ? ALLERGY_SUGGESTIONS.map((suggestion) => t(`onboarding.sheet.suggestions.${suggestion}`))
-              : undefined
-          }
           onChange={(items) => onChange(field, items)}
           onClose={close}
         />
