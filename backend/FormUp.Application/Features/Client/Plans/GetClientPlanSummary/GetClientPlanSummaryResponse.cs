@@ -32,6 +32,9 @@ public class GetClientPlanSummaryResponse
     /// <summary>Scheduled sessions the client completed; null whenever <see cref="SessionsTotal"/> is.</summary>
     public int? SessionsDone { get; set; }
 
+    /// <summary>Meals eaten per plan week, oldest first; empty for training plans and plans without a start date.</summary>
+    public List<ClientPlanSummaryWeek> Weeks { get; set; } = [];
+
     /// <summary>Weight near the start of the plan, in kg.</summary>
     public decimal? WeightStartKg { get; set; }
 
@@ -49,6 +52,18 @@ public class GetClientPlanSummaryResponse
 
     /// <summary>Latest progress photo taken inside the plan window (the same photo when there is only one).</summary>
     public ClientPlanSummaryPhoto? LastPhoto { get; set; }
+}
+
+/// <summary>
+/// Meals-eaten figure of one plan week in the plan summary.
+/// </summary>
+public class ClientPlanSummaryWeek
+{
+    /// <summary>Week number within the plan, starting at 1.</summary>
+    public int WeekIndex { get; set; }
+
+    /// <summary>Share of planned meals eaten (0-100); null when the week has no planned meals.</summary>
+    public int? EatenPercent { get; set; }
 }
 
 /// <summary>

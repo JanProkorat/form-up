@@ -39,13 +39,13 @@ export function MeasurementRow({
       style={styles.row}
     >
       <View style={styles.copy}>
-        <Text variant="body" numberOfLines={1}>
+        <Text variant="mixRowTitle" numberOfLines={1}>
           {label}
         </Text>
         {pending ? (
           <PendingMark />
         ) : caption ? (
-          <Text variant="caption" color={captionPositive ? 'success' : 'muted'} numberOfLines={1}>
+          <Text variant="mixSub" color={captionPositive ? 'gI' : 'mu'} numberOfLines={1}>
             {caption}
           </Text>
         ) : null}
@@ -53,7 +53,7 @@ export function MeasurementRow({
       <View style={styles.chart}>
         <Sparkline values={values} tone="neutral" size="wide" />
       </View>
-      <Text variant="button" style={styles.value}>
+      <Text variant="mixNumSmall" style={styles.value}>
         {value}
       </Text>
     </View>

@@ -23,7 +23,7 @@ import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import type { MeasurementEntry } from '@/api/measurements';
 import type { AddMeasurementRequest } from '@/api/generated';
-import { Button } from '@/components/Button';
+import { Button, SegmentedControl } from '@/components/ui';
 import { ListCard } from '@/components/profile/ListCard';
 import { Text } from '@/components/Text';
 import { useAddMeasurement } from '@/hooks/useAddMeasurement';
@@ -58,8 +58,14 @@ const reflow = LinearTransition.duration(measuredAtPickerMotion.layoutDuration).
 
 const unitSymbol = (t: TFunction, metric: Metric): string => t(`measurements.symbols.${metric.unit}`);
 
+type LogKind = 'weight' | 'photo' | 'food';
+
 type AddMeasurementSheetProps = {
   visible: boolean;
+  /** When set, the sheet shows the Weight / Photo / Food switch; Photo closes the sheet and calls this. */
+  onPhoto?: () => void;
+  /** Food closes the sheet and calls this. */
+  onFood?: () => void;
   /** The history, newest first; feeds the "Last ..." hints. */
   entries: readonly MeasurementEntry[];
   onClose: () => void;
@@ -70,7 +76,7 @@ type SheetContentProps = Omit<AddMeasurementSheetProps, 'visible'> & {
   closeRef: MutableRefObject<() => void>;
 };
 
-export function AddMeasurementSheet({ visible, entries, onClose }: AddMeasurementSheetProps) {
+export function AddMeasurementSheet({ visible, entries, onClose, onPhoto, onFood }: AddMeasurementSheetProps) {
   const closeRef = useRef<() => void>(onClose);
   return (
     <Modal
@@ -80,7 +86,7 @@ export function AddMeasurementSheet({ visible, entries, onClose }: AddMeasuremen
       statusBarTranslucent
       onRequestClose={() => closeRef.current()}
     >
-      <SheetContent entries={entries} onClose={onClose} closeRef={closeRef} />
+      <SheetContent entries={entries} onClose={onClose} closeRef={closeRef} onPhoto={onPhoto} onFood={onFood} />
     </Modal>
   );
 }
@@ -89,7 +95,7 @@ const CIRCUMFERENCES = METRICS.filter((metric) => metric.unit === 'cm');
 const WEIGHT = METRICS.find((metric) => metric.key === 'weight');
 const BODY_FAT = METRICS.find((metric) => metric.key === 'bodyFat');
 
-function SheetContent({ entries, onClose, closeRef }: SheetContentProps) {
+function SheetContent({ entries, onClose, closeRef, onPhoto, onFood }: SheetContentProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -225,11 +231,8 @@ function SheetContent({ entries, onClose, closeRef }: SheetContentProps) {
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={styles.headerCopy}>
-              <Text variant="heading" accessibilityRole="header">
-                {t('measurements.add')}
-              </Text>
-              <Text variant="caption" color="muted">
-                {t('measurements.sheet.subtitle')}
+              <Text variant="mixDl" accessibilityRole="header">
+                {t('mixProfile.log.title')}
               </Text>
             </View>
             <Pressable
@@ -241,11 +244,28 @@ function SheetContent({ entries, onClose, closeRef }: SheetContentProps) {
             >
               <SymbolView
                 name="xmark"
+                weight="semibold"
                 tintColor={theme.colors.ink}
-                size={theme.sizes.sheetCloseGlyph}
+                size={theme.sizes.mixCloseGlyph}
               />
             </Pressable>
           </View>
+          {onPhoto || onFood ? (
+            <SegmentedControl<LogKind>
+              options={[
+                { value: 'weight', label: t('mixProfile.log.weight') },
+                { value: 'photo', label: t('mixProfile.log.photo') },
+                { value: 'food', label: t('mixProfile.log.food') },
+              ]}
+              value="weight"
+              onChange={(kind) => {
+                if (kind === 'weight') return;
+                onClose();
+                if (kind === 'photo') onPhoto?.();
+                else onFood?.();
+              }}
+            />
+          ) : null}
         </View>
         {mutation.isError ? (
           <Text variant="label" color="error" accessibilityRole="alert">
@@ -310,7 +330,7 @@ function SheetContent({ entries, onClose, closeRef }: SheetContentProps) {
           </Reanimated.View>
         </ScrollView>
         <View style={styles.footer}>
-          <Button label={t('measurements.sheet.save')} onPress={save} disabled={!canSave} />
+          <Button label={t('measurements.sheet.save')} size="full" onPress={save} disabled={!canSave} />
         </View>
       </Animated.View>
     </KeyboardAvoidingView>
@@ -322,27 +342,27 @@ const makeStyles = (theme: Theme, insets: EdgeInsets, keyboardVisible: boolean) 
     root: {
       flex: 1,
       justifyContent: 'flex-end',
-      backgroundColor: theme.glass.sheet.backdrop[theme.scheme],
+      backgroundColor: theme.colors.scrim,
     },
     sheet: {
       flex: 1,
       marginTop: theme.sizes.measureSheetTop,
       gap: theme.spacing.lg,
-      paddingTop: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xxl,
-      borderTopLeftRadius: theme.glass.sheet.radius,
-      borderTopRightRadius: theme.glass.sheet.radius,
-      backgroundColor: theme.colors.surface,
+      paddingTop: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.xl,
+      borderTopLeftRadius: theme.radii.mixSheet,
+      borderTopRightRadius: theme.radii.mixSheet,
+      backgroundColor: theme.colors.sf,
     },
     dragStrip: {
       gap: theme.spacing.lg,
     },
     handle: {
       alignSelf: 'center',
-      width: theme.glass.sheet.handleWidth,
-      height: theme.glass.sheet.handleHeight,
+      width: theme.sizes.mixGrabWidth,
+      height: theme.sizes.mixGrab,
       borderRadius: theme.radii.xs,
-      backgroundColor: theme.colors.lineStrong,
+      backgroundColor: theme.colors.soft,
     },
     header: {
       flexDirection: 'row',
@@ -354,12 +374,14 @@ const makeStyles = (theme: Theme, insets: EdgeInsets, keyboardVisible: boolean) 
       gap: theme.spacing.xxs / 2,
     },
     close: {
-      width: theme.sizes.sheetClose,
-      height: theme.sizes.sheetClose,
+      width: theme.sizes.mixButton,
+      height: theme.sizes.mixButton,
       borderRadius: theme.radii.pill,
+      borderWidth: theme.sizes.border,
+      borderColor: theme.colors.line,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.lineStrong,
+      backgroundColor: theme.colors.sf,
     },
     footer: {
       paddingTop: theme.spacing.xs,

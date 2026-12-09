@@ -1,19 +1,17 @@
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { SymbolView } from 'expo-symbols';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PICK_QUALITY, PhotoUploadError } from '@/api/photos';
 import type { PickedPhoto, ProgressPhoto } from '@/api/photos';
-import { Button } from '@/components/Button';
 import { MonthSection } from '@/components/photos/MonthSection';
 import { PhotoViewer } from '@/components/photos/PhotoViewer';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
+import { Button, RoundButton } from '@/components/ui';
 import { useDeletePhoto } from '@/hooks/useDeletePhoto';
 import { usePhotos } from '@/hooks/usePhotos';
 import { useProfile } from '@/hooks/useProfile';
@@ -53,7 +51,6 @@ export default function ProgressPhotosScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const photosQuery = usePhotos();
   const summaryQuery = useProfileSummary();
@@ -148,33 +145,46 @@ export default function ProgressPhotosScreen() {
         scroll
         gutter={theme.spacing.xl}
         topGap={theme.spacing.safeAreaGap}
-        bottomInset={theme.sizes.buttonLarge + theme.spacing.huge * 2}
+        bottomInset={theme.spacing.huge}
         contentStyle={styles.content}
       >
-        <ScreenHeader
+        <MixHeader
           title={t('photos.title')}
-          subtitle={photosQuery.isSuccess ? t('photos.count', { count }) : undefined}
           backLabel={t('onboarding.back')}
           onBack={() => router.back()}
+          trailing={
+            <RoundButton
+              icon="photo.badge.plus"
+              label={progress ? t('photos.uploadProgress', progress) : t('photos.addPhotos')}
+              onPress={() => {
+                if (!busy) askSource();
+              }}
+            />
+          }
         />
+        {photosQuery.isSuccess ? (
+          <Text variant="mixSub" color="mu" style={styles.count}>
+            {t('photos.count', { count })}
+          </Text>
+        ) : null}
 
         {photosQuery.isPending ? (
           <View style={styles.state}>
-            <ActivityIndicator color={theme.colors.accent} />
+            <ActivityIndicator color={theme.colors.mu} />
           </View>
         ) : showsError(photosQuery) ? (
           <View style={styles.state}>
-            <Text variant="body" color="muted" style={styles.centered}>
+            <Text variant="mixBody" color="mu" style={styles.centered}>
               {t('photos.errors.load')}
             </Text>
-            <Button label={t('photos.errors.retry')} onPress={() => void photosQuery.refetch()} />
+            <Button label={t('photos.errors.retry')} variant="soft" size="small" onPress={() => void photosQuery.refetch()} />
           </View>
         ) : months.length === 0 ? (
           <View style={styles.state}>
-            <Text variant="bodyStrong" style={styles.centered}>
+            <Text variant="mixRowTitle" style={styles.centered}>
               {t('photos.empty')}
             </Text>
-            <Text variant="body" color="muted" style={styles.centered}>
+            <Text variant="mixBody" color="mu" style={styles.centered}>
               {t('photos.emptyHint')}
             </Text>
           </View>
@@ -186,21 +196,6 @@ export default function ProgressPhotosScreen() {
           </View>
         )}
       </Screen>
-
-      <View style={[styles.action, { bottom: insets.bottom + theme.spacing.xxxl }]}>
-        <Button
-          label={progress ? t('photos.uploadProgress', progress) : t('photos.addPhotos')}
-          onPress={askSource}
-          disabled={busy}
-          icon={
-            busy ? (
-              <ActivityIndicator color={theme.colors.onPrimary} />
-            ) : (
-              <SymbolView name="photo.badge.plus" tintColor={theme.colors.onPrimary} size={theme.sizes.fieldIcon} />
-            )
-          }
-        />
-      </View>
 
       <PhotoViewer
         photos={gallery}
@@ -219,10 +214,10 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
       flex: 1,
-      backgroundColor: theme.colors.ground,
+      backgroundColor: theme.colors.bg,
     },
     content: {
-      gap: theme.spacing.lg,
+      gap: theme.spacing.md,
     },
     months: {
       gap: theme.spacing.xl,
@@ -235,9 +230,7 @@ const makeStyles = (theme: Theme) =>
     centered: {
       textAlign: 'center',
     },
-    action: {
-      position: 'absolute',
-      left: theme.spacing.xxl,
-      right: theme.spacing.xxl,
+    count: {
+      paddingHorizontal: theme.spacing.xxs,
     },
   });

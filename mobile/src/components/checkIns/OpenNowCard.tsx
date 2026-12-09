@@ -29,14 +29,14 @@ export function OpenNowCard({ item }: { item: CheckInHistoryItem }) {
       onPress={() => void openCheckIn(item.id)}
       style={styles.card}
     >
-      <Text variant="overline" color="accent" style={styles.overline}>
-        {t('checkInHistory.openNow').toUpperCase()}
+      <Text variant="mixSectionLabel" color="mu" style={styles.upper}>
+        {t('checkInHistory.openNow')}
       </Text>
-      <Text variant="subtitle">{title}</Text>
-      <Text variant="label" color="muted">
+      <Text variant="mixDlSmall">{title}</Text>
+      <Text variant="mixSub" color="mu">
         {caption}
       </Text>
-      <Text variant="link" color="accent" style={styles.action}>
+      <Text variant="mixButtonSmall" style={styles.action}>
         {t('today.questionnaire.fill')}
       </Text>
     </Pressable>
@@ -49,16 +49,15 @@ const makeStyles = (theme: Theme) =>
       gap: theme.spacing.hair,
       paddingVertical: theme.spacing.lg,
       paddingHorizontal: theme.spacing.xl,
-      borderRadius: theme.radii.xxl,
+      borderRadius: theme.radii.mixCard,
       borderWidth: theme.sizes.border,
       borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
+      backgroundColor: theme.colors.sf,
+    },
+    upper: {
+      textTransform: 'uppercase',
     },
     action: {
       marginTop: theme.spacing.xs,
-    },
-    overline: {
-      letterSpacing: theme.typography.overline.letterSpacing,
     },
   });

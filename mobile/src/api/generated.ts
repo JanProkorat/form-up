@@ -9712,9 +9712,9 @@ export class ApiClient {
 
     /**
      * Get a specific submitted questionnaire response
-     * @return No Content
+     * @return Submitted response with answers
      */
-    getClientResponseByIdEndpoint(responseId: string, signal?: AbortSignal): Promise<void> {
+    getClientResponseByIdEndpoint(responseId: string, signal?: AbortSignal): Promise<GetClientResponseByIdResponse> {
         let url_ = this.baseUrl + "/client/questionnaire/response/{responseId}";
         if (responseId === undefined || responseId === null)
             throw new globalThis.Error("The parameter 'responseId' must be defined.");
@@ -9725,6 +9725,7 @@ export class ApiClient {
             method: "GET",
             url: url_,
             headers: {
+                "Accept": "application/json"
             },
             signal
         };
@@ -9740,7 +9741,7 @@ export class ApiClient {
         });
     }
 
-    protected processGetClientResponseByIdEndpoint(response: AxiosResponse): Promise<void> {
+    protected processGetClientResponseByIdEndpoint(response: AxiosResponse): Promise<GetClientResponseByIdResponse> {
         const status = response.status;
         let _headers: any = {};
         if (response.headers && typeof response.headers === "object") {
@@ -9750,9 +9751,12 @@ export class ApiClient {
                 }
             }
         }
-        if (status === 204) {
+        if (status === 200) {
             const _responseText = response.data;
-            return Promise.resolve<void>(null as any);
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<GetClientResponseByIdResponse>(result200);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -9762,11 +9766,15 @@ export class ApiClient {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
 
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Response not found, not submitted, or not the caller\'s", status, _responseText, _headers);
+
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
-        return Promise.resolve<void>(null as any);
+        return Promise.resolve<GetClientResponseByIdResponse>(null as any);
     }
 
     /**
@@ -22511,7 +22519,7 @@ export class ApiClient {
     /**
      * Get a plan summary
      * @param planId Route parameter — public id of the nutrition or training plan.
-     * @return Plan summary
+     * @return Plan summary, with the meals-eaten series per week for nutrition plans
      */
     getClientPlanSummaryEndpoint(planId: string, signal?: AbortSignal): Promise<GetClientPlanSummaryResponse> {
         let url_ = this.baseUrl + "/client/plans/{planId}/summary";
@@ -31689,6 +31697,32 @@ is null. Additive field, #713. */
     sectionOrder?: number | undefined;
 }
 
+/** One submitted questionnaire response with its answers. */
+export interface GetClientResponseByIdResponse {
+    /** Title of the questionnaire that was answered. */
+    questionnaireTitle?: string;
+    /** When the response was submitted (UTC). */
+    submittedAt?: string | undefined;
+    /** Answers in question order, section headings left out. */
+    answers?: GetClientResponseByIdAnswer[];
+}
+
+/** One answer of a submitted questionnaire response. */
+export interface GetClientResponseByIdAnswer {
+    /** Question label. */
+    label?: string;
+    /** Question type. */
+    type?: string;
+    /** Text answer. */
+    valueText?: string | undefined;
+    /** Numeric answer. */
+    valueNumber?: number | undefined;
+    /** Structured answer as a JSON string. */
+    valueJson?: string | undefined;
+    /** Question configuration as a JSON string. */
+    config?: string | undefined;
+}
+
 export interface GetClientResponseResponse {
     responsePublicId?: string;
     questionnaireTitle?: string;
@@ -36658,6 +36692,8 @@ export interface GetClientPlanSummaryResponse {
     sessionsTotal?: number | undefined;
     /** Scheduled sessions the client completed; null whenever SessionsTotal is. */
     sessionsDone?: number | undefined;
+    /** Meals eaten per plan week, oldest first; empty for training plans and plans without a start date. */
+    weeks?: ClientPlanSummaryWeek[];
     /** Weight near the start of the plan, in kg. */
     weightStartKg?: number | undefined;
     /** Weight near the end of the plan, in kg. */
@@ -36670,6 +36706,14 @@ export interface GetClientPlanSummaryResponse {
     firstPhoto?: ClientPlanSummaryPhoto | undefined;
     /** Latest progress photo taken inside the plan window (the same photo when there is only one). */
     lastPhoto?: ClientPlanSummaryPhoto | undefined;
+}
+
+/** Meals-eaten figure of one plan week in the plan summary. */
+export interface ClientPlanSummaryWeek {
+    /** Week number within the plan, starting at 1. */
+    weekIndex?: number;
+    /** Share of planned meals eaten (0-100); null when the week has no planned meals. */
+    eatenPercent?: number | undefined;
 }
 
 /** A progress photo shown in the plan summary. */

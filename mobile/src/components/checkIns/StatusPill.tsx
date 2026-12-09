@@ -14,14 +14,14 @@ export function StatusPill({ status }: { status: CheckInStatus }) {
   const { colors } = theme;
 
   const look = {
-    sent: { pill: styles.sent, color: colors.ink2 },
-    reviewed: { pill: styles.reviewed, color: colors.success },
-    missed: { pill: styles.missed, color: colors.muted },
+    sent: { pill: styles.sent, color: colors.ink },
+    reviewed: { pill: styles.reviewed, color: colors.gI },
+    missed: { pill: styles.missed, color: colors.mu },
   }[status];
 
   return (
     <View style={[styles.pill, look.pill]}>
-      <Text variant="chipSmall" style={{ color: look.color }}>
+      <Text variant="mixChipSmall" style={{ color: look.color }}>
         {t(`checkInHistory.status.${status}`)}
       </Text>
     </View>
@@ -32,18 +32,18 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     pill: {
       paddingVertical: theme.spacing.hair,
-      paddingHorizontal: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
       borderRadius: theme.radii.pill,
       borderWidth: theme.sizes.border,
       borderColor: 'transparent',
     },
     sent: {
-      backgroundColor: theme.colors.tabSelected,
+      backgroundColor: theme.colors.soft,
     },
     reviewed: {
-      backgroundColor: theme.colors.successSoft,
+      backgroundColor: theme.colors.gT,
     },
     missed: {
-      borderColor: theme.colors.lineStrong,
+      borderColor: theme.colors.line,
     },
   });

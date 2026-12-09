@@ -6,19 +6,19 @@ import type { Theme } from '@/theme';
 
 type SummaryTileProps = { label: string; value: string; detail: string };
 
-/** One headline figure of a plan: label, big value and a muted line under it. */
+/** One headline figure of a plan: small uppercase label, big number and a muted line under it (board `.dr` tile). */
 export function SummaryTile({ label, value, detail }: SummaryTileProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
   return (
     <View accessible accessibilityLabel={`${label}, ${value}, ${detail}`} style={styles.tile}>
-      <Text variant="bodySmall" color="muted" numberOfLines={1}>
+      <Text variant="mixSectionLabel" color="mu" numberOfLines={1} style={styles.label}>
         {label}
       </Text>
-      <Text variant="numeral" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+      <Text variant="mixNumSmall" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {value}
       </Text>
-      <Text variant="bodySmall" color="muted">
+      <Text variant="mixSub" color="mu">
         {detail}
       </Text>
     </View>
@@ -31,11 +31,14 @@ const makeStyles = (theme: Theme) =>
       flex: 1,
       minWidth: 0,
       gap: theme.spacing.xxs,
-      padding: theme.spacing.lg,
-      borderRadius: theme.radii.xl,
+      paddingVertical: theme.spacing.md,
+      paddingHorizontal: theme.spacing.lg,
+      borderRadius: theme.radii.mixCard,
       borderWidth: theme.sizes.border,
       borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
+      backgroundColor: theme.colors.sf,
+    },
+    label: {
+      textTransform: 'uppercase',
     },
   });
