@@ -36,7 +36,7 @@ public class SubmitOnboardingDislikesHabitsTests(FitnessApiFactory factory)
         PreferredActivities = new[] { "strength" },
         Injuries = new[] { "none" },
         MealsPerDay = "FourToFive",
-        DietaryPreferences = [],
+        DietaryPreferences = Array.Empty<string>(),
         Allergies = new[] { "none" },
         DietRating = 3,
         PlanExperience = "TriedFailed",

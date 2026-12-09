@@ -45,7 +45,7 @@ public class SubmitOnboardingIdempotencyIntegrationTests(FitnessApiFactory facto
         PreferredActivities = new[] { "strength", "cardio" },
         Injuries = new[] { "none" },
         MealsPerDay = "FourToFive",
-        DietaryPreferences = [],
+        DietaryPreferences = Array.Empty<string>(),
         Allergies = new[] { "none" },
         DietRating = 3,
         PlanExperience = "TriedFailed",
