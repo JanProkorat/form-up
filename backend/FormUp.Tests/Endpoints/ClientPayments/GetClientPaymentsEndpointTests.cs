@@ -38,7 +38,7 @@ public class GetClientPaymentsEndpointTests(FitnessApiFactory factory)
             $"{world.Route}/one-off", new { Title = title, Amount = amount, DueDate = Today.AddDays(9) }, TestContext.Current.CancellationToken));
 
     [Fact]
-    public async Task Get_ShowsOnlyRequestedAndPaidPayments_WithBankDetailsAndQrOnlyWhileRequested()
+    public async Task Get_ShowsOnlyRequestedAndPaidPayments_WithBankDetailsAndQrOnlyWhileRequested_AccountAndSymbolAlsoWhenPaid()
     {
         var world = await CreateWorldAsync(factory);
         var rows = await StartMonthlyAsync(world, 2500m);
@@ -67,7 +67,10 @@ public class GetClientPaymentsEndpointTests(FitnessApiFactory factory)
         paid.PaymentId.Should().Be(rows[0].PaymentId);
         paid.Status.Should().Be(ClientPaymentStatus.Paid);
         paid.PaidOn.Should().Be(Today.AddDays(-1));
-        paid.Iban.Should().BeNull();
+        paid.Iban.Should().Be(ValidIban);
+        paid.AccountHolder.Should().Be("Martin Král");
+        paid.VariableSymbol.Should().Be(rows[0].VariableSymbol);
+        paid.Message.Should().BeNull();
         paid.QrPayload.Should().BeNull();
 
         var one = await GetOneAsync(world.Client, rows[1].PaymentId);
