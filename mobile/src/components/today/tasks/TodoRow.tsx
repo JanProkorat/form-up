@@ -138,7 +138,9 @@ export function TodoRow({ item, onPress }: TodoRowProps) {
         <TodoIcon item={item} />
         <View style={styles.text}>
           <View style={styles.titleLine}>
-            <Text variant="mixH2">{copy.title}</Text>
+            <Text variant="mixH2" numberOfLines={2} style={styles.title}>
+              {copy.title}
+            </Text>
             {overdue ? (
               <View style={styles.overduePill}>
                 <Text variant="mixPill" color="redI">
@@ -230,13 +232,17 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
+    // No wrap: a wrapping row never shrinks the title, which pushed the pill onto its own line.
     titleLine: {
       flexDirection: 'row',
-      flexWrap: 'wrap',
       alignItems: 'center',
-      columnGap: theme.spacing.xs,
+      gap: theme.spacing.xs,
+    },
+    title: {
+      flexShrink: 1,
     },
     overduePill: {
+      flexShrink: 0,
       paddingHorizontal: theme.spacing.sm,
       paddingVertical: theme.spacing.hair,
       borderRadius: theme.radii.pill,
