@@ -28,6 +28,26 @@ public class SearchTrainingPlanTemplatesRequest
     public int? WeekCount { get; set; }
 
     /// <summary>
+    /// Optional filter by minimum week count (inclusive, at least 1).
+    /// </summary>
+    public int? MinWeeks { get; set; }
+
+    /// <summary>
+    /// Optional filter by maximum week count (inclusive, at least 1, not below <see cref="MinWeeks"/>).
+    /// </summary>
+    public int? MaxWeeks { get; set; }
+
+    /// <summary>
+    /// Optional filter by training days per week (1-7).
+    /// </summary>
+    public int? DaysPerWeek { get; set; }
+
+    /// <summary>
+    /// Optional filter: true keeps templates the caller has clients on, false keeps the rest.
+    /// </summary>
+    public bool? InUse { get; set; }
+
+    /// <summary>
     /// Page number (1-based).
     /// </summary>
     public int Page { get; set; } = 1;

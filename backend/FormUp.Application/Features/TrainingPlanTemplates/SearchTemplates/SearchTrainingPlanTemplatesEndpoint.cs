@@ -26,7 +26,10 @@ public class SearchTrainingPlanTemplatesEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Search training plan templates";
-            s.Description = "Returns the caller's own templates at any visibility plus every Public template, filtered by goal/difficulty/week count.";
+            s.Description = "Returns the caller's own templates at any visibility plus every Public template, filtered by goal/difficulty/week count/week range/days per week/in use. In-use counts only the caller's own Draft or Active plans.";
+            s.Response<SearchTrainingPlanTemplatesResponse>(StatusCodes.Status200OK, "Page of templates");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid filter or paging value");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
         });
     }
 
@@ -63,12 +66,44 @@ public class SearchTrainingPlanTemplatesEndpoint(IMongoContext mongo)
             extraFilter = extraFilter is null ? weekCountFilter : extraFilter & weekCountFilter;
         }
 
+        if (req.MinWeeks.HasValue)
+        {
+            var minWeeksFilter = filterBuilder.Gte(t => t.WeekCount, req.MinWeeks.Value);
+            extraFilter = extraFilter is null ? minWeeksFilter : extraFilter & minWeeksFilter;
+        }
+
+        if (req.MaxWeeks.HasValue)
+        {
+            var maxWeeksFilter = filterBuilder.Lte(t => t.WeekCount, req.MaxWeeks.Value);
+            extraFilter = extraFilter is null ? maxWeeksFilter : extraFilter & maxWeeksFilter;
+        }
+
+        if (req.DaysPerWeek.HasValue)
+        {
+            var daysPerWeekFilter = filterBuilder.Eq(t => t.DaysPerWeek, req.DaysPerWeek.Value);
+            extraFilter = extraFilter is null ? daysPerWeekFilter : extraFilter & daysPerWeekFilter;
+        }
+
+        var usageByTemplate = await TrainingPlanTemplateUsage.LoadCallerUsageAsync(mongo, callerId, null, ct);
+
+        if (req.InUse.HasValue)
+        {
+            var usedTemplateIds = usageByTemplate.Keys.ToList();
+            var inUseFilter = req.InUse.Value
+                ? filterBuilder.In(t => t.ExternalId, usedTemplateIds)
+                : filterBuilder.Nin(t => t.ExternalId, usedTemplateIds);
+            extraFilter = extraFilter is null ? inUseFilter : extraFilter & inUseFilter;
+        }
+
         var (templates, totalCount) = await this.SearchAsync(
             mongo.TrainingPlanTemplates, callerId, t => t.Name, req.Search, req.Page, req.PageSize, extraFilter, ct);
 
         await Send.OkAsync(new SearchTrainingPlanTemplatesResponse
         {
-            Templates = templates.Select(t => TrainingPlanTemplateSummaryDto.FromDocument(t, callerId)).ToList(),
+            Templates = templates
+                .Select(t => TrainingPlanTemplateSummaryDto.FromDocument(
+                    t, callerId, usageByTemplate.GetValueOrDefault(t.ExternalId)))
+                .ToList(),
             TotalCount = totalCount,
             Page = req.Page,
             PageSize = req.PageSize

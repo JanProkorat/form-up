@@ -67,6 +67,8 @@ public class CopyTrainingPlanTemplateEndpoint(IMongoContext mongo, TimeProvider 
             Difficulty = source.Difficulty,
             Weeks = clonedWeeks,
             WeekCount = clonedWeeks.Count,
+            TrainingDays = [.. source.TrainingDays],
+            DaysPerWeek = TrainingPlanTemplateStats.ComputeDaysPerWeek(source.TrainingDays, clonedWeeks),
             Visibility = LibraryVisibility.Private,
             Version = 1,
             DateCreated = timeProvider.GetUtcNow().UtcDateTime
@@ -75,6 +77,6 @@ public class CopyTrainingPlanTemplateEndpoint(IMongoContext mongo, TimeProvider 
         await mongo.TrainingPlanTemplates.InsertOneAsync(copy, cancellationToken: ct);
 
         await HttpContext.Response.SendAsync(
-            TrainingPlanTemplateSummaryDto.FromDocument(copy, callerId), 201, cancellation: ct);
+            TrainingPlanTemplateSummaryDto.FromDocument(copy, callerId, 0), 201, cancellation: ct);
     }
 }

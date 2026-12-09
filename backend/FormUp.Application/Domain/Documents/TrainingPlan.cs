@@ -127,4 +127,12 @@ public class TrainingPlan
     [BsonElement("questionnaireResponseId")]
     [BsonIgnoreIfNull]
     public Guid? QuestionnaireResponseId { get; set; }
+
+    /// <summary>
+    /// Public id of the <see cref="TrainingPlanTemplate"/> this plan was instantiated from.
+    /// Null for plans created from scratch.
+    /// </summary>
+    [BsonElement("sourceTemplateId")]
+    [BsonIgnoreIfNull]
+    public Guid? SourceTemplateId { get; set; }
 }

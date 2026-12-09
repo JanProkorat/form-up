@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.TrainingPlanTemplates.Shared;
 
 namespace FormUp.Tests.Builders;
 
@@ -20,6 +21,7 @@ public class TrainingPlanTemplateBuilder
     private DateTime? _dateUpdated;
     private List<TrainingTemplateWeek>? _weeks;
     private int _weekCount = 1;
+    private List<int> _trainingDays = [];
 
     /// <summary>Sets the public identifier.</summary>
     public TrainingPlanTemplateBuilder WithExternalId(Guid id) { _externalId = id; return this; }
@@ -84,7 +86,18 @@ public class TrainingPlanTemplateBuilder
     }
 
     /// <summary>
-    /// Builds the <see cref="TrainingPlanTemplate"/> instance.
+    /// Sets the explicit training weekdays; <c>DaysPerWeek</c> then follows the same rule the
+    /// write paths use.
+    /// </summary>
+    public TrainingPlanTemplateBuilder WithTrainingDays(params int[] trainingDays)
+    {
+        _trainingDays = [.. trainingDays];
+        return this;
+    }
+
+    /// <summary>
+    /// Builds the <see cref="TrainingPlanTemplate"/> instance. <c>DaysPerWeek</c> is computed
+    /// with <see cref="TrainingPlanTemplateStats"/>, as the real write paths do.
     /// </summary>
     public TrainingPlanTemplate Build()
     {
@@ -104,6 +117,8 @@ public class TrainingPlanTemplateBuilder
             Difficulty = _difficulty,
             Weeks = weeks,
             WeekCount = weeks.Count,
+            TrainingDays = _trainingDays,
+            DaysPerWeek = TrainingPlanTemplateStats.ComputeDaysPerWeek(_trainingDays, weeks),
             Visibility = _visibility,
             Version = _version,
             DateCreated = _dateCreated,

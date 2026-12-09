@@ -157,6 +157,7 @@ public class InstantiateTrainingPlanTemplateEndpoint(
             Name = req.Name,
             Status = TrainingPlanStatus.Draft,
             Goal = template.Goal,
+            SourceTemplateId = template.ExternalId,
             Weeks = TemplateContentCloner.CloneWeeksAsPlan(template.Weeks),
             Version = 1,
             DateCreated = now,

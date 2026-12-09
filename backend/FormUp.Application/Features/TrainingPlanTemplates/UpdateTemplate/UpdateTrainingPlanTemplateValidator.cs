@@ -28,6 +28,14 @@ public class UpdateTrainingPlanTemplateValidator : Validator<UpdateTrainingPlanT
         RuleFor(x => x.Version)
             .GreaterThanOrEqualTo(1).WithErrorCode(ErrorCodes.OutOfRange);
 
+        RuleForEach(x => x.TrainingDays!)
+            .InclusiveBetween(1, 7).WithErrorCode(ErrorCodes.OutOfRange)
+            .When(x => x.TrainingDays is not null);
+
+        RuleFor(x => x.TrainingDays)
+            .Must(days => days!.Distinct().Count() == days!.Count).WithErrorCode(ErrorCodes.OutOfRange)
+            .When(x => x.TrainingDays is not null);
+
         RuleFor(x => x.Goal)
             .IsInEnum().WithErrorCode(ErrorCodes.OutOfRange)
             .When(x => x.Goal.HasValue);
