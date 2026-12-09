@@ -30,8 +30,17 @@ export const trainingScale = {
   exerciseTitle: { fontSize: 44, lineHeight: 42 },
   rowNumber: { fontSize: 28, lineHeight: 26 },
   weekNumber: { fontSize: 44, lineHeight: 40 },
+  singleTitle: { fontSize: 34, lineHeight: 32 },
+  todayHeroNumber: { fontSize: 56, lineHeight: 50 },
+  nutritionHeroNumber: { fontSize: 60, lineHeight: 54 },
+  nutritionNumber: { fontSize: 48, lineHeight: 44 },
+  areaTitle: { fontSize: 30, lineHeight: 28 },
+  rowTitle: { fontSize: 26, lineHeight: 25 },
   doneRing: 104,
+  doneRingLarge: 132,
+  doneCardMin: 300,
   playButton: 72,
+  playButtonSingle: 60,
   weekStripCell: 40,
 } as const;
 

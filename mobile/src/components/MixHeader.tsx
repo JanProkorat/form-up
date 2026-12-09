@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { BackButton } from '@/components/BackButton';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Text } from '@/components/Text';
+import { GhostNumber } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -21,6 +22,12 @@ type MixHeaderProps = {
   titleHint?: string;
   /** `close` shows an X instead of the back chevron. */
   icon?: 'back' | 'close';
+  /** Giant faint number behind the title; the Today board uses the step the client is on. */
+  ghost?: string | number;
+  /** Extra space above the title row, on top of the safe-area gap. */
+  topGap?: number;
+  /** False when the screen draws its own offline banner under the header. */
+  offlineBanner?: boolean;
 };
 
 /** Mix screen header: round back button with the large screen title beside it. */
@@ -33,6 +40,9 @@ export function MixHeader({
   onTitlePress,
   titleHint,
   icon,
+  ghost,
+  topGap = 0,
+  offlineBanner = true,
 }: MixHeaderProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -45,7 +55,8 @@ export function MixHeader({
 
   return (
     <View style={styles.root}>
-      <View style={styles.row}>
+      {ghost !== undefined ? <GhostNumber>{ghost}</GhostNumber> : null}
+      <View style={[styles.row, topGap > 0 && { paddingTop: theme.spacing.safeAreaGap + topGap }]}>
         {onBack ? <BackButton label={backLabel ?? ''} onPress={onBack} icon={icon} /> : null}
         {leading}
         {onTitlePress ? (
@@ -63,7 +74,7 @@ export function MixHeader({
         )}
         {trailing}
       </View>
-      <OfflineBanner short />
+      {offlineBanner ? <OfflineBanner short /> : null}
     </View>
   );
 }
