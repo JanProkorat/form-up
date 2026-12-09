@@ -75,12 +75,32 @@ public class TrainingPlanTemplateDetailDto
     public DateTime? DateUpdated { get; set; }
 
     /// <summary>
+    /// Distinct clients the caller currently has on plans built from this template (Draft or
+    /// Active); same meaning as on the list summary.
+    /// </summary>
+    public int UsedByClientCount { get; set; }
+
+    /// <summary>
+    /// Main muscles per exercise (exercise external id to muscle groups) for every distinct
+    /// exercise in the week tree; exercises that no longer exist are absent.
+    /// </summary>
+    public Dictionary<Guid, List<MuscleGroup>> ExerciseBodyParts { get; set; } = [];
+
+    /// <summary>
     /// Maps a <see cref="TrainingPlanTemplate"/> document to a detailed response DTO.
     /// </summary>
     /// <param name="template">The training plan template document.</param>
     /// <param name="currentUserId">Id of the authenticated caller.</param>
-    public static TrainingPlanTemplateDetailDto FromDocument(TrainingPlanTemplate template, Guid currentUserId) => new()
+    /// <param name="usedByClientCount">Caller's distinct client count on plans from this template.</param>
+    /// <param name="exerciseBodyParts">Main muscles keyed by exercise external id.</param>
+    public static TrainingPlanTemplateDetailDto FromDocument(
+        TrainingPlanTemplate template,
+        Guid currentUserId,
+        int usedByClientCount,
+        Dictionary<Guid, List<MuscleGroup>> exerciseBodyParts) => new()
     {
+        UsedByClientCount = usedByClientCount,
+        ExerciseBodyParts = exerciseBodyParts,
         TemplateId = template.ExternalId,
         Name = template.Name,
         Description = template.Description,

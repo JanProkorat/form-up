@@ -62,7 +62,7 @@ public class UpdateTrainingPlanTemplateEndpoint(IMongoContext mongo, PlanConcurr
             return;
         }
 
-        await Send.OkAsync(TrainingPlanTemplateDetailDto.FromDocument(updated, ownerId), ct);
+        await Send.OkAsync(await TrainingPlanTemplateDetailLoader.LoadAsync(mongo, updated, ownerId, ct), ct);
     }
 
     /// <summary>
