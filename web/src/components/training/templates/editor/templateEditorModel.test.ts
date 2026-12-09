@@ -24,6 +24,7 @@ import {
   duplicateWeek,
   editorReducer,
   firstEmptyWeekNumber,
+  infoWeek,
   initialState,
   insertWeek,
   locateSession,
@@ -34,7 +35,11 @@ import {
   sessionFromLibrary,
   sessionFromWorkout,
   sessionMinutes,
+  toggleTrainingDay,
   validateDoc,
+  weekAverageMinutes,
+  weekBodyParts,
+  weekDayCount,
   weekLoad,
   weekSessionCount,
   workoutFromLibrary,
@@ -331,6 +336,46 @@ describe('editorReducer', () => {
 
     const saved = editorReducer(edited, { type: 'saved', baseline: edited.doc, sent: edited.doc });
     expect(saved.baselineSignature).not.toBe(start.baselineSignature);
+  });
+});
+
+describe('template info helpers', () => {
+  const detail = templateDetail();
+
+  it('picks the selected session\'s week, else the first week', () => {
+    const source = doc();
+    expect(infoWeek(source, null)?.weekNumber).toBe(1);
+    expect(infoWeek(source, 's-full2')?.weekNumber).toBe(2);
+    expect(infoWeek(source, 'missing')?.weekNumber).toBe(1);
+    expect(infoWeek({ ...source, weeks: [] }, null)).toBeUndefined();
+  });
+
+  it('counts the days with a session and averages the minutes per session', () => {
+    const week = doc().weeks[0]!;
+    expect(weekDayCount(week)).toBe(2);
+    expect(weekSessionCount(week)).toBe(3);
+    expect(weekLoad(week)).toBe(5);
+    expect(weekAverageMinutes(week)).toBe(2);
+  });
+
+  it('has no average for a week without sessions', () => {
+    const empty = ok(addWeek(doc())).weeks[2]!;
+    expect(weekAverageMinutes(empty)).toBeUndefined();
+    expect(weekDayCount(empty)).toBe(0);
+  });
+
+  it('lists the distinct main muscles of a week in first-seen order', () => {
+    const [one, two] = doc().weeks;
+    expect(weekBodyParts(one!, detail.exerciseBodyParts)).toEqual(['Quadriceps', 'Glutes', 'Back', 'Biceps']);
+    expect(weekBodyParts(two!, detail.exerciseBodyParts)).toEqual(['Quadriceps', 'Glutes', 'Back']);
+    expect(weekBodyParts(one!, undefined)).toEqual([]);
+  });
+
+  it('toggles a training day on and off, keeping the days sorted', () => {
+    const source = doc();
+    expect(toggleTrainingDay(source, 2).trainingDays).toEqual([1, 2, 3, 5]);
+    expect(toggleTrainingDay(source, 3).trainingDays).toEqual([1, 5]);
+    expect(source.trainingDays).toEqual([1, 3, 5]);
   });
 });
 

@@ -3623,7 +3623,26 @@
         "open": "Otevřít {{name}}"
       },
       "info": {
-        "placeholder": "Tady se upravuje název šablony, cíl a tréninkové dny."
+        "name": "Název šablony",
+        "description": "Popis",
+        "goal": "CÍL",
+        "level": "ÚROVEŇ",
+        "trainingDays": "TRÉNINKOVÉ DNY",
+        "trainingDaysHint": "Vynechané dny se v editoru zobrazí jako dny odpočinku.",
+        "dayLetters": { "1": "P", "2": "Ú", "3": "S", "4": "Č", "5": "P", "6": "S", "7": "N" },
+        "loadTitle": "{{week}}. TÝDEN · TRÉNINKOVÁ ZÁTĚŽ",
+        "minutesPerWeek": "min / týden",
+        "sessions": "Jednotky",
+        "days": "Dny",
+        "average": "Ø / jednotka",
+        "averageValue": "{{count, number}} min",
+        "bodyParts": "Trénované partie",
+        "clientsLabel_one": "klient",
+        "clientsLabel_few": "klienti",
+        "clientsLabel_many": "klienta",
+        "clientsLabel_other": "klientů",
+        "private": "Soukromá · jen vy",
+        "public": "Veřejná"
       },
       "library": {
         "tabs": "Knihovna",
