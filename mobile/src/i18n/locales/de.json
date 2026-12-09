@@ -2024,7 +2024,24 @@
       "eyebrowOutside": "Außerhalb des Plans · {{kcal}} kcal / 100 g",
       "add": "Hinzufügen",
       "error": "Das Lebensmittel konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut.",
-      "noMeal": "Außerhalb des Plans"
+      "noMeal": "Außerhalb des Plans",
+      "ownFood": "Ihr eigenes Lebensmittel"
+    },
+    "ownFood": {
+      "title": "Eigenes Lebensmittel",
+      "name": "Name",
+      "amount": "Menge (g)",
+      "amountHint": "z. B. 350",
+      "nutrition": "Nährwerte",
+      "optional": "Optional",
+      "gramsOf": "{{name}} (g)",
+      "nutritionHint": "Geben Sie die Werte für {{grams}} g ein, wie auf der Verpackung oder in Ihrem Rezept angegeben.",
+      "errors": {
+        "number": "Geben Sie eine Zahl ab 0 ein.",
+        "create": "Das Lebensmittel konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+        "offline": "Zum Speichern eines eigenen Lebensmittels ist eine Verbindung nötig. Bitte versuchen Sie es online erneut.",
+        "log": "Das Lebensmittel wurde gespeichert, konnte aber nicht zu Ihrem Tag hinzugefügt werden. Tippen Sie auf Hinzufügen, um es erneut zu versuchen."
+      }
     },
     "food": {
       "inPlan": "In Ihrem Plan",

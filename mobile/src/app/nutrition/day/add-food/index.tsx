@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import { FOOD_SEARCH_MIN_LENGTH, foodSummaryName } from '@/api/foods';
@@ -60,7 +61,14 @@ export default function AddFoodSearchScreen() {
     });
   };
 
-  const results = (query.data?.foods ?? []).filter((item) => Boolean(item.foodId));
+  const openOwnFood = () => {
+    router.push({
+      pathname: '/nutrition/day/add-food/own',
+      params: { ...(chosen ? { mealId: chosen.mealId } : {}), ...(params.from === 'meal' ? { from: 'meal' } : {}) },
+    });
+  };
+
+  const results =(query.data?.foods ?? []).filter((item) => Boolean(item.foodId));
   const searchActive = term.trim().length > 0;
   const recent = recentFoods(day.todayLog.data?.offPlanFoods ?? []);
 
@@ -147,6 +155,17 @@ export default function AddFoodSearchScreen() {
             </Card>
           </View>
         ) : null}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={openOwnFood}
+          style={({ pressed }) => [styles.own, pressed && styles.pressed]}
+        >
+          <SymbolView name="plus" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.mixStepperGlyph} />
+          <Text variant="mixRowTitle" color="mu">
+            {t('nutritionDay.addFood.ownFood')}
+          </Text>
+        </Pressable>
       </Screen>
 
       <FoodSearchField
@@ -186,5 +205,19 @@ const makeStyles = (theme: Theme) =>
     },
     grow: {
       flex: 1,
+    },
+    own: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.xl,
+      minHeight: theme.sizes.slotMin,
+      paddingHorizontal: theme.spacing.xl,
+      borderRadius: theme.radii.mixHero,
+      borderWidth: theme.sizes.selectionRing,
+      borderStyle: 'dashed',
+      borderColor: theme.colors.line,
+    },
+    pressed: {
+      opacity: theme.opacity.pressedRow,
     },
   });
