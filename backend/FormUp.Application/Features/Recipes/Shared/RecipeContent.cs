@@ -8,7 +8,7 @@ namespace FormUp.Application.Features.Recipes.Shared;
 
 /// <summary>
 /// Building blocks shared by the create and update recipe endpoints: ingredient lookup with
-/// visibility, nutrient totals, allergen derivation and step normalisation.
+/// visibility, nutrient totals and step normalisation.
 /// </summary>
 public static class RecipeContent
 {
@@ -77,18 +77,6 @@ public static class RecipeContent
 
         return totals;
     }
-
-    /// <summary>
-    /// Union of the allergens of the recipe's ingredient foods, in enum order. Ingredients with no
-    /// matching food in <paramref name="foodLookup"/> contribute nothing.
-    /// </summary>
-    public static List<Allergen> DeriveAllergens(Recipe recipe, IReadOnlyDictionary<Guid, Food> foodLookup) =>
-        recipe.Foods
-            .Where(mealFood => foodLookup.ContainsKey(mealFood.FoodExternalId))
-            .SelectMany(mealFood => FoodEnumListMapping.ParseStoredNames<Allergen>(foodLookup[mealFood.FoodExternalId].Allergens))
-            .Distinct()
-            .Order()
-            .ToList();
 
     /// <summary>
     /// Trims each step's title and description (a blank title becomes null) and drops null steps and

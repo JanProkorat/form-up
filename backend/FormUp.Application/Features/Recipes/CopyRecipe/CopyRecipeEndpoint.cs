@@ -140,7 +140,7 @@ internal sealed class CopyRecipeEndpoint(
 
         await Send.CreatedAtAsync<GetRecipeEndpoint>(
             new { RecipeId = copy.ExternalId },
-            GetRecipeResponse.FromDocument(copy, nutritionistId, RecipeContent.DeriveAllergens(copy, foodLookup)),
+            GetRecipeResponse.FromDocument(copy, nutritionistId, RecipeAllergenDeriver.DeriveAllergens(copy, foodLookup)),
             cancellation: ct);
     }
 }

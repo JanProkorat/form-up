@@ -97,7 +97,7 @@ public class CreateRecipeEndpoint(IMongoContext mongo)
 
         await HttpContext.Response.SendAsync(
             GetRecipeResponse.FromDocument(
-                recipe, nutritionistId, RecipeContent.DeriveAllergens(recipe, foodLookup)),
+                recipe, nutritionistId, RecipeAllergenDeriver.DeriveAllergens(recipe, foodLookup)),
             201,
             cancellation: ct);
     }
