@@ -37,6 +37,9 @@ public class AddOffPlanFoodResponse
     /// <summary>UTC time the entry was added.</summary>
     public DateTime LoggedAt { get; set; }
 
+    /// <summary>The plan meal the food is linked to, or null when unlinked.</summary>
+    public Guid? MealId { get; set; }
+
     /// <summary>Maps the stored entry to the response.</summary>
     public static AddOffPlanFoodResponse FromDocument(OffPlanFoodEntry entry) => new()
     {
@@ -50,5 +53,6 @@ public class AddOffPlanFoodResponse
         Fat = entry.Fat,
         Fiber = entry.Fiber,
         LoggedAt = entry.LoggedAt,
+        MealId = entry.MealId,
     };
 }

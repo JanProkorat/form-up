@@ -29,6 +29,24 @@ public class AddOffPlanFoodValidatorTests
             .ShouldHaveValidationErrorFor(x => x.AmountGrams);
 
     [Fact]
+    public void Validate_EmptyMealId_Fails() =>
+        Assert.False(_validator.TestValidate(new AddOffPlanFoodRequest
+        {
+            FoodExternalId = Guid.NewGuid(),
+            AmountGrams = 120,
+            MealId = Guid.Empty,
+        }).IsValid);
+
+    [Fact]
+    public void Validate_NullOrRealMealId_Passes()
+    {
+        _validator.TestValidate(new AddOffPlanFoodRequest { FoodExternalId = Guid.NewGuid(), AmountGrams = 120, MealId = null })
+            .ShouldNotHaveAnyValidationErrors();
+        _validator.TestValidate(new AddOffPlanFoodRequest { FoodExternalId = Guid.NewGuid(), AmountGrams = 120, MealId = Guid.NewGuid() })
+            .ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
     public void Validate_AmountAtUpperBound_Passes() =>
         _validator.TestValidate(new AddOffPlanFoodRequest
         {
