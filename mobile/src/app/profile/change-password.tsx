@@ -3,17 +3,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { Input } from '@/components/Input';
+import { MixHeader } from '@/components/MixHeader';
 import { PasswordRules, passwordMeetsRules } from '@/components/PasswordRules';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
+import { Button, FormField } from '@/components/ui';
 import { useChangePassword } from '@/hooks/useChangePassword';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-/** Change password: current password, then the new one twice. */
+/** Change password: current password, then the new one twice, with the rules ticking off live. */
 export default function ChangePasswordScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -44,11 +43,17 @@ export default function ChangePasswordScreen() {
       hitSlop={theme.spacing.xs}
       onPress={() => setShowPasswords((shown) => !shown)}
     >
-      <Text variant="labelStrong" color="muted">
+      <Text variant="mixButton" style={styles.toggle}>
         {showPasswords ? t('settings.password.hide') : t('settings.password.show')}
       </Text>
     </Pressable>
   );
+
+  const secure = {
+    secureTextEntry: !showPasswords,
+    autoCapitalize: 'none',
+    autoCorrect: false,
+  } as const;
 
   return (
     <Screen
@@ -58,65 +63,54 @@ export default function ChangePasswordScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <ScreenHeader
+      <MixHeader
         title={t('settings.password.title')}
         backLabel={t('settings.back')}
         onBack={() => router.back()}
+        trailing={toggle}
       />
 
       <View style={styles.form}>
-        <Input
+        <FormField
+          {...secure}
           label={t('settings.password.current')}
           value={current}
           onChangeText={(value) => {
             setCurrent(value);
             if (change.failure) change.reset();
           }}
-          invalid={change.failure === 'invalidCurrent'}
-          secureTextEntry={!showPasswords}
-          autoCapitalize="none"
-          autoCorrect={false}
+          error={change.failure === 'invalidCurrent' ? t('settings.password.errors.invalidCurrent') : undefined}
           autoComplete="current-password"
           textContentType="password"
-          trailing={toggle}
         />
-        <Input
+        <FormField
+          {...secure}
           label={t('settings.password.new')}
           value={next}
           onChangeText={setNext}
-          secureTextEntry={!showPasswords}
-          autoCapitalize="none"
-          autoCorrect={false}
           autoComplete="new-password"
           textContentType="newPassword"
         />
-        <PasswordRules password={next} />
-        <Input
+        <PasswordRules password={next} variant="list" />
+        <FormField
+          {...secure}
           label={t('settings.password.confirm')}
           value={confirm}
           onChangeText={setConfirm}
-          invalid={mismatch}
-          secureTextEntry={!showPasswords}
-          autoCapitalize="none"
-          autoCorrect={false}
+          error={mismatch ? t('settings.password.mismatch') : undefined}
           autoComplete="new-password"
           textContentType="newPassword"
           returnKeyType="done"
           onSubmitEditing={submit}
         />
-        {mismatch ? (
-          <Text variant="label" color="error" accessibilityRole="alert">
-            {t('settings.password.mismatch')}
-          </Text>
-        ) : null}
-        {change.failure ? (
-          <Text variant="label" color="error" accessibilityRole="alert">
+        {change.failure && change.failure !== 'invalidCurrent' ? (
+          <Text variant="mixSub" color="redI" accessibilityRole="alert">
             {t(`settings.password.errors.${change.failure}`)}
           </Text>
         ) : null}
       </View>
 
-      <Button label={t('settings.password.submit')} onPress={submit} disabled={!canSubmit} />
+      <Button size="full" label={t('settings.password.submit')} onPress={submit} disabled={!canSubmit} />
     </Screen>
   );
 }
@@ -124,9 +118,12 @@ export default function ChangePasswordScreen() {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     content: {
-      gap: theme.spacing.lg,
+      gap: theme.spacing.xxxl,
     },
     form: {
-      gap: theme.spacing.lg,
+      gap: theme.spacing.xl,
+    },
+    toggle: {
+      textDecorationLine: 'underline',
     },
   });
