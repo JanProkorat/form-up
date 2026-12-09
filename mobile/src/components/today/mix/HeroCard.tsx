@@ -6,6 +6,8 @@ import { Card } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
+import { Display } from './Display';
+
 type HeroCardProps = {
   avatar: ReactNode;
   /** Small caps line beside the avatar. */
@@ -24,7 +26,7 @@ export function HeroCard({ avatar, eyebrow, title, action, figure }: HeroCardPro
   const styles = makeStyles(theme);
 
   return (
-    <Card padded>
+    <Card padded style={styles.card}>
       <View style={styles.eyebrowRow}>
         {avatar}
         <Text variant="mixSectionLabel" color="mu" numberOfLines={2} style={styles.eyebrow}>
@@ -32,12 +34,12 @@ export function HeroCard({ avatar, eyebrow, title, action, figure }: HeroCardPro
         </Text>
       </View>
       <View style={styles.titleRow}>
-        <Text variant="mixDl" accessibilityRole="header" style={styles.title}>
+        <Display title size="doneTitle" accessibilityRole="header" style={styles.title}>
           {title}
-        </Text>
+        </Display>
         {figure ? (
           <View style={styles.figure} accessible accessibilityLabel={`${figure.value} ${figure.unit}`}>
-            <Text variant="mixNum">{figure.value}</Text>
+            <Display size="todayHeroNumber">{figure.value}</Display>
             <Text variant="mixSectionLabel" color="mu">
               {figure.unit}
             </Text>
@@ -51,6 +53,10 @@ export function HeroCard({ avatar, eyebrow, title, action, figure }: HeroCardPro
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
+    card: {
+      padding: theme.spacing.roomy,
+      borderRadius: theme.radii.mixHero,
+    },
     eyebrowRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -65,7 +71,7 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'flex-end',
       justifyContent: 'space-between',
       gap: theme.spacing.md,
-      marginTop: theme.spacing.md,
+      marginTop: theme.spacing.lg,
     },
     title: {
       flex: 1,

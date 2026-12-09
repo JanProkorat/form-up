@@ -5,11 +5,11 @@ import type { TFunction } from 'i18next';
 import { formatWhole } from '@/components/nutrition/meal/format';
 import { mealMacros } from '@/components/nutrition/meals/model';
 import { Text } from '@/components/Text';
-import { Num } from '@/components/training/Num';
 import { StepDot } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
+import { Display } from './Display';
 import { MixAvatar } from './MixAvatar';
 import type { MealState } from './runningModel';
 
@@ -51,7 +51,7 @@ export function NutritionCard({ variant, meals, kcalLeft, notice, onPress }: Nut
   const figure =
     left === undefined ? null : (
       <View style={styles.figure} accessible accessibilityLabel={`${left} ${unit}`}>
-        <Num size={hero ? 'heroNumber' : 'tileNumber'}>{left}</Num>
+        <Display size={hero ? 'nutritionHeroNumber' : 'nutritionNumber'}>{left}</Display>
         <Text variant="mixSectionLabel" color="mu" style={styles.unit}>
           {unit}
         </Text>
@@ -76,17 +76,17 @@ export function NutritionCard({ variant, meals, kcalLeft, notice, onPress }: Nut
       </View>
       {hero ? (
         <View style={styles.titleRow}>
-          <Num title size="heroTitle" numberOfLines={2} style={styles.title}>
+          <Display title size="doneTitle" numberOfLines={2} style={styles.title}>
             {title}
-          </Num>
+          </Display>
           {figure}
         </View>
       ) : null}
       <View style={styles.dots} accessibilityLabel={t('todayMix.running.mealsLabel')}>
         {meals.map(({ meal, state }) => (
           <View key={meal.mealId} style={styles.dotItem}>
-            <StepDot state={state} />
-            <Text variant="mixSub" color="mu" numberOfLines={1}>
+            <StepDot state={state} size={theme.sizes.mealDot} />
+            <Text variant="mixMealLabel" color="mu" numberOfLines={1}>
               {mealLabel(t, meal)}
             </Text>
           </View>
@@ -100,7 +100,7 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     card: {
       gap: theme.spacing.lg,
-      padding: theme.spacing.xl,
+      padding: theme.spacing.roomy,
       borderRadius: theme.radii.mixHero,
       borderWidth: theme.sizes.border,
       borderColor: theme.colors.line,

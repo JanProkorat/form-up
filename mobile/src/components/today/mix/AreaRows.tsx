@@ -43,7 +43,7 @@ export function StartsRow({ role, plan }: StartsRowProps) {
 
   return (
     <AreaRow
-      badge={<MixAvatar role={role} size={theme.sizes.mixButtonFull} />}
+      badge={<MixAvatar role={role} size={theme.sizes.areaDisc} />}
       title={t('todayMix.starts.title', { weekday })}
       figure={days === undefined ? undefined : { value: String(days), unit: t('todayMix.starts.days', { count: days }) }}
       onPress={open}
@@ -62,7 +62,7 @@ export function BuildingRow({ role, collaboration }: BuildingRowProps) {
 
   return (
     <AreaRow
-      badge={<MixAvatar name={fullName} role={role} size={theme.sizes.mixButtonFull} />}
+      badge={<MixAvatar name={fullName} role={role} size={theme.sizes.areaDisc} />}
       title={t(role === 'Trainer' ? 'todayMix.running.building.training' : 'todayMix.running.building.nutrition')}
       trailing={<ChatButton collaboration={collaboration} name={first} />}
     />
@@ -102,6 +102,7 @@ export function TomorrowRow({ name }: TomorrowRowProps) {
       badge={<RowDisc tone="training" symbol="calendar" />}
       eyebrow={t('todayMix.running.tomorrow')}
       title={name}
+      compactTitle
       onPress={() => router.push('/training')}
     />
   );

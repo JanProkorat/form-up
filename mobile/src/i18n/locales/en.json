@@ -1159,7 +1159,7 @@
     "running": {
       "today": "Today",
       "sessionsLabel": "Today's sessions",
-      "sessionOf": "{{index}} of {{total}} today",
+      "sessionOf": "{{index}} of {{total}}",
       "nextMeal": "Next meal · {{kcal}} kcal",
       "next": "Next · {{meal}}",
       "nutritionToday": "Nutrition today",

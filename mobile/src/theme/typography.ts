@@ -105,6 +105,10 @@ export const typography = {
   mixChipSmall: style('Outfit_600SemiBold', 13, 18),
   mixTag: style('Outfit_600SemiBold', 13, 18),
   mixPill: style('Outfit_700Bold', 12, 16),
+  // "now" tag of a step row, the meal label under a dot, and the small button of a to-do row.
+  mixNowTag: style('Outfit_800ExtraBold', 11, 14, 1.1, 'uppercase'),
+  mixMealLabel: style('Outfit_700Bold', 11, 14),
+  mixButtonTodo: style('Outfit_700Bold', 14, 18),
   mixInput: style('Outfit_400Regular', 16, 22),
   mixBlockTitle: style('Outfit_800ExtraBold', 14, 18),
 } satisfies Record<string, TypeStyle>;

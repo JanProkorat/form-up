@@ -82,6 +82,7 @@ export function SessionCarousel({ sessions, planId, notice }: SessionCarouselPro
         title={session.name}
         figures={figures}
         button={session.done ? 'done' : isNow ? 'play' : 'none'}
+        mode={multiple ? 'carousel' : 'single'}
         width={multiple ? cardWidth : undefined}
         accessibilityLabel={`${label}, ${session.name}`}
         onPress={() => router.push({ pathname: '/training/session/[sessionId]', params: { sessionId: session.id, planId } })}

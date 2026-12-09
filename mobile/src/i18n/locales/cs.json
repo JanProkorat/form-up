@@ -1200,7 +1200,7 @@
     "running": {
       "today": "Dnes",
       "sessionsLabel": "Dnešní tréninky",
-      "sessionOf": "{{index}}. ze {{total}} dnes",
+      "sessionOf": "{{index}}. ze {{total}}",
       "nextMeal": "Další jídlo · {{kcal}} kcal",
       "next": "Další · {{meal}}",
       "nutritionToday": "Výživa dnes",

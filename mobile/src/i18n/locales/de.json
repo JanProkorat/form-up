@@ -1159,7 +1159,7 @@
     "running": {
       "today": "Heute",
       "sessionsLabel": "Heutige Einheiten",
-      "sessionOf": "{{index}} von {{total}} heute",
+      "sessionOf": "{{index}} von {{total}}",
       "nextMeal": "Nächste Mahlzeit · {{kcal}} kcal",
       "next": "Nächste · {{meal}}",
       "nutritionToday": "Ernährung heute",

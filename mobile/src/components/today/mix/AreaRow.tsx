@@ -4,10 +4,10 @@ import { SymbolView } from 'expo-symbols';
 import type { SFSymbol } from 'expo-symbols';
 
 import { Text } from '@/components/Text';
-import { Num } from '@/components/training/Num';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
+import { Display } from './Display';
 import type { CardFigure } from './SessionCard';
 
 type DiscProps = {
@@ -44,6 +44,8 @@ type AreaRowProps = {
   /** Small caps line above the title. */
   eyebrow?: string;
   title: string;
+  /** Smaller title (26 instead of 30) for rows that carry an eyebrow line. */
+  compactTitle?: boolean;
   /** Figure at the right, such as the days to go. */
   figure?: CardFigure;
   /** Control at the right; with none, a tappable row shows a chevron. */
@@ -53,7 +55,16 @@ type AreaRowProps = {
 };
 
 /** One-line card of Today: badge, title and a figure or button (board `.dr` rows). */
-export function AreaRow({ badge, eyebrow, title, figure, trailing, onPress, accessibilityLabel }: AreaRowProps) {
+export function AreaRow({
+  badge,
+  eyebrow,
+  title,
+  compactTitle = false,
+  figure,
+  trailing,
+  onPress,
+  accessibilityLabel,
+}: AreaRowProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
 
@@ -66,13 +77,13 @@ export function AreaRow({ badge, eyebrow, title, figure, trailing, onPress, acce
             {eyebrow}
           </Text>
         ) : null}
-        <Num title size="rowNumber" numberOfLines={2}>
+        <Display title size={compactTitle ? 'rowTitle' : 'areaTitle'} numberOfLines={2}>
           {title}
-        </Num>
+        </Display>
       </View>
       {figure ? (
         <View style={styles.figure} accessible accessibilityLabel={`${figure.value} ${figure.unit}`}>
-          <Num size="tileNumber">{figure.value}</Num>
+          <Display size="tileNumber">{figure.value}</Display>
           <Text variant="mixSectionLabel" color="mu">
             {figure.unit}
           </Text>
@@ -104,10 +115,12 @@ const makeStyles = (theme: Theme) =>
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: theme.spacing.md,
+      gap: theme.spacing.xl,
+      minHeight: theme.sizes.areaRowMin,
       paddingVertical: theme.spacing.lg,
-      paddingHorizontal: theme.spacing.xl,
-      borderRadius: theme.radii.mixCard,
+      paddingLeft: theme.spacing.xl,
+      paddingRight: theme.spacing.roomy,
+      borderRadius: theme.radii.mixHero,
       borderWidth: theme.sizes.border,
       borderColor: theme.colors.line,
       backgroundColor: theme.colors.sf,
@@ -116,8 +129,8 @@ const makeStyles = (theme: Theme) =>
       opacity: theme.opacity.pressedRow,
     },
     disc: {
-      width: theme.sizes.mixButtonFull,
-      height: theme.sizes.mixButtonFull,
+      width: theme.sizes.areaDisc,
+      height: theme.sizes.areaDisc,
       borderRadius: theme.radii.pill,
       alignItems: 'center',
       justifyContent: 'center',

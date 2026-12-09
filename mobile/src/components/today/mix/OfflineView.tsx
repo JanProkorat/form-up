@@ -7,6 +7,8 @@ import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
+import { Display } from './Display';
+
 type OfflineViewProps = {
   onRetry: () => void;
 };
@@ -27,9 +29,9 @@ export function OfflineView({ onRetry }: OfflineViewProps) {
           size={theme.sizes.offlineGlyph}
         />
       </View>
-      <Text variant="mixH1" accessibilityRole="header">
+      <Display title size="doneTitle" accessibilityRole="header" style={styles.title}>
         {t('todayMix.offline.title')}
-      </Text>
+      </Display>
       <Text variant="mixBody" color="mu" style={styles.body}>
         {t('offline.notSaved.title')}
       </Text>
@@ -54,8 +56,11 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     wrap: {
       alignItems: 'center',
-      gap: theme.spacing.md,
+      gap: theme.spacing.roomy,
       paddingTop: theme.sizes.heroIcon,
+    },
+    title: {
+      textAlign: 'center',
     },
     icon: {
       width: theme.sizes.editAvatar,

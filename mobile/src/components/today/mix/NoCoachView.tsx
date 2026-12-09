@@ -209,7 +209,7 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       gap: theme.spacing.xl,
       padding: theme.spacing.xl,
-      borderRadius: theme.radii.mixCard,
+      borderRadius: theme.radii.mixHero,
       borderWidth: theme.sizes.border,
       borderColor: theme.colors.line,
       backgroundColor: theme.colors.sf,
