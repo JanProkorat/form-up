@@ -18,13 +18,18 @@ public interface IExerciseWorkoutCopier
     Task<IReadOnlyList<OwnWorkoutUsage>> FindOwnWorkoutsAsync(
         Guid exerciseId, Guid ownerId, bool publicOnly, CancellationToken ct);
 
-    /// <summary>Moves the owner's listed Public workouts to Private with a note; the exercise link stays.</summary>
+    /// <summary>
+    /// Moves the owner's listed Public workouts to Private with a note; the exercise link stays. The
+    /// owner's Public sessions linking them without holding the exercise go Private first. Returns
+    /// false when such a session kept changing; no workout moved then.
+    /// </summary>
     /// <param name="workoutIds">Workouts to move.</param>
+    /// <param name="exerciseId">Public id of the exercise being withdrawn.</param>
     /// <param name="exerciseName">Name shown in the note.</param>
     /// <param name="ownerId">The owner's user id.</param>
     /// <param name="ct">Cancellation token.</param>
-    Task MakePublicWorkoutsPrivateAsync(
-        IReadOnlyCollection<Guid> workoutIds, string exerciseName, Guid ownerId, CancellationToken ct);
+    Task<bool> MakePublicWorkoutsPrivateAsync(
+        IReadOnlyCollection<Guid> workoutIds, Guid exerciseId, string exerciseName, Guid ownerId, CancellationToken ct);
 
     /// <summary>
     /// Removes the exercise from the listed workouts, each under its own version guard. Returns false

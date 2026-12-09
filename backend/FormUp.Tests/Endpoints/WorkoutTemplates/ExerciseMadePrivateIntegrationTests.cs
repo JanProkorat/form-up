@@ -65,6 +65,86 @@ public class ExerciseMadePrivateIntegrationTests(FitnessApiFactory factory)
             .Should().Be(ExerciseVisibility.Mine);
     }
 
+    private Task<SessionTemplate> LoadSessionAsync(Guid id) =>
+        Mongo.SessionTemplates.Find(t => t.ExternalId == id).SingleAsync(Ct);
+
+    [Fact]
+    public async Task MakeWorkoutsPrivate_OwnPublicSessionLinkingTheWorkoutWithoutTheExercise_GoesPrivateKeepingTheLink()
+    {
+        var me = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var shared = await WorkoutFixtures.CreateExerciseAsync(me.Http, "Shared", "Bench press", Ct);
+        var (workoutId, _, workoutName) = await WorkoutFixtures.CreateWorkoutAsync(
+            me.Http, "Public", [WorkoutFixtures.Row(shared, "Bench press", 1)], Ct);
+        var diverged = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, me.UserId, LibraryVisibility.Public, blockExerciseIds: [Guid.NewGuid()],
+            sourceWorkoutId: workoutId, sourceWorkoutName: workoutName, ct: Ct);
+        var alreadyPrivate = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, me.UserId, LibraryVisibility.Private, blockExerciseIds: [Guid.NewGuid()],
+            sourceWorkoutId: workoutId, sourceWorkoutName: workoutName, ct: Ct);
+
+        var response = await me.Http.PutAsJsonAsync(
+            $"/exercises/{shared}",
+            WorkoutFixtures.ExerciseUpdate(1, "Mine", "MakeWorkoutsPrivate", "Bench press"), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await LoadWorkoutAsync(workoutId)).Visibility.Should().Be(LibraryVisibility.Private);
+        var stored = await LoadSessionAsync(diverged.ExternalId);
+        stored.Visibility.Should().Be(LibraryVisibility.Private);
+        stored.WorkoutSources.Single().SourceWorkoutId.Should().Be(workoutId);
+        var note = stored.Attention.Should().ContainSingle().Subject;
+        note.Reason.Should().Be(SessionAttentionReason.MadePrivate);
+        note.WorkoutName.Should().Be(workoutName);
+        (await LoadSessionAsync(alreadyPrivate.ExternalId)).Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task MakeWorkoutsPrivate_SessionHoldingTheExerciseAndLinkingTheWorkout_KeepsTheSingleExerciseNote()
+    {
+        var me = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var shared = await WorkoutFixtures.CreateExerciseAsync(me.Http, "Shared", "Bench press", Ct);
+        var (workoutId, _, workoutName) = await WorkoutFixtures.CreateWorkoutAsync(
+            me.Http, "Public", [WorkoutFixtures.Row(shared, "Bench press", 1)], Ct);
+        var holding = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, me.UserId, LibraryVisibility.Public, blockExerciseIds: [shared],
+            sourceWorkoutId: workoutId, sourceWorkoutName: workoutName, ct: Ct);
+
+        var response = await me.Http.PutAsJsonAsync(
+            $"/exercises/{shared}",
+            WorkoutFixtures.ExerciseUpdate(1, "Mine", "MakeWorkoutsPrivate", "Bench press"), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = await LoadSessionAsync(holding.ExternalId);
+        stored.Visibility.Should().Be(LibraryVisibility.Private);
+        var note = stored.Attention.Should().ContainSingle().Subject;
+        note.Reason.Should().Be(SessionAttentionReason.MadePrivate);
+        note.ExerciseName.Should().Be("Bench press");
+        note.WorkoutName.Should().BeNull();
+        stored.Version.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task OtherCoach_PublicSessionLinkingTheirOwnWorkoutThatWentPrivate_GoesPrivate()
+    {
+        var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var shared = await WorkoutFixtures.CreateExerciseAsync(owner.Http, "Shared", "Bench press", Ct);
+        var (workoutId, _, workoutName) = await WorkoutFixtures.CreateWorkoutAsync(
+            coach.Http, "Public", [WorkoutFixtures.Row(shared, "Bench press", 1)], Ct);
+        var diverged = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, coach.UserId, LibraryVisibility.Public, blockExerciseIds: [Guid.NewGuid()],
+            sourceWorkoutId: workoutId, sourceWorkoutName: workoutName, ct: Ct);
+
+        var response = await owner.Http.PutAsJsonAsync(
+            $"/exercises/{shared}", WorkoutFixtures.ExerciseUpdate(1, "Mine", name: "Bench press"), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await LoadWorkoutAsync(workoutId)).Visibility.Should().Be(LibraryVisibility.Private);
+        var stored = await LoadSessionAsync(diverged.ExternalId);
+        stored.Visibility.Should().Be(LibraryVisibility.Private);
+        stored.WorkoutSources.Single().SourceWorkoutId.Should().Be(workoutId);
+        stored.Attention.Should().ContainSingle().Which.WorkoutName.Should().Be(workoutName);
+    }
+
     [Fact]
     public async Task RemoveFromWorkouts_DropsRowsRenumbersAndDissolvesLoneSupersets()
     {
