@@ -3478,7 +3478,23 @@
         "open": "{{name}} öffnen"
       },
       "info": {
-        "placeholder": "Hier bearbeiten Sie Name, Ziel und Trainingstage der Vorlage."
+        "name": "Name der Vorlage",
+        "description": "Beschreibung",
+        "goal": "ZIEL",
+        "level": "NIVEAU",
+        "trainingDays": "TRAININGSTAGE",
+        "trainingDaysHint": "Nicht gewählte Tage erscheinen im Editor als Ruhetage.",
+        "loadTitle": "WOCHE {{week}} · TRAININGSUMFANG",
+        "minutesPerWeek": "Min. / Woche",
+        "sessions": "Einheiten",
+        "days": "Tage",
+        "average": "Ø / Einheit",
+        "averageValue": "{{count, number}} Min.",
+        "bodyParts": "Trainierte Körperpartien",
+        "clients_one": "{{count}} Klient",
+        "clients_other": "{{count}} Klienten",
+        "private": "Privat · nur Sie",
+        "public": "Öffentlich"
       },
       "library": {
         "tabs": "Bibliothek",

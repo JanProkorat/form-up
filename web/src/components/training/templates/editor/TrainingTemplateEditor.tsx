@@ -42,6 +42,10 @@ export const VERSION_CONFLICT_CODE = 'TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT';
 
 type SideTab = 'info' | 'library';
 
+function serverInfoFrom(detail: TrainingPlanTemplateDetailDto) {
+  return { usedByClientCount: detail.usedByClientCount ?? 0, bodyParts: detail.exerciseBodyParts, visibility: detail.visibility };
+}
+
 const DRAG_SENSORS = [PointerSensor.configure({ activationConstraints: dragActivationConstraints }), KeyboardSensor];
 
 interface Props {
@@ -60,6 +64,8 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [initial] = useState(() => docFromDetail(template));
   const [version, setVersion] = useState(template.version ?? 0);
   const [conflict, setConflict] = useState(false);
+  // Server facts shown on the Template info tab; outside the undo document, refreshed from each save response.
+  const [serverInfo, setServerInfo] = useState(() => serverInfoFrom(template));
   const [panelOpen, setPanelOpen] = useState(sidePanelStartsOpen);
   const [sideTab, setSideTab] = useState<SideTab>('library');
   const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
@@ -160,6 +166,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     try {
       const saved = await updateMutation.mutateAsync({ templateId, request: buildUpdateRequest(sent, version) });
       setVersion(saved.version ?? version + 1);
+      setServerInfo(serverInfoFrom(saved));
       state.markSaved(docFromDetail(saved), sent);
       setConflict(false);
     } catch (error) {
@@ -177,7 +184,17 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
       id: 'info',
       label: t('trainingTemplates.editor.panel.info'),
       icon: Info,
-      content: <TemplateInfoPanel />,
+      content: (
+        <TemplateInfoPanel
+          doc={doc}
+          edit={state.edit}
+          readOnly={readOnly}
+          selectedSessionId={state.selectedSessionId}
+          usedByClientCount={serverInfo.usedByClientCount}
+          bodyParts={serverInfo.bodyParts}
+          visibility={serverInfo.visibility}
+        />
+      ),
     },
     ...(readOnly
       ? []

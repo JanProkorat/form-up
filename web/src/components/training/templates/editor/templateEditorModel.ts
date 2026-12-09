@@ -8,6 +8,7 @@
 import {
   WorkoutFormat,
   type ExerciseDifficulty,
+  type MuscleGroup,
   type PrimaryGoal,
   type SessionExercise,
   type SessionTemplateDetailResponse,
@@ -620,4 +621,47 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         doc: docSignature(state.doc) === docSignature(action.sent) ? action.baseline : state.doc,
       };
   }
+}
+
+// --- Template info -----------------------------------------------------------------------------------------
+
+/** The week the Template info load card describes: the selected session's week, else the first week. */
+export function infoWeek(doc: TemplateDoc, selectedSessionId: string | null): TrainingTemplateWeek | undefined {
+  const located = selectedSessionId ? locateSession(doc, selectedSessionId) : undefined;
+  return (located && doc.weeks.find((week) => week.weekNumber === located.weekNumber)) || doc.weeks[0];
+}
+
+/** How many days of a week hold at least one session. */
+export function weekDayCount(week: TrainingTemplateWeek): number {
+  return (week.days ?? []).filter((day) => (day.sessions?.length ?? 0) > 0).length;
+}
+
+/** The rounded minutes per session across a week, or undefined when the week has no session. */
+export function weekAverageMinutes(week: TrainingTemplateWeek): number | undefined {
+  const count = weekSessionCount(week);
+  return count === 0 ? undefined : Math.round(weekLoad(week) / count);
+}
+
+/** The distinct main muscles a week trains, in first-seen order, from the server's per-exercise muscle map. */
+export function weekBodyParts(week: TrainingTemplateWeek, bodyParts: Record<string, MuscleGroup[]> | undefined): MuscleGroup[] {
+  const seen: MuscleGroup[] = [];
+  for (const day of week.days ?? []) {
+    for (const session of day.sessions ?? []) {
+      const exercises = [...(session.workouts ?? []).flatMap((workout) => workout.exercises ?? []), ...(session.standaloneExercises ?? [])];
+      for (const exercise of exercises) {
+        for (const muscle of bodyParts?.[exercise.exerciseExternalId ?? ''] ?? []) {
+          if (!seen.includes(muscle)) {
+            seen.push(muscle);
+          }
+        }
+      }
+    }
+  }
+  return seen;
+}
+
+/** The document with one weekday switched on or off in the training days (kept sorted Monday to Sunday). */
+export function toggleTrainingDay(doc: TemplateDoc, dayOfWeek: number): TemplateDoc {
+  const next = doc.trainingDays.includes(dayOfWeek) ? doc.trainingDays.filter((day) => day !== dayOfWeek) : [...doc.trainingDays, dayOfWeek];
+  return { ...doc, trainingDays: next.sort((a, b) => a - b) };
 }
