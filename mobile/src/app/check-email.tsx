@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { PROFILE_QUERY_KEY } from '@/api/profile';
 import { classifyResendError, resendVerification } from '@/api/register';
 import type { ChangedEmail } from '@/api/register';
-import { BackTitleRow } from '@/components/BackTitleRow';
+import { MixHeader } from '@/components/MixHeader';
 import { ChangeEmailSheet } from '@/components/ChangeEmailSheet';
 import { Screen } from '@/components/Screen';
 import { StatusHero } from '@/components/StatusHero';
@@ -97,10 +97,11 @@ export default function CheckEmailScreen() {
 
   return (
     <Screen topGap={theme.spacing.xs} gutter={theme.spacing.xl} bottomInset={theme.spacing.xxxl}>
-      <BackTitleRow
-        backLabel={t('checkEmail.backSignOut')}
+      <MixHeader
         title={t('checkEmail.header')}
+        backLabel={t('checkEmail.backSignOut')}
         onBack={() => void useAuthStore.getState().logout()}
+        offlineBanner={false}
       />
       <View style={styles.main}>
         <StatusHero

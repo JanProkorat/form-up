@@ -2,11 +2,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 import type { CoachRole } from '../collaborationRoles';
+
+import { Display } from './Display';
 
 type AddRoleRowProps = {
   role: CoachRole;
@@ -35,9 +36,9 @@ export function AddRoleRow({ role, onPress }: AddRoleRowProps) {
           size={theme.sizes.mixStepperGlyph}
         />
       </View>
-      <Text variant="mixRowTitle" color="mu">
+      <Display title size="rowTitle" color="mu" numberOfLines={2} style={styles.title}>
         {title}
-      </Text>
+      </Display>
     </Pressable>
   );
 }
@@ -48,17 +49,24 @@ const makeStyles = (theme: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.xl,
-      padding: theme.spacing.xl,
-      borderRadius: theme.radii.mixCard,
-      borderWidth: theme.sizes.borderStrong,
+      minHeight: theme.sizes.slotMin,
+      paddingVertical: theme.spacing.md,
+      paddingLeft: theme.spacing.xl,
+      paddingRight: theme.spacing.roomy,
+      borderRadius: theme.radii.mixHero,
+      borderWidth: theme.sizes.selectionRing,
       borderStyle: 'dashed',
       borderColor: theme.colors.line,
     },
+    title: {
+      flex: 1,
+      minWidth: 0,
+    },
     plus: {
-      width: theme.sizes.mixButtonFull,
-      height: theme.sizes.mixButtonFull,
+      width: theme.sizes.areaDisc,
+      height: theme.sizes.areaDisc,
       borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.border,
+      borderWidth: theme.sizes.selectionRing,
       borderStyle: 'dashed',
       borderColor: theme.colors.line,
       alignItems: 'center',

@@ -8,7 +8,6 @@ import { PaymentCurrency } from '@/api/generated';
 import { firstName } from '@/components/invites/format';
 import { formatMoney, shortDay } from '@/components/payments/format';
 import { Text } from '@/components/Text';
-import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -138,24 +137,33 @@ export function TodoRow({ item, onPress }: TodoRowProps) {
       >
         <TodoIcon item={item} />
         <View style={styles.text}>
-          <Text variant="mixRowTitle" numberOfLines={2}>
-            {copy.title}
-          </Text>
+          <View style={styles.titleLine}>
+            <Text variant="mixH2">{copy.title}</Text>
+            {overdue ? (
+              <View style={styles.overduePill}>
+                <Text variant="mixPill" color="redI">
+                  {t('todayMix.tasks.payment.overdue').toUpperCase()}
+                </Text>
+              </View>
+            ) : null}
+          </View>
           {copy.subtitle ? (
             <Text variant="mixSub" color="mu" numberOfLines={1}>
               {copy.subtitle}
             </Text>
           ) : null}
         </View>
-        {overdue ? (
-          <View style={styles.overduePill}>
-            <Text variant="mixPill" color="redI">
-              {t('todayMix.tasks.payment.overdue').toUpperCase()}
-            </Text>
-          </View>
-        ) : null}
       </Pressable>
-      <Button label={copy.action} onPress={onPress} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={copy.action}
+        onPress={onPress}
+        style={({ pressed }) => [styles.button, pressed && styles.pressedButton]}
+      >
+        <Text variant="mixButtonTodo" color="onAct">
+          {copy.action}
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -187,9 +195,11 @@ const makeStyles = (theme: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,
+      minHeight: theme.sizes.todoMin,
       paddingVertical: theme.spacing.lg,
-      paddingHorizontal: theme.spacing.xl,
-      borderRadius: theme.radii.mixCard,
+      paddingLeft: theme.spacing.xl,
+      paddingRight: theme.spacing.roomy,
+      borderRadius: theme.radii.mixHero,
       borderWidth: theme.sizes.border,
       borderColor: theme.colors.line,
       backgroundColor: theme.colors.sf,
@@ -220,11 +230,28 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
+    titleLine: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      columnGap: theme.spacing.xs,
+    },
     overduePill: {
       paddingHorizontal: theme.spacing.sm,
       paddingVertical: theme.spacing.hair,
       borderRadius: theme.radii.pill,
       borderWidth: theme.sizes.borderStrong,
       borderColor: theme.colors.redI,
+    },
+    button: {
+      height: theme.sizes.todoButton,
+      paddingHorizontal: theme.spacing.lg,
+      borderRadius: theme.radii.pill,
+      backgroundColor: theme.colors.act,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pressedButton: {
+      opacity: theme.opacity.pressed,
     },
   });

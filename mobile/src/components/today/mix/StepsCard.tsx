@@ -20,14 +20,16 @@ export type MixStep = {
 type StepsCardProps = {
   /** Draws the steps without the card around them, for use inside another card. */
   bare?: boolean;
+  /** Shorter rows (board `.tl.cmp`). */
+  compact?: boolean;
   label?: string;
   steps: readonly MixStep[];
 };
 
 /** A vertical list of steps joined by a line that is red between finished steps (board `.tl`). */
-export function StepsCard({ label, steps, bare = false }: StepsCardProps) {
+export function StepsCard({ label, steps, bare = false, compact = false }: StepsCardProps) {
   const theme = useTheme();
-  const styles = makeStyles(theme);
+  const styles = makeStyles(theme, compact);
 
   const body = (
     <>
@@ -45,7 +47,7 @@ export function StepsCard({ label, steps, bare = false }: StepsCardProps) {
                 <View style={[styles.line, last && styles.lineHidden, step.state === 'done' && styles.lineDone]} />
               </View>
               <Text
-                variant="mixRowTitle"
+                variant="mixDlSmall"
                 color={step.state === 'now' ? 'ink' : 'mu'}
                 numberOfLines={2}
                 style={styles.title}
@@ -54,8 +56,8 @@ export function StepsCard({ label, steps, bare = false }: StepsCardProps) {
               </Text>
               {step.tag ? (
                 <View style={styles.tag}>
-                  <Text variant="mixPill" style={{ color: theme.colors.rI }}>
-                    {step.tag.toUpperCase()}
+                  <Text variant="mixNowTag" color="rI">
+                    {step.tag}
                   </Text>
                 </View>
               ) : step.meta ? (
@@ -85,15 +87,26 @@ export function StepsCard({ label, steps, bare = false }: StepsCardProps) {
     </>
   );
 
-  return bare ? <View>{body}</View> : <Card padded>{body}</Card>;
+  return bare ? (
+    <View>{body}</View>
+  ) : (
+    <Card padded style={styles.card}>
+      {body}
+    </Card>
+  );
 }
 
-const makeStyles = (theme: Theme) =>
+const makeStyles = (theme: Theme, compact: boolean) =>
   StyleSheet.create({
+    card: {
+      paddingHorizontal: theme.spacing.roomy,
+      borderRadius: theme.radii.mixHero,
+    },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,
+      minHeight: compact ? theme.sizes.stepRowCompact : theme.sizes.mixRow,
     },
     rail: {
       alignSelf: 'stretch',
@@ -117,9 +130,9 @@ const makeStyles = (theme: Theme) =>
       minWidth: 0,
     },
     tag: {
-      paddingHorizontal: theme.spacing.md,
+      paddingHorizontal: theme.spacing.tight,
       paddingVertical: theme.spacing.xxs,
-      borderRadius: theme.radii.pill,
+      borderRadius: theme.radii.stepTag,
       backgroundColor: theme.colors.rT,
     },
     pressed: {

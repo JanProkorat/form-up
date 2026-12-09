@@ -12,7 +12,7 @@ import { ROLE_CLIENT, ROLE_NUTRITIONIST, ROLE_TRAINER } from '@/api/profile';
 import { AutoLoginError, classifyRegisterError, register } from '@/api/register';
 import type { RegisterField, RegisterInput } from '@/api/register';
 import { AuthField } from '@/components/AuthField';
-import { BackTitleRow } from '@/components/BackTitleRow';
+import { MixHeader } from '@/components/MixHeader';
 import { Checkbox } from '@/components/Checkbox';
 import { PasswordField } from '@/components/PasswordField';
 import { PasswordRules, passwordMeetsRules } from '@/components/PasswordRules';
@@ -201,10 +201,11 @@ export default function RegisterScreen() {
         bottomInset={theme.spacing.xxxl}
         contentStyle={styles.content}
       >
-        <BackTitleRow
-          backLabel={t('auth.register.back')}
+        <MixHeader
           title={t('auth.register.heading')}
+          backLabel={t('auth.register.back')}
           onBack={goBack}
+          offlineBanner={false}
         />
 
         <View accessibilityRole="radiogroup" style={styles.group}>
