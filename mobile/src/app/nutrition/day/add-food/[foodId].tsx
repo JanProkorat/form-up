@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import { foodSummaryName } from '@/api/foods';
@@ -130,7 +131,7 @@ function AmountContent({ food, mealId, onBack }: AmountContentProps) {
           label={t('nutritionDay.addFood.add')}
           variant="ink"
           size="full"
-          icon="plus"
+          icon={<SymbolView name="plus" weight="bold" tintColor={theme.colors.onAct} size={theme.sizes.mealStatusGlyph} />}
           disabled={add.isPending}
           onPress={submit}
           style={styles.add}

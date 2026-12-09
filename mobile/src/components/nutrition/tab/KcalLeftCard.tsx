@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import type { NutritionMeal } from '@/api/nutrition';
+import { BowlBadge } from '@/components/nutrition/day/BowlBadge';
 import { EMPTY_MACROS, addMacros, formatWhole } from '@/components/nutrition/meal/format';
 import type { Macros } from '@/components/nutrition/meal/format';
 import { mealMacros } from '@/components/nutrition/meals/model';
@@ -65,9 +65,7 @@ export function KcalLeftCard({ phase, date, meals, eaten, mealsEaten, logAvailab
   return (
     <Card padded style={styles.card}>
       <View style={styles.head}>
-        <View style={styles.icon}>
-          <SymbolView name="fork.knife" weight="medium" tintColor={theme.colors.onNutrition} size={theme.sizes.mixIconTileGlyph + theme.spacing.xxs} />
-        </View>
+        <BowlBadge />
         <Text variant="mixSectionLabel" color="mu" accessibilityRole="header" style={styles.headText}>
           {head}
         </Text>
@@ -97,7 +95,7 @@ export function KcalLeftCard({ phase, date, meals, eaten, mealsEaten, logAvailab
                   <Text variant="mixNumSmall">{value}</Text>
                   <View style={styles.caption}>
                     <View style={[styles.dot, { backgroundColor: theme.colors[dot] }]} />
-                    <Text variant="mixSectionLabel" color="mu" numberOfLines={1}>
+                    <Text variant="mixSectionLabel" color="mu" style={styles.word}>
                       {t(`nutritionMeal.macros.${key}`)}
                     </Text>
                   </View>
@@ -122,14 +120,6 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       gap: theme.spacing.md,
     },
-    icon: {
-      width: theme.sizes.mixButton,
-      height: theme.sizes.mixButton,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.nutrition,
-    },
     headText: {
       flex: 1,
       minWidth: 0,
@@ -139,15 +129,19 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'baseline',
       gap: theme.spacing.snug,
     },
+    // Two columns: the full Czech and German words need more than a quarter of the card each.
     macros: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
-      gap: theme.spacing.xs,
+      flexWrap: 'wrap',
+      rowGap: theme.spacing.md,
     },
     macro: {
-      flexShrink: 1,
+      width: '50%',
       minWidth: 0,
       gap: theme.spacing.hair,
+    },
+    word: {
+      flexShrink: 1,
     },
     caption: {
       flexDirection: 'row',

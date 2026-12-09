@@ -57,7 +57,7 @@ export function Timeline({ rows, accessibilityLabel }: TimelineProps) {
               {row.trailing?.kind === 'tag' ? (
                 <View style={styles.tag}>
                   <Text variant="mixPill" color="rI">
-                    {row.trailing.text}
+                    {row.trailing.text.toLocaleUpperCase()}
                   </Text>
                 </View>
               ) : null}

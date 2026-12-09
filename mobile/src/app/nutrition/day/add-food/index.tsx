@@ -74,18 +74,15 @@ export default function AddFoodSearchScreen() {
         header={<MixHeader title={t('nutritionDay.addFood.title')} backLabel={t('onboarding.back')} onBack={goBack} />}
       >
         {meals.length > 0 ? (
-          <View style={styles.section}>
-            <SectionLabel>{t('nutritionDay.addFood.meal')}</SectionLabel>
-            <View style={styles.chips}>
-              {meals.map((meal) => (
-                <Chip
-                  key={meal.mealId}
-                  label={mealTitle(t, meal)}
-                  selected={meal.mealId === chosen?.mealId}
-                  onPress={() => setPicked(meal.mealId)}
-                />
-              ))}
-            </View>
+          <View style={styles.chips}>
+            {meals.map((meal) => (
+              <Chip
+                key={meal.mealId}
+                label={mealTitle(t, meal)}
+                selected={meal.mealId === chosen?.mealId}
+                onPress={() => setPicked(meal.mealId)}
+              />
+            ))}
           </View>
         ) : null}
 

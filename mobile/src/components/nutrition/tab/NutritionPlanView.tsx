@@ -125,7 +125,7 @@ export function NutritionPlanView({ week }: NutritionPlanViewProps) {
               style={({ pressed }) => [styles.slot, pressed && styles.pressed]}
             >
               <SymbolView name="plus" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.fieldIcon} />
-              <Text variant="mixBodyStrong" color="mu">
+              <Text variant="mixRowTitle" color="mu">
                 {t('nutritionDay.tab.addFood')}
               </Text>
             </Pressable>
@@ -168,8 +168,8 @@ const makeStyles = (theme: Theme) =>
       minHeight: theme.sizes.mixRow,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing.sm,
+      gap: theme.spacing.md,
+      paddingHorizontal: theme.spacing.cardInset,
       borderRadius: theme.radii.mixCard,
       borderWidth: theme.sizes.selectionRing,
       borderStyle: 'dashed',

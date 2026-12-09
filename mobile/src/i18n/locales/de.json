@@ -1666,6 +1666,7 @@
       "remove": "Das Lebensmittel konnte nicht entfernt werden. Bitte versuchen Sie es erneut."
     },
     "meal": {
+      "metaTime": "{{day}} · {{time}} · {{done}} von {{total}} gegessen",
       "meta": "{{day}} · {{done}} von {{total}} gegessen",
       "items": "Lebensmittel",
       "outside": "Außerhalb des Plans",

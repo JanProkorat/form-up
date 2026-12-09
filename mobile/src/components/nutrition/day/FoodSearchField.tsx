@@ -75,47 +75,47 @@ export function FoodSearchField({ open, value, onChangeText, onOpen, onClose }: 
     <Animated.View pointerEvents="box-none" style={[styles.layer, rowStyle]}>
       <View pointerEvents="box-none" style={[styles.row, { bottom }]}>
         <Animated.View style={[styles.field, fieldStyle, fillStyle]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('nutritionDay.addFood.searchOpen')}
-            disabled={open}
-            onPress={onOpen}
-            style={styles.fill}
-          >
-            <Animated.View style={[styles.content, iconStyle]}>
-              <SymbolView
-                name="magnifyingglass"
-                tintColor={open ? theme.colors.mu : theme.colors.onAct}
-                size={searchFieldGlyph}
+          <Animated.View style={[styles.content, iconStyle]}>
+            <SymbolView
+              name="magnifyingglass"
+              tintColor={open ? theme.colors.mu : theme.colors.onAct}
+              size={searchFieldGlyph}
+            />
+            <Animated.View style={[styles.inputWrap, inputStyle]}>
+              <TextInput
+                ref={inputRef}
+                value={value}
+                onChangeText={onChangeText}
+                editable={open}
+                accessibilityLabel={t('nutritionTab.sheet.searchLabel')}
+                placeholder={t('nutritionTab.sheet.searchPlaceholder')}
+                placeholderTextColor={theme.colors.mu}
+                selectionColor={theme.colors.act}
+                returnKeyType="search"
+                autoCorrect={false}
+                maxLength={100}
+                style={styles.input}
               />
-              <Animated.View style={[styles.inputWrap, inputStyle]}>
-                <TextInput
-                  ref={inputRef}
-                  value={value}
-                  onChangeText={onChangeText}
-                  editable={open}
-                  accessibilityLabel={t('nutritionTab.sheet.searchLabel')}
-                  placeholder={t('nutritionTab.sheet.searchPlaceholder')}
-                  placeholderTextColor={theme.colors.mu}
-                  selectionColor={theme.colors.act}
-                  returnKeyType="search"
-                  autoCorrect={false}
-                  maxLength={100}
-                  style={styles.input}
-                />
-                {value.length > 0 ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('nutritionTab.sheet.clear')}
-                    onPress={() => onChangeText('')}
-                    style={styles.clear}
-                  >
-                    <SymbolView name="xmark.circle.fill" tintColor={theme.colors.mu} size={searchFieldGlyph} />
-                  </Pressable>
-                ) : null}
-              </Animated.View>
+              {value.length > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('nutritionTab.sheet.clear')}
+                  onPress={() => onChangeText('')}
+                  style={styles.clear}
+                >
+                  <SymbolView name="xmark.circle.fill" tintColor={theme.colors.mu} size={searchFieldGlyph} />
+                </Pressable>
+              ) : null}
             </Animated.View>
-          </Pressable>
+          </Animated.View>
+          {open ? null : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('nutritionDay.addFood.searchOpen')}
+              onPress={onOpen}
+              style={StyleSheet.absoluteFill}
+            />
+          )}
         </Animated.View>
         <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[styles.closeSlot, closeStyle]}>
           <Pressable
@@ -155,9 +155,6 @@ const makeStyles = (theme: Theme) =>
       borderWidth: theme.sizes.border,
       borderColor: theme.colors.line,
       overflow: 'hidden',
-    },
-    fill: {
-      flex: 1,
     },
     closeSlot: {
       alignItems: 'flex-end',

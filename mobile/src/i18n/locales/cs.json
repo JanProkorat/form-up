@@ -1737,6 +1737,7 @@
       "remove": "Jídlo se nepodařilo odebrat. Zkuste to prosím znovu."
     },
     "meal": {
+      "metaTime": "{{day}} · {{time}} · snězeno {{done}} z {{total}}",
       "meta": "{{day}} · snězeno {{done}} z {{total}}",
       "items": "Potraviny",
       "outside": "Mimo plán",

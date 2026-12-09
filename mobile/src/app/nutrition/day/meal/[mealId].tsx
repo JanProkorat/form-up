@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { getErrorStatus } from '@/api/errors';
 import { isItemEaten, isNutritionId, mealPhotos, planItemId } from '@/api/nutrition';
 import type { NutritionMeal } from '@/api/nutrition';
+import { BowlBadge } from '@/components/nutrition/day/BowlBadge';
 import { RoundButton } from '@/components/nutrition/day/RoundButton';
 import { mealTitle } from '@/components/nutrition/day/mealTitle';
 import { toggleErrorText } from '@/components/nutrition/day/toggleError';
@@ -92,7 +93,7 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
   const title = mealTitle(t, meal);
   const dayNote = day.selectedDay?.day?.note;
 
-  type Item = { key: string; itemId?: string; name: string; amount: string; open?: () => void };
+  type Item = { key: string; itemId?: string; name: string; amount: string; note?: string; open?: () => void };
   const items: Item[] = [
     ...(meal.recipes ?? []).map((recipe, index): Item => {
       const recipeId = recipe.recipeId;
@@ -103,6 +104,7 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
         itemId,
         name: recipe.recipeName ?? '',
         amount: t('nutritionPlan.amount.portions', { count: servings, value: formatAmount(language, servings) }),
+        note: recipe.note?.trim() || undefined,
         open: recipeId
           ? () => openRecipe(recipeId, servings, canLog && itemId ? { mealId: meal.mealId, itemId } : undefined)
           : undefined,
@@ -115,17 +117,17 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
         itemId,
         name: foodName(food, language),
         amount: t('nutritionPlan.amount.grams', { value: formatWhole(language, food.amountGrams ?? 0) }),
+        note: food.note?.trim() || undefined,
         open: () =>
           openFood(food.foodExternalId, food.amountGrams, meal.kind, canLog && itemId ? { mealId: meal.mealId, itemId } : undefined),
       };
     }),
   ];
   const doneCount = items.filter((item) => item.itemId !== undefined && isItemEaten(eaten, eatenIds, item.itemId)).length;
-  const meta = t('nutritionDay.meal.meta', {
-    day: weekdayName(language, selected),
-    done: eaten ? items.length : doneCount,
-    total: items.length,
-  });
+  const metaParams = { day: weekdayName(language, selected), done: eaten ? items.length : doneCount, total: items.length };
+  const meta = meal.time
+    ? t('nutritionDay.meal.metaTime', { ...metaParams, time: meal.time })
+    : t('nutritionDay.meal.meta', metaParams);
 
   // Foods the client added to this meal; they never change the eaten state or the ticks.
   const extras = isToday ? (todayLog.data?.offPlanFoods ?? []).filter((food) => food.mealId === meal.mealId) : [];
@@ -184,9 +186,12 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
       header={<MixHeader title={title} backLabel={t('onboarding.back')} onBack={onBack} />}
     >
       <Card padded style={styles.hero}>
-        <Text variant="mixSectionLabel" color="mu">
-          {meta}
-        </Text>
+        <View style={styles.heroHead}>
+          <BowlBadge />
+          <Text variant="mixSectionLabel" color="mu" style={styles.rowName}>
+            {meta}
+          </Text>
+        </View>
         <MacroStrip macros={mealMacros(meal)} />
       </Card>
 
@@ -210,10 +215,17 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
                     onPress={item.open}
                     style={styles.rowMain}
                   >
-                    <Text variant="mixBody" numberOfLines={2} style={styles.rowName}>
-                      {item.name}
-                    </Text>
-                    <Text variant="mixSub" color="mu">
+                    <View style={styles.rowName}>
+                      <Text variant="mixRowTitle" numberOfLines={2}>
+                        {item.name}
+                      </Text>
+                      {item.note ? (
+                        <Text variant="mixSub" color="mu">
+                          {item.note}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Text variant="mixSectionLabel" color="mu" style={styles.amount}>
                       {item.amount}
                     </Text>
                   </Pressable>
@@ -254,10 +266,10 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
                     onPress={() => openFood(food.foodExternalId)}
                     style={styles.rowMain}
                   >
-                    <Text variant="mixBody" numberOfLines={2} style={styles.rowName}>
+                    <Text variant="mixRowTitle" numberOfLines={2} style={styles.rowName}>
                       {name}
                     </Text>
-                    <Text variant="mixSub" color="mu">
+                    <Text variant="mixSectionLabel" color="mu" style={styles.amount}>
                       {amount}
                     </Text>
                   </Pressable>
@@ -313,7 +325,7 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
             label={eaten ? t('nutritionMeal.markEaten.undo') : t('nutritionDay.meal.ateAll')}
             variant={eaten ? 'soft' : 'ink'}
             size="full"
-            icon="checkmark"
+            icon={<SymbolView name="checkmark" weight="bold" tintColor={eaten ? theme.colors.ink : theme.colors.onAct} size={theme.sizes.mealStatusGlyph} />}
             disabled={mealEaten.isPending}
             onPress={ateAll}
             style={styles.ateAll}
@@ -339,6 +351,15 @@ const makeStyles = (theme: Theme) =>
     },
     hero: {
       gap: theme.spacing.md,
+    },
+    heroHead: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+    },
+    amount: {
+      flexShrink: 0,
+      textAlign: 'right',
     },
     section: {
       gap: theme.spacing.sm,
@@ -377,6 +398,7 @@ const makeStyles = (theme: Theme) =>
     rowName: {
       flex: 1,
       minWidth: 0,
+      gap: theme.spacing.hair,
     },
     remove: {
       width: theme.sizes.mealStatus,
