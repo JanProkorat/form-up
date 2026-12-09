@@ -1564,6 +1564,28 @@
     "decrease": "Decrease {{field}}",
     "increase": "Increase {{field}}",
     "removeItem": "Remove {{item}}",
+    "header": {
+      "goal": "Your goal",
+      "basics": "About you",
+      "lifestyle": "Everyday life",
+      "training": "Training",
+      "eating": "Eating",
+      "motivation": "What drives you"
+    },
+    "hint": {
+      "goal": "Pick a goal to continue",
+      "horizon": "Pick a time frame to continue",
+      "sex": "Pick your sex to continue",
+      "bodyType": "Pick a body type to continue",
+      "jobType": "Pick what your work is like to continue",
+      "stress": "Rate your stress to continue",
+      "currentFrequency": "Say how often you train to continue",
+      "desiredDays": "Pick your training days to continue",
+      "fitness": "Rate your fitness to continue",
+      "mealsPerDay": "Pick your meals a day to continue",
+      "motivation": "Pick what motivates you to continue",
+      "planExperience": "Say if you followed a plan before to continue"
+    },
     "errors": {
       "network": "Can't reach the server. Check your connection and try again.",
       "generic": "Couldn't save your answers. Please try again."
@@ -1655,6 +1677,8 @@
         "Vegan": "Vegan",
         "GlutenFree": "Gluten-free"
       },
+      "pickAnyOrNone": "Pick any, or none",
+      "allergiesNote": "Your coach and recipes see these",
       "ratingLabel": "Rate your diet today",
       "ratingLow": "Poor",
       "ratingHigh": "Great"

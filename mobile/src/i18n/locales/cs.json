@@ -1643,6 +1643,28 @@
     "decrease": "Snížit: {{field}}",
     "increase": "Zvýšit: {{field}}",
     "removeItem": "Odebrat: {{item}}",
+    "header": {
+      "goal": "Váš cíl",
+      "basics": "O vás",
+      "lifestyle": "Běžný den",
+      "training": "Trénink",
+      "eating": "Jídlo",
+      "motivation": "Co vás žene"
+    },
+    "hint": {
+      "goal": "Vyberte cíl a pokračujte",
+      "horizon": "Vyberte termín a pokračujte",
+      "sex": "Vyberte pohlaví a pokračujte",
+      "bodyType": "Vyberte typ postavy a pokračujte",
+      "jobType": "Vyberte, jaká je vaše práce, a pokračujte",
+      "stress": "Ohodnoťte svůj stres a pokračujte",
+      "currentFrequency": "Vyberte, jak často nyní trénujete, a pokračujte",
+      "desiredDays": "Vyberte dny v týdnu, kdy můžete trénovat, a pokračujte",
+      "fitness": "Ohodnoťte svou kondici a pokračujte",
+      "mealsPerDay": "Vyberte počet jídel denně a pokračujte",
+      "motivation": "Vyberte, co vás motivuje, a pokračujte",
+      "planExperience": "Vyberte, jak vám šlo dodržování plánu, a pokračujte"
+    },
     "errors": {
       "network": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.",
       "generic": "Odpovědi se nepodařilo uložit. Zkuste to prosím znovu."
@@ -1734,6 +1756,8 @@
         "Vegan": "Vegan",
         "GlutenFree": "Bez lepku"
       },
+      "pickAnyOrNone": "Vyberte libovolně, nebo žádné",
+      "allergiesNote": "Vidí je váš trenér a recepty",
       "ratingLabel": "Ohodnoťte dnešní stravu",
       "ratingLow": "Špatná",
       "ratingHigh": "Skvělá"

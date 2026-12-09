@@ -1564,6 +1564,28 @@
     "decrease": "{{field}} verringern",
     "increase": "{{field}} erhöhen",
     "removeItem": "{{item}} entfernen",
+    "header": {
+      "goal": "Ihr Ziel",
+      "basics": "Über Sie",
+      "lifestyle": "Ihr Alltag",
+      "training": "Training",
+      "eating": "Essen",
+      "motivation": "Was Sie antreibt"
+    },
+    "hint": {
+      "goal": "Wählen Sie ein Ziel, um fortzufahren",
+      "horizon": "Wählen Sie einen Zeitraum, um fortzufahren",
+      "sex": "Wählen Sie Ihr Geschlecht, um fortzufahren",
+      "bodyType": "Wählen Sie einen Körpertyp, um fortzufahren",
+      "jobType": "Wählen Sie Ihre Arbeitsweise, um fortzufahren",
+      "stress": "Bewerten Sie Ihren Stress, um fortzufahren",
+      "currentFrequency": "Geben Sie an, wie oft Sie trainieren, um fortzufahren",
+      "desiredDays": "Wählen Sie Ihre Trainingstage, um fortzufahren",
+      "fitness": "Bewerten Sie Ihre Fitness, um fortzufahren",
+      "mealsPerDay": "Wählen Sie die Mahlzeiten pro Tag, um fortzufahren",
+      "motivation": "Wählen Sie Ihre Motivation, um fortzufahren",
+      "planExperience": "Geben Sie an, ob Sie schon einem Plan gefolgt sind, um fortzufahren"
+    },
     "errors": {
       "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "generic": "Ihre Antworten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
@@ -1655,6 +1677,8 @@
         "Vegan": "Vegan",
         "GlutenFree": "Glutenfrei"
       },
+      "pickAnyOrNone": "Beliebig viele oder keine",
+      "allergiesNote": "Ihr Coach und die Rezepte sehen diese",
       "ratingLabel": "Bewerten Sie Ihre Ernährung heute",
       "ratingLow": "Schlecht",
       "ratingHigh": "Sehr gut"

@@ -1,3 +1,5 @@
+using FormUp.Application.Domain.Enums;
+
 namespace FormUp.Application.Features.Client.OnboardingAnswers.Update;
 
 /// <summary>
@@ -20,8 +22,8 @@ public class UpdateClientOnboardingAnswersRequest
     /// <summary>Injuries or limitations; replaces the stored list.</summary>
     public List<string>? Injuries { get; set; }
 
-    /// <summary>Dietary style (enum name).</summary>
-    public string? DietaryStyle { get; set; }
+    /// <summary>Dietary preferences; null leaves the stored list unchanged, an empty list clears it.</summary>
+    public List<DietaryPreference>? DietaryPreferences { get; set; }
 
     /// <summary>Food allergies and intolerances; replaces the stored list.</summary>
     public List<string>? Allergies { get; set; }

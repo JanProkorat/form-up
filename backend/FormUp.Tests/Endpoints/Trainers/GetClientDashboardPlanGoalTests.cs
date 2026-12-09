@@ -60,7 +60,7 @@ public class GetClientDashboardPlanGoalTests
             DesiredTrainingFrequency = DesiredTrainingFrequency.FourPerWeek,
             FitnessRating = 6,
             MealsPerDay = MealsPerDay.FourToFive,
-            DietaryStyle = DietaryStyle.Standard,
+            DietaryPreferences = [],
             PlanExperience = PlanExperience.TriedFailed,
             PrimaryMotivation = PrimaryMotivation.Appearance,
         };
@@ -134,7 +134,7 @@ public class GetClientDashboardPlanGoalTests
             DesiredTrainingFrequency = DesiredTrainingFrequency.ThreePerWeek,
             FitnessRating = 5,
             MealsPerDay = MealsPerDay.TwoToThree,
-            DietaryStyle = DietaryStyle.Standard,
+            DietaryPreferences = [],
             PlanExperience = PlanExperience.TriedFailed,
             PrimaryMotivation = PrimaryMotivation.Health,
         };
@@ -202,7 +202,7 @@ public class GetClientDashboardPlanGoalTests
             DesiredTrainingFrequency = DesiredTrainingFrequency.TwoPerWeek,
             FitnessRating = 4,
             MealsPerDay = MealsPerDay.TwoToThree,
-            DietaryStyle = DietaryStyle.Standard,
+            DietaryPreferences = [],
             PlanExperience = PlanExperience.Never,
             PrimaryMotivation = PrimaryMotivation.Health,
         };
@@ -283,7 +283,7 @@ public class GetClientDashboardPlanGoalTests
             DesiredTrainingFrequency = DesiredTrainingFrequency.FourPerWeek,
             FitnessRating = 6,
             MealsPerDay = MealsPerDay.FourToFive,
-            DietaryStyle = DietaryStyle.Standard,
+            DietaryPreferences = [],
             PlanExperience = PlanExperience.TriedFailed,
             PrimaryMotivation = PrimaryMotivation.Appearance,
         };

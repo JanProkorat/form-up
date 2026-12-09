@@ -1,13 +1,13 @@
 import { api } from '@/api/client';
 import type {
   ClientOnboardingAnswersResponse,
+  DietaryPreference,
   UpdateClientOnboardingAnswersRequest,
 } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
 import {
   CURRENT_FREQUENCIES,
   DESIRED_FREQUENCY_VALUES,
-  DIET_STYLE_VALUES,
   GOALS,
   GYM_ACCESS,
   JOB_TYPES,
@@ -17,12 +17,11 @@ import {
   MEALS_PER_DAY,
   SEXES,
   desiredDaysFromBackend,
-  dietStyleFromBackend,
+  dietsFromBackend,
 } from '@/api/onboarding';
 import type {
   CurrentFrequency,
   DesiredDays,
-  DietStyleChoice,
   Goal,
   GymAccess,
   JobType,
@@ -55,7 +54,8 @@ export type EditableAnswers = {
   sleepHours: number | null;
   stressLevel: number | null;
   mealsPerDay: MealsPerDay | null;
-  dietStyle: DietStyleChoice | null;
+  /** Every diet the client follows; empty means none. */
+  diets: DietaryPreference[];
   allergies: string[];
   dislikes: string[];
   habits: string[];
@@ -130,7 +130,7 @@ const toEditable = (response: ClientOnboardingAnswersResponse): EditableAnswers 
   sleepHours: response.sleepHours ?? null,
   stressLevel: response.stressLevel ?? null,
   mealsPerDay: pick(MEALS_PER_DAY, response.mealsPerDay),
-  dietStyle: dietStyleFromBackend(response.dietaryStyle),
+  diets: dietsFromBackend(response.dietaryPreferences),
   allergies: response.allergies ?? [],
   dislikes: response.dislikes ?? [],
   habits: response.habits ?? [],
@@ -147,7 +147,14 @@ export function isAnswersUnavailable(error: unknown): boolean {
   return status === 404 || status === 409;
 }
 
-const LIST_FIELDS = ['activities', 'injuries', 'allergies', 'dislikes', 'habits'] as const;
+const LIST_FIELDS = [
+  'activities',
+  'injuries',
+  'allergies',
+  'dislikes',
+  'habits',
+  'diets',
+] as const;
 
 const SCALAR_FIELDS = [
   'dateOfBirth',
@@ -162,10 +169,9 @@ const SCALAR_FIELDS = [
   'sleepHours',
   'stressLevel',
   'mealsPerDay',
-  'dietStyle',
 ] as const satisfies readonly AnswerField[];
 
-const sameList = (a: string[], b: string[]): boolean =>
+const sameList = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((item, index) => item === b[index]);
 
 /** The fields of `draft` that differ from `base`, in screen order. */
@@ -237,8 +243,8 @@ export function buildAnswersPatch(
       case 'mealsPerDay':
         if (draft.mealsPerDay !== null) patch.mealsPerDay = draft.mealsPerDay;
         break;
-      case 'dietStyle':
-        if (draft.dietStyle !== null) patch.dietaryStyle = DIET_STYLE_VALUES[draft.dietStyle];
+      case 'diets':
+        patch.dietaryPreferences = draft.diets;
         break;
       case 'allergies':
         patch.allergies = draft.allergies;

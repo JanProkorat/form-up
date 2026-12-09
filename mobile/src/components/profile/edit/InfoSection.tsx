@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
   CURRENT_FREQUENCIES,
   DESIRED_DAYS,
-  DIET_STYLES,
   GOALS,
   GYM_ACCESS,
   JOB_TYPES,
@@ -16,9 +15,10 @@ import {
 import { DATE_OF_BIRTH_AGE, formatDateOnly, parseDateOnly, roundHeight } from '@/api/onboardingAnswers';
 import type { AnswerError, AnswerField, EditableAnswers } from '@/api/onboardingAnswers';
 import { ChipSheet } from '@/components/onboarding/ChipSheet';
+import { AllergiesSheet } from '@/components/profile/edit/AllergiesSheet';
 import { ChoiceSheet } from '@/components/profile/edit/ChoiceSheet';
 import { DateOfBirthSheet, openDateOfBirthDialog } from '@/components/profile/edit/DateOfBirthSheet';
-import { AllergiesSheet } from '@/components/profile/edit/AllergiesSheet';
+import { DietSheet } from '@/components/profile/edit/DietSheet';
 import { InfoGroup } from '@/components/profile/edit/InfoGroup';
 import { InfoRow } from '@/components/profile/edit/InfoRow';
 import { SegmentedSheet } from '@/components/profile/edit/SegmentedSheet';
@@ -222,8 +222,12 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
           />
           <InfoRow
             label={t('editProfile.info.diet')}
-            value={answers.dietStyle ? t(`onboarding.eating.style.${answers.dietStyle}`) : null}
-            onPress={() => setOpen('dietStyle')}
+            value={
+              answers.diets.length > 0
+                ? answers.diets.map((diet) => t(`nutritionFood.diets.${diet}`)).join(', ')
+                : null
+            }
+            onPress={() => setOpen('diets')}
           />
           <InfoRow
             label={t('editProfile.info.allergies')}
@@ -367,15 +371,11 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
         onSelect={(meals) => onChange('mealsPerDay', meals)}
         onClose={close}
       />
-      <ChoiceSheet
-        visible={open === 'dietStyle'}
+      <DietSheet
+        visible={open === 'diets'}
         title={t('editProfile.info.diet')}
-        options={DIET_STYLES.map((style) => ({
-          value: style,
-          title: t(`onboarding.eating.style.${style}`),
-        }))}
-        value={answers.dietStyle}
-        onSelect={(style) => onChange('dietStyle', style)}
+        value={answers.diets}
+        onSave={(diets) => onChange('diets', diets)}
         onClose={close}
       />
       <AllergiesSheet

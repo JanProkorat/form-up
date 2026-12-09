@@ -21,6 +21,12 @@ public class ClientOnboardingAnswersIntegrationTests(FitnessApiFactory factory)
 {
     private const string Route = "/client/onboarding/answers";
 
+    // The API serializes enums as strings, so enum-typed responses need the matching converter.
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+    };
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private async Task SeedOnboardingAsync(Actor client)
@@ -71,7 +77,7 @@ public class ClientOnboardingAnswersIntegrationTests(FitnessApiFactory factory)
         body.DesiredTrainingFrequency.Should().Be("FourPerWeek");
         body.GymAccess.Should().Be("Yes");
         body.Injuries.Should().Equal("none");
-        body.DietaryStyle.Should().Be("Standard");
+        body.DietaryPreferences.Should().BeEmpty();
         body.Allergies.Should().Equal("lactose", "nuts");
         body.Dislikes.Should().Equal("mushrooms");
     }
@@ -194,5 +200,36 @@ public class ClientOnboardingAnswersIntegrationTests(FitnessApiFactory factory)
         englishBody.Should().Contain("gym access").And.Contain("target weight");
 
         (await NotificationsForAsync(unlinkedCoach.UserId)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Patch_DietaryPreferences_NullKeepsEmptyClears_SameSetRaisesNoNotification_UnknownValueReturns400()
+    {
+        var client = await TestActors.Client(factory).CreateAsync(Ct);
+        await SeedOnboardingAsync(client);
+        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
+        await TestActors.Link(factory, coach, client).CreateAsync(Ct);
+
+        var set = await client.Http.PatchAsJsonAsync(Route, new { dietaryPreferences = new[] { "Vegan", "Keto" } }, Ct);
+        var sameSetReordered = await client.Http.PatchAsJsonAsync(Route, new { dietaryPreferences = new[] { "Keto", "Vegan" } }, Ct);
+        var omitted = await client.Http.PatchAsJsonAsync(Route, new { gymAccess = "Yes" }, Ct);
+        var afterOmitted = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, JsonOptions, Ct);
+        var unknown = await client.Http.PatchAsJsonAsync(Route, new { dietaryPreferences = new[] { "Carnivore" } }, Ct);
+        var afterUnknown = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, JsonOptions, Ct);
+
+        set.StatusCode.Should().Be(HttpStatusCode.OK);
+        sameSetReordered.StatusCode.Should().Be(HttpStatusCode.OK);
+        omitted.StatusCode.Should().Be(HttpStatusCode.OK);
+        afterOmitted!.DietaryPreferences.Should().BeEquivalentTo([DietaryPreference.Vegan, DietaryPreference.Keto]);
+        unknown.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        afterUnknown!.DietaryPreferences.Should().BeEquivalentTo([DietaryPreference.Vegan, DietaryPreference.Keto]);
+        (await NotificationsForAsync(coach.UserId)).Should().ContainSingle();
+
+        var cleared = await client.Http.PatchAsJsonAsync(Route, new { dietaryPreferences = Array.Empty<string>() }, Ct);
+        var afterCleared = await client.Http.GetFromJsonAsync<ClientOnboardingAnswersResponse>(Route, JsonOptions, Ct);
+
+        cleared.StatusCode.Should().Be(HttpStatusCode.OK);
+        afterCleared!.DietaryPreferences.Should().BeEmpty();
+        (await NotificationsForAsync(coach.UserId)).Should().HaveCount(2);
     }
 }
