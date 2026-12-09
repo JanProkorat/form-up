@@ -115,9 +115,9 @@ export const TRAINING_GOAL_STYLES: Record<TrainingTemplateGoal, GoalStyle> = {
   [TrainingTemplateGoal.Recomposition]: { dotClass: 'bg-macro-fat' },
   [TrainingTemplateGoal.Fitness]: { dotClass: 'bg-macro-fibre' },
   [TrainingTemplateGoal.Health]: { dotClass: 'bg-nutrition-bright' },
-  [TrainingTemplateGoal.Strength]: { dotClass: 'bg-training-ink' },
-  [TrainingTemplateGoal.Endurance]: { dotClass: 'bg-success' },
-  [TrainingTemplateGoal.Mobility]: { dotClass: 'bg-nutrition-ink' },
+  [TrainingTemplateGoal.Strength]: { dotClass: 'bg-goal-strength' },
+  [TrainingTemplateGoal.Endurance]: { dotClass: 'bg-goal-endurance' },
+  [TrainingTemplateGoal.Mobility]: { dotClass: 'bg-goal-mobility' },
 };
 
 /** All ten training goals: the shared seven in nutrition order, then the training-only three. */

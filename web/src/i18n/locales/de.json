@@ -3542,7 +3542,7 @@
         "copyProgression": "Mit Progression kopieren",
         "copyProgressionHint": "Gleiche Einheiten, +2,5 kg oder +1 Wiederholung bei Sätzen und Wiederholungen",
         "empty": "Leere Woche",
-        "emptyHint": "Trainingstage aus den Planinfos, nichts darin",
+        "emptyHint": "Trainingstage aus der Vorlageninfo, nichts darin",
         "menuEyebrow": "Woche {{number}}",
         "menuLabel": "Menü der Woche {{number}}",
         "duplicate": "Woche duplizieren",
