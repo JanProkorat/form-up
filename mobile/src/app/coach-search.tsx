@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import { isNetworkError } from '@/api/errors';
 import { ROLE_NUTRITIONIST, ROLE_TRAINER } from '@/api/profile';
 import type { CoachRole } from '@/api/professionals';
-import { Button } from '@/components/Button';
 import { CoachCard } from '@/components/coach/CoachCard';
+import { CoachFilterSheet } from '@/components/coach/CoachFilterSheet';
 import { CoachSearchField } from '@/components/coach/CoachSearchField';
-import { FilterChip } from '@/components/coach/FilterChip';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
-import { Segmented } from '@/components/onboarding/Segmented';
-import type { SegmentOption } from '@/components/onboarding/Segmented';
 import { Text } from '@/components/Text';
+import { Button, RoundButton } from '@/components/ui';
 import { useCoachSearch } from '@/hooks/useCoachSearch';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -22,99 +21,57 @@ import type { Theme } from '@/theme';
 /** Pause after the last keystroke before the name search runs. */
 const SEARCH_DEBOUNCE_MS = 350;
 
-type Segment = 'All' | CoachRole;
+/** Trainers unless the caller asked for nutritionists. */
+const roleFromParam = (role: string | undefined): CoachRole =>
+  role === ROLE_NUTRITIONIST ? ROLE_NUTRITIONIST : ROLE_TRAINER;
 
-const segmentFromParam = (role: string | undefined): Segment =>
-  role === ROLE_TRAINER || role === ROLE_NUTRITIONIST ? role : 'All';
-
-/** Coach search: role segments, filter chips, a name search field and the paged result cards. */
+/** Coach search: the title switches between trainers and nutritionists, filters sit behind the round search button. */
 export default function CoachSearchScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const { role } = useLocalSearchParams<{ role?: string }>();
+  const { role: roleParam } = useLocalSearchParams<{ role?: string }>();
 
-  const [segment, setSegment] = useState<Segment>(() => segmentFromParam(role));
+  const [role, setRole] = useState<CoachRole>(() => roleFromParam(roleParam));
   const [online, setOnline] = useState(false);
+  const [acceptingOnly, setAcceptingOnly] = useState(false);
   const [specialization, setSpecialization] = useState<string | undefined>();
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
 
-  const result = useCoachSearch({
-    role: segment === 'All' ? undefined : segment,
-    search,
-    specialization,
-    online,
-  });
+  const result = useCoachSearch({ role, search, specialization, online, acceptingOnly });
 
   useEffect(() => {
     const handle = setTimeout(() => setSearch(draft.trim()), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(handle);
   }, [draft]);
 
-  const options: SegmentOption<Segment>[] = [
-    { value: 'All', label: t('coachSearch.segments.All') },
-    { value: ROLE_TRAINER, label: t('coachSearch.segments.Trainer') },
-    { value: ROLE_NUTRITIONIST, label: t('coachSearch.segments.Nutritionist') },
-  ];
+  const nutrition = role === ROLE_NUTRITIONIST;
+  const filtering = online || acceptingOnly || specialization !== undefined || search.length > 0;
 
-  const closeSearch = () => {
-    setSearchOpen(false);
+  const switchRole = () => {
+    setRole(nutrition ? ROLE_TRAINER : ROLE_NUTRITIONIST);
+    setSpecialization(undefined);
+  };
+
+  const reset = () => {
+    setOnline(false);
+    setAcceptingOnly(false);
+    setSpecialization(undefined);
     setDraft('');
     setSearch('');
   };
 
-  const topBar = (
-    <View style={styles.topBar}>
-      <ScreenHeader
-        title={t(`coachSearch.title.${segment}`)}
-        backLabel={t('onboarding.back')}
-        onBack={() => router.back()}
+  const roleDisc = (
+    <View style={[styles.disc, { backgroundColor: nutrition ? theme.colors.nutrition : theme.colors.training }]}>
+      <SymbolView
+        name={nutrition ? 'fork.knife' : 'dumbbell'}
+        weight="medium"
+        tintColor={nutrition ? theme.colors.onNutrition : theme.colors.onTraining}
+        size={theme.sizes.coachGlyph}
       />
-    </View>
-  );
-
-  const header = (
-    <View style={styles.header}>
-      <Segmented
-        options={options}
-        value={segment}
-        onChange={(next) => {
-          setSegment(next);
-          setSpecialization(undefined);
-        }}
-        accessibilityLabel={t('coachSearch.segmentsLabel')}
-      />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.chips}
-        style={styles.chipScroll}
-      >
-        <FilterChip
-          label={t('coachSearch.filters.online')}
-          selected={online}
-          onPress={() => setOnline(!online)}
-        />
-        {result.specialties.map((value) => (
-          <FilterChip
-            key={value}
-            label={value}
-            selected={specialization === value}
-            onPress={() => setSpecialization(specialization === value ? undefined : value)}
-          />
-        ))}
-      </ScrollView>
-      {result.isPending || result.isError ? null : (
-        <Text variant="caption" color="muted" style={styles.count}>
-          {search
-            ? t('coachSearch.countMatch', { count: result.totalCount, query: search })
-            : t('coachSearch.count', { count: result.totalCount })}
-        </Text>
-      )}
     </View>
   );
 
@@ -122,17 +79,17 @@ export default function CoachSearchScreen() {
     if (result.isPending) {
       return (
         <View style={styles.state}>
-          <ActivityIndicator color={theme.colors.accent} />
+          <ActivityIndicator color={theme.colors.mu} />
         </View>
       );
     }
     if (result.isError) {
       return (
         <View style={styles.state}>
-          <Text variant="body" color="muted" style={styles.centered}>
+          <Text variant="mixBody" color="mu" style={styles.centered}>
             {isNetworkError(result.error) ? t('coachSearch.errors.network') : t('coachSearch.errors.generic')}
           </Text>
-          <Button label={t('coachSearch.retry')} onPress={result.refetch} />
+          <Button label={t('coachSearch.retry')} variant="soft" onPress={result.refetch} />
         </View>
       );
     }
@@ -141,33 +98,46 @@ export default function CoachSearchScreen() {
 
   return (
     <Screen>
-      {topBar}
+      <View style={styles.top}>
+        <MixHeader
+          title={t(`coachSearch.title.${role}`)}
+          backLabel={t('onboarding.back')}
+          onBack={() => router.back()}
+          leading={roleDisc}
+          onTitlePress={switchRole}
+          titleHint={t('coachSearch.switchHint')}
+          trailing={
+            <RoundButton
+              icon="arrow.left.arrow.right"
+              variant="bare"
+              label={t('coachSearch.switchLabel')}
+              onPress={switchRole}
+            />
+          }
+        />
+      </View>
       <FlatList
         data={result.isPending || result.isError ? [] : result.items}
         keyExtractor={(item) => item.publicId ?? ''}
         renderItem={({ item }) => (
           <CoachCard
             coach={item}
-            showRoles={segment === 'All'}
             onPress={() =>
               router.push({ pathname: '/coach/[publicId]', params: { publicId: item.publicId ?? '' } })
             }
           />
         )}
-        ListHeaderComponent={header}
         ListEmptyComponent={
           body ?? (
             <View style={styles.state}>
-              <Text variant="body" color="muted" style={styles.centered}>
+              <Text variant="mixBody" color="mu" style={styles.centered}>
                 {t('coachSearch.empty')}
               </Text>
             </View>
           )
         }
         ListFooterComponent={
-          result.isFetchingNextPage ? (
-            <ActivityIndicator color={theme.colors.accent} style={styles.footer} />
-          ) : undefined
+          result.isFetchingNextPage ? <ActivityIndicator color={theme.colors.mu} style={styles.footer} /> : undefined
         }
         onEndReached={() => {
           if (result.hasNextPage && !result.isFetchingNextPage) result.fetchNextPage();
@@ -178,12 +148,22 @@ export default function CoachSearchScreen() {
         style={styles.listScroll}
         contentContainerStyle={styles.list}
       />
-      <CoachSearchField
-        open={searchOpen}
-        value={draft}
-        onChangeText={setDraft}
-        onOpen={() => setSearchOpen(true)}
-        onClose={closeSearch}
+      <CoachSearchField onOpen={() => setSheetOpen(true)} active={filtering} />
+      <CoachFilterSheet
+        visible={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        name={draft}
+        onChangeName={setDraft}
+        online={online}
+        onToggleOnline={() => setOnline(!online)}
+        acceptingOnly={acceptingOnly}
+        onToggleAccepting={() => setAcceptingOnly(!acceptingOnly)}
+        specialties={result.specialties}
+        specialization={specialization}
+        onSelectSpecialization={setSpecialization}
+        count={result.totalCount}
+        onReset={reset}
+        canReset={filtering || draft.length > 0}
       />
     </Screen>
   );
@@ -191,31 +171,22 @@ export default function CoachSearchScreen() {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    topBar: {
-      paddingBottom: theme.spacing.lg,
+    top: {
+      paddingBottom: theme.spacing.md,
     },
-    header: {
-      gap: theme.spacing.lg,
-      paddingTop: theme.spacing.xs,
-      paddingBottom: theme.spacing.xs,
-    },
-    count: {
-      paddingHorizontal: theme.spacing.xxs,
-    },
-    chipScroll: {
-      flexGrow: 0,
-      marginHorizontal: -theme.spacing.xxl,
-    },
-    chips: {
-      gap: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.xxl,
+    disc: {
+      width: theme.sizes.backButton + theme.spacing.xxs,
+      height: theme.sizes.backButton + theme.spacing.xxs,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     listScroll: {
-      // Bleed into the screen gutter so the card shadow is not clipped at the list edge.
+      // Bleed into the screen gutter so the card edge is not clipped at the list edge.
       marginHorizontal: -theme.spacing.xxl,
     },
     list: {
-      gap: theme.spacing.sm,
+      gap: theme.spacing.md,
       paddingHorizontal: theme.spacing.xxl,
       paddingBottom: theme.sizes.searchFab + theme.spacing.huge * 2,
     },

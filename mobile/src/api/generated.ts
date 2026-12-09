@@ -10191,9 +10191,10 @@ export class ApiClient {
      * @param role (optional) 
      * @param search (optional) 
      * @param online (optional) When set, only professionals whose live online state (connected to the app) matches are returned.
+     * @param acceptNewClients (optional) When set, only professionals whose accepting-new-clients flag matches are returned.
      * @return Success
      */
-    searchProfessionalsEndpoint(page: number, pageSize: number, city?: string | null | undefined, specialization?: string | null | undefined, role?: string | null | undefined, search?: string | null | undefined, online?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchProfessionalsResponse> {
+    searchProfessionalsEndpoint(page: number, pageSize: number, city?: string | null | undefined, specialization?: string | null | undefined, role?: string | null | undefined, search?: string | null | undefined, online?: boolean | null | undefined, acceptNewClients?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchProfessionalsResponse> {
         let url_ = this.baseUrl + "/professionals/search?";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
@@ -10213,6 +10214,8 @@ export class ApiClient {
             url_ += "search=" + encodeURIComponent("" + search) + "&";
         if (online !== undefined && online !== null)
             url_ += "online=" + encodeURIComponent("" + online) + "&";
+        if (acceptNewClients !== undefined && acceptNewClients !== null)
+            url_ += "acceptNewClients=" + encodeURIComponent("" + acceptNewClients) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BackButton } from '@/components/BackButton';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -9,24 +9,47 @@ import type { Theme } from '@/theme';
 
 type MixHeaderProps = {
   title: string;
-  backLabel: string;
-  onBack: () => void;
+  /** Without it the header has no back button (a tab root). */
+  onBack?: () => void;
+  backLabel?: string;
+  /** Element between the back button and the title, such as an avatar or role disc. */
+  leading?: ReactNode;
   /** Element at the right edge, such as a text action. */
   trailing?: ReactNode;
+  /** Makes the title tappable, for a title that switches between two views. */
+  onTitlePress?: () => void;
+  titleHint?: string;
 };
 
 /** Mix screen header: round back button with the large screen title beside it. */
-export function MixHeader({ title, backLabel, onBack, trailing }: MixHeaderProps) {
+export function MixHeader({ title, onBack, backLabel, leading, trailing, onTitlePress, titleHint }: MixHeaderProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
+
+  const heading = (
+    <Text variant="mixH1" accessibilityRole="header">
+      {title}
+    </Text>
+  );
 
   return (
     <View style={styles.root}>
       <View style={styles.row}>
-        <BackButton label={backLabel} onPress={onBack} />
-        <Text variant="mixH1" accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
+        {onBack ? <BackButton label={backLabel ?? ''} onPress={onBack} /> : null}
+        {leading}
+        {onTitlePress ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={title}
+            accessibilityHint={titleHint}
+            onPress={onTitlePress}
+            style={styles.titleSlot}
+          >
+            {heading}
+          </Pressable>
+        ) : (
+          <View style={styles.titleSlot}>{heading}</View>
+        )}
         {trailing}
       </View>
       <OfflineBanner short />
@@ -45,7 +68,7 @@ const makeStyles = (theme: Theme) =>
       gap: theme.spacing.md,
       paddingTop: theme.spacing.safeAreaGap,
     },
-    title: {
+    titleSlot: {
       flex: 1,
       minWidth: 0,
     },
