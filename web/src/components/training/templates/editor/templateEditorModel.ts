@@ -436,6 +436,150 @@ export function addWeek(doc: TemplateDoc): OpResult {
   return { ok: true, doc: { ...doc, weeks: [...doc.weeks, normalizeWeek({ weekNumber, days: [] })] } };
 }
 
+// --- Week operations ---------------------------------------------------------------------------------------
+
+export const PROGRESSION_WEIGHT_STEP_KG = 2.5;
+
+/** Weeks numbered 1..N in their order. */
+function renumberWeeks(weeks: TrainingTemplateWeek[]): TrainingTemplateWeek[] {
+  return weeks.map((week, index) => (week.weekNumber === index + 1 ? week : { ...week, weekNumber: index + 1 }));
+}
+
+function withWeeks(doc: TemplateDoc, weeks: TrainingTemplateWeek[]): TemplateDoc {
+  return { ...doc, weeks: renumberWeeks(weeks) };
+}
+
+function mapWeekSessions(week: TrainingTemplateWeek, update: (session: TrainingSession) => TrainingSession): TrainingTemplateWeek {
+  return { ...week, days: (week.days ?? []).map((day) => ({ ...day, sessions: (day.sessions ?? []).map(update) })) };
+}
+
+/** A copy of a week (fresh session ids) with its sessions kept in place. */
+function cloneWeek(week: TrainingTemplateWeek): TrainingTemplateWeek {
+  const copy = mapWeekSessions(normalizeWeek(week), cloneSession);
+  // A cloned session restarts at order 1, so each day's order is rebuilt from its position.
+  return { ...copy, days: (copy.days ?? []).map((day) => ({ ...day, sessions: renumber(day.sessions ?? []) })) };
+}
+
+function progressSet(set: NonNullable<SessionExercise['sets']>[number]): NonNullable<SessionExercise['sets']>[number] {
+  if ((set.weightKg ?? 0) > 0) {
+    return { ...set, weightKg: (set.weightKg ?? 0) + PROGRESSION_WEIGHT_STEP_KG };
+  }
+  if (set.reps !== undefined && set.reps !== null) {
+    return { ...set, reps: set.reps + 1, repsMax: set.repsMax !== undefined && set.repsMax !== null ? set.repsMax + 1 : set.repsMax };
+  }
+  return set;
+}
+
+function progressExercise(exercise: SessionExercise): SessionExercise {
+  return { ...exercise, sets: (exercise.sets ?? []).map(progressSet) };
+}
+
+/**
+ * The session one step heavier: +2.5 kg on a weighted set, otherwise +1 rep. Only Standard blocks move, where a
+ * workout's own format wins over the session's, like in {@link sessionBlocks}.
+ */
+export function progressSession(session: TrainingSession): TrainingSession {
+  const sessionFormat = toWorkoutFormat(session.format) ?? WorkoutFormat.Standard;
+  return {
+    ...session,
+    workouts: (session.workouts ?? []).map((workout) =>
+      (toWorkoutFormat(workout.format) ?? sessionFormat) === WorkoutFormat.Standard
+        ? { ...workout, exercises: (workout.exercises ?? []).map(progressExercise) }
+        : workout,
+    ),
+    standaloneExercises: (session.standaloneExercises ?? []).map((exercise) =>
+      (toWorkoutFormat(exercise.format) ?? WorkoutFormat.Standard) === WorkoutFormat.Standard ? progressExercise(exercise) : exercise,
+    ),
+  };
+}
+
+/** Appends a copy of the last week with fresh session ids, optionally one progression step further. Refused at 52 weeks. */
+export function copyLastWeek(doc: TemplateDoc, progression: boolean): OpResult {
+  if (doc.weeks.length >= MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  const last = doc.weeks[doc.weeks.length - 1];
+  if (!last) {
+    return addWeek(doc);
+  }
+  const copy = cloneWeek(last);
+  return { ok: true, doc: withWeeks(doc, [...doc.weeks, progression ? mapWeekSessions(copy, progressSession) : copy]) };
+}
+
+/** Inserts an empty week at a 0-based position, renumbering the weeks after it. Refused at 52 weeks. */
+export function insertWeek(doc: TemplateDoc, at: number): OpResult {
+  if (doc.weeks.length >= MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  const index = Math.min(Math.max(at, 0), doc.weeks.length);
+  return { ok: true, doc: withWeeks(doc, [...doc.weeks.slice(0, index), normalizeWeek({ weekNumber: index + 1, days: [] }), ...doc.weeks.slice(index)]) };
+}
+
+/** Puts a copy of a week right below it. Refused at 52 weeks. */
+export function duplicateWeek(doc: TemplateDoc, weekNumber: number): OpResult {
+  const index = doc.weeks.findIndex((week) => week.weekNumber === weekNumber);
+  if (index === -1) {
+    return { ok: true, doc };
+  }
+  if (doc.weeks.length >= MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  return { ok: true, doc: withWeeks(doc, [...doc.weeks.slice(0, index + 1), cloneWeek(doc.weeks[index] as TrainingTemplateWeek), ...doc.weeks.slice(index + 1)]) };
+}
+
+/** Empties every day of a week. */
+export function clearWeek(doc: TemplateDoc, weekNumber: number): OpResult {
+  const week = weekOf(doc, weekNumber);
+  if (!week || weekSessionCount(week) === 0) {
+    return { ok: true, doc };
+  }
+  return { ok: true, doc: { ...doc, weeks: doc.weeks.map((candidate) => (candidate === week ? { ...week, days: (week.days ?? []).map((day) => ({ ...day, sessions: [] })) } : candidate)) } };
+}
+
+/** Removes a week and renumbers the rest. The only week stays: a template needs at least one. */
+export function deleteWeek(doc: TemplateDoc, weekNumber: number): OpResult {
+  if (doc.weeks.length <= 1 || !weekOf(doc, weekNumber)) {
+    return { ok: true, doc };
+  }
+  return { ok: true, doc: withWeeks(doc, doc.weeks.filter((week) => week.weekNumber !== weekNumber)) };
+}
+
+/** Moves a week to another position (both by week number) and renumbers. */
+export function moveWeek(doc: TemplateDoc, fromWeekNumber: number, toWeekNumber: number): OpResult {
+  const from = doc.weeks.findIndex((week) => week.weekNumber === fromWeekNumber);
+  const to = doc.weeks.findIndex((week) => week.weekNumber === toWeekNumber);
+  if (from === -1 || to === -1 || from === to) {
+    return { ok: true, doc };
+  }
+  const weeks = [...doc.weeks];
+  const [moved] = weeks.splice(from, 1);
+  weeks.splice(to, 0, moved as TrainingTemplateWeek);
+  return { ok: true, doc: withWeeks(doc, weeks) };
+}
+
+/** The number of the first week with no session, or undefined. */
+export function firstEmptyWeekNumber(doc: TemplateDoc): number | undefined {
+  return doc.weeks.find((week) => weekSessionCount(week) === 0)?.weekNumber;
+}
+
+/**
+ * Copies a template's weeks over this one from a week on: week `weekNumber + k` becomes source week `k + 1` and the
+ * rest are appended. A target week that no longer exists means the end. Training days are not copied. Refused past 52.
+ */
+export function applyTemplateWeeks(doc: TemplateDoc, weekNumber: number, source: readonly TrainingTemplateWeek[]): OpResult {
+  if (source.length === 0) {
+    return { ok: true, doc };
+  }
+  const found = doc.weeks.findIndex((week) => week.weekNumber === weekNumber);
+  const start = found === -1 ? doc.weeks.length : found;
+  if (start + source.length > MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  const ordered = [...source].sort((a, b) => (a.weekNumber ?? 0) - (b.weekNumber ?? 0)).map(cloneWeek);
+  const weeks = [...doc.weeks.slice(0, start), ...ordered, ...doc.weeks.slice(start + ordered.length)];
+  return { ok: true, doc: withWeeks(doc, weeks) };
+}
+
 // --- Guard -------------------------------------------------------------------------------------------------
 
 export interface TemplateIssue {

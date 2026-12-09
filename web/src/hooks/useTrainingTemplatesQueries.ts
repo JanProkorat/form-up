@@ -13,6 +13,7 @@ import {
 import type {
   CreateTrainingPlanTemplateRequest,
   SessionTemplateDetailResponse,
+  TrainingPlanTemplateDetailDto,
   UpdateTrainingPlanTemplateRequest,
   WorkoutTemplateResponse,
 } from '@/api/generated';
@@ -73,6 +74,13 @@ export function useLibrarySessionLoader(): (templateId: string) => Promise<Sessi
   const queryClient = useQueryClient();
   return (templateId) =>
     queryClient.fetchQuery({ queryKey: ['sessions', 'detail', templateId], queryFn: () => getSession(templateId), staleTime: 0 });
+}
+
+/** Loads one training template in full, for copying its weeks into the one being edited. Always fresh. */
+export function useLibraryTemplateDetailLoader(): (templateId: string) => Promise<TrainingPlanTemplateDetailDto> {
+  const queryClient = useQueryClient();
+  return (templateId) =>
+    queryClient.fetchQuery({ queryKey: ['training-templates', 'detail', templateId], queryFn: () => getTrainingTemplate(templateId), staleTime: 0 });
 }
 
 /** Loads one library workout in full, for dropping onto a day or a session. Always fresh. */

@@ -3509,7 +3509,7 @@
         "sessionsHint": "Auf einen Tag ziehen oder + drücken, dann wird der nächste freie Tag genutzt. Ein Tag kann mehrere Einheiten enthalten.",
         "workoutsHint": "Auf einen Tag ziehen, um eine neue Einheit damit zu starten, oder auf eine Einheit, um es als weiteren Block hinzuzufügen.",
         "exercisesHint": "Übungen gehören in ein Workout oder eine Einheit. Öffnen Sie eine Einheit, um sie dort hinzuzufügen.",
-        "templatesHint": "Auf eine Woche ziehen, um die Wochen dieser Vorlage zu kopieren.",
+        "templatesHint": "Auf eine Woche ziehen, um die Wochen dieser Vorlage zu kopieren. Sie können es rückgängig machen.",
         "emptySessions": "Keine Einheiten.",
         "emptyTemplates": "Keine weiteren Vorlagen.",
         "loadError": "Die Liste konnte nicht geladen werden.",
@@ -3518,7 +3518,32 @@
         "sessionMinutes": "{{count, number}} Min.",
         "sessionBlocks_one": "{{count}} Block",
         "sessionBlocks_other": "{{count}} Blöcke",
-        "exerciseNotHere": "Übungen lassen sich nicht zu einem Tag hinzufügen. Fügen Sie sie einer Einheit hinzu."
+        "exerciseNotHere": "Übungen lassen sich nicht zu einem Tag hinzufügen. Fügen Sie sie einer Einheit hinzu.",
+        "dragTemplate": "{{name}} auf eine Woche ziehen",
+        "addTemplate": "Die Wochen von {{name}} auf die erste leere Woche kopieren"
+      },
+      "weekOps": {
+        "addEyebrow": "Woche {{number}} hinzufügen",
+        "copyLast": "Letzte Woche kopieren",
+        "copyLastHint": "Woche {{number}} = Woche {{previous}}, gleiche Einheiten",
+        "copyProgression": "Mit Progression kopieren",
+        "copyProgressionHint": "Gleiche Einheiten, +2,5 kg oder +1 Wiederholung bei Sätzen und Wiederholungen",
+        "empty": "Leere Woche",
+        "emptyHint": "Trainingstage aus den Planinfos, nichts darin",
+        "menuEyebrow": "Woche {{number}}",
+        "menuLabel": "Menü der Woche {{number}}",
+        "duplicate": "Woche duplizieren",
+        "insertAbove": "Woche oberhalb einfügen",
+        "insertBelow": "Woche unterhalb einfügen",
+        "clear": "Einheiten leeren",
+        "delete": "Woche löschen",
+        "deleteTitle": "Woche {{number}} löschen?",
+        "deleteBody_one": "Die {{count}} Einheit wird entfernt. Sie können es rückgängig machen.",
+        "deleteBody_other": "Die {{count}} Einheiten werden entfernt. Sie können es rückgängig machen.",
+        "deleteConfirm": "Woche löschen",
+        "cancel": "Abbrechen",
+        "drag": "Ziehen, um Woche {{number}} zu verschieben",
+        "gridHint": "Eine Vorlage auf eine Wochenzeile ziehen, um ab dort zu füllen · oder + bei einem Tag drücken"
       },
       "program": {
         "label": "Trainingsprogramm",
@@ -3536,9 +3561,49 @@
         "openSession": "{{name}} öffnen"
       },
       "sessionView": {
-        "custom": "Neue Einheit · Woche {{week}}, {{day}}",
         "none": "Öffnen Sie eine Einheit aus der Programm-Ansicht, um sie hier zu sehen.",
-        "placeholder": "Die Einheit-Ansicht folgt in Kürze."
+        "dayLong": {
+          "1": "Montag",
+          "2": "Dienstag",
+          "3": "Mittwoch",
+          "4": "Donnerstag",
+          "5": "Freitag",
+          "6": "Samstag",
+          "7": "Sonntag"
+        },
+        "restDay": "Ruhetag",
+        "goToDay": "Woche {{week}}, {{day}}",
+        "earlier": "Frühere Wochen",
+        "later": "Spätere Wochen",
+        "addSession": "Einheit hinzufügen",
+        "newSession": "Neue Einheit",
+        "newSessionCrumb": "neue Einheit",
+        "dayWeek": "{{day}} · Woche {{week}}",
+        "name": "Name der Einheit",
+        "namePlaceholder": "z. B. Freitags-Conditioning",
+        "nameRequired": "Geben Sie der Einheit einen Namen.",
+        "nameFirst": "Benennen Sie zuerst die Einheit und fügen Sie dann den ersten Block hinzu.",
+        "emptyTitle": "Workouts oder Übungen hierher ziehen",
+        "emptyBody": "Jedes wird zu einem Block (A, B, C) in der Reihenfolge, in der der Kunde sie absolviert. Oder drücken Sie + auf einer Bibliothekskarte. Eine gespeicherte Einheit, die hier abgelegt wird, ersetzt diese leere.",
+        "note": "Notiz zur Einheit",
+        "notePlaceholder": "Notiz zu dieser Einheit hinzufügen …",
+        "copy": {
+          "button": "In andere Wochen kopieren",
+          "title": "In andere Wochen kopieren",
+          "description": "Kopiert „{{name}}“ auf denselben Tag ({{day}}) jeder gewählten Woche.",
+          "noWeeks": "Diese Vorlage hat noch keine weiteren Wochen.",
+          "weeks": "Wochen",
+          "all": "Alle Wochen",
+          "none": "Keine",
+          "cancel": "Abbrechen",
+          "confirm": "Kopieren",
+          "done": "Die Einheit wurde in die gewählten Wochen kopiert."
+        },
+        "saveToMine": {
+          "button": "In meinen Einheiten speichern",
+          "done": "„{{name}}“ ist in Ihren Einheiten gespeichert.",
+          "failed": "Die Einheit konnte nicht in Ihrer Bibliothek gespeichert werden."
+        }
       },
       "refused": {
         "weeks": "Eine Vorlage kann höchstens 52 Wochen haben.",

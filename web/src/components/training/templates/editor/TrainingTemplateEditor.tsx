@@ -12,16 +12,19 @@ import TemplateEditorHeader from '@/components/training/templates/editor/Templat
 import TemplateInfoPanel from '@/components/training/templates/editor/TemplateInfoPanel';
 import TemplateLibraryPanel, { type TemplateLibraryTab } from '@/components/training/templates/editor/TemplateLibraryPanel';
 import TemplateProgramGrid from '@/components/training/templates/editor/TemplateProgramGrid';
+import TemplateWeekMenu from '@/components/training/templates/editor/TemplateWeekMenu';
 import TemplateSessionView from '@/components/training/templates/editor/TemplateSessionView';
 import { planDrop, type DropPlan } from '@/components/training/templates/editor/template-editor-drag';
+import type { SessionViewActions } from '@/components/training/templates/editor/template-session-drag';
 import {
   buildUpdateRequest,
   docFromDetail,
-  locateSession,
+  firstEmptyWeekNumber,
   nextFreeDay,
   sessionFromLibrary,
   sessionFromWorkout,
   validateDoc,
+  weekSessionCount,
   workoutFromLibrary,
   type CapReason,
 } from '@/components/training/templates/editor/templateEditorModel';
@@ -31,6 +34,7 @@ import { Button } from '@/components/ui/button';
 import { sidePanelStartsOpen } from '@/hooks/useSidePanelStartsOpen';
 import {
   useLibrarySessionLoader,
+  useLibraryTemplateDetailLoader,
   useLibraryWorkoutDetailLoader,
   useUpdateTrainingTemplate,
 } from '@/hooks/useTrainingTemplatesQueries';
@@ -70,6 +74,8 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [sideTab, setSideTab] = useState<SideTab>('library');
   const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
   const [addingId, setAddingId] = useState<string | null>(null);
+  // Filled by the Session view while it has a session open: library "+" and drops go to it.
+  const sessionActions = useRef<SessionViewActions | null>(null);
 
   const state = useTemplateEditorState(initial, {
     onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error'),
@@ -80,6 +86,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const updateMutation = useUpdateTrainingTemplate();
   const loadSession = useLibrarySessionLoader();
   const loadWorkout = useLibraryWorkoutDetailLoader();
+  const loadTemplate = useLibraryTemplateDetailLoader();
   const { blocker } = useUnsavedChangesBlocker(dirty);
 
   // Alt is read at drop time: a drag that starts plain and presses Alt before the drop still copies.
@@ -134,6 +141,15 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           state.addWorkoutToSession(plan.sessionId, workoutFromLibrary(workout));
           return;
         }
+        case 'applyTemplate': {
+          setAddingId(plan.templateId);
+          const detail = await loadTemplate(plan.templateId);
+          state.applyTemplateWeeks(plan.weekNumber, docFromDetail(detail).weeks);
+          return;
+        }
+        case 'reorderWeek':
+          state.moveWeek(plan.fromWeekNumber, plan.toWeekNumber);
+          return;
         case 'none':
           return;
       }
@@ -146,6 +162,16 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
 
   /** Library "+": the session goes on the next free training day. */
   function addToNextFreeDay(kind: 'session' | 'workout', id: string) {
+    if (state.view === 'session' && sessionActions.current) {
+      // In the Session view a library card feeds the open session instead of a new day.
+      if (kind === 'workout') {
+        sessionActions.current.addWorkout(id);
+        return;
+      }
+      if (sessionActions.current.addLibrarySession(id)) {
+        return;
+      }
+    }
     const target = nextFreeDay(state.doc);
     if (!target) {
       useToastStore.getState().addToast(t('trainingTemplates.editor.refused.weekSessions'), 'error');
@@ -153,6 +179,12 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
     const base = { weekNumber: target.weekNumber, dayOfWeek: target.dayOfWeek };
     void runPlan(kind === 'session' ? { kind: 'addLibrarySession', templateId: id, ...base } : { kind: 'newSessionFromWorkout', workoutId: id, ...base });
+  }
+
+  /** Library "+" on a template: its weeks go onto the first week with no sessions, else after the last week. */
+  function addTemplateWeeks(id: string) {
+    const weekNumber = firstEmptyWeekNumber(state.doc) ?? state.doc.weeks.length + 1;
+    void runPlan({ kind: 'applyTemplate', templateId: id, weekNumber });
   }
 
   async function save() {
@@ -211,14 +243,25 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                 addingId={addingId}
                 onAddSession={(id) => addToNextFreeDay('session', id)}
                 onAddWorkout={(id) => addToNextFreeDay('workout', id)}
-                onAddExercise={() => useToastStore.getState().addToast(t('trainingTemplates.editor.library.exerciseNotHere'), 'error')}
+                onAddTemplate={addTemplateWeeks}
+                onAddExercise={(ref) => {
+                  if (state.view === 'session' && sessionActions.current) {
+                    sessionActions.current.addExercise(ref);
+                    return;
+                  }
+                  useToastStore.getState().addToast(t('trainingTemplates.editor.library.exerciseNotHere'), 'error');
+                }}
               />
             ),
           },
         ]),
   ];
 
-  const selected = state.selectedSessionId ? locateSession(doc, state.selectedSessionId)?.session : undefined;
+  function browse(tab: 'workouts' | 'exercises') {
+    setLibraryTab(tab);
+    setSideTab('library');
+    setPanelOpen(true);
+  }
 
   return (
     <DragDropProvider
@@ -229,6 +272,10 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           return;
         }
         const { source, target } = event.operation;
+        if (state.view === 'session') {
+          sessionActions.current?.drop(source?.data, target?.id);
+          return;
+        }
         const native = event.nativeEvent;
         const alt = native instanceof MouseEvent || native instanceof KeyboardEvent ? native.altKey : altRef.current;
         void runPlan(planDrop(state.doc, source?.data, target?.id, alt || altRef.current));
@@ -289,9 +336,25 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                 onOpenSession={state.openSession}
                 onAddSession={state.startCustomSession}
                 onAddWeek={() => void state.addWeek()}
+                onCopyLastWeek={() => void state.copyLastWeek(false)}
+                onCopyWeekWithProgression={() => void state.copyLastWeek(true)}
+                renderWeekMenu={(week) =>
+                  readOnly ? null : (
+                    <TemplateWeekMenu
+                      weekNumber={week.weekNumber ?? 0}
+                      sessionCount={weekSessionCount(week)}
+                      onlyWeek={state.weeks.length <= 1}
+                      onDuplicate={() => void state.duplicateWeek(week.weekNumber ?? 0)}
+                      onInsertAbove={() => void state.insertWeek((week.weekNumber ?? 1) - 1)}
+                      onInsertBelow={() => void state.insertWeek(week.weekNumber ?? 0)}
+                      onClear={() => void state.clearWeek(week.weekNumber ?? 0)}
+                      onDelete={() => void state.deleteWeek(week.weekNumber ?? 0)}
+                    />
+                  )
+                }
               />
             ) : (
-              <TemplateSessionView session={selected} draft={state.draft} />
+              <TemplateSessionView state={state} readOnly={readOnly} actionsRef={sessionActions} onBrowse={browse} />
             )}
           </div>
         </div>

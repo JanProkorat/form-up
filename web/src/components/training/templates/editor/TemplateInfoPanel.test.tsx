@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { LibraryVisibility } from '@/api/generated';
 import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
+import { exerciseSummary } from '@/test/exercises';
+import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
+import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 import { TEMPLATE_ID, serveTemplateEditorApi, templateDetail } from '@/test/trainingTemplateEditor';
 
@@ -75,6 +78,12 @@ describe('TemplateInfoPanel', () => {
   });
 
   it('follows the selected session to its week', async () => {
+    // Opening a session shows the Session view, which loads each exercise's detail for its body-part tags.
+    server.use(
+      http.get(apiUrl('/exercises/:exerciseId'), ({ params }) =>
+        params.exerciseId === 'search' ? undefined : HttpResponse.json({ ...exerciseSummary(), exerciseId: String(params.exerciseId) }),
+      ),
+    );
     const { user } = await renderInfoTab();
 
     await user.click(within(screen.getByTestId('week-2')).getByRole('button', { name: 'Open Full body C' }));

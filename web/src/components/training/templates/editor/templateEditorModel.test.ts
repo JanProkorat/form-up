@@ -1,21 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { LibraryVisibility, MovementType, SetType, WorkoutFormat, type TrainingSession, type WorkoutTemplateResponse } from '@/api/generated';
-import { planDrop } from '@/components/training/templates/editor/template-editor-drag';
+import {
+  CHIP_ACCEPTS,
+  DAY_ACCEPTS,
+  LIBRARY_TEMPLATE_DRAG,
+  WEEK_DRAG,
+  planDrop,
+} from '@/components/training/templates/editor/template-editor-drag';
 import {
   MAX_SESSIONS_PER_WEEK,
   MAX_WEEKS,
   addSession,
   addWeek,
   addWorkoutToSession,
+  applyTemplateWeeks,
   buildUpdateRequest,
+  clearWeek,
+  copyLastWeek,
   copySession,
   dayOf,
+  deleteWeek,
   docFromDetail,
+  duplicateWeek,
   editorReducer,
+  firstEmptyWeekNumber,
   infoWeek,
   initialState,
+  insertWeek,
   locateSession,
   moveSession,
+  moveWeek,
+  progressSession,
   nextFreeDay,
   sessionFromLibrary,
   sessionFromWorkout,
@@ -361,5 +376,168 @@ describe('template info helpers', () => {
     expect(toggleTrainingDay(source, 2).trainingDays).toEqual([1, 2, 3, 5]);
     expect(toggleTrainingDay(source, 3).trainingDays).toEqual([1, 5]);
     expect(source.trainingDays).toEqual([1, 3, 5]);
+  });
+});
+
+describe('week operations', () => {
+  const sessionIds = (source: TemplateDoc, weekNumber: number) =>
+    (source.weeks.find((week) => week.weekNumber === weekNumber)?.days ?? []).flatMap((day) => (day.sessions ?? []).map((item) => item.sessionId));
+  const numbers = (source: TemplateDoc) => source.weeks.map((week) => week.weekNumber);
+
+  /** A week-2-style doc whose last week holds a weighted, a reps-only, a timed, a Standard-in-AMRAP-session and an AMRAP block. */
+  function progressionDoc(): TemplateDoc {
+    const standard = session('p-std', 'Standard', 1, 1);
+    standard.workouts![0]!.exercises = [
+      { ...exercise('Squat', 1), sets: [{ setNumber: 1, type: SetType.Normal, reps: 5, weightKg: 100 }] },
+      { ...exercise('Pull-up', 2), sets: [{ setNumber: 1, type: SetType.Normal, reps: 8, repsMax: 10 }] },
+      { ...exercise('Plank', 3), sets: [{ setNumber: 1, type: SetType.Normal, durationSeconds: 45 }] },
+    ];
+    const metcon = session('p-wod', 'Metcon', 2, 1, { format: WorkoutFormat.AMRAP });
+    metcon.workouts![0]!.exercises = [{ ...exercise('Swing', 1), sets: [{ setNumber: 1, type: SetType.Normal, reps: 15, weightKg: 24 }] }];
+    const mixed = session('p-mixed', 'Mixed', 3, 1, { format: WorkoutFormat.AMRAP });
+    mixed.workouts![0]!.format = WorkoutFormat.Standard;
+    mixed.workouts![0]!.exercises = [{ ...exercise('Row', 1), sets: [{ setNumber: 1, type: SetType.Normal, reps: 10, weightKg: 50 }] }];
+    mixed.standaloneExercises = [{ ...exercise('Curl', 2), sets: [{ setNumber: 1, type: SetType.Normal, reps: 12 }] }];
+    const base = doc();
+    return { ...base, weeks: [{ weekNumber: 1, days: Array.from({ length: 7 }, (_, index) => ({ dayOfWeek: index + 1, sessions: index === 0 ? [standard, metcon, mixed] : [] })) }] };
+  }
+
+  it('copies the last week with fresh ids, kept source links and renumbered orders', () => {
+    const base = doc();
+    base.weeks[1]!.days![0]!.sessions![0]!.sourceSessionTemplateId = 'lib-1';
+    const next = ok(copyLastWeek(base, false));
+    expect(numbers(next)).toEqual([1, 2, 3]);
+    const copied = dayOf(next.weeks[2]!, 1)!.sessions![0]!;
+    expect(copied.sessionId).not.toBe('s-full2');
+    expect(copied.sourceSessionTemplateId).toBe('lib-1');
+    expect(copied.name).toBe('Full body C');
+    expect(copied.order).toBe(1);
+    expect(next.weeks[1]).toBe(base.weeks[1]);
+  });
+
+  it('copies with progression: +2.5 kg on weighted sets, +1 rep (and repsMax) otherwise, leaving timed and non-Standard blocks alone', () => {
+    const next = ok(copyLastWeek(progressionDoc(), true));
+    const [std, wod, mixed] = dayOf(next.weeks[1]!, 1)!.sessions!;
+    const sets = std!.workouts![0]!.exercises!.map((item) => item.sets![0]!);
+    expect(sets[0]).toMatchObject({ weightKg: 102.5, reps: 5 });
+    expect(sets[1]).toMatchObject({ reps: 9 });
+    expect(sets[2]).toMatchObject({ durationSeconds: 45 });
+    expect(sets[2]!.reps).toBeUndefined();
+    expect(wod!.workouts![0]!.exercises![0]!.sets![0]).toMatchObject({ weightKg: 24, reps: 15 });
+    // A workout's own Standard format beats the session's AMRAP; a standalone Standard exercise counts.
+    expect(mixed!.workouts![0]!.exercises![0]!.sets![0]).toMatchObject({ weightKg: 52.5 });
+    expect(mixed!.standaloneExercises![0]!.sets![0]).toMatchObject({ reps: 13 });
+  });
+
+  it('progressSession bumps repsMax together with reps', () => {
+    const source = session('p', 'P', 1);
+    source.workouts![0]!.exercises = [{ ...exercise('Pull-up', 1), sets: [{ setNumber: 1, type: SetType.Normal, reps: 8, repsMax: 10 }] }];
+    expect(progressSession(source).workouts![0]!.exercises![0]!.sets![0]).toMatchObject({ reps: 9, repsMax: 11 });
+  });
+
+  it('refuses every week-adding op at 52 weeks', () => {
+    let full = doc();
+    while (full.weeks.length < MAX_WEEKS) {
+      full = ok(addWeek(full));
+    }
+    expect(copyLastWeek(full, false)).toEqual({ ok: false, reason: 'weeks' });
+    expect(insertWeek(full, 0)).toEqual({ ok: false, reason: 'weeks' });
+    expect(duplicateWeek(full, 1)).toEqual({ ok: false, reason: 'weeks' });
+    expect(applyTemplateWeeks(full, 52, doc().weeks)).toEqual({ ok: false, reason: 'weeks' });
+  });
+
+  it('inserts an empty week above or below and renumbers', () => {
+    const above = ok(insertWeek(doc(), 0));
+    expect(numbers(above)).toEqual([1, 2, 3]);
+    expect(weekSessionCount(above.weeks[0]!)).toBe(0);
+    expect(sessionIds(above, 2)).toContain('s-full');
+    const below = ok(insertWeek(doc(), 1));
+    expect(sessionIds(below, 1)).toContain('s-full');
+    expect(weekSessionCount(below.weeks[1]!)).toBe(0);
+    expect(sessionIds(below, 3)).toContain('s-full2');
+  });
+
+  it('duplicates a week right below it with fresh ids', () => {
+    const next = ok(duplicateWeek(doc(), 1));
+    expect(numbers(next)).toEqual([1, 2, 3]);
+    expect(weekSessionCount(next.weeks[1]!)).toBe(3);
+    expect(sessionIds(next, 2).some((id) => sessionIds(next, 1).includes(id))).toBe(false);
+    expect(sessionIds(next, 3)).toContain('s-full2');
+  });
+
+  it('clears a week but keeps its number', () => {
+    const next = ok(clearWeek(doc(), 1));
+    expect(weekSessionCount(next.weeks[0]!)).toBe(0);
+    expect(next.weeks[0]!.days).toHaveLength(7);
+    expect(weekSessionCount(next.weeks[1]!)).toBe(1);
+  });
+
+  it('deletes a week, renumbers, and keeps the only week', () => {
+    const next = ok(deleteWeek(doc(), 1));
+    expect(numbers(next)).toEqual([1]);
+    expect(sessionIds(next, 1)).toContain('s-full2');
+    const only = next;
+    expect(ok(deleteWeek(only, 1))).toBe(only);
+  });
+
+  it('reorders weeks and renumbers', () => {
+    const next = ok(moveWeek(doc(), 1, 2));
+    expect(numbers(next)).toEqual([1, 2]);
+    expect(sessionIds(next, 1)).toContain('s-full2');
+    expect(sessionIds(next, 2)).toContain('s-full');
+    const same = doc();
+    expect(ok(moveWeek(same, 1, 1))).toBe(same);
+  });
+
+  it('finds the first week with no sessions', () => {
+    expect(firstEmptyWeekNumber(doc())).toBeUndefined();
+    expect(firstEmptyWeekNumber(ok(clearWeek(doc(), 2)))).toBe(2);
+  });
+
+  it('applies a template from a week on: replaces, appends the extras, keeps source links, skips training days', () => {
+    const source = docFromDetail(
+      templateDetail({
+        trainingDays: [2],
+        weeks: [
+          { weekNumber: 1, days: [{ dayOfWeek: 2, sessions: [{ ...session('src-1', 'Src one', 1), sourceSessionTemplateId: 'lib-9' }] }] },
+          { weekNumber: 2, days: [{ dayOfWeek: 2, sessions: [session('src-2', 'Src two', 1)] }] },
+          { weekNumber: 3, days: [{ dayOfWeek: 2, sessions: [session('src-3', 'Src three', 1)] }] },
+        ],
+      }),
+    );
+    const base = doc();
+    const next = ok(applyTemplateWeeks(base, 2, source.weeks));
+    expect(numbers(next)).toEqual([1, 2, 3, 4]);
+    expect(next.trainingDays).toEqual(base.trainingDays);
+    expect(next.weeks[0]).toBe(base.weeks[0]);
+    expect(namesOn(next, 2, 2)).toEqual(['Src one']);
+    expect(namesOn(next, 4, 2)).toEqual(['Src three']);
+    expect(dayOf(next.weeks[1]!, 2)!.sessions![0]).toMatchObject({ sourceSessionTemplateId: 'lib-9' });
+    expect(dayOf(next.weeks[1]!, 2)!.sessions![0]!.sessionId).not.toBe('src-1');
+  });
+
+  it('appends when the target week is gone and refuses past 52 weeks', () => {
+    const source = doc().weeks;
+    const appended = ok(applyTemplateWeeks(doc(), 9, source));
+    expect(numbers(appended)).toEqual([1, 2, 3, 4]);
+    let long = doc();
+    while (long.weeks.length < 51) {
+      long = ok(addWeek(long));
+    }
+    // Two source weeks from week 51 end on week 52; from past the end (an append) they would end on 53.
+    expect(applyTemplateWeeks(long, 51, source).ok).toBe(true);
+    expect(applyTemplateWeeks(long, 99, source)).toEqual({ ok: false, reason: 'weeks' });
+  });
+
+  it('plans week and template drops', () => {
+    const base = doc();
+    expect(planDrop(base, { kind: 'library-template', templateId: 't', name: 'T' }, 'template-day:2:3', false)).toEqual({ kind: 'applyTemplate', templateId: 't', weekNumber: 2 });
+    expect(planDrop(base, { kind: 'library-template', templateId: 't', name: 'T' }, 'template-week:1', false)).toEqual({ kind: 'applyTemplate', templateId: 't', weekNumber: 1 });
+    expect(planDrop(base, { kind: 'week', weekNumber: 1 }, 'template-week:2', false)).toEqual({ kind: 'reorderWeek', fromWeekNumber: 1, toWeekNumber: 2 });
+    expect(planDrop(base, { kind: 'chip', sessionId: 's-full' }, 'template-week:2', false)).toEqual({ kind: 'none' });
+    expect(DAY_ACCEPTS).not.toContain(WEEK_DRAG);
+    expect(DAY_ACCEPTS).not.toContain(LIBRARY_TEMPLATE_DRAG);
+    expect(CHIP_ACCEPTS).not.toContain(WEEK_DRAG);
+    expect(CHIP_ACCEPTS).not.toContain(LIBRARY_TEMPLATE_DRAG);
   });
 });

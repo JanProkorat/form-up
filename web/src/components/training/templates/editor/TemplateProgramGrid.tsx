@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import type { TrainingTemplateWeek } from '@/api/generated';
+import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
 import { DAYS_IN_WEEK, weekLoad } from '@/components/training/templates/editor/templateEditorModel';
 import { cn } from '@/lib/utils';
@@ -13,8 +14,11 @@ interface Props {
   selectedSessionId: string | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
+  /** Adds an empty week. */
   onAddWeek: () => void;
-  /** The "..." menu of one week (#2564). */
+  onCopyLastWeek: () => void;
+  onCopyWeekWithProgression: () => void;
+  /** The "..." menu of one week. */
   renderWeekMenu?: (week: TrainingTemplateWeek) => ReactNode;
 }
 
@@ -27,6 +31,8 @@ export default function TemplateProgramGrid({
   onOpenSession,
   onAddSession,
   onAddWeek,
+  onCopyLastWeek,
+  onCopyWeekWithProgression,
   renderWeekMenu,
 }: Props) {
   const { t } = useTranslation();
@@ -59,14 +65,20 @@ export default function TemplateProgramGrid({
         />
       ))}
       {!readOnly && (
-        <button
-          type="button"
-          onClick={onAddWeek}
-          className="mt-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line text-copy font-bold text-ink outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+        <TemplateAddWeekMenu
+          weekNumber={weeks.length + 1}
+          onCopyLast={onCopyLastWeek}
+          onCopyWithProgression={onCopyWeekWithProgression}
+          onEmpty={onAddWeek}
         >
-          <Plus className="size-4" aria-hidden="true" />
-          {t('trainingTemplates.editor.program.addWeek')}
-        </button>
+          <button
+            type="button"
+            className="mt-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line text-copy font-bold text-ink outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            {t('trainingTemplates.editor.program.addWeek')}
+          </button>
+        </TemplateAddWeekMenu>
       )}
     </div>
   );

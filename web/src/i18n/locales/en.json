@@ -3510,7 +3510,7 @@
         "sessionsHint": "Drag onto a day, or press + to use the next free day. A day can hold several sessions.",
         "workoutsHint": "Drop on a day to start a new session with it, or onto a session to add it as a block.",
         "exercisesHint": "Exercises go into a workout or a session. Open a session to add them.",
-        "templatesHint": "Drop on a week to copy that template's weeks from there.",
+        "templatesHint": "Drop on a week to copy that template's weeks from there. You can undo it.",
         "emptySessions": "No sessions.",
         "emptyTemplates": "No other templates.",
         "loadError": "Couldn't load the list.",
@@ -3519,7 +3519,32 @@
         "sessionMinutes": "{{count, number}} min",
         "sessionBlocks_one": "{{count}} block",
         "sessionBlocks_other": "{{count}} blocks",
-        "exerciseNotHere": "Exercises can't be added to a day. Add them to a session instead."
+        "exerciseNotHere": "Exercises can't be added to a day. Add them to a session instead.",
+        "dragTemplate": "Drag {{name}} onto a week",
+        "addTemplate": "Copy the weeks of {{name}} to the first empty week"
+      },
+      "weekOps": {
+        "addEyebrow": "Add week {{number}}",
+        "copyLast": "Copy last week",
+        "copyLastHint": "Week {{number}} = week {{previous}}, same sessions",
+        "copyProgression": "Copy with progression",
+        "copyProgressionHint": "Same sessions, +2.5 kg or +1 rep on sets & reps",
+        "empty": "Empty week",
+        "emptyHint": "Training days from Plan info, nothing in them",
+        "menuEyebrow": "Week {{number}}",
+        "menuLabel": "Week {{number}} menu",
+        "duplicate": "Duplicate week",
+        "insertAbove": "Insert week above",
+        "insertBelow": "Insert week below",
+        "clear": "Clear sessions",
+        "delete": "Delete week",
+        "deleteTitle": "Delete week {{number}}?",
+        "deleteBody_one": "Its {{count}} session will be removed. You can undo it.",
+        "deleteBody_other": "Its {{count}} sessions will be removed. You can undo it.",
+        "deleteConfirm": "Delete week",
+        "cancel": "Cancel",
+        "drag": "Drag to reorder week {{number}}",
+        "gridHint": "Drop a template on a week row to fill from there · or press + on a day"
       },
       "program": {
         "label": "Training program",
@@ -3537,9 +3562,49 @@
         "openSession": "Open {{name}}"
       },
       "sessionView": {
-        "custom": "New session · Week {{week}}, {{day}}",
         "none": "Open a session from the Program view to see it here.",
-        "placeholder": "The Session view is coming soon."
+        "dayLong": {
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday",
+          "5": "Friday",
+          "6": "Saturday",
+          "7": "Sunday"
+        },
+        "restDay": "Rest day",
+        "goToDay": "Week {{week}}, {{day}}",
+        "earlier": "Earlier weeks",
+        "later": "Later weeks",
+        "addSession": "Add session",
+        "newSession": "New session",
+        "newSessionCrumb": "new session",
+        "dayWeek": "{{day}} · week {{week}}",
+        "name": "Session name",
+        "namePlaceholder": "e.g. Friday conditioning",
+        "nameRequired": "Give the session a name.",
+        "nameFirst": "Name the session first, then add its first block.",
+        "emptyTitle": "Drag workouts or exercises here",
+        "emptyBody": "Each becomes a block (A, B, C) in the order the client does them. Or press + on a library card. A saved session dropped here replaces this empty one.",
+        "note": "Session note",
+        "notePlaceholder": "Add a note for this session…",
+        "copy": {
+          "button": "Copy to other weeks",
+          "title": "Copy to other weeks",
+          "description": "Copies \"{{name}}\" to the same day ({{day}}) of each week you choose.",
+          "noWeeks": "This template has no other weeks yet.",
+          "weeks": "Weeks",
+          "all": "All weeks",
+          "none": "None",
+          "cancel": "Cancel",
+          "confirm": "Copy",
+          "done": "Session copied to the chosen weeks."
+        },
+        "saveToMine": {
+          "button": "Save to my sessions",
+          "done": "\"{{name}}\" is saved to your sessions.",
+          "failed": "Could not save the session to your library."
+        }
       },
       "refused": {
         "weeks": "A template can have at most 52 weeks.",
