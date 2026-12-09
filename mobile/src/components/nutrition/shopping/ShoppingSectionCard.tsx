@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { ShoppingListEntry } from '@/api/nutrition';
 import { foodName } from '@/components/nutrition/meal/format';
-import { Card } from '@/components/Card';
+import { Card } from '@/components/ui';
 import { PendingMark } from '@/components/offline/PendingMark';
 import { Text } from '@/components/Text';
 import { usePendingKeys } from '@/stores/outbox';
@@ -37,10 +37,10 @@ export function ShoppingSectionCard({
 
   return (
     <View style={styles.section}>
-      <Text variant="overline" color="muted" style={styles.heading}>
-        {heading.toUpperCase()}
+      <Text variant="mixSectionLabel" color="mu" style={styles.heading}>
+        {heading}
       </Text>
-      <Card style={styles.card}>
+      <Card padded style={styles.card}>
         {items.map((item, index) => {
           const id = item.foodExternalId;
           const ticked = item.isTicked === true;
@@ -62,15 +62,15 @@ export function ShoppingSectionCard({
                   <SymbolView
                     name="checkmark"
                     weight="bold"
-                    tintColor={theme.colors.onNutrition}
+                    tintColor={theme.colors.onAct}
                     size={theme.sizes.mealStatusGlyph}
                   />
                 ) : null}
               </View>
               <View style={styles.name}>
                 <Text
-                  variant="bodyLarge"
-                  color={ticked ? 'muted' : 'ink'}
+                  variant="mixRowTitle"
+                  color={ticked ? 'mu' : 'ink'}
                   numberOfLines={2}
                   style={ticked && styles.struck}
                 >
@@ -78,7 +78,7 @@ export function ShoppingSectionCard({
                 </Text>
                 {pending ? <PendingMark /> : null}
               </View>
-              <Text variant="body" color="muted">
+              <Text variant="mixSub" color="mu">
                 {quantityLabel(item)}
               </Text>
             </Pressable>
@@ -110,7 +110,7 @@ const makeStyles = (theme: Theme) =>
     },
     divider: {
       borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.lineStrong,
+      borderTopColor: theme.colors.line,
     },
     circle: {
       width: theme.sizes.mealStatus,
@@ -120,11 +120,11 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'center',
     },
     circleTicked: {
-      backgroundColor: theme.colors.nutrition,
+      backgroundColor: theme.colors.done,
     },
     circleEmpty: {
       borderWidth: theme.sizes.borderStrong,
-      borderColor: theme.colors.fieldBorder,
+      borderColor: theme.colors.line,
     },
     name: {
       flex: 1,

@@ -85,23 +85,38 @@ internal sealed class SearchClientRecipesEndpoint(IMongoContext mongo, IApplicat
         var recipesById = await LoadRecipesAsync(page.Select(p => p.Usage.RecipeId).Distinct().ToList(), ct);
         var nutritionistNames = await LoadNutritionistNamesAsync(page.Select(p => p.Plan.NutritionistId).Distinct().ToList(), ct);
 
+        var foodsById = await LoadIngredientFoodsAsync(recipesById.Values, ct);
+
         var items = page.Select(pair =>
         {
             recipesById.TryGetValue(pair.Usage.RecipeId, out var recipe);
             var isCurrent = currentPlan is not null && currentPlan.ExternalId == pair.Plan.ExternalId;
 
-            return BuildItem(pair.Plan, pair.Usage, recipe, nutritionistNames, isCurrent, todayUtc);
+            return BuildItem(pair.Plan, pair.Usage, recipe, foodsById, nutritionistNames, isCurrent, todayUtc);
         }).ToList();
+
+        var storedAllergies = await db.ClientProfiles
+            .AsNoTracking()
+            .Where(profile => profile.UserId == clientId)
+            .Select(profile => profile.OnboardingData != null ? profile.OnboardingData.Allergies : null)
+            .FirstOrDefaultAsync(ct);
 
         HttpContext.Response.Headers["X-Total-Count"] = pairs.Count.ToString();
 
-        await Send.OkAsync(new SearchClientRecipesResponse { Items = items }, ct);
+        await Send.OkAsync(
+            new SearchClientRecipesResponse
+            {
+                Items = items,
+                ProfileAllergens = ClientAllergyMapping.Map(storedAllergies).ToList(),
+            },
+            ct);
     }
 
     private static ClientRecipeListItem BuildItem(
         NutritionPlan plan,
         VisibleRecipeUsage usage,
         Recipe? recipe,
+        IReadOnlyDictionary<Guid, Food> foodsById,
         Dictionary<Guid, string> nutritionistNames,
         bool isCurrent,
         DateTime todayUtc)
@@ -123,6 +138,11 @@ internal sealed class SearchClientRecipesEndpoint(IMongoContext mongo, IApplicat
             Kcal = Math.Round(kcal, 1),
             Protein = Math.Round(protein, 1),
             PrepTimeMinutes = recipe?.PrepTimeMinutes,
+            CookTimeMinutes = recipe?.CookTimeMinutes,
+            DietaryPreferences = recipe is null
+                ? []
+                : FoodEnumListMapping.ParseStoredNames<DietaryPreference>(recipe.DietaryPreferences),
+            Allergens = recipe is null ? [] : RecipeAllergenDeriver.DeriveAllergens(recipe, foodsById),
             ImageUrl = recipe?.ImageUrl,
             PlanId = plan.ExternalId,
             PlanName = plan.Name,
@@ -146,6 +166,26 @@ internal sealed class SearchClientRecipesEndpoint(IMongoContext mongo, IApplicat
         var recipes = await cursor.ToListAsync(ct);
 
         return recipes.ToDictionary(r => r.ExternalId);
+    }
+
+    /// <summary>
+    /// Loads every ingredient food of the page's recipes in one query. Only allergen tags are exposed, so no
+    /// visibility filter applies: a food made private since it was added must still flag its allergens.
+    /// </summary>
+    private async Task<Dictionary<Guid, Food>> LoadIngredientFoodsAsync(IEnumerable<Recipe> recipes, CancellationToken ct)
+    {
+        var foodIds = recipes.SelectMany(r => r.Foods).Select(f => f.FoodExternalId).Distinct().ToList();
+
+        if (foodIds.Count == 0)
+        {
+            return [];
+        }
+
+        var filter = Builders<Food>.Filter.In(f => f.ExternalId, foodIds);
+        using var cursor = await mongo.Foods.FindAsync(filter, cancellationToken: ct);
+        var foods = await cursor.ToListAsync(ct);
+
+        return foods.ToDictionary(f => f.ExternalId);
     }
 
     private async Task<Dictionary<Guid, string>> LoadNutritionistNamesAsync(List<Guid> userIds, CancellationToken ct)
