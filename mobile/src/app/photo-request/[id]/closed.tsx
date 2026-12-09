@@ -1,19 +1,15 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Stack } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import { PhotoDiaryStatus } from '@/api/generated';
 import type { PhotoRequest } from '@/api/photoRequests';
 import { getErrorStatus } from '@/api/errors';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { Text } from '@/components/Text';
 import { CoachHeader } from '@/components/photoRequest/CoachHeader';
 import { DetailRows } from '@/components/photoRequest/DetailRows';
 import type { DetailRow } from '@/components/photoRequest/DetailRows';
 import { RequestMessage } from '@/components/photoRequest/RequestMessage';
-import { coachLabel, formatRequestDay, modeLabel } from '@/components/photoRequest/format';
+import { coachLabel, formatShortDay, modeLabel } from '@/components/photoRequest/format';
 import {
   useBackToToday,
   useLeaveRequest,
@@ -22,7 +18,9 @@ import {
   useRequestId,
 } from '@/components/photoRequest/hooks';
 import { hasEnded, requestEndsAt, requestMode } from '@/components/photoRequest/model';
+import { StatusHero } from '@/components/StatusHero';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { Button, Card } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -69,25 +67,22 @@ export default function PhotoRequestClosedScreen() {
   const name = coachLabel(t, coach);
   const language = i18n.language;
   // Cancelling and declining both stamp the update time; an every-day request ends at its own end date.
-  const date = formatRequestDay(language, kind === 'ended' ? requestEndsAt(request ?? {}) ?? undefined : request?.updatedAt);
+  const date = formatShortDay(language, kind === 'ended' ? requestEndsAt(request ?? {}) ?? undefined : request?.updatedAt);
 
   const rows: DetailRow[] = request
     ? [
         {
           key: 'asked',
-          symbol: 'calendar',
           label: t('photoRequest.rows.asked'),
-          value: formatRequestDay(language, request.createdAt),
+          value: formatShortDay(language, request.createdAt),
         },
         {
           key: 'howOften',
-          symbol: 'arrow.triangle.2.circlepath',
           label: t('photoRequest.rows.howOften'),
           value: modeLabel(t, requestMode(request)),
         },
         {
           key: 'status',
-          symbol: 'nosign',
           label: t('photoRequest.rows.status'),
           value: kind === 'notFound' ? t('photoRequest.closed.title') : t(`photoRequest.closed.status.${kind}`, { name, date }),
         },
@@ -96,22 +91,16 @@ export default function PhotoRequestClosedScreen() {
 
   return (
     <FlowFrame
-      header={{}}
+      header={{ onClose: backToToday, title: t('photoRequest.closed.title') }}
       contentStyle={styles.content}
-      footer={<Button label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
+      footer={<Button size="full" label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <View style={styles.hero}>
-        <View style={styles.seal} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="nosign" weight="medium" tintColor={theme.colors.ink2} size={theme.sizes.heroGlyph} />
-        </View>
-        <Text variant="display" accessibilityRole="header" style={styles.centered}>
-          {t('photoRequest.closed.title')}
-        </Text>
-        <Text variant="bodyLarge" color="muted" style={styles.centered}>
-          {t(`photoRequest.closed.reason.${kind}`, { name, date })}
-        </Text>
-      </View>
+      <StatusHero
+        tone="quiet"
+        symbol="nosign"
+        body={t(`photoRequest.closed.reason.${kind}`, { name, date })}
+      />
       {request ? (
         <Card style={styles.card}>
           <CoachHeader coach={coach} />
@@ -129,22 +118,10 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'center',
       gap: theme.spacing.huge,
     },
-    hero: {
-      alignItems: 'center',
-      gap: theme.spacing.md,
-    },
-    seal: {
-      width: theme.sizes.heroIcon + theme.spacing.huge,
-      height: theme.sizes.heroIcon + theme.spacing.huge,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.subtle,
-    },
-    centered: {
-      textAlign: 'center',
-    },
     card: {
-      gap: theme.spacing.md,
+      marginHorizontal: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.md,
+      gap: theme.spacing.xxs,
     },
   });

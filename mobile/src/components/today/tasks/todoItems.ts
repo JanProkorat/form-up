@@ -32,7 +32,7 @@ type TodoBase = {
 
 export type TodoItem =
   | (TodoBase & { kind: 'checkIn'; dueAt?: string; route: FillRoute })
-  | (TodoBase & { kind: 'form'; questionCount?: number; route: FillRoute })
+  | (TodoBase & { kind: 'form'; questionCount?: number; answeredCount?: number; route: FillRoute })
   | (TodoBase & {
       kind: 'photos';
       mode: 'everyDay' | 'once';
@@ -112,6 +112,7 @@ export function useTodoItems(): { items: TodoItem[]; isLoading: boolean } {
       coachName: form.professionalName,
       role: asCoachRole(form.professionalRole),
       questionCount: form.questionCount,
+      answeredCount: form.answeredCount,
       route,
     });
   }
