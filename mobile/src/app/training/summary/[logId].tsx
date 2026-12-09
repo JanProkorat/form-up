@@ -6,12 +6,13 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { getErrorStatus } from '@/api/errors';
 import { trainingFailure } from '@/api/training';
+import { MixHeader } from '@/components/MixHeader';
 import { Text } from '@/components/Text';
 import { Button, SectionLabel } from '@/components/ui';
 import { AreaDisc } from '@/components/training/AreaDisc';
 import { FooterBar } from '@/components/training/FooterBar';
+import { IconButton } from '@/components/training/IconButton';
 import { Num } from '@/components/training/Num';
-import { CloseTitleRow } from '@/components/training/CloseTitleRow';
 import { TrainingState } from '@/components/training/TrainingState';
 import { draftOf, forgetDraft } from '@/components/training/live';
 import { findSession, findWeekOf, isGuid } from '@/components/training/model';
@@ -111,10 +112,10 @@ export default function WorkoutSummaryScreen() {
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <CloseTitleRow
+        <MixHeader
           title={session?.name ?? t('training.summary.title')}
-          closeLabel={t('common.close')}
-          onClose={() => void finish()}
+          trailing={<IconButton symbol="xmark" label={t('common.close')} onPress={() => void finish()} />}
+          offlineBanner={false}
         />
         <View style={styles.done}>
           <Svg width={trainingScale.doneRing} height={trainingScale.doneRing} viewBox="0 0 120 120" accessibilityLabel={t('training.summary.done')}>

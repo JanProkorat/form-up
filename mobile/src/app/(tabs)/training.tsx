@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { GetFullTrainingPlanResponse, GetTodaySessionResponse } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { TabFade } from '@/components/TabFade';
 import { Text } from '@/components/Text';
@@ -99,13 +100,16 @@ export default function TrainingScreen() {
       <Screen scroll collapseTabBar gutter={theme.spacing.xl} topGap={theme.spacing.xl} bottomInset={theme.spacing.huge * 3} contentStyle={styles.content}>
         {today.data.currentWeek ? <GhostNumber>{String(today.data.currentWeek).padStart(2, '0')}</GhostNumber> : null}
         <View style={styles.top}>
-          <Text variant="mixH1" accessibilityRole="header" style={styles.title}>
-            {t('tabs.training')}
-          </Text>
-          <IconButton
-            symbol="ellipsis"
-            label={t('training.more')}
-            onPress={() => router.push({ pathname: '/training/plan/[planId]', params: { planId } })}
+          <MixHeader
+            title={t('tabs.training')}
+            offlineBanner={false}
+            trailing={
+              <IconButton
+                symbol="ellipsis"
+                label={t('training.more')}
+                onPress={() => router.push({ pathname: '/training/plan/[planId]', params: { planId } })}
+              />
+            }
           />
         </View>
 
@@ -162,15 +166,8 @@ const makeStyles = (theme: Theme) =>
       gap: theme.spacing.md,
     },
     top: {
-      flexDirection: 'row',
-      alignItems: 'flex-end',
-      justifyContent: 'space-between',
-      gap: theme.spacing.md,
       paddingHorizontal: theme.spacing.xxs,
       marginBottom: theme.spacing.lg,
-    },
-    title: {
-      flex: 1,
     },
     card: {
       paddingVertical: theme.spacing.xl,
