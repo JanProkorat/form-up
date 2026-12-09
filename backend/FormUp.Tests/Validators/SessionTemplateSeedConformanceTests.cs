@@ -46,7 +46,6 @@ public class SessionTemplateSeedConformanceTests
         Name = entry.NameEn,
         Description = entry.Description,
         Difficulty = Enum.Parse<ExerciseDifficulty>(entry.Difficulty),
-        EstimatedDurationMinutes = entry.EstimatedDurationMinutes,
         Format = Enum.Parse<WorkoutFormat>(entry.Format),
         FormatConfig = ToWodConfig(entry.FormatConfig),
         Workouts = entry.Workouts.Select(ToWorkout).ToList(),

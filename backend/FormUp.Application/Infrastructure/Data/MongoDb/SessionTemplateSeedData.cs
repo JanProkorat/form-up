@@ -1,6 +1,7 @@
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.SessionTemplates.Shared;
 
 namespace FormUp.Application.Infrastructure.Data.MongoDb;
 
@@ -87,7 +88,7 @@ public static class SessionTemplateSeedData
                 }).ToList(),
             }).ToList();
 
-            templates.Add(new SessionTemplate
+            var template = new SessionTemplate
             {
                 ExternalId = DeterministicGuid.Create($"workoutTemplate:{entry.Slug}"),
                 OwnerId = SystemUsers.AdminId,
@@ -100,14 +101,16 @@ public static class SessionTemplateSeedData
                 },
                 Description = entry.Description,
                 Difficulty = Enum.Parse<ExerciseDifficulty>(entry.Difficulty),
-                EstimatedDurationMinutes = entry.EstimatedDurationMinutes,
                 Format = Enum.Parse<WorkoutFormat>(entry.Format),
                 FormatConfig = MapWodConfig(entry.FormatConfig),
                 Workouts = workouts,
                 Visibility = LibraryVisibility.Public,
                 Version = 1,
                 DateCreated = now,
-            });
+            };
+
+            template.ComputedDurationMinutes = SessionDurationEstimator.EstimateMinutes(template);
+            templates.Add(template);
         }
 
         return templates;
@@ -189,7 +192,6 @@ public record SessionTemplateSeedEntry(
     string NameDe,
     string? Description,
     string Difficulty,
-    int? EstimatedDurationMinutes,
     string Format,
     WodConfigSeedEntry? FormatConfig,
     List<SessionTemplateWorkoutEntry> Workouts);
