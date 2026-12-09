@@ -1026,7 +1026,15 @@
     }
   },
   "common": {
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "close": "Schließen",
+    "decrease": "Verringern",
+    "increase": "Erhöhen",
+    "progress": "{{done}} von {{total}}",
+    "stepDone": "Erledigt",
+    "stepPartial": "Teilweise erledigt",
+    "stepTodo": "Nicht begonnen",
+    "stepCurrent": "Aktueller Schritt"
   },
   "offline": {
     "banner": "Sie sind offline",

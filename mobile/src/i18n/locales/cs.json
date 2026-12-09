@@ -1063,7 +1063,15 @@
     }
   },
   "common": {
-    "signOut": "Odhlásit se"
+    "signOut": "Odhlásit se",
+    "close": "Zavřít",
+    "decrease": "Snížit",
+    "increase": "Zvýšit",
+    "progress": "{{done}} z {{total}}",
+    "stepDone": "Hotovo",
+    "stepPartial": "Částečně hotovo",
+    "stepTodo": "Nezačato",
+    "stepCurrent": "Aktuální krok"
   },
   "offline": {
     "banner": "Jste offline",
