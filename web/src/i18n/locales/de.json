@@ -3506,21 +3506,22 @@
         "searchSessions": "Einheiten suchen…",
         "searchWorkouts": "Workouts suchen…",
         "searchTemplates": "Vorlagen suchen…",
-        "sessionsHint": "Auf einen Tag ziehen oder + drücken, dann wird der nächste freie Tag genutzt. Ein Tag kann mehrere Einheiten enthalten.",
+        "sessionsHint": "Auf einen Tag ziehen oder einen Tag auswählen und + drücken. Ein Tag kann mehrere Einheiten enthalten.",
         "workoutsHint": "Auf einen Tag ziehen, um eine neue Einheit damit zu starten, oder auf eine Einheit, um es als weiteren Block hinzuzufügen.",
-        "exercisesHint": "Übungen gehören in ein Workout oder eine Einheit. Öffnen Sie eine Einheit, um sie dort hinzuzufügen.",
-        "templatesHint": "Auf eine Woche ziehen, um die Wochen dieser Vorlage zu kopieren. Sie können es rückgängig machen.",
+        "exercisesHint": "Ziehen Sie eine Übung auf einen Tag, um eine neue Einheit damit zu starten, oder wählen Sie einen Tag und drücken Sie +.",
+        "templatesHint": "Auf eine Woche ziehen, um die Wochen dieser Vorlage zu kopieren, oder + drücken, um ihre Einheiten Woche für Woche auf diese Vorlage zu legen. Sie können es rückgängig machen.",
         "emptySessions": "Keine Einheiten.",
         "emptyTemplates": "Keine weiteren Vorlagen.",
         "loadError": "Die Liste konnte nicht geladen werden.",
         "drag": "{{name}} auf einen Tag ziehen",
-        "add": "{{name}} zum nächsten freien Tag hinzufügen",
+        "selectDayHint": "Wählen Sie zuerst in der Programmansicht einen Tag aus.",
+        "add": "{{name}} zum ausgewählten Tag hinzufügen",
         "sessionMinutes": "{{count, number}} Min.",
         "sessionBlocks_one": "{{count}} Block",
         "sessionBlocks_other": "{{count}} Blöcke",
         "exerciseNotHere": "Übungen lassen sich nicht zu einem Tag hinzufügen. Fügen Sie sie einer Einheit hinzu.",
         "dragTemplate": "{{name}} auf eine Woche ziehen",
-        "addTemplate": "Die Wochen von {{name}} auf die erste leere Woche kopieren"
+        "addTemplate": "Die Einheiten von {{name}} auf diese Vorlage anwenden"
       },
       "weekOps": {
         "addEyebrow": "Woche {{number}} hinzufügen",
@@ -3556,6 +3557,8 @@
         "rest": "Ruhe",
         "addSession": "Einheit zu Woche {{week}}, {{day}} hinzufügen",
         "addSessionHint": "Einheit hinzufügen",
+        "selectDay": "Woche {{week}}, {{day}} auswählen",
+        "selectDayHint": "Diesen Tag für das + in der Bibliothek auswählen",
         "addWeek": "Woche hinzufügen",
         "chipHint": "Klicken, um in der Einheit-Ansicht zu öffnen · ziehen zum Verschieben · Alt + Ziehen kopiert",
         "openSession": "{{name}} öffnen"
@@ -3604,6 +3607,15 @@
           "done": "„{{name}}“ ist in Ihren Einheiten gespeichert.",
           "failed": "Die Einheit konnte nicht in Ihrer Bibliothek gespeichert werden."
         }
+      },
+      "apply": {
+        "title": "{{name}} anwenden",
+        "description": "Diese Vorlage enthält schon Einheiten. Woche für Woche und Tag für Tag können die Einheiten der anderen Vorlage neben Ihre treten oder sie ersetzen.",
+        "append": "Anhängen",
+        "appendHint": "Nach den Einheiten, die am selben Tag schon da sind, hinzufügen.",
+        "override": "Überschreiben",
+        "overrideHint": "Die Einheiten an jedem Tag ersetzen, den die andere Vorlage füllt. Andere Tage bleiben.",
+        "cancel": "Abbrechen"
       },
       "refused": {
         "weeks": "Eine Vorlage kann höchstens 52 Wochen haben.",

@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
 import { DragDropProvider } from '@dnd-kit/react';
 import { Info, Layers } from 'lucide-react';
-import type { TrainingPlanTemplateDetailDto } from '@/api/generated';
+import type { TrainingPlanTemplateDetailDto, TrainingTemplateWeek } from '@/api/generated';
 import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
 import { errorCodes } from '@/components/training/sessions/editor/sessionEditorErrors';
+import TemplateApplyDialog from '@/components/training/templates/editor/TemplateApplyDialog';
 import TemplateEditorHeader from '@/components/training/templates/editor/TemplateEditorHeader';
 import TemplateInfoPanel from '@/components/training/templates/editor/TemplateInfoPanel';
 import TemplateLibraryPanel, { type TemplateLibraryTab } from '@/components/training/templates/editor/TemplateLibraryPanel';
@@ -19,8 +20,7 @@ import type { SessionViewActions } from '@/components/training/templates/editor/
 import {
   buildUpdateRequest,
   docFromDetail,
-  firstEmptyWeekNumber,
-  nextFreeDay,
+  sessionCountOf,
   sessionFromLibrary,
   sessionFromWorkout,
   validateDoc,
@@ -28,6 +28,7 @@ import {
   workoutFromLibrary,
   type CapReason,
 } from '@/components/training/templates/editor/templateEditorModel';
+import { sessionFromExercise } from '@/components/training/templates/editor/templateSessionAdapter';
 import { useTemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
 import { WorkoutLeaveDialog } from '@/components/training/workouts/editor/WorkoutEditorHeader';
 import { Button } from '@/components/ui/button';
@@ -74,6 +75,8 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [sideTab, setSideTab] = useState<SideTab>('library');
   const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
   const [addingId, setAddingId] = useState<string | null>(null);
+  // A library template that waits for the Append / Override choice.
+  const [pendingApply, setPendingApply] = useState<{ name: string; weeks: TrainingTemplateWeek[] } | null>(null);
   // Filled by the Session view while it has a session open: library "+" and drops go to it.
   const sessionActions = useRef<SessionViewActions | null>(null);
 
@@ -135,6 +138,9 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromWorkout(workout));
           return;
         }
+        case 'newSessionFromExercise':
+          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromExercise({ exerciseId: plan.exerciseId, name: plan.name }));
+          return;
         case 'appendWorkout': {
           setAddingId(plan.workoutId);
           const workout = await loadWorkout(plan.workoutId);
@@ -160,10 +166,9 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
   }
 
-  /** Library "+": the session goes on the next free training day. */
-  function addToNextFreeDay(kind: 'session' | 'workout', id: string) {
+  /** Library "+" on a session or workout: a new session on the selected day; in the Session view it feeds the open session. */
+  function addToSelectedDay(kind: 'session' | 'workout', id: string) {
     if (state.view === 'session' && sessionActions.current) {
-      // In the Session view a library card feeds the open session instead of a new day.
       if (kind === 'workout') {
         sessionActions.current.addWorkout(id);
         return;
@@ -172,19 +177,49 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
         return;
       }
     }
-    const target = nextFreeDay(state.doc);
+    const target = state.selectedDay;
     if (!target) {
-      useToastStore.getState().addToast(t('trainingTemplates.editor.refused.weekSessions'), 'error');
       return;
     }
     const base = { weekNumber: target.weekNumber, dayOfWeek: target.dayOfWeek };
     void runPlan(kind === 'session' ? { kind: 'addLibrarySession', templateId: id, ...base } : { kind: 'newSessionFromWorkout', workoutId: id, ...base });
   }
 
-  /** Library "+" on a template: its weeks go onto the first week with no sessions, else after the last week. */
-  function addTemplateWeeks(id: string) {
-    const weekNumber = firstEmptyWeekNumber(state.doc) ?? state.doc.weeks.length + 1;
-    void runPlan({ kind: 'applyTemplate', templateId: id, weekNumber });
+  /** Library "+" on an exercise: a new session on the selected day; in the Session view it becomes a block. */
+  function addExerciseToDay(ref: { exerciseId: string; name: string }) {
+    if (state.view === 'session' && sessionActions.current) {
+      sessionActions.current.addExercise(ref);
+      return;
+    }
+    const target = state.selectedDay;
+    if (target) {
+      void runPlan({ kind: 'newSessionFromExercise', exerciseId: ref.exerciseId, name: ref.name, ...target });
+    }
+  }
+
+  /** Library "+" on a template: applies it straight away on an empty template, else asks Append or Override. */
+  async function addTemplate(id: string, name: string) {
+    setAddingId(id);
+    try {
+      const detail = await loadTemplate(id);
+      const weeks = docFromDetail(detail).weeks;
+      if (sessionCountOf(state.getDoc().weeks) === 0) {
+        state.applyTemplateByDay(weeks, 'append');
+      } else {
+        setPendingApply({ name: detail.name ?? name, weeks });
+      }
+    } catch (error) {
+      showApiError(error, 'trainingTemplates.editor.errors.addFailed');
+    } finally {
+      setAddingId(null);
+    }
+  }
+
+  function confirmApply(mode: 'append' | 'override') {
+    if (pendingApply) {
+      state.applyTemplateByDay(pendingApply.weeks, mode);
+    }
+    setPendingApply(null);
   }
 
   async function save() {
@@ -241,16 +276,11 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                 onTabChange={setLibraryTab}
                 templateId={templateId}
                 addingId={addingId}
-                onAddSession={(id) => addToNextFreeDay('session', id)}
-                onAddWorkout={(id) => addToNextFreeDay('workout', id)}
-                onAddTemplate={addTemplateWeeks}
-                onAddExercise={(ref) => {
-                  if (state.view === 'session' && sessionActions.current) {
-                    sessionActions.current.addExercise(ref);
-                    return;
-                  }
-                  useToastStore.getState().addToast(t('trainingTemplates.editor.library.exerciseNotHere'), 'error');
-                }}
+                addDisabledHint={state.view === 'program' && !state.selectedDay ? t('trainingTemplates.editor.library.selectDayHint') : undefined}
+                onAddSession={(id) => addToSelectedDay('session', id)}
+                onAddWorkout={(id) => addToSelectedDay('workout', id)}
+                onAddTemplate={(id, name) => void addTemplate(id, name)}
+                onAddExercise={addExerciseToDay}
               />
             ),
           },
@@ -333,8 +363,10 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                 trainingDays={doc.trainingDays}
                 readOnly={readOnly}
                 selectedSessionId={state.selectedSessionId}
+                selectedDay={readOnly ? null : state.selectedDay}
                 onOpenSession={state.openSession}
                 onAddSession={state.startCustomSession}
+                onSelectDay={state.toggleDay}
                 onAddWeek={() => void state.addWeek()}
                 onCopyLastWeek={() => void state.copyLastWeek(false)}
                 onCopyWeekWithProgression={() => void state.copyLastWeek(true)}
@@ -360,6 +392,13 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
         </div>
       </div>
 
+      <TemplateApplyDialog
+        open={pendingApply !== null}
+        templateName={pendingApply?.name ?? ''}
+        onCancel={() => setPendingApply(null)}
+        onAppend={() => confirmApply('append')}
+        onOverride={() => confirmApply('override')}
+      />
       <WorkoutLeaveDialog blocker={blocker} />
     </DragDropProvider>
   );
