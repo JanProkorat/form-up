@@ -3570,6 +3570,113 @@
       }
     }
   },
+  "trainingTemplates": {
+    "sidebar": "Tréninkové šablony",
+    "title": "Tréninkové šablony",
+    "subtitle": "Znovupoužitelné tréninkové plány — vytvořte jednou, přiřaďte kterémukoli klientovi",
+    "searchPlaceholder": "Hledat šablony…",
+    "newTemplate": "Nová šablona",
+    "empty": "Zatím žádné tréninkové šablony.",
+    "emptyFiltered": "Žádná šablona neodpovídá filtrům.",
+    "clearFilters": "Zrušit filtry",
+    "loadError": "Tréninkové šablony se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "editorPlaceholder": "Editor šablon zatím není k dispozici.",
+    "filters": {
+      "goal": "Cíl",
+      "length": "Délka",
+      "lengthRange": {
+        "upTo4": "Do 4 týdnů",
+        "from5to8": "5–8 týdnů",
+        "from9to12": "9–12 týdnů",
+        "over12": "Přes 12 týdnů"
+      },
+      "daysPerWeek": "Dní v týdnu",
+      "inUse": "Používané",
+      "inUseYes": "Používané",
+      "inUseNo": "Nepoužívané"
+    },
+    "table": {
+      "template": "Šablona",
+      "goal": "Cíl",
+      "length": "Délka",
+      "daysPerWeek": "Dní / týden",
+      "avgSession": "Prům. trénink",
+      "usedBy": "Používá",
+      "edited": "Upraveno",
+      "actions": "Akce",
+      "setGoal": "+ Nastavit cíl",
+      "weeks_one": "{{count}} týden",
+      "weeks_few": "{{count}} týdny",
+      "weeks_many": "{{count}} týdne",
+      "weeks_other": "{{count}} týdnů",
+      "days_one": "{{count}} den",
+      "days_few": "{{count}} dny",
+      "days_many": "{{count}} dne",
+      "days_other": "{{count}} dnů",
+      "minutes": "{{count, number}} min"
+    },
+    "rowMenu": {
+      "label": "Akce pro {{name}}",
+      "open": "Otevřít",
+      "copy": "Kopírovat do mé knihovny",
+      "delete": "Smazat"
+    },
+    "copy": {
+      "done": "„{{name}}“ byla zkopírována do vaší knihovny.",
+      "failed": "Šablonu se nepodařilo zkopírovat."
+    },
+    "delete": {
+      "title": "Smazat tuto šablonu?",
+      "description": "„{{name}}“ bude odstraněna z vaší knihovny. Plány, které z ní již vznikly, zůstanou beze změny. Tuto akci nelze vrátit.",
+      "confirm": "Smazat šablonu",
+      "failed": "Šablonu se nepodařilo smazat."
+    },
+    "quick": {
+      "nutritionPlan": "Jídelníček",
+      "trainingPlan": "Tréninkový plán"
+    },
+    "new": {
+      "title": "Nová šablona",
+      "subtitle": "Nastavte rámec — tréninky doplníte v editoru",
+      "name": "Název",
+      "namePlaceholder": "např. Silový základ — 8 týdnů",
+      "description": "Popis",
+      "descriptionPlaceholder": "K čemu je tato šablona určená?",
+      "goal": "Cíl",
+      "goalHint": "Šablonu navrhneme klientům se stejným cílem.",
+      "goalRequired": "Vyberte cíl.",
+      "weeks": "Počet týdnů",
+      "weeksDecrease": "Méně týdnů",
+      "weeksIncrease": "Více týdnů",
+      "weeksSummary_one": "týden · {{days}} dní",
+      "weeksSummary_few": "týdny · {{days}} dní",
+      "weeksSummary_many": "týdne · {{days}} dní",
+      "weeksSummary_other": "týdnů · {{days}} dní",
+      "trainingDays": "Tréninkové dny",
+      "trainingDaysHint": "Volitelné. Ostatní dny budou v editoru dny volna; později je můžete změnit.",
+      "days": {
+        "1": "Po",
+        "2": "Út",
+        "3": "St",
+        "4": "Čt",
+        "5": "Pá",
+        "6": "So",
+        "7": "Ne"
+      },
+      "level": "Úroveň",
+      "editorHint": "V editoru poskládáte každý týden z tréninků. Délka tréninku se dopočítá z nich.",
+      "create": "Vytvořit a otevřít editor",
+      "validation": {
+        "nameRequired": "Zadejte název šablony.",
+        "nameTooLong": "Název může mít nejvýše 200 znaků.",
+        "descriptionTooLong": "Popis může mít nejvýše 2000 znaků."
+      },
+      "errors": {
+        "saveFailed": "Šablonu se nepodařilo vytvořit. Zkontrolujte pole a zkuste to znovu."
+      }
+    }
+  },
   "richTextEditor": {
     "placeholder": "Začněte psát...",
     "list": "Seznam",

@@ -82,6 +82,21 @@ describe('Sidebar entries per role', () => {
     }
   });
 
+  it('lists Training templates after Sessions for a trainer, and not for a nutritionist-only coach', async () => {
+    serveCoachShell(['Trainer']);
+    const { unmount } = renderWithProviders(<Sidebar />, { auth: { roles: ['Trainer'] } });
+
+    expect(await screen.findByRole('link', { name: 'Training templates' })).toHaveAttribute('href', '/training-templates');
+    const names = navLinkNames();
+    expect(names.indexOf('Training templates')).toBe(names.indexOf('Sessions') + 1);
+    unmount();
+
+    serveCoachShell(['Nutritionist']);
+    renderWithProviders(<Sidebar />, { auth: { roles: ['Nutritionist'] } });
+    expect(await screen.findByRole('link', { name: 'Recipes' })).toBeInTheDocument();
+    expect(navLinkNames()).not.toContain('Training templates');
+  });
+
   it('shows a nutritionist the coach entries and all four Library entries', async () => {
     serveCoachShell(['Nutritionist']);
     renderWithProviders(<Sidebar />, { auth: { roles: ['Nutritionist'] } });

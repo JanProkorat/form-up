@@ -3426,6 +3426,107 @@
       }
     }
   },
+  "trainingTemplates": {
+    "sidebar": "Training templates",
+    "title": "Training templates",
+    "subtitle": "Reusable training plans — build once, assign to any client",
+    "searchPlaceholder": "Search templates…",
+    "newTemplate": "New template",
+    "empty": "No training templates yet.",
+    "emptyFiltered": "No templates match your filters.",
+    "clearFilters": "Clear filters",
+    "loadError": "Couldn't load the training templates.",
+    "retry": "Retry",
+    "editorPlaceholder": "The template editor is not available yet.",
+    "filters": {
+      "goal": "Goal",
+      "length": "Length",
+      "lengthRange": {
+        "upTo4": "Up to 4 weeks",
+        "from5to8": "5–8 weeks",
+        "from9to12": "9–12 weeks",
+        "over12": "Over 12 weeks"
+      },
+      "daysPerWeek": "Days per week",
+      "inUse": "In use",
+      "inUseYes": "In use",
+      "inUseNo": "Not in use"
+    },
+    "table": {
+      "template": "Template",
+      "goal": "Goal",
+      "length": "Length",
+      "daysPerWeek": "Days / week",
+      "avgSession": "Avg session",
+      "usedBy": "Used by",
+      "edited": "Edited",
+      "actions": "Actions",
+      "setGoal": "+ Set goal",
+      "weeks_one": "{{count}} week",
+      "weeks_other": "{{count}} weeks",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "minutes": "{{count, number}} min"
+    },
+    "rowMenu": {
+      "label": "Actions for {{name}}",
+      "open": "Open",
+      "copy": "Copy to my library",
+      "delete": "Delete"
+    },
+    "copy": {
+      "done": "\"{{name}}\" was copied to your library.",
+      "failed": "Couldn't copy the template."
+    },
+    "delete": {
+      "title": "Delete this template?",
+      "description": "\"{{name}}\" will be removed from your library. Plans already created from it stay as they are. This cannot be undone.",
+      "confirm": "Delete template",
+      "failed": "Couldn't delete the template."
+    },
+    "quick": {
+      "nutritionPlan": "Nutrition plan",
+      "trainingPlan": "Training plan"
+    },
+    "new": {
+      "title": "New template",
+      "subtitle": "Set the frame — you'll fill the sessions in the editor",
+      "name": "Name",
+      "namePlaceholder": "e.g. Strength base — 8 weeks",
+      "description": "Description",
+      "descriptionPlaceholder": "What is this template for?",
+      "goal": "Goal",
+      "goalHint": "We suggest this template for clients with the same goal.",
+      "goalRequired": "Choose a goal.",
+      "weeks": "Number of weeks",
+      "weeksDecrease": "Fewer weeks",
+      "weeksIncrease": "More weeks",
+      "weeksSummary_one": "week · {{days}} days",
+      "weeksSummary_other": "weeks · {{days}} days",
+      "trainingDays": "Training days",
+      "trainingDaysHint": "Optional. The other days become rest days in the editor; you can change them later.",
+      "days": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      },
+      "level": "Level",
+      "editorHint": "In the editor you build every week from sessions. Time per session is worked out from them.",
+      "create": "Create & open editor",
+      "validation": {
+        "nameRequired": "Enter a name for the template.",
+        "nameTooLong": "The name can have at most 200 characters.",
+        "descriptionTooLong": "The description can have at most 2000 characters."
+      },
+      "errors": {
+        "saveFailed": "Couldn't create the template. Check the fields and try again."
+      }
+    }
+  },
   "richTextEditor": {
     "placeholder": "Start writing...",
     "list": "List",

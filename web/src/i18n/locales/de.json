@@ -3425,6 +3425,107 @@
       }
     }
   },
+  "trainingTemplates": {
+    "sidebar": "Trainingsvorlagen",
+    "title": "Trainingsvorlagen",
+    "subtitle": "Wiederverwendbare Trainingspläne — einmal erstellen, jedem Klienten zuweisen",
+    "searchPlaceholder": "Vorlagen suchen…",
+    "newTemplate": "Neue Vorlage",
+    "empty": "Noch keine Trainingsvorlagen.",
+    "emptyFiltered": "Keine Vorlage passt zu Ihren Filtern.",
+    "clearFilters": "Filter zurücksetzen",
+    "loadError": "Die Trainingsvorlagen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "editorPlaceholder": "Der Vorlagen-Editor ist noch nicht verfügbar.",
+    "filters": {
+      "goal": "Ziel",
+      "length": "Dauer",
+      "lengthRange": {
+        "upTo4": "Bis 4 Wochen",
+        "from5to8": "5–8 Wochen",
+        "from9to12": "9–12 Wochen",
+        "over12": "Über 12 Wochen"
+      },
+      "daysPerWeek": "Tage pro Woche",
+      "inUse": "In Verwendung",
+      "inUseYes": "In Verwendung",
+      "inUseNo": "Nicht in Verwendung"
+    },
+    "table": {
+      "template": "Vorlage",
+      "goal": "Ziel",
+      "length": "Dauer",
+      "daysPerWeek": "Tage / Woche",
+      "avgSession": "Ø Einheit",
+      "usedBy": "Genutzt von",
+      "edited": "Bearbeitet",
+      "actions": "Aktionen",
+      "setGoal": "+ Ziel festlegen",
+      "weeks_one": "{{count}} Woche",
+      "weeks_other": "{{count}} Wochen",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "minutes": "{{count, number}} Min."
+    },
+    "rowMenu": {
+      "label": "Aktionen für {{name}}",
+      "open": "Öffnen",
+      "copy": "In meine Bibliothek kopieren",
+      "delete": "Löschen"
+    },
+    "copy": {
+      "done": "„{{name}}“ wurde in Ihre Bibliothek kopiert.",
+      "failed": "Die Vorlage konnte nicht kopiert werden."
+    },
+    "delete": {
+      "title": "Diese Vorlage löschen?",
+      "description": "„{{name}}“ wird aus Ihrer Bibliothek entfernt. Bereits daraus erstellte Pläne bleiben unverändert. Dies kann nicht rückgängig gemacht werden.",
+      "confirm": "Vorlage löschen",
+      "failed": "Die Vorlage konnte nicht gelöscht werden."
+    },
+    "quick": {
+      "nutritionPlan": "Ernährungsplan",
+      "trainingPlan": "Trainingsplan"
+    },
+    "new": {
+      "title": "Neue Vorlage",
+      "subtitle": "Legen Sie den Rahmen fest — die Einheiten ergänzen Sie im Editor",
+      "name": "Name",
+      "namePlaceholder": "z. B. Kraftbasis — 8 Wochen",
+      "description": "Beschreibung",
+      "descriptionPlaceholder": "Wofür ist diese Vorlage gedacht?",
+      "goal": "Ziel",
+      "goalHint": "Wir schlagen diese Vorlage Klienten mit demselben Ziel vor.",
+      "goalRequired": "Wählen Sie ein Ziel.",
+      "weeks": "Anzahl der Wochen",
+      "weeksDecrease": "Weniger Wochen",
+      "weeksIncrease": "Mehr Wochen",
+      "weeksSummary_one": "Woche · {{days}} Tage",
+      "weeksSummary_other": "Wochen · {{days}} Tage",
+      "trainingDays": "Trainingstage",
+      "trainingDaysHint": "Optional. Die übrigen Tage werden im Editor zu Ruhetagen; Sie können das später ändern.",
+      "days": {
+        "1": "Mo",
+        "2": "Di",
+        "3": "Mi",
+        "4": "Do",
+        "5": "Fr",
+        "6": "Sa",
+        "7": "So"
+      },
+      "level": "Niveau",
+      "editorHint": "Im Editor bauen Sie jede Woche aus Einheiten auf. Die Dauer pro Einheit wird daraus berechnet.",
+      "create": "Erstellen und Editor öffnen",
+      "validation": {
+        "nameRequired": "Geben Sie einen Namen für die Vorlage ein.",
+        "nameTooLong": "Der Name darf höchstens 200 Zeichen haben.",
+        "descriptionTooLong": "Die Beschreibung darf höchstens 2000 Zeichen haben."
+      },
+      "errors": {
+        "saveFailed": "Die Vorlage konnte nicht erstellt werden. Prüfen Sie die Felder und versuchen Sie es erneut."
+      }
+    }
+  },
   "richTextEditor": {
     "placeholder": "Beginnen Sie zu schreiben...",
     "list": "Liste",

@@ -270,7 +270,7 @@ describe('Clients at a glance', () => {
 });
 
 describe('Quick actions', () => {
-  it('opens the invite drawer, the form dialog and the plan template sheet, and goes to the inbox', async () => {
+  it('opens the invite drawer and the form dialog, and goes to the inbox', async () => {
     serveCoachOverview();
     const { user, router } = renderCoachOverview();
 
@@ -285,23 +285,44 @@ describe('Quick actions', () => {
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    await user.click(within(quick).getByRole('button', { name: 'New plan' }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-
     await user.click(within(quick).getByRole('button', { name: 'Open inbox' }));
     expect(router.state.location.pathname).toBe('/inbox');
   });
 
-  it('gives a trainer-only coach no New plan button', async () => {
-    serveCoachOverview({ coachRoles: ['Trainer'] });
-    renderCoachOverview('en', ['Trainer']);
+  it('opens the nutrition plan template sheet straight from New plan for a nutritionist-only coach', async () => {
+    serveCoachOverview({ coachRoles: ['Nutritionist'] });
+    const { user } = renderCoachOverview('en', ['Nutritionist']);
 
+    await user.click(await within(region('Quick actions')).findByRole('button', { name: 'New plan' }));
+
+    expect(await screen.findByText(/you'll fill the meals in the editor/)).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+  });
+
+  it('opens the New training template drawer straight from New plan for a trainer-only coach', async () => {
+    serveCoachOverview({ coachRoles: ['Trainer'] });
+    const { user } = renderCoachOverview('en', ['Trainer']);
+
+    await user.click(await within(region('Quick actions')).findByRole('button', { name: 'New plan' }));
+
+    expect(await screen.findByText(/you'll fill the sessions in the editor/)).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+  });
+
+  it('lets a coach with both roles choose between a nutrition plan and a training plan', async () => {
+    serveCoachOverview();
+    const { user } = renderCoachOverview();
     const quick = region('Quick actions');
-    expect(within(quick).getByRole('button', { name: 'Invite client' })).toBeInTheDocument();
-    await within(quick).findByRole('button', { name: 'New form' });
-    expect(within(quick).queryByRole('button', { name: 'New plan' })).not.toBeInTheDocument();
+
+    await user.click(await within(quick).findByRole('button', { name: 'New plan' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Nutrition plan' }));
+    expect(await screen.findByText(/you'll fill the meals in the editor/)).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(within(quick).getByRole('button', { name: 'New plan' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Training plan' }));
+    expect(await screen.findByText(/you'll fill the sessions in the editor/)).toBeInTheDocument();
   });
 });
 
