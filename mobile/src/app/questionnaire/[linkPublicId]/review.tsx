@@ -4,11 +4,12 @@ import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { useFill } from '@/components/questionnaire/FillContext';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
 import { ReviewCard } from '@/components/questionnaire/ReviewCard';
+import { countAnswered } from '@/components/questionnaire/fillModel';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -21,6 +22,9 @@ export default function QuestionnaireReviewScreen() {
   const fill = useFill();
   const { failure, leave } = fill;
   const name = fill.coachFirstName || t('questionnaireFill.coachFallback');
+  const questionCount = fill.steps.reduce((count, step) => count + step.questions.length, 0);
+  const answered = countAnswered(fill.steps, fill.drafts);
+  const sections = fill.steps.some((step) => step.type === 'section');
 
   // The form is gone or already sent: say so, then leave. Answers cannot be kept in either case.
   useEffect(() => {
@@ -51,31 +55,34 @@ export default function QuestionnaireReviewScreen() {
       header={{
         onBack: () => router.back(),
         onClose: fill.requestClose,
-        progress: { label: t('questionnaireFill.review.progress'), fraction: 1 },
+        title: t('questionnaireFill.review.progress'),
+        ...(fill.steps.length > 0 && {
+          segments: {
+            total: fill.steps.length,
+            filled: fill.steps.length,
+            label: t('questionnaireFill.review.progress'),
+          },
+        }),
       }}
       footer={
         <>
           {inlineError ? (
-            <Text variant="label" color="error" accessibilityRole="alert" style={styles.note}>
+            <Text variant="mixSub" color="redI" accessibilityRole="alert" style={styles.note}>
               {inlineError}
             </Text>
           ) : (
-            <Text variant="label" color="muted" style={styles.note}>
+            <Text variant="mixSub" color="mu" style={styles.note}>
               {t('questionnaireFill.review.note', { name })}
             </Text>
           )}
           <Button
+            size="full"
             label={fill.sending ? t('questionnaireFill.sending') : t('questionnaireFill.send', { name })}
             onPress={send}
             disabled={fill.blocked || fill.sending}
             icon={
               fill.sending ? undefined : (
-                <SymbolView
-                  name="arrow.up"
-                  weight="semibold"
-                  tintColor={theme.colors.onPrimary}
-                  size={theme.sizes.stepGlyph}
-                />
+                <SymbolView name="paperplane" weight="semibold" tintColor={theme.colors.onAct} size={theme.sizes.rowGlyph} />
               )
             }
           />
@@ -83,27 +90,50 @@ export default function QuestionnaireReviewScreen() {
       }
     >
       <View style={styles.heading}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="mixH1" accessibilityRole="header">
           {t('questionnaireFill.review.title')}
         </Text>
-        <Text variant="bodyLarge" color="muted">
+        <Text variant="mixBody" color="mu">
+          <Text variant="mixBodyStrong" color="done">
+            {t('questionnaireFill.review.answered', { answered, total: questionCount })}
+          </Text>{' '}
           {t('questionnaireFill.review.subtitle')}
         </Text>
       </View>
       <View style={styles.cards}>
-        {fill.steps.map((step, index) => (
+        {sections ? (
+          fill.steps.map((step, index) => (
+            <ReviewCard
+              key={step.key}
+              step={step}
+              drafts={fill.drafts}
+              onEdit={() =>
+                router.push({
+                  pathname: '/questionnaire/[linkPublicId]/step/[step]',
+                  params: { linkPublicId: fill.linkPublicId, step: String(index + 1), edit: '1' },
+                })
+              }
+            />
+          ))
+        ) : (
+          // A form without sections is one card titled with the form; Edit starts again from the first question.
           <ReviewCard
-            key={step.key}
-            step={step}
+            step={{
+              key: 'all',
+              type: 'section',
+              title: fill.title || t('questionnaireFill.intro.allQuestions'),
+              description: null,
+              questions: fill.steps.flatMap((step) => step.questions),
+            }}
             drafts={fill.drafts}
             onEdit={() =>
               router.push({
                 pathname: '/questionnaire/[linkPublicId]/step/[step]',
-                params: { linkPublicId: fill.linkPublicId, step: String(index + 1), edit: '1' },
+                params: { linkPublicId: fill.linkPublicId, step: '1' },
               })
             }
           />
-        ))}
+        )}
       </View>
     </FlowFrame>
   );
@@ -112,10 +142,10 @@ export default function QuestionnaireReviewScreen() {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     heading: {
-      gap: theme.spacing.xxs,
+      gap: theme.spacing.snug,
     },
     cards: {
-      gap: theme.spacing.lg,
+      gap: theme.spacing.md,
     },
     note: {
       textAlign: 'center',

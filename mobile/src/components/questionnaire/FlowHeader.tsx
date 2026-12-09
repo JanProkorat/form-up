@@ -1,134 +1,131 @@
-import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
-import { BackButton } from '@/components/BackButton';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 type FlowHeaderProps = {
-  /** Omit on the first screen: the slot stays empty so the layout does not shift. */
+  /** Round back button on the left. With `onClose` as well, the close button moves to the right. */
   onBack?: () => void;
-  /** Omit for a header with a back button only: the right slot stays empty so the title stays centred. */
+  /** Round close button; on the left when there is no back button. */
   onClose?: () => void;
-  /** Omit on Intro and Sent: only the close button shows. */
-  progress?: { label: string; fraction: number };
-  /** A centred screen title in place of the progress. */
-  title?: string;
-  /** Custom content for the centre, in place of the progress or title. */
-  center?: ReactNode;
+  /** The screen title, always beside the button in the big condensed type: a header is never a lone button. */
+  title: string;
+  /** "2 / 4" on the right; `label` adds a word before the number ("Day"). `accessibilityLabel` reads it out whole. */
+  counter?: { current: number; total: number; label?: string; accessibilityLabel: string };
+  /** Segmented progress bar under the row. */
+  segments?: { total: number; filled: number; label: string };
 };
 
-/** Back button, progress label with a thin bar or a centred title, and the close button. */
-export function FlowHeader({ onBack, onClose, progress, title, center }: FlowHeaderProps) {
+/** Header of the flow screens: round buttons, an optional title or counter, and an optional segmented progress bar. */
+export function FlowHeader({ onBack, onClose, title, counter, segments }: FlowHeaderProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const tint = theme.scheme === 'dark' ? 'systemThinMaterialDark' : 'systemThinMaterialLight';
+  const left = onBack ? 'back' : onClose ? 'close' : null;
+  const rightClose = Boolean(onBack && onClose);
+
+  const button = (kind: 'back' | 'close') => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={kind === 'back' ? t('questionnaireFill.back') : t('questionnaireFill.close')}
+      onPress={kind === 'back' ? onBack : onClose}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+    >
+      <SymbolView
+        name={kind === 'back' ? 'chevron.left' : 'xmark'}
+        weight="semibold"
+        tintColor={theme.colors.ink}
+        size={theme.sizes.backIcon}
+      />
+    </Pressable>
+  );
 
   return (
-    <View style={styles.row}>
-      <View style={styles.side}>
-        {onBack ? <BackButton label={t('questionnaireFill.back')} onPress={onBack} /> : null}
-      </View>
-      <View style={styles.center}>
-        {progress ? (
-          <View
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={progress.label}
-            accessibilityValue={{ min: 0, max: 100, now: Math.round(progress.fraction * 100) }}
-            style={styles.progress}
-          >
-            <Text variant="label" color="muted">
-              {progress.label}
+    <View style={styles.root}>
+      <View style={styles.row}>
+        {left ? button(left) : null}
+        <Text variant="mixDl" accessibilityRole="header" numberOfLines={3} style={styles.title}>
+          {title}
+        </Text>
+        {rightClose ? button('close') : null}
+        {counter ? (
+          <View accessible accessibilityLabel={counter.accessibilityLabel} style={styles.counter}>
+            {counter.label ? (
+              <Text variant="mixSectionLabel" color="mu">
+                {counter.label}
+              </Text>
+            ) : null}
+            <Text variant="mixNumSmall">{String(counter.current)}</Text>
+            <Text variant="mixSectionLabel" color="mu">
+              {`/ ${counter.total}`}
             </Text>
-            <View style={styles.track}>
-              <View style={[styles.fill, { width: `${progress.fraction * 100}%` }]} />
-            </View>
           </View>
         ) : null}
-        {center}
-        {title ? (
-          <Text variant="headerTitle" accessibilityRole="header" numberOfLines={1} style={styles.title}>
-            {title}
-          </Text>
-        ) : null}
       </View>
-      <View style={styles.side}>
-        {onClose ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('questionnaireFill.close')}
-            onPress={onClose}
-            style={styles.close}
-          >
-            <BlurView intensity={theme.glass.control.intensity} tint={tint} style={styles.blur}>
-              <SymbolView
-                name="xmark"
-                weight="medium"
-                tintColor={theme.colors.ink}
-                size={theme.sizes.backIcon}
-              />
-            </BlurView>
-          </Pressable>
-        ) : null}
-      </View>
+      {segments ? (
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={segments.label}
+          accessibilityValue={{ min: 0, max: segments.total, now: segments.filled }}
+          style={styles.segments}
+        >
+          {Array.from({ length: segments.total }, (_, index) => (
+            <View key={index} style={[styles.segment, index < segments.filled && styles.segmentOn]} />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
+    root: {
+      gap: theme.spacing.lg,
+    },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      minHeight: theme.sizes.backButton,
+      gap: theme.spacing.md,
+      minHeight: theme.sizes.mixButton,
     },
-    side: {
-      width: theme.sizes.backButton,
-      alignItems: 'flex-end',
-    },
-    center: {
-      flex: 1,
-      paddingHorizontal: theme.spacing.xxxl,
-    },
-    title: {
-      textAlign: 'center',
-    },
-    progress: {
-      alignItems: 'center',
-      gap: theme.spacing.xxs,
-    },
-    track: {
-      alignSelf: 'stretch',
-      height: theme.sizes.progressBar,
-      borderRadius: theme.radii.pill,
-      overflow: 'hidden',
-      backgroundColor: theme.colors.lineStrong,
-    },
-    fill: {
-      height: '100%',
-      borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.primary,
-    },
-    close: {
-      width: theme.sizes.backButton,
-      height: theme.sizes.backButton,
-      borderRadius: theme.radii.pill,
-      boxShadow: theme.shadows.glass,
-    },
-    blur: {
-      flex: 1,
-      overflow: 'hidden',
-      alignItems: 'center',
-      justifyContent: 'center',
+    button: {
+      width: theme.sizes.mixButton,
+      height: theme.sizes.mixButton,
       borderRadius: theme.radii.pill,
       borderWidth: theme.sizes.border,
-      borderColor: theme.colors.glassBorder,
-      backgroundColor: theme.colors.glassFill,
+      borderColor: theme.colors.line,
+      backgroundColor: theme.colors.sf,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pressed: {
+      opacity: theme.opacity.pressed,
+    },
+    title: {
+      flex: 1,
+    },
+    counter: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: theme.spacing.xxs,
+    },
+    segments: {
+      flexDirection: 'row',
+      gap: theme.spacing.hair + 2,
+    },
+    segment: {
+      flex: 1,
+      height: theme.sizes.mixSegmentBar,
+      borderRadius: theme.sizes.mixSegmentBar / 2,
+      backgroundColor: theme.colors.soft,
+    },
+    // The boards fill finished sections red: red marks progress here, never an action.
+    segmentOn: {
+      backgroundColor: theme.colors.done,
     },
   });

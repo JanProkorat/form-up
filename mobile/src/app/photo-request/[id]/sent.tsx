@@ -1,15 +1,14 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { Text } from '@/components/Text';
-import { SentCard } from '@/components/photoRequest/SentCard';
 import { coachLabel } from '@/components/photoRequest/format';
 import { useBackToToday, usePhotoRequest, useRequestCoach, useRequestId } from '@/components/photoRequest/hooks';
 import { closedRoute, readPositiveInt } from '@/components/photoRequest/model';
+import { StatusHero } from '@/components/StatusHero';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { SentSummary } from '@/components/questionnaire/SentSummary';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -34,27 +33,22 @@ export default function PhotoRequestSentScreen() {
 
   return (
     <FlowFrame
-      header={{}}
+      header={{ onClose: backToToday, title: t('photoRequest.sent.title', { name }) }}
       contentStyle={styles.content}
-      footer={<Button label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
+      footer={<Button size="full" label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <View style={styles.hero}>
-        <View style={styles.seal} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.onNutrition} size={theme.sizes.heroGlyph} />
-        </View>
-        <Text variant="display" accessibilityRole="header" style={styles.centered}>
-          {t('photoRequest.sent.title', { name })}
-        </Text>
-        <Text variant="bodyLarge" color="muted" style={styles.centered}>
-          {t('photoRequest.sent.body', { name })}
-        </Text>
-      </View>
-      <SentCard
+      <StatusHero
+        tone="done"
+        symbol="checkmark"
+        body={t('photoRequest.sent.body', { name })}
+      />
+      <SentSummary
+        symbol="photo.badge.plus"
+        tone="neutral"
         title={t('photoRequest.sent.cardTitle')}
         meta={t('photoRequest.sent.cardMeta', { count, time })}
-        actionLabel={t('photoRequest.sent.view')}
-        onPress={() => router.push('/profile/photos')}
+        action={{ label: t('photoRequest.sent.view'), onPress: () => router.push('/profile/photos') }}
       />
     </FlowFrame>
   );
@@ -66,20 +60,5 @@ const makeStyles = (theme: Theme) =>
       flexGrow: 1,
       justifyContent: 'center',
       gap: theme.spacing.huge,
-    },
-    hero: {
-      alignItems: 'center',
-      gap: theme.spacing.md,
-    },
-    seal: {
-      width: theme.sizes.heroIcon + theme.spacing.huge,
-      height: theme.sizes.heroIcon + theme.spacing.huge,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.nutrition,
-    },
-    centered: {
-      textAlign: 'center',
     },
   });

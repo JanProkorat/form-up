@@ -8,9 +8,8 @@ import { classifyPhotoRequestError, classifyPhotoUploadError } from '@/api/photo
 import type { PhotoUploadFailureKind } from '@/api/photoRequests';
 import type { PickedPhoto, ProgressPhoto } from '@/api/photos';
 import { getErrorStatus } from '@/api/errors';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import { Text } from '@/components/Text';
+import { AddMoreButton } from '@/components/photoRequest/AddMoreButton';
 import { DayPhotoGallery } from '@/components/photoRequest/DayPhotoGallery';
 import { PhotoNoteRow } from '@/components/photoRequest/PhotoNoteRow';
 import type { PhotoRowStatus } from '@/components/photoRequest/PhotoNoteRow';
@@ -30,6 +29,7 @@ import { MAX_REQUEST_PHOTOS, pickRequestPhotos } from '@/components/photoRequest
 import type { RequestPhotoSource } from '@/components/photoRequest/pickRequestPhotos';
 import { PhotoViewer } from '@/components/photos/PhotoViewer';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { Button, Card } from '@/components/ui';
 import { useDeletePhoto } from '@/hooks/useDeletePhoto';
 import { useProfile } from '@/hooks/useProfile';
 import { usePhotos } from '@/hooks/usePhotos';
@@ -208,9 +208,9 @@ export default function PhotoRequestOnceScreen() {
   const sendLabel =
     pending.length === 0 ? t('photoRequest.once.sendNone', { name }) : t('photoRequest.once.send', { count: pending.length, name });
   const addIcon = picking ? (
-    <ActivityIndicator color={theme.colors.onPrimary} />
+    <ActivityIndicator color={theme.colors.onAct} />
   ) : (
-    <SymbolView name="photo.badge.plus" weight="medium" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
+    <SymbolView name="photo.badge.plus" weight="medium" tintColor={theme.colors.onAct} size={theme.sizes.rowGlyph} />
   );
   // Picked photos, or photos already on the request, make the footer Send; with neither it adds the first photos.
   const footerSends = canSend;
@@ -219,92 +219,86 @@ export default function PhotoRequestOnceScreen() {
     <>
       <FlowFrame
         header={{ onBack: leave, title: t('photoRequest.once.title') }}
-        contentStyle={styles.content}
         footer={
           <>
             {notice ? (
-              <Text variant="label" color="error" accessibilityRole="alert" style={styles.centered}>
+              <Text variant="mixSub" color="redI" accessibilityRole="alert" style={styles.centered}>
                 {notice}
               </Text>
             ) : null}
             {footerSends ? (
               <Button
+                size="full"
                 label={sending ? t('photoRequest.once.sending') : sendLabel}
                 onPress={() => void send()}
                 disabled={busy || !canSend}
                 icon={
                   sending ? (
-                    <ActivityIndicator color={theme.colors.onPrimary} />
+                    <ActivityIndicator color={theme.colors.onAct} />
                   ) : (
-                    <SymbolView name="arrow.up" weight="semibold" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
+                    <SymbolView name="paperplane" weight="semibold" tintColor={theme.colors.onAct} size={theme.sizes.rowGlyph} />
                   )
                 }
               />
             ) : (
-              <Button label={t('photoRequest.actions.addPhotos')} onPress={askSource} disabled={busy} icon={addIcon} />
+              <Button size="full" label={t('photoRequest.actions.addPhotos')} onPress={askSource} disabled={busy} icon={addIcon} />
             )}
           </>
         }
       >
         {message ? (
-          <Card style={styles.note}>
-            <Text variant="captionStrong" color="muted">
+          <Card padded style={styles.note}>
+            <Text variant="mixSectionLabel" color="mu">
               {t('photoRequest.note', { name })}
             </Text>
-            <Text variant="body" color="ink2">
-              {message}
-            </Text>
+            <Text variant="mixCardTitle">{message}</Text>
           </Card>
         ) : null}
-        <Card style={styles.photos}>
-          <View style={styles.heading}>
-            <Text variant="subtitle" accessibilityRole="header">
-              {t('photoRequest.once.yourPhotos')}
+        <View style={styles.heading}>
+          <Text variant="mixSectionLabel" color="mu" accessibilityRole="header">
+            {t('photoRequest.once.yourPhotos')}
+          </Text>
+          {rows.length > 0 ? (
+            <Text variant="mixSectionLabel" color="done">
+              {t('photoRequest.once.added', { count: rows.length })}
             </Text>
-            {rows.length > 0 ? (
-              <Text variant="caption" color="muted">
-                {t('photoRequest.once.added', { count: rows.length })}
-              </Text>
-            ) : null}
+          ) : null}
+        </View>
+        {rows.length === 0 ? (
+          <Text variant="mixBody" color="mu">
+            {t('photoRequest.once.empty', { name })}
+          </Text>
+        ) : (
+          <View style={styles.grid}>
+            {rows.map((row, index) => (
+              <PhotoNoteRow
+                key={row.key}
+                uri={row.photo.uri}
+                position={index + 1}
+                name={name}
+                note={row.note}
+                onChangeNote={(note) => patchRow(row.key, { note })}
+                onRemove={row.status === 'done' ? undefined : () => setRows((list) => list.filter((item) => item.key !== row.key))}
+                status={row.status}
+                error={row.failure ? t(`photoRequest.once.errors.${row.failure}`) : undefined}
+                editable={!sending}
+              />
+            ))}
           </View>
-          {rows.length === 0 ? (
-            <Text variant="body" color="muted">
-              {t('photoRequest.once.empty', { name })}
-            </Text>
-          ) : (
-            <View>
-              {rows.map((row, index) => (
-                <View key={row.key} style={index > 0 ? styles.divider : undefined}>
-                  <PhotoNoteRow
-                    uri={row.photo.uri}
-                    position={index + 1}
-                    name={name}
-                    note={row.note}
-                    onChangeNote={(note) => patchRow(row.key, { note })}
-                    onRemove={row.status === 'done' ? undefined : () => setRows((list) => list.filter((item) => item.key !== row.key))}
-                    status={row.status}
-                    error={row.failure ? t(`photoRequest.once.errors.${row.failure}`) : undefined}
-                    editable={!sending}
-                  />
-                </View>
-              ))}
-            </View>
-          )}
-          {/* With nothing picked and nothing sent the footer adds the first photos; otherwise the card does. */}
-          {full || !footerSends ? null : (
-            <Button
-              label={t('photoRequest.once.addMore')}
-              onPress={askSource}
-              disabled={busy}
-              size="small"
-              style={styles.addMore}
-              icon={addIcon}
-            />
-          )}
-        </Card>
+        )}
+        {/* With nothing picked and nothing sent the footer adds the first photos; otherwise this button does. */}
+        {full || !footerSends ? null : (
+          <AddMoreButton label={t('photoRequest.once.addMore')} busy={picking} disabled={busy} onPress={askSource} />
+        )}
+        <View style={styles.private}>
+          <SymbolView name="lock" tintColor={theme.colors.mu} size={theme.sizes.rowGlyph} />
+          <Text variant="mixBody" color="mu">
+            {t('photoRequest.once.private', { name })}
+          </Text>
+        </View>
         {sentRows.length > 0 ? (
           <View style={styles.sent}>
-            <Text variant="caption" color="muted">
+            <Text variant="mixSectionLabel" color="mu">
               {t('photoRequest.once.alreadySent')}
             </Text>
             <DayPhotoGallery photos={sentRows} onOpen={(photo) => setViewerId(photo.id)} />
@@ -326,33 +320,27 @@ export default function PhotoRequestOnceScreen() {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    content: {
-      gap: theme.spacing.xl,
-    },
     note: {
       gap: theme.spacing.xxs,
-      paddingVertical: theme.spacing.md,
-      paddingHorizontal: theme.spacing.roomy,
-    },
-    photos: {
-      gap: theme.spacing.md,
-      paddingVertical: theme.spacing.md,
-      paddingHorizontal: theme.spacing.roomy,
     },
     heading: {
       flexDirection: 'row',
       alignItems: 'baseline',
       justifyContent: 'space-between',
     },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      rowGap: theme.spacing.md,
+    },
+    private: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+    },
     sent: {
       gap: theme.spacing.md,
-    },
-    divider: {
-      borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.line,
-    },
-    addMore: {
-      alignSelf: 'center',
     },
     centered: {
       textAlign: 'center',

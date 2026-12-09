@@ -1091,6 +1091,50 @@
       "body": "Dieses Profil ist nicht mehr verfügbar."
     }
   },
+  "requests": {
+    "title": "Offen",
+    "back": "Zurück",
+    "count_one": "{{count}} Aufgabe",
+    "count_other": "{{count}} Aufgaben",
+    "loading": "Wird geladen",
+    "error": "Ihre Aufgaben konnten nicht geladen werden. Tippen Sie, um es erneut zu versuchen.",
+    "empty": "Im Moment ist nichts zu tun.",
+    "doneLately": "Kürzlich erledigt",
+    "doneLatelyCount_one": "{{count}} kürzlich erledigt",
+    "doneLatelyCount_other": "{{count}} kürzlich erledigt",
+    "kind": {
+      "checkIn": "Check-in",
+      "form": "Formular",
+      "photos": "Fotos",
+      "payment": "Zahlung",
+      "invite": "Einladung",
+      "proposal": "Neues Paket",
+      "weight": "Gewicht"
+    },
+    "by": "bis {{when}}",
+    "byDate": "bis {{date}}",
+    "progress": "{{done}} / {{total}}",
+    "questions_one": "{{count}} Frage",
+    "questions_other": "{{count}} Fragen",
+    "dayOf": "Tag {{day}} / {{total}}",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "everyDay": "Jeden Tag",
+    "once": "Einmal",
+    "overdue": "Überfällig",
+    "daysLeft_one": "noch {{count}} Tag",
+    "daysLeft_other": "noch {{count}} Tage",
+    "weightSub": "Diese Woche nicht eingetragen",
+    "actions": {
+      "fillIn": "Ausfüllen",
+      "start": "Starten",
+      "goOn": "Weitermachen",
+      "add": "Hinzufügen",
+      "view": "Ansehen",
+      "pay": "Zahlen",
+      "log": "Eintragen"
+    }
+  },
   "requestSheet": {
     "title": "Anfrage an {{name}}",
     "subtitle": "Stellen Sie sich in ein, zwei Sätzen vor.",
@@ -2327,6 +2371,7 @@
     "loading": "Fragen werden geladen",
     "retry": "Erneut versuchen",
     "start": "Starten",
+    "next": "Weiter",
     "continue": "Weiter",
     "reviewAnswers": "Antworten prüfen",
     "backToReview": "Zurück zur Übersicht",
@@ -2370,6 +2415,7 @@
     "review": {
       "progress": "Übersicht",
       "title": "Prüfen Sie Ihre Antworten",
+      "answered": "{{answered}} von {{total}} beantwortet.",
       "subtitle": "Nichts wird gesendet, bis Sie es bestätigen.",
       "note": "Nach dem Senden sieht {{name}} Ihre Antworten und Sie können sie nicht mehr ändern."
     },
@@ -2501,9 +2547,10 @@
       "empty": "Fügen Sie die Fotos hinzu, um die {{name}} bittet. Zu jedem können Sie eine Notiz schreiben.",
       "addMore": "Weitere Fotos hinzufügen",
       "alreadySent": "Bereits gesendet",
+      "private": "Nur Sie und {{name}} sehen diese Fotos.",
       "noteLabel": "Notiz",
       "optional": "(optional)",
-      "notePlaceholder": "Was soll {{name}} auffallen?",
+      "notePlaceholder": "Notiz für {{name}}",
       "photoLabel": "Foto {{position}}",
       "removeLabel": "Foto {{position}} entfernen",
       "uploaded": "Foto {{position}} gesendet",
@@ -2532,6 +2579,7 @@
     },
     "daily": {
       "title": "Fortschrittsfotos",
+      "dayLabel": "Tag",
       "dayOf": "Tag {{day}} von {{total}}",
       "sentDays_one": "{{count}} Tag gesendet",
       "sentDays_other": "{{count}} Tage gesendet",

@@ -32,20 +32,20 @@ export function QuestionField({ question, draft, onChange, showLabel = true }: Q
     <View style={styles.root}>
       {showLabel ? (
         <View style={styles.labelRow}>
-          <Text variant="bodyStrong" style={styles.label}>
+          <Text variant="mixSubStrong" color="mu" style={styles.label}>
             {question.label}
           </Text>
-          <Text variant="label" color="muted">
+          <Text variant="mixSub" color="mu">
             {hint}
           </Text>
         </View>
       ) : (
-        <Text variant="label" color="muted">
+        <Text variant="mixSub" color="mu">
           {hint}
         </Text>
       )}
       {showLabel && question.helper ? (
-        <Text variant="bodySmall" color="muted">
+        <Text variant="mixSub" color="mu">
           {question.helper}
         </Text>
       ) : null}
@@ -75,7 +75,7 @@ function Control(props: FieldProps) {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
-      gap: theme.spacing.sm,
+      gap: theme.spacing.snug,
     },
     labelRow: {
       flexDirection: 'row',

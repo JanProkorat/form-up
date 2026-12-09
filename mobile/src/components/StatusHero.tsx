@@ -9,9 +9,9 @@ import type { Theme } from '@/theme';
 
 type StatusHeroProps = {
   symbol: SFSymbol;
-  /** `tint` is the brand-red tile; `done` is the solid red tile with a white glyph. */
-  tone?: 'tint' | 'done';
-  title: string;
+  /** `tint` is the brand-red tile; `done` is the solid red tile with a white glyph; `quiet` a soft circle with a muted glyph. */
+  tone?: 'tint' | 'done' | 'quiet';
+  title?: string;
   /** Text under the title; a string is styled as the muted paragraph, a node is rendered as given. */
   body?: ReactNode;
 };
@@ -24,7 +24,9 @@ export function StatusHero({ symbol, tone = 'tint', title, body }: StatusHeroPro
   const look =
     tone === 'done'
       ? { background: colors.done, glyph: colors.onAccent }
-      : { background: colors.rT, glyph: colors.rI };
+      : tone === 'quiet'
+        ? { background: colors.soft, glyph: colors.mu }
+        : { background: colors.rT, glyph: colors.rI };
 
   return (
     <View style={styles.hero}>
@@ -35,9 +37,11 @@ export function StatusHero({ symbol, tone = 'tint', title, body }: StatusHeroPro
       >
         <SymbolView name={symbol} weight="semibold" tintColor={look.glyph} size={theme.sizes.heroGlyph} />
       </View>
-      <Text variant="mixH1" accessibilityRole="header" style={styles.centered}>
-        {title}
-      </Text>
+      {title ? (
+        <Text variant="mixH1" accessibilityRole="header" style={styles.centered}>
+          {title}
+        </Text>
+      ) : null}
       {typeof body === 'string' ? (
         <Text variant="mixBody" color="mu" style={styles.centered}>
           {body}
