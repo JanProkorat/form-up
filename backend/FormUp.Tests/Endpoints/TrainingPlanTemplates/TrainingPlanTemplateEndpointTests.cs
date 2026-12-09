@@ -305,6 +305,31 @@ public class TrainingPlanTemplateEndpointTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task Search_ByTemplateOnlyGoal_ReturnsCreatedTemplate()
+    {
+        var (owner, _) = await RegisterAsync("Trainer", "owner-search-goal");
+
+        var created = await owner.PostAsJsonAsync("/training/plan-templates", new
+        {
+            Name = "Strength block",
+            WeekCount = 1,
+            Goal = "Strength"
+        });
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        var createdBody = await created.Content.ReadFromJsonAsync<TemplateSummaryDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var response = await owner.GetAsync("/training/plan-templates?goal=Strength&pageSize=100");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var result = await response.Content.ReadFromJsonAsync<SearchResponseDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        result!.Templates.Select(t => t.TemplateId).Should().Contain(createdBody!.TemplateId);
+        var persisted = await FetchTemplateAsync(createdBody.TemplateId);
+        persisted!.Goal.Should().Be(TrainingTemplateGoal.Strength);
+    }
+
+    [Fact]
     public async Task CreateTemplate_WithWeekCount_ServerComputesWeekCount()
     {
         var (owner, _) = await RegisterAsync("Trainer", "owner-create-weekcount");

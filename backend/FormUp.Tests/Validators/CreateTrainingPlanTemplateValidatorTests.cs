@@ -114,6 +114,30 @@ public class CreateTrainingPlanTemplateValidatorTests
     }
 
     [Fact]
+    public void Validate_TemplateOnlyGoal_Passes()
+    {
+        var result = _validator.TestValidate(new CreateTrainingPlanTemplateRequest
+        {
+            Name = "Strength block",
+            Goal = TrainingTemplateGoal.Strength
+        });
+
+        result.ShouldNotHaveValidationErrorFor(x => x.Goal);
+    }
+
+    [Fact]
+    public void Validate_UndefinedGoal_Fails()
+    {
+        var result = _validator.TestValidate(new CreateTrainingPlanTemplateRequest
+        {
+            Name = "Bad goal",
+            Goal = (TrainingTemplateGoal)99
+        });
+
+        result.ShouldHaveValidationErrorFor(x => x.Goal).WithErrorCode(ErrorCodes.OutOfRange);
+    }
+
+    [Fact]
     public void Validate_SessionEmomWithValidWodConfig_Passes()
     {
         var week = BuildValidWeek();

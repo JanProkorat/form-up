@@ -27,7 +27,7 @@ public class UpdateTrainingPlanTemplateRequest
     /// <summary>
     /// Updated primary fitness goal.
     /// </summary>
-    public PrimaryGoal? Goal { get; set; }
+    public TrainingTemplateGoal? Goal { get; set; }
 
     /// <summary>
     /// Updated difficulty level.

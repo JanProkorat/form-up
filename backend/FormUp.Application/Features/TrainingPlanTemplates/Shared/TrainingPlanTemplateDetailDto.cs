@@ -27,7 +27,7 @@ public class TrainingPlanTemplateDetailDto
     /// <summary>
     /// Primary fitness goal this template targets.
     /// </summary>
-    public PrimaryGoal? Goal { get; set; }
+    public TrainingTemplateGoal? Goal { get; set; }
 
     /// <summary>
     /// Difficulty level this template targets.

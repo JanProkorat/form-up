@@ -22,7 +22,7 @@ public class CreateTrainingPlanTemplateRequest
     /// <summary>
     /// Optional primary fitness goal this template targets.
     /// </summary>
-    public PrimaryGoal? Goal { get; set; }
+    public TrainingTemplateGoal? Goal { get; set; }
 
     /// <summary>
     /// Optional difficulty level this template targets.
