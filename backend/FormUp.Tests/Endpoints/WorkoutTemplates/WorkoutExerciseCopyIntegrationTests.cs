@@ -147,6 +147,82 @@ public class WorkoutExerciseCopyIntegrationTests(FitnessApiFactory factory)
             .Should().Be(before);
     }
 
+    // Makes a session of the trainer hold the copy, the state a retry finds after a first save was cut short.
+    private async Task HoldCopyInSessionAsync(Guid ownerId, WorkoutExerciseCopy copy)
+    {
+        var session = await WorkoutFixtures.InsertSessionAsync(
+            Mongo, ownerId, LibraryVisibility.Private, blockExerciseIds: [copy.CopyId], ct: Ct);
+        await Mongo.SessionTemplates.UpdateOneAsync(
+            t => t.ExternalId == session.ExternalId,
+            Builders<SessionTemplate>.Update
+                .Set(t => t.ExerciseCopies, [copy])
+                .Set(t => t.Attention, [new SessionAttentionNote { Reason = SessionAttentionReason.ExerciseCopied, CopyId = copy.CopyId }]),
+            cancellationToken: Ct);
+    }
+
+    [Fact]
+    public async Task Save_RetriedWhileASessionStillHoldsTheCopy_ReusesTheExerciseAndRelinksTheSession()
+    {
+        var scenario = await CopiedScenarioAsync();
+        var copy = (await LoadWorkoutAsync(scenario.WorkoutId)).ExerciseCopies.Single();
+        var first = await scenario.Coach.Http.PostAsJsonAsync($"/exercises/workout-copies/{scenario.CopyId}/save", new { }, Ct);
+        first.StatusCode.Should().Be(HttpStatusCode.OK);
+        var firstId = (await first.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("exercise").GetProperty("exerciseId").GetGuid();
+        await HoldCopyInSessionAsync(scenario.Coach.UserId, copy);
+
+        var retry = await scenario.Coach.Http.PostAsJsonAsync($"/exercises/workout-copies/{scenario.CopyId}/save", new { }, Ct);
+
+        retry.StatusCode.Should().Be(HttpStatusCode.OK);
+        var json = await retry.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        json.GetProperty("exercise").GetProperty("exerciseId").GetGuid().Should().Be(firstId);
+        var sessionId = json.GetProperty("sessionIds").EnumerateArray().Single().GetGuid();
+        var session = await Mongo.SessionTemplates.Find(t => t.ExternalId == sessionId).SingleAsync(Ct);
+        session.ExerciseCopies.Should().BeEmpty();
+        session.Workouts.Single().Exercises.Single().ExerciseExternalId.Should().Be(firstId);
+        (await Mongo.Exercises.CountDocumentsAsync(
+            e => e.TrainerId == scenario.Coach.UserId && e.Name == "Copied press", cancellationToken: Ct))
+            .Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Save_RetriedAfterTheReusedExerciseWasDeleted_CreatesAFreshExercise()
+    {
+        var scenario = await CopiedScenarioAsync();
+        var copy = (await LoadWorkoutAsync(scenario.WorkoutId)).ExerciseCopies.Single();
+        var first = await scenario.Coach.Http.PostAsJsonAsync($"/exercises/workout-copies/{scenario.CopyId}/save", new { }, Ct);
+        var firstId = (await first.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("exercise").GetProperty("exerciseId").GetGuid();
+        await Mongo.Exercises.UpdateOneAsync(
+            e => e.ExternalId == firstId, Builders<Exercise>.Update.Set(e => e.IsActive, false), cancellationToken: Ct);
+        await HoldCopyInSessionAsync(scenario.Coach.UserId, copy);
+
+        var retry = await scenario.Coach.Http.PostAsJsonAsync($"/exercises/workout-copies/{scenario.CopyId}/save", new { }, Ct);
+
+        retry.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await retry.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("exercise").GetProperty("exerciseId").GetGuid().Should().NotBe(firstId);
+    }
+
+    [Fact]
+    public async Task Save_SameCopyIdHeldByTwoCoaches_CreatesOneExercisePerCoach()
+    {
+        var scenario = await CopiedScenarioAsync();
+        var copy = (await LoadWorkoutAsync(scenario.WorkoutId)).ExerciseCopies.Single();
+        var second = await TestActors.Trainer(factory).CreateAsync(Ct);
+        await HoldCopyInSessionAsync(second.UserId, copy);
+
+        var a = await scenario.Coach.Http.PostAsJsonAsync($"/exercises/workout-copies/{scenario.CopyId}/save", new { }, Ct);
+        var b = await second.Http.PostAsJsonAsync($"/exercises/workout-copies/{scenario.CopyId}/save", new { }, Ct);
+
+        a.StatusCode.Should().Be(HttpStatusCode.OK);
+        b.StatusCode.Should().Be(HttpStatusCode.OK);
+        var idA = (await a.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("exercise").GetProperty("exerciseId").GetGuid();
+        var idB = (await b.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("exercise").GetProperty("exerciseId").GetGuid();
+        idA.Should().NotBe(idB);
+        (await Mongo.Exercises.Find(e => e.ExternalId == idB).SingleAsync(Ct)).TrainerId.Should().Be(second.UserId);
+    }
+
     [Fact]
     public async Task Save_UnknownCopyOrAnotherCoachsCopy_Returns404()
     {
