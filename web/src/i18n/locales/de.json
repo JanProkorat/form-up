@@ -3436,7 +3436,118 @@
     "clearFilters": "Filter zurücksetzen",
     "loadError": "Die Trainingsvorlagen konnten nicht geladen werden.",
     "retry": "Erneut versuchen",
-    "editorPlaceholder": "Der Vorlagen-Editor ist noch nicht verfügbar.",
+    "editor": {
+      "back": "Zurück zu den Trainingsvorlagen",
+      "loadError": "Diese Vorlage konnte nicht geladen werden.",
+      "notFound": {
+        "title": "Vorlage nicht gefunden",
+        "body": "Sie wurde möglicherweise gelöscht oder nicht mit Ihnen geteilt."
+      },
+      "readOnly": "Dies ist die Vorlage eines anderen Trainers. Sie können sie ansehen, ändern kann sie aber nur der Autor. Kopieren Sie sie aus der Liste in Ihre Bibliothek, um Ihre eigene Version zu bearbeiten.",
+      "header": {
+        "untitled": "Vorlage ohne Namen",
+        "undo": "Rückgängig",
+        "redo": "Wiederholen",
+        "save": "Speichern"
+      },
+      "status": {
+        "saving": "Speichern…",
+        "unsaved": "Ungespeicherte Änderungen",
+        "saved": "Gespeichert"
+      },
+      "view": {
+        "label": "Editor-Ansicht",
+        "program": "Programm",
+        "session": "Einheit"
+      },
+      "days": {
+        "1": "Mo",
+        "2": "Di",
+        "3": "Mi",
+        "4": "Do",
+        "5": "Fr",
+        "6": "Sa",
+        "7": "So"
+      },
+      "panel": {
+        "tabs": "Seitenleiste",
+        "info": "Vorlageninfo",
+        "library": "Bibliothek",
+        "collapse": "Leiste einklappen",
+        "expand": "Leiste ausklappen",
+        "open": "{{name}} öffnen"
+      },
+      "info": {
+        "placeholder": "Hier bearbeiten Sie Name, Ziel und Trainingstage der Vorlage."
+      },
+      "library": {
+        "tabs": "Bibliothek",
+        "sessions": "Einheiten",
+        "workouts": "Workouts",
+        "exercises": "Übungen",
+        "templates": "Vorlagen",
+        "searchSessions": "Einheiten suchen…",
+        "searchWorkouts": "Workouts suchen…",
+        "searchTemplates": "Vorlagen suchen…",
+        "sessionsHint": "Auf einen Tag ziehen oder + drücken, dann wird der nächste freie Tag genutzt. Ein Tag kann mehrere Einheiten enthalten.",
+        "workoutsHint": "Auf einen Tag ziehen, um eine neue Einheit damit zu starten, oder auf eine Einheit, um es als weiteren Block hinzuzufügen.",
+        "exercisesHint": "Übungen gehören in ein Workout oder eine Einheit. Öffnen Sie eine Einheit, um sie dort hinzuzufügen.",
+        "templatesHint": "Auf eine Woche ziehen, um die Wochen dieser Vorlage zu kopieren.",
+        "emptySessions": "Keine Einheiten.",
+        "emptyTemplates": "Keine weiteren Vorlagen.",
+        "loadError": "Die Liste konnte nicht geladen werden.",
+        "drag": "{{name}} auf einen Tag ziehen",
+        "add": "{{name}} zum nächsten freien Tag hinzufügen",
+        "sessionMinutes": "{{count, number}} Min.",
+        "sessionBlocks_one": "{{count}} Block",
+        "sessionBlocks_other": "{{count}} Blöcke",
+        "exerciseNotHere": "Übungen lassen sich nicht zu einem Tag hinzufügen. Fügen Sie sie einer Einheit hinzu."
+      },
+      "program": {
+        "label": "Trainingsprogramm",
+        "week": "Woche {{number}}",
+        "sessions_one": "{{count}} Einheit",
+        "sessions_other": "{{count}} Einheiten",
+        "minutes": "{{count, number}} Min.",
+        "load": "{{count, number}}′",
+        "loadHeader": "Last",
+        "rest": "Ruhe",
+        "addSession": "Einheit zu Woche {{week}}, {{day}} hinzufügen",
+        "addSessionHint": "Einheit hinzufügen",
+        "addWeek": "Woche hinzufügen",
+        "chipHint": "Klicken, um in der Einheit-Ansicht zu öffnen · ziehen zum Verschieben · Alt + Ziehen kopiert",
+        "openSession": "{{name}} öffnen"
+      },
+      "sessionView": {
+        "custom": "Neue Einheit · Woche {{week}}, {{day}}",
+        "none": "Öffnen Sie eine Einheit aus der Programm-Ansicht, um sie hier zu sehen.",
+        "placeholder": "Die Einheit-Ansicht folgt in Kürze."
+      },
+      "refused": {
+        "weeks": "Eine Vorlage kann höchstens 52 Wochen haben.",
+        "weekSessions": "Eine Woche kann höchstens 14 Einheiten haben.",
+        "sessionWorkouts": "Eine Einheit kann höchstens 14 Workouts haben.",
+        "workoutExercises": "Ein Workout kann höchstens 30 Übungen haben."
+      },
+      "conflict": {
+        "message": "Diese Vorlage wurde zwischenzeitlich an anderer Stelle geändert. Ihre Änderungen sind noch da, die neuere Version lässt sich aber nicht überschreiben.",
+        "reload": "Neueste Version laden"
+      },
+      "errors": {
+        "saveFailed": "Die Vorlage konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+        "addFailed": "Es konnte nicht zur Vorlage hinzugefügt werden.",
+        "nameRequired": "Geben Sie einen Namen für die Vorlage ein.",
+        "weeks": "Eine Vorlage braucht 1 bis {{max}} Wochen.",
+        "weekNumbers": "Zwei Wochen haben dieselbe Nummer.",
+        "days": "Woche {{week}} enthält einen doppelten Tag.",
+        "weekSessions": "Woche {{week}} hat mehr als {{max}} Einheiten.",
+        "sessionName": "Eine Einheit in Woche {{week}} braucht einen Namen mit höchstens {{max}} Zeichen.",
+        "sessionEmpty": "„{{name}}“ in Woche {{week}} hat noch kein Workout und keine Übung.",
+        "sessionWorkouts": "„{{name}}“ in Woche {{week}} hat mehr als {{max}} Workouts.",
+        "workoutExercises": "Ein Workout in „{{name}}“ (Woche {{week}}) hat mehr als {{max}} Übungen.",
+        "sessionOrder": "„{{name}}“ in Woche {{week}} hat zwei Blöcke an derselben Stelle."
+      }
+    },
     "filters": {
       "goal": "Ziel",
       "length": "Dauer",
@@ -3852,6 +3963,9 @@
     }
   },
   "apiErrors": {
+    "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "Diese Vorlage wurde zwischenzeitlich an anderer Stelle geändert. Ihre Änderungen sind noch da — laden Sie die neueste Version, um fortzufahren.",
+    "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Vorlagen ändern.",
+    "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "Diese Vorlage existiert nicht mehr.",
     "SESSION_TEMPLATE_VERSION_CONFLICT": "Diese Einheit wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
     "SESSION_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Einheiten ändern.",
     "SESSION_TEMPLATE_NOT_FOUND": "Diese Einheit existiert nicht mehr.",

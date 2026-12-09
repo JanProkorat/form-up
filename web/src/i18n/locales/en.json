@@ -3437,7 +3437,118 @@
     "clearFilters": "Clear filters",
     "loadError": "Couldn't load the training templates.",
     "retry": "Retry",
-    "editorPlaceholder": "The template editor is not available yet.",
+    "editor": {
+      "back": "Back to training templates",
+      "loadError": "Couldn't load this template.",
+      "notFound": {
+        "title": "Template not found",
+        "body": "It may have been deleted, or it isn't shared with you."
+      },
+      "readOnly": "This is another trainer's template. You can look at it, but only its owner can change it. Copy it to your library from the list to edit your own version.",
+      "header": {
+        "untitled": "Untitled template",
+        "undo": "Undo",
+        "redo": "Redo",
+        "save": "Save"
+      },
+      "status": {
+        "saving": "Saving…",
+        "unsaved": "Unsaved changes",
+        "saved": "Saved"
+      },
+      "view": {
+        "label": "Editor view",
+        "program": "Program",
+        "session": "Session"
+      },
+      "days": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      },
+      "panel": {
+        "tabs": "Side panel",
+        "info": "Template info",
+        "library": "Library",
+        "collapse": "Collapse panel",
+        "expand": "Expand panel",
+        "open": "Open {{name}}"
+      },
+      "info": {
+        "placeholder": "The template's name, goal and training days are edited here."
+      },
+      "library": {
+        "tabs": "Library",
+        "sessions": "Sessions",
+        "workouts": "Workouts",
+        "exercises": "Exercises",
+        "templates": "Templates",
+        "searchSessions": "Search sessions…",
+        "searchWorkouts": "Search workouts…",
+        "searchTemplates": "Search templates…",
+        "sessionsHint": "Drag onto a day, or press + to use the next free day. A day can hold several sessions.",
+        "workoutsHint": "Drop on a day to start a new session with it, or onto a session to add it as a block.",
+        "exercisesHint": "Exercises go into a workout or a session. Open a session to add them.",
+        "templatesHint": "Drop on a week to copy that template's weeks from there.",
+        "emptySessions": "No sessions.",
+        "emptyTemplates": "No other templates.",
+        "loadError": "Couldn't load the list.",
+        "drag": "Drag {{name}} onto a day",
+        "add": "Add {{name}} to the next free day",
+        "sessionMinutes": "{{count, number}} min",
+        "sessionBlocks_one": "{{count}} block",
+        "sessionBlocks_other": "{{count}} blocks",
+        "exerciseNotHere": "Exercises can't be added to a day. Add them to a session instead."
+      },
+      "program": {
+        "label": "Training program",
+        "week": "Week {{number}}",
+        "sessions_one": "{{count}} session",
+        "sessions_other": "{{count}} sessions",
+        "minutes": "{{count, number}} min",
+        "load": "{{count, number}}′",
+        "loadHeader": "Load",
+        "rest": "Rest",
+        "addSession": "Add a session to week {{week}}, {{day}}",
+        "addSessionHint": "Add a session",
+        "addWeek": "Add week",
+        "chipHint": "Click to open in Session view · drag to move · Alt-drag copies",
+        "openSession": "Open {{name}}"
+      },
+      "sessionView": {
+        "custom": "New session · Week {{week}}, {{day}}",
+        "none": "Open a session from the Program view to see it here.",
+        "placeholder": "The Session view is coming soon."
+      },
+      "refused": {
+        "weeks": "A template can have at most 52 weeks.",
+        "weekSessions": "A week can have at most 14 sessions.",
+        "sessionWorkouts": "A session can have at most 14 workouts.",
+        "workoutExercises": "A workout can have at most 30 exercises."
+      },
+      "conflict": {
+        "message": "This template was changed elsewhere. Your edits are still here, but you can't save over the newer version.",
+        "reload": "Load the latest version"
+      },
+      "errors": {
+        "saveFailed": "Couldn't save the template. Try again.",
+        "addFailed": "Couldn't add it to the template.",
+        "nameRequired": "Enter a name for the template.",
+        "weeks": "A template needs between 1 and {{max}} weeks.",
+        "weekNumbers": "Two weeks have the same number.",
+        "days": "Week {{week}} has a duplicate day.",
+        "weekSessions": "Week {{week}} has more than {{max}} sessions.",
+        "sessionName": "A session in week {{week}} needs a name of at most {{max}} characters.",
+        "sessionEmpty": "\"{{name}}\" in week {{week}} has no workout or exercise yet.",
+        "sessionWorkouts": "\"{{name}}\" in week {{week}} has more than {{max}} workouts.",
+        "workoutExercises": "A workout in \"{{name}}\" (week {{week}}) has more than {{max}} exercises.",
+        "sessionOrder": "\"{{name}}\" in week {{week}} has two blocks in the same place."
+      }
+    },
     "filters": {
       "goal": "Goal",
       "length": "Length",
@@ -3853,6 +3964,9 @@
     }
   },
   "apiErrors": {
+    "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "This template was changed elsewhere. Your edits are still here — load the latest version to continue.",
+    "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "You can only change your own templates.",
+    "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "This template no longer exists.",
     "SESSION_TEMPLATE_VERSION_CONFLICT": "This session was changed elsewhere. The list has been refreshed — try again.",
     "SESSION_TEMPLATE_NOT_OWNED": "You can only change your own sessions.",
     "SESSION_TEMPLATE_NOT_FOUND": "This session no longer exists.",

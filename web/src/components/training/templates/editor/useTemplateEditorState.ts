@@ -1,0 +1,166 @@
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import type { TrainingSession, TrainingWorkout } from '@/api/generated';
+import {
+  addSession as addSessionOp,
+  addWeek as addWeekOp,
+  addWorkoutToSession as addWorkoutOp,
+  copySession as copySessionOp,
+  docSignature,
+  editorReducer,
+  initialState,
+  moveSession as moveSessionOp,
+  newDraftSessionId,
+  type CapReason,
+  type OpResult,
+  type SessionDraftTarget,
+  type TemplateDoc,
+} from '@/components/training/templates/editor/templateEditorModel';
+
+export type EditorView = 'program' | 'session';
+
+export interface TemplateEditorState {
+  doc: TemplateDoc;
+  /** The week tree, for convenience: `doc.weeks`. */
+  weeks: TemplateDoc['weeks'];
+  /** True when the document differs from the last saved version. */
+  dirty: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  /** Applies a change as one undo step, or merges it into the previous step when `coalesceKey` repeats. */
+  edit: (update: (doc: TemplateDoc) => TemplateDoc, coalesceKey?: string) => void;
+  undo: () => void;
+  redo: () => void;
+  /** Records a successful save: `saved` is the server's copy, `sent` the document that was sent. */
+  markSaved: (saved: TemplateDoc, sent: TemplateDoc) => void;
+
+  /** Program grid or Session view. View state is not part of undo. */
+  view: EditorView;
+  setView: (view: EditorView) => void;
+  /** The session the Session view shows, if any. */
+  selectedSessionId: string | null;
+  /** A custom session the Session view is building; it joins `weeks` with its first block. */
+  draft: SessionDraftTarget | null;
+  /** Opens a session of the week tree in the Session view. */
+  openSession: (sessionId: string) => void;
+  /** "+" on an empty day: opens the Session view on a new custom session that is not in `weeks` yet. */
+  startCustomSession: (weekNumber: number, dayOfWeek: number) => void;
+  /** Puts the draft's session into `weeks` with its first block. Returns false when a cap refuses it. */
+  commitDraft: (session: TrainingSession) => boolean;
+
+  // Each action returns whether it changed the document; a refused one reports through `onRefused`.
+  addSession: (weekNumber: number, dayOfWeek: number, session: TrainingSession) => boolean;
+  moveSession: (sessionId: string, weekNumber: number, dayOfWeek: number) => boolean;
+  copySession: (sessionId: string, weekNumber: number, dayOfWeek: number) => boolean;
+  addWorkoutToSession: (sessionId: string, workout: TrainingWorkout) => boolean;
+  addWeek: () => boolean;
+}
+
+interface Options {
+  /** Called when a change would break a validator cap and was not applied. */
+  onRefused?: (reason: CapReason) => void;
+}
+
+/** Local editing state for a training template: a capped snapshot undo stack, the saved baseline and the view state. */
+export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Options = {}): TemplateEditorState {
+  const [state, dispatch] = useReducer(editorReducer, initial, initialState);
+  const [view, setView] = useState<EditorView>('program');
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<SessionDraftTarget | null>(null);
+  const dirty = useMemo(() => docSignature(state.doc) !== state.baselineSignature, [state.doc, state.baselineSignature]);
+
+  // Library drops resolve after a fetch: the latest document is read here, not from the render that started the drop.
+  const docRef = useRef(state.doc);
+  const refusedRef = useRef(onRefused);
+  useEffect(() => {
+    docRef.current = state.doc;
+    refusedRef.current = onRefused;
+  });
+
+  const edit = useCallback<TemplateEditorState['edit']>((update, coalesceKey) => {
+    dispatch({ type: 'edit', update, coalesceKey: coalesceKey ?? null });
+  }, []);
+  const undo = useCallback(() => dispatch({ type: 'undo' }), []);
+  const redo = useCallback(() => dispatch({ type: 'redo' }), []);
+  const markSaved = useCallback<TemplateEditorState['markSaved']>((saved, sent) => dispatch({ type: 'saved', baseline: saved, sent }), []);
+
+  const apply = useCallback((run: (doc: TemplateDoc) => OpResult): boolean => {
+    const result = run(docRef.current);
+    if (!result.ok) {
+      refusedRef.current?.(result.reason);
+      return false;
+    }
+    if (result.doc === docRef.current) {
+      return false;
+    }
+    docRef.current = result.doc;
+    dispatch({ type: 'edit', update: () => result.doc, coalesceKey: null });
+    return true;
+  }, []);
+
+  const addSession = useCallback<TemplateEditorState['addSession']>(
+    (weekNumber, dayOfWeek, session) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session)),
+    [apply],
+  );
+  const moveSession = useCallback<TemplateEditorState['moveSession']>(
+    (sessionId, weekNumber, dayOfWeek) => apply((doc) => moveSessionOp(doc, sessionId, weekNumber, dayOfWeek)),
+    [apply],
+  );
+  const copySession = useCallback<TemplateEditorState['copySession']>(
+    (sessionId, weekNumber, dayOfWeek) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek)),
+    [apply],
+  );
+  const addWorkoutToSession = useCallback<TemplateEditorState['addWorkoutToSession']>(
+    (sessionId, workout) => apply((doc) => addWorkoutOp(doc, sessionId, workout)),
+    [apply],
+  );
+  const addWeek = useCallback(() => apply(addWeekOp), [apply]);
+
+  const openSession = useCallback((sessionId: string) => {
+    setSelectedSessionId(sessionId);
+    setDraft(null);
+    setView('session');
+  }, []);
+  const startCustomSession = useCallback((weekNumber: number, dayOfWeek: number) => {
+    setDraft({ weekNumber, dayOfWeek, sessionId: newDraftSessionId() });
+    setSelectedSessionId(null);
+    setView('session');
+  }, []);
+  const commitDraft = useCallback(
+    (session: TrainingSession): boolean => {
+      if (!draft) {
+        return false;
+      }
+      const placed = addSession(draft.weekNumber, draft.dayOfWeek, { ...session, sessionId: draft.sessionId });
+      if (placed) {
+        setSelectedSessionId(draft.sessionId);
+        setDraft(null);
+      }
+      return placed;
+    },
+    [draft, addSession],
+  );
+
+  return {
+    doc: state.doc,
+    weeks: state.doc.weeks,
+    dirty,
+    canUndo: state.past.length > 0,
+    canRedo: state.future.length > 0,
+    edit,
+    undo,
+    redo,
+    markSaved,
+    view,
+    setView,
+    selectedSessionId,
+    draft,
+    openSession,
+    startCustomSession,
+    commitDraft,
+    addSession,
+    moveSession,
+    copySession,
+    addWorkoutToSession,
+    addWeek,
+  };
+}

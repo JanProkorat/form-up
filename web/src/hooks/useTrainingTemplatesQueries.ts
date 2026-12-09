@@ -1,12 +1,21 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getSession } from '@/api/sessions';
+import { getWorkout } from '@/api/workouts';
 import {
   copyTrainingTemplate,
   createTrainingTemplate,
   deleteTrainingTemplate,
+  getTrainingTemplate,
   listTrainingTemplates,
+  updateTrainingTemplate,
   type ListTrainingTemplatesParams,
 } from '@/api/training-plan-templates';
-import type { CreateTrainingPlanTemplateRequest } from '@/api/generated';
+import type {
+  CreateTrainingPlanTemplateRequest,
+  SessionTemplateDetailResponse,
+  UpdateTrainingPlanTemplateRequest,
+  WorkoutTemplateResponse,
+} from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
 import { TRAINING_TEMPLATE_LENGTH_BOUNDS, type TrainingTemplateListFilters } from '@/hooks/useTrainingTemplateListParams';
 
@@ -32,6 +41,45 @@ export function useTrainingTemplates(filters: TrainingTemplateListFilters) {
     queryFn: () => listTrainingTemplates(params),
     placeholderData: keepPreviousData,
   });
+}
+
+/** One training template in full. Disabled until there is an id. */
+export function useTrainingTemplate(templateId: string | undefined) {
+  return useQuery({
+    queryKey: ['training-templates', 'detail', templateId],
+    queryFn: () => getTrainingTemplate(templateId as string),
+    enabled: templateId !== undefined,
+  });
+}
+
+/**
+ * Saves a training template in full and refetches the template lists. The detail is not refetched: the editor keeps
+ * its own copy and takes the server's answer from the mutation result.
+ */
+export function useUpdateTrainingTemplate() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ templateId, request }: { templateId: string; request: UpdateTrainingPlanTemplateRequest }) =>
+      updateTrainingTemplate(templateId, request),
+    onSuccess: (saved, { templateId }) => {
+      queryClient.setQueryData(['training-templates', 'detail', templateId], saved);
+      void queryClient.invalidateQueries({ queryKey: ['training-templates', 'list'] });
+    },
+  });
+}
+
+/** Loads one library session in full, for copying onto a day. Always fresh: a placed session is a snapshot. */
+export function useLibrarySessionLoader(): (templateId: string) => Promise<SessionTemplateDetailResponse> {
+  const queryClient = useQueryClient();
+  return (templateId) =>
+    queryClient.fetchQuery({ queryKey: ['sessions', 'detail', templateId], queryFn: () => getSession(templateId), staleTime: 0 });
+}
+
+/** Loads one library workout in full, for dropping onto a day or a session. Always fresh. */
+export function useLibraryWorkoutDetailLoader(): (workoutId: string) => Promise<WorkoutTemplateResponse> {
+  const queryClient = useQueryClient();
+  return (workoutId) =>
+    queryClient.fetchQuery({ queryKey: ['workouts', 'detail', workoutId], queryFn: () => getWorkout(workoutId), staleTime: 0 });
 }
 
 /** Creates a training template and refetches every template list. */
