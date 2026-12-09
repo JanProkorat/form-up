@@ -138,7 +138,7 @@ public class CreateTemplateFromPlanEndpointTests(FitnessApiFactory factory)
         body.Should().NotBeNull();
 
         var template = await FetchTemplateAsync(body!.TemplateId);
-        template.Goal.Should().Be(PrimaryGoal.LoseFat, "Goal copies through from the plan");
+        template.Goal.Should().Be(TrainingTemplateGoal.LoseFat, "Goal copies through from the plan");
         template.Difficulty.Should().BeNull("TrainingPlan carries no Difficulty field to copy from");
         template.Weeks.Should().HaveCount(1);
 

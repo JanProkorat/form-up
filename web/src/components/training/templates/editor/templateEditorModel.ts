@@ -9,7 +9,7 @@ import {
   WorkoutFormat,
   type ExerciseDifficulty,
   type MuscleGroup,
-  type PrimaryGoal,
+  type TrainingTemplateGoal,
   type SessionExercise,
   type SessionTemplateDetailResponse,
   type TemplateExerciseSetRequest,
@@ -47,7 +47,7 @@ export const DAYS_IN_WEEK = 7;
 export interface TemplateDoc {
   name: string;
   description: string;
-  goal: PrimaryGoal | undefined;
+  goal: TrainingTemplateGoal | undefined;
   difficulty: ExerciseDifficulty | undefined;
   /** Weekdays (1 = Monday … 7 = Sunday) the template trains on. */
   trainingDays: number[];

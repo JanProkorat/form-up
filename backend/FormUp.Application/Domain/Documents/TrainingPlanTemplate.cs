@@ -50,7 +50,7 @@ public class TrainingPlanTemplate : ILibraryDocument
     [BsonElement("goal")]
     [BsonIgnoreIfNull]
     [BsonRepresentation(BsonType.String)]
-    public PrimaryGoal? Goal { get; set; }
+    public TrainingTemplateGoal? Goal { get; set; }
 
     /// <summary>
     /// Difficulty level this template targets — the "similar limitations" search filter.

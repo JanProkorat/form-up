@@ -3427,6 +3427,18 @@
     }
   },
   "trainingTemplates": {
+    "goals": {
+      "goal_LoseFat": "Lose fat",
+      "goal_GainMuscle": "Gain muscle",
+      "goal_Maintain": "Maintain",
+      "goal_Performance": "Performance",
+      "goal_Recomposition": "Recomposition",
+      "goal_Fitness": "Fitness",
+      "goal_Health": "Health",
+      "goal_Strength": "Strength",
+      "goal_Endurance": "Endurance",
+      "goal_Mobility": "Mobility"
+    },
     "sidebar": "Training templates",
     "title": "Training templates",
     "subtitle": "Reusable training plans — build once, assign to any client",

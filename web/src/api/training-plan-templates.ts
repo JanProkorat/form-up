@@ -6,7 +6,7 @@ import { apiClient } from '@/api/client';
 import type {
   CreateTrainingPlanTemplateRequest,
   ExerciseDifficulty,
-  PrimaryGoal,
+  TrainingTemplateGoal,
   TrainingPlanTemplateDetailDto,
   TrainingPlanTemplateSummaryDto,
   UpdateTrainingPlanTemplateRequest,
@@ -15,7 +15,7 @@ import api from '@/lib/api';
 
 export interface ListTrainingTemplatesParams {
   search?: string;
-  goal?: PrimaryGoal;
+  goal?: TrainingTemplateGoal;
   difficulty?: ExerciseDifficulty;
   /** Inclusive lower bound of the length, in weeks. */
   minWeeks?: number;

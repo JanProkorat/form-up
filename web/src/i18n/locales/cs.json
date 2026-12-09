@@ -3571,6 +3571,18 @@
     }
   },
   "trainingTemplates": {
+    "goals": {
+      "goal_LoseFat": "Hubnutí",
+      "goal_GainMuscle": "Nabírání svalů",
+      "goal_Maintain": "Udržení",
+      "goal_Performance": "Výkon",
+      "goal_Recomposition": "Rekompozice",
+      "goal_Fitness": "Kondice",
+      "goal_Health": "Zdraví",
+      "goal_Strength": "Síla",
+      "goal_Endurance": "Vytrvalost",
+      "goal_Mobility": "Mobilita"
+    },
     "sidebar": "Tréninkové šablony",
     "title": "Tréninkové šablony",
     "subtitle": "Znovupoužitelné tréninkové plány — vytvořte jednou, přiřaďte kterémukoli klientovi",

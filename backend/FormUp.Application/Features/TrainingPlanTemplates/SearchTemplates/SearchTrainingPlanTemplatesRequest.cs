@@ -15,7 +15,7 @@ public class SearchTrainingPlanTemplatesRequest
     /// <summary>
     /// Optional filter by primary fitness goal.
     /// </summary>
-    public PrimaryGoal? Goal { get; set; }
+    public TrainingTemplateGoal? Goal { get; set; }
 
     /// <summary>
     /// Optional filter by difficulty level.

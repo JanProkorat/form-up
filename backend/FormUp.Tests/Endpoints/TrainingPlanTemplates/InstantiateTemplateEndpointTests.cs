@@ -116,7 +116,7 @@ public class InstantiateTemplateEndpointTests(FitnessApiFactory factory)
     /// exercise would be duplicated into the standalone list).
     /// </summary>
     private static TrainingPlanTemplate BuildTemplateWithSessionContent(
-        Guid ownerId, int weekCount = 1, PrimaryGoal? goal = null)
+        Guid ownerId, int weekCount = 1, TrainingTemplateGoal? goal = null)
     {
         var session = new TrainingSession
         {
@@ -487,7 +487,7 @@ public class InstantiateTemplateEndpointTests(FitnessApiFactory factory)
         var professionalProfileId = await GetProfessionalProfileIdAsync(trainerId);
         await LinkAsync(professionalProfileId, clientProfileId);
 
-        var template = BuildTemplateWithSessionContent(trainerId, goal: PrimaryGoal.GainMuscle);
+        var template = BuildTemplateWithSessionContent(trainerId, goal: TrainingTemplateGoal.GainMuscle);
         await SeedTemplateAsync(template);
 
         var response = await trainer.PostAsJsonAsync(
@@ -501,6 +501,29 @@ public class InstantiateTemplateEndpointTests(FitnessApiFactory factory)
         var plan = await FetchPlanAsync(body!.PlanId);
         plan.Goal.Should().Be(PrimaryGoal.GainMuscle, "Goal copies through from the template");
         plan.TargetWeightKg.Should().BeNull("TargetWeightKg is client-only and not set by instantiate");
+    }
+
+    [Fact]
+    public async Task Instantiate_TemplateOnlyGoal_LeavesPlanGoalNull()
+    {
+        var (trainer, trainerId) = await RegisterTrainerAsync("mobility-goal");
+        var (clientPublicId, clientProfileId, _) = await RegisterClientAsync("mobility-goal");
+        var professionalProfileId = await GetProfessionalProfileIdAsync(trainerId);
+        await LinkAsync(professionalProfileId, clientProfileId);
+
+        var template = BuildTemplateWithSessionContent(trainerId, goal: TrainingTemplateGoal.Mobility);
+        await SeedTemplateAsync(template);
+
+        var response = await trainer.PostAsJsonAsync(
+            $"/training/plan-templates/{template.ExternalId}/instantiate",
+            new { ClientId = clientPublicId, Name = "Mobility Plan" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var body = await response.Content.ReadFromJsonAsync<InstantiateResponseDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var plan = await FetchPlanAsync(body!.PlanId);
+        plan.Goal.Should().BeNull("Mobility has no PrimaryGoal equivalent");
     }
 
     private sealed class InstantiateResponseDto

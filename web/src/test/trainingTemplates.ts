@@ -5,7 +5,7 @@
 import {
   ExerciseDifficulty,
   LibraryVisibility,
-  PrimaryGoal,
+  TrainingTemplateGoal,
   type SearchTrainingPlanTemplatesResponse,
   type TrainingPlanTemplateSummaryDto,
 } from '@/api/generated';
@@ -18,7 +18,7 @@ export const OWN_STRENGTH_BASE = trainingTemplateSummary({
   templateId: 'd0000000-0000-4000-8000-000000000001',
   name: 'Strength base — 8 weeks',
   description: 'Heavy lifts early in the week',
-  goal: PrimaryGoal.Performance,
+  goal: TrainingTemplateGoal.Performance,
   difficulty: ExerciseDifficulty.Intermediate,
   weekCount: 8,
   trainingDays: [1, 3, 5],
