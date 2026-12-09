@@ -28135,6 +28135,12 @@ export interface TrainingPlanTemplateDetailDto {
     dateCreated?: string;
     /** When the template was last updated. */
     dateUpdated?: string | undefined;
+    /** Distinct clients the caller currently has on plans built from this template (Draft or
+Active); same meaning as on the list summary. */
+    usedByClientCount?: number;
+    /** Main muscles per exercise (exercise external id to muscle groups) for every distinct
+exercise in the week tree; exercises that no longer exist are absent. */
+    exerciseBodyParts?: { [key: string]: MuscleGroup[]; };
 }
 
 /** Primary fitness or health goal selected during onboarding. */
