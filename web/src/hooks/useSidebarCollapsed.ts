@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useSidebarStore } from '@/stores/sidebar';
 
 export const SIDEBAR_COLLAPSED_KEY = 'sidebar-collapsed';
@@ -27,11 +27,6 @@ export function useSidebarCollapsed() {
   const [stored, setStored] = useState(readStored);
   const autoCollapseRequested = useSidebarStore((s) => s.autoCollapseRequested);
   const sessionOverride = useSidebarStore((s) => s.sessionOverride);
-
-  // After a release, reflect what storage holds.
-  useEffect(() => {
-    if (!autoCollapseRequested) setStored(readStored());
-  }, [autoCollapseRequested]);
 
   const collapsed = sessionOverride ?? (stored || autoCollapseRequested);
 
