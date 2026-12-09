@@ -29,7 +29,6 @@ import {
 import {
   draftExerciseFrom,
   estimateMinutes,
-  newGuid,
   toWorkoutFormat,
   type SessionBlock,
 } from '@/components/training/sessions/editor/sessionEditorModel';
@@ -66,8 +65,13 @@ export interface SessionDraftTarget {
   sessionId: string;
 }
 
+/** A fresh GUID for a session, workout or exercise; crypto only, so CodeQL accepts it for session ids. */
+export function newId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
 /** A fresh id for a custom session that is not in the week tree yet. */
-export const newDraftSessionId = newGuid;
+export const newDraftSessionId = newId;
 
 // --- Reading -----------------------------------------------------------------------------------------------
 
@@ -89,7 +93,7 @@ function normalizeWeek(week: TrainingTemplateWeek): TrainingTemplateWeek {
       dayOfWeek,
       sessions: byOrder(found?.sessions).map((session) => ({
         ...session,
-        sessionId: session.sessionId ?? newGuid(),
+        sessionId: session.sessionId ?? newId(),
         workouts: session.workouts ?? [],
         standaloneExercises: session.standaloneExercises ?? [],
         // Computed on the server and never sent back: keeping it would only make saved copies look edited.
@@ -242,7 +246,7 @@ export function weekLoad(week: TrainingTemplateWeek): number {
 function cloneExercise(exercise: SessionExercise, order: number): SessionExercise {
   return {
     ...exercise,
-    exerciseId: newGuid(),
+    exerciseId: newId(),
     order,
     // The backend refuses slots, supersets and goals on a session (only workout templates use them).
     slots: undefined,
@@ -255,7 +259,7 @@ function cloneExercise(exercise: SessionExercise, order: number): SessionExercis
 function cloneWorkout(workout: TrainingWorkout, order: number): TrainingWorkout {
   return {
     ...workout,
-    workoutId: newGuid(),
+    workoutId: newId(),
     order,
     exercises: byOrder(workout.exercises).map((exercise, index) => cloneExercise(exercise, index + 1)),
   };
@@ -277,7 +281,7 @@ export function workoutFromLibrary(workout: WorkoutTemplateResponse, order = 0):
 }
 
 /** A new session whose first block A is this library workout. */
-export function sessionFromWorkout(workout: WorkoutTemplateResponse, sessionId: string = newGuid()): TrainingSession {
+export function sessionFromWorkout(workout: WorkoutTemplateResponse, sessionId: string = newId()): TrainingSession {
   return {
     sessionId,
     name: (workout.name ?? '').slice(0, MAX_SESSION_NAME_LENGTH),
@@ -304,7 +308,7 @@ export function sessionFromLibrary(detail: SessionTemplateDetailResponse): Train
   });
   const format = toWorkoutFormat(detail.format);
   return {
-    sessionId: newGuid(),
+    sessionId: newId(),
     name: (detail.name ?? '').slice(0, MAX_SESSION_NAME_LENGTH),
     order: 1,
     format: format && format !== WorkoutFormat.Standard ? format : undefined,
