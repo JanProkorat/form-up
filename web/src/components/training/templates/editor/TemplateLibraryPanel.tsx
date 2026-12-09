@@ -27,7 +27,7 @@ interface SessionRowProps {
   onAdd: (templateId: string) => void;
 }
 
-/** One library session: the row drags onto a day, "+" puts it on the next free day. */
+/** One library session: the row drags onto a day, "+" puts it on the selected day. */
 function SessionRow({ session, adding, onAdd }: SessionRowProps) {
   const { t } = useTranslation();
   const name = session.name ?? '';
@@ -83,10 +83,10 @@ function SessionRow({ session, adding, onAdd }: SessionRowProps) {
 interface TemplateRowProps {
   template: TrainingPlanTemplateSummaryDto;
   adding: boolean;
-  onAdd: (templateId: string) => void;
+  onAdd: (templateId: string, name: string) => void;
 }
 
-/** One library template: the row drags onto a week, "+" copies its weeks onto the first empty week. */
+/** One library template: the row drags onto a week, "+" lays its sessions over this template. */
 function TemplateRow({ template, adding, onAdd }: TemplateRowProps) {
   const { t } = useTranslation();
   const name = template.name ?? '';
@@ -131,7 +131,7 @@ function TemplateRow({ template, adding, onAdd }: TemplateRowProps) {
         className="shrink-0 rounded-full"
         aria-label={t('trainingTemplates.editor.library.addTemplate', { name })}
         onPointerDown={(event) => event.stopPropagation()}
-        onClick={() => onAdd(id)}
+        onClick={() => onAdd(id, name)}
       >
         {adding ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}
       </Button>
@@ -144,6 +144,8 @@ interface ListProps {
   onSearch: (value: string) => void;
   placeholder: string;
   hint: string;
+  /** When set it replaces the hint and the rows' "+" buttons are disabled (the drag handles stay). */
+  addDisabledHint?: string;
   pending: boolean;
   error: boolean;
   onRetry: () => void;
@@ -154,7 +156,7 @@ interface ListProps {
 }
 
 /** The search box, hint, scrolling list and pager every list tab shares. */
-function LibraryList({ search, onSearch, placeholder, hint, pending, error, onRetry, page, totalCount, onPage, children }: ListProps) {
+function LibraryList({ search, onSearch, placeholder, hint, addDisabledHint, pending, error, onRetry, page, totalCount, onPage, children }: ListProps) {
   const { t } = useTranslation();
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   return (
@@ -170,7 +172,7 @@ function LibraryList({ search, onSearch, placeholder, hint, pending, error, onRe
           onChange={(event) => onSearch(event.target.value)}
         />
       </div>
-      <p className="text-meta text-muted-foreground">{hint}</p>
+      <p className="text-meta text-muted-foreground">{addDisabledHint ?? hint}</p>
       <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
         {pending && (
           <div className="flex flex-col gap-2">
@@ -187,7 +189,12 @@ function LibraryList({ search, onSearch, placeholder, hint, pending, error, onRe
             </Button>
           </div>
         )}
-        {!pending && !error && <ul className="flex flex-col gap-2">{children}</ul>}
+        {/* A disabled fieldset switches off every "+" in the list and leaves the drag handles alone. */}
+        {!pending && !error && (
+          <fieldset disabled={addDisabledHint !== undefined} className="m-0 min-w-0 border-0 p-0">
+            <ul className="flex flex-col gap-2">{children}</ul>
+          </fieldset>
+        )}
       </div>
       {totalPages > 1 && (
         <div className="flex items-center justify-between gap-2 text-body text-muted-foreground">
@@ -213,14 +220,16 @@ interface Props {
   addingId: string | null;
   onAddSession: (sessionTemplateId: string) => void;
   onAddWorkout: (workoutId: string) => void;
-  /** "+" on a template row: its weeks go onto the first empty week, or after the last one. */
-  onAddTemplate: (templateId: string) => void;
-  /** An exercise "+": it has no place in the Program view, the Session view appends it as a block. */
+  /** "+" on a template row: its sessions go onto this template week by week, after a choice when it has content. */
+  onAddTemplate: (templateId: string, name: string) => void;
+  /** An exercise "+": a new session on the selected day in the Program view, a block in the Session view. */
   onAddExercise: (ref: ExerciseRef) => void;
+  /** Set while "+" has no target (Program view, no day selected): Sessions, Workouts and Exercises "+" are disabled and this is shown. */
+  addDisabledHint?: string;
 }
 
 /** The "Library" tab of the editor: Sessions, Workouts, Exercises and Templates sub-tabs with counts. */
-export default function TemplateLibraryPanel({ tab, onTabChange, templateId, addingId, onAddSession, onAddWorkout, onAddTemplate, onAddExercise }: Props) {
+export default function TemplateLibraryPanel({ tab, onTabChange, templateId, addingId, onAddSession, onAddWorkout, onAddTemplate, onAddExercise, addDisabledHint }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
   const [page, setPage] = useState(1);
@@ -276,7 +285,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
         })}
       </div>
 
-      {tab === 'exercises' && <ExerciseLibraryPanel readOnly={false} onAdd={onAddExercise} hint={t('trainingTemplates.editor.library.exercisesHint')} />}
+      {tab === 'exercises' && <ExerciseLibraryPanel readOnly={false} onAdd={onAddExercise} hint={t('trainingTemplates.editor.library.exercisesHint')} addDisabledHint={addDisabledHint} />}
 
       {tab === 'sessions' && (
         <LibraryList
@@ -284,6 +293,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           onSearch={setSearch}
           placeholder={t('trainingTemplates.editor.library.searchSessions')}
           hint={t('trainingTemplates.editor.library.sessionsHint')}
+          addDisabledHint={addDisabledHint}
           pending={sessions.isPending}
           error={sessions.isError}
           onRetry={() => void sessions.refetch()}
@@ -304,6 +314,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           onSearch={setSearch}
           placeholder={t('trainingTemplates.editor.library.searchWorkouts')}
           hint={t('trainingTemplates.editor.library.workoutsHint')}
+          addDisabledHint={addDisabledHint}
           pending={workouts.isPending}
           error={workouts.isError}
           onRetry={() => void workouts.refetch()}

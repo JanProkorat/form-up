@@ -26,6 +26,7 @@ import {
   addSession,
   cloneSession,
   locateSession,
+  MAX_SESSION_NAME_LENGTH,
   newId,
   sessionBlocks,
   workoutFromLibrary,
@@ -142,6 +143,13 @@ export function newBlockFromExercise(ref: ExerciseRef, ids: ExerciseIds): Sessio
     ids.set(row.key, newId());
   }
   return block;
+}
+
+/** A new session named after the exercise, holding it as its only standalone block (order 1, default sets). */
+export function sessionFromExercise(ref: ExerciseRef, sessionId: string = newId()): TrainingSession {
+  const ids: ExerciseIds = new Map();
+  const base: TrainingSession = { sessionId, name: ref.name.slice(0, MAX_SESSION_NAME_LENGTH), order: 1, workouts: [], standaloneExercises: [] };
+  return sessionFromBlocks(base, [newBlockFromExercise(ref, ids)], ids);
 }
 
 // --- Document operations -----------------------------------------------------------------------------------

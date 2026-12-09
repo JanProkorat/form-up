@@ -4,6 +4,7 @@ import {
   addSession as addSessionOp,
   addWeek as addWeekOp,
   addWorkoutToSession as addWorkoutOp,
+  applyTemplateByDay as applyTemplateByDayOp,
   applyTemplateWeeks as applyTemplateWeeksOp,
   clearWeek as clearWeekOp,
   copyLastWeek as copyLastWeekOp,
@@ -17,6 +18,7 @@ import {
   initialState,
   moveSession as moveSessionOp,
   newDraftSessionId,
+  type ApplyMode,
   type CapReason,
   type OpResult,
   type SessionDraftTarget,
@@ -24,6 +26,12 @@ import {
 } from '@/components/training/templates/editor/templateEditorModel';
 
 export type EditorView = 'program' | 'session';
+
+/** A day of the Program grid picked as the target of library "+". */
+export interface SelectedDay {
+  weekNumber: number;
+  dayOfWeek: number;
+}
 
 export interface TemplateEditorState {
   doc: TemplateDoc;
@@ -70,6 +78,14 @@ export interface TemplateEditorState {
   moveWeek: (fromWeekNumber: number, toWeekNumber: number) => boolean;
   /** Copies a template's weeks from a week on, against the latest document. */
   applyTemplateWeeks: (weekNumber: number, source: readonly TrainingTemplateWeek[]) => boolean;
+  /** Lays a template's sessions over this one day by day, against the latest document, as one undo step. */
+  applyTemplateByDay: (source: readonly TrainingTemplateWeek[], mode: ApplyMode) => boolean;
+  /** The latest document, also while a fetch started before an edit is still pending. */
+  getDoc: () => TemplateDoc;
+  /** The day library "+" adds to, or null. Editor-local: not in undo. Cleared when its week goes away. */
+  selectedDay: SelectedDay | null;
+  /** Selects a day, or clears the selection when it is the selected one. */
+  toggleDay: (weekNumber: number, dayOfWeek: number) => void;
 }
 
 interface Options {
@@ -83,6 +99,7 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
   const [view, setView] = useState<EditorView>('program');
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [draft, setDraft] = useState<SessionDraftTarget | null>(null);
+  const [pickedDay, setPickedDay] = useState<SelectedDay | null>(null);
   const dirty = useMemo(() => docSignature(state.doc) !== state.baselineSignature, [state.doc, state.baselineSignature]);
 
   // Library drops resolve after a fetch: the latest document is read here, not from the render that started the drop.
@@ -96,8 +113,15 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
   const edit = useCallback<TemplateEditorState['edit']>((update, coalesceKey) => {
     dispatch({ type: 'edit', update, coalesceKey: coalesceKey ?? null });
   }, []);
-  const undo = useCallback(() => dispatch({ type: 'undo' }), []);
-  const redo = useCallback(() => dispatch({ type: 'redo' }), []);
+  // A week can change its number or vanish under an undo, redo or week operation, so those clear the pick.
+  const undo = useCallback(() => {
+    setPickedDay(null);
+    dispatch({ type: 'undo' });
+  }, []);
+  const redo = useCallback(() => {
+    setPickedDay(null);
+    dispatch({ type: 'redo' });
+  }, []);
   const markSaved = useCallback<TemplateEditorState['markSaved']>((saved, sent) => dispatch({ type: 'saved', baseline: saved, sent }), []);
 
   const apply = useCallback((run: (doc: TemplateDoc) => OpResult): boolean => {
@@ -132,15 +156,43 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
   );
   const addWeek = useCallback(() => apply(addWeekOp), [apply]);
   const copyLastWeek = useCallback<TemplateEditorState['copyLastWeek']>((progression) => apply((doc) => copyLastWeekOp(doc, progression)), [apply]);
-  const insertWeek = useCallback<TemplateEditorState['insertWeek']>((at) => apply((doc) => insertWeekOp(doc, at)), [apply]);
+  const insertWeek = useCallback<TemplateEditorState['insertWeek']>(
+    (at) => {
+      setPickedDay(null);
+      return apply((doc) => insertWeekOp(doc, at));
+    },
+    [apply],
+  );
   const duplicateWeek = useCallback<TemplateEditorState['duplicateWeek']>((weekNumber) => apply((doc) => duplicateWeekOp(doc, weekNumber)), [apply]);
   const clearWeek = useCallback<TemplateEditorState['clearWeek']>((weekNumber) => apply((doc) => clearWeekOp(doc, weekNumber)), [apply]);
-  const deleteWeek = useCallback<TemplateEditorState['deleteWeek']>((weekNumber) => apply((doc) => deleteWeekOp(doc, weekNumber)), [apply]);
-  const moveWeek = useCallback<TemplateEditorState['moveWeek']>((from, to) => apply((doc) => moveWeekOp(doc, from, to)), [apply]);
+  const deleteWeek = useCallback<TemplateEditorState['deleteWeek']>(
+    (weekNumber) => {
+      setPickedDay(null);
+      return apply((doc) => deleteWeekOp(doc, weekNumber));
+    },
+    [apply],
+  );
+  const moveWeek = useCallback<TemplateEditorState['moveWeek']>(
+    (from, to) => {
+      setPickedDay(null);
+      return apply((doc) => moveWeekOp(doc, from, to));
+    },
+    [apply],
+  );
   const applyTemplateWeeks = useCallback<TemplateEditorState['applyTemplateWeeks']>(
     (weekNumber, source) => apply((doc) => applyTemplateWeeksOp(doc, weekNumber, source)),
     [apply],
   );
+  const applyTemplateByDay = useCallback<TemplateEditorState['applyTemplateByDay']>(
+    (source, mode) => apply((doc) => applyTemplateByDayOp(doc, source, mode)),
+    [apply],
+  );
+  const getDoc = useCallback(() => docRef.current, []);
+  const toggleDay = useCallback((weekNumber: number, dayOfWeek: number) => {
+    setPickedDay((current) => (current?.weekNumber === weekNumber && current.dayOfWeek === dayOfWeek ? null : { weekNumber, dayOfWeek }));
+  }, []);
+  // The pick is dropped when its week is gone, whatever removed it.
+  const selectedDay = pickedDay && state.doc.weeks.some((week) => week.weekNumber === pickedDay.weekNumber) ? pickedDay : null;
 
   const openSession = useCallback((sessionId: string) => {
     setSelectedSessionId(sessionId);
@@ -196,5 +248,9 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     deleteWeek,
     moveWeek,
     applyTemplateWeeks,
+    applyTemplateByDay,
+    getDoc,
+    selectedDay,
+    toggleDay,
   };
 }
