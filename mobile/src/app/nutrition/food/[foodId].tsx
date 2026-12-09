@@ -7,11 +7,13 @@ import { getErrorStatus } from '@/api/errors';
 import type { FoodSummary } from '@/api/generated';
 import { isNutritionId } from '@/api/nutrition';
 import { FoodFacts } from '@/components/nutrition/food/FoodFacts';
-import { FoodMacros } from '@/components/nutrition/food/FoodMacros';
+import { BowlBadge } from '@/components/nutrition/day/BowlBadge';
+import { MacroRow } from '@/components/nutrition/day/MacroRow';
 import { DetailLayout } from '@/components/nutrition/meal/DetailLayout';
 import { DetailState } from '@/components/nutrition/meal/DetailState';
 import { useMarkEatenFooter } from '@/components/nutrition/meal/MarkEatenButton';
 import { formatWhole, macrosOf, scaleMacros } from '@/components/nutrition/meal/format';
+import { DetailCard } from '@/components/nutrition/meal/DetailCard';
 import { Text } from '@/components/Text';
 import { useFoodDetail } from '@/hooks/useFoodDetail';
 import { isOfflineEmpty } from '@/lib/queryState';
@@ -85,6 +87,14 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, recipeName, 
   const used = grams === undefined ? undefined : scaleMacros(per100, grams / 100);
   const mealLabel = mealKind ? t(`nutritionMeal.kind.${mealKind}`, { defaultValue: '' }) : '';
   const markEaten = useMarkEatenFooter(mealId, itemId);
+  // Without a portion (library food, ingredient) the figures are per 100 g.
+  const shownGrams = grams ?? 100;
+  const shown = used ?? per100;
+  const eyebrow = grams === undefined
+    ? t('nutritionFood.per100')
+    : mealLabel
+      ? `${mealLabel} · ${t('nutritionDay.food.inPlan')}`
+      : t('nutritionDay.addFood.noMeal');
 
   return (
     <DetailLayout
@@ -95,6 +105,13 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, recipeName, 
       title={t('nutritionDay.food.title')}
       footer={markEaten}
     >
+      <View style={styles.eyebrow}>
+        <BowlBadge />
+        <Text variant="mixSectionLabel" color="mu" style={styles.grow}>
+          {eyebrow}
+        </Text>
+      </View>
+
       <View style={styles.title}>
         {recipeName && servings !== undefined ? (
           <Text variant="mixSectionLabel" color="mu">
@@ -106,21 +123,24 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, recipeName, 
         </Text>
       </View>
 
-      {used && grams !== undefined ? (
-        <View style={styles.used}>
-          <Text variant="mixSectionLabel" color="mu" style={styles.usedLabel}>
-            {mealLabel ? t('nutritionFood.inMeal', { meal: mealLabel }) : t('nutritionFood.eaten')}
-          </Text>
-          <Text variant="mixBodyStrong">
-            {t('nutritionFood.usedAmount', {
-              grams: formatWhole(language, grams),
-              kcal: formatWhole(language, used.kcal),
-            })}
-          </Text>
+      <DetailCard>
+        <View style={styles.amount}>
+          <View style={styles.figure}>
+            <Text variant="mixNum">{formatWhole(language, shownGrams)}</Text>
+            <Text variant="mixSectionLabel" color="mu">
+              {t('nutritionTab.sheet.unit')}
+            </Text>
+          </View>
+          <View style={styles.figure}>
+            <Text variant="mixNum">{formatWhole(language, shown.kcal)}</Text>
+            <Text variant="mixSectionLabel" color="mu">
+              {t('nutritionMeal.macros.kcal')}
+            </Text>
+          </View>
         </View>
-      ) : null}
+      </DetailCard>
 
-      <FoodMacros per100={per100} />
+      <MacroRow macros={shown} />
       <FoodFacts food={food} />
     </DetailLayout>
   );
@@ -132,18 +152,24 @@ const makeStyles = (theme: Theme) =>
       gap: theme.spacing.xs,
       paddingHorizontal: theme.spacing.xxs,
     },
-    used: {
+    eyebrow: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
       gap: theme.spacing.md,
-      paddingVertical: theme.spacing.md,
-      paddingHorizontal: theme.spacing.lg,
-      borderRadius: theme.radii.mixOption,
-      backgroundColor: theme.colors.gT,
     },
-    usedLabel: {
+    grow: {
       flex: 1,
       minWidth: 0,
+    },
+    amount: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing.xs,
+    },
+    figure: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: theme.spacing.snug,
     },
   });

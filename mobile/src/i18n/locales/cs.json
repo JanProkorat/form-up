@@ -1763,6 +1763,7 @@
       "noMeal": "Mimo plán"
     },
     "food": {
+      "inPlan": "Ve vašem plánu",
       "title": "Potravina",
       "inRecipe_one": "V receptu {{recipe}} · {{count}} porce",
       "inRecipe_few": "V receptu {{recipe}} · {{count}} porce",
@@ -1771,9 +1772,17 @@
     },
     "noCoach": {
       "steps": {
-        "find": "Vyberte nutričního poradce",
-        "request": "Poradce přijme vaši žádost",
-        "plan": "Tady se objeví váš plán"
+        "find": "Vyberte poradce",
+        "request": "Poradce odpoví",
+        "plan": "Váš plán"
+      },
+      "eyebrow": {
+        "none": "Zatím bez nutričního poradce",
+        "pending": "Žádost odeslána",
+        "linked": "Poradce propojen"
+      },
+      "none": {
+        "title": "Jídlo šité na míru"
       },
       "pending": {
         "title": "Čekáte na odpověď"

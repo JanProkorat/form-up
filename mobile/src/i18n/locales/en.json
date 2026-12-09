@@ -1692,15 +1692,24 @@
       "noMeal": "Outside the plan"
     },
     "food": {
+      "inPlan": "In your plan",
       "title": "Food",
       "inRecipe_one": "In {{recipe}} · {{count}} portion",
       "inRecipe_other": "In {{recipe}} · {{count}} portions"
     },
     "noCoach": {
       "steps": {
-        "find": "Choose a nutritionist",
-        "request": "They accept your request",
-        "plan": "Your plan appears here"
+        "find": "Choose one",
+        "request": "They reply",
+        "plan": "Your plan"
+      },
+      "eyebrow": {
+        "none": "No nutritionist yet",
+        "pending": "Request sent",
+        "linked": "Nutritionist linked"
+      },
+      "none": {
+        "title": "Meals made for you"
       },
       "pending": {
         "title": "Waiting for a reply"

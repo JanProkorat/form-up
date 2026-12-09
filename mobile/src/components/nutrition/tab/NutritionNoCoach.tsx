@@ -3,6 +3,8 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { isPendingRequest } from '@/api/clientRequests';
+import { BowlBadge } from '@/components/nutrition/day/BowlBadge';
+import { RoundButton } from '@/components/nutrition/day/RoundButton';
 import { Timeline } from '@/components/nutrition/day/Timeline';
 import type { TimelineRow } from '@/components/nutrition/day/Timeline';
 import { Text } from '@/components/Text';
@@ -55,7 +57,7 @@ export function NutritionNoCoach({ linked }: NutritionNoCoachProps) {
       ? t('nutritionDay.noCoach.linked.title')
       : phase === 'pending'
         ? t('nutritionDay.noCoach.pending.title')
-        : t('nutritionTab.empty.title');
+        : t('nutritionDay.noCoach.none.title');
   const body =
     phase === 'linked'
       ? linked?.firstName
@@ -63,7 +65,7 @@ export function NutritionNoCoach({ linked }: NutritionNoCoachProps) {
         : t('nutritionDay.noCoach.linked.bodyGeneric')
       : phase === 'pending'
         ? t('nutritionTab.empty.limit')
-        : t('nutritionTab.empty.body');
+        : undefined;
 
   const sentLabel = (iso: string | undefined) => {
     const days = daysSince(iso);
@@ -86,26 +88,35 @@ export function NutritionNoCoach({ linked }: NutritionNoCoachProps) {
 
   return (
     <View style={styles.root}>
+      <Card padded style={styles.hero}>
+        <View style={styles.head}>
+          <BowlBadge />
+          <Text variant="mixSectionLabel" color="mu" style={styles.grow}>
+            {t(`nutritionDay.noCoach.eyebrow.${phase}`)}
+          </Text>
+        </View>
+        <View style={styles.titleRow}>
+          <Text variant="mixDl" accessibilityRole="header" style={styles.grow}>
+            {title}
+          </Text>
+          {phase === 'none' ? (
+            <RoundButton
+              symbol="magnifyingglass"
+              tone="ink"
+              size="large"
+              label={t('nutritionTab.empty.find')}
+              onPress={() => router.push({ pathname: '/coach-search', params: { role: 'Nutritionist' } })}
+            />
+          ) : null}
+        </View>
+        {body ? (
+          <Text variant="mixBody" color="mu">
+            {body}
+          </Text>
+        ) : null}
+      </Card>
+
       <Timeline rows={rows} />
-
-      <View style={styles.copy}>
-        <Text variant="mixH2" accessibilityRole="header">
-          {title}
-        </Text>
-        <Text variant="mixBody" color="mu">
-          {body}
-        </Text>
-      </View>
-
-      {phase === 'none' ? (
-        <Button
-          label={t('nutritionTab.empty.find')}
-          variant="ink"
-          size="full"
-          icon="magnifyingglass"
-          onPress={() => router.push({ pathname: '/coach-search', params: { role: 'Nutritionist' } })}
-        />
-      ) : null}
 
       {phase === 'pending' ? (
         <Card>
@@ -161,8 +172,22 @@ const makeStyles = (theme: Theme) =>
     root: {
       gap: theme.spacing.xl,
     },
-    copy: {
-      gap: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xxs,
+    hero: {
+      gap: theme.spacing.md,
+      paddingHorizontal: theme.spacing.cardInset,
+    },
+    head: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+    },
+    grow: {
+      flex: 1,
+      minWidth: 0,
     },
   });

@@ -1692,15 +1692,24 @@
       "noMeal": "Außerhalb des Plans"
     },
     "food": {
+      "inPlan": "In Ihrem Plan",
       "title": "Lebensmittel",
       "inRecipe_one": "In {{recipe}} · {{count}} Portion",
       "inRecipe_other": "In {{recipe}} · {{count}} Portionen"
     },
     "noCoach": {
       "steps": {
-        "find": "Ernährungsberater wählen",
-        "request": "Er nimmt Ihre Anfrage an",
-        "plan": "Hier erscheint Ihr Plan"
+        "find": "Berater wählen",
+        "request": "Er antwortet",
+        "plan": "Ihr Plan"
+      },
+      "eyebrow": {
+        "none": "Noch kein Ernährungsberater",
+        "pending": "Anfrage gesendet",
+        "linked": "Berater verbunden"
+      },
+      "none": {
+        "title": "Mahlzeiten für Sie"
       },
       "pending": {
         "title": "Warten auf Antwort"
