@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import type { TrainingSession, TrainingWorkout } from '@/api/generated';
+import type { TrainingSession, TrainingTemplateWeek, TrainingWorkout } from '@/api/generated';
 import {
   addSession as addSessionOp,
   addWeek as addWeekOp,
   addWorkoutToSession as addWorkoutOp,
+  applyTemplateWeeks as applyTemplateWeeksOp,
+  clearWeek as clearWeekOp,
+  copyLastWeek as copyLastWeekOp,
   copySession as copySessionOp,
+  deleteWeek as deleteWeekOp,
+  duplicateWeek as duplicateWeekOp,
+  insertWeek as insertWeekOp,
+  moveWeek as moveWeekOp,
   docSignature,
   editorReducer,
   initialState,
@@ -53,6 +60,16 @@ export interface TemplateEditorState {
   copySession: (sessionId: string, weekNumber: number, dayOfWeek: number) => boolean;
   addWorkoutToSession: (sessionId: string, workout: TrainingWorkout) => boolean;
   addWeek: () => boolean;
+  /** Appends a copy of the last week, optionally with one progression step. */
+  copyLastWeek: (progression: boolean) => boolean;
+  /** Inserts an empty week at a 0-based position. */
+  insertWeek: (at: number) => boolean;
+  duplicateWeek: (weekNumber: number) => boolean;
+  clearWeek: (weekNumber: number) => boolean;
+  deleteWeek: (weekNumber: number) => boolean;
+  moveWeek: (fromWeekNumber: number, toWeekNumber: number) => boolean;
+  /** Copies a template's weeks from a week on, against the latest document. */
+  applyTemplateWeeks: (weekNumber: number, source: readonly TrainingTemplateWeek[]) => boolean;
 }
 
 interface Options {
@@ -114,6 +131,16 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     [apply],
   );
   const addWeek = useCallback(() => apply(addWeekOp), [apply]);
+  const copyLastWeek = useCallback<TemplateEditorState['copyLastWeek']>((progression) => apply((doc) => copyLastWeekOp(doc, progression)), [apply]);
+  const insertWeek = useCallback<TemplateEditorState['insertWeek']>((at) => apply((doc) => insertWeekOp(doc, at)), [apply]);
+  const duplicateWeek = useCallback<TemplateEditorState['duplicateWeek']>((weekNumber) => apply((doc) => duplicateWeekOp(doc, weekNumber)), [apply]);
+  const clearWeek = useCallback<TemplateEditorState['clearWeek']>((weekNumber) => apply((doc) => clearWeekOp(doc, weekNumber)), [apply]);
+  const deleteWeek = useCallback<TemplateEditorState['deleteWeek']>((weekNumber) => apply((doc) => deleteWeekOp(doc, weekNumber)), [apply]);
+  const moveWeek = useCallback<TemplateEditorState['moveWeek']>((from, to) => apply((doc) => moveWeekOp(doc, from, to)), [apply]);
+  const applyTemplateWeeks = useCallback<TemplateEditorState['applyTemplateWeeks']>(
+    (weekNumber, source) => apply((doc) => applyTemplateWeeksOp(doc, weekNumber, source)),
+    [apply],
+  );
 
   const openSession = useCallback((sessionId: string) => {
     setSelectedSessionId(sessionId);
@@ -162,5 +189,12 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     copySession,
     addWorkoutToSession,
     addWeek,
+    copyLastWeek,
+    insertWeek,
+    duplicateWeek,
+    clearWeek,
+    deleteWeek,
+    moveWeek,
+    applyTemplateWeeks,
   };
 }

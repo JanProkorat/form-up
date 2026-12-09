@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable } from '@dnd-kit/react';
-import { GripVertical, Loader2, Plus, Search, Timer } from 'lucide-react';
-import { SessionOwnerTab, WorkoutOwnerTab, type SessionTemplateSummaryDto } from '@/api/generated';
+import { CalendarRange, GripVertical, Loader2, Plus, Search, Timer } from 'lucide-react';
+import { SessionOwnerTab, WorkoutOwnerTab, type SessionTemplateSummaryDto, type TrainingPlanTemplateSummaryDto } from '@/api/generated';
 import { WorkoutRow } from '@/components/training/sessions/editor/SessionLibraryPanel';
-import { LIBRARY_SESSION_DRAG } from '@/components/training/templates/editor/template-editor-drag';
+import { LIBRARY_SESSION_DRAG, LIBRARY_TEMPLATE_DRAG } from '@/components/training/templates/editor/template-editor-drag';
 import type { ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
 import { LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
@@ -71,6 +71,65 @@ function SessionRow({ session, adding, onAdd }: SessionRowProps) {
         disabled={adding}
         className="shrink-0 rounded-full"
         aria-label={t('trainingTemplates.editor.library.add', { name })}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={() => onAdd(id)}
+      >
+        {adding ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}
+      </Button>
+    </li>
+  );
+}
+
+interface TemplateRowProps {
+  template: TrainingPlanTemplateSummaryDto;
+  adding: boolean;
+  onAdd: (templateId: string) => void;
+}
+
+/** One library template: the row drags onto a week, "+" copies its weeks onto the first empty week. */
+function TemplateRow({ template, adding, onAdd }: TemplateRowProps) {
+  const { t } = useTranslation();
+  const name = template.name ?? '';
+  const id = template.templateId ?? '';
+  const { ref, handleRef, isDragging } = useDraggable({
+    id: `library-template:${id}`,
+    type: LIBRARY_TEMPLATE_DRAG,
+    data: { kind: 'library-template', templateId: id, name },
+    sensors: LIBRARY_SENSORS,
+  });
+  return (
+    <li
+      ref={ref}
+      data-testid="library-template"
+      className={cn('flex items-center gap-2 rounded-xl border border-line bg-card p-2 shadow-panel', isDragging && 'opacity-50')}
+    >
+      <div
+        ref={handleRef}
+        aria-label={t('trainingTemplates.editor.library.dragTemplate', { name })}
+        className="flex min-w-0 flex-1 cursor-grab items-center gap-2 active:cursor-grabbing"
+      >
+        <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-training-soft text-training" aria-hidden="true">
+          <CalendarRange className="size-4" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-copy font-semibold text-ink">{name}</span>
+          <span className="truncate text-meta text-muted-foreground">
+            {[
+              t('trainingTemplates.table.weeks', { count: template.weekCount ?? 0 }),
+              t('trainingTemplates.table.days', { count: template.daysPerWeek ?? 0 }),
+            ].join(' · ')}
+          </span>
+        </span>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        data-no-drag
+        disabled={adding}
+        className="shrink-0 rounded-full"
+        aria-label={t('trainingTemplates.editor.library.addTemplate', { name })}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => onAdd(id)}
       >
@@ -154,12 +213,14 @@ interface Props {
   addingId: string | null;
   onAddSession: (sessionTemplateId: string) => void;
   onAddWorkout: (workoutId: string) => void;
+  /** "+" on a template row: its weeks go onto the first empty week, or after the last one. */
+  onAddTemplate: (templateId: string) => void;
   /** An exercise "+": it has no place in the Program view, the Session view appends it as a block. */
   onAddExercise: (ref: ExerciseRef) => void;
 }
 
 /** The "Library" tab of the editor: Sessions, Workouts, Exercises and Templates sub-tabs with counts. */
-export default function TemplateLibraryPanel({ tab, onTabChange, templateId, addingId, onAddSession, onAddWorkout, onAddExercise }: Props) {
+export default function TemplateLibraryPanel({ tab, onTabChange, templateId, addingId, onAddSession, onAddWorkout, onAddTemplate, onAddExercise }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
   const [page, setPage] = useState(1);
@@ -271,15 +332,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           onPage={setPage}
         >
           {templateItems.map((template) => (
-            <li key={template.templateId} data-testid="library-template" className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-line bg-card p-2.5 shadow-panel">
-              <span className="truncate text-copy font-semibold text-ink">{template.name}</span>
-              <span className="truncate text-meta text-muted-foreground">
-                {[
-                  t('trainingTemplates.table.weeks', { count: template.weekCount ?? 0 }),
-                  t('trainingTemplates.table.days', { count: template.daysPerWeek ?? 0 }),
-                ].join(' · ')}
-              </span>
-            </li>
+            <TemplateRow key={template.templateId} template={template} adding={addingId === template.templateId} onAdd={onAddTemplate} />
           ))}
           {templateItems.length === 0 && <li className="text-body text-muted-foreground">{t('trainingTemplates.editor.library.emptyTemplates')}</li>}
         </LibraryList>
