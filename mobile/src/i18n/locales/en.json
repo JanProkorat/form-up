@@ -1043,6 +1043,134 @@
     "stepTodo": "Not started",
     "stepCurrent": "Current step"
   },
+  "todayMix": {
+    "title": "Today",
+    "now": "Now",
+    "add": {
+      "open": "Add",
+      "title": "Add"
+    },
+    "offline": {
+      "title": "Offline",
+      "retry": "Try again"
+    },
+    "fresh": {
+      "title": "Find your coach"
+    },
+    "how": {
+      "title": "How it works",
+      "pick": "Pick a coach",
+      "pickMeta": "Request",
+      "plan": "Get your plan",
+      "planMeta": "Few days",
+      "train": "Train · eat · check in",
+      "trainMeta": "Weekly"
+    },
+    "next": {
+      "title": "What happens next"
+    },
+    "invite": {
+      "label": "Invite",
+      "accept": "Accept invite"
+    },
+    "request": {
+      "eyebrow": "Request sent · waiting",
+      "cancel": "Cancel",
+      "keep": "Keep it",
+      "cancelTitle": "Cancel request?",
+      "cancelBody": "{{name}} will no longer see your request.",
+      "cancelFailed": "Couldn't cancel the request. Try again.",
+      "sent": "Request sent",
+      "replies": "{{name}} replies",
+      "waiting": "Waiting"
+    },
+    "steps": {
+      "aboutYou": "About you",
+      "payment": "Payment",
+      "qr": "QR",
+      "yourPlan": "Your plan",
+      "startPhotos": "Start photos",
+      "photos": "Photos",
+      "firstWeek": "First week",
+      "checkInDay": "Check-in {{day}}",
+      "planInProgress": "Plan in progress",
+      "startWeight": "Start weight"
+    },
+    "progress": {
+      "accepted": "Invite accepted",
+      "step": "Step {{step}} of {{total}} · for {{name}}",
+      "building": "{{name}} is building it",
+      "gettingStarted": "Getting started"
+    },
+    "making": {
+      "title": "In the making",
+      "training": "Training",
+      "nutrition": "Nutrition",
+      "setup": "Setup",
+      "building": "Building plan"
+    },
+    "starts": {
+      "title": "Starts {{weekday}}",
+      "days_one": "day",
+      "days_other": "days",
+      "getReady": "Get ready",
+      "published": "Plan published",
+      "firstSession": "First session"
+    },
+    "tasks": {
+      "count_one": "{{count}} to do",
+      "count_other": "{{count}} to do",
+      "toDo": "To do",
+      "more": "+ {{rest}}",
+      "actions": {
+        "fillIn": "Fill in",
+        "start": "Start",
+        "add": "Add",
+        "pay": "Pay",
+        "view": "View",
+        "log": "Log"
+      },
+      "checkIn": {
+        "title": "Check-in",
+        "by": "by {{when}}"
+      },
+      "form": {
+        "title": "Form from {{name}}",
+        "titleNoName": "Form from your coach",
+        "questions_one": "{{count}} question",
+        "questions_other": "{{count}} questions"
+      },
+      "photos": {
+        "day": "Photos · day {{day}}",
+        "dayOpen": "of {{total}} · none yet today",
+        "dayDone": "of {{total}} · sent today",
+        "everyDay": "Photos every day",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "once": "Start photos"
+      },
+      "payment": {
+        "title": "Pay {{name}}",
+        "titleNoName": "Payment due",
+        "by": "by {{date}}",
+        "late_one": "{{count}} day late",
+        "late_other": "{{count}} days late",
+        "overdue": "Overdue"
+      },
+      "invite": {
+        "title": "Invite",
+        "daysLeft_one": "{{count}} day left",
+        "daysLeft_other": "{{count}} days left"
+      },
+      "proposal": {
+        "title": "New package"
+      },
+      "weight": {
+        "title": "Weight",
+        "sub": "not logged this week"
+      }
+    }
+  },
   "offline": {
     "banner": "You're offline",
     "detail": ". Changes sync when you're back online.",
