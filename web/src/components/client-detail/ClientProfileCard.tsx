@@ -49,6 +49,10 @@ export default function ClientProfileCard({ onboarding, role }: Props) {
   const injuries = listLabel(t, onboarding?.injuries);
   const allergies = listLabel(t, onboarding?.allergies);
 
+  const dietsLabel = onboarding?.dietaryPreferences?.length
+    ? onboarding.dietaryPreferences.map((diet) => t(`ingredients.dietaryPreference.${diet}`, { defaultValue: diet })).join(', ')
+    : undefined;
+
   const showTraining = role !== 'nutritionist';
   const showNutrition = role !== 'trainer';
 
@@ -59,7 +63,7 @@ export default function ClientProfileCard({ onboarding, role }: Props) {
           domain: 'nutrition',
           label: t('clientDetail.overview.profile.diet'),
           value: joinParts([
-            onboarding.dietaryStyle ? valueLabel(t, onboarding.dietaryStyle) : undefined,
+            dietsLabel,
             onboarding.mealsPerDay ? valueLabel(t, onboarding.mealsPerDay) : undefined,
           ]),
         },

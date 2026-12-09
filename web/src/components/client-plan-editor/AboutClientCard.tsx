@@ -47,6 +47,8 @@ export default function AboutClientCard({ clientFirstName, onboarding }: Props) 
   const none = t('clientDetail.nutrition.profile.none');
   const value = (code: string) => t(`clients.values.${code}`, { defaultValue: code });
 
+  const diets = (onboarding?.dietaryPreferences ?? []).map((diet) => t(`ingredients.dietaryPreference.${diet}`, { defaultValue: diet }));
+
   return (
     <section aria-labelledby={headingId} data-testid="about-client" className="flex flex-col gap-2">
       <h2 id={headingId} className="text-label font-bold tracking-label text-ink-2 uppercase">
@@ -63,9 +65,9 @@ export default function AboutClientCard({ clientFirstName, onboarding }: Props) 
                 {value(onboarding.primaryGoal)}
               </Row>
             )}
-            {onboarding.dietaryStyle != null && (
+            {diets.length > 0 && (
               <Row label={t('clientPlanEditor.info.about.diet')} testId="about-diet">
-                {value(onboarding.dietaryStyle)}
+                {diets.join(', ')}
               </Row>
             )}
             {onboarding.allergies != null && (

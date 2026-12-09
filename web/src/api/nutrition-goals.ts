@@ -1,4 +1,5 @@
 import api from '@/lib/api';
+import type { DietaryPreference } from '@/api/generated';
 
 export interface CalculateGoalsRequest {
   weightKg: number;
@@ -47,7 +48,7 @@ export interface OnboardingData {
   preferredActivities?: string | null;
   injuries?: string | null;
   mealsPerDay?: string | null;
-  dietaryStyle?: string | null;
+  dietaryPreferences?: DietaryPreference[] | null;
   allergies?: string | null;
   planExperience?: string | null;
   pastBlockers?: string | null;

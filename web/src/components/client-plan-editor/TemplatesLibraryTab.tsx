@@ -300,8 +300,10 @@ export default function TemplatesLibraryTab({
   const criteriaParts = [
     criteria.goal ? t('clientPlanEditor.templates.criteria.goal', { goal: t(`clients.values.${criteria.goal}`, { defaultValue: criteria.goal }) }) : null,
     criteria.kcal ? t('clientPlanEditor.templates.criteria.kcal', { kcal: Math.round(criteria.kcal).toLocaleString(i18n.language) }) : null,
-    criteria.dietaryStyle
-      ? t('clientPlanEditor.templates.criteria.diet', { diet: t(`clients.values.${criteria.dietaryStyle}`, { defaultValue: criteria.dietaryStyle }) })
+    criteria.dietaryPreferences.length > 0
+      ? t('clientPlanEditor.templates.criteria.diet', {
+          diet: criteria.dietaryPreferences.map((diet) => t(`ingredients.dietaryPreference.${diet}`, { defaultValue: diet })).join(', '),
+        })
       : null,
   ].filter((part): part is string => part !== null);
   const isEmpty = visible.matched.length === 0 && visible.others.length === 0;
