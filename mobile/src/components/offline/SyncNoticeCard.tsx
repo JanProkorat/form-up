@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { SyncNoticeSheet } from '@/components/offline/SyncNoticeSheet';
 import { useDroppedEntries, useOutboxStore, useSyncConflicts } from '@/stores/outbox';
@@ -11,22 +11,20 @@ export function SyncNoticeCard() {
   const conflicts = useSyncConflicts();
   const dropped = useDroppedEntries();
   const clear = useOutboxStore((state) => state.clearSyncNotices);
-  const count = conflicts.length + dropped.length;
-  const [open, setOpen] = useState(count > 0);
-  const seen = useRef(count);
+  // Identifies the current notices; a closed sheet reopens only when this changes.
+  const key = [...conflicts.map((conflict) => conflict.id), ...dropped.map((entry) => entry.id)].join('|');
+  const [closedKey, setClosedKey] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (count > seen.current) setOpen(true);
-    if (count === 0) setOpen(false);
-    seen.current = count;
-  }, [count]);
+  if (key === '') return null;
 
-  if (count === 0) return null;
-
-  const acknowledge = () => {
-    setOpen(false);
-    void clear();
-  };
-
-  return <SyncNoticeSheet visible={open} onClose={() => setOpen(false)} onAcknowledge={acknowledge} />;
+  return (
+    <SyncNoticeSheet
+      visible={closedKey !== key}
+      onClose={() => setClosedKey(key)}
+      onAcknowledge={() => {
+        setClosedKey(key);
+        void clear();
+      }}
+    />
+  );
 }
