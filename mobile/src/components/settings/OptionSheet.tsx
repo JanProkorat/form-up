@@ -1,10 +1,8 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { SymbolView } from 'expo-symbols';
-import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
+import { Card, Sheet } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -28,91 +26,57 @@ export function OptionSheet<Value extends string>({
   onSelect,
   onClose,
 }: OptionSheetProps<Value>) {
-  const { t } = useTranslation();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const styles = makeStyles(theme, insets);
+  const styles = makeStyles(theme);
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={onClose}
-    >
-      <Pressable
-        accessibilityLabel={t('settings.sheet.close')}
-        accessibilityRole="button"
-        onPress={onClose}
-        style={styles.backdrop}
-      >
-        <View accessibilityViewIsModal accessibilityLabel={title} style={styles.sheet}>
-          <View style={styles.handle} />
-          <Text variant="heading" accessibilityRole="header">
-            {title}
-          </Text>
-          {options.map((option) => {
-            const isSelected = option.value === selected;
-            return (
-              <Pressable
-                key={option.value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => onSelect(option.value)}
-                style={styles.option}
-              >
-                <Text variant="body" style={styles.optionLabel}>
-                  {option.label}
-                </Text>
-                {isSelected ? (
-                  <SymbolView
-                    name="checkmark"
-                    weight="semibold"
-                    tintColor={theme.colors.accent}
-                    size={theme.sizes.listChevron}
-                  />
-                ) : null}
-              </Pressable>
-            );
-          })}
-        </View>
-      </Pressable>
-    </Modal>
+    <Sheet visible={visible} title={title} onClose={onClose}>
+      <Card>
+        {options.map((option, index) => {
+          const isSelected = option.value === selected;
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: isSelected }}
+              onPress={() => onSelect(option.value)}
+              style={({ pressed }) => [styles.option, index > 0 && styles.divider, pressed && styles.pressed]}
+            >
+              <Text variant="mixRowTitle" style={styles.label}>
+                {option.label}
+              </Text>
+              {isSelected ? (
+                <SymbolView
+                  name="checkmark"
+                  weight="semibold"
+                  tintColor={theme.colors.ink}
+                  size={theme.sizes.mixChevron}
+                />
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </Card>
+    </Sheet>
   );
 }
 
-const makeStyles = (theme: Theme, insets: EdgeInsets) =>
+const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    backdrop: {
-      flex: 1,
-      justifyContent: 'flex-end',
-      backgroundColor: theme.glass.sheet.backdrop[theme.scheme],
-    },
-    sheet: {
-      gap: theme.spacing.xs,
-      paddingTop: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xxl,
-      paddingBottom: Math.max(insets.bottom, theme.spacing.xl),
-      borderTopLeftRadius: theme.glass.sheet.radius,
-      borderTopRightRadius: theme.glass.sheet.radius,
-      backgroundColor: theme.colors.surface,
-    },
-    handle: {
-      alignSelf: 'center',
-      width: theme.glass.sheet.handleWidth,
-      height: theme.glass.sheet.handleHeight,
-      marginBottom: theme.spacing.xs,
-      borderRadius: theme.radii.xs,
-      backgroundColor: theme.colors.lineStrong,
-    },
     option: {
       flexDirection: 'row',
       alignItems: 'center',
-      minHeight: theme.sizes.tabItem,
-      paddingVertical: theme.spacing.md,
+      gap: theme.spacing.md,
+      minHeight: theme.sizes.mixRow,
     },
-    optionLabel: {
+    divider: {
+      borderTopWidth: theme.sizes.border,
+      borderTopColor: theme.colors.line,
+    },
+    pressed: {
+      opacity: theme.opacity.pressedRow,
+    },
+    label: {
       flex: 1,
     },
   });

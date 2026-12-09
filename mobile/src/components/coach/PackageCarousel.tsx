@@ -4,7 +4,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { PublicProfilePackageDto } from '@/api/generated';
-import { Text } from '@/components/Text';
+import { SectionLabel } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -14,18 +14,10 @@ type PackageCarouselProps = {
   packages: readonly PublicProfilePackageDto[];
   /** False while payments are hidden: prices and period units are left out. */
   showPrices: boolean;
-  /** Turns the cards into radio options (request sheet): fixed-width cards, dots at the right, tap again to clear. */
-  selection?: {
-    selectedId: string | undefined;
-    onSelect: (publicId: string | undefined) => void;
-    disabled?: boolean;
-  };
-  /** Section label; defaults to the profile's "Packages". */
-  label?: string;
 };
 
-/** The coach's packages as full-width cards you swipe through, with page dots beside the section label. */
-export function PackageCarousel({ packages, showPrices, selection, label }: PackageCarouselProps) {
+/** The coach's packages as cards you swipe through, with the count in the label and page dots below. */
+export function PackageCarousel({ packages, showPrices }: PackageCarouselProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -34,7 +26,7 @@ export function PackageCarousel({ packages, showPrices, selection, label }: Pack
 
   if (packages.length === 0) return null;
 
-  const cardWidth = selection ? theme.sizes.packagePickerCard : screenWidth - theme.spacing.xxl * 2;
+  const cardWidth = packages.length === 1 ? screenWidth - theme.spacing.xxl * 2 : screenWidth - theme.spacing.xxl * 2 - theme.spacing.huge;
   const interval = cardWidth + theme.spacing.md;
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -44,25 +36,7 @@ export function PackageCarousel({ packages, showPrices, selection, label }: Pack
 
   return (
     <View style={styles.section}>
-      <View style={styles.header}>
-        <Text variant="overline" color="muted" style={styles.overline}>
-          {(label ?? t('coachProfile.packages')).toUpperCase()}
-        </Text>
-        {packages.length > 1 ? (
-          <View
-            style={[styles.dots, selection && styles.dotsEnd]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {packages.map((pack, index) => (
-              <View
-                key={`${pack.name ?? ''}-${index}`}
-                style={[styles.dot, index === page && styles.dotActive]}
-              />
-            ))}
-          </View>
-        ) : null}
-      </View>
+      <SectionLabel>{`${t('coachProfile.packages')} · ${packages.length}`}</SectionLabel>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -74,8 +48,7 @@ export function PackageCarousel({ packages, showPrices, selection, label }: Pack
         onScroll={onScroll}
         style={styles.scroller}
         contentContainerStyle={styles.cards}
-        accessibilityLabel={label ?? t('coachProfile.packages')}
-        accessibilityRole={selection ? 'radiogroup' : undefined}
+        accessibilityLabel={t('coachProfile.packages')}
       >
         {packages.map((pack, index) => (
           <PackageCard
@@ -83,16 +56,16 @@ export function PackageCarousel({ packages, showPrices, selection, label }: Pack
             pack={pack}
             width={cardWidth}
             showPrices={showPrices}
-            selected={selection?.selectedId === pack.publicId}
-            disabled={selection?.disabled}
-            onSelect={
-              selection
-                ? () => selection.onSelect(selection.selectedId === pack.publicId ? undefined : pack.publicId)
-                : undefined
-            }
           />
         ))}
       </ScrollView>
+      {packages.length > 1 ? (
+        <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {packages.map((pack, index) => (
+            <View key={`${pack.name ?? ''}-${index}`} style={[styles.dot, index === page && styles.dotActive]} />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -102,38 +75,21 @@ const makeStyles = (theme: Theme) =>
     section: {
       gap: theme.spacing.xs,
     },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    overline: {
-      paddingHorizontal: theme.spacing.xxs,
-      letterSpacing: theme.typography.overline.letterSpacing,
-    },
     dots: {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       gap: theme.spacing.snug,
     },
-    dotsEnd: {
-      justifyContent: 'flex-end',
-      paddingRight: theme.spacing.xxs,
-    },
     dot: {
       width: theme.sizes.pageDot,
       height: theme.sizes.pageDot,
       borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.lineStrong,
+      backgroundColor: theme.colors.soft,
     },
     dotActive: {
       width: theme.sizes.pageDotActive,
-      backgroundColor: theme.colors.ink,
+      backgroundColor: theme.colors.act,
     },
     scroller: {
       marginHorizontal: -theme.spacing.xxl,

@@ -1,36 +1,46 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { EdgeInsets } from 'react-native-safe-area-context';
 
-import { BackButton } from '@/components/BackButton';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
-import { OfflineBanner } from '@/components/OfflineBanner';
 import { Text } from '@/components/Text';
-import { CoachSection, coachHeading, hasPayments } from '@/components/payments/CoachSection';
+import { BillRow } from '@/components/payments/BillRow';
+import { billKey, paidBills, toPayBills } from '@/components/payments/bills';
+import type { Bill } from '@/components/payments/bills';
+import { Card, SectionLabel } from '@/components/ui';
+import { useCollaborations } from '@/hooks/useCollaborations';
 import { usePayments } from '@/hooks/usePayments';
-import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { usePaymentsEnabled } from '@/hooks/usePaymentsEnabled';
+import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-/** What the client owes and has paid, per coach, with the QR code and transfer details to pay. */
+/** What the client owes and has paid: unpaid bills first, the oldest one open with its QR code, then the paid ones folded. */
 export default function PaymentsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const styles = makeStyles(theme, insets);
+  const styles = makeStyles(theme);
   const { enabled, settled } = usePaymentsEnabled();
   const paymentsQuery = usePayments(enabled);
   const { data: coaches, isPending, refetch } = paymentsQuery;
+  const collaborations = useCollaborations();
+  // Only one bill is open at a time. Undefined means "not chosen yet": the oldest unpaid bill is open.
+  const [chosen, setChosen] = useState<string | null | undefined>(undefined);
 
   // Deep links and push taps can land here with payments switched off: leave instead of showing anything.
   useEffect(() => {
     if (settled && !enabled) router.replace('/');
   }, [settled, enabled, router]);
+
+  const toPay = useMemo(() => toPayBills(coaches ?? []), [coaches]);
+  const paid = useMemo(() => paidBills(coaches ?? []), [coaches]);
+  const roleByProfessional = useMemo(
+    () => new Map((collaborations.data ?? []).map((item) => [item.professionalPublicId, item.role])),
+    [collaborations.data],
+  );
 
   const leave = () => {
     if (router.canGoBack()) router.back();
@@ -41,98 +51,84 @@ export default function PaymentsScreen() {
     return <View style={styles.blank} />;
   }
 
-  const withPayments = (coaches ?? []).filter(hasPayments);
-  // One coach: the bar carries "COACH · package" and the list drops that coach's heading.
-  const soleCoach = withPayments.length === 1 ? withPayments[0] : undefined;
+  const firstUnpaid = toPay[0] ? billKey(toPay[0], 0) : null;
+  const openKey = chosen === undefined ? firstUnpaid : chosen;
+  const toggle = (key: string) => setChosen(openKey === key ? null : key);
+
+  const renderCard = (bills: Bill[], isPaid: boolean, offset: number) => (
+    <Card>
+      {bills.map((bill, index) => {
+        const key = billKey(bill, offset + index);
+        return (
+          <BillRow
+            key={key}
+            bill={bill}
+            role={roleByProfessional.get(bill.coachId)}
+            paid={isPaid}
+            open={openKey === key}
+            onToggle={() => toggle(key)}
+            divider={index > 0}
+          />
+        );
+      })}
+    </Card>
+  );
 
   return (
-    <View style={styles.root}>
-      <Screen
-        scroll
-        topGap={theme.sizes.backButton + theme.spacing.lg}
-        bottomInset={theme.spacing.huge}
-        contentStyle={styles.content}
-      >
-        <OfflineBanner />
-        {isPending ? <ActivityIndicator color={theme.colors.muted} style={styles.loading} /> : null}
-        {isOfflineEmpty(paymentsQuery) ? (
-          <Text variant="body" color="muted">
-            {t('offline.notSaved.title')}. {t('offline.notSaved.body')}
+    <Screen
+      scroll
+      gutter={theme.spacing.xl}
+      topGap={theme.spacing.safeAreaGap}
+      bottomInset={theme.spacing.huge}
+      contentStyle={styles.content}
+    >
+      <MixHeader title={t('payments.title')} backLabel={t('payments.back')} onBack={leave} />
+      {isPending ? <ActivityIndicator color={theme.colors.mu} style={styles.loading} /> : null}
+      {isOfflineEmpty(paymentsQuery) ? (
+        <Text variant="mixBody" color="mu">
+          {t('offline.notSaved.title')}. {t('offline.notSaved.body')}
+        </Text>
+      ) : showsError(paymentsQuery) ? (
+        <Pressable accessibilityRole="button" onPress={() => void refetch()}>
+          <Text variant="mixBody" color="mu">
+            {t('payments.error')}
           </Text>
-        ) : showsError(paymentsQuery) ? (
-          <Pressable accessibilityRole="button" onPress={() => void refetch()}>
-            <Text variant="body" color="muted">
-              {t('payments.error')}
-            </Text>
-          </Pressable>
-        ) : null}
-        {coaches && withPayments.length === 0 ? (
-          <Text variant="body" color="muted">
-            {t('payments.empty')}
-          </Text>
-        ) : null}
-        {withPayments.map((coach) => (
-          <CoachSection key={coach.coachId} coach={coach} showHeading={coach !== soleCoach} />
-        ))}
-      </Screen>
-      <View style={styles.bar} pointerEvents="box-none">
-        <View style={styles.slot}>
-          <BackButton label={t('payments.back')} onPress={leave} />
+        </Pressable>
+      ) : null}
+      {coaches && toPay.length === 0 && paid.length === 0 ? (
+        <Text variant="mixBody" color="mu">
+          {t('payments.empty')}
+        </Text>
+      ) : null}
+      {toPay.length > 0 ? (
+        <View style={styles.section}>
+          <SectionLabel>{t('payments.toPayCount', { count: toPay.length })}</SectionLabel>
+          {renderCard(toPay, false, 0)}
         </View>
-        <View style={styles.titleBlock}>
-          <Text variant="barTitle" numberOfLines={1} accessibilityRole="header" style={styles.centered}>
-            {t('payments.title')}
-          </Text>
-          {soleCoach ? (
-            <Text variant="barSubtitle" color="muted" numberOfLines={1} style={styles.centered}>
-              {coachHeading(soleCoach)}
-            </Text>
-          ) : null}
+      ) : null}
+      {paid.length > 0 ? (
+        <View style={styles.section}>
+          <SectionLabel>{t('payments.paidCount', { count: paid.length })}</SectionLabel>
+          {renderCard(paid, true, toPay.length)}
         </View>
-        <View style={styles.slot} />
-      </View>
-    </View>
+      ) : null}
+    </Screen>
   );
 }
 
-const makeStyles = (theme: Theme, insets: EdgeInsets) =>
+const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    root: {
-      flex: 1,
-      backgroundColor: theme.colors.ground,
-    },
     blank: {
       flex: 1,
       backgroundColor: theme.colors.ground,
     },
     content: {
-      gap: theme.spacing.xxxl,
+      gap: theme.spacing.xl,
+    },
+    section: {
+      gap: theme.spacing.snug,
     },
     loading: {
       alignSelf: 'flex-start',
-    },
-    bar: {
-      position: 'absolute',
-      top: insets.top + theme.spacing.safeAreaGap,
-      left: theme.spacing.xxl,
-      right: theme.spacing.xxl,
-      height: theme.sizes.backButton,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.sm,
-    },
-    slot: {
-      width: theme.sizes.barSlot,
-      flexDirection: 'row',
-    },
-    titleBlock: {
-      flex: 1,
-      minWidth: 0,
-      alignItems: 'center',
-      gap: theme.spacing.hair,
-    },
-    centered: {
-      maxWidth: '100%',
-      textAlign: 'center',
     },
   });

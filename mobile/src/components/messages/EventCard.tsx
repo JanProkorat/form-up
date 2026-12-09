@@ -4,10 +4,10 @@ import type { SFSymbol } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import { CooperationCardStatus } from '@/api/generated';
-import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { Button, Card } from '@/components/ui';
 import { useTheme } from '@/theme';
-import type { Theme } from '@/theme';
+import type { Colors, Theme } from '@/theme';
 
 export type EventCardKind = 'invite' | 'request' | 'proposal';
 export type EventCardDomain = 'training' | 'nutrition' | 'both';
@@ -15,118 +15,102 @@ export type EventCardDomain = 'training' | 'nutrition' | 'both';
 type EventCardProps = {
   kind: EventCardKind;
   status: CooperationCardStatus;
-  /** First name or full name of the coach the card is about. */
+  /** The coach's first name, for the "Waiting for ..." line. */
   name: string;
+  /** The coach's role: the icon is orange for training (also both) and green for nutrition. */
   domain: EventCardDomain;
-  /** Sent by the signed-in client: the card sits on the right. */
-  own: boolean;
-  /** Scope of a pending invite, when the conversation carries it. */
-  scopeText?: string;
-  /** "expires in 7 days"; omitted when the invite is not in the pending list. */
-  expiryText?: string;
-  /** Date of the row that settled the card. */
-  dateText?: string;
-  /** Opens the invite detail; set only for a pending invite the client received. */
-  onViewInvite?: () => void;
-  /** "Package name · price" of a proposal that is still open; settled proposals carry no package. */
-  proposalText?: string;
-  /** Opens the proposal; set only while the proposal is open. */
-  onViewProposal?: () => void;
+  /** Second line: coach and package, or the scope when the package is unknown. */
+  detail: string;
+  /** Opens the invite or proposal; set only while it is open for the client. */
+  onView?: () => void;
+  /** Withdraws the pending request the client sent. */
+  onWithdraw?: () => void;
+  withdrawing?: boolean;
 };
 
-const DOMAIN_SYMBOLS: Record<EventCardDomain, SFSymbol> = {
-  training: 'dumbbell',
-  nutrition: 'leaf',
-  both: 'figure.strengthtraining.traditional',
+const KIND_SYMBOLS: Record<EventCardKind, SFSymbol> = {
+  invite: 'envelope',
+  request: 'paperplane',
+  proposal: 'flag',
 };
 
-/** Invite or request card in a chat: one shape for every state, only the label and detail change. */
-export function EventCard({
-  kind,
-  status,
-  name,
-  domain,
-  own,
-  scopeText,
-  expiryText,
-  dateText,
-  onViewInvite,
-  proposalText,
-  onViewProposal,
-}: EventCardProps) {
+const OUTCOME: Record<
+  Exclude<CooperationCardStatus, CooperationCardStatus.Pending>,
+  { symbol: SFSymbol; color: keyof Colors }
+> = {
+  [CooperationCardStatus.Accepted]: { symbol: 'checkmark', color: 'done' },
+  [CooperationCardStatus.Declined]: { symbol: 'xmark', color: 'mu' },
+  [CooperationCardStatus.Cancelled]: { symbol: 'minus.circle', color: 'mu' },
+  [CooperationCardStatus.Expired]: { symbol: 'clock', color: 'mu' },
+};
+
+/** Invite, request or proposal card of a chat: its button while open, its outcome once answered. */
+export function EventCard({ kind, status, name, domain, detail, onView, onWithdraw, withdrawing }: EventCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const pending = status === CooperationCardStatus.Pending;
-  const settled = status === CooperationCardStatus.Accepted;
-
-  const training = domain === 'training';
-  const tone = pending
-    ? training
-      ? { background: theme.colors.trainingSoft, ink: theme.colors.trainingInk }
-      : { background: theme.colors.nutritionSoft, ink: theme.colors.nutritionInk }
-    : { background: theme.colors.field, ink: theme.colors.ink };
-  const labelColor = pending || settled ? (training ? theme.colors.trainingInk : theme.colors.nutritionInk) : theme.colors.muted;
-
-  const label = t(`chat.card.${kind}.labels.${status}`);
-  const detailKey = `chat.card.${kind}.details.${status}`;
-  const detail =
-    pending && kind === 'invite'
-      ? [scopeText, expiryText].filter(Boolean).join(' · ')
-      : pending && kind === 'proposal' && proposalText
-        ? proposalText
-        : [t(detailKey, { name }), dateText].filter(Boolean).join(' · ');
+  const nutrition = domain === 'nutrition';
+  const tile = nutrition ? theme.colors.gT : theme.colors.oT;
+  const glyph = nutrition ? theme.colors.gI : theme.colors.oI;
+  const heading =
+    kind === 'request' && pending ? t('chat.card.heading.requestSent') : t(`chat.card.heading.${kind}`);
+  const outcome = pending ? undefined : OUTCOME[status];
 
   return (
-    <View style={[styles.card, own ? styles.own : styles.other]}>
-      <View style={styles.body}>
-        <View style={[styles.icon, { backgroundColor: tone.background }]}>
-          <SymbolView name={DOMAIN_SYMBOLS[domain]} tintColor={tone.ink} size={theme.sizes.coachGlyph} />
+    <Card style={styles.card}>
+      <View style={styles.row}>
+        <View style={[styles.icon, { backgroundColor: tile }]}>
+          <SymbolView name={KIND_SYMBOLS[kind]} weight="medium" tintColor={glyph} size={theme.sizes.coachGlyph} />
         </View>
         <View style={styles.copy}>
-          <Text variant="labelStrong" style={{ color: labelColor }}>
-            {label}
+          <Text variant="mixRowTitle" numberOfLines={1}>
+            {heading}
           </Text>
-          <Text variant="subtitle">{t(`chat.card.${kind}.title`, { name })}</Text>
           {detail ? (
-            <Text variant="bodySmall" color="muted">
+            <Text variant="mixSub" color="mu" numberOfLines={1}>
               {detail}
             </Text>
           ) : null}
         </View>
+        {pending && onView ? (
+          <Button
+            label={t(kind === 'proposal' ? 'invites.viewProposal' : 'invites.viewInvite')}
+            size="small"
+            onPress={onView}
+          />
+        ) : null}
+        {pending && onWithdraw ? (
+          <Button
+            label={t('chat.card.withdraw', { name })}
+            variant="outlined"
+            size="small"
+            disabled={withdrawing}
+            onPress={onWithdraw}
+          />
+        ) : null}
+        {outcome ? (
+          <View style={styles.outcome}>
+            <SymbolView name={outcome.symbol} weight="semibold" tintColor={theme.colors[outcome.color]} size={theme.sizes.rowGlyph} />
+            <Text variant="mixSectionLabel" color={outcome.color}>
+              {t(`chat.card.outcome.${status}`)}
+            </Text>
+          </View>
+        ) : null}
       </View>
-      {onViewInvite ? (
-        <Button label={t('invites.viewInvite')} size="small" onPress={onViewInvite} style={styles.view} />
-      ) : null}
-      {onViewProposal ? (
-        <Button label={t('invites.viewProposal')} size="small" onPress={onViewProposal} style={styles.view} />
-      ) : null}
-    </View>
+    </Card>
   );
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     card: {
-      maxWidth: '88%',
-      gap: theme.spacing.lg,
-      padding: theme.spacing.xl,
-      borderRadius: theme.radii.xxl,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
+      paddingVertical: theme.spacing.lg,
     },
-    own: {
-      alignSelf: 'flex-end',
-    },
-    other: {
-      alignSelf: 'flex-start',
-    },
-    body: {
+    row: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: theme.spacing.lg,
+      gap: theme.spacing.md,
     },
     icon: {
       width: theme.sizes.coachAvatar,
@@ -135,11 +119,14 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    view: {
-      height: theme.sizes.inviteButton,
-    },
     copy: {
-      flexShrink: 1,
-      gap: theme.spacing.xxs,
+      flex: 1,
+      minWidth: 0,
+      gap: theme.spacing.hair,
+    },
+    outcome: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.xs,
     },
   });

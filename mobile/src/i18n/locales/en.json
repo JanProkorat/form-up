@@ -5,6 +5,7 @@
   },
   "auth": {
     "login": {
+      "title": "Sign in",
       "heading": "Training & nutrition\nin one place.",
       "email": "Email",
       "emailPlaceholder": "jan@example.com",
@@ -559,6 +560,7 @@
     "expiresIn_other": "Expires in {{count}} days",
     "expiresToday": "Expires today",
     "detail": {
+      "eyebrow": "Invites you",
       "back": "Back",
       "alsoOnline": "also online",
       "invitedYouAt": "{{name}} invited you · {{time}}",
@@ -694,6 +696,12 @@
     "copied": "Copied",
     "paid": "Paid",
     "paidOn": "Paid {{date}}",
+    "toPayCount": "To pay · {{count}}",
+    "paidCount": "Paid · {{count}}",
+    "dueLabel": "Due",
+    "paidLabel": "Paid",
+    "symbol": "Symbol",
+    "markedBy": "marked by {{name}}",
     "collaborationEnded": "Collaboration ended",
     "earlierCollaboration": "Earlier collaboration",
     "empty": "No payments yet. When your coach asks you to pay, it shows up here.",
@@ -812,6 +820,70 @@
     }
   },
   "chat": {
+    "line": {
+      "you": "You",
+      "invite": {
+        "Accepted": "{{actor}} accepted the invite",
+        "Declined": "{{actor}} declined the invite",
+        "Withdrawn": "{{actor}} withdrew the invite"
+      },
+      "request": {
+        "Accepted": "{{actor}} accepted the request",
+        "Declined": "{{actor}} declined the request",
+        "Withdrawn": "{{actor}} withdrew the request"
+      },
+      "proposal": {
+        "Accepted": "{{actor}} accepted the package",
+        "Declined": "{{actor}} declined the package",
+        "Withdrawn": "{{actor}} withdrew the package"
+      }
+    },
+    "image": {
+      "add": "Add a photo",
+      "attached": "Photo in the chat",
+      "remove": "Remove photo",
+      "camera": "Take a photo",
+      "library": "Choose from library",
+      "cancel": "Cancel",
+      "denied": {
+        "title": "Camera is off",
+        "body": "Allow camera access in Settings to take a photo."
+      },
+      "errors": {
+        "tooLarge": {
+          "title": "Photo too large",
+          "body": "Choose a smaller photo. Nothing was sent."
+        },
+        "unsupportedType": {
+          "title": "Format not supported",
+          "body": "Use a JPEG, PNG or WebP photo."
+        },
+        "unreadable": {
+          "title": "Couldn't read the photo",
+          "body": "Pick it again."
+        },
+        "upload": {
+          "title": "Couldn't upload the photo",
+          "body": "The photo is still here. Try again."
+        },
+        "rejected": {
+          "title": "Photo not accepted",
+          "body": "Pick another photo, or try again."
+        },
+        "gone": {
+          "title": "Chat not available",
+          "body": "This conversation no longer exists."
+        },
+        "network": {
+          "title": "No connection",
+          "body": "Check your connection. The photo is still here."
+        },
+        "generic": {
+          "title": "Couldn't send the photo",
+          "body": "The photo is still here. Try again."
+        }
+      }
+    },
     "back": "Back",
     "composerPlaceholder": "Message",
     "send": "Send message",
@@ -828,6 +900,34 @@
     "dayToday": "Today {{time}}",
     "dayYesterday": "Yesterday {{time}}",
     "card": {
+      "heading": {
+        "invite": "Invite",
+        "proposal": "Package",
+        "request": "Request",
+        "requestSent": "Request sent"
+      },
+      "outcome": {
+        "Accepted": "Accepted",
+        "Declined": "Declined",
+        "Cancelled": "Withdrawn",
+        "Expired": "Expired"
+      },
+      "requestTo": "To {{name}}",
+      "withdraw": "Withdraw",
+      "withdrawErrors": {
+        "gone": {
+          "title": "Request already answered",
+          "body": "It can't be withdrawn any more. The card shows the result."
+        },
+        "network": {
+          "title": "No connection",
+          "body": "Check your connection and try again."
+        },
+        "generic": {
+          "title": "Couldn't withdraw the request",
+          "body": "Try again in a moment."
+        }
+      },
       "invite": {
         "title": "Work with {{name}}",
         "labels": {
@@ -889,6 +989,15 @@
     }
   },
   "coachSearch": {
+    "open": "Open",
+    "filterOpen": "Open now",
+    "filterTitle": "Search & filters",
+    "filtersLabel": "Filters",
+    "reset": "Clear",
+    "show_one": "Show {{count}} coach",
+    "show_other": "Show {{count}} coaches",
+    "switchHint": "Switches between trainers and nutritionists",
+    "switchLabel": "Switch trainers and nutritionists",
     "title": {
       "All": "Find a coach",
       "Trainer": "Find a trainer",
@@ -927,6 +1036,13 @@
     }
   },
   "packages": {
+    "billingLabel": "Billing",
+    "runsFor": {
+      "label": "Runs for",
+      "payments_one": "{{count}} payment",
+      "payments_other": "{{count}} payments",
+      "untilCancelled": "Until cancelled"
+    },
     "chip": {
       "monthly": "Every month",
       "everyNWeeks_one": "Every week",
@@ -941,6 +1057,7 @@
     }
   },
   "coachProfile": {
+    "title": "Coach profile",
     "alsoOnline": "also online",
     "packages": "Packages",
     "how": {
@@ -979,7 +1096,7 @@
     "subtitle": "Introduce yourself in a line or two.",
     "cancel": "Cancel",
     "messageLabel": "Message (optional)",
-    "messagePlaceholder": "Tell them what you want to work on",
+    "messagePlaceholder": "Say hi, tell {{name}} your goal…",
     "historyLabel": "Share my history",
     "historyHint": {
       "Trainer": "Measurements, logs, records and photos from before working with this trainer.",
@@ -1001,6 +1118,8 @@
     }
   },
   "requestProposal": {
+    "title": "Package proposal",
+    "eyebrow": "Proposes a package · {{time}}",
     "back": "Back",
     "closed": {
       "title": "No package to answer",
@@ -1035,6 +1154,134 @@
     "stepPartial": "Partly done",
     "stepTodo": "Not started",
     "stepCurrent": "Current step"
+  },
+  "todayMix": {
+    "title": "Today",
+    "now": "Now",
+    "add": {
+      "open": "Add",
+      "title": "Add"
+    },
+    "offline": {
+      "title": "Offline",
+      "retry": "Try again"
+    },
+    "fresh": {
+      "title": "Find your coach"
+    },
+    "how": {
+      "title": "How it works",
+      "pick": "Pick a coach",
+      "pickMeta": "Request",
+      "plan": "Get your plan",
+      "planMeta": "Few days",
+      "train": "Train · eat · check in",
+      "trainMeta": "Weekly"
+    },
+    "next": {
+      "title": "What happens next"
+    },
+    "invite": {
+      "label": "Invite",
+      "accept": "Accept invite"
+    },
+    "request": {
+      "eyebrow": "Request sent · waiting",
+      "cancel": "Cancel",
+      "keep": "Keep it",
+      "cancelTitle": "Cancel request?",
+      "cancelBody": "{{name}} will no longer see your request.",
+      "cancelFailed": "Couldn't cancel the request. Try again.",
+      "sent": "Request sent",
+      "replies": "{{name}} replies",
+      "waiting": "Waiting"
+    },
+    "steps": {
+      "aboutYou": "About you",
+      "payment": "Payment",
+      "qr": "QR",
+      "yourPlan": "Your plan",
+      "startPhotos": "Start photos",
+      "photos": "Photos",
+      "firstWeek": "First week",
+      "checkInDay": "Check-in {{day}}",
+      "planInProgress": "Plan in progress",
+      "startWeight": "Start weight"
+    },
+    "progress": {
+      "accepted": "Invite accepted",
+      "step": "Step {{step}} of {{total}} · for {{name}}",
+      "building": "{{name}} is building it",
+      "gettingStarted": "Getting started"
+    },
+    "making": {
+      "title": "In the making",
+      "training": "Training",
+      "nutrition": "Nutrition",
+      "setup": "Setup",
+      "building": "Building plan"
+    },
+    "starts": {
+      "title": "Starts {{weekday}}",
+      "days_one": "day",
+      "days_other": "days",
+      "getReady": "Get ready",
+      "published": "Plan published",
+      "firstSession": "First session"
+    },
+    "tasks": {
+      "count_one": "{{count}} to do",
+      "count_other": "{{count}} to do",
+      "toDo": "To do",
+      "more": "+ {{rest}}",
+      "actions": {
+        "fillIn": "Fill in",
+        "start": "Start",
+        "add": "Add",
+        "pay": "Pay",
+        "view": "View",
+        "log": "Log"
+      },
+      "checkIn": {
+        "title": "Check-in",
+        "by": "by {{when}}"
+      },
+      "form": {
+        "title": "Form from {{name}}",
+        "titleNoName": "Form from your coach",
+        "questions_one": "{{count}} question",
+        "questions_other": "{{count}} questions"
+      },
+      "photos": {
+        "day": "Photos · day {{day}}",
+        "dayOpen": "of {{total}} · none yet today",
+        "dayDone": "of {{total}} · sent today",
+        "everyDay": "Photos every day",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "once": "Start photos"
+      },
+      "payment": {
+        "title": "Pay {{name}}",
+        "titleNoName": "Payment due",
+        "by": "by {{date}}",
+        "late_one": "{{count}} day late",
+        "late_other": "{{count}} days late",
+        "overdue": "Overdue"
+      },
+      "invite": {
+        "title": "Invite",
+        "daysLeft_one": "{{count}} day left",
+        "daysLeft_other": "{{count}} days left"
+      },
+      "proposal": {
+        "title": "New package"
+      },
+      "weight": {
+        "title": "Weight",
+        "sub": "not logged this week"
+      }
+    }
   },
   "offline": {
     "banner": "You're offline",
@@ -1107,6 +1354,8 @@
     "resent": "Email sent.",
     "openEmailApp": "Open email app",
     "backSignOut": "Back, sign out",
+    "header": "Sign up",
+    "resendCountdown": "Resend in {{time}}",
     "wrongAddress": "Wrong address?",
     "changeEmail": "Change email",
     "errors": {
@@ -1167,6 +1416,8 @@
     "newEmail": "New email address",
     "password": "Your password",
     "submit": "Send new link",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
     "errors": {
       "wrongPassword": "That password isn't correct.",
       "alreadyInUse": "This email address is already in use.",
@@ -1182,6 +1433,8 @@
     "verifying": "Verifying your email",
     "signIn": "Sign in",
     "backToSignIn": "Back to sign in",
+    "header": "Email link",
+    "resendCountdown": "Send again in {{time}}",
     "retry": "Try again",
     "invalid": {
       "title": "This link isn't valid",
@@ -1873,7 +2126,10 @@
   },
   "coachPending": {
     "title": "Your coach account is ready",
-    "body": "Coach tools aren't in the app yet. Use the Form Up web portal to manage your clients."
+    "body": "Coach tools are on the web for now. Open the Form Up portal on a computer to manage your clients and plans.",
+    "openPortal": "Open the portal",
+    "copyAddress": "Copy portal address",
+    "copied": "Address copied"
   },
   "questionnaireFill": {
     "back": "Back",
