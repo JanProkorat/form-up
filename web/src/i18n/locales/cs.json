@@ -3691,7 +3691,7 @@
         "copyProgression": "Kopírovat s progresí",
         "copyProgressionHint": "Stejné jednotky, +2,5 kg nebo +1 opakování u sérií a opakování",
         "empty": "Prázdný týden",
-        "emptyHint": "Tréninkové dny z Informací o plánu, nic v nich",
+        "emptyHint": "Tréninkové dny z Info o šabloně, nic v nich",
         "menuEyebrow": "Týden {{number}}",
         "menuLabel": "Nabídka týdne {{number}}",
         "duplicate": "Duplikovat týden",

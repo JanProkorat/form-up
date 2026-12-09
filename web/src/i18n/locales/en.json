@@ -3543,7 +3543,7 @@
         "copyProgression": "Copy with progression",
         "copyProgressionHint": "Same sessions, +2.5 kg or +1 rep on sets & reps",
         "empty": "Empty week",
-        "emptyHint": "Training days from Plan info, nothing in them",
+        "emptyHint": "Training days from Template info, nothing in them",
         "menuEyebrow": "Week {{number}}",
         "menuLabel": "Week {{number}} menu",
         "duplicate": "Duplicate week",
