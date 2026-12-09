@@ -40,6 +40,26 @@ public class TrainingPlanTemplateSummaryDto
     public int WeekCount { get; set; }
 
     /// <summary>
+    /// Weekdays (1 = Monday … 7 = Sunday) the template trains on; empty when never set.
+    /// </summary>
+    public List<int> TrainingDays { get; set; } = [];
+
+    /// <summary>
+    /// Training days per week, server-computed (see <see cref="TrainingPlanTemplate.DaysPerWeek"/>).
+    /// </summary>
+    public int DaysPerWeek { get; set; }
+
+    /// <summary>
+    /// Rounded mean estimated minutes per session across the template; null when it has no sessions.
+    /// </summary>
+    public int? AvgSessionMinutes { get; set; }
+
+    /// <summary>
+    /// Distinct clients the caller currently has on Draft or Active plans built from this template.
+    /// </summary>
+    public int UsedByClientCount { get; set; }
+
+    /// <summary>
     /// Who can read this entry besides its owner.
     /// </summary>
     public LibraryVisibility Visibility { get; set; }
@@ -69,7 +89,9 @@ public class TrainingPlanTemplateSummaryDto
     /// </summary>
     /// <param name="template">The training plan template document.</param>
     /// <param name="currentUserId">Id of the authenticated caller.</param>
-    public static TrainingPlanTemplateSummaryDto FromDocument(TrainingPlanTemplate template, Guid currentUserId) => new()
+    /// <param name="usedByClientCount">Distinct clients of the caller on plans built from this template.</param>
+    public static TrainingPlanTemplateSummaryDto FromDocument(
+        TrainingPlanTemplate template, Guid currentUserId, int usedByClientCount) => new()
     {
         TemplateId = template.ExternalId,
         Name = template.Name,
@@ -77,6 +99,10 @@ public class TrainingPlanTemplateSummaryDto
         Goal = template.Goal,
         Difficulty = template.Difficulty,
         WeekCount = template.WeekCount,
+        TrainingDays = template.TrainingDays,
+        DaysPerWeek = template.DaysPerWeek,
+        AvgSessionMinutes = TrainingPlanTemplateStats.ComputeAvgSessionMinutes(template.Weeks),
+        UsedByClientCount = usedByClientCount,
         Visibility = template.Visibility,
         IsOwnedByCurrentUser = template.OwnerId == currentUserId,
         Version = template.Version,

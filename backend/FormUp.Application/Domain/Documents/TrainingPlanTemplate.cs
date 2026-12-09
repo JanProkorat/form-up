@@ -78,6 +78,22 @@ public class TrainingPlanTemplate : ILibraryDocument
     public int WeekCount { get; set; }
 
     /// <summary>
+    /// Weekdays (1 = Monday … 7 = Sunday) the coach intends this template to train on; distinct
+    /// and sorted. Empty when the coach never set them — absent in older documents.
+    /// </summary>
+    [BsonElement("trainingDays")]
+    public List<int> TrainingDays { get; set; } = [];
+
+    /// <summary>
+    /// Denormalized training days per week, server-computed on every write path (create, update,
+    /// copy, from-plan). <see cref="TrainingDays"/>.Count when that list is non-empty, otherwise
+    /// the number of distinct weekdays that hold at least one session across all weeks.
+    /// 0 for older documents written before the field existed.
+    /// </summary>
+    [BsonElement("daysPerWeek")]
+    public int DaysPerWeek { get; set; }
+
+    /// <summary>
     /// Who can read this entry besides its owner. No initializer — a field-absent document
     /// deserializes to <see cref="LibraryVisibility.Private"/>, the CLR default and the safe
     /// fallback.

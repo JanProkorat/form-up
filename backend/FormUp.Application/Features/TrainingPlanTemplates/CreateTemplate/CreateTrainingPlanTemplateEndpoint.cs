@@ -48,6 +48,8 @@ public class CreateTrainingPlanTemplateEndpoint(IMongoContext mongo, TimeProvide
             ? TemplateRequestMapper.ToWeeks(req.Weeks)
             : TemplateRequestMapper.ToEmptyWeeks(req.WeekCount!.Value);
 
+        var trainingDays = TrainingPlanTemplateStats.NormalizeTrainingDays(req.TrainingDays);
+
         var template = new TrainingPlanTemplate
         {
             ExternalId = Guid.NewGuid(),
@@ -58,6 +60,8 @@ public class CreateTrainingPlanTemplateEndpoint(IMongoContext mongo, TimeProvide
             Difficulty = req.Difficulty,
             Weeks = weeks,
             WeekCount = weeks.Count,
+            TrainingDays = trainingDays,
+            DaysPerWeek = TrainingPlanTemplateStats.ComputeDaysPerWeek(trainingDays, weeks),
             Visibility = req.Visibility,
             Version = 1,
             DateCreated = timeProvider.GetUtcNow().UtcDateTime
@@ -66,6 +70,6 @@ public class CreateTrainingPlanTemplateEndpoint(IMongoContext mongo, TimeProvide
         await mongo.TrainingPlanTemplates.InsertOneAsync(template, cancellationToken: ct);
 
         await HttpContext.Response.SendAsync(
-            TrainingPlanTemplateSummaryDto.FromDocument(template, ownerId), 201, cancellation: ct);
+            TrainingPlanTemplateSummaryDto.FromDocument(template, ownerId, 0), 201, cancellation: ct);
     }
 }

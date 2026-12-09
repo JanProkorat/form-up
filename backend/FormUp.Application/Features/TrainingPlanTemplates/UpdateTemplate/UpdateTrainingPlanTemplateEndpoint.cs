@@ -80,6 +80,8 @@ public class UpdateTrainingPlanTemplateEndpoint(IMongoContext mongo, PlanConcurr
         template.Difficulty = req.Difficulty;
         template.Weeks = weeks;
         template.WeekCount = weeks.Count;
+        template.TrainingDays = TrainingPlanTemplateStats.NormalizeTrainingDays(req.TrainingDays);
+        template.DaysPerWeek = TrainingPlanTemplateStats.ComputeDaysPerWeek(template.TrainingDays, weeks);
         template.DateUpdated = timeProvider.GetUtcNow().UtcDateTime;
         template.Version += 1;
 
