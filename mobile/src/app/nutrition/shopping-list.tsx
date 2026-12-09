@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { getErrorStatus } from '@/api/errors';
 import type { FullPlanWeek, GetFullPlanResponse } from '@/api/generated';
-import { Button } from '@/components/Button';
+import { Button } from '@/components/ui';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
 import { formatShortDate, isoDay, localToday, weekPhase } from '@/components/nutrition/plan/model';
 import { boughtCount, buildShareText, groupByCategory, quantityOf, tickableItems } from '@/components/nutrition/shopping/model';
@@ -43,10 +43,10 @@ export default function ShoppingListScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (plan.isPending) {
-    return <PlanState kind="pending" onBack={goBack} />;
+    return <PlanState kind="pending" screenTitle={t("nutritionShoppingList.title")} onBack={goBack} />;
   }
   if (isOfflineEmpty(plan)) {
-    return <PlanState kind="offline" onBack={goBack} />;
+    return <PlanState kind="offline" screenTitle={t("nutritionShoppingList.title")} onBack={goBack} />;
   }
   if (showsError(plan) || !plan.data) {
     const missing = getErrorStatus(plan.error) === 404;
@@ -55,6 +55,7 @@ export default function ShoppingListScreen() {
         kind={missing ? 'empty' : 'error'}
         title={missing ? t('nutritionShoppingList.empty.noPlanTitle') : t('nutritionShoppingList.error.title')}
         body={missing ? t('nutritionShoppingList.empty.noPlanBody') : t('nutritionShoppingList.error.body')}
+        screenTitle={t("nutritionShoppingList.title")}
         onBack={goBack}
         onRetry={() => void plan.refetch()}
       />
@@ -67,6 +68,7 @@ export default function ShoppingListScreen() {
         kind="empty"
         title={t('nutritionShoppingList.empty.noWeekTitle')}
         body={t('nutritionShoppingList.empty.noWeekBody')}
+        screenTitle={t("nutritionShoppingList.title")}
         onBack={goBack}
       />
     );
@@ -144,37 +146,37 @@ function ShoppingListContent({ current, next, onBack }: ShoppingListContentProps
       }
     >
       {toggle.isError ? (
-        <Text variant="label" color="error" accessibilityRole="alert">
+        <Text variant="mixSub" color="redI" accessibilityRole="alert">
           {t('nutritionShoppingList.tickError')}
         </Text>
       ) : null}
 
       {list.isPending ? (
         <View style={styles.state}>
-          <ActivityIndicator color={theme.colors.accent} />
+          <ActivityIndicator color={theme.colors.ink} />
         </View>
       ) : isOfflineEmpty(list) ? (
         <View style={styles.state}>
-          <Text variant="heading" accessibilityRole="header" style={styles.centered}>
+          <Text variant="mixH2" accessibilityRole="header" style={styles.centered}>
             {t('offline.notSaved.title')}
           </Text>
-          <Text variant="body" color="muted" style={styles.centered}>
+          <Text variant="mixBody" color="mu" style={styles.centered}>
             {t('offline.notSaved.body')}
           </Text>
         </View>
       ) : showsError(list) ? (
         <View style={styles.state}>
-          <Text variant="body" color="muted" style={styles.centered}>
+          <Text variant="mixBody" color="mu" style={styles.centered}>
             {missing ? t('nutritionShoppingList.empty.noPlanBody') : t('nutritionShoppingList.error.body')}
           </Text>
           {missing ? null : <Button label={t('nutritionShoppingList.retry')} onPress={() => void list.refetch()} />}
         </View>
       ) : sections.length === 0 ? (
         <View style={styles.state}>
-          <Text variant="heading" accessibilityRole="header" style={styles.centered}>
+          <Text variant="mixH2" accessibilityRole="header" style={styles.centered}>
             {t('nutritionShoppingList.empty.weekTitle')}
           </Text>
-          <Text variant="body" color="muted" style={styles.centered}>
+          <Text variant="mixBody" color="mu" style={styles.centered}>
             {t('nutritionShoppingList.empty.weekBody')}
           </Text>
         </View>
@@ -182,7 +184,7 @@ function ShoppingListContent({ current, next, onBack }: ShoppingListContentProps
         sections.map((section) => (
           <ShoppingSectionCard
             key={section.category}
-            heading={categoryLabel(section.category)}
+            heading={`${categoryLabel(section.category)} · ${section.items.length}`}
             items={section.items}
             language={language}
             quantityLabel={quantityLabel}

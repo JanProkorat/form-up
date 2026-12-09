@@ -1942,6 +1942,71 @@
       "body": "Zkontrolujte připojení a zkuste to znovu."
     }
   },
+  "nutritionLibrary": {
+    "macroLetters": {
+      "protein": "B",
+      "carbs": "S",
+      "fat": "T",
+      "fiber": "V"
+    },
+    "plans": {
+      "title": "Plány",
+      "now": "Teď",
+      "preparing": "Připravuje se",
+      "other": "Další plány",
+      "from": "Od {{date}}",
+      "running": "Probíhá",
+      "finished": "Dokončeno",
+      "kcalADay": "{{value}} kcal denně",
+      "weeksOf": "z {{total}} týdnů",
+      "weeks": "týdnů"
+    },
+    "week": {
+      "finishedRange": "Dokončeno · {{range}}",
+      "percentEaten": "% snězeno",
+      "kcalADay": "kcal denně",
+      "target": "cíl",
+      "dayToday": "{{day}} · dnes",
+      "eatenOf": "{{done}} z {{total}} snězeno",
+      "ofKcal": "/ {{target}} kcal",
+      "skipped": "Vynecháno",
+      "today": "dnes",
+      "noteFor": "Poznámka · {{day}}"
+    },
+    "filters": {
+      "title": "Filtry",
+      "button": "Filtry",
+      "buttonCount": "Filtry · {{count}}",
+      "onlyInPlan": "Jen v mém plánu",
+      "onlyInPlanHint": "Vypnuté ukáže recepty ze všech vašich plánů.",
+      "meal": "Jídlo",
+      "diet": "Strava",
+      "leaveOut": "Vynechat alergeny",
+      "fromProfile": "{{names}} je zapnuto z vašeho profilu",
+      "time": "Čas",
+      "anyTime": "Libovolný",
+      "clear": "Zrušit",
+      "show_one": "Zobrazit {{count}} recept",
+      "show_few": "Zobrazit {{count}} recepty",
+      "show_many": "Zobrazit {{count}} receptu",
+      "show_other": "Zobrazit {{count}} receptů",
+      "without": "Bez: {{name}}",
+      "upTo": "Do {{value}} min"
+    },
+    "recipe": {
+      "kcal": "kcal",
+      "min": "min",
+      "note": "Poznámka od vašeho nutričního poradce",
+      "stepsCount_one": "Kroky · {{count}}",
+      "stepsCount_few": "Kroky · {{count}}",
+      "stepsCount_many": "Kroky · {{count}}",
+      "stepsCount_other": "Kroky · {{count}}",
+      "noSteps": "Tento recept zatím nemá žádné kroky."
+    },
+    "cook": {
+      "back": "Zpět"
+    }
+  },
   "coachPending": {
     "title": "Váš trenérský účet je připravený",
     "body": "Nástroje pro trenéry v aplikaci zatím nejsou. Klienty spravujte ve webovém portálu Form Up."

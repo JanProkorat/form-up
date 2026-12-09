@@ -164,7 +164,7 @@ export default function NutritionRecipesScreen() {
     })),
     ...diets.map((diet) => ({
       key: `d-${diet}`,
-      label: t(`nutritionLibrary.filters.dietNames.${diet}`),
+      label: t(`nutritionFood.diets.${diet}`),
       remove: () => setDiets(diets.filter((entry) => entry !== diet)),
     })),
     ...allergens.map((allergen) => ({
