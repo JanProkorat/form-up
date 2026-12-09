@@ -28161,6 +28161,9 @@ workouts inherit when their own Format is null. Null means Standard. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** ExternalId of the library session this one was copied from.
+Informational only: never checked on write, and deleting or privatising the library session leaves it. */
+    sourceSessionTemplateId?: string | undefined;
     /** Workouts in this session. Each workout contains its own exercises. Every document is
 created directly in this shape — there is no production data predating the workouts
 model, so no migration or read-time backfill from a legacy flat exercises field
@@ -28251,6 +28254,8 @@ Workouts inherit this when their own Format is null. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** Id of the library session this one was copied from. Informational; not checked. */
+    sourceSessionTemplateId?: string | undefined;
     /** Ordered workouts in this session. Each workout contains its own exercises. */
     workouts?: TemplateWorkoutRequest[];
     /** Standalone exercises directly on this session — not grouped under any workout.
@@ -28694,6 +28699,8 @@ Workouts inherit this when their own Format is null. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** Id of the library session this one was copied from. Informational; not checked. */
+    sourceSessionTemplateId?: string | undefined;
     /** Ordered workouts in this session. Each workout contains its own exercises. */
     workouts?: UpdateTrainingWorkoutRequest[];
     /** Standalone exercises directly on this session — not grouped under any workout.
@@ -30599,6 +30606,8 @@ persist every nested workout exercise a second time, compounding on each save. *
     exerciseCopies?: SessionExerciseCopyDto[];
     /** Flags telling the owner an exercise or workout change needs a look. Owner only; empty otherwise. */
     attention?: SessionAttentionDto[];
+    /** Number of the caller's plan templates and client plans that use this session; 0 when unused. */
+    usedInPlanCount?: number;
     /** When the template was created. */
     dateCreated?: string;
     /** When the template was last updated. */
@@ -30767,6 +30776,8 @@ export interface SessionTemplateSummaryDto {
     attention?: SessionAttentionDto[];
     /** Exercise snapshots this template keeps after their owner made the exercise private. Owner only; empty otherwise. */
     exerciseCopies?: SessionExerciseCopyDto[];
+    /** Number of the caller's plan templates and client plans that use this session; 0 when unused. */
+    usedInPlanCount?: number;
     /** Optimistic concurrency version, needed to delete or update the template. */
     version?: number;
     /** When the template was created. */
