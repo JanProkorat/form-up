@@ -2,17 +2,16 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { NutritionEmpty } from '@/components/nutrition/tab/NutritionEmpty';
+import { NutritionNoCoach } from '@/components/nutrition/tab/NutritionNoCoach';
 import { NutritionUpcoming } from '@/components/nutrition/tab/NutritionUpcoming';
 import { NutritionPlanView, isMissingPlan } from '@/components/nutrition/tab/NutritionPlanView';
-import { NutritionWaiting } from '@/components/nutrition/tab/NutritionWaiting';
 import { TabHeader } from '@/components/nutrition/tab/TabHeader';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Screen } from '@/components/Screen';
 import { TabFade } from '@/components/TabFade';
 import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { coveredCollaborations } from '@/components/today/collaborationRoles';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import { useNutritionWeekPlan } from '@/hooks/useNutritionWeekPlan';
@@ -57,8 +56,8 @@ function NutritionContent() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor={theme.colors.muted}
-          colors={[theme.colors.muted]}
+          tintColor={theme.colors.mu}
+          colors={[theme.colors.mu]}
         />
       }
     >
@@ -73,7 +72,7 @@ function NutritionContent() {
   if (weekPlan.isPending || (showsError(weekPlan) && isMissingPlan(weekPlan.error) && (collaborations.isPending || upcoming.isPending))) {
     return screen(
       <View style={styles.center}>
-        <ActivityIndicator color={theme.colors.accent} />
+        <ActivityIndicator color={theme.colors.mu} />
       </View>,
     );
   }
@@ -85,10 +84,10 @@ function NutritionContent() {
   if (showsError(weekPlan) && !isMissingPlan(weekPlan.error)) {
     return screen(
       <View style={styles.center}>
-        <Text variant="heading" accessibilityRole="header" style={styles.centered}>
+        <Text variant="mixH2" accessibilityRole="header" style={styles.centered}>
           {t('nutritionTab.error.title')}
         </Text>
-        <Text variant="body" color="muted" style={styles.centered}>
+        <Text variant="mixBody" color="mu" style={styles.centered}>
           {t('nutritionTab.error.body')}
         </Text>
         <Button label={t('nutritionTab.retry')} onPress={() => void weekPlan.refetch()} />
@@ -110,12 +109,8 @@ function NutritionContent() {
       />,
     );
   }
-  if (nutritionist) {
-    return screen(
-      <NutritionWaiting collaboration={nutritionist.collaboration} onlyCollaboration={covering.length === 1} />,
-    );
-  }
-  return screen(<NutritionEmpty />);
+  const first = nutritionist?.collaboration.professionalName?.trim().split(/\s+/)[0] ?? '';
+  return screen(<NutritionNoCoach linked={nutritionist ? { firstName: first } : undefined} />);
 }
 
 const makeStyles = (theme: Theme) =>

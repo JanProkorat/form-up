@@ -1,64 +1,46 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Reanimated from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { getErrorStatus } from '@/api/errors';
-import type { GetWeekPlanResponse, MealFood } from '@/api/generated';
-import { findMealLog, isMealEaten, isMealPartlyEaten, mealPhotos, planItemId } from '@/api/nutrition';
-import type { NutritionMeal } from '@/api/nutrition';
-import { Card } from '@/components/Card';
-import { EMPTY_MACROS, macrosOf } from '@/components/nutrition/meal/format';
-import { MealPhotoViewer } from '@/components/nutrition/meals/MealPhotoViewer';
-import type { ViewerPhoto } from '@/components/nutrition/meals/MealPhotoViewer';
-import { DayStrip } from '@/components/nutrition/plan/DayStrip';
-import { DaySummary } from '@/components/nutrition/plan/DaySummary';
-import {
-  dayMeals,
-  dayPlannedTargets,
-  eatenMacros,
-  findLoggedMeal,
-  isoDay,
-  localToday,
-  mealStatus,
-} from '@/components/nutrition/plan/model';
-import { currentWeekDays, dayPhase, mondayOf } from '@/components/nutrition/tab/model';
+import type { GetWeekPlanResponse } from '@/api/generated';
+import { useMealDay } from '@/components/nutrition/day/useMealDay';
+import { useNoteLabel } from '@/components/nutrition/day/useNoteLabel';
+import { mealTitle } from '@/components/nutrition/day/mealTitle';
+import { Timeline } from '@/components/nutrition/day/Timeline';
+import type { TimelineRow } from '@/components/nutrition/day/Timeline';
+import { formatWhole } from '@/components/nutrition/meal/format';
+import { NoteBox } from '@/components/nutrition/meals/NoteBox';
+import { mealMacros } from '@/components/nutrition/meals/model';
+import { KcalLeftCard } from '@/components/nutrition/tab/KcalLeftCard';
 import { OffPlanGroup } from '@/components/nutrition/tab/OffPlanGroup';
-import { OffPlanSheet } from '@/components/nutrition/tab/OffPlanSheet';
-import { TabMealRow } from '@/components/nutrition/tab/TabMealRow';
+import { WeekStrip } from '@/components/nutrition/tab/WeekStrip';
 import { SyncNoticeCard } from '@/components/offline/SyncNoticeCard';
 import { Text } from '@/components/Text';
+import { Card } from '@/components/ui';
 import { useHorizontalSwipe } from '@/hooks/useHorizontalSwipe';
 import type { SwipeDirection } from '@/hooks/useHorizontalSwipe';
-import { useNutritionDayLog } from '@/hooks/useNutritionDayLog';
 import { useTodayMealActions } from '@/hooks/useTodayMealActions';
-import { useTodayMealLog } from '@/hooks/useTodayMealLog';
 import { showsError } from '@/lib/queryState';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 type NutritionPlanViewProps = { week: GetWeekPlanResponse };
 
-/** The published plan on the Nutrition tab: the week's days, the day's totals and meals, and off-plan food. */
+/** The published plan on the Nutrition tab: the week strip, the day's headline card, its meals and off-plan food. */
 export function NutritionPlanView({ week }: NutritionPlanViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
   const theme = useTheme();
   const styles = makeStyles(theme);
-
-  const todayLog = useTodayMealLog(true);
-  const weekLog = useNutritionDayLog(localToday());
+  const noteLabel = useNoteLabel();
   const [picked, setPicked] = useState<string | null>(null);
-
-  // The server knows the client's local today; the device date only stands in until the log is loaded.
-  const today = isoDay(weekLog.data?.today) || localToday();
-  const weekStart = isoDay(weekLog.data?.weekStartDate) || mondayOf(today);
-  const days = currentWeekDays(weekStart, week.days);
-  const selected = picked && days.some(({ date }) => date === picked) ? picked : today;
-  const selectedDay = days.find(({ date }) => date === selected);
-  const meals = dayMeals(selectedDay?.day);
-  const phase = dayPhase(selected, today);
-  const isToday = phase === 'today';
+  const day = useMealDay(week.days, picked);
+  const { today, days, selected, selectedDay, meals, phase, isToday, todayLog, weekLog, logAvailable } = day;
 
   // Swiping the day content moves one day within this week, like the plan week screen.
   const dayIndex = days.findIndex(({ date }) => date === selected);
@@ -73,174 +55,94 @@ export function NutritionPlanView({ week }: NutritionPlanViewProps) {
     contentKey: selected,
   });
 
-  const logAvailable = isToday ? todayLog.data !== undefined : weekLog.data !== undefined;
-  const logEntryOf = (mealId: string) =>
-    isToday ? findMealLog(todayLog.data, mealId) : findLoggedMeal(weekLog.data, selected, mealId);
-  const isEaten = (mealId: string): boolean =>
-    isToday ? isMealEaten(findMealLog(todayLog.data, mealId)) : findLoggedMeal(weekLog.data, selected, mealId)?.eaten === true;
-  // Only a row that can log today passes its ids on, so the food and recipe screens offer "Mark as eaten" there alone.
-  const canLogToday = isToday && logAvailable;
-
-  const photosOf = (meal: NutritionMeal): ViewerPhoto[] =>
-    (isToday
-      ? mealPhotos(findMealLog(todayLog.data, meal.mealId)).map((photo) => ({
-          key: photo.blobUrl,
-          uri: photo.displayUrl,
-          note: photo.note,
-          uploadedAt: photo.uploadedAt,
-        }))
-      : (findLoggedMeal(weekLog.data, selected, meal.mealId)?.photos ?? [])
-          .filter((photo) => Boolean(photo.blobUrl) && Boolean(photo.displayUrl))
-          .sort((first, second) => (first.uploadedAt ?? '').localeCompare(second.uploadedAt ?? ''))
-          .map((photo) => ({
-            key: photo.blobUrl ?? '',
-            uri: photo.displayUrl ?? '',
-            note: photo.note,
-            uploadedAt: photo.uploadedAt,
-          })));
-
-  const eaten =
-    phase === 'future'
-      ? EMPTY_MACROS
-      : isToday
-        ? todayLog.data
-          ? macrosOf(todayLog.data.totalConsumed)
-          : EMPTY_MACROS
-        : eatenMacros(meals, (meal) => ({
-            eaten: isEaten(meal.mealId),
-            itemIds: findLoggedMeal(weekLog.data, selected, meal.mealId)?.eatenItemIds ?? [],
-          }));
-  const dayEaten = meals.filter((meal) => isEaten(meal.mealId)).length;
-
-  const {
-    removeOffPlan,
-    sheetOpen,
-    setSheetOpen,
-    viewer,
-    setViewer,
-    askSource,
-    openFood,
-    removeEntry,
-    openRecipe,
-    addPhotoBusy,
-  } = useTodayMealActions(todayLog.data, today);
-
-  const viewerMeal = viewer ? meals.find((meal) => meal.mealId === viewer.mealId) : undefined;
-  const viewerPhotos = viewerMeal ? photosOf(viewerMeal) : [];
+  const { removeOffPlan, openFood, removeEntry } = useTodayMealActions(todayLog.data, today);
   const logFailed = isToday ? showsError(todayLog) : showsError(weekLog);
-  const offPlan = isToday ? (todayLog.data?.offPlanFoods ?? []) : [];
+  // Foods linked to a meal live on that meal's screen; only the unlinked ones are listed here.
+  const offPlan = isToday ? (todayLog.data?.offPlanFoods ?? []).filter((entry) => !entry.mealId) : [];
+  const mealsEaten = meals.filter((meal) => day.isEaten(meal.mealId)).length;
+  const firstPending = isToday && logAvailable ? meals.find((meal) => !day.isEaten(meal.mealId)) : undefined;
+
+  const rows: TimelineRow[] = meals.map((meal) => {
+    const status = day.statusOf(meal);
+    const kcal = t('nutritionPlan.meal.kcal', { value: formatWhole(i18n.language, mealMacros(meal).kcal) });
+    const isNow = firstPending?.mealId === meal.mealId;
+    return {
+      key: meal.mealId,
+      state: status === 'eaten' ? 'done' : status === 'partial' ? 'part' : isNow ? 'now' : 'todo',
+      title: mealTitle(t, meal),
+      trailing: isNow
+        ? { kind: 'tag', text: t('nutritionDay.tab.now') }
+        : status === 'partial'
+          ? { kind: 'text', text: t('nutritionDay.tab.half') }
+          : status === 'missed'
+            ? { kind: 'text', text: t('nutritionDay.tab.missed'), alert: true }
+            : { kind: 'text', text: kcal },
+      onPress: () => router.push({ pathname: '/nutrition/day/meal/[mealId]', params: { mealId: meal.mealId, date: selected } }),
+    };
+  });
 
   return (
     <>
       <SyncNoticeCard />
 
-      <DayStrip
-        days={days}
-        selected={selected}
-        today={today}
-        hideWeekArrows
-        onSelect={setPicked}
-      />
+      <WeekStrip days={days} selected={selected} today={today} isDone={day.isDayDone} onSelect={setPicked} />
 
       <GestureDetector gesture={daySwipe.gesture}>
         <Reanimated.View style={[styles.day, daySwipe.style]}>
-          <DaySummary
-            eaten={eaten}
-            targets={dayPlannedTargets(meals)}
-            note={selectedDay?.day?.note}
-            noteLabel={isToday ? t('nutritionPlan.note.today') : undefined}
+          <KcalLeftCard
+            phase={phase}
+            date={selected}
+            meals={meals}
+            eaten={day.eaten}
+            mealsEaten={mealsEaten}
+            logAvailable={logAvailable}
           />
 
-          <Card style={styles.meals}>
-            <View style={styles.mealsHead}>
-              <Text variant="barTitle" accessibilityRole="header">
-                {t('nutritionPlan.week.meals')}
+          <NoteBox label={noteLabel} note={selectedDay?.day?.note} />
+
+          {logFailed ? (
+            <Card padded style={styles.logError}>
+              <Text variant="mixSub" color="mu" style={styles.logErrorText}>
+                {t('nutritionPlan.week.logError')}
               </Text>
-              {logAvailable && meals.length > 0 ? (
-                <Text variant="caption" color="muted">
-                  {t('nutritionPlan.week.logged', { done: dayEaten, total: meals.length })}
-                </Text>
-              ) : null}
-            </View>
-
-            {logFailed ? (
-              <View style={styles.logError}>
-                <Text variant="bodySmall" color="muted" style={styles.logErrorText}>
-                  {t('nutritionPlan.week.logError')}
-                </Text>
-                <Text
-                  variant="link"
-                  color="nutritionInk"
-                  accessibilityRole="button"
-                  onPress={() => void (isToday ? todayLog.refetch() : weekLog.refetch())}
-                >
-                  {t('nutritionPlan.retry')}
-                </Text>
-              </View>
-            ) : null}
-
-            {meals.length === 0 ? (
-              <Text variant="bodySmall" color="muted" style={styles.empty}>
-                {t('nutritionPlan.week.noMeals')}
+              <Text
+                variant="mixSubStrong"
+                accessibilityRole="button"
+                onPress={() => void (isToday ? todayLog.refetch() : weekLog.refetch())}
+              >
+                {t('nutritionPlan.retry')}
               </Text>
-            ) : (
-              meals.map((meal, index) => (
-                <TabMealRow
-                  // A new day remounts the rows so each starts collapsed.
-                  key={`${selected}-${meal.mealId}`}
-                  meal={meal}
-                  first={index === 0}
-                  status={mealStatus({
-                    eaten: isEaten(meal.mealId),
-                    partial: isMealPartlyEaten(logEntryOf(meal.mealId), isEaten(meal.mealId)),
-                    logAvailable,
-                    date: selected,
-                    today,
-                    planFinished: false,
-                  })}
-                  photos={photosOf(meal).map((photo) => ({ key: photo.key, uri: photo.uri }))}
-                  canLog={canLogToday}
-                  eatenItemIds={logEntryOf(meal.mealId)?.eatenItemIds}
-                  onOpenRecipe={(recipeId, servings, parent, itemId) =>
-                    openRecipe(recipeId, servings, canLogToday && parent && itemId ? { mealId: parent.mealId, itemId } : undefined)
-                  }
-                  onOpenFood={(food: MealFood, parent: NutritionMeal) => {
-                    const itemId = planItemId(food.itemId);
-                    openFood(
-                      food.foodExternalId,
-                      food.amountGrams,
-                      parent.kind,
-                      canLogToday && itemId ? { mealId: parent.mealId, itemId } : undefined,
-                    );
-                  }}
-                  onAddPhoto={isToday && logAvailable ? () => askSource(meal) : undefined}
-                  addPhotoBusy={addPhotoBusy(meal.mealId)}
-                  hideEatenState={phase === 'future'}
-                  onOpenPhoto={(photoIndex) => setViewer({ mealId: meal.mealId, index: photoIndex })}
-                />
-              ))
-            )}
+            </Card>
+          ) : null}
 
-            <OffPlanGroup
-              entries={offPlan}
-              removingId={removeOffPlan.isPending ? removeOffPlan.variables : undefined}
-              onOpenFood={(foodId) => openFood(foodId)}
-              onRemove={removeEntry}
-              onAdd={isToday && logAvailable ? () => setSheetOpen(true) : undefined}
-            />
-          </Card>
+          {rows.length > 0 ? <Timeline rows={rows} accessibilityLabel={t('nutritionPlan.week.meals')} /> : null}
+
+          {isToday && logAvailable ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('nutritionDay.tab.addFood')}
+              onPress={() => router.push('/nutrition/day/add-food')}
+              style={({ pressed }) => [styles.slot, pressed && styles.pressed]}
+            >
+              <SymbolView name="plus" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.fieldIcon} />
+              <Text variant="mixBodyStrong" color="mu">
+                {t('nutritionDay.tab.addFood')}
+              </Text>
+            </Pressable>
+          ) : null}
+
+          {offPlan.length > 0 ? (
+            <Card padded>
+              <OffPlanGroup
+                entries={offPlan}
+                removingId={removeOffPlan.isPending ? removeOffPlan.variables : undefined}
+                onOpenFood={(foodId) => openFood(foodId)}
+                onRemove={removeEntry}
+              />
+            </Card>
+          ) : null}
         </Reanimated.View>
       </GestureDetector>
-
-      <OffPlanSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} />
-
-      <MealPhotoViewer
-        title={viewerMeal?.kind ? t(`nutritionMeal.kind.${viewerMeal.kind}`) : t('nutritionMeal.title')}
-        photos={viewerPhotos}
-        index={viewer && viewerPhotos.length > 0 ? Math.min(viewer.index, viewerPhotos.length - 1) : null}
-        onIndexChange={(index) => setViewer((current) => (current ? { ...current, index } : current))}
-        onClose={() => setViewer(null)}
-      />
     </>
   );
 }
@@ -250,32 +152,30 @@ export const isMissingPlan = (error: unknown): boolean => getErrorStatus(error) 
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    // The day's summary and meals, moved together by a day swipe; same spacing as the screen's cards.
+    // The day's cards, moved together by a day swipe.
     day: {
       gap: theme.spacing.xl,
-    },
-    meals: {
-      paddingHorizontal: theme.spacing.cardInset,
-      paddingTop: theme.spacing.md,
-      paddingBottom: theme.spacing.xxs,
-    },
-    mealsHead: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingBottom: theme.spacing.snug,
     },
     logError: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,
-      paddingVertical: theme.spacing.xs,
     },
     logErrorText: {
       flex: 1,
     },
-    empty: {
-      paddingVertical: theme.spacing.xl,
-      textAlign: 'center',
+    slot: {
+      minHeight: theme.sizes.mixRow,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing.sm,
+      borderRadius: theme.radii.mixCard,
+      borderWidth: theme.sizes.selectionRing,
+      borderStyle: 'dashed',
+      borderColor: theme.colors.line,
+    },
+    pressed: {
+      opacity: theme.opacity.pressed,
     },
   });
