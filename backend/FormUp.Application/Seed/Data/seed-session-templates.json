@@ -6,7 +6,6 @@
     "nameDe": "Ganzkörper-Grundlagen",
     "description": "A beginner-friendly full-body session built around the five fundamental movement patterns: squat, push, pull, hinge, and brace.",
     "difficulty": "Beginner",
-    "estimatedDurationMinutes": 45,
     "format": "Standard",
     "formatConfig": null,
     "workouts": [
@@ -289,7 +288,6 @@
     "nameDe": "Oberkörper-Hypertrophie",
     "description": "A classic push-pull upper-body session pairing heavy compound presses and rows with an arm superset finisher.",
     "difficulty": "Intermediate",
-    "estimatedDurationMinutes": 60,
     "format": "Standard",
     "formatConfig": null,
     "workouts": [
@@ -617,7 +615,6 @@
     "nameDe": "Kettlebell-Triplett auf Zeit",
     "description": "A Helen-style benchmark: three rounds of a 400 m run, kettlebell swings, and pull-ups, raced against a 25-minute cap.",
     "difficulty": "Intermediate",
-    "estimatedDurationMinutes": 30,
     "format": "ForTime",
     "formatConfig": {
       "timeCapSeconds": 1500,
@@ -762,7 +759,6 @@
     "nameDe": "Bodyweight-Chipper",
     "description": "A single-round descending chipper of simple bodyweight movements — finish the list as fast as you can within 20 minutes.",
     "difficulty": "Beginner",
-    "estimatedDurationMinutes": 25,
     "format": "ForTime",
     "formatConfig": {
       "timeCapSeconds": 1200,
@@ -925,7 +921,6 @@
     "nameDe": "AMRAP 20 Bodyweight-Engine",
     "description": "A Cindy-style 20-minute AMRAP of pull-ups, push-ups, and air squats — pure engine work with no equipment beyond a bar.",
     "difficulty": "Intermediate",
-    "estimatedDurationMinutes": 30,
     "format": "AMRAP",
     "formatConfig": {
       "timeCapSeconds": 1200,
@@ -1088,7 +1083,6 @@
     "nameDe": "Kettlebell-AMRAP 12",
     "description": "A friendly 12-minute kettlebell AMRAP mixing swings, goblet squats, and push-ups at a steady, repeatable pace.",
     "difficulty": "Beginner",
-    "estimatedDurationMinutes": 20,
     "format": "AMRAP",
     "formatConfig": {
       "timeCapSeconds": 720,
@@ -1233,7 +1227,6 @@
     "nameDe": "EMOM 16 Power-Intervalle",
     "description": "Sixteen minutes rotating through four power stations — cleans, box jumps, burpees, and double unders — one station per minute.",
     "difficulty": "Advanced",
-    "estimatedDurationMinutes": 30,
     "format": "EMOM",
     "formatConfig": {
       "timeCapSeconds": null,
@@ -1396,7 +1389,6 @@
     "nameDe": "EMOM 10 für Einsteiger",
     "description": "A gentle ten-minute EMOM alternating air squats and plank holds — a perfect first taste of interval structure.",
     "difficulty": "Beginner",
-    "estimatedDurationMinutes": 15,
     "format": "EMOM",
     "formatConfig": {
       "timeCapSeconds": null,
@@ -1523,7 +1515,6 @@
     "nameDe": "Tabata-Core-Zirkel",
     "description": "Two classic 8-round Tabatas (20 s on / 10 s off) targeting the core: mountain climbers first, Russian twists second.",
     "difficulty": "Intermediate",
-    "estimatedDurationMinutes": 20,
     "format": "Tabata",
     "formatConfig": {
       "timeCapSeconds": null,
@@ -1659,7 +1650,6 @@
     "nameDe": "Tabata-Ganzkörper-Burn",
     "description": "Three back-to-back Tabatas — burpees, kettlebell swings, and high knees — for a brutal, time-efficient full-body finisher.",
     "difficulty": "Advanced",
-    "estimatedDurationMinutes": 25,
     "format": "Tabata",
     "formatConfig": {
       "timeCapSeconds": null,
