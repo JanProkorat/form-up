@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDroppable } from '@dnd-kit/react';
+import { useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, MoreHorizontal, Moon, Plus } from 'lucide-react';
 import type { TrainingDay, TrainingTemplateWeek } from '@/api/generated';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
-import { DAY_ACCEPTS, dayDropId } from '@/components/training/templates/editor/template-editor-drag';
+import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayDropId, weekDropId } from '@/components/training/templates/editor/template-editor-drag';
 import { weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
 import { cn } from '@/lib/utils';
 
@@ -87,10 +87,36 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
   const count = weekSessionCount(week);
   const load = weekLoad(week);
 
+  const { ref: dropRef, isDropTarget } = useDroppable({ id: weekDropId(weekNumber), accept: WEEK_ACCEPTS, disabled: readOnly });
+  const {
+    ref: dragRef,
+    handleRef,
+    isDragging,
+  } = useDraggable({ id: `template-week-drag:${weekNumber}`, type: WEEK_DRAG, data: { kind: 'week', weekNumber }, disabled: readOnly });
+
   return (
-    <div role="row" data-testid={`week-${weekNumber}`} className={cn('grid items-stretch gap-x-2.5 py-1.5', WEEK_GRID_COLUMNS)}>
-      <div className="flex min-w-0 items-start gap-1 pt-1">
-        <GripVertical className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+    <div
+      ref={(node) => {
+        dropRef(node);
+        dragRef(node);
+      }}
+      role="row"
+      data-testid={`week-${weekNumber}`}
+      className={cn(
+        'grid items-stretch gap-x-2.5 rounded-xl py-1.5',
+        WEEK_GRID_COLUMNS,
+        isDropTarget && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+        isDragging && 'opacity-50',
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-1 pt-1" title={readOnly ? undefined : t('trainingTemplates.editor.weekOps.gridHint')}>
+        <div
+          ref={handleRef}
+          aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
+          className={cn('mt-0.5 shrink-0', !readOnly && 'cursor-grab active:cursor-grabbing')}
+        >
+          <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        </div>
         <div className="flex min-w-0 flex-col">
           <span className="text-copy font-bold text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
           <span className="text-meta text-muted-foreground">{t('trainingTemplates.editor.program.sessions', { count })}</span>

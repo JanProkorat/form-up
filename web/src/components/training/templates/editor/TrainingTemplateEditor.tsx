@@ -12,16 +12,19 @@ import TemplateEditorHeader from '@/components/training/templates/editor/Templat
 import TemplateInfoPanel from '@/components/training/templates/editor/TemplateInfoPanel';
 import TemplateLibraryPanel, { type TemplateLibraryTab } from '@/components/training/templates/editor/TemplateLibraryPanel';
 import TemplateProgramGrid from '@/components/training/templates/editor/TemplateProgramGrid';
+import TemplateWeekMenu from '@/components/training/templates/editor/TemplateWeekMenu';
 import TemplateSessionView from '@/components/training/templates/editor/TemplateSessionView';
 import { planDrop, type DropPlan } from '@/components/training/templates/editor/template-editor-drag';
 import {
   buildUpdateRequest,
   docFromDetail,
+  firstEmptyWeekNumber,
   locateSession,
   nextFreeDay,
   sessionFromLibrary,
   sessionFromWorkout,
   validateDoc,
+  weekSessionCount,
   workoutFromLibrary,
   type CapReason,
 } from '@/components/training/templates/editor/templateEditorModel';
@@ -31,6 +34,7 @@ import { Button } from '@/components/ui/button';
 import { sidePanelStartsOpen } from '@/hooks/useSidePanelStartsOpen';
 import {
   useLibrarySessionLoader,
+  useLibraryTemplateDetailLoader,
   useLibraryWorkoutDetailLoader,
   useUpdateTrainingTemplate,
 } from '@/hooks/useTrainingTemplatesQueries';
@@ -74,6 +78,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const updateMutation = useUpdateTrainingTemplate();
   const loadSession = useLibrarySessionLoader();
   const loadWorkout = useLibraryWorkoutDetailLoader();
+  const loadTemplate = useLibraryTemplateDetailLoader();
   const { blocker } = useUnsavedChangesBlocker(dirty);
 
   // Alt is read at drop time: a drag that starts plain and presses Alt before the drop still copies.
@@ -128,6 +133,15 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           state.addWorkoutToSession(plan.sessionId, workoutFromLibrary(workout));
           return;
         }
+        case 'applyTemplate': {
+          setAddingId(plan.templateId);
+          const detail = await loadTemplate(plan.templateId);
+          state.applyTemplateWeeks(plan.weekNumber, docFromDetail(detail).weeks);
+          return;
+        }
+        case 'reorderWeek':
+          state.moveWeek(plan.fromWeekNumber, plan.toWeekNumber);
+          return;
         case 'none':
           return;
       }
@@ -147,6 +161,12 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
     const base = { weekNumber: target.weekNumber, dayOfWeek: target.dayOfWeek };
     void runPlan(kind === 'session' ? { kind: 'addLibrarySession', templateId: id, ...base } : { kind: 'newSessionFromWorkout', workoutId: id, ...base });
+  }
+
+  /** Library "+" on a template: its weeks go onto the first week with no sessions, else after the last week. */
+  function addTemplateWeeks(id: string) {
+    const weekNumber = firstEmptyWeekNumber(state.doc) ?? state.doc.weeks.length + 1;
+    void runPlan({ kind: 'applyTemplate', templateId: id, weekNumber });
   }
 
   async function save() {
@@ -194,6 +214,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                 addingId={addingId}
                 onAddSession={(id) => addToNextFreeDay('session', id)}
                 onAddWorkout={(id) => addToNextFreeDay('workout', id)}
+                onAddTemplate={addTemplateWeeks}
                 onAddExercise={() => useToastStore.getState().addToast(t('trainingTemplates.editor.library.exerciseNotHere'), 'error')}
               />
             ),
@@ -272,6 +293,22 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                 onOpenSession={state.openSession}
                 onAddSession={state.startCustomSession}
                 onAddWeek={() => void state.addWeek()}
+                onCopyLastWeek={() => void state.copyLastWeek(false)}
+                onCopyWeekWithProgression={() => void state.copyLastWeek(true)}
+                renderWeekMenu={(week) =>
+                  readOnly ? null : (
+                    <TemplateWeekMenu
+                      weekNumber={week.weekNumber ?? 0}
+                      sessionCount={weekSessionCount(week)}
+                      onlyWeek={state.weeks.length <= 1}
+                      onDuplicate={() => void state.duplicateWeek(week.weekNumber ?? 0)}
+                      onInsertAbove={() => void state.insertWeek((week.weekNumber ?? 1) - 1)}
+                      onInsertBelow={() => void state.insertWeek(week.weekNumber ?? 0)}
+                      onClear={() => void state.clearWeek(week.weekNumber ?? 0)}
+                      onDelete={() => void state.deleteWeek(week.weekNumber ?? 0)}
+                    />
+                  )
+                }
               />
             ) : (
               <TemplateSessionView session={selected} draft={state.draft} />

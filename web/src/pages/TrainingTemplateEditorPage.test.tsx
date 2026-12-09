@@ -50,6 +50,7 @@ describe('TrainingTemplateEditorPage', () => {
     const { user } = renderEditor();
 
     await user.click(await screen.findByRole('button', { name: 'Add week' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
     expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -69,6 +70,7 @@ describe('TrainingTemplateEditorPage', () => {
     const { user } = renderEditor();
 
     await user.click(await screen.findByRole('button', { name: 'Add week' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() =>
@@ -90,6 +92,7 @@ describe('TrainingTemplateEditorPage', () => {
     const { user } = renderEditor();
 
     await user.click(await screen.findByRole('button', { name: 'Add week' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(useToastStore.getState().toasts).toHaveLength(1));
