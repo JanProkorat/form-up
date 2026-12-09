@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Photo request · sent</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}"><div class="scr full" style="gap:16px">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:0 12px 90px">
+    <span style="width:88px;height:88px;border-radius:50%;background:var(--done);color:#fff;display:grid;place-items:center"><i class="i i-check" style="width:40px;height:40px"></i></span><div class="h1">Sent to Martin</div><p class="p">Martin sees them now. This request is done.</p><div class="tl list" style="width:100%;text-align:left"><a class="tli two " href="Photos.dc.html" style="color:inherit"><span class="ico" style="background:var(--soft);color:var(--ink)"><i class="i i-photo"></i></span><span class="txt"><span class="dl" style="font-size:19px">Progress photos</span><span class="nt" style="white-space:normal">2 new · today at 14:05</span></span><span class="link">View</span></a></div>
+  </div>
+</div>
+<div class="foot"><a class="pb full" href="Main.dc.html">Back to Today</a></div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="mix.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client app (Mix) — light · Edit profile › number sheet (height, sleep, target weight)</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+<style>.wrap{width:454px}</style>
+</head>
+<body>
+<div class="wrap">
+<div class="col"><div class="tag">Light</div>
+<div class="ph lt">
+<div class="scr full" aria-hidden="true" style="gap:12px">
+  <div class="ptop"><a class="ib" href="14-01-profile.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Edit profile</span><a class="pb" href="14-01-profile.html">Save</a></div>
+  <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px"><span style="position:relative"><span class="av l" style="width:88px;height:88px;font-size:28px">ES</span><button class="pb icon" type="button" aria-label="Change photo" style="position:absolute;right:-4px;bottom:-4px;width:36px;height:36px"><i class="i i-cam"></i></button></span><button class="pb del" type="button" style="height:24px">Remove photo</button></div>
+  <div class="tl list">
+    <div class="blk-tl">Personal</div>
+    <a class="tli lk" href="#"><span class="dl">First name</span><span class="unit">Eva</span><i class="i i-chev"></i></a>
+    <a class="tli lk" href="#"><span class="dl">Last name</span><span class="unit">Svobodová</span><i class="i i-chev"></i></a>
+    <a class="tli lk" href="#"><span class="dl">Phone</span><span class="unit">+420 ··· 456</span><i class="i i-chev"></i></a>
+  </div>
+  <div class="tl list">
+    <div class="blk-tl">Sign-in</div>
+    <div class="tli"><span class="dl" style="flex:1">Email</span><span class="unit">eva.s@example.com</span><i class="i i-lock" style="width:16px;height:16px;color:var(--mu)"></i></div>
+    <p class="s" style="margin:8px 0 0">Email and password are changed in <a href="14-08-settings.html" style="color:var(--ink);text-decoration:underline">Settings</a>.</p>
+  </div>
+  <div style="padding:8px 4px 0"><div class="dl" style="font-size:28px">My info</div><p class="s" style="margin:4px 0 0">From your sign-up. Keep it current so your plans fit.</p></div>
+  <div class="tl list">
+    <div class="blk-tl">About you</div>
+    <a class="tli lk" href="16-03-edit-birth-sheet.html"><span class="dl">Date of birth</span><span class="unit">12 Mar 1994</span><i class="i i-chev"></i></a>
+    <a class="tli lk" href="#"><span class="dl">Sex</span><span class="unit">Female</span><i class="i i-chev"></i></a>
+    <a class="tli lk" href="16-02-edit-number-sheet.html"><span class="dl">Height</span><span class="unit">168 cm</span><i class="i i-chev"></i></a>
+  </div>
+</div>
+<div class="scrim"></div>
+<div class="sheet" role="dialog" aria-label="Height">
+  <div class="grab"></div>
+  <div class="bar"><span class="dl" style="font-size:30px">Height</span><a class="ib" href="14-02-edit-profile.html" aria-label="Close"><i class="i i-x"></i></a></div>
+  <div class="stp"><button class="pm" type="button" aria-label="Less">−</button><span class="val"><b>168</b><span>CM</span></span><button class="pm" type="button" aria-label="More">+</button></div>
+  <span class="s" style="text-align:center">Tap the number to type it · 140 to 220 cm</span>
+  <a class="pb full" href="14-02-edit-profile.html">Done</a>
+</div>
+</div></div>
+</div>
+</body>
+</html>

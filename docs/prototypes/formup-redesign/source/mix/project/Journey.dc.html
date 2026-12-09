@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journey</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="ptop"><a class="ib" href="Profile.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Journey</span></div>
+  <div class="sc"><span class="on">Weight</span><span>Waist</span><span>Photos</span></div>
+  <div class="dr" style="flex-direction:column;align-items:stretch;gap:12px;padding:18px">
+    <span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:56px">−3.7</span><span class="unit">kg since March</span></span>
+    <svg width="100%" height="160" viewBox="0 0 326 160" preserveAspectRatio="none" role="img" aria-label="Weight from 76.1 kg in March to 72.4 kg now; training plan from March, nutrition plan from June">
+      <rect x="0" y="0" width="150" height="140" fill="var(--oT)"></rect>
+      <rect x="150" y="0" width="176" height="140" fill="var(--gT)" opacity=".8"></rect>
+      <path d="M4 28 40 34 76 42 112 50 150 66 190 78 230 94 270 106 322 116" fill="none" stroke="var(--act)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="322" cy="116" r="6" fill="var(--done)"></circle>
+      <text x="4" y="156" font-size="11" fill="var(--mu)" font-family="Outfit">Mar</text><text x="150" y="156" font-size="11" fill="var(--mu)" font-family="Outfit">Jun</text><text x="296" y="156" font-size="11" fill="var(--mu)" font-family="Outfit">Oct</text>
+    </svg>
+  </div>
+  <div class="tl list">
+    <div class="tli"><span class="dc o sm"><i class="i i-dumb"></i></span><span class="dl">Strength block 2</span><span class="unit">now</span></div>
+    <div class="tli"><span class="dc g sm"><i class="i i-bowl"></i></span><span class="dl">Cut phase</span><span class="unit">now</span></div>
+    <a class="tli" href="PlanSummary.dc.html" style="color:inherit"><span class="dc g sm"><i class="i i-bowl"></i></span><span class="dl">Base phase</span><span class="unit">summary</span><i class="i i-chev" style="width:18px;height:18px;flex:none;color:var(--mu)"></i></a>
+  </div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

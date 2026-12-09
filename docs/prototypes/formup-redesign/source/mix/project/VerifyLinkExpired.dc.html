@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Email link expired</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}"><div class="scr full" style="gap:16px">
+  <div class="ptop"><a class="ib" href="SignIn.dc.html" aria-label="Back to sign in"><i class="i i-back"></i></a></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:0 12px 90px">
+    <span style="width:88px;height:88px;border-radius:50%;background:var(--rT);color:var(--rI);display:grid;place-items:center"><i class="i i-x" style="width:40px;height:40px"></i></span><div class="h1">This link has expired</div><p class="p">Verification links work for 24 hours. Request a new one below.</p><div class="dr" style="flex-direction:column;align-items:stretch;gap:12px;padding:16px;width:100%;text-align:left"><div class="fl"><label for="ve">Email</label><div class="in"><input id="ve" type="email" value="eva.s@example.com"></div></div><button class="pb full" type="button" disabled style="opacity:.45">Send again in 0:42</button><span class="s row8" role="status"><i class="i i-check" style="width:14px;height:14px"></i>If an account exists for that address, we sent a new link.</span></div>
+  </div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

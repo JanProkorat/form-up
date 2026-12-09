@@ -8,11 +8,28 @@ session can open them; agents read this snapshot):
 | Canvas | Link | Holds |
 |---|---|---|
 | Web portal | <https://claude.ai/artifact/5GDTsJDGYJ9RevCTva3ciK> | Web portal pages (`Page*`) and the emails (`Email*`) |
-| Client app | <https://claude.ai/artifact/KMXvDF1KzZuqkq6LAsTDr9> | Client mobile app (`Glass*`) |
+| Client app (Mix) | <https://claude.ai/artifact/FVRaXZNeAQx3b2wKPB4NNA> | Client mobile app, unprefixed board names (`Main`, `Payments`, `OnboardingAbout`, …) |
 | Coach app | <https://claude.ai/artifact/9ePcFr5gAj5uqzPHzqzXyR> | Coach mobile app (`Coach*`) |
 
-The old combined canvas (<https://claude.ai/artifact/HFzM8WqykBxJvkLdiqU85h>) is
-frozen and no longer updated.
+Frozen and no longer updated: the old combined canvas
+(<https://claude.ai/artifact/HFzM8WqykBxJvkLdiqU85h>) and the Glass client-app canvas
+(<https://claude.ai/artifact/KMXvDF1KzZuqkq6LAsTDr9>, `Glass*` boards).
+
+**Client app = Mix canvas, exported 2026-12-09 from Mix 1796812571-6f79 (#2569, epic #2566).**
+The Mix canvas replaces the Glass boards as the client-app design. Its 100 boards are in
+`source/mix/project/` (with the canvas's `canvas.json` and shared stylesheet `mix.css`), exported
+light and dark to `mix-light/` and `mix-dark/` (HTML + PNG) and to the clickable prototype
+`interactive-mix/`. The "Today · directions" page (`TodayDir*`, 6 boards) is exploration and is not
+exported. Mix is kept as its own canvas, not merged into `source/project/`: its board names have
+no prefix, and `Main.dc.html` already names the concepts board "C · Palette" there (checked against
+the merged `canvas.json`; the only clash). Each Mix board draws a dark phone and a light phone from
+one template (`<sc-for list="{{themes}}">`, theme class `dk` / `lt` on the phone); the exporters
+render one theme per file. Static files keep the board's single column with its theme label
+(454 px wide); prototype pages show the phone alone and follow the boards' own links.
+
+**Superseded:** the Glass client-app boards (`mobile-light/`, `mobile-dark/`, `interactive-client/`,
+`source/project/Glass*`) stay in the snapshot unchanged, so `screens.json` readers keep working.
+Do not build client screens from them.
 
 **Snapshot of web portal 1794226496-cc4b, client app 1794307123-abc5 and coach app
 1794226497-216b, exported 2026-11-10 (#2056).** Partial update on 2026-11-10 (#2065):
@@ -162,14 +179,16 @@ email exports and PNGs re-rendered.
 |---|---|
 | `index.html` | Gallery of every board, grouped by app and module |
 | `interactive/` | Clickable web-portal prototype, light and dark (open `interactive/index.html`) |
-| `interactive-client/`, `interactive-coach/` | Clickable client-app and coach-app prototypes, light and dark, shown in a phone frame |
+| `interactive-mix/` | Clickable client-app prototype (Mix), light and dark, shown in a phone frame; starts at Launch |
+| `interactive-client/`, `interactive-coach/` | Clickable client-app (Glass, superseded) and coach-app prototypes, light and dark, shown in a phone frame |
 | `web/` | Web portal: entry page, registration, clients, client detail (Overview, Training, Nutrition, Photos, Payment, Automations and Forms tabs), client plan editor, client training plan editor, exercises, workouts, sessions, training templates, inbox, check-ins, recipes, ingredients, plan templates, forms, automations, packages and discounts, coach profile, settings (incl. payments, plan and billing) and account menu, password reset, coach plans (plan picker, sign-up plan step, paywalls, plan ended), Form Up admin (plans, promotions, coaches, reports) — light and dark |
-| `mobile-light/`, `mobile-dark/` | Client mobile app (Liquid Glass) |
+| `mix-light/`, `mix-dark/` | Client mobile app (Mix canvas) |
+| `mobile-light/`, `mobile-dark/` | Client mobile app (Liquid Glass, superseded by Mix) |
 | `coach-light/`, `coach-dark/` | Coach mobile app |
 | `email/` | Account, notification and payment emails — light (`C`) and dark (`D`) |
 | `concepts/`, `logo/` | Colour concept frames and logo explorations |
 | `screens.json` | Board list with sizes, used by the screenshot script |
-| `source/` | Generators (`gen*.py`), board files (`project/*.dc.html`) and canvas layout (`project/canvas.json`) |
+| `source/` | Generators (`gen*.py`), board files (`project/*.dc.html`) and canvas layout (`project/canvas.json`); the Mix canvas in `mix/project/` |
 
 Board files are named after the canvas boards. In `source/project/`, web boards
 end in `C` (light) or `D` (dark), e.g. `PageTemplateDayC.dc.html`; mobile boards
@@ -177,8 +196,10 @@ end in `Light` / `Dark`. Exported file names add a row-column prefix: web
 files keep the theme letter (`web/13-07-page-template-day-c.html`), client-app
 files drop the `Glass` prefix, and mobile files drop the theme suffix, which the
 folder carries instead (`mobile-dark/02-01-today.html`,
-`coach-dark/02-01-coach-today.html`). To find a board reliably by
-name, open `source/project/<Board>.dc.html`.
+`coach-dark/02-01-coach-today.html`). Mix files are named after the board, row-column prefix first,
+counted down the Mix pages in canvas order (`mix-dark/05-03-main.html` is board `Main`). To find a
+board reliably by name, open `source/project/<Board>.dc.html`, or `source/mix/project/<Board>.dc.html`
+for the client app.
 
 Sample names, numbers and copy are placeholders, not product decisions.
 
@@ -220,3 +241,20 @@ dark ones; the exports split them into `*-light/` and `*-dark/` by the `Light`/`
 file suffix. New board files are gitignored: stage them with `git add -f`. Screenshots use reduced motion, so
 animated boards (launch screen, logo marks) show their finished frame. The `gen*.py` scripts regenerate the board files;
 `gen.py` and `gen2.py` also rewrite `project/canvas.json` — restore it afterwards.
+
+### Re-exporting the Mix canvas (client app)
+
+Mix does not go through `merge_canvases.py`. Download the live canvas's `project/canvas.json`,
+`project/mix.css` and every `project/*.dc.html` except `TodayDir*` into `source/mix/project/`
+(replace the folder's contents, so boards that left the canvas go too), then:
+
+```bash
+cd source
+python3 export_static.py ..                    # also writes mix-light/, mix-dark/ and the Mix gallery rows
+python3 export_interactive.py ..               # also writes interactive-mix/; reports links to missing boards
+node screenshot.mjs .. mix-light mix-dark      # Mix PNGs only
+```
+
+Clear the generated files in `mix-light/`, `mix-dark/` and `interactive-mix/` first if boards were
+renamed. `mix_boards.py` lists the skipped pages (`SKIP_PAGES`). Update the Mix version above, and
+check new board names against `source/project/canvas.json` if Mix is ever merged.

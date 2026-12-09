@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit profile › date of birth sheet</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" aria-hidden="true" style="gap:12px">
+  <div class="ptop"><a class="ib" href="Profile.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Edit profile</span><a class="pb" href="Profile.dc.html">Save</a></div>
+  <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px"><span style="position:relative"><span class="av l" style="width:88px;height:88px;font-size:28px">ES</span><button class="pb icon" type="button" aria-label="Change photo" style="position:absolute;right:-4px;bottom:-4px;width:36px;height:36px"><i class="i i-cam"></i></button></span><button class="pb del" type="button" style="height:24px">Remove photo</button></div>
+  <div class="tl list">
+    <div class="blk-tl">Personal</div>
+    <a class="tli lk" href="#"><span class="dl">First name</span><span class="unit">Eva</span><i class="i i-chev"></i></a>
+    <a class="tli lk" href="#"><span class="dl">Last name</span><span class="unit">Svobodová</span><i class="i i-chev"></i></a>
+    <a class="tli lk" href="#"><span class="dl">Phone</span><span class="unit">+420 ··· 456</span><i class="i i-chev"></i></a>
+  </div>
+  <div class="tl list">
+    <div class="blk-tl">Sign-in</div>
+    <div class="tli"><span class="dl" style="flex:1">Email</span><span class="unit">eva.s@example.com</span><i class="i i-lock" style="width:16px;height:16px;color:var(--mu)"></i></div>
+    <p class="s" style="margin:8px 0 0">Email and password are changed in <a href="Settings.dc.html" style="color:var(--ink);text-decoration:underline">Settings</a>.</p>
+  </div>
+  <div style="padding:8px 4px 0"><div class="dl" style="font-size:28px">My info</div><p class="s" style="margin:4px 0 0">From your sign-up. Keep it current so your plans fit.</p></div>
+  <div class="tl list">
+    <div class="blk-tl">About you</div>
+    <a class="tli lk" href="EditBirthSheet.dc.html"><span class="dl">Date of birth</span><span class="unit">12 Mar 1994</span><i class="i i-chev"></i></a>
+    <a class="tli lk" href="#"><span class="dl">Sex</span><span class="unit">Female</span><i class="i i-chev"></i></a>
+    <a class="tli lk" href="EditNumberSheet.dc.html"><span class="dl">Height</span><span class="unit">168 cm</span><i class="i i-chev"></i></a>
+  </div>
+</div>
+<div class="scrim"></div>
+<div class="sheet" role="dialog" aria-label="Date of birth">
+  <div class="grab"></div>
+  <div class="bar"><span class="dl" style="font-size:30px">Date of birth</span><a class="ib" href="EditProfile.dc.html" aria-label="Close"><i class="i i-x"></i></a></div>
+  <div style="position:relative;display:flex;gap:8px;padding:8px 0"><div style="position:absolute;left:0;right:0;top:50%;height:36px;transform:translateY(-50%);background:var(--soft);border-radius:12px"></div>
+    <div style="position:relative;display:flex;gap:8px;width:100%"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="color:var(--mu);font-size:16px;opacity:.6">10</span><span style="color:var(--mu);font-size:16px;opacity:.6">11</span><span style="font-weight:800;font-size:20px">12</span><span style="color:var(--mu);font-size:16px;opacity:.6">13</span><span style="color:var(--mu);font-size:16px;opacity:.6">14</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="color:var(--mu);font-size:16px;opacity:.6">Jan</span><span style="color:var(--mu);font-size:16px;opacity:.6">Feb</span><span style="font-weight:800;font-size:20px">Mar</span><span style="color:var(--mu);font-size:16px;opacity:.6">Apr</span><span style="color:var(--mu);font-size:16px;opacity:.6">May</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="color:var(--mu);font-size:16px;opacity:.6">1992</span><span style="color:var(--mu);font-size:16px;opacity:.6">1993</span><span style="font-weight:800;font-size:20px">1994</span><span style="color:var(--mu);font-size:16px;opacity:.6">1995</span><span style="color:var(--mu);font-size:16px;opacity:.6">1996</span></div></div></div>
+  <span class="s" style="text-align:center">32 years old</span>
+  <a class="pb full" href="EditProfile.dc.html">Done</a>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

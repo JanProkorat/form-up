@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journey › finished plan</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}"><div class="scr full" style="gap:12px">
+  <div class="ptop"><a class="ib" href="Journey.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Base phase</span></div>
+  <span class="row8" style="gap:10px;padding:0 4px"><span class="av g s">JK</span><span class="s">Jana · 3 Mar – 26 May · 12 weeks · finished</span></span>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div class="dr" style="flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;min-height:0"><span class="dk2">Meals</span><span class="bignum" style="font-size:30px">86 %</span><span class="s">of planned</span></div><div class="dr" style="flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;min-height:0"><span class="dk2">Weight</span><span class="bignum" style="font-size:30px">−2.1</span><span class="s">76.1 → 74.0 kg</span></div><div class="dr" style="flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;min-height:0"><span class="dk2">Waist</span><span class="bignum" style="font-size:30px">−4</span><span class="s">84 → 80 cm</span></div></div>
+  <div class="dr" style="flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px"><div class="bar"><span class="dk2">Week by week</span><span class="s">meals eaten</span></div>
+    <div class="wbars" style="height:80px;gap:6px"><i class="part" style="height:72%"></i><i class="part" style="height:80%"></i><i class="part" style="height:88%"></i><i class="full" style="height:92%"></i><i class="part" style="height:85%"></i><i class="full" style="height:90%"></i><i class="full" style="height:94%"></i><i class="part" style="height:78%"></i><i class="part" style="height:86%"></i><i class="full" style="height:91%"></i><i class="part" style="height:88%"></i><i class="part" style="height:84%"></i></div>
+    <div class="bar"><span class="s">W1</span><span class="s">W6</span><span class="s">W12</span></div></div>
+  <div class="bar" style="padding:4px 4px 0"><span class="blk-tl" style="padding:0">Before and after</span></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="img" style="height:170px;border-radius:24px;position:relative"><i class="i i-photo"></i><span class="dk2" style="position:absolute;left:12px;bottom:10px">3 Mar</span></div><div class="img" style="height:170px;border-radius:24px;position:relative"><i class="i i-photo"></i><span class="dk2" style="position:absolute;left:12px;bottom:10px">26 May</span></div></div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

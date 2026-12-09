@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check your email</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="align-items:center;text-align:center;justify-content:center;gap:16px;padding:0 28px">
+  <span class="ico" style="width:88px;height:88px"><i class="i i-mail" style="width:40px;height:40px"></i></span>
+  <div class="h1">Check your email</div>
+  <p class="p">We sent a link to <b style="color:var(--ink)">eva.s@example.com</b>. Tap it to finish signing up.</p>
+  <a class="pb full" href="Onboarding.dc.html" style="margin-top:12px">Open email app</a>
+  <button class="pb full ghost" type="button" disabled style="opacity:.6">Resend in 0:42</button>
+  <a class="link" href="ChangeEmail.dc.html">Change email</a>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

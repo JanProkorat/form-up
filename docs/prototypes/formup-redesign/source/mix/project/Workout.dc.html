@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live workout · strength</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="bar">
+    <a class="ib" href="SessionDetail.dc.html" aria-label="End workout"><i class="i i-x"></i></a>
+    <span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:28px">18:42</span></span>
+    <button class="ib" type="button" aria-label="Pause"><i class="i i-pause"></i></button>
+  </div>
+  <div class="seg" role="img" aria-label="Exercise 2 of 6"><i style="background:var(--done)"></i><i style="background:var(--done)"></i><i></i><i></i><i></i><i></i></div>
+  <div style="padding:8px 4px 0"><span class="row8" style="gap:12px"><span class="dc o sm"><i class="i i-dumb"></i></span><span class="dk2">2 of 6 · last time 60 × 9</span></span><div class="dl" style="font-size:44px;margin-top:12px">Romanian deadlift</div></div>
+  <div class="bar" style="padding:0 4px;align-items:baseline"><span class="row8" style="gap:6px;align-items:baseline"><span class="unit">set</span><span class="bignum" style="font-size:52px">3</span><span class="unit">/ 3</span></span><span class="row8" style="gap:8px"><span class="sd done"><i class="i i-check"></i></span><span class="sd done"><i class="i i-check"></i></span><span class="sd todo"></span></span></div>
+  <div class="stp"><button class="pm" type="button" aria-label="Less weight">−</button><div class="val"><b>62.5</b><span>KG</span></div><button class="pm" type="button" aria-label="More weight">+</button></div>
+  <div class="stp"><button class="pm" type="button" aria-label="Fewer reps">−</button><div class="val"><b>8</b><span>REPS</span></div><button class="pm" type="button" aria-label="More reps">+</button></div>
+</div>
+<div class="foot" style="flex-direction:column;align-items:stretch;gap:10px">
+  <div class="bar" style="padding:0 6px"><span class="dk2">Next · split squat</span><span class="row8" style="gap:6px"><i class="i i-clock mu"></i><span class="bignum" style="font-size:22px">1:30</span></span></div>
+  <a class="pb full" href="SessionSummary.dc.html">Log set</a>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

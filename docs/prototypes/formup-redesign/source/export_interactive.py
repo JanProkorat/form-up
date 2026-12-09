@@ -3,9 +3,10 @@
 Usage: python3 export_interactive.py <out_dir>
 Writes <out_dir>/interactive/ (web portal), interactive-client/ and interactive-coach/ (mobile apps):
 one HTML per board and theme, wired with a click map, a light/dark switch and a screen picker.
+interactive-mix/ (client app, Mix canvas) follows the boards' own links instead of a click map.
 Press H in the browser to show the hotspots.
 """
-import html, json, os, re, sys
+import html, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 canvas = json.load(open(os.path.join(HERE, "project", "canvas.json")))
@@ -354,5 +355,56 @@ def build(folder, pages, suffix, nav, flows, start, device):
     print(f"{folder}: {len(boards)} screens; unknown targets: {missing}")
 
 
+def _swap(s, old, new):
+    assert s.count(old) == 1, old
+    return s.replace(old, new)
+
+
+# Mix boards carry their own links (href="Board.dc.html"), so the Mix prototype follows them
+# instead of a text map: same chrome as RUNTIME, links navigate natively.
+MIX_RUNTIME = _swap(_swap(_swap(RUNTIME,
+    "  function go(page, theme)",
+    "  function link(el){ var h = el.getAttribute('href'); return el.tagName === 'A' && !!h && h !== '#'; }\n  function go(page, theme)"),
+    "if (target(el)) el.classList.add('fu-hot');", "if (link(el)) el.classList.add('fu-hot');"),
+    "    e.preventDefault();\n    var t = target(el);\n    if (t) go(t); else if",
+    "    if (link(el)) return;\n    e.preventDefault();\n    if")
+
+
+def build_mix(folder="interactive-mix", start="Launch"):
+    sys.path.insert(0, HERE)
+    import mix_boards
+    if not mix_boards.available():
+        return
+    out = os.path.join(sys.argv[1], folder)
+    os.makedirs(out, exist_ok=True)
+    shutil.copy(os.path.join(mix_boards.PROJECT, "mix.css"), os.path.join(out, "mix.css"))
+    _, boards = mix_boards.load()
+    names = [(mix_boards.name(k), b.get("title", mix_boards.name(k))) for k, b, _ in boards]
+    known = {n for n, _ in names}
+    dead = set()
+    for k, b, _ in boards:
+        name = mix_boards.name(k)
+        for theme in mix_boards.THEMES:
+            helmet, body = mix_boards.render(k, theme, phone_only=True)
+            def target(n, theme=theme):
+                if n not in known:
+                    dead.add(n)
+                    return "#"
+                return f"{n}-{theme}.html"
+            body = mix_boards.link_boards(body, target)
+            runtime = (MIX_RUNTIME.replace("__FLOW__", "{}").replace("__PAGE__", json.dumps(name))
+                       .replace("__THEME__", json.dumps(theme)).replace("__PAGES__", json.dumps(names, ensure_ascii=False))
+                       .replace("__DEVICE__", "true"))
+            with open(os.path.join(out, f"{name}-{theme}.html"), "w") as f:
+                f.write(f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+                        f'<title>{html.escape(b.get("title", name))} · Form Up prototype</title>\n<link rel="stylesheet" href="mix.css">\n'
+                        f'{helmet}\n{runtime}\n</head>\n<body>\n{body}\n</body>\n</html>\n')
+    with open(os.path.join(out, "index.html"), "w") as f:
+        f.write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Form Up prototype</title>'
+                f'<meta http-equiv="refresh" content="0; url={start}-light.html"></head><body><a href="{start}-light.html">Open the prototype</a></body></html>\n')
+    print(f"{folder}: {len(boards) * 2} screens; links to boards not exported: {sorted(dead)}")
+
+
 for zone in ZONES:
     build(*zone)
+build_mix()

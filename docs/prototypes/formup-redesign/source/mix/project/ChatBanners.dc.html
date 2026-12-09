@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat banners · every event</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.spec{width:390px;border-radius:32px;background:var(--bg);color:var(--ink);padding:20px 16px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 1px rgba(0,0,0,.14),0 20px 40px rgba(0,0,0,.14);font-size:15px;line-height:1.35}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);padding:10px 4px 0}
+.rule{font-size:13px;color:var(--mu);padding:0 4px 4px}
+</style>
+</helmet>
+<div class="wrap" style="height:1290px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="spec ph {{t.cls}}" style="height:auto">
+  <div class="rule">Needs an answer: a card with its button. Once answered: the card keeps its word and shows the outcome. Icon colour = the coach's role.</div>
+
+  <div class="lbl">Invite from a coach · open</div>
+  <a class="dr cb" href="Invite.dc.html"><span class="ico o"><i class="i i-mail"></i></span><span style="flex:1;min-width:0"><span class="dl">Invite</span><span class="s">Martin · Online coaching</span></span><span class="pb">View</span></a>
+
+  <div class="lbl">Package proposal · open</div>
+  <a class="dr cb" href="Invite.dc.html"><span class="ico o"><i class="i i-flag"></i></span><span style="flex:1;min-width:0"><span class="dl">Package</span><span class="s">Online coaching · [PRICE]/mo</span></span><span class="pb">View</span></a>
+
+  <div class="lbl">Your request · waiting</div>
+  <div class="dr cb"><span class="ico g"><i class="i i-send"></i></span><span style="flex:1;min-width:0"><span class="dl">Request sent</span><span class="s">Waiting for Jana</span></span><button class="pb ghost" type="button">Withdraw</button></div>
+
+  <div class="lbl">Answered · the card stays as a record</div>
+  <div class="dr cb"><span class="ico o"><i class="i i-mail"></i></span><span style="flex:1;min-width:0"><span class="dl">Invite</span><span class="s">Martin · Online coaching</span></span><span class="st ok"><i class="i i-check"></i>Accepted</span></div>
+  <div class="dr cb"><span class="ico g"><i class="i i-send"></i></span><span style="flex:1;min-width:0"><span class="dl">Request</span><span class="s">To Jana</span></span><span class="st no"><i class="i i-x"></i>Declined</span></div>
+
+  <div class="lbl">Events · one quiet line in the thread</div>
+  <div class="evt ok"><i class="i i-check"></i><span><b>Martin</b> accepted your request · 9:40</span></div>
+  <div class="evt ok"><i class="i i-check"></i><span><b>You</b> accepted the invite · Mon</span></div>
+  <div class="evt"><i class="i i-x"></i><span><b>Jana</b> declined · chat stays open</span></div>
+  <div class="evt"><i class="i i-off"></i><span><b>You</b> withdrew the request</span></div>
+  <div class="evt"><i class="i i-off"></i><span><b>Martin</b> withdrew the invite</span></div>
+
+  <div class="lbl">In a thread</div>
+  <div class="dk2" style="text-align:center">Mon</div>
+  <div class="dr cb"><span class="ico o"><i class="i i-mail"></i></span><span style="flex:1;min-width:0"><span class="dl">Invite</span><span class="s">Martin · Online coaching</span></span><span class="st ok"><i class="i i-check"></i>Accepted</span></div>
+  <div class="bub in">Happy to help you get strong for the spring race.</div>
+  <div class="evt ok"><i class="i i-check"></i><span><b>You</b> accepted the invite · Mon</span></div>
+  <div class="bub out">Looking forward to it!</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":1290}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>
