@@ -23,11 +23,40 @@ export function passwordMeetsRules(password: string): boolean {
   return RULES.every((rule) => rule.test(password));
 }
 
-/** Live checklist of the password rules. */
-export function PasswordRules({ password }: { password: string }) {
+/** Live checklist of the password rules: dots in a grid by default, or a plain check/cross list. */
+export function PasswordRules({ password, variant = 'grid' }: { password: string; variant?: 'grid' | 'list' }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const styles = makeStyles(theme);
+
+  if (variant === 'list') {
+    return (
+      <View style={styles.list}>
+        {RULES.map(({ key, test }) => {
+          const met = test(password);
+          return (
+            <View
+              key={key}
+              accessible
+              accessibilityLabel={t(`auth.register.passwordRules.${key}`)}
+              accessibilityValue={{ text: met ? t('auth.register.ruleMet') : t('auth.register.ruleUnmet') }}
+              style={styles.listRule}
+            >
+              <SymbolView
+                name={met ? 'checkmark' : 'xmark'}
+                weight="semibold"
+                tintColor={met ? theme.colors.ink : theme.colors.mu}
+                size={theme.sizes.mixCloseGlyph}
+              />
+              <Text variant="mixBody" color={met ? 'ink' : 'mu'}>
+                {t(`auth.register.passwordRules.${key}`)}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.grid}>
@@ -68,6 +97,15 @@ const makeStyles = (theme: Theme) =>
       flexWrap: 'wrap',
       columnGap: theme.spacing.sm,
       rowGap: theme.spacing.snug,
+    },
+    list: {
+      gap: theme.spacing.xxs,
+    },
+    listRule: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+      paddingHorizontal: theme.spacing.xxs,
     },
     rule: {
       flexBasis: '48%',
