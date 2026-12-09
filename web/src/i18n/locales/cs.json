@@ -3906,12 +3906,12 @@
     }
   },
   "apiErrors": {
-    "SESSION_TEMPLATE_VERSION_CONFLICT": "Tato jednotka se mezitím změnila jinde. Seznam jsme obnovili — zkuste to znovu.",
+    "SESSION_TEMPLATE_VERSION_CONFLICT": "Tato jednotka se mezitím změnila jinde. Zkuste to prosím znovu.",
     "SESSION_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní jednotky.",
     "SESSION_TEMPLATE_NOT_FOUND": "Tato jednotka už neexistuje.",
     "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT": "Veřejná jednotka může obsahovat jen sdílené workouty a cviky. Odeberte soukromé nebo je nasdílejte a pak uložte znovu.",
     "SESSION_SOURCE_WORKOUT_NOT_FOUND": "Workout, ze kterého jednotka vznikla, už neexistuje nebo s vámi není sdílený. Odeberte ten blok a pak uložte znovu.",
-    "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Seznam jsme obnovili — zkuste to znovu.",
+    "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Zkuste to prosím znovu.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Veřejný workout může obsahovat jen sdílené cviky. Odeberte soukromé cviky nebo je nasdílejte a pak uložte znovu.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Tento workout už neexistuje.",
