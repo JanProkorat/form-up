@@ -3919,10 +3919,10 @@
       "app": "client",
       "area": "Profile",
       "title": "To do",
-      "route": "/profile/requests",
+      "route": "/requests",
       "roles": ["Client"],
       "files": [
-        "mobile/src/app/profile/requests.tsx",
+        "mobile/src/app/requests.tsx",
         "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Screen.tsx",
         "mobile/src/components/Text.tsx",
