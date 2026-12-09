@@ -52,8 +52,7 @@ export function TodoRows({ hide }: TodoRowsProps) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('todayMix.tasks.count', { count: items.length })}
-          // TODO(#2586): switch to /profile/requests
-          onPress={() => open(first)}
+          onPress={() => router.push('/profile/requests')}
           style={({ pressed }) => [styles.counter, pressed && styles.pressed]}
         >
           <View style={styles.figure}>

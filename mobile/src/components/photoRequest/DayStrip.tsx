@@ -58,7 +58,7 @@ export function DayStrip({ cells, selected, onSelect }: DayStripProps) {
                 variant="mixStep"
                 color={sent ? 'onAccent' : cell.state === 'upcoming' || cell.state === 'unknown' ? 'mu' : 'ink'}
               >
-                {cell.state === 'missed' ? '–' : String(cell.date.getDate())}
+                {String(cell.day)}
               </Text>
             </Pressable>
           </View>
@@ -81,7 +81,7 @@ const makeStyles = (theme: Theme) =>
     },
     dot: {
       width: '92%',
-      height: theme.sizes.mixButtonFull - theme.spacing.xs,
+      height: theme.sizes.segment,
       borderRadius: theme.radii.mixOption,
       borderWidth: theme.sizes.selectionRing,
       borderColor: 'transparent',

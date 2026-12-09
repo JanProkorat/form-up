@@ -36,6 +36,7 @@ export default function QuestionnaireIntroScreen() {
     <FlowFrame
       header={{ onClose: fill.requestClose, title: fill.title || t('questionnaireFill.intro.title', { name }) }}
       ghost={total > 0 ? total : undefined}
+      ghostTone="red"
       footer={<Button size="full" label={t('questionnaireFill.start')} onPress={start} />}
     >
       <View style={styles.heading}>

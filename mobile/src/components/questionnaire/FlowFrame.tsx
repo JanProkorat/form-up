@@ -4,6 +4,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { FlowHeader } from '@/components/questionnaire/FlowHeader';
 import { GhostNumber } from '@/components/ui';
 import { useTheme } from '@/theme';
@@ -17,12 +18,14 @@ type FlowFrameProps = {
   contentStyle?: StyleProp<ViewStyle>;
   /** Giant faint number behind the header (board `.ghost`). */
   ghost?: string | number;
+  /** `red` tints the ghost with the brand red, as on the questionnaire intro board. */
+  ghostTone?: 'ink' | 'red';
   /** Footer buttons side by side instead of stacked. */
   footerRow?: boolean;
 };
 
 /** The shared screen shell of the questionnaire and photo request flows: header, scrolling body, pinned footer. */
-export function FlowFrame({ header, children, footer, contentStyle, ghost, footerRow = false }: FlowFrameProps) {
+export function FlowFrame({ header, children, footer, contentStyle, ghost, ghostTone = 'ink', footerRow = false }: FlowFrameProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const styles = makeStyles(theme, insets);
@@ -32,7 +35,19 @@ export function FlowFrame({ header, children, footer, contentStyle, ghost, foote
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      {ghost !== undefined ? <GhostNumber>{ghost}</GhostNumber> : null}
+      {ghost !== undefined && ghostTone === 'ink' ? <GhostNumber>{ghost}</GhostNumber> : null}
+      {ghost !== undefined && ghostTone === 'red' ? (
+        <Text
+          variant="mixGhost"
+          color="done"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={styles.ghostRed}
+        >
+          {String(ghost)}
+        </Text>
+      ) : null}
       <View style={styles.header}>
         <FlowHeader {...header} />
       </View>
@@ -55,6 +70,12 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
     root: {
       flex: 1,
       backgroundColor: theme.colors.bg,
+    },
+    ghostRed: {
+      position: 'absolute',
+      right: theme.sizes.mixGhostOffsetRight,
+      top: theme.sizes.mixGhostOffsetTop,
+      opacity: theme.opacity.chartBand,
     },
     header: {
       paddingTop: insets.top + theme.spacing.xs,

@@ -12,6 +12,13 @@ export function formatRequestDay(language: string, value: Date | string | undefi
   return date.toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
+/** "28 Nov" in the app language. */
+export function formatShortDay(language: string, value: Date | string | undefined): string {
+  const date = value instanceof Date ? value : new Date(value ?? Number.NaN);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString(language, { day: 'numeric', month: 'short' });
+}
+
 /** "08:12" in the app language. */
 export function formatClock(language: string, value: Date): string {
   return value.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' });

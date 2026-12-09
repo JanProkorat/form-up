@@ -9,7 +9,7 @@ import { CoachHeader } from '@/components/photoRequest/CoachHeader';
 import { DetailRows } from '@/components/photoRequest/DetailRows';
 import type { DetailRow } from '@/components/photoRequest/DetailRows';
 import { RequestMessage } from '@/components/photoRequest/RequestMessage';
-import { coachLabel, formatRequestDay, modeLabel } from '@/components/photoRequest/format';
+import { coachLabel, formatShortDay, modeLabel } from '@/components/photoRequest/format';
 import {
   useBackToToday,
   useLeaveRequest,
@@ -18,8 +18,8 @@ import {
   useRequestId,
 } from '@/components/photoRequest/hooks';
 import { hasEnded, requestEndsAt, requestMode } from '@/components/photoRequest/model';
+import { StatusHero } from '@/components/StatusHero';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
-import { FlowHero } from '@/components/questionnaire/FlowHero';
 import { Button, Card } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -67,14 +67,14 @@ export default function PhotoRequestClosedScreen() {
   const name = coachLabel(t, coach);
   const language = i18n.language;
   // Cancelling and declining both stamp the update time; an every-day request ends at its own end date.
-  const date = formatRequestDay(language, kind === 'ended' ? requestEndsAt(request ?? {}) ?? undefined : request?.updatedAt);
+  const date = formatShortDay(language, kind === 'ended' ? requestEndsAt(request ?? {}) ?? undefined : request?.updatedAt);
 
   const rows: DetailRow[] = request
     ? [
         {
           key: 'asked',
           label: t('photoRequest.rows.asked'),
-          value: formatRequestDay(language, request.createdAt),
+          value: formatShortDay(language, request.createdAt),
         },
         {
           key: 'howOften',
@@ -96,13 +96,13 @@ export default function PhotoRequestClosedScreen() {
       footer={<Button size="full" label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <FlowHero
+      <StatusHero
         tone="quiet"
         symbol="nosign"
         body={t(`photoRequest.closed.reason.${kind}`, { name, date })}
       />
       {request ? (
-        <Card padded style={styles.card}>
+        <Card style={styles.card}>
           <CoachHeader coach={coach} />
           <DetailRows rows={rows} />
         </Card>
@@ -119,6 +119,9 @@ const makeStyles = (theme: Theme) =>
       gap: theme.spacing.huge,
     },
     card: {
-      gap: theme.spacing.xs,
+      marginHorizontal: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.md,
+      gap: theme.spacing.xxs,
     },
   });

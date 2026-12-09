@@ -10,8 +10,8 @@ import {
   useRequestId,
 } from '@/components/photoRequest/hooks';
 import { closedRoute, flowRoute, isAnswerable, readPositiveInt, requestDay } from '@/components/photoRequest/model';
+import { StatusHero } from '@/components/StatusHero';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
-import { FlowHero } from '@/components/questionnaire/FlowHero';
 import { SentSummary } from '@/components/questionnaire/SentSummary';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
@@ -48,7 +48,7 @@ export default function PhotoRequestDailySentScreen() {
       footer={<Button size="full" label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <FlowHero
+      <StatusHero
         tone="done"
         symbol="checkmark"
         body={t(lastDay ? 'photoRequest.daily.sent.bodyLast' : 'photoRequest.daily.sent.body', { name })}

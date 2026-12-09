@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { coachLabel } from '@/components/photoRequest/format';
 import { useBackToToday, usePhotoRequest, useRequestCoach, useRequestId } from '@/components/photoRequest/hooks';
 import { closedRoute, readPositiveInt } from '@/components/photoRequest/model';
+import { StatusHero } from '@/components/StatusHero';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
-import { FlowHero } from '@/components/questionnaire/FlowHero';
 import { SentSummary } from '@/components/questionnaire/SentSummary';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
@@ -38,7 +38,7 @@ export default function PhotoRequestSentScreen() {
       footer={<Button size="full" label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <FlowHero
+      <StatusHero
         tone="done"
         symbol="checkmark"
         body={t('photoRequest.sent.body', { name })}

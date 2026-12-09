@@ -15,7 +15,7 @@ import { DeclineSheet } from '@/components/photoRequest/DeclineSheet';
 import { DetailRows } from '@/components/photoRequest/DetailRows';
 import type { DetailRow } from '@/components/photoRequest/DetailRows';
 import { RequestMessage } from '@/components/photoRequest/RequestMessage';
-import { coachLabel, daysLabel, formatRequestDay } from '@/components/photoRequest/format';
+import { coachLabel, daysLabel, formatShortDay } from '@/components/photoRequest/format';
 import {
   useAcceptPhotoRequest,
   useDismissPhotoRequest,
@@ -91,7 +91,7 @@ export default function PhotoRequestScreen() {
       ? {
           key: 'until',
           label: t('photoRequest.rows.until'),
-          value: t('photoRequest.rows.untilValue', { date: formatRequestDay(i18n.language, endsAt ?? undefined), days }),
+          value: t('photoRequest.rows.untilValue', { date: formatShortDay(i18n.language, endsAt ?? undefined), days }),
         }
       : {
           key: 'deadline',

@@ -32,9 +32,9 @@ export default function QuestionnaireStepScreen() {
   const last = number === total;
   const single = step.type === 'single';
   const name = fill.coachFirstName || fill.coachName || t('questionnaireFill.coachFallback');
-  const firstQuestion = step.questions[0];
-  const title = single ? (firstQuestion?.label ?? '') : (step.title ?? t('questionnaireFill.unnamedSection'));
-  const description = single ? firstQuestion?.helper : step.description;
+  // The header names the section; a form without sections is named by the form itself, never by a question.
+  const title = single ? fill.title || t('questionnaireFill.intro.allQuestions') : (step.title ?? t('questionnaireFill.unnamedSection'));
+  const description = single ? null : step.description;
   const blocked = stepBlocked(step, fill.drafts);
 
   const next = () => {
@@ -71,7 +71,7 @@ export default function QuestionnaireStepScreen() {
             <Button size="full" variant="soft" label={t('questionnaireFill.back')} onPress={() => router.back()} style={styles.back} />
             <Button
               size="full"
-              label={last ? t('questionnaireFill.reviewAnswers') : t('questionnaireFill.continue')}
+              label={t('questionnaireFill.next')}
               onPress={next}
               disabled={blocked}
               style={styles.next}
@@ -95,7 +95,7 @@ export default function QuestionnaireStepScreen() {
             question={question}
             draft={fill.drafts[question.id] ?? EMPTY_DRAFT}
             onChange={(patch) => fill.setDraft(question.id, patch)}
-            showLabel={!single}
+            showLabel
           />
         ))}
       </View>

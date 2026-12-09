@@ -3,8 +3,8 @@ import { Redirect, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useFill } from '@/components/questionnaire/FillContext';
+import { StatusHero } from '@/components/StatusHero';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
-import { FlowHero } from '@/components/questionnaire/FlowHero';
 import { SentSummary } from '@/components/questionnaire/SentSummary';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
@@ -32,7 +32,7 @@ export default function QuestionnaireSentScreen() {
       footer={<Button size="full" label={t('questionnaireFill.sent.back')} onPress={fill.leave} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <FlowHero
+      <StatusHero
         tone="done"
         symbol="checkmark"
         body={t('questionnaireFill.sent.body', { name })}

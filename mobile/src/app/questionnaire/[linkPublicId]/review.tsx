@@ -24,6 +24,7 @@ export default function QuestionnaireReviewScreen() {
   const name = fill.coachFirstName || t('questionnaireFill.coachFallback');
   const questionCount = fill.steps.reduce((count, step) => count + step.questions.length, 0);
   const answered = countAnswered(fill.steps, fill.drafts);
+  const sections = fill.steps.some((step) => step.type === 'section');
 
   // The form is gone or already sent: say so, then leave. Answers cannot be kept in either case.
   useEffect(() => {
@@ -100,19 +101,39 @@ export default function QuestionnaireReviewScreen() {
         </Text>
       </View>
       <View style={styles.cards}>
-        {fill.steps.map((step, index) => (
+        {sections ? (
+          fill.steps.map((step, index) => (
+            <ReviewCard
+              key={step.key}
+              step={step}
+              drafts={fill.drafts}
+              onEdit={() =>
+                router.push({
+                  pathname: '/questionnaire/[linkPublicId]/step/[step]',
+                  params: { linkPublicId: fill.linkPublicId, step: String(index + 1), edit: '1' },
+                })
+              }
+            />
+          ))
+        ) : (
+          // A form without sections is one card titled with the form; Edit starts again from the first question.
           <ReviewCard
-            key={step.key}
-            step={step}
+            step={{
+              key: 'all',
+              type: 'section',
+              title: fill.title || t('questionnaireFill.intro.allQuestions'),
+              description: null,
+              questions: fill.steps.flatMap((step) => step.questions),
+            }}
             drafts={fill.drafts}
             onEdit={() =>
               router.push({
                 pathname: '/questionnaire/[linkPublicId]/step/[step]',
-                params: { linkPublicId: fill.linkPublicId, step: String(index + 1), edit: '1' },
+                params: { linkPublicId: fill.linkPublicId, step: '1' },
               })
             }
           />
-        ))}
+        )}
       </View>
     </FlowFrame>
   );

@@ -46,7 +46,7 @@ const makeStyles = (theme: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,
-      minHeight: theme.sizes.mixRow,
+      paddingVertical: theme.spacing.sm,
     },
     divided: {
       borderTopWidth: theme.sizes.border,

@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import type { TFunction } from 'i18next';
 
-import { initials, parseCoachRoles } from '@/components/invites/format';
+import { CoachInitials } from '@/components/CoachInitials';
+import { parseCoachRoles } from '@/components/invites/format';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -31,19 +32,10 @@ export function coachCaption(t: TFunction, name: string, coachRole: string | und
 export function CoachTag({ name, caption, area }: CoachTagProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const training = area === 'training';
 
   return (
     <View accessible accessibilityLabel={caption} style={styles.row}>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={[styles.avatar, { backgroundColor: training ? theme.colors.oT : theme.colors.gT }]}
-      >
-        <Text variant="mixBodyStrong" color={training ? 'oI' : 'gI'}>
-          {initials(name)}
-        </Text>
-      </View>
+      <CoachInitials name={name} role={area === 'training' ? 'Trainer' : 'Nutritionist'} />
       <Text variant="mixSectionLabel" color="mu" numberOfLines={1} style={styles.caption}>
         {caption}
       </Text>
@@ -57,13 +49,6 @@ const makeStyles = (theme: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,
-    },
-    avatar: {
-      width: theme.sizes.mixButton,
-      height: theme.sizes.mixButton,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
     },
     caption: {
       flexShrink: 1,
