@@ -1,11 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { Text } from '@/components/Text';
-import { SentCard } from '@/components/photoRequest/SentCard';
 import { coachLabel, formatClock } from '@/components/photoRequest/format';
 import {
   useBackToToday,
@@ -15,6 +11,9 @@ import {
 } from '@/components/photoRequest/hooks';
 import { closedRoute, flowRoute, isAnswerable, readPositiveInt, requestDay } from '@/components/photoRequest/model';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { FlowHero } from '@/components/questionnaire/FlowHero';
+import { SentSummary } from '@/components/questionnaire/SentSummary';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -44,31 +43,26 @@ export default function PhotoRequestDailySentScreen() {
 
   return (
     <FlowFrame
-      header={{}}
+      header={{ onClose: backToToday, title: t('photoRequest.daily.sent.title') }}
       contentStyle={styles.content}
-      footer={<Button label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
+      footer={<Button size="full" label={t('photoRequest.actions.backToToday')} onPress={backToToday} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <View style={styles.hero}>
-        <View style={styles.seal} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.onNutrition} size={theme.sizes.heroGlyph} />
-        </View>
-        <Text variant="display" accessibilityRole="header" style={styles.centered}>
-          {t('photoRequest.daily.sent.title')}
-        </Text>
-        <Text variant="bodyLarge" color="muted" style={styles.centered}>
-          {t(lastDay ? 'photoRequest.daily.sent.bodyLast' : 'photoRequest.daily.sent.body', { name })}
-        </Text>
-      </View>
-      <SentCard
+      <FlowHero
+        tone="done"
+        symbol="checkmark"
+        body={t(lastDay ? 'photoRequest.daily.sent.bodyLast' : 'photoRequest.daily.sent.body', { name })}
+      />
+      <SentSummary
+        symbol="photo.badge.plus"
+        tone="neutral"
         title={t('photoRequest.daily.sent.cardTitle')}
         meta={
           query.data
             ? t('photoRequest.daily.sent.cardMeta', { count, day, total, time })
             : t('photoRequest.sent.cardMeta', { count, time })
         }
-        actionLabel={t('photoRequest.sent.view')}
-        onPress={() => router.replace(flowRoute(id, 'everyDay'))}
+        action={{ label: t('photoRequest.sent.view'), onPress: () => router.replace(flowRoute(id, 'everyDay')) }}
       />
     </FlowFrame>
   );
@@ -80,20 +74,5 @@ const makeStyles = (theme: Theme) =>
       flexGrow: 1,
       justifyContent: 'center',
       gap: theme.spacing.huge,
-    },
-    hero: {
-      alignItems: 'center',
-      gap: theme.spacing.md,
-    },
-    seal: {
-      width: theme.sizes.heroIcon + theme.spacing.huge,
-      height: theme.sizes.heroIcon + theme.spacing.huge,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.nutrition,
-    },
-    centered: {
-      textAlign: 'center',
     },
   });

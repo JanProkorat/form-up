@@ -2,12 +2,13 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { CoachTag, coachArea, coachCaption } from '@/components/questionnaire/CoachTag';
 import { useFill } from '@/components/questionnaire/FillContext';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
 import { QuestionField } from '@/components/questionnaire/QuestionField';
 import { EMPTY_DRAFT, stepBlocked } from '@/components/questionnaire/fillModel';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -30,11 +31,11 @@ export default function QuestionnaireStepScreen() {
   const total = fill.steps.length;
   const last = number === total;
   const single = step.type === 'single';
-  const name = fill.coachFirstName || t('questionnaireFill.coachFallback');
+  const name = fill.coachFirstName || fill.coachName || t('questionnaireFill.coachFallback');
   const firstQuestion = step.questions[0];
   const title = single ? (firstQuestion?.label ?? '') : (step.title ?? t('questionnaireFill.unnamedSection'));
   const description = single ? firstQuestion?.helper : step.description;
-  const subtitle = description ? description : t('questionnaireFill.fromCoach', { name });
+  const blocked = stepBlocked(step, fill.drafts);
 
   const next = () => {
     if (editing) {
@@ -52,34 +53,40 @@ export default function QuestionnaireStepScreen() {
   return (
     <FlowFrame
       header={{
-        onBack: () => router.back(),
         onClose: fill.requestClose,
-        progress: {
-          label: t('questionnaireFill.stepOf', { step: number, total }),
-          fraction: number / total,
+        title,
+        counter: {
+          current: number,
+          total,
+          accessibilityLabel: t('questionnaireFill.stepOf', { step: number, total }),
         },
+        segments: { total, filled: number, label: t('questionnaireFill.stepOf', { step: number, total }) },
       }}
+      footerRow={!editing}
       footer={
-        <Button
-          label={
-            editing
-              ? t('questionnaireFill.backToReview')
-              : last
-                ? t('questionnaireFill.reviewAnswers')
-                : t('questionnaireFill.continue')
-          }
-          onPress={next}
-          disabled={stepBlocked(step, fill.drafts)}
-        />
+        editing ? (
+          <Button size="full" label={t('questionnaireFill.backToReview')} onPress={next} disabled={blocked} />
+        ) : (
+          <>
+            <Button size="full" variant="soft" label={t('questionnaireFill.back')} onPress={() => router.back()} style={styles.back} />
+            <Button
+              size="full"
+              label={last ? t('questionnaireFill.reviewAnswers') : t('questionnaireFill.continue')}
+              onPress={next}
+              disabled={blocked}
+              style={styles.next}
+            />
+          </>
+        )
       }
     >
       <View style={styles.heading}>
-        <Text variant="title" accessibilityRole="header">
-          {title}
-        </Text>
-        <Text variant="bodyLarge" color="muted">
-          {subtitle}
-        </Text>
+        <CoachTag name={fill.coachName} area={coachArea(fill.coachRole)} caption={coachCaption(t, name, fill.coachRole)} />
+        {description ? (
+          <Text variant="mixBody" color="mu">
+            {description}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.questions}>
         {step.questions.map((question) => (
@@ -99,9 +106,15 @@ export default function QuestionnaireStepScreen() {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     heading: {
-      gap: theme.spacing.xxs,
+      gap: theme.spacing.md,
     },
     questions: {
-      gap: theme.spacing.xxxl,
+      gap: theme.spacing.xxl,
+    },
+    back: {
+      flex: 1,
+    },
+    next: {
+      flex: 2,
     },
   });

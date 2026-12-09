@@ -2,13 +2,11 @@ import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { InviteAvatar } from '@/components/invites/InviteAvatar';
-import { RoleChip } from '@/components/invites/RoleChip';
 import { Text } from '@/components/Text';
+import { CoachTag, coachArea, coachCaption } from '@/components/questionnaire/CoachTag';
 import { useFill } from '@/components/questionnaire/FillContext';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { Button, Card } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -36,30 +34,23 @@ export default function QuestionnaireIntroScreen() {
 
   return (
     <FlowFrame
-      header={{ onClose: fill.requestClose }}
-      footer={<Button label={t('questionnaireFill.start')} onPress={start} />}
+      header={{ onClose: fill.requestClose, title: fill.title || t('questionnaireFill.intro.title', { name }) }}
+      ghost={total > 0 ? total : undefined}
+      footer={<Button size="full" label={t('questionnaireFill.start')} onPress={start} />}
     >
-      <View style={styles.coach}>
-        <InviteAvatar name={fill.coachName} />
-        <View style={styles.coachCopy}>
-          <Text variant="subtitle" numberOfLines={1}>
-            {fill.coachName || name}
-          </Text>
-          <View style={styles.chip}>
-            <RoleChip coachRole={fill.coachRole} />
-          </View>
-        </View>
-      </View>
       <View style={styles.heading}>
-        <Text variant="title" accessibilityRole="header">
-          {t('questionnaireFill.intro.title', { name })}
-        </Text>
-        <Text variant="bodyLarge" color="muted">
+        <CoachTag
+          name={fill.coachName}
+          area={coachArea(fill.coachRole)}
+          caption={coachCaption(t, fill.coachFirstName || fill.coachName || name, fill.coachRole)}
+        />
+        <Text variant="mixCardTitle">{t('questionnaireFill.intro.title', { name })}</Text>
+        <Text variant="mixBody" color="mu">
           {fill.description ?? t('questionnaireFill.intro.subtitle', { name })}
         </Text>
       </View>
       {total > 0 ? (
-        <Card style={styles.card}>
+        <Card padded style={styles.card}>
           {sectioned ? (
             fill.steps.map((step, index) => (
               <IntroRow
@@ -89,12 +80,14 @@ function IntroRow({ index, title, count, first }: IntroRowProps) {
   return (
     <View style={[styles.row, !first && styles.rowDivider]}>
       <View style={styles.badge}>
-        <Text variant="labelStrong">{index}</Text>
+        <Text variant="mixStep" color="rI">
+          {String(index)}
+        </Text>
       </View>
-      <Text variant="subtitle" style={styles.rowTitle} numberOfLines={2}>
+      <Text variant="mixRowTitle" style={styles.rowTitle} numberOfLines={2}>
         {title}
       </Text>
-      <Text variant="bodySmall" color="muted">
+      <Text variant="mixSectionLabel" color="mu">
         {t('questionnaireFill.intro.questionCount', { count })}
       </Text>
     </View>
@@ -103,25 +96,11 @@ function IntroRow({ index, title, count, first }: IntroRowProps) {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    coach: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.lg,
-    },
-    coachCopy: {
-      flex: 1,
-      minWidth: 0,
-      gap: theme.spacing.xxs,
-    },
-    chip: {
-      flexDirection: 'row',
-    },
     heading: {
-      gap: theme.spacing.xxs,
+      gap: theme.spacing.md,
     },
     card: {
       paddingVertical: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.cardInset,
     },
     row: {
       flexDirection: 'row',
@@ -134,12 +113,12 @@ const makeStyles = (theme: Theme) =>
       borderTopColor: theme.colors.line,
     },
     badge: {
-      width: theme.sizes.stepNumber,
-      height: theme.sizes.stepNumber,
+      width: theme.sizes.mixStatusDot + theme.spacing.xxs,
+      height: theme.sizes.mixStatusDot + theme.spacing.xxs,
       borderRadius: theme.radii.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.stepIdle,
+      backgroundColor: theme.colors.rT,
     },
     rowTitle: {
       flex: 1,

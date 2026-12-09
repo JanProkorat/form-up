@@ -1924,6 +1924,7 @@
     "review": {
       "progress": "Review",
       "title": "Check your answers",
+      "answered": "{{answered}} of {{total}} answered.",
       "subtitle": "Nothing is sent until you confirm.",
       "note": "Once sent, {{name}} sees your answers and you can't change them."
     },
@@ -2055,6 +2056,7 @@
       "empty": "Add the photos {{name}} asked for. You can write a note on each one.",
       "addMore": "Add more photos",
       "alreadySent": "Already sent",
+      "private": "Only you and {{name}} see these.",
       "noteLabel": "Note",
       "optional": "(optional)",
       "notePlaceholder": "What should {{name}} notice?",
@@ -2086,6 +2088,7 @@
     },
     "daily": {
       "title": "Progress photos",
+      "dayLabel": "Day",
       "dayOf": "Day {{day}} of {{total}}",
       "sentDays_one": "{{count}} day sent",
       "sentDays_other": "{{count}} days sent",

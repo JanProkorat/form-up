@@ -49,12 +49,12 @@ export function NumberField({ question, draft, onChange }: FieldProps) {
             keyboardType={question.integer ? 'number-pad' : 'decimal-pad'}
             maxLength={NUMBER_MAX_LENGTH}
             placeholder={t('questionnaireFill.number.placeholder')}
-            placeholderTextColor={theme.colors.muted}
-            selectionColor={theme.colors.accent}
+            placeholderTextColor={theme.colors.mu}
+            selectionColor={theme.colors.ink}
             style={styles.input}
           />
           {question.unit ? (
-            <Text variant="body" color="muted">
+            <Text variant="mixBody" color="mu">
               {question.unit}
             </Text>
           ) : null}
@@ -74,8 +74,8 @@ export function NumberField({ question, draft, onChange }: FieldProps) {
       </View>
       {hintKey ? (
         <Text
-          variant="caption"
-          color={invalid ? 'error' : 'muted'}
+          variant="mixSub"
+          color={invalid ? 'redI' : 'mu'}
           accessibilityRole={invalid ? 'alert' : undefined}
         >
           {t(hintKey, { min: question.min, max: question.max })}
@@ -110,7 +110,7 @@ function StepButton({ symbol, label, disabled, onPress }: StepButtonProps) {
         name={symbol}
         weight="medium"
         tintColor={theme.colors.ink}
-        size={theme.sizes.stepGlyph}
+        size={theme.sizes.mixIconTileGlyph}
       />
     </Pressable>
   );
@@ -132,29 +132,28 @@ const makeStyles = (theme: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.xs,
-      height: theme.sizes.field,
-      paddingHorizontal: theme.spacing.lg,
-      borderRadius: theme.radii.field,
+      height: theme.sizes.mixInput,
+      paddingHorizontal: theme.spacing.xl,
+      borderRadius: theme.radii.mixInput,
       borderWidth: theme.sizes.border,
-      borderColor: theme.colors.fieldBorder,
-      backgroundColor: theme.colors.field,
+      borderColor: 'transparent',
+      backgroundColor: theme.colors.soft,
     },
     fieldInvalid: {
-      borderColor: theme.colors.error,
+      borderColor: theme.colors.redI,
     },
     input: {
-      ...theme.typography.numeral,
+      ...theme.typography.mixNumSmall,
       flex: 1,
       minWidth: 0,
       padding: 0,
       color: theme.colors.ink,
     },
     button: {
-      width: theme.sizes.stepButton,
-      height: theme.sizes.stepButton,
+      width: theme.sizes.mixButton,
+      height: theme.sizes.mixButton,
       borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.lineStrong,
+      backgroundColor: theme.colors.soft,
       alignItems: 'center',
       justifyContent: 'center',
     },

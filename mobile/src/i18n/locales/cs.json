@@ -1997,6 +1997,7 @@
     "review": {
       "progress": "Kontrola",
       "title": "Zkontrolujte své odpovědi",
+      "answered": "{{answered}} z {{total}} zodpovězeno.",
       "subtitle": "Nic se neodešle, dokud to nepotvrdíte.",
       "note": "Po odeslání uvidí vaše odpovědi {{name}} a nepůjde je změnit."
     },
@@ -2134,6 +2135,7 @@
       "empty": "Přidejte fotky, o které {{name}} žádá. Ke každé můžete napsat poznámku.",
       "addMore": "Přidat další fotky",
       "alreadySent": "Již odesláno",
+      "private": "Uvidíte je jen vy a {{name}}.",
       "noteLabel": "Poznámka",
       "optional": "(nepovinná)",
       "notePlaceholder": "Na co upozornit?",
@@ -2169,6 +2171,7 @@
     },
     "daily": {
       "title": "Fotky pokroku",
+      "dayLabel": "Den",
       "dayOf": "Den {{day}} z {{total}}",
       "sentDays_one": "{{count}} den odeslán",
       "sentDays_few": "{{count}} dny odeslány",

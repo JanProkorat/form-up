@@ -1,19 +1,21 @@
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Input } from '@/components/Input';
-import { Segmented } from '@/components/onboarding/Segmented';
-import type { SegmentOption } from '@/components/onboarding/Segmented';
 import { OptionRow } from '@/components/questionnaire/OptionRow';
 import type { FieldProps } from '@/components/questionnaire/fieldProps';
+import { Chip, FormField, OptionCard, SegmentedControl } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 const OTHER_MAX_LENGTH = 500;
 const COMPACT_MAX_OPTIONS = 4;
 const COMPACT_MAX_LABEL = 12;
+const CHIP_MAX_LABEL = 22;
 
-/** single_choice and multi_select: a pill track for a few short options, otherwise rows. */
+/**
+ * single_choice and multi_select: a pill track for a few short options, chips for short multi-select options,
+ * otherwise rows.
+ */
 export function ChoiceField({ question, draft, onChange }: FieldProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -25,19 +27,17 @@ export function ChoiceField({ question, draft, onChange }: FieldProps) {
     question.options.length >= 2 &&
     question.options.length <= COMPACT_MAX_OPTIONS &&
     question.options.every((option) => option.length <= COMPACT_MAX_LABEL);
+  const chips = multi && question.options.every((option) => option.length <= CHIP_MAX_LABEL);
 
   if (compact) {
-    const options: SegmentOption<string>[] = question.options.map((option) => ({
-      value: option,
-      label: option,
-    }));
     return (
-      <Segmented
-        options={options}
-        value={draft.text || null}
-        onChange={(value) => onChange({ text: value })}
-        accessibilityLabel={question.label}
-      />
+      <View accessibilityLabel={question.label}>
+        <SegmentedControl
+          options={question.options.map((option) => ({ value: option, label: option }))}
+          value={draft.text}
+          onChange={(value) => onChange({ text: value })}
+        />
+      </View>
     );
   }
 
@@ -60,38 +60,60 @@ export function ChoiceField({ question, draft, onChange }: FieldProps) {
     }
   };
 
+  const otherField = draft.otherOn ? (
+    <FormField
+      label={t('questionnaireFill.otherLabel')}
+      value={draft.other}
+      onChangeText={(other) => onChange({ other })}
+      maxLength={OTHER_MAX_LENGTH}
+      autoCapitalize="sentences"
+      returnKeyType="done"
+    />
+  ) : null;
+
+  if (chips) {
+    return (
+      <View style={styles.list}>
+        <View style={styles.chips}>
+          {question.options.map((option) => (
+            <Chip key={option} label={option} selected={draft.selected.includes(option)} onPress={() => toggle(option)} />
+          ))}
+          {question.allowOther ? (
+            <Chip label={t('questionnaireFill.other')} selected={draft.otherOn} onPress={toggleOther} />
+          ) : null}
+        </View>
+        {otherField}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.list} accessibilityRole={multi ? undefined : 'radiogroup'}>
-      {question.options.map((option) => (
-        <OptionRow
-          key={option}
-          label={option}
-          mode={multi ? 'multi' : 'single'}
-          selected={multi ? draft.selected.includes(option) : !draft.otherOn && draft.text === option}
-          onPress={() => toggle(option)}
-        />
-      ))}
-      {question.allowOther ? (
-        <>
+      {question.options.map((option) =>
+        multi ? (
           <OptionRow
-            label={t('questionnaireFill.other')}
-            mode={multi ? 'multi' : 'single'}
-            selected={draft.otherOn}
-            quiet
-            onPress={toggleOther}
+            key={option}
+            label={option}
+            selected={draft.selected.includes(option)}
+            onPress={() => toggle(option)}
           />
-          {draft.otherOn ? (
-            <Input
-              label={t('questionnaireFill.otherLabel')}
-              value={draft.other}
-              onChangeText={(other) => onChange({ other })}
-              maxLength={OTHER_MAX_LENGTH}
-              autoCapitalize="sentences"
-              returnKeyType="done"
-            />
-          ) : null}
-        </>
+        ) : (
+          <OptionCard
+            key={option}
+            title={option}
+            selected={!draft.otherOn && draft.text === option}
+            onPress={() => toggle(option)}
+          />
+        ),
+      )}
+      {question.allowOther ? (
+        multi ? (
+          <OptionRow label={t('questionnaireFill.other')} selected={draft.otherOn} onPress={toggleOther} />
+        ) : (
+          <OptionCard title={t('questionnaireFill.other')} selected={draft.otherOn} onPress={toggleOther} />
+        )
       ) : null}
+      {otherField}
     </View>
   );
 }
@@ -100,5 +122,10 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     list: {
       gap: theme.spacing.sm,
+    },
+    chips: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.xs,
     },
   });

@@ -10,9 +10,9 @@ import { classifyPhotoUploadError } from '@/api/photoRequests';
 import type { PhotoUploadFailureKind } from '@/api/photoRequests';
 import type { PickedPhoto, ProgressPhoto } from '@/api/photos';
 import { getErrorStatus } from '@/api/errors';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import { Text } from '@/components/Text';
+import { AddMoreButton } from '@/components/photoRequest/AddMoreButton';
+import { CoachHeader } from '@/components/photoRequest/CoachHeader';
 import { DayPhotoGallery } from '@/components/photoRequest/DayPhotoGallery';
 import { DayStrip } from '@/components/photoRequest/DayStrip';
 import { PhotoNoteRow } from '@/components/photoRequest/PhotoNoteRow';
@@ -33,6 +33,7 @@ import { MAX_REQUEST_PHOTOS, pickRequestPhotos } from '@/components/photoRequest
 import type { RequestPhotoSource } from '@/components/photoRequest/pickRequestPhotos';
 import { PhotoViewer } from '@/components/photos/PhotoViewer';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { Button, Card } from '@/components/ui';
 import { useDeletePhoto } from '@/hooks/useDeletePhoto';
 import { useProfile } from '@/hooks/useProfile';
 import { useHorizontalSwipe } from '@/hooks/useHorizontalSwipe';
@@ -238,48 +239,50 @@ export default function PhotoRequestDailyScreen() {
 
   const photosError = photos.isError ? (
     <View style={styles.problem}>
-      <Text variant="body" color="muted" accessibilityRole="alert">
+      <Text variant="mixBody" color="mu" accessibilityRole="alert">
         {t('photoRequest.daily.photosError')}
       </Text>
-      <Button label={t('photoRequest.actions.retry')} size="small" onPress={() => void photos.refetch()} style={styles.retry} />
+      <Button label={t('photoRequest.actions.retry')} size="small" variant="soft" onPress={() => void photos.refetch()} style={styles.retry} />
     </View>
   ) : null;
 
   const waiting = (
     <View accessibilityRole="progressbar" accessibilityLabel={t('photoRequest.loading')} style={styles.waiting}>
-      <ActivityIndicator color={theme.colors.accent} />
+      <ActivityIndicator color={theme.colors.mu} />
     </View>
   );
 
   const addIcon = picking ? (
-    <ActivityIndicator color={theme.colors.onPrimary} />
+    <ActivityIndicator color={theme.colors.onAct} />
   ) : (
-    <SymbolView name="photo.badge.plus" weight="medium" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
+    <SymbolView name="photo.badge.plus" weight="medium" tintColor={theme.colors.onAct} size={theme.sizes.rowGlyph} />
   );
   const addLabel = t(sentRows.length > 0 ? 'photoRequest.once.addMore' : 'photoRequest.actions.addPhotos');
-  // Without new photos the card only explains; with them it holds just those, with a small add button.
-  const showPhotosCard = rows.length > 0 || sentRows.length === 0;
+  // Without new photos the page only explains; with them it holds just those, with an add button under them.
+  const showPhotos = rows.length > 0 || sentRows.length === 0;
 
   const todayPage = (
     <>
       {message ? (
-        <Card style={styles.note}>
-          <Text variant="captionStrong" color="muted">
+        <Card padded style={styles.note}>
+          <Text variant="mixSectionLabel" color="mu">
             {t('photoRequest.note', { name })}
           </Text>
-          <Text variant="body" color="ink2">
-            {message}
-          </Text>
+          <Text variant="mixCardTitle">{message}</Text>
         </Card>
       ) : null}
-      {showPhotosCard ? (
-        <Card style={styles.photos}>
+      {showPhotos ? (
+        <View style={styles.photos}>
           <View style={styles.heading}>
-            <Text variant="subtitle" accessibilityRole="header">
+            <Text variant="mixSectionLabel" color="mu" accessibilityRole="header">
               {t('photoRequest.daily.todaysPhotos')}
             </Text>
-            {showReminder ? (
-              <Text variant="caption" color="muted">
+            {rows.length > 0 ? (
+              <Text variant="mixSectionLabel" color="done">
+                {t('photoRequest.once.added', { count: rows.length })}
+              </Text>
+            ) : showReminder ? (
+              <Text variant="mixSub" color="mu">
                 {t('photoRequest.daily.reminder')}
               </Text>
             ) : null}
@@ -287,46 +290,38 @@ export default function PhotoRequestDailyScreen() {
           {photosError}
           {photos.isPending ? waiting : null}
           {rows.length === 0 && !photos.isPending && !photos.isError ? (
-            <Text variant="body" color="muted">
+            <Text variant="mixBody" color="mu">
               {t('photoRequest.once.empty', { name })}
             </Text>
           ) : null}
           {rows.length > 0 ? (
-            <View>
+            <View style={styles.grid}>
               {rows.map((row, index) => (
-                <View key={row.key} style={index > 0 ? styles.divider : undefined}>
-                  <PhotoNoteRow
-                    uri={row.photo.uri}
-                    position={index + 1}
-                    name={name}
-                    note={row.note}
-                    onChangeNote={(note) => patchRow(row.key, { note })}
-                    onRemove={row.status === 'done' ? undefined : () => setRows((list) => list.filter((item) => item.key !== row.key))}
-                    status={row.status}
-                    error={row.failure ? t(`photoRequest.once.errors.${row.failure}`) : undefined}
-                    editable={!sending}
-                  />
-                </View>
+                <PhotoNoteRow
+                  key={row.key}
+                  uri={row.photo.uri}
+                  position={index + 1}
+                  name={name}
+                  note={row.note}
+                  onChangeNote={(note) => patchRow(row.key, { note })}
+                  onRemove={row.status === 'done' ? undefined : () => setRows((list) => list.filter((item) => item.key !== row.key))}
+                  status={row.status}
+                  error={row.failure ? t(`photoRequest.once.errors.${row.failure}`) : undefined}
+                  editable={!sending}
+                />
               ))}
             </View>
           ) : null}
           {rows.length > 0 && !full ? (
-            <Button
-              label={t('photoRequest.once.addMore')}
-              onPress={askSource}
-              disabled={busy}
-              size="small"
-              style={styles.addMore}
-              icon={addIcon}
-            />
+            <AddMoreButton label={t('photoRequest.once.addMore')} busy={picking} disabled={busy} onPress={askSource} />
           ) : null}
-        </Card>
+        </View>
       ) : null}
       {shownCell
         ? todaySends.map((send) => (
             <View key={send.photos[0]?.id} style={styles.sent}>
               {send.sentAt ? (
-                <Text variant="caption" color="muted">
+                <Text variant="mixSub" color="mu">
                   {t('photoRequest.daily.sentAt', { time: formatClock(i18n.language, send.sentAt) })}
                 </Text>
               ) : null}
@@ -356,69 +351,71 @@ export default function PhotoRequestDailyScreen() {
   const pastPage =
     !photos.isPending && !photos.isError && group && shownCell ? (
       <DayPhotoGallery date={shownCell.date} photos={group.photos} onOpen={(photo) => setViewerId(photo.id)} />
+    ) : photos.isPending ? (
+      waiting
+    ) : photos.isError ? (
+      photosError
     ) : (
-      <Card style={styles.photos}>
-        {photos.isPending ? (
-          waiting
-        ) : photos.isError ? (
-          photosError
-        ) : (
-          <View style={styles.missed}>
-            <SymbolView name="camera" weight="medium" tintColor={theme.colors.muted} size={theme.sizes.paymentGlyph} />
-            <Text variant="label" color="muted" style={styles.centered}>
-              {t('photoRequest.daily.missedDay', { date: shownCell ? formatRequestDay(i18n.language, shownCell.date) : '' })}
-            </Text>
-          </View>
-        )}
-      </Card>
+      <View style={styles.missed}>
+        <SymbolView name="camera" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.paymentGlyph} />
+        <Text variant="mixSub" color="mu" style={styles.centered}>
+          {t('photoRequest.daily.missedDay', { date: shownCell ? formatRequestDay(i18n.language, shownCell.date) : '' })}
+        </Text>
+      </View>
     );
 
   return (
     <>
       <FlowFrame
-        header={{ onBack: leave, title: t('photoRequest.daily.title') }}
-        contentStyle={styles.content}
+        header={{
+          onClose: leave,
+          title: t('photoRequest.daily.title'),
+          counter: {
+            label: t('photoRequest.daily.dayLabel'),
+            current: shown,
+            total: progress.total,
+            accessibilityLabel: t('photoRequest.daily.dayOf', { day: shown, total: progress.total }),
+          },
+        }}
+        ghost={String(shown).padStart(2, '0')}
         footer={
           isToday ? (
             <>
               {notice ? (
-                <Text variant="label" color="error" accessibilityRole="alert" style={styles.centered}>
+                <Text variant="mixSub" color="redI" accessibilityRole="alert" style={styles.centered}>
                   {notice}
                 </Text>
               ) : null}
               {rows.length > 0 ? (
                 <Button
+                  size="full"
                   label={sending ? t('photoRequest.once.sending') : sendLabel}
                   onPress={() => void send()}
                   disabled={busy || pending.length === 0}
                   icon={
                     sending ? (
-                      <ActivityIndicator color={theme.colors.onPrimary} />
+                      <ActivityIndicator color={theme.colors.onAct} />
                     ) : (
-                      <SymbolView name="arrow.up" weight="semibold" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
+                      <SymbolView name="paperplane" weight="semibold" tintColor={theme.colors.onAct} size={theme.sizes.rowGlyph} />
                     )
                   }
                 />
               ) : full ? null : (
-                <Button label={addLabel} onPress={askSource} disabled={busy} icon={addIcon} />
+                <Button size="full" label={addLabel} onPress={askSource} disabled={busy} icon={addIcon} />
               )}
             </>
           ) : null
         }
       >
-        <Card style={styles.card}>
-          <View style={styles.heading}>
-            <Text variant="subtitle" accessibilityRole="header">
-              {t('photoRequest.daily.dayOf', { day: progress.day, total: progress.total })}
+        <View style={styles.heading2}>
+          <CoachHeader coach={coach} />
+          {summary ? (
+            <Text variant="mixSub" color="mu">
+              {summary}
             </Text>
-            {summary ? (
-              <Text variant="caption" color="muted" style={styles.aside}>
-                {summary}
-              </Text>
-            ) : null}
-          </View>
-          <DayStrip cells={progress.cells} selected={shown} onSelect={selectDay} />
-        </Card>
+          ) : null}
+        </View>
+        <DayStrip cells={progress.cells} selected={shown} onSelect={selectDay} />
 
         <GestureDetector gesture={swipe.gesture}>
           <Reanimated.View accessibilityLabel={pageLabel} style={[styles.page, swipe.style]}>
@@ -441,26 +438,17 @@ export default function PhotoRequestDailyScreen() {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    content: {
-      gap: theme.spacing.xl,
+    heading2: {
+      gap: theme.spacing.md,
     },
     page: {
       gap: theme.spacing.xl,
     },
-    card: {
-      gap: theme.spacing.md,
-      paddingVertical: theme.spacing.lg,
-      paddingHorizontal: theme.spacing.roomy,
-    },
     note: {
       gap: theme.spacing.xxs,
-      paddingVertical: theme.spacing.md,
-      paddingHorizontal: theme.spacing.roomy,
     },
     photos: {
       gap: theme.spacing.md,
-      paddingVertical: theme.spacing.md,
-      paddingHorizontal: theme.spacing.roomy,
     },
     heading: {
       flexDirection: 'row',
@@ -468,16 +456,14 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'space-between',
       gap: theme.spacing.md,
     },
-    aside: {
-      flexShrink: 1,
-      textAlign: 'right',
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      rowGap: theme.spacing.md,
     },
     sent: {
       gap: theme.spacing.md,
-    },
-    divider: {
-      borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.line,
     },
     waiting: {
       paddingVertical: theme.spacing.xl,
@@ -490,13 +476,10 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'center',
       gap: theme.spacing.snug,
       paddingVertical: theme.spacing.huge,
-      borderRadius: theme.radii.lg,
-      borderWidth: theme.sizes.border,
+      borderRadius: theme.radii.mixOption,
+      borderWidth: theme.sizes.borderStrong,
       borderStyle: 'dashed',
-      borderColor: theme.colors.muted,
-    },
-    addMore: {
-      alignSelf: 'center',
+      borderColor: theme.colors.line,
     },
     centered: {
       textAlign: 'center',

@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Card } from '@/components/Card';
 import { Text } from '@/components/Text';
 import { ReviewValue } from '@/components/questionnaire/ReviewValue';
-import { EMPTY_DRAFT, answerState } from '@/components/questionnaire/fillModel';
+import { EMPTY_DRAFT, answerState, stepBlocked } from '@/components/questionnaire/fillModel';
 import type { Drafts, FillQuestion, FillStep } from '@/components/questionnaire/fillModel';
+import { Card, StepDot } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -15,7 +15,7 @@ type ReviewCardProps = {
   onEdit: () => void;
 };
 
-/** One section of the review: its answers and an Edit button that jumps back to that section. */
+/** One section of the review: its answers and an Edit link that jumps back to that section. */
 export function ReviewCard({ step, drafts, onEdit }: ReviewCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -24,24 +24,28 @@ export function ReviewCard({ step, drafts, onEdit }: ReviewCardProps) {
   const title = single ? (step.questions[0]?.label ?? '') : (step.title ?? t('questionnaireFill.unnamedSection'));
 
   return (
-    <Card style={styles.card}>
+    <Card padded style={styles.card}>
       <View style={styles.header}>
-        <Text variant="subtitle" style={styles.title}>
+        <StepDot state={stepBlocked(step, drafts) ? 'todo' : 'done'} size={theme.sizes.mixStatusDot - theme.spacing.xxs} />
+        <Text variant="mixRowTitle" style={styles.title} numberOfLines={2}>
           {title}
         </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('questionnaireFill.editSection', { section: title })}
+          hitSlop={theme.spacing.xs}
           onPress={onEdit}
           style={styles.edit}
         >
-          <Text variant="link">{t('questionnaireFill.edit')}</Text>
+          <Text variant="mixButtonSmall" style={styles.link}>
+            {t('questionnaireFill.edit')}
+          </Text>
         </Pressable>
       </View>
       {step.questions.map((question) => (
         <View key={question.id} style={styles.row}>
           {single ? null : (
-            <Text variant="bodySmall" color="muted">
+            <Text variant="mixSub" color="mu">
               {question.label}
             </Text>
           )}
@@ -59,7 +63,7 @@ function Answer({ question, drafts }: { question: FillQuestion; drafts: Drafts }
 
   if (state === 'invalid' || (state === 'empty' && question.required)) {
     return (
-      <Text variant="bodyStrong" color="error" accessibilityRole="alert">
+      <Text variant="mixBodyStrong" color="redI" accessibilityRole="alert">
         {t('questionnaireFill.missing')}
       </Text>
     );
@@ -70,31 +74,29 @@ function Answer({ question, drafts }: { question: FillQuestion; drafts: Drafts }
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     card: {
-      padding: 0,
-      paddingHorizontal: theme.spacing.cardInset,
+      paddingVertical: theme.spacing.md,
+      borderRadius: theme.radii.mixHero,
     },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: theme.spacing.md,
-      paddingVertical: theme.spacing.md,
+      gap: theme.spacing.sm,
+      paddingBottom: theme.spacing.xs,
     },
     title: {
       flex: 1,
       minWidth: 0,
     },
     edit: {
-      minHeight: theme.sizes.buttonSmall,
+      minHeight: theme.sizes.mixButtonSmall,
       justifyContent: 'center',
-      paddingHorizontal: theme.spacing.xl,
-      borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.lineStrong,
+    },
+    link: {
+      textDecorationLine: 'underline',
     },
     row: {
-      gap: theme.spacing.hair,
-      paddingVertical: theme.spacing.md,
+      gap: theme.spacing.xxs,
+      paddingVertical: theme.spacing.tight,
       borderTopWidth: theme.sizes.border,
       borderTopColor: theme.colors.line,
     },

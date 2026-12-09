@@ -1,13 +1,12 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Redirect, Stack } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { Text } from '@/components/Text';
 import { useFill } from '@/components/questionnaire/FillContext';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { FlowHero } from '@/components/questionnaire/FlowHero';
+import { SentSummary } from '@/components/questionnaire/SentSummary';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -28,35 +27,22 @@ export default function QuestionnaireSentScreen() {
 
   return (
     <FlowFrame
-      header={{ onClose: fill.leave }}
+      header={{ onClose: fill.leave, title: t('questionnaireFill.sent.title') }}
       contentStyle={styles.content}
-      footer={<Button label={t('questionnaireFill.sent.back')} onPress={fill.leave} />}
+      footer={<Button size="full" label={t('questionnaireFill.sent.back')} onPress={fill.leave} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <View style={styles.hero}>
-        <View style={styles.seal} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.onNutrition} size={theme.sizes.heroGlyph} />
-        </View>
-        <Text variant="display" accessibilityRole="header" style={styles.centered}>
-          {t('questionnaireFill.sent.title')}
-        </Text>
-        <Text variant="bodyLarge" color="muted" style={styles.centered}>
-          {t('questionnaireFill.sent.body', { name })}
-        </Text>
-      </View>
-      <Card style={styles.summary}>
-        <View style={styles.summaryIcon}>
-          <SymbolView name="doc.text" tintColor={theme.colors.nutritionInk} size={theme.sizes.rowGlyph} />
-        </View>
-        <View style={styles.summaryCopy}>
-          <Text variant="subtitle" numberOfLines={2}>
-            {fill.title}
-          </Text>
-          <Text variant="bodySmall" color="muted">
-            {t('questionnaireFill.sent.summary', { count: fill.sent.count, time })}
-          </Text>
-        </View>
-      </Card>
+      <FlowHero
+        tone="done"
+        symbol="checkmark"
+        body={t('questionnaireFill.sent.body', { name })}
+      />
+      <SentSummary
+        symbol="list.clipboard"
+        tone="nutrition"
+        title={fill.title}
+        meta={t('questionnaireFill.sent.summary', { count: fill.sent.count, time })}
+      />
     </FlowFrame>
   );
 }
@@ -67,37 +53,5 @@ const makeStyles = (theme: Theme) =>
       flexGrow: 1,
       justifyContent: 'center',
       gap: theme.spacing.huge,
-    },
-    hero: {
-      alignItems: 'center',
-      gap: theme.spacing.md,
-    },
-    seal: {
-      width: theme.sizes.heroIcon + theme.spacing.huge,
-      height: theme.sizes.heroIcon + theme.spacing.huge,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.nutrition,
-    },
-    centered: {
-      textAlign: 'center',
-    },
-    summary: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.lg,
-    },
-    summaryIcon: {
-      width: theme.sizes.prepareIcon,
-      height: theme.sizes.prepareIcon,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.nutritionSoft,
-    },
-    summaryCopy: {
-      flex: 1,
-      minWidth: 0,
     },
   });

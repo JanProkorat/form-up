@@ -1,9 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { dayLetter, formatRequestDay } from '@/components/photoRequest/format';
+import { formatRequestDay } from '@/components/photoRequest/format';
 import type { DayCell } from '@/components/photoRequest/model';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -36,11 +35,10 @@ export function DayStrip({ cells, selected, onSelect }: DayStripProps) {
               : date;
         const isSelected = cell.day === selected;
         const open = cell.state !== 'upcoming';
+        const sent = cell.state === 'sent';
+        const ring = isSelected || (cell.isToday && !sent);
         return (
           <View key={cell.day} style={styles.cell}>
-            <Text variant={cell.isToday ? 'captionStrong' : 'caption'} color={cell.isToday ? 'ink' : 'muted'}>
-              {dayLetter(i18n.language, cell.date)}
-            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={label}
@@ -50,23 +48,18 @@ export function DayStrip({ cells, selected, onSelect }: DayStripProps) {
               onPress={() => onSelect(cell.day)}
               style={[
                 styles.dot,
-                cell.state === 'sent' ? styles.dotSent : null,
+                sent ? styles.dotSent : null,
                 cell.state === 'missed' ? styles.dotMissed : null,
                 cell.state === 'upcoming' || cell.state === 'unknown' ? styles.dotQuiet : null,
-                isSelected ? styles.dotSelected : null,
+                ring ? (sent ? styles.ringOnSent : styles.ring) : null,
               ]}
             >
-              {cell.state === 'sent' ? (
-                <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.onNutrition} size={theme.sizes.checkGlyph} />
-              ) : cell.state === 'missed' ? (
-                <Text variant="labelStrong" color="muted">
-                  –
-                </Text>
-              ) : (
-                <Text variant={cell.isToday ? 'bodyStrong' : 'label'} color={cell.isToday ? 'ink' : 'muted'}>
-                  {cell.date.getDate()}
-                </Text>
-              )}
+              <Text
+                variant="mixStep"
+                color={sent ? 'onAccent' : cell.state === 'upcoming' || cell.state === 'unknown' ? 'mu' : 'ink'}
+              >
+                {cell.state === 'missed' ? '–' : String(cell.date.getDate())}
+              </Text>
             </Pressable>
           </View>
         );
@@ -80,34 +73,40 @@ const makeStyles = (theme: Theme) =>
     strip: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      rowGap: theme.spacing.md,
+      rowGap: theme.spacing.xs,
     },
     cell: {
       width: `${100 / DAYS_PER_ROW}%`,
       alignItems: 'center',
-      gap: theme.spacing.snug,
     },
     dot: {
-      width: theme.sizes.rowIcon,
-      height: theme.sizes.rowIcon,
-      borderRadius: theme.radii.pill,
+      width: '92%',
+      height: theme.sizes.mixButtonFull - theme.spacing.xs,
+      borderRadius: theme.radii.mixOption,
+      borderWidth: theme.sizes.selectionRing,
+      borderColor: 'transparent',
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: theme.colors.sf,
     },
+    // Red marks a sent day (done), never an action.
     dotSent: {
-      backgroundColor: theme.colors.nutrition,
+      backgroundColor: theme.colors.done,
     },
     dotMissed: {
-      borderWidth: theme.sizes.border,
       borderStyle: 'dashed',
-      borderColor: theme.colors.muted,
+      borderColor: theme.colors.mu,
+      backgroundColor: 'transparent',
     },
     dotQuiet: {
-      backgroundColor: theme.colors.quietPill,
+      backgroundColor: theme.colors.soft,
     },
-    dotSelected: {
-      borderWidth: theme.sizes.selectionRing,
+    ring: {
       borderStyle: 'solid',
+      borderColor: theme.colors.done,
+      backgroundColor: theme.colors.sf,
+    },
+    ringOnSent: {
       borderColor: theme.colors.ink,
     },
   });
