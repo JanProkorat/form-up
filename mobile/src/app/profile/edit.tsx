@@ -13,7 +13,7 @@ import { InfoGroup } from '@/components/profile/edit/InfoGroup';
 import { InfoRow } from '@/components/profile/edit/InfoRow';
 import { InfoSection } from '@/components/profile/edit/InfoSection';
 import { PersonalCard } from '@/components/profile/edit/PersonalCard';
-import { PageHeader } from '@/components/profile/PageHeader';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
@@ -50,7 +50,7 @@ export default function EditProfileScreen() {
   const failed = showsError(profileQuery) || showsError(answersQuery);
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} contentStyle={styles.fill}>
-      <PageHeader
+      <MixHeader
         title={t('editProfile.title')}
         backLabel={t('onboarding.back')}
         onBack={() => router.back()}
@@ -127,7 +127,7 @@ function EditForm({ profile, answers }: { profile: Profile; answers: EditableAns
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <PageHeader
+      <MixHeader
         title={t('editProfile.title')}
         backLabel={t('onboarding.back')}
         onBack={() => router.back()}

@@ -13,8 +13,7 @@ import {
   parseCalendarDate,
 } from '@/components/checkIns/model';
 import type { MonthGroup } from '@/components/checkIns/model';
-import { OfflineBanner } from '@/components/OfflineBanner';
-import { PageHeader } from '@/components/profile/PageHeader';
+import { MixHeader } from '@/components/MixHeader';
 import { SectionHeader } from '@/components/profile/SectionHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -151,12 +150,11 @@ export default function CheckInHistoryScreen() {
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap}>
       <View style={styles.topBar}>
-        <PageHeader
+        <MixHeader
           title={t('checkInHistory.title')}
           backLabel={t('onboarding.back')}
           onBack={() => router.back()}
         />
-        <OfflineBanner />
         {subtitle ? (
           <Text variant="mixSub" color="mu" style={styles.subtitle}>
             {subtitle}

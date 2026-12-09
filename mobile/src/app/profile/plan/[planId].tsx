@@ -19,7 +19,7 @@ import {
   weeksBetween,
 } from '@/components/journey/format';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { PageHeader } from '@/components/profile/PageHeader';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button, Card, ListRow } from '@/components/ui';
@@ -58,7 +58,7 @@ export default function PlanSummaryScreen() {
     const notFound = valid && query.isError && getErrorStatus(query.error) === 404;
     return (
       <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap}>
-        <PageHeader title={t('mixProfile.summary.title')} backLabel={backLabel} onBack={goBack} />
+        <MixHeader title={t('mixProfile.summary.title')} backLabel={backLabel} onBack={goBack} />
         <View style={styles.state}>
           {!valid || query.isPending ? (
             <ActivityIndicator color={theme.colors.mu} />
@@ -128,7 +128,7 @@ export default function PlanSummaryScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <PageHeader title={summary.planName ?? ''} backLabel={backLabel} onBack={goBack} />
+      <MixHeader title={summary.planName ?? ''} backLabel={backLabel} onBack={goBack} />
 
       {summary.coachName || meta ? (
         <View style={styles.meta}>

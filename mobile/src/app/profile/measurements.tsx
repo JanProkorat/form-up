@@ -23,12 +23,11 @@ import {
   valueOf,
 } from '@/components/measurements/metrics';
 import type { Range } from '@/components/measurements/metrics';
-import { OfflineBanner } from '@/components/OfflineBanner';
 import { EMPTY_VALUE } from '@/components/profile/format';
-import { PageHeader, RoundButton } from '@/components/profile/PageHeader';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button, Card, SegmentedControl } from '@/components/ui';
+import { Button, Card, RoundButton, SegmentedControl } from '@/components/ui';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import { useMeasurementHistory, usePlanStart } from '@/hooks/useMeasurementHistory';
 import { useUploadPhoto } from '@/hooks/useUploadPhoto';
@@ -136,17 +135,14 @@ export default function MeasurementsScreen() {
         bottomInset={theme.spacing.huge}
         contentStyle={styles.content}
       >
-        <PageHeader
+        <MixHeader
           title={t('measurements.title')}
           backLabel={t('onboarding.back')}
           onBack={() => router.back()}
           trailing={
-            <RoundButton label={t('measurements.add')} onPress={() => setSheetOpen(true)}>
-              <SymbolView name="plus" weight="semibold" tintColor={theme.colors.ink} size={theme.sizes.mixCloseGlyph} />
-            </RoundButton>
+            <RoundButton icon="plus" label={t('measurements.add')} onPress={() => setSheetOpen(true)} />
           }
         />
-        <OfflineBanner />
 
         {historyQuery.isPending ? (
           <View style={styles.state}>

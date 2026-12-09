@@ -15,8 +15,7 @@ import {
   planWindow,
 } from '@/components/journey/format';
 import type { PlanBand, SeriesPoint, Unit } from '@/components/journey/format';
-import { OfflineBanner } from '@/components/OfflineBanner';
-import { PageHeader } from '@/components/profile/PageHeader';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Card, SegmentedControl } from '@/components/ui';
@@ -117,8 +116,7 @@ export default function JourneyScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <PageHeader title={t('journey.title')} backLabel={t('onboarding.back')} onBack={() => router.back()} />
-      <OfflineBanner />
+      <MixHeader title={t('journey.title')} backLabel={t('onboarding.back')} onBack={() => router.back()} />
 
       <SegmentedControl options={options} value={metric} onChange={onTab} />
 

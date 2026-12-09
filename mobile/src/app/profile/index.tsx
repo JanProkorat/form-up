@@ -5,15 +5,13 @@ import { useTranslation } from 'react-i18next';
 
 import { ROLE_NUTRITIONIST } from '@/api/profile';
 import { coachFullName, primaryRole } from '@/api/professionals';
-import { GlassButton } from '@/components/profile/GlassButton';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { StatsStrip } from '@/components/profile/StatsStrip';
 import { countLabel, weightLabel } from '@/components/profile/format';
-import { OfflineBanner } from '@/components/OfflineBanner';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { PageHeader } from '@/components/profile/PageHeader';
-import { Button, Card, ListRow } from '@/components/ui';
+import { MixHeader } from '@/components/MixHeader';
+import { Button, Card, ListRow, RoundButton } from '@/components/ui';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import { usePaymentsEnabled } from '@/hooks/usePaymentsEnabled';
 import { useProfile } from '@/hooks/useProfile';
@@ -56,18 +54,14 @@ export default function ProfileScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <PageHeader
+      <MixHeader
         title={t('mixProfile.title')}
         backLabel={t('onboarding.back')}
         onBack={() => router.back()}
         trailing={
-          <GlassButton label={t('profile.settings')} onPress={() => router.push('/profile/settings')}>
-            <SymbolView name="gearshape" tintColor={theme.colors.ink} size={theme.sizes.backIcon} />
-          </GlassButton>
+          <RoundButton icon="gearshape" label={t('profile.settings')} onPress={() => router.push('/profile/settings')} />
         }
       />
-
-      <OfflineBanner />
 
       <Card padded>
         <View style={styles.hero}>

@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { GetClientResponseByIdAnswer } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
-import { OfflineBanner } from '@/components/OfflineBanner';
-import { PageHeader } from '@/components/profile/PageHeader';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button, Card } from '@/components/ui';
@@ -67,12 +66,11 @@ export default function CheckInAnswersScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <PageHeader
+      <MixHeader
         title={data?.questionnaireTitle || t('mixProfile.answers.title')}
         backLabel={t('onboarding.back')}
         onBack={() => router.back()}
       />
-      <OfflineBanner />
 
       {!valid || query.isPending ? (
         <View style={styles.state}>

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { SymbolView } from 'expo-symbols';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -9,11 +8,10 @@ import { PICK_QUALITY, PhotoUploadError } from '@/api/photos';
 import type { PickedPhoto, ProgressPhoto } from '@/api/photos';
 import { MonthSection } from '@/components/photos/MonthSection';
 import { PhotoViewer } from '@/components/photos/PhotoViewer';
-import { OfflineBanner } from '@/components/OfflineBanner';
-import { PageHeader, RoundButton } from '@/components/profile/PageHeader';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button } from '@/components/ui';
+import { Button, RoundButton } from '@/components/ui';
 import { useDeletePhoto } from '@/hooks/useDeletePhoto';
 import { usePhotos } from '@/hooks/usePhotos';
 import { useProfile } from '@/hooks/useProfile';
@@ -150,23 +148,20 @@ export default function ProgressPhotosScreen() {
         bottomInset={theme.spacing.huge}
         contentStyle={styles.content}
       >
-        <PageHeader
+        <MixHeader
           title={t('photos.title')}
           backLabel={t('onboarding.back')}
           onBack={() => router.back()}
           trailing={
-            <RoundButton label={progress ? t('photos.uploadProgress', progress) : t('photos.addPhotos')} onPress={() => {
+            <RoundButton
+              icon="photo.badge.plus"
+              label={progress ? t('photos.uploadProgress', progress) : t('photos.addPhotos')}
+              onPress={() => {
                 if (!busy) askSource();
-              }}>
-              {busy ? (
-                <ActivityIndicator color={theme.colors.ink} />
-              ) : (
-                <SymbolView name="photo.badge.plus" tintColor={theme.colors.ink} size={theme.sizes.mixCloseGlyph} />
-              )}
-            </RoundButton>
+              }}
+            />
           }
         />
-        <OfflineBanner />
         {photosQuery.isSuccess ? (
           <Text variant="mixSub" color="mu" style={styles.count}>
             {t('photos.count', { count })}
