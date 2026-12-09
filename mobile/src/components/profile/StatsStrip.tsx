@@ -6,17 +6,19 @@ import type { Theme } from '@/theme';
 
 export type Stat = { key: string; value: string; label: string };
 
-/** Three headline numbers in one card. */
+/** Headline numbers in a row: big number, small uppercase unit below (board `.bignum` + `.unit`). */
 export function StatsStrip({ stats }: { stats: Stat[] }) {
   const theme = useTheme();
   const styles = makeStyles(theme);
 
   return (
-    <View style={styles.card}>
+    <View style={styles.row}>
       {stats.map((stat) => (
         <View key={stat.key} accessible accessibilityLabel={`${stat.label}, ${stat.value}`} style={styles.stat}>
-          <Text variant="heading">{stat.value}</Text>
-          <Text variant="caption" color="muted">
+          <Text variant="mixNum" numberOfLines={1} adjustsFontSizeToFit>
+            {stat.value}
+          </Text>
+          <Text variant="mixSectionLabel" color="mu" numberOfLines={1} style={styles.unit}>
             {stat.label}
           </Text>
         </View>
@@ -27,19 +29,16 @@ export function StatsStrip({ stats }: { stats: Stat[] }) {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    card: {
+    row: {
       flexDirection: 'row',
-      paddingVertical: theme.spacing.lg,
-      paddingHorizontal: theme.spacing.snug,
-      borderRadius: theme.radii.xl,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
+      justifyContent: 'space-between',
+      gap: theme.spacing.md,
     },
     stat: {
-      flex: 1,
-      alignItems: 'center',
+      flexShrink: 1,
       gap: theme.spacing.xxs,
+    },
+    unit: {
+      textTransform: 'uppercase',
     },
   });

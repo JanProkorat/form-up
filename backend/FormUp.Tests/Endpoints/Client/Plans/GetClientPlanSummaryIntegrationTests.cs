@@ -37,7 +37,10 @@ public class GetClientPlanSummaryIntegrationTests(FitnessApiFactory factory)
         decimal? WaistStartCm,
         decimal? WaistEndCm,
         PhotoBody? FirstPhoto,
-        PhotoBody? LastPhoto);
+        PhotoBody? LastPhoto,
+        List<WeekBody>? Weeks = null);
+
+    private sealed record WeekBody(int WeekIndex, int? EatenPercent);
 
     private sealed record ListItem(Guid PlanId, int? SessionsTotal, int? SessionsDone);
 
@@ -171,6 +174,7 @@ public class GetClientPlanSummaryIntegrationTests(FitnessApiFactory factory)
             body.FirstPhoto!.Id.Should().Be(firstPhoto.PublicId);
             body.LastPhoto!.Id.Should().Be(lastPhoto.PublicId);
             body.FirstPhoto.DisplayUrl.Should().EndWith("?signed=test", "the stored blob url must be signed, not returned raw");
+            body.Weeks.Should().BeEmpty("training plans carry no meals series");
 
             // The session counts must be the ones GET /client/plans reports for the same plan.
             body.SessionsTotal.Should().Be(4);
@@ -213,6 +217,64 @@ public class GetClientPlanSummaryIntegrationTests(FitnessApiFactory factory)
         body.WaistEndCm.Should().BeNull();
         body.FirstPhoto.Should().BeNull();
         body.LastPhoto.Should().BeNull();
+        body.Weeks.Should().Equal(new WeekBody(1, null), new WeekBody(2, null));
+    }
+
+    [Fact]
+    public async Task GetSummary_NutritionPlan_ReturnsEatenPercentPerWeek()
+    {
+        var client = await TestActors.Client(factory).CreateAsync(TestContext.Current.CancellationToken);
+        var coach = await TestActors.Nutritionist(factory).CreateAsync(TestContext.Current.CancellationToken);
+
+        var start = PlanStartMonday();
+        var planId = Guid.NewGuid();
+        var plan = PlanTestHelpers.CreatePlan(
+            externalId: planId, clientId: client.UserId, nutritionistId: coach.UserId,
+            status: NutritionPlanStatus.Active, weekCount: 3);
+        plan.StartDate = start;
+
+        var mealIds = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        foreach (var week in plan.Weeks)
+        {
+            week.Status = WeekStatus.Published;
+            week.DatePublished = start.AddDays(-1);
+
+            // Weeks 1 and 2 plan two meals on Monday; week 3 plans none.
+            week.Days.First(d => d.DayOfWeek == 1).Meals = week.WeekNumber == 3
+                ? []
+                :
+                [
+                    PlanTestHelpers.CreateMeal(mealIds[0], MealKind.Breakfast, 1),
+                    PlanTestHelpers.CreateMeal(mealIds[1], MealKind.Lunch, 2),
+                ];
+        }
+
+        MealLog Log(Guid mealId, DateTime day) => new()
+        {
+            ClientId = client.UserId,
+            PlanId = planId,
+            MealId = mealId,
+            LogDate = day,
+            EatenAt = day.AddHours(8),
+        };
+
+        await InsertAsync(nutritionPlan: plan);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+            await mongo.MealLogs.InsertManyAsync(
+            [
+                Log(mealIds[0], start),
+                Log(mealIds[1], start),
+                Log(mealIds[0], start.AddDays(7)),
+            ], cancellationToken: TestContext.Current.CancellationToken);
+        }
+
+        var response = await client.Http.GetAsync($"/client/plans/{planId}/summary", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<SummaryBody>(TestContext.Current.CancellationToken);
+        body!.Weeks.Should().Equal(new WeekBody(1, 100), new WeekBody(2, 50), new WeekBody(3, null));
     }
 
     [Fact]

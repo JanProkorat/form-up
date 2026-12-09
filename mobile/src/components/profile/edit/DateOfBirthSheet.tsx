@@ -3,8 +3,8 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { useTranslation } from 'react-i18next';
 
 import { dateOfBirthBounds, formatDateOnly, parseDateOnly } from '@/api/onboardingAnswers';
-import { Button } from '@/components/Button';
 import { SheetCancel, SheetFrame } from '@/components/profile/edit/SheetFrame';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 
 /** The day the picker opens on: the stored date of birth, else a typical adult, kept inside the age range. */
@@ -52,7 +52,7 @@ function OpenSheet({ title, value, onSave, onClose }: Omit<DateOfBirthSheetProps
   const { min, max } = dateOfBirthBounds();
 
   return (
-    <SheetFrame visible title={title} onClose={onClose} action={<SheetCancel onPress={onClose} />}>
+    <SheetFrame visible title={title} dismissOnBackdrop onClose={onClose} action={<SheetCancel onPress={onClose} />}>
       <DateTimePicker
         value={draft}
         mode="date"
@@ -61,10 +61,11 @@ function OpenSheet({ title, value, onSave, onClose }: Omit<DateOfBirthSheetProps
         maximumDate={max}
         locale={i18n.language}
         themeVariant={theme.scheme}
-        accentColor={theme.colors.accent}
+        accentColor={theme.colors.act}
         onValueChange={(_event, picked) => setDraft(picked)}
       />
       <Button
+        size="full"
         label={t('onboarding.sheet.done')}
         onPress={() => {
           onSave(formatDateOnly(draft));

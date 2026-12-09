@@ -42,7 +42,7 @@ internal sealed class GetClientPlanSummaryEndpoint(
             s.Summary = "Get a plan summary";
             s.Description =
                 "Returns sessions done, body measurements near the plan's start and end, and the first and last progress photo of the plan window.";
-            s.Responses[StatusCodes.Status200OK] = "Plan summary";
+            s.Responses[StatusCodes.Status200OK] = "Plan summary, with the meals-eaten series per week for nutrition plans";
             s.Responses[StatusCodes.Status400BadRequest] = "Invalid plan id";
             s.Responses[StatusCodes.Status401Unauthorized] = "Missing or unreadable caller claim";
             s.Responses[StatusCodes.Status404NotFound] =
@@ -116,6 +116,11 @@ internal sealed class GetClientPlanSummaryEndpoint(
                 await ApplySessionCountsAsync(response, trainingPlan, clientId, ct);
             }
 
+            if (nutritionPlan is not null && windowStart <= endDate)
+            {
+                await ApplyWeeksAsync(response, nutritionPlan, clientId, windowStart, endDate, ct);
+            }
+
             await ApplyMeasurementsAsync(response, clientProfile.Id, windowStart, endDate, ct);
             await ApplyPhotosAsync(response, clientProfile.Id, windowStart, endDate, ct);
         }
@@ -173,6 +178,26 @@ internal sealed class GetClientPlanSummaryEndpoint(
             response.SessionsTotal = total;
             response.SessionsDone = done;
         }
+    }
+
+    /// <summary>
+    /// Fills the per-week meals-eaten series over the whole summary window, counted like <c>GET /client/plans</c>.
+    /// </summary>
+    private async Task ApplyWeeksAsync(
+        GetClientPlanSummaryResponse response,
+        NutritionPlan plan,
+        Guid clientId,
+        DateTime windowStart,
+        DateTime endDate,
+        CancellationToken ct)
+    {
+        var meals = await PlanMealsEatenCalculator.LoadMergedAsync(
+            mongo, clientId, [(plan, (windowStart, endDate))], ct);
+
+        response.Weeks = PlanMealsEatenCalculator
+            .WeeklyEatenPercent(plan, windowStart, endDate, meals)
+            .Select(week => new ClientPlanSummaryWeek { WeekIndex = week.WeekIndex, EatenPercent = week.EatenPercent })
+            .ToList();
     }
 
     /// <summary>
