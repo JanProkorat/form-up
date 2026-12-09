@@ -278,7 +278,8 @@ export default function TemplateSessionView({ state, readOnly, actionsRef, onBro
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+        {/* The chips never shrink: a long tag list wraps onto its own line instead (#2563). */}
+        <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
           {daySessions.map((session) => {
             const selected = !draft && session.sessionId === selectedSessionId;
             return (
@@ -309,7 +310,7 @@ export default function TemplateSessionView({ state, readOnly, actionsRef, onBro
             </Button>
           )}
         </div>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 text-copy text-muted-foreground">
+        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5 text-copy text-muted-foreground">
           <span>{t('trainingTemplates.editor.sessionView.dayWeek', { day: dayName, week: weekNumber })}</span>
           {[...bodyParts.main, ...bodyParts.also].length > 0 && (
             <ul className="flex flex-wrap gap-1.5" aria-label={t('sessionsPage.editor.summary.bodyParts')}>
