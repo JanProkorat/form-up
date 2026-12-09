@@ -6,8 +6,6 @@ import { useTranslation } from 'react-i18next';
 
 import { firstName } from '@/api/collaborations';
 import { PROFILE_QUERY_KEY } from '@/api/profile';
-import { ListCard } from '@/components/profile/ListCard';
-import { SectionHeader } from '@/components/profile/SectionHeader';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { OptionSheet } from '@/components/settings/OptionSheet';
@@ -15,6 +13,7 @@ import type { SheetOption } from '@/components/settings/OptionSheet';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { ShareHistorySheet } from '@/components/settings/ShareHistorySheet';
 import { Text } from '@/components/Text';
+import { Card, SectionLabel } from '@/components/ui';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import { useDeleteAccount } from '@/hooks/useDeleteAccount';
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
@@ -99,37 +98,39 @@ export default function SettingsScreen() {
       />
 
       <View style={styles.section}>
-        <SectionHeader title={t('settings.account.title')} />
-        <ListCard>
+        <SectionLabel>{t('settings.account.title')}</SectionLabel>
+        <Card>
           <SettingsRow label={t('settings.account.email')} value={profile?.email ?? ''} />
           {profile?.hasPassword ? (
             <SettingsRow
+              divider
               label={t('settings.account.password')}
               onPress={() => router.push('/profile/change-password')}
             />
           ) : null}
-        </ListCard>
+        </Card>
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title={t('settings.preferences.title')} />
-        <ListCard>
+        <SectionLabel>{t('settings.preferences.title')}</SectionLabel>
+        <Card>
           <SettingsRow
             label={t('settings.preferences.language')}
             value={t(`settings.language.${language}`)}
             onPress={() => setSheet('language')}
           />
           <SettingsRow
+            divider
             label={t('settings.preferences.appearance')}
             value={t(`settings.appearance.${appearance}`)}
             onPress={() => setSheet('appearance')}
           />
-        </ListCard>
+        </Card>
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title={t('settings.notifications.title')} />
-        <ListCard>
+        <SectionLabel>{t('settings.notifications.title')}</SectionLabel>
+        <Card>
           <SettingsRow
             label={t('settings.notifications.messages')}
             trailing={
@@ -146,7 +147,7 @@ export default function SettingsScreen() {
               )
             }
           />
-        </ListCard>
+        </Card>
         {notifications.isError ? (
           <Text
             variant="label"
@@ -166,30 +167,30 @@ export default function SettingsScreen() {
 
       {hasCollaborations ? (
         <View style={styles.section}>
-          <SectionHeader title={t('settings.privacy.title')} />
-          <ListCard>
+          <SectionLabel>{t('settings.privacy.title')}</SectionLabel>
+          <Card>
             <SettingsRow
               label={t('settings.privacy.historyShared')}
               value={sharedWith}
               onPress={() => setSheet('shareHistory')}
             />
-          </ListCard>
+          </Card>
         </View>
       ) : null}
       {collaborationsLoading ? (
         <View style={styles.section}>
-          <SectionHeader title={t('settings.privacy.title')} />
-          <ListCard>
+          <SectionLabel>{t('settings.privacy.title')}</SectionLabel>
+          <Card>
             <SettingsRow
               label={t('settings.privacy.historyShared')}
               trailing={<ActivityIndicator color={theme.colors.accent} />}
             />
-          </ListCard>
+          </Card>
         </View>
       ) : null}
       {collaborations.isError && !collaborations.data ? (
         <View style={styles.section}>
-          <SectionHeader title={t('settings.privacy.title')} />
+          <SectionLabel>{t('settings.privacy.title')}</SectionLabel>
           <Text
             variant="label"
             color="error"
@@ -202,18 +203,19 @@ export default function SettingsScreen() {
       ) : null}
 
       <View style={styles.section}>
-        <ListCard>
+        <Card>
           <SettingsRow
             label={t('settings.logout')}
             destructive
             onPress={() => void useAuthStore.getState().logout()}
           />
           <SettingsRow
+            divider
             label={t('settings.delete.row')}
             destructive
             onPress={deletion.isPending ? undefined : confirmDelete}
           />
-        </ListCard>
+        </Card>
         {deletion.failed ? (
           <Text variant="label" color="error" accessibilityRole="alert">
             {t('settings.delete.error')}

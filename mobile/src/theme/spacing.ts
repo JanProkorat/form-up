@@ -17,6 +17,8 @@ export const spacing = {
 } as const;
 
 export const opacity = {
+  mixGhost: 0.06,
+  mixTodo: 0.6,
   pressed: 0.85,
   pressedRow: 0.7,
   dimmed: 0.7,
@@ -28,6 +30,17 @@ export const opacity = {
 } as const;
 
 export const radii = {
+  /** Mix radii (mix.css): card .c 24, hero .dr 26, option 20, sheet top 28, input 16. */
+  mixCard: 24,
+  mixHero: 26,
+  mixOption: 20,
+  mixSheet: 28,
+  mixInput: 16,
+  mixSegment: 22,
+  mixSegmentItem: 18,
+  mixChip: 18,
+  mixTag: 14,
+  mixDialog: 28,
   xs: 4,
   sm: 10,
   md: 12,
@@ -42,6 +55,39 @@ export const radii = {
 } as const;
 
 export const sizes = {
+  /** Mix component sizes (mix.css). */
+  mixButton: 44,
+  mixButtonFull: 54,
+  mixButtonSmall: 30,
+  mixRow: 54,
+  mixRowTwo: 54,
+  mixIconTile: 36,
+  mixIconTileGlyph: 18,
+  mixChevron: 18,
+  mixChip: 36,
+  mixChipSmall: 30,
+  mixTag: 28,
+  mixTagDot: 8,
+  mixSegment: 36,
+  mixInput: 52,
+  mixStepperButton: 56,
+  mixStepperGlyph: 28,
+  mixStatusDot: 28,
+  mixStatusDotGlyph: 14,
+  mixStatusRing: 2,
+  mixStepNowRing: 3,
+  mixStepNowCore: 10,
+  mixSegmentBar: 8,
+  mixGrab: 5,
+  mixGrabWidth: 40,
+  mixClose: 36,
+  mixCloseGlyph: 16,
+  mixRadio: 22,
+  mixRadioDot: 7,
+  mixOptionMin: 60,
+  mixDialogWidth: 320,
+  mixGhostOffsetRight: -10,
+  mixGhostOffsetTop: 30,
   buttonLarge: 52,
   buttonSmall: 32,
   chip: 32,

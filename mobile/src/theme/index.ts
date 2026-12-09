@@ -9,11 +9,13 @@ import { buildShadows } from './shadows';
 import type { Shadows } from './shadows';
 import { launchGlowShapes, launchMotion } from './motion';
 import { opacity, radii, sizes, spacing } from './spacing';
+import { allergenColours, dietColours, tagTintAlpha, withAlpha } from './tagColours';
 import { fontAssets, launchTracking, textStyle, typography } from './typography';
 
 export type { ColorScheme, Colors, GlowColor, LaunchGlows } from './colors';
 export type { FontFamily, TypeStyle, TypographyRole } from './typography';
 export { fontAssets, launchTracking, textStyle, typography };
+export { allergenColours, dietColours, tagTintAlpha, withAlpha };
 export type { Glass, GlassBlur, Shadows };
 export { glass, launchGlowShapes, launchMotion, opacity, radii, sizes, spacing };
 
