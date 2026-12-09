@@ -2,6 +2,7 @@ import { api, http } from '@/api/client';
 import { MealEatenState } from '@/api/generated';
 import type {
   AddOffPlanFoodResponse,
+  Allergen,
   ClientRecipeListItem,
   GetFullPlanResponse,
   GetRecipeResponse,
@@ -318,7 +319,12 @@ export const RECIPES_PAGE_SIZE = 100;
 /** Upper bound on pages loaded in one go, so a total that keeps growing cannot loop forever. */
 export const RECIPES_MAX_PAGES = 20;
 
-export type ClientRecipesPage = { items: ClientRecipeListItem[]; total: number };
+export type ClientRecipesPage = {
+  items: ClientRecipeListItem[];
+  total: number;
+  /** The client's own allergies mapped to EU allergens by the server; the filter sheet preselects them. */
+  profileAllergens: Allergen[];
+};
 
 /**
  * One page of the client's recipes (GET /client/nutrition/recipes). Calls the HTTP client directly because
@@ -337,21 +343,25 @@ export async function fetchClientRecipes(
   const items = isRecord(body) && Array.isArray(body.items) ? (body.items as ClientRecipeListItem[]) : [];
   const header: unknown = response.headers['x-total-count'];
   const total = Number(header);
-  return { items, total: header !== undefined && Number.isFinite(total) ? total : items.length };
+  const profileAllergens =
+    isRecord(body) && Array.isArray(body.profileAllergens) ? (body.profileAllergens as Allergen[]) : [];
+  return { items, total: header !== undefined && Number.isFinite(total) ? total : items.length, profileAllergens };
 }
 
 /** Every recipe in scope, paged until the total is reached; any failed page fails the whole load. */
 export async function fetchAllClientRecipes(planId?: string, signal?: AbortSignal): Promise<ClientRecipesPage> {
   const items: ClientRecipeListItem[] = [];
   let total = 0;
+  let profileAllergens: Allergen[] = [];
   for (let page = 1; page <= RECIPES_MAX_PAGES; page += 1) {
     const result = await fetchClientRecipes({ page, pageSize: RECIPES_PAGE_SIZE, planId }, signal);
     total = result.total;
+    if (page === 1) profileAllergens = result.profileAllergens;
     if (result.items.length === 0) break;
     items.push(...result.items);
     if (items.length >= total) break;
   }
-  return { items, total: Math.max(total, items.length) };
+  return { items, total: Math.max(total, items.length), profileAllergens };
 }
 
 /** The shopping list of a week range as the API returns it. */

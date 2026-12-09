@@ -3,7 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import type { SFSymbol } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
-import { DetailCard } from '@/components/nutrition/meal/DetailCard';
+import { Card } from '@/components/ui';
 import { formatAmount } from '@/components/nutrition/meal/format';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
@@ -33,11 +33,11 @@ export function PortionStepper({
   const styles = makeStyles(theme);
 
   return (
-    <DetailCard>
+    <Card padded>
       <View style={styles.row}>
         <View style={styles.copy}>
-          <Text variant="bodyStrong">{t('nutritionRecipe.portions.title')}</Text>
-          <Text variant="caption" color="muted">
+          <Text variant="mixRowTitle">{t('nutritionRecipe.portions.title')}</Text>
+          <Text variant="mixSub" color="mu">
             {planServings !== undefined
               ? t('nutritionRecipe.portions.planSays', { value: formatAmount(i18n.language, planServings) })
               : t('nutritionRecipe.portions.hint')}
@@ -49,7 +49,7 @@ export function PortionStepper({
           disabled={!canDecrease}
           onPress={onDecrease}
         />
-        <Text variant="numeral" accessibilityLiveRegion="polite" style={styles.value}>
+        <Text variant="mixNum" accessibilityLiveRegion="polite" style={styles.value}>
           {formatAmount(i18n.language, portions)}
         </Text>
         <StepButton
@@ -59,7 +59,7 @@ export function PortionStepper({
           onPress={onIncrease}
         />
       </View>
-    </DetailCard>
+    </Card>
   );
 }
 
@@ -104,7 +104,7 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'center',
       borderRadius: theme.radii.pill,
       borderWidth: theme.sizes.border,
-      borderColor: theme.colors.lineStrong,
+      borderColor: theme.colors.line,
     },
     disabled: {
       opacity: theme.opacity.disabled,

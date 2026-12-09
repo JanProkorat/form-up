@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { getErrorStatus } from '@/api/errors';
 import type { GetRecipeResponse } from '@/api/generated';
 import { isNutritionId } from '@/api/nutrition';
-import { DetailCard } from '@/components/nutrition/meal/DetailCard';
+import { DayNote } from '@/components/nutrition/plan/DayNote';
+import { MacroBadges } from '@/components/nutrition/plan/MacroBadges';
 import { DetailLayout } from '@/components/nutrition/meal/DetailLayout';
 import { DetailState } from '@/components/nutrition/meal/DetailState';
 import { foodName, formatAmount, formatWhole, macrosOf, scaleMacros } from '@/components/nutrition/meal/format';
@@ -15,11 +15,10 @@ import { GlassIconButton } from '@/components/nutrition/meal/GlassIconButton';
 import { useMarkEatenFooter } from '@/components/nutrition/meal/MarkEatenButton';
 import { PortionStepper } from '@/components/nutrition/recipe/PortionStepper';
 import { RecipeIngredients } from '@/components/nutrition/recipe/RecipeIngredients';
-import { RecipeMacros } from '@/components/nutrition/recipe/RecipeMacros';
-import type { MacroBasis } from '@/components/nutrition/recipe/RecipeMacros';
 import { RecipeSteps } from '@/components/nutrition/recipe/RecipeSteps';
 import { canCook, normalizeSteps } from '@/components/nutrition/recipe/steps';
 import { Text } from '@/components/Text';
+import { AllergenTag, DietTag } from '@/components/ui';
 import { useRecipeDetail } from '@/hooks/useRecipeDetail';
 import { isOfflineEmpty } from '@/lib/queryState';
 import { useTheme } from '@/theme';
@@ -82,11 +81,24 @@ function RecipeDetailContent({ recipe, planServings, mealId, itemId }: RecipeDet
   const router = useRouter();
   const baseServings = recipe.servings && recipe.servings > 0 ? recipe.servings : 1;
   const [portions, setPortions] = useState(planServings ?? baseServings);
-  const [basis, setBasis] = useState<MacroBasis>('portion');
 
   const steps = normalizeSteps(recipe.steps);
   const foods = recipe.foods ?? [];
   const perPortion = scaleMacros(macrosOf(recipe.totalNutrients), 1 / baseServings);
+  const shownMacros = scaleMacros(perPortion, portions);
+  const diets = recipe.dietaryPreferences ?? [];
+  const allergenList = recipe.allergens ?? [];
+  const tags =
+    diets.length + allergenList.length > 0 ? (
+      <>
+        {diets.map((diet) => (
+          <DietTag key={diet} value={diet} />
+        ))}
+        {allergenList.map((allergen) => (
+          <AllergenTag key={allergen} value={allergen} />
+        ))}
+      </>
+    ) : null;
   const minutes = (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
   const language = i18n.language;
   const markEaten = useMarkEatenFooter(mealId, itemId);
@@ -116,23 +128,33 @@ function RecipeDetailContent({ recipe, planServings, mealId, itemId }: RecipeDet
       actions={<GlassIconButton symbol="square.and.arrow.up" label={t('nutritionRecipe.share')} onPress={share} />}
     >
       <View style={styles.title}>
-        <Text variant="profileName" accessibilityRole="header">
+        <Text variant="mixH1" accessibilityRole="header">
           {recipe.name ?? ''}
         </Text>
-        {minutes > 0 ? (
-          <View style={styles.info}>
-            <SymbolView name="clock" tintColor={theme.colors.muted} size={theme.sizes.listChevron} />
-            <Text variant="bodySmall" color="muted">
-              {t('nutritionRecipe.minutes', { value: formatWhole(language, minutes) })}
-            </Text>
-          </View>
-        ) : null}
+        <View style={styles.numbers}>
+          <Text variant="mixNum">{formatWhole(language, shownMacros.kcal)}</Text>
+          <Text variant="mixSectionLabel" color="mu">
+            {t('nutritionLibrary.recipe.kcal')}
+          </Text>
+          {minutes > 0 ? (
+            <>
+              <Text variant="mixNum" style={styles.minutesNum}>
+                {formatWhole(language, minutes)}
+              </Text>
+              <Text variant="mixSectionLabel" color="mu">
+                {t('nutritionLibrary.recipe.min')}
+              </Text>
+            </>
+          ) : null}
+        </View>
+        <MacroBadges macros={shownMacros} />
+        {tags ? <View style={styles.tags}>{tags}</View> : null}
       </View>
 
       {recipe.description ? (
-        <DetailCard>
-          <Text variant="body">{recipe.description}</Text>
-        </DetailCard>
+        <Text variant="mixBody" color="mu" style={styles.description}>
+          {recipe.description}
+        </Text>
       ) : null}
 
       <PortionStepper
@@ -143,21 +165,18 @@ function RecipeDetailContent({ recipe, planServings, mealId, itemId }: RecipeDet
         onDecrease={() => setPortions((current) => Math.max(1, current - 1))}
         onIncrease={() => setPortions((current) => Math.min(MAX_PORTIONS, current + 1))}
       />
-      <RecipeMacros basis={basis} portions={portions} perPortion={perPortion} onChangeBasis={setBasis} />
-      <RecipeIngredients foods={foods} portions={portions} baseServings={baseServings} />
+      <RecipeIngredients foods={foods} portions={portions} baseServings={baseServings} recipeName={recipe.name ?? ''} />
 
-      {recipe.note ? (
-        <DetailCard>
-          <Text variant="body">{recipe.note}</Text>
-        </DetailCard>
-      ) : null}
+      {recipe.note ? <DayNote label={t('nutritionLibrary.recipe.note')} note={recipe.note} /> : null}
 
-      {steps.length > 0 ? (
+      {steps.length > 0 && recipe.recipeId ? (
         <RecipeSteps
-          steps={steps}
-          totalMinutes={minutes}
+          count={steps.length}
+          onOpen={() =>
+            router.push({ pathname: '/nutrition/recipe-steps/[recipeId]', params: { recipeId: recipe.recipeId ?? '' } })
+          }
           onCookMode={
-            canCook(steps) && recipe.recipeId
+            canCook(steps)
               ? () =>
                   router.push({
                     pathname: '/nutrition/cook/[recipeId]',
@@ -174,12 +193,23 @@ function RecipeDetailContent({ recipe, planServings, mealId, itemId }: RecipeDet
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     title: {
-      gap: theme.spacing.xxs,
+      gap: theme.spacing.md,
       paddingHorizontal: theme.spacing.xxs,
     },
-    info: {
+    numbers: {
       flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.xxs,
+      alignItems: 'baseline',
+      gap: theme.spacing.xs,
+    },
+    minutesNum: {
+      marginLeft: theme.spacing.lg,
+    },
+    tags: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.xs,
+    },
+    description: {
+      paddingHorizontal: theme.spacing.xxs,
     },
   });

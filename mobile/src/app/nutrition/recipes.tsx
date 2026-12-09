@@ -1,30 +1,29 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { Allergen } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
+import { MixHeader } from '@/components/MixHeader';
 import { RecipeCard } from '@/components/nutrition/recipes/RecipeCard';
-import { RecipeChips } from '@/components/nutrition/recipes/RecipeChips';
+import { RecipeFiltersSheet } from '@/components/nutrition/recipes/RecipeFiltersSheet';
 import { RecipeGroupHeader } from '@/components/nutrition/recipes/RecipeGroupHeader';
-import { RecipeSearchField } from '@/components/nutrition/recipes/RecipeSearchField';
+import { RecipeSearchButton } from '@/components/nutrition/recipes/RecipeSearchButton';
 import { RecipesState } from '@/components/nutrition/recipes/RecipesState';
 import { filterRecipes, groupByPlan, toRows } from '@/components/nutrition/recipes/model';
-import type { RecipeChip, RecipeRow } from '@/components/nutrition/recipes/model';
-import { Segmented } from '@/components/onboarding/Segmented';
-import type { SegmentOption } from '@/components/onboarding/Segmented';
+import type { RecipeFilters, RecipeRow } from '@/components/nutrition/recipes/model';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
+import { Button, Chip } from '@/components/ui';
 import { useClientRecipes } from '@/hooks/useClientRecipes';
 import { useFullNutritionPlan } from '@/hooks/useFullNutritionPlan';
 import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-type RecipeView = 'plan' | 'all';
+const NO_ALLERGENS: readonly Allergen[] = [];
 
 /** Recipes of the current plan, or of all the client's plans grouped by plan. `?view=all` opens the latter. */
 export default function NutritionRecipesScreen() {
@@ -35,45 +34,54 @@ export default function NutritionRecipesScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ view?: string }>();
 
-  const linkedView: RecipeView = params.view === 'all' ? 'all' : 'plan';
-  const [view, setView] = useState<RecipeView>(linkedView);
-  const [seenLink, setSeenLink] = useState<RecipeView>(linkedView);
-  const [chip, setChip] = useState<RecipeChip>('all');
+  const linkedAll = params.view === 'all';
+  const [allPlans, setAllPlans] = useState(linkedAll);
+  const [seenLink, setSeenLink] = useState(linkedAll);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [meals, setMeals] = useState<RecipeFilters['meals']>([]);
+  const [diets, setDiets] = useState<RecipeFilters['diets']>([]);
+  const [maxMinutes, setMaxMinutes] = useState<number | undefined>(undefined);
+  // Until the client touches the allergen tiles, the profile's allergens are the preselection.
+  const [pickedAllergens, setPickedAllergens] = useState<readonly Allergen[] | undefined>(undefined);
 
-  // A new deep link (?view=) wins over the segment the user last picked.
-  if (seenLink !== linkedView) {
-    setSeenLink(linkedView);
-    setView(linkedView);
+  // A new deep link (?view=) wins over the switch the user last set.
+  if (seenLink !== linkedAll) {
+    setSeenLink(linkedAll);
+    setAllPlans(linkedAll);
   }
 
   const plan = useFullNutritionPlan();
   const planId = plan.data?.planId;
-  const planScope = view === 'plan';
+  const planScope = !allPlans;
   const recipes = useClientRecipes(planScope ? planId : undefined, planScope ? Boolean(planId) : true);
 
   const items = useMemo(() => recipes.data?.items ?? [], [recipes.data]);
-  const filtered = useMemo(
-    () => filterRecipes(items, chip, searchOpen ? query : ''),
-    [items, chip, query, searchOpen],
-  );
+  const profileAllergens = recipes.data?.profileAllergens ?? NO_ALLERGENS;
+  const allergens = pickedAllergens ?? profileAllergens;
+  const filters: RecipeFilters = { meals, diets, allergens, maxMinutes, query: searchOpen ? query : '' };
+  const filtered = filterRecipes(items, filters);
   const rows = useMemo(() => toRows(filtered, !planScope), [filtered, planScope]);
+  const activeCount = meals.length + diets.length + allergens.length + (maxMinutes === undefined ? 0 : 1);
+
+  const applyFilters = (next: RecipeFilters) => {
+    setMeals(next.meals);
+    setDiets(next.diets);
+    setPickedAllergens(next.allergens);
+    setMaxMinutes(next.maxMinutes);
+  };
+  const clearFilters = () => applyFilters({ meals: [], diets: [], allergens: [], maxMinutes: undefined, query: '' });
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const toggleSearch = () => {
-    if (searchOpen) setQuery('');
-    setSearchOpen((open) => !open);
+  const closeSearch = () => {
+    setQuery('');
+    setSearchOpen(false);
   };
   const openRecipe = (recipeId: string | undefined) => {
     if (!recipeId) return;
     router.push({ pathname: '/nutrition/recipe/[recipeId]', params: { recipeId } });
   };
-
-  const options: readonly SegmentOption<RecipeView>[] = [
-    { value: 'plan', label: t('nutritionRecipes.view.plan') },
-    { value: 'all', label: t('nutritionRecipes.view.all') },
-  ];
 
   const noPlan = (
     <RecipesState
@@ -81,7 +89,7 @@ export default function NutritionRecipesScreen() {
       title={t('nutritionRecipes.noPlan.title')}
       body={t('nutritionRecipes.noPlan.body')}
       actionLabel={t('nutritionRecipes.noPlan.action')}
-      onAction={() => setView('all')}
+      onAction={() => setAllPlans(true)}
     />
   );
 
@@ -116,11 +124,7 @@ export default function NutritionRecipesScreen() {
     }
     if (items.length === 0) {
       return (
-        <RecipesState
-          kind="message"
-          title={t('nutritionRecipes.empty.title')}
-          body={t('nutritionRecipes.empty.body')}
-        />
+        <RecipesState kind="message" title={t('nutritionRecipes.empty.title')} body={t('nutritionRecipes.empty.body')} />
       );
     }
     return null;
@@ -152,25 +156,66 @@ export default function NutritionRecipesScreen() {
     );
   };
 
+  const activeChips = [
+    ...meals.map((meal) => ({
+      key: `m-${meal}`,
+      label: t(`nutritionRecipes.chips.${meal}`),
+      remove: () => setMeals(meals.filter((entry) => entry !== meal)),
+    })),
+    ...diets.map((diet) => ({
+      key: `d-${diet}`,
+      label: t(`nutritionFood.diets.${diet}`),
+      remove: () => setDiets(diets.filter((entry) => entry !== diet)),
+    })),
+    ...allergens.map((allergen) => ({
+      key: `a-${allergen}`,
+      label: t('nutritionLibrary.filters.without', { name: t(`nutritionFood.allergenNames.${allergen}`) }),
+      remove: () => setPickedAllergens(allergens.filter((entry) => entry !== allergen)),
+    })),
+    ...(maxMinutes === undefined
+      ? []
+      : [
+          {
+            key: 't',
+            label: t('nutritionLibrary.filters.upTo', { value: maxMinutes }),
+            remove: () => setMaxMinutes(undefined),
+          },
+        ]),
+  ];
+
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} contentStyle={styles.content}>
-      <ScreenHeader title={t('nutritionRecipes.title')} backLabel={t('nutritionRecipes.back')} onBack={goBack} />
-      <Segmented
-        options={options}
-        value={view}
-        onChange={setView}
-        accessibilityLabel={t('nutritionRecipes.view.label')}
+      <MixHeader
+        title={t('nutritionRecipes.title')}
+        backLabel={t('nutritionRecipes.back')}
+        onBack={goBack}
+        trailing={
+          <Button
+            label={
+              activeCount > 0
+                ? t('nutritionLibrary.filters.buttonCount', { count: activeCount })
+                : t('nutritionLibrary.filters.button')
+            }
+            size="small"
+            onPress={() => setSheetOpen(true)}
+          />
+        }
       />
       {body ?? (
         <>
-          <RecipeChips value={chip} onChange={setChip} gutter={theme.spacing.xl} />
-          {searchOpen ? <RecipeSearchField value={query} onChangeText={setQuery} /> : null}
+          {activeChips.length > 0 ? (
+            <View style={styles.chips}>
+              {activeChips.map((chip) => (
+                <Chip key={chip.key} label={chip.label} selected size="small" onPress={chip.remove} />
+              ))}
+            </View>
+          ) : null}
           <FlatList
             data={rows}
             keyExtractor={(row) => row.key}
             renderItem={renderRow}
             ListHeaderComponent={
-              <Text variant="bodySmall" color="muted" style={styles.summary}>
+              <Text variant="mixSectionLabel" color="mu" style={styles.summary}>
                 {summary}
               </Text>
             }
@@ -184,22 +229,29 @@ export default function NutritionRecipesScreen() {
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             style={styles.list}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + theme.sizes.searchFab + theme.spacing.huge }]}
           />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={searchOpen ? t('nutritionRecipes.search.close') : t('nutritionRecipes.search.open')}
-            onPress={toggleSearch}
-            style={[styles.fab, { bottom: insets.bottom + theme.spacing.xl }]}
-          >
-            <SymbolView
-              name={searchOpen ? 'xmark' : 'magnifyingglass'}
-              tintColor={theme.colors.ink}
-              size={theme.sizes.searchFabGlyph}
-            />
-          </Pressable>
+          <RecipeSearchButton
+            open={searchOpen}
+            value={query}
+            onChangeText={setQuery}
+            onOpen={() => setSearchOpen(true)}
+            onClose={closeSearch}
+          />
         </>
       )}
+      <RecipeFiltersSheet
+        visible={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        filters={filters}
+        onChange={applyFilters}
+        onlyInPlan={planScope}
+        canLimitToPlan={Boolean(planId)}
+        onToggleOnlyInPlan={(value) => setAllPlans(!value)}
+        profileAllergens={profileAllergens}
+        resultCount={filtered.length}
+        onClear={clearFilters}
+      />
     </Screen>
   );
 }
@@ -214,7 +266,11 @@ const makeStyles = (theme: Theme) =>
     },
     listContent: {
       gap: theme.spacing.md,
-      paddingBottom: theme.sizes.searchFab + theme.spacing.huge * 2,
+    },
+    chips: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.xs,
     },
     summary: {
       paddingHorizontal: theme.spacing.xxs,
@@ -225,18 +281,5 @@ const makeStyles = (theme: Theme) =>
     },
     spacer: {
       flex: 1,
-    },
-    fab: {
-      position: 'absolute',
-      right: theme.spacing.xl,
-      width: theme.sizes.searchFab,
-      height: theme.sizes.searchFab,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
     },
   });

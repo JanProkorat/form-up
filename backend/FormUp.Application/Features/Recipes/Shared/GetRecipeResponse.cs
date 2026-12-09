@@ -185,7 +185,7 @@ public class GetRecipeResponse
         CookTimeMinutes = recipe.CookTimeMinutes,
         MealTypes = FoodEnumListMapping.ParseStoredNames<RecipeMealType>(recipe.MealTypes ?? []),
         DietaryPreferences = FoodEnumListMapping.ParseStoredNames<DietaryPreference>(recipe.DietaryPreferences),
-        Allergens = RecipeContent.DeriveAllergens(recipe, foodLookup),
+        Allergens = RecipeAllergenDeriver.DeriveAllergens(recipe, foodLookup),
         IsSystem = recipe.NutritionistId == SystemUsers.AdminId,
         Foods = recipe.Foods.Select(f =>
         {

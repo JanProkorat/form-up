@@ -19,10 +19,21 @@ type MixHeaderProps = {
   /** Makes the title tappable, for a title that switches between two views. */
   onTitlePress?: () => void;
   titleHint?: string;
+  /** `close` shows an X instead of the back chevron. */
+  icon?: 'back' | 'close';
 };
 
 /** Mix screen header: round back button with the large screen title beside it. */
-export function MixHeader({ title, onBack, backLabel, leading, trailing, onTitlePress, titleHint }: MixHeaderProps) {
+export function MixHeader({
+  title,
+  onBack,
+  backLabel,
+  leading,
+  trailing,
+  onTitlePress,
+  titleHint,
+  icon,
+}: MixHeaderProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
 
@@ -35,7 +46,7 @@ export function MixHeader({ title, onBack, backLabel, leading, trailing, onTitle
   return (
     <View style={styles.root}>
       <View style={styles.row}>
-        {onBack ? <BackButton label={backLabel ?? ''} onPress={onBack} /> : null}
+        {onBack ? <BackButton label={backLabel ?? ''} onPress={onBack} icon={icon} /> : null}
         {leading}
         {onTitlePress ? (
           <Pressable

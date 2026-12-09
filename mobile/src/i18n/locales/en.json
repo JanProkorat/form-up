@@ -2277,6 +2277,67 @@
       "body": "Check your connection and try again."
     }
   },
+  "nutritionLibrary": {
+    "macroLetters": {
+      "protein": "P",
+      "carbs": "C",
+      "fat": "F",
+      "fiber": "Fb"
+    },
+    "plans": {
+      "title": "Plans",
+      "now": "Now",
+      "preparing": "Being prepared",
+      "other": "Other plans",
+      "from": "From {{date}}",
+      "running": "Running",
+      "finished": "Finished",
+      "kcalADay": "{{value}} kcal a day",
+      "weeksOf": "of {{total}} weeks",
+      "weeks": "weeks"
+    },
+    "week": {
+      "finishedRange": "Finished · {{range}}",
+      "percentEaten": "% eaten",
+      "kcalADay": "kcal a day",
+      "target": "target",
+      "dayToday": "{{day}} · today",
+      "eatenOf": "{{done}} of {{total}} eaten",
+      "ofKcal": "/ {{target}} kcal",
+      "skipped": "Skipped",
+      "today": "today",
+      "noteFor": "Note · {{day}}"
+    },
+    "filters": {
+      "title": "Filters",
+      "button": "Filters",
+      "buttonCount": "Filters · {{count}}",
+      "onlyInPlan": "Only in my plan",
+      "onlyInPlanHint": "Off shows recipes from all your plans.",
+      "meal": "Meal",
+      "diet": "Diet",
+      "leaveOut": "Leave out allergens",
+      "fromProfile": "{{names}} is on from your profile",
+      "time": "Time",
+      "anyTime": "Any",
+      "clear": "Clear",
+      "show_one": "Show {{count}} recipe",
+      "show_other": "Show {{count}} recipes",
+      "without": "Without {{name}}",
+      "upTo": "Up to {{value}} min"
+    },
+    "recipe": {
+      "kcal": "kcal",
+      "min": "min",
+      "note": "Note from your nutritionist",
+      "stepsCount_one": "Steps · {{count}}",
+      "stepsCount_other": "Steps · {{count}}",
+      "noSteps": "This recipe has no steps yet."
+    },
+    "cook": {
+      "back": "Back"
+    }
+  },
   "coachPending": {
     "title": "Your coach account is ready",
     "body": "Coach tools are on the web for now. Open the Form Up portal on a computer to manage your clients and plans.",
