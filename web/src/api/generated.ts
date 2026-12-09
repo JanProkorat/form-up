@@ -21623,6 +21623,77 @@ export class ApiClient {
     }
 
     /**
+     * Create the client's own food
+     * @return The created food
+     */
+    createClientOwnFoodEndpoint(createOwnFoodRequest: CreateOwnFoodRequest, signal?: AbortSignal): Promise<CreateOwnFoodResponse> {
+        let url_ = this.baseUrl + "/client/nutrition/foods";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(createOwnFoodRequest);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "POST",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processCreateClientOwnFoodEndpoint(_response);
+        });
+    }
+
+    protected processCreateClientOwnFoodEndpoint(response: AxiosResponse): Promise<CreateOwnFoodResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<CreateOwnFoodResponse>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid name, amount or nutrient value", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<CreateOwnFoodResponse>(null as any);
+    }
+
+    /**
      * Log a food eaten outside the plan
      * @return The added entry
      */
@@ -27273,20 +27344,27 @@ export enum PublicSessionResolution {
     RemoveFromSessions = "RemoveFromSessions",
 }
 
+/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
+    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
+/** the error details object */
 export interface ProblemDetails_Error {
+    /** the name of the error or property of the dto that caused the error */
     name?: string;
+    /** the reason for the error */
     reason?: string;
+    /** the code of the error */
     code?: string | undefined;
+    /** the severity of the error */
     severity?: string | undefined;
 }
 
@@ -33735,6 +33813,7 @@ export enum FoodCategory {
 export enum FoodVisibility {
     Public = "Public",
     Private = "Private",
+    ClientOwned = "ClientOwned",
 }
 
 /** Request model for updating a custom food. */
@@ -36373,6 +36452,50 @@ export interface GenerateDayPhotoUploadUrlRequest {
     contentType: string;
     /** Declared file size in bytes. Must not exceed 10 MiB. */
     sizeBytes?: number;
+}
+
+/** The food created for the calling client. */
+export interface CreateOwnFoodResponse {
+    /** Public id of the new food; pass it as the food id when logging. */
+    foodId?: string;
+    /** Stored name of the food. */
+    name?: string;
+    /** The amount in grams the client gave the values for. */
+    amountGrams?: number | undefined;
+    /** Stored nutrient values per 100 grams. */
+    nutrientValue?: OwnFoodNutrientsPer100g;
+}
+
+/** Nutrient values per 100 grams of a client's own food. */
+export interface OwnFoodNutrientsPer100g {
+    /** Energy in kilocalories per 100 grams. */
+    kcal?: number;
+    /** Protein in grams per 100 grams. */
+    protein?: number;
+    /** Carbohydrates in grams per 100 grams. */
+    carbs?: number;
+    /** Fat in grams per 100 grams. */
+    fat?: number;
+    /** Fibre in grams per 100 grams; null when not given. */
+    fiber?: number | undefined;
+}
+
+/** Request for creating a food that belongs to the calling client. Nutrient values describe AmountGrams of the food, exactly as the client typed them. */
+export interface CreateOwnFoodRequest {
+    /** Name of the food. */
+    name: string;
+    /** The amount in grams the nutrient values below are given for. */
+    amountGrams?: number;
+    /** Energy in kilocalories for AmountGrams. Omitted counts as zero. */
+    kcal?: number | undefined;
+    /** Protein in grams for AmountGrams. Omitted counts as zero. */
+    protein?: number | undefined;
+    /** Carbohydrates in grams for AmountGrams. Omitted counts as zero. */
+    carbs?: number | undefined;
+    /** Fat in grams for AmountGrams. Omitted counts as zero. */
+    fat?: number | undefined;
+    /** Fibre in grams for AmountGrams. Omitted stays unknown. */
+    fiber?: number | undefined;
 }
 
 /** The off-plan food entry that was added, with server-computed macros. */
