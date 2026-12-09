@@ -11,8 +11,8 @@ import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 /** Chart geometry in points; colours, spacing and type all come from the theme. */
-const PLOT_HEIGHT = 132;
-const MARKER_RADIUS = 5;
+const PLOT_HEIGHT = 140;
+const MARKER_RADIUS = 6;
 const LABEL_WIDTH = 44;
 const MAX_MONTH_LABELS = 8;
 
@@ -25,7 +25,7 @@ type JourneyChartProps = {
   domain: Domain;
 };
 
-/** Line chart of one measurement over the whole journey, with plan bands, photo markers and month labels. */
+/** Line chart of one measurement: orange and green plan bands, an ink line, a red end dot and month labels (board Journey). */
 export function JourneyChart({ points, bands, photoDates, domain }: JourneyChartProps) {
   const { i18n } = useTranslation();
   const theme = useTheme();
@@ -33,13 +33,6 @@ export function JourneyChart({ points, bands, photoDates, domain }: JourneyChart
   const [width, setWidth] = useState(0);
 
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
-
-  const rows = (['training', 'nutrition'] as const).filter((kind) =>
-    bands.some((band) => band.kind === kind),
-  );
-  const barHeight = theme.sizes.progressBar;
-  const rowStep = barHeight + theme.spacing.xxs;
-  const height = PLOT_HEIGHT + (rows.length > 0 ? theme.spacing.xs + rows.length * rowStep : 0);
 
   const left = MARKER_RADIUS;
   const right = Math.max(left, width - MARKER_RADIUS);
@@ -52,6 +45,7 @@ export function JourneyChart({ points, bands, photoDates, domain }: JourneyChart
   const line = points
     .map((point, index) => `${index === 0 ? 'M' : 'L'}${x(point.at).toFixed(1)} ${y(point.value).toFixed(1)}`)
     .join(' ');
+  const lastPoint = points[points.length - 1];
 
   const markers = photoDates.flatMap((at) => {
     const value = valueAt(points, at);
@@ -59,8 +53,7 @@ export function JourneyChart({ points, bands, photoDates, domain }: JourneyChart
   });
 
   const ticks = monthTicks(domain, i18n.language, MAX_MONTH_LABELS);
-  const bandColor = (kind: PlanBand['kind']) =>
-    kind === 'training' ? theme.colors.training : theme.colors.nutrition;
+  const bandColor = (kind: PlanBand['kind']) => (kind === 'training' ? theme.colors.oT : theme.colors.gT);
 
   return (
     <View onLayout={onLayout}>
@@ -68,8 +61,8 @@ export function JourneyChart({ points, bands, photoDates, domain }: JourneyChart
         <>
           <Svg
             width={width}
-            height={height}
-            viewBox={`0 0 ${width} ${height}`}
+            height={PLOT_HEIGHT}
+            viewBox={`0 0 ${width} ${PLOT_HEIGHT}`}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
@@ -81,14 +74,13 @@ export function JourneyChart({ points, bands, photoDates, domain }: JourneyChart
                 width={Math.max(0, x(band.to) - x(band.from))}
                 height={PLOT_HEIGHT}
                 fill={bandColor(band.kind)}
-                fillOpacity={theme.opacity.chartBand}
               />
             ))}
             <Path
               d={line}
               fill="none"
-              stroke={theme.colors.ink}
-              strokeWidth={theme.sizes.sparklineStroke}
+              stroke={theme.colors.act}
+              strokeWidth={theme.sizes.sparklineStroke + 1}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -97,23 +89,15 @@ export function JourneyChart({ points, bands, photoDates, domain }: JourneyChart
                 key={`photo-${index}`}
                 cx={x(marker.at)}
                 cy={y(marker.value)}
-                r={MARKER_RADIUS}
-                fill={theme.colors.surface}
-                stroke={theme.colors.accent}
+                r={MARKER_RADIUS - 1}
+                fill={theme.colors.sf}
+                stroke={theme.colors.done}
                 strokeWidth={theme.sizes.sparklineStroke}
               />
             ))}
-            {bands.map((band, index) => (
-              <Rect
-                key={`bar-${index}`}
-                x={x(band.from)}
-                y={PLOT_HEIGHT + theme.spacing.xs + rows.indexOf(band.kind) * rowStep}
-                width={Math.max(0, x(band.to) - x(band.from))}
-                height={barHeight}
-                rx={barHeight / 2}
-                fill={bandColor(band.kind)}
-              />
-            ))}
+            {lastPoint ? (
+              <Circle cx={x(lastPoint.at)} cy={y(lastPoint.value)} r={MARKER_RADIUS} fill={theme.colors.done} />
+            ) : null}
           </Svg>
           <View
             style={styles.axis}
@@ -123,8 +107,8 @@ export function JourneyChart({ points, bands, photoDates, domain }: JourneyChart
             {ticks.map((tick) => (
               <Text
                 key={tick.at}
-                variant="label"
-                color="muted"
+                variant="mixSub"
+                color="mu"
                 numberOfLines={1}
                 style={[
                   styles.tick,
@@ -144,8 +128,8 @@ export function JourneyChart({ points, bands, photoDates, domain }: JourneyChart
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     axis: {
-      height: theme.typography.label.lineHeight,
-      marginTop: theme.spacing.md,
+      height: theme.typography.mixSub.lineHeight,
+      marginTop: theme.spacing.xs,
     },
     tick: {
       position: 'absolute',

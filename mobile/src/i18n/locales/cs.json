@@ -2732,5 +2732,55 @@
         "cardMeta_other": "{{count}} nových · den {{day}} z {{total}} · dnes v {{time}}"
       }
     }
+  },
+  "mixProfile": {
+    "title": "Profil",
+    "requestsCount": "{{count}} otevřených",
+    "kg": "kg",
+    "save": "Uložit",
+    "personal": "Osobní údaje",
+    "rows": {
+      "journey": "Moje cesta",
+      "body": "Tělo",
+      "photos": "Fotky",
+      "checkIns": "Check-iny",
+      "requests": "Žádosti"
+    },
+    "allergies": {
+      "hint": "Klepněte na vše, čemu se vyhýbáte.",
+      "somethingElse": "Něco jiného",
+      "addLabel": "Přidat něco jiného",
+      "placeholder": "Napište a potvrďte"
+    },
+    "journey": {
+      "now": "Teď",
+      "summary": "Souhrn"
+    },
+    "summary": {
+      "title": "Souhrn plánu",
+      "weekByWeek": "Týden po týdnu",
+      "mealsEaten": "Snězená jídla",
+      "weekShort": "T{{number}}",
+      "noMeals": "žádná plánovaná jídla"
+    },
+    "log": {
+      "title": "Záznam",
+      "weight": "Váha",
+      "photo": "Fotka",
+      "food": "Jídlo"
+    },
+    "answers": {
+      "title": "Check-in",
+      "submitted": "Odesláno {{date}}",
+      "noAnswer": "Bez odpovědi",
+      "notFound": {
+        "title": "Check-in nenalezen",
+        "body": "Tento check-in neexistuje nebo vám nepatří."
+      },
+      "error": {
+        "title": "Check-in se nepodařilo načíst",
+        "body": "Zkontrolujte připojení a zkuste to znovu."
+      }
+    }
   }
 }

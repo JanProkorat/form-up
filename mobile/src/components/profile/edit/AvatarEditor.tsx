@@ -1,10 +1,12 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import type { AvatarFailure } from '@/api/avatar';
-import { CoachAvatar } from '@/components/coach/CoachAvatar';
+import { coachInitials } from '@/api/professionals';
 import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -19,7 +21,7 @@ type AvatarEditorProps = {
   onRemove: () => void;
 };
 
-/** The profile photo with its Change photo and Remove actions; they apply immediately. */
+/** The profile photo with its camera badge and Remove photo action; they apply immediately. */
 export function AvatarEditor({
   firstName,
   lastName,
@@ -35,17 +37,21 @@ export function AvatarEditor({
 
   return (
     <View style={styles.root}>
-      <View style={styles.avatar}>
-        <CoachAvatar
-          coach={{ firstName, lastName, avatarBlobUrl }}
-          size={theme.sizes.editAvatar}
-          initialsVariant="profileInitials"
-        />
-        {busy ? (
-          <View style={styles.busy}>
-            <ActivityIndicator color={theme.colors.onAvatar} />
-          </View>
-        ) : null}
+      <View style={styles.avatarWrap}>
+        <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {avatarBlobUrl ? (
+            <Image source={{ uri: avatarBlobUrl }} style={styles.image} contentFit="cover" />
+          ) : (
+            <Text variant="mixNumSmall" style={styles.initials}>
+              {coachInitials({ firstName, lastName })}
+            </Text>
+          )}
+          {busy ? (
+            <View style={styles.busy}>
+              <ActivityIndicator color={theme.colors.onAct} />
+            </View>
+          ) : null}
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('editProfile.photo.change')}
@@ -53,28 +59,14 @@ export function AvatarEditor({
           onPress={onChange}
           style={styles.badge}
         >
-          <SymbolView name="camera" tintColor={theme.colors.onPrimary} size={theme.sizes.stepGlyph} />
+          <SymbolView name="camera" tintColor={theme.colors.onAct} size={theme.sizes.stepGlyph} />
         </Pressable>
       </View>
-      <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={busy}
-          onPress={onChange}
-          style={[styles.pill, styles.pillOutline]}
-        >
-          <Text variant="link">{t('editProfile.photo.change')}</Text>
-        </Pressable>
-        {avatarBlobUrl ? (
-          <Pressable accessibilityRole="button" disabled={busy} onPress={onRemove} style={styles.pill}>
-            <Text variant="link" color="error">
-              {t('editProfile.photo.remove')}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
+      {avatarBlobUrl ? (
+        <Button label={t('editProfile.photo.remove')} variant="destructive" disabled={busy} onPress={onRemove} />
+      ) : null}
       {failure ? (
-        <Text variant="label" color="error" accessibilityRole="alert" style={styles.centered}>
+        <Text variant="mixSub" color="redI" accessibilityRole="alert" style={styles.centered}>
           {t(`editProfile.photo.errors.${failure}`)}
         </Text>
       ) : null}
@@ -86,11 +78,27 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
       alignItems: 'center',
-      gap: theme.spacing.sm,
+      gap: theme.spacing.xs,
+    },
+    avatarWrap: {
+      width: theme.sizes.editAvatar,
+      height: theme.sizes.editAvatar,
     },
     avatar: {
       width: theme.sizes.editAvatar,
       height: theme.sizes.editAvatar,
+      borderRadius: theme.radii.pill,
+      overflow: 'hidden',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.soft,
+    },
+    image: {
+      width: '100%',
+      height: '100%',
+    },
+    initials: {
+      color: theme.colors.ink,
     },
     busy: {
       position: 'absolute',
@@ -100,37 +108,19 @@ const makeStyles = (theme: Theme) =>
       bottom: 0,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.avatar,
+      backgroundColor: theme.colors.act,
       opacity: theme.opacity.busyOverlay,
     },
     badge: {
       position: 'absolute',
-      right: -theme.spacing.hair,
-      bottom: -theme.spacing.hair,
+      right: -theme.spacing.xxs,
+      bottom: -theme.spacing.xxs,
       width: theme.sizes.editAvatarBadge,
       height: theme.sizes.editAvatarBadge,
       borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.editAvatarBadgeBorder,
-      borderColor: theme.colors.ground,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.primary,
-    },
-    actions: {
-      flexDirection: 'row',
-      gap: theme.spacing.xs,
-    },
-    pill: {
-      height: theme.sizes.buttonSmall + theme.spacing.hair,
-      paddingHorizontal: theme.spacing.lg,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    pillOutline: {
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.lineStrong,
+      backgroundColor: theme.colors.act,
     },
     centered: {
       textAlign: 'center',

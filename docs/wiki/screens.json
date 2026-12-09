@@ -3745,8 +3745,13 @@
       "route": "/profile",
       "roles": ["Client"],
       "files": [
-        "mobile/src/app/profile/index.tsx",
+        "mobile/src/app/(tabs)/profile.tsx",
+        "mobile/src/app/(tabs)/_layout.tsx",
         "mobile/src/app/profile/_layout.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/TabFade.tsx",
+        "mobile/src/components/ui/**",
+        "mobile/src/components/today/tasks/todoItems.ts",
         "mobile/src/api/collaborations.ts",
         "mobile/src/api/errors.ts",
         "mobile/src/api/measurements.ts",
@@ -3762,15 +3767,12 @@
         "mobile/src/components/coach/CoachAvatar.tsx",
         "mobile/src/components/coach/CoachRoleChip.tsx",
         "mobile/src/components/photos/ImageViewer.tsx",
-        "mobile/src/components/profile/AboutMeCard.tsx",
         "mobile/src/components/profile/GlassButton.tsx",
         "mobile/src/components/profile/ListCard.tsx",
-        "mobile/src/components/profile/ListRow.tsx",
         "mobile/src/components/profile/ProfileHeader.tsx",
         "mobile/src/components/profile/SectionHeader.tsx",
         "mobile/src/components/profile/Sparkline.tsx",
         "mobile/src/components/profile/StatsStrip.tsx",
-        "mobile/src/components/profile/aboutMe.ts",
         "mobile/src/components/profile/format.ts",
         "mobile/src/hooks/useCollaborations.ts",
         "mobile/src/hooks/useOnboardingAnswers.ts",
@@ -4068,7 +4070,7 @@
         "mobile/src/components/journey/SummaryTile.tsx",
         "mobile/src/components/journey/format.ts",
         "mobile/src/components/profile/ListCard.tsx",
-        "mobile/src/components/profile/ListRow.tsx",
+        "mobile/src/components/journey/WeekBars.tsx",
         "mobile/src/hooks/useClientPlans.ts",
         "mobile/src/hooks/usePlanSummary.ts",
         "mobile/src/components/OfflineBanner.tsx"
@@ -4157,6 +4159,32 @@
       "board": "Requests",
       "shots": [
         { "name": "default", "steps": "tap the task counter on Today; client with an open form, photo request and a due payment" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.profile.check-in-answers",
+      "app": "client",
+      "area": "Profile",
+      "title": "Check-in answers",
+      "route": "/profile/check-ins/:responseId",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/profile/check-ins/*.tsx",
+        "mobile/src/api/checkIns.ts",
+        "mobile/src/api/errors.ts",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/Screen.tsx",
+        "mobile/src/components/Text.tsx",
+        "mobile/src/components/ui/**",
+        "mobile/src/hooks/useCheckInAnswers.ts"
+      ],
+      "endpoints": [
+        "GET /client/questionnaire/response/{responseId}"
+      ],
+      "board": "CheckInAnswers",
+      "shots": [
+        { "name": "default", "steps": "tap a sent check-in on Check-ins" }
       ],
       "notionPageId": null
     },

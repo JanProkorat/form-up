@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { EdgeInsets } from 'react-native-safe-area-context';
@@ -11,7 +12,7 @@ import type { Theme } from '@/theme';
 type SheetFrameProps = {
   visible: boolean;
   title: string;
-  /** Control at the end of the header, such as a Cancel or Done button. */
+  /** Control at the end of the header, such as the round close button. */
   action?: ReactNode;
   /** Tapping the dimmed backdrop above the sheet also calls onClose. */
   dismissOnBackdrop?: boolean;
@@ -19,13 +20,13 @@ type SheetFrameProps = {
   children: ReactNode;
 };
 
-/** Bottom sheet chrome shared by the My info editors: backdrop, handle and a title row. */
+/** Bottom sheet chrome shared by the My info editors: scrim, grab handle and a title row (board `.sheet`). */
 export function SheetFrame({ visible, onClose, dismissOnBackdrop = false, ...rest }: SheetFrameProps) {
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType="slide"
       statusBarTranslucent
       onRequestClose={onClose}
     >
@@ -34,21 +35,21 @@ export function SheetFrame({ visible, onClose, dismissOnBackdrop = false, ...res
   );
 }
 
-/** The Cancel control for a sheet header. */
+/** The round X that closes a sheet (board `.ib` with the x glyph). */
 export function SheetCancel({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const styles = makeStyles(theme);
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={t('common.close')}
       hitSlop={theme.spacing.xs}
       onPress={onPress}
-      style={{ paddingHorizontal: theme.spacing.xxs }}
+      style={styles.close}
     >
-      <Text variant="body" color="muted">
-        {t('editProfile.cancel')}
-      </Text>
+      <SymbolView name="xmark" weight="semibold" tintColor={theme.colors.ink} size={theme.sizes.mixCloseGlyph} />
     </Pressable>
   );
 }
@@ -73,7 +74,7 @@ function FrameContent({ title, action = null, onBackdropPress, children }: Frame
       <View accessibilityViewIsModal accessibilityLabel={title} style={styles.sheet}>
         <View style={styles.handle} />
         <View style={styles.header}>
-          <Text variant="heading" accessibilityRole="header" style={styles.title}>
+          <Text variant="mixDl" accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
           {action}
@@ -84,28 +85,28 @@ function FrameContent({ title, action = null, onBackdropPress, children }: Frame
   );
 }
 
-const makeStyles = (theme: Theme, insets: EdgeInsets) =>
+const makeStyles = (theme: Theme, insets?: EdgeInsets) =>
   StyleSheet.create({
     root: {
       flex: 1,
       justifyContent: 'flex-end',
-      backgroundColor: theme.glass.sheet.backdrop[theme.scheme],
+      backgroundColor: theme.colors.scrim,
     },
     sheet: {
-      gap: theme.spacing.lg,
-      paddingTop: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xxl,
-      paddingBottom: Math.max(insets.bottom, theme.spacing.xl),
-      borderTopLeftRadius: theme.glass.sheet.radius,
-      borderTopRightRadius: theme.glass.sheet.radius,
-      backgroundColor: theme.colors.surface,
+      gap: theme.spacing.md,
+      paddingTop: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.xl,
+      paddingBottom: Math.max(insets?.bottom ?? 0, theme.spacing.huge),
+      borderTopLeftRadius: theme.radii.mixSheet,
+      borderTopRightRadius: theme.radii.mixSheet,
+      backgroundColor: theme.colors.sf,
     },
     handle: {
       alignSelf: 'center',
-      width: theme.glass.sheet.handleWidth,
-      height: theme.glass.sheet.handleHeight,
+      width: theme.sizes.mixGrabWidth,
+      height: theme.sizes.mixGrab,
       borderRadius: theme.radii.xs,
-      backgroundColor: theme.colors.lineStrong,
+      backgroundColor: theme.colors.soft,
     },
     header: {
       flexDirection: 'row',
@@ -114,5 +115,15 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
     },
     title: {
       flex: 1,
+    },
+    close: {
+      width: theme.sizes.mixButton,
+      height: theme.sizes.mixButton,
+      borderRadius: theme.radii.pill,
+      borderWidth: theme.sizes.border,
+      borderColor: theme.colors.line,
+      backgroundColor: theme.colors.sf,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
   });

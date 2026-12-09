@@ -2605,5 +2605,55 @@
         "cardMeta_other": "{{count}} neu · Tag {{day}} von {{total}} · heute um {{time}}"
       }
     }
+  },
+  "mixProfile": {
+    "title": "Profil",
+    "requestsCount": "{{count}} offen",
+    "kg": "kg",
+    "save": "Speichern",
+    "personal": "Persönliches",
+    "rows": {
+      "journey": "Mein Weg",
+      "body": "Körper",
+      "photos": "Fotos",
+      "checkIns": "Check-ins",
+      "requests": "Anfragen"
+    },
+    "allergies": {
+      "hint": "Tippen Sie alles an, was Sie meiden.",
+      "somethingElse": "Etwas anderes",
+      "addLabel": "Etwas anderes hinzufügen",
+      "placeholder": "Eingeben und bestätigen"
+    },
+    "journey": {
+      "now": "Jetzt",
+      "summary": "Übersicht"
+    },
+    "summary": {
+      "title": "Planübersicht",
+      "weekByWeek": "Woche für Woche",
+      "mealsEaten": "Gegessene Mahlzeiten",
+      "weekShort": "W{{number}}",
+      "noMeals": "keine geplanten Mahlzeiten"
+    },
+    "log": {
+      "title": "Eintrag",
+      "weight": "Gewicht",
+      "photo": "Foto",
+      "food": "Essen"
+    },
+    "answers": {
+      "title": "Check-in",
+      "submitted": "Gesendet am {{date}}",
+      "noAnswer": "Keine Antwort",
+      "notFound": {
+        "title": "Check-in nicht gefunden",
+        "body": "Dieser Check-in existiert nicht oder gehört nicht Ihnen."
+      },
+      "error": {
+        "title": "Check-in konnte nicht geladen werden",
+        "body": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+      }
+    }
   }
 }

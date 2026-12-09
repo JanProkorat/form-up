@@ -56,17 +56,17 @@ export function CheckInScheduleCard({ items }: CheckInScheduleCardProps) {
           >
             <CoachAvatar coach={row.name} size={theme.sizes.chatAvatar} initialsVariant="chipSmall" />
             <View style={styles.copy}>
-              <Text variant="body" numberOfLines={1}>
+              <Text variant="mixRowTitle" numberOfLines={1}>
                 {row.title}
               </Text>
-              <Text variant="caption" color="muted" numberOfLines={2}>
+              <Text variant="mixSub" color="mu" numberOfLines={2}>
                 {row.caption}
               </Text>
             </View>
             <View style={styles.chip}>
               <SymbolView
                 name="calendar"
-                tintColor={theme.colors.muted}
+                tintColor={theme.colors.mu}
                 size={theme.sizes.listChevron}
               />
             </View>
@@ -99,6 +99,6 @@ const makeStyles = (theme: Theme) =>
       borderRadius: theme.radii.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.subtle,
+      backgroundColor: theme.colors.soft,
     },
   });

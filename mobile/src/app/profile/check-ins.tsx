@@ -3,7 +3,6 @@ import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
 import { CheckInRow } from '@/components/checkIns/CheckInRow';
 import { CheckInScheduleCard } from '@/components/checkIns/CheckInScheduleCard';
 import { OpenNowCard } from '@/components/checkIns/OpenNowCard';
@@ -14,13 +13,11 @@ import {
   parseCalendarDate,
 } from '@/components/checkIns/model';
 import type { MonthGroup } from '@/components/checkIns/model';
-import { Segmented } from '@/components/onboarding/Segmented';
-import type { SegmentOption } from '@/components/onboarding/Segmented';
-import { ListCard } from '@/components/profile/ListCard';
+import { MixHeader } from '@/components/MixHeader';
 import { SectionHeader } from '@/components/profile/SectionHeader';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
+import { Button, Card, SegmentedControl } from '@/components/ui';
 import { useCheckInHistory } from '@/hooks/useCheckInHistory';
 import { useCheckInSchedule } from '@/hooks/useCheckInSchedule';
 import { useCollaborations } from '@/hooks/useCollaborations';
@@ -73,7 +70,7 @@ export default function CheckInHistoryScreen() {
     }
   }, [activeCoach, visibleCount, hasNextPage, isFetchingNextPage, isNextPageError, fetchNextPage]);
 
-  const options: SegmentOption<string>[] = [
+  const options: { value: string; label: string }[] = [
     { value: ALL, label: t('checkInHistory.filterAll') },
     ...coaches.map((coach) => ({ value: coach.id, label: coach.firstName || coach.fullName })),
   ];
@@ -94,12 +91,7 @@ export default function CheckInHistoryScreen() {
   const header = (
     <View style={styles.header}>
       {showFilter && !history.isPending && !history.isError ? (
-        <Segmented
-          options={options}
-          value={activeCoach}
-          onChange={setCoachId}
-          accessibilityLabel={t('checkInHistory.filterLabel')}
-        />
+        <SegmentedControl options={options} value={activeCoach} onChange={setCoachId} />
       ) : null}
       {open.length > 0 ? (
         <View style={styles.openCards}>
@@ -118,24 +110,24 @@ export default function CheckInHistoryScreen() {
     if (history.isPending) {
       return (
         <View style={styles.state}>
-          <ActivityIndicator color={theme.colors.accent} />
+          <ActivityIndicator color={theme.colors.mu} />
         </View>
       );
     }
     if (history.isError) {
       return (
         <View style={styles.state}>
-          <Text variant="body" color="muted" style={styles.centered}>
+          <Text variant="mixBody" color="mu" style={styles.centered}>
             {t('checkInHistory.error')}
           </Text>
-          <Button label={t('checkInHistory.retry')} onPress={history.refetch} />
+          <Button label={t('checkInHistory.retry')} variant="soft" onPress={history.refetch} />
         </View>
       );
     }
     if (open.length === 0 && months.length === 0 && !stillLoading && !isNextPageError) {
       return (
         <View style={styles.state}>
-          <Text variant="body" color="muted" style={styles.centered}>
+          <Text variant="mixBody" color="mu" style={styles.centered}>
             {t('checkInHistory.empty')}
           </Text>
         </View>
@@ -146,24 +138,28 @@ export default function CheckInHistoryScreen() {
 
   const footer = isNextPageError ? (
     <View style={styles.state}>
-      <Text variant="body" color="muted" style={styles.centered}>
+      <Text variant="mixBody" color="mu" style={styles.centered}>
         {t('checkInHistory.error')}
       </Text>
-      <Button label={t('checkInHistory.retry')} onPress={fetchNextPage} />
+      <Button label={t('checkInHistory.retry')} variant="soft" onPress={fetchNextPage} />
     </View>
   ) : stillLoading ? (
-    <ActivityIndicator color={theme.colors.accent} style={styles.footer} />
+    <ActivityIndicator color={theme.colors.mu} style={styles.footer} />
   ) : undefined;
 
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap}>
       <View style={styles.topBar}>
-        <ScreenHeader
+        <MixHeader
           title={t('checkInHistory.title')}
-          subtitle={subtitle ?? undefined}
           backLabel={t('onboarding.back')}
           onBack={() => router.back()}
         />
+        {subtitle ? (
+          <Text variant="mixSub" color="mu" style={styles.subtitle}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
       <FlatList<MonthGroup>
         data={history.isPending || history.isError ? [] : months}
@@ -171,15 +167,24 @@ export default function CheckInHistoryScreen() {
         renderItem={({ item: group }) => (
           <View style={styles.month}>
             <SectionHeader title={monthLabel(language, group.month, now)} />
-            <ListCard>
-              {group.rows.map(({ item, status }) => (
-                <CheckInRow
+            <Card>
+              {group.rows.map(({ item, status }, index) => (
+                <View
                   key={item.id ?? `${item.professionalUserId}-${item.weekStartDate}`}
-                  item={item}
-                  status={status}
-                />
+                  style={index > 0 ? styles.divider : undefined}
+                >
+                  <CheckInRow
+                    item={item}
+                    status={status}
+                    onPress={
+                      item.id && (status === 'sent' || status === 'reviewed')
+                        ? () => router.push(`/profile/check-ins/${item.id}`)
+                        : undefined
+                    }
+                  />
+                </View>
               ))}
-            </ListCard>
+            </Card>
           </View>
         )}
         ListHeaderComponent={header}
@@ -200,7 +205,15 @@ export default function CheckInHistoryScreen() {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     topBar: {
+      gap: theme.spacing.sm,
       paddingBottom: theme.spacing.lg,
+    },
+    subtitle: {
+      paddingHorizontal: theme.spacing.xxs,
+    },
+    divider: {
+      borderTopWidth: theme.sizes.border,
+      borderTopColor: theme.colors.line,
     },
     list: {
       // Bleed into the screen gutter so the card shadow is not clipped at the list edge.
@@ -209,7 +222,7 @@ const makeStyles = (theme: Theme) =>
     listContent: {
       paddingHorizontal: theme.spacing.xl,
       paddingBottom: theme.spacing.huge,
-      gap: theme.spacing.lg,
+      gap: theme.spacing.md,
     },
     header: {
       gap: theme.spacing.lg,
