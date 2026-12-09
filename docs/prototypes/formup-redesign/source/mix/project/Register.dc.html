@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create account</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:14px">
+  <div class="ptop"><a class="ib" href="SignIn.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Create account</span></div>
+  <div class="fl"><label>I'm joining as</label>
+    <div style="display:flex;gap:8px">
+      <div class="role on"><span class="ico r"><i class="i i-user"></i></span><span class="sd done"><i class="i i-check"></i></span><span class="t">Client</span><span class="s">I want a coach</span></div>
+      <div class="role"><span class="ico o"><i class="i i-dumb"></i></span><span class="t">Trainer</span><span class="s">I coach training</span></div>
+      <div class="role"><span class="ico g"><i class="i i-bowl"></i></span><span class="t">Nutritionist</span><span class="s">I coach eating</span></div>
+    </div>
+    <span class="s">Coaches can pick trainer and nutritionist together.</span>
+  </div>
+  <div class="fl"><label for="nm">Name</label><div class="in"><input id="nm" value="Eva Svobodová"></div></div>
+  <div class="fl"><label for="em2">Email</label><div class="in"><input id="em2" type="email" value="eva.s@example.com"></div></div>
+  <div class="fl"><label for="pw2">Password</label><div class="in"><input id="pw2" type="password" value="password12"><button type="button" class="link" style="background:none;border:0;padding:0">Show</button></div><span class="s row8"><i class="i i-check" style="width:14px;height:14px"></i>At least 8 characters and a number</span></div>
+  <label class="row8" style="font-size:14px;align-items:flex-start"><input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--act);margin:0"> I agree to the terms and privacy policy</label>
+  <label class="row8" style="font-size:14px;align-items:flex-start"><input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--act);margin:0"> My coaches may see my health data</label>
+  <a class="pb full" href="CheckEmail.dc.html" style="margin-top:auto">Create account</a>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

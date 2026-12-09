@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Training tab</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}"><span class="ghost" aria-hidden="true">06</span>
+<div class="scr" style="gap:12px">
+  <div class="top" style="margin-bottom:14px"><div class="h1">Training</div><a class="ib" href="TrainingPlan.dc.html" aria-label="More: full plan, workouts, exercises, history"><i class="i i-more"></i></a></div>
+  <div class="wstrip" role="img" aria-label="This week: Monday and Wednesday done, today Thursday"><span class="ok">M</span><span>T</span><span class="ok">W</span><span class="now">T</span><span>F</span><span>S</span><span>S</span></div>
+  <a class="dr" href="SessionDetail.dc.html" style="flex-direction:column;align-items:stretch;gap:14px;padding:18px">
+    <span class="row8" style="gap:12px"><span class="dc o sm"><i class="i i-dumb"></i></span><span class="dk2">Today · strength</span></span>
+    <span class="bar" style="align-items:flex-end"><span><span class="dl" style="font-size:42px;display:block">Lower body A</span><span class="row8" style="gap:6px;margin-top:6px;align-items:baseline"><span class="bignum" style="font-size:52px">55</span><span class="unit">min</span><span class="bignum" style="font-size:52px;margin-left:10px">6</span><span class="unit">exercises</span></span></span><span class="play" style="width:72px;height:72px"><i class="i i-play"></i></span></span>
+  </a>
+  <div class="tl cmp" aria-label="This week">
+    <div class="tlh"><span class="dl" style="font-size:22px">Week 6 of 12</span><span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:28px">2/4</span><span class="unit">done</span></span></div>
+    <div class="tli ok"><span class="sd done"><i class="i i-check"></i></span><span class="dl">Upper body A</span><span class="unit">Mon</span></div>
+    <div class="tli ok"><span class="sd done"><i class="i i-check"></i></span><span class="dl">Lower body A</span><span class="unit">Wed</span></div>
+    <a class="tli next" href="SessionDetail.dc.html"><span class="sd todo"></span><span class="dl">Upper body B</span><span class="unit">Sat</span></a>
+    <a class="tli next" href="SessionDetail.dc.html"><span class="sd todo"></span><span class="dl">Easy run</span><span class="unit">Sun</span></a>
+  </div>
+</div>
+<nav class="tabbar" aria-label="Tabs"><a class="tab" href="Main.dc.html" aria-label="Today"><i class="i i-home"></i></a><a class="tab on" href="Training.dc.html" aria-label="Training" aria-current="page"><i class="i i-dumb"></i></a><a class="tab" href="Nutrition.dc.html" aria-label="Nutrition"><i class="i i-bowl"></i></a><a class="tab" href="Messages.dc.html" aria-label="Messages"><i class="i i-chat"></i><span class="bd">1</span></a><a class="tab" href="Profile.dc.html" aria-label="Profile"><i class="i i-user"></i></a></nav>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

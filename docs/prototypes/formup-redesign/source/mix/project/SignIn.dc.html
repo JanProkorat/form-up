@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="padding-top:88px;gap:16px">
+  <svg width="54" height="48" viewBox="0 0 72 64" role="img" aria-label="Form Up logo"><rect x="14" y="4" width="50" height="16" rx="8" fill="#8E1F18"></rect><circle cx="12" cy="12" r="11" fill="#8E1F18"></circle><path d="M7 12.5l3.5 3.5L17.5 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><rect x="14" y="26" width="38" height="16" rx="8" fill="#D2342A"></rect><circle cx="12" cy="34" r="11" fill="#D2342A"></circle><circle cx="12" cy="55" r="7" fill="none" stroke="#F4A08A" stroke-width="4.5"></circle></svg>
+  <div class="h1">Sign in</div>
+  <div class="fl"><label for="em">Email</label><div class="in"><input id="em" type="email" value="eva.s@example.com"></div></div>
+  <div class="fl"><label for="pw">Password</label><div class="in"><input id="pw" type="password" value="password1"><button type="button" class="link" style="background:none;border:0;padding:0">Show</button></div></div>
+  <a class="link" href="#" style="align-self:flex-end;font-size:14px">Forgot password?</a>
+  <a class="pb full" href="Main.dc.html">Sign in</a>
+  <div class="row8" style="color:var(--mu);font-size:13px"><span style="flex:1;height:1px;background:var(--line)"></span>or<span style="flex:1;height:1px;background:var(--line)"></span></div>
+  <button class="pb full ghost" type="button">Continue with Apple</button>
+  <button class="pb full ghost" type="button">Continue with Google</button>
+  <div class="p" style="text-align:center;margin-top:auto">New here? <a class="link" href="Register.dc.html">Create account</a></div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

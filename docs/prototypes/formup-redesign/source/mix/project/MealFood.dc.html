@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Food in a meal</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="img" role="img" aria-label="Apple photo" style="position:absolute;left:0;right:0;top:0;height:300px;border-radius:0;background:var(--gT)"><i class="i i-bowl" style="width:56px;height:56px;color:var(--green)"></i></div>
+<div style="position:absolute;left:16px;right:16px;top:60px" class="bar"><a class="ib" href="Meal.dc.html" aria-label="Back to Lunch"><i class="i i-back"></i></a></div>
+<div class="scr full" style="top:272px;padding-top:0;background:var(--bg);border-radius:28px 28px 0 0;gap:12px">
+  <div style="padding:22px 4px 0">
+    <span class="row8" style="gap:10px"><span class="dc g sm"><i class="i i-bowl"></i></span><span class="dk2">Lunch · in your plan</span></span>
+    <div class="dl" style="font-size:42px;margin-top:12px">Apple</div>
+  </div>
+  <div class="dr" style="justify-content:space-between;padding:0 20px">
+    <span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:44px">1</span><span class="unit">pc · 180 g</span></span>
+    <span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:44px">94</span><span class="unit">kcal</span></span>
+  </div>
+  <div class="mrow" style="padding:0 4px"><span><span class="mb mb-p" aria-label="Protein">P</span><span class="bignum" style="font-size:20px">0 g</span></span><span><span class="mb mb-c" aria-label="Carbs">C</span><span class="bignum" style="font-size:20px">25 g</span></span><span><span class="mb mb-f" aria-label="Fat">F</span><span class="bignum" style="font-size:20px">0 g</span></span><span><span class="mb mb-fi" aria-label="Fiber">Fb</span><span class="bignum" style="font-size:20px">4 g</span></span></div>
+  <div class="facts" aria-label="Diet and allergens">
+    <div class="tags"><span class="tg k d-vegan">Vegan</span><span class="tg k d-vegetarian">Vegetarian</span><span class="tg k d-glutenfree">Gluten-free</span><span class="tg k d-dairyfree">Dairy-free</span></div>
+    <div class="alg"><b>Allergens</b><span class="none">None</span></div>
+  </div>
+  <div class="note" aria-label="Note from Jana on this item"><i class="i i-chat"></i><p><b>Jana's note</b>Any fruit you have at home works.</p></div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

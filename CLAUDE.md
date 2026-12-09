@@ -188,9 +188,10 @@ src/
 ## Mobile App (`/mobile`)
 
 Client app (iOS + Android), restarted from a fresh `create-expo-app`
-project in #1160 for the Form Up redesign; screens are built against the
-`Glass*` (client) and `Coach*` (coach) boards. The old app is in git
-history before #1160.
+project in #1160 for the Form Up redesign; client screens are built against
+the Mix canvas boards (unprefixed names such as `Main`, `Payments`; since
+#2566) and coach screens against the `Coach*` boards. The `Glass*` client
+boards are superseded. The old app is in git history before #1160.
 
 ### Structure
 

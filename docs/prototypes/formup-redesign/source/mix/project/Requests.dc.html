@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Requests</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="ptop"><a class="ib" href="Profile.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">To do</span><span class="bignum" style="font-size:36px;color:var(--done)">4</span></div>
+  <a class="dr" href="Payments.dc.html" style="box-shadow:inset 0 0 0 2px var(--done);border-color:transparent"><span class="ico"><i class="i i-qr"></i></span><span style="flex:1;min-width:0"><span class="dl" style="font-size:24px;display:block">Payment</span><span class="dk2" style="color:var(--done)">Overdue · Martin</span></span><span class="pb">Pay</span></a>
+  <a class="dr" href="QuestionnaireIntro.dc.html"><span class="ico o"><i class="i i-form"></i></span><span style="flex:1;min-width:0"><span class="dl" style="font-size:24px;display:block">Check-in</span><span class="dk2">Martin · by Sun</span></span><span class="pb">Fill in</span></a>
+  <a class="dr" href="PhotoRequest.dc.html"><span class="ico o"><i class="i i-photo"></i></span><span style="flex:1;min-width:0"><span class="dl" style="font-size:24px;display:block">Photos</span><span class="dk2">Martin · day 3 / 14</span></span><span class="pb">Add</span></a>
+  <a class="dr" href="QuestionnaireIntro.dc.html"><span class="ico g"><i class="i i-form"></i></span><span style="flex:1;min-width:0"><span class="dl" style="font-size:24px;display:block">Eating habits</span><span class="dk2">Jana · 2 / 4</span></span><span class="pb">Go on</span></a>
+  <div class="tl list"><a class="tli" href="#"><span class="dl">Done lately</span><span class="unit">3</span></a></div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

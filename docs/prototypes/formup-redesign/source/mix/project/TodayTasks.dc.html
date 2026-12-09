@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today · to-do row, every kind of task</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.spec{width:390px;border-radius:32px;background:var(--bg);color:var(--ink);padding:20px 16px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 1px rgba(0,0,0,.14),0 20px 40px rgba(0,0,0,.14);font-size:15px;line-height:1.35}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);padding:8px 4px 0}
+.rule{font-size:13px;color:var(--mu);padding:0 4px 4px}
+.tr{min-height:76px}
+.tr .ico,.tr .av{width:48px;height:48px}
+.tr .ico .i{width:24px;height:24px}
+.tr .dl{font-size:24px;display:flex;align-items:center;gap:8px}
+.tr .pb{height:38px;padding:0 14px;font-size:14px}
+.tr.late{box-shadow:inset 0 0 0 2px var(--redI);border-color:transparent}
+</style>
+</helmet>
+<div class="wrap" style="height:1290px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="spec ph {{t.cls}}" style="height:auto">
+  <div class="rule">One task: the row is the task, with its button. Two or more: the counter, which opens Requests. Icon colour = who asked.</div>
+
+  <div class="lbl">1 · Weekly check-in</div>
+  <a class="dr tr" href="Questionnaire.dc.html"><span class="ico o"><i class="i i-form"></i></span><span style="flex:1;min-width:0"><span class="dl">Check-in</span><span class="s">Martin · by Sun</span></span><span class="pb">Fill in</span></a>
+
+  <div class="lbl">2 · Form from a coach</div>
+  <a class="dr tr" href="Questionnaire.dc.html"><span class="ico g"><i class="i i-form"></i></span><span style="flex:1;min-width:0"><span class="dl">Form for Jana</span><span class="s">12 questions · 5 min</span></span><span class="pb">Start</span></a>
+
+  <div class="lbl">3 · Photos every day</div>
+  <a class="dr tr" href="PhotoRequest.dc.html"><span class="ico o"><i class="i i-photo"></i></span><span style="flex:1;min-width:0"><span class="dl">Photos · day 3</span><span class="s">of 14 · none yet today</span></span><span class="pb">Add</span></a>
+
+  <div class="lbl">4 · Photos once</div>
+  <a class="dr tr" href="PhotoRequest.dc.html"><span class="ico o"><i class="i i-cam"></i></span><span style="flex:1;min-width:0"><span class="dl">Start photos</span><span class="s">Martin · front and side</span></span><span class="pb">Add</span></a>
+
+  <div class="lbl">5 · Payment due</div>
+  <a class="dr tr" href="Payments.dc.html"><span class="ico o"><i class="i i-qr"></i></span><span style="flex:1;min-width:0"><span class="dl">Pay Martin</span><span class="s">by 5 Oct</span></span><span class="pb">Pay</span></a>
+
+  <div class="lbl">6 · Payment overdue</div>
+  <a class="dr tr late" href="Payments.dc.html"><span class="ico o"><i class="i i-qr"></i></span><span style="flex:1;min-width:0"><span class="dl">Pay Martin <span class="pl r" style="height:22px;font-size:11px;font-family:'Outfit',sans-serif;font-style:normal">Overdue</span></span><span class="s">3 days late</span></span><span class="pb">Pay</span></a>
+
+  <div class="lbl">7 · Invite from a coach</div>
+  <a class="dr tr" href="Invite.dc.html"><span class="av o">MK</span><span style="flex:1;min-width:0"><span class="dl">Invite</span><span class="s">Martin · trainer · 5 days left</span></span><span class="pb">View</span></a>
+
+  <div class="lbl">8 · Package proposal</div>
+  <a class="dr tr" href="Invite.dc.html"><span class="av g">JK</span><span style="flex:1;min-width:0"><span class="dl">New package</span><span class="s">Jana · online coaching</span></span><span class="pb">View</span></a>
+
+  <div class="lbl">9 · Weekly weight</div>
+  <a class="dr tr" href="Measurements.dc.html"><span class="ico"><i class="i i-scale"></i></span><span style="flex:1;min-width:0"><span class="dl">Weight</span><span class="s">not logged this week</span></span><span class="pb">Log</span></a>
+
+  <div class="lbl">10 · Two or more tasks</div>
+  <a class="dr tr" href="Requests.dc.html"><span style="display:flex;align-items:baseline;gap:6px;flex:none"><span class="bignum" style="font-size:52px;color:var(--done)">3</span><span class="unit">to do</span></span><span style="flex:1;min-width:0"><span class="dl">Check-in · Sun</span><span class="s">+ Photos · day 3, Pay Martin</span></span><i class="i i-chev mu"></i></a>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":1290}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

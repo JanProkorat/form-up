@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notifications sheet</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr">
+  <div class="top"><div class="h1">Today</div></div>
+</div>
+<a class="scrim" href="Main.dc.html" aria-label="Close notifications"></a>
+<div class="sheet" style="height:633px;box-sizing:border-box">
+  <div class="grab"></div>
+  <div class="bar"><div class="h2">Notifications</div><a class="ib" href="Main.dc.html" aria-label="Close"><i class="i i-x"></i></a></div>
+  <div class="bar"><span class="cnt">Today</span><button class="link" type="button" style="background:none;border:0;padding:0">Mark all read</button></div>
+  <div class="c" style="background:var(--bg)">
+    <a class="rw f" href="Questionnaire.dc.html"><span class="ico"><i class="i i-form"></i></span><span class="g1"><span class="t">Your weekly check-in is open</span><br><span class="s">Martin · 8:00</span></span><span class="dot"></span></a>
+    <a class="rw" href="Plans.dc.html"><span class="ico"><i class="i i-bowl"></i></span><span class="g1"><span class="t">Jana published week 9</span><br><span class="s">Nutrition plan · 7:40</span></span><span class="dot"></span></a>
+  </div>
+  <span class="cnt">Earlier</span>
+  <div class="c" style="background:var(--bg)">
+    <a class="rw f" href="Payments.dc.html"><span class="ico"><i class="i i-qr"></i></span><span class="g1"><span class="t">Martin confirmed your payment</span><br><span class="s">Tue</span></span></a>
+    <a class="rw" href="Chat.dc.html"><span class="ico"><i class="i i-user"></i></span><span class="g1"><span class="t">Jana accepted your request</span><br><span class="s">Mon</span></span></a>
+    <a class="rw" href="Invite.dc.html"><span class="ico"><i class="i i-flag"></i></span><span class="g1"><span class="t">Petra sent you an invite</span><br><span class="s">Mon</span></span></a>
+  </div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · share my history</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" aria-hidden="true" style="gap:10px">
+  <div class="ptop"><a class="ib" href="Profile.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Settings</span></div>
+  <div class="blk-tl" style="padding:2px 4px 0">Account</div>
+  <div class="tl list">
+    <div class="tli"><span class="ico"><i class="i i-mail"></i></span><span class="dl" style="font-size:20px">Email</span><span class="unit">eva@example.com</span></div>
+    <a class="tli lk" href="ChangePassword.dc.html"><span class="ico"><i class="i i-lock"></i></span><span class="dl" style="font-size:20px">Password</span><i class="i i-chev" style="width:18px;height:18px;flex:none;color:var(--mu)"></i></a>
+  </div>
+  <div class="blk-tl" style="padding:2px 4px 0">Preferences</div>
+  <div class="tl list">
+    <a class="tli lk" href="SettingsLanguage.dc.html"><span class="ico"><i class="i i-flag"></i></span><span class="dl" style="font-size:20px">Language</span><span class="unit">Čeština</span><i class="i i-chev" style="width:18px;height:18px;flex:none;color:var(--mu)"></i></a>
+    <a class="tli lk" href="SettingsAppearance.dc.html"><span class="ico"><i class="i i-star"></i></span><span class="dl" style="font-size:20px">Appearance</span><span class="unit">Automatic</span><i class="i i-chev" style="width:18px;height:18px;flex:none;color:var(--mu)"></i></a>
+  </div>
+  <div class="blk-tl" style="padding:2px 4px 0">Notifications</div>
+  <div class="tl list">
+    <div class="tli"><span class="ico"><i class="i i-bell"></i></span><span class="dl" style="font-size:20px">Messages</span><span class="sw" role="switch" aria-checked="true" aria-label="Notify about new messages"></span></div>
+  </div>
+  <div class="blk-tl" style="padding:2px 4px 0">Privacy</div>
+  <div class="tl list">
+    <a class="tli two lk" href="SettingsShareHistory.dc.html"><span class="ico"><i class="i i-share"></i></span><span class="txt"><span class="dl" style="font-size:20px">History shared with coaches</span><span class="nt">Jana</span></span><i class="i i-chev" style="width:18px;height:18px;flex:none;color:var(--mu)"></i></a>
+  </div>
+  <div class="tl list" style="margin-top:6px">
+    <a class="tli" href="SignIn.dc.html" style="color:inherit"><span class="ico"><i class="i i-off"></i></span><span class="dl" style="font-size:20px">Log out</span></a>
+    <a class="tli" href="SettingsDelete.dc.html" style="color:var(--redI)"><span class="ico"><i class="i i-x"></i></span><span class="dl" style="font-size:20px;color:var(--redI)">Delete account</span></a>
+  </div>
+</div>
+<div class="scrim"></div>
+<div class="sheet" role="dialog" aria-label="Share my history">
+  <div class="grab"></div>
+  <div class="bar"><span class="dl" style="font-size:30px">Share my history</span><a class="ib" href="Settings.dc.html" aria-label="Close"><i class="i i-x"></i></a></div>
+  <span class="s" style="padding:0 4px">Your coach sees your measurements, logs, records and photos from before you started working together. Plans from other coaches are never shared.</span>
+  <div class="bar" style="gap:12px;padding:4px 4px"><span class="av g" style="width:40px;height:40px;font-size:14px;flex:none">JK</span><span style="flex:1;min-width:0"><span class="dl" style="font-size:20px;display:block">Jana</span><span class="s">Nutritionist</span></span><span class="sw" role="switch" aria-checked="true" aria-label="Share my history with Jana"></span></div>
+  <div class="bar" style="gap:12px;padding:4px 4px"><span class="av o" style="width:40px;height:40px;font-size:14px;flex:none">MK</span><span style="flex:1;min-width:0"><span class="dl" style="font-size:20px;display:block">Martin</span><span class="s">Trainer</span></span><span class="sw off" role="switch" aria-checked="false" aria-label="Share my history with Martin"></span></div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

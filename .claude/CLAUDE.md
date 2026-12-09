@@ -91,24 +91,28 @@ each with one page per module:
 | App | Canvas | Boards |
 |---|---|---|
 | Web portal (and emails) | <https://claude.ai/artifact/5GDTsJDGYJ9RevCTva3ciK> | `Page*`, `Email*` |
-| Client app | <https://claude.ai/artifact/KMXvDF1KzZuqkq6LAsTDr9> | `Glass*` |
+| Client app (Mix) | <https://claude.ai/artifact/FVRaXZNeAQx3b2wKPB4NNA> | unprefixed (`Main`, `Payments`, …) |
 | Coach app | <https://claude.ai/artifact/9ePcFr5gAj5uqzPHzqzXyR> | `Coach*` |
 
 Every design check, design review and UI test compares against them — light
-**and** dark — unless the user says otherwise for that task. The old combined
-canvas (`HFzM8WqykBxJvkLdiqU85h`) is frozen; do not use it.
+**and** dark — unless the user says otherwise for that task. Frozen, do not
+use: the old combined canvas (`HFzM8WqykBxJvkLdiqU85h`) and the Glass client
+canvas (`KMXvDF1KzZuqkq6LAsTDr9`, `Glass*` boards, superseded by Mix on
+2026-12-09, #2566). Mix's "Today · directions" page is exploration, not a
+design to build.
 
 - **Who can read what.** The canvases are private claude.ai artifacts: only the
   main thread can open them (`Artifact` tool, `action: "read"`). Subagents read
   the repo snapshot `docs/prototypes/formup-redesign/` instead (gallery
   `index.html`, one HTML + PNG per board, clickable prototypes in
-  `interactive/` (web), `interactive-client/` and `interactive-coach/`).
+  `interactive/` (web), `interactive-mix/` (client) and `interactive-coach/`).
 - **Matching a screen to a board.** Boards are named after the screen:
   `source/project/Page<Screen>{C,D}.dc.html` for the web portal (`C` light,
-  `D` dark), `Glass<Screen>{Light,Dark}` for the client app,
-  `Coach<Screen>{Light,Dark}` for the coach app. The exported copies are under
-  `web/`, `mobile-light|dark/`, `coach-light|dark/`. Issues and briefs name the
-  board (e.g. `PageTemplateDay`), not a file path.
+  `D` dark), `source/mix/project/<Screen>.dc.html` for the client app (one
+  file holds both themes), `Coach<Screen>{Light,Dark}` for the coach app. The
+  exported copies are under `web/`, `mix-light|dark/`, `coach-light|dark/`.
+  Issues and briefs name the board (e.g. `PageTemplateDay`, `Payments`), not a
+  file path.
 - **Keep the snapshot current.** Its README states the version of each canvas it
   was exported from. Before a design check, the main thread compares those with
   the live canvases; if one is newer, re-export (README "Rebuilding") before
