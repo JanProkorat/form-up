@@ -5,6 +5,7 @@ import { CalendarRange, GripVertical, Loader2, Plus, Search, Timer } from 'lucid
 import { SessionOwnerTab, WorkoutOwnerTab, type SessionTemplateSummaryDto, type TrainingPlanTemplateSummaryDto } from '@/api/generated';
 import { WorkoutRow } from '@/components/training/sessions/editor/SessionLibraryPanel';
 import { LIBRARY_SESSION_DRAG, LIBRARY_TEMPLATE_DRAG } from '@/components/training/templates/editor/template-editor-drag';
+import type { ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
 import { LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
 import { Button } from '@/components/ui/button';
@@ -214,8 +215,8 @@ interface Props {
   onAddWorkout: (workoutId: string) => void;
   /** "+" on a template row: its weeks go onto the first empty week, or after the last one. */
   onAddTemplate: (templateId: string) => void;
-  /** An exercise "+" has no place in the Program view. */
-  onAddExercise: () => void;
+  /** An exercise "+": it has no place in the Program view, the Session view appends it as a block. */
+  onAddExercise: (ref: ExerciseRef) => void;
 }
 
 /** The "Library" tab of the editor: Sessions, Workouts, Exercises and Templates sub-tabs with counts. */

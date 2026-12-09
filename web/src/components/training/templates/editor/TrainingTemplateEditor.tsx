@@ -15,11 +15,11 @@ import TemplateProgramGrid from '@/components/training/templates/editor/Template
 import TemplateWeekMenu from '@/components/training/templates/editor/TemplateWeekMenu';
 import TemplateSessionView from '@/components/training/templates/editor/TemplateSessionView';
 import { planDrop, type DropPlan } from '@/components/training/templates/editor/template-editor-drag';
+import type { SessionViewActions } from '@/components/training/templates/editor/template-session-drag';
 import {
   buildUpdateRequest,
   docFromDetail,
   firstEmptyWeekNumber,
-  locateSession,
   nextFreeDay,
   sessionFromLibrary,
   sessionFromWorkout,
@@ -68,6 +68,8 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [sideTab, setSideTab] = useState<SideTab>('library');
   const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
   const [addingId, setAddingId] = useState<string | null>(null);
+  // Filled by the Session view while it has a session open: library "+" and drops go to it.
+  const sessionActions = useRef<SessionViewActions | null>(null);
 
   const state = useTemplateEditorState(initial, {
     onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error'),
@@ -154,6 +156,16 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
 
   /** Library "+": the session goes on the next free training day. */
   function addToNextFreeDay(kind: 'session' | 'workout', id: string) {
+    if (state.view === 'session' && sessionActions.current) {
+      // In the Session view a library card feeds the open session instead of a new day.
+      if (kind === 'workout') {
+        sessionActions.current.addWorkout(id);
+        return;
+      }
+      if (sessionActions.current.addLibrarySession(id)) {
+        return;
+      }
+    }
     const target = nextFreeDay(state.doc);
     if (!target) {
       useToastStore.getState().addToast(t('trainingTemplates.editor.refused.weekSessions'), 'error');
@@ -215,14 +227,24 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                 onAddSession={(id) => addToNextFreeDay('session', id)}
                 onAddWorkout={(id) => addToNextFreeDay('workout', id)}
                 onAddTemplate={addTemplateWeeks}
-                onAddExercise={() => useToastStore.getState().addToast(t('trainingTemplates.editor.library.exerciseNotHere'), 'error')}
+                onAddExercise={(ref) => {
+                  if (state.view === 'session' && sessionActions.current) {
+                    sessionActions.current.addExercise(ref);
+                    return;
+                  }
+                  useToastStore.getState().addToast(t('trainingTemplates.editor.library.exerciseNotHere'), 'error');
+                }}
               />
             ),
           },
         ]),
   ];
 
-  const selected = state.selectedSessionId ? locateSession(doc, state.selectedSessionId)?.session : undefined;
+  function browse(tab: 'workouts' | 'exercises') {
+    setLibraryTab(tab);
+    setSideTab('library');
+    setPanelOpen(true);
+  }
 
   return (
     <DragDropProvider
@@ -233,6 +255,10 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           return;
         }
         const { source, target } = event.operation;
+        if (state.view === 'session') {
+          sessionActions.current?.drop(source?.data, target?.id);
+          return;
+        }
         const native = event.nativeEvent;
         const alt = native instanceof MouseEvent || native instanceof KeyboardEvent ? native.altKey : altRef.current;
         void runPlan(planDrop(state.doc, source?.data, target?.id, alt || altRef.current));
@@ -311,7 +337,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                 }
               />
             ) : (
-              <TemplateSessionView session={selected} draft={state.draft} />
+              <TemplateSessionView state={state} readOnly={readOnly} actionsRef={sessionActions} onBrowse={browse} />
             )}
           </div>
         </div>

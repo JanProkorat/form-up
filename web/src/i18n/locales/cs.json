@@ -3695,9 +3695,49 @@
         "openSession": "Otevřít {{name}}"
       },
       "sessionView": {
-        "custom": "Nová jednotka · týden {{week}}, {{day}}",
         "none": "Otevřete jednotku z Programu a uvidíte ji tady.",
-        "placeholder": "Zobrazení Jednotka bude brzy k dispozici."
+        "dayLong": {
+          "1": "Pondělí",
+          "2": "Úterý",
+          "3": "Středa",
+          "4": "Čtvrtek",
+          "5": "Pátek",
+          "6": "Sobota",
+          "7": "Neděle"
+        },
+        "restDay": "Den volna",
+        "goToDay": "Týden {{week}}, {{day}}",
+        "earlier": "Dřívější týdny",
+        "later": "Pozdější týdny",
+        "addSession": "Přidat jednotku",
+        "newSession": "Nová jednotka",
+        "newSessionCrumb": "nová jednotka",
+        "dayWeek": "{{day}} · týden {{week}}",
+        "name": "Název jednotky",
+        "namePlaceholder": "např. Páteční kondice",
+        "nameRequired": "Zadejte název jednotky.",
+        "nameFirst": "Nejdřív pojmenujte jednotku, pak přidejte její první blok.",
+        "emptyTitle": "Přetáhněte sem tréninky nebo cviky",
+        "emptyBody": "Každý se stane blokem (A, B, C) v pořadí, v jakém je klient cvičí. Nebo stiskněte + u karty v knihovně. Uložená jednotka přetažená sem nahradí tuto prázdnou.",
+        "note": "Poznámka k jednotce",
+        "notePlaceholder": "Přidejte poznámku k této jednotce…",
+        "copy": {
+          "button": "Kopírovat do dalších týdnů",
+          "title": "Kopírovat do dalších týdnů",
+          "description": "Zkopíruje „{{name}}“ na stejný den ({{day}}) každého vybraného týdne.",
+          "noWeeks": "Tato šablona zatím nemá další týdny.",
+          "weeks": "Týdny",
+          "all": "Všechny týdny",
+          "none": "Žádný",
+          "cancel": "Zrušit",
+          "confirm": "Kopírovat",
+          "done": "Jednotka byla zkopírována do vybraných týdnů."
+        },
+        "saveToMine": {
+          "button": "Uložit do mých jednotek",
+          "done": "Jednotka „{{name}}“ je uložena do vašich jednotek.",
+          "failed": "Jednotku se nepodařilo uložit do knihovny."
+        }
       },
       "refused": {
         "weeks": "Šablona může mít nejvýše 52 týdnů.",
