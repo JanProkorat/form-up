@@ -45,7 +45,7 @@ export function session(sessionId: string, name: string, order: number, workouts
     order,
     workouts: Array.from({ length: workouts }, (_, index) => ({
       workoutId: `${sessionId}-w${index}`,
-      order: index,
+      order: index + 1,
       name: `Block ${index + 1}`,
       exercises: [exercise(`${name} ${index}`, 1)],
     })),

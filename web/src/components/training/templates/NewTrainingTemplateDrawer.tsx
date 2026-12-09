@@ -104,9 +104,10 @@ function NewTrainingTemplateForm({ create, pending, onCancel, onCreated }: FormP
     setValue('trainingDays', next, { shouldDirty: true });
   }
 
-  // Client validation is the only message an invalid form shows; the first failed field names it.
-  const clientMessage = errors.name?.message ?? errors.description?.message;
-  const bannerError = clientMessage ? t(clientMessage) : serverError;
+  // The name error shows under the field; the description error (and server failures) go to the banner.
+  const nameMessage = errors.name?.message;
+  const descriptionMessage = errors.description?.message;
+  const bannerError = descriptionMessage ? t(descriptionMessage) : serverError;
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
@@ -119,9 +120,15 @@ function NewTrainingTemplateForm({ create, pending, onCancel, onCreated }: FormP
             id="training-template-name"
             {...register('name')}
             aria-invalid={Boolean(errors.name)}
+            aria-describedby={nameMessage ? 'training-template-name-error' : undefined}
             placeholder={t('trainingTemplates.new.namePlaceholder')}
             className="h-10 text-copy"
           />
+          {nameMessage ? (
+            <p id="training-template-name-error" className="text-body text-destructive">
+              {t(nameMessage)}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-1.5">

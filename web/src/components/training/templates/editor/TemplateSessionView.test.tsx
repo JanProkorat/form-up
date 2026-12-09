@@ -114,7 +114,7 @@ describe('Training template editor: Session view', () => {
     const created = api.updates[0]?.weeks[0]?.days?.[2]?.sessions?.[0];
     expect(created).toMatchObject({ name: 'Friday conditioning', order: 1, workouts: [] });
     expect(created?.standaloneExercises).toHaveLength(1);
-    expect(created?.standaloneExercises?.[0]).toMatchObject({ exerciseExternalId: exerciseSummary().exerciseId, order: 0 });
+    expect(created?.standaloneExercises?.[0]).toMatchObject({ exerciseExternalId: exerciseSummary().exerciseId, order: 1 });
 
     // Undo removes the committed session: the view cannot show it any more and goes back to the Program grid.
     await user.click(screen.getByRole('button', { name: 'Undo' }));

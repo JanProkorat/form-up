@@ -107,8 +107,8 @@ describe('drop outcomes', () => {
     });
     expect(copy.sourceSessionTemplateId).toBe('c0000000-0000-4000-8000-000000000001');
     expect(copy.workouts?.[0]?.workoutId).not.toBe('w-lib');
-    expect(copy.workouts?.map((workout) => workout.order)).toEqual([0]);
-    expect(copy.standaloneExercises?.map((item) => item.order)).toEqual([1]);
+    expect(copy.workouts?.map((workout) => workout.order)).toEqual([1]);
+    expect(copy.standaloneExercises?.map((item) => item.order)).toEqual([2]);
     expect(copy.workouts?.[0]?.exercises?.[0]).toMatchObject({ slots: undefined, supersetGroup: undefined, goal: undefined });
 
     const next = ok(addSession(doc(), 2, 3, copy));
@@ -116,11 +116,31 @@ describe('drop outcomes', () => {
     expect(dayOf(next.weeks[1]!, 3)?.sessions?.[0]).toMatchObject({ order: 1, sourceSessionTemplateId: 'c0000000-0000-4000-8000-000000000001' });
   });
 
+  it('numbers the blocks of a library session 1..N when a standalone exercise comes first', () => {
+    const copy = sessionFromLibrary({
+      templateId: 'c0000000-0000-4000-8000-000000000002',
+      name: 'Exercise first',
+      workouts: [{ workoutId: 'w-lib', order: 2, name: 'Strength', exercises: [exercise('Bench', 1)] }],
+      standaloneExercises: [{ ...exercise('Plank', 1), order: 1 }, { ...exercise('Row', 1), order: 3 }],
+    });
+    expect(copy.standaloneExercises?.map((item) => item.order)).toEqual([1, 3]);
+    expect(copy.workouts?.map((workout) => workout.order)).toEqual([2]);
+    const orders = [...(copy.workouts ?? []), ...(copy.standaloneExercises ?? [])].map((block) => block.order).sort();
+    expect(orders).toEqual([1, 2, 3]);
+  });
+
+  it('numbers a block added to an empty session 1', () => {
+    const empty: TrainingSession = { sessionId: 'empty', name: 'Empty', order: 1, workouts: [], standaloneExercises: [] };
+    const base = ok(addSession(doc(), 1, 4, empty));
+    const next = ok(addWorkoutToSession(base, 'empty', workoutFromLibrary(LIBRARY_WORKOUT)));
+    expect(locateSession(next, 'empty')?.session.workouts?.map((workout) => workout.order)).toEqual([1]);
+  });
+
   it('starts a new session from a workout dropped on the empty part of a day, as block A', () => {
     const created = sessionFromWorkout(LIBRARY_WORKOUT);
     expect(created.name).toBe('Conditioning');
     expect(created.workouts).toHaveLength(1);
-    expect(created.workouts?.[0]).toMatchObject({ order: 0, name: 'Conditioning', format: WorkoutFormat.AMRAP, formatConfig: { timeCapSeconds: 720 } });
+    expect(created.workouts?.[0]).toMatchObject({ order: 1, name: 'Conditioning', format: WorkoutFormat.AMRAP, formatConfig: { timeCapSeconds: 720 } });
     // Slots, supersets and goals are refused on a session.
     expect(created.workouts?.[0]?.exercises?.[0]).toMatchObject({ slots: undefined, supersetGroup: undefined, goal: undefined });
     const next = ok(addSession(doc(), 2, 5, created));
@@ -131,7 +151,7 @@ describe('drop outcomes', () => {
     const next = ok(addWorkoutToSession(doc(), 's-full', workoutFromLibrary(LIBRARY_WORKOUT)));
     const updated = locateSession(next, 's-full')?.session;
     expect(updated?.workouts?.map((workout) => workout.name)).toEqual(['Block 1', 'Block 2', 'Conditioning']);
-    expect(updated?.workouts?.map((workout) => workout.order)).toEqual([0, 1, 2]);
+    expect(updated?.workouts?.map((workout) => workout.order)).toEqual([1, 2, 3]);
   });
 
   it('moves a chip to another day and renumbers both days', () => {
@@ -261,7 +281,7 @@ describe('buildUpdateRequest', () => {
     expect(request.weeks[0]?.days).toHaveLength(7);
     const sent = request.weeks[0]?.days?.[0]?.sessions?.[0];
     expect(sent).toMatchObject({ sessionId: 's1', sourceSessionTemplateId: 'lib-9' });
-    expect(sent?.workouts?.[0]).toMatchObject({ workoutId: 's1-w0', order: 0 });
+    expect(sent?.workouts?.[0]).toMatchObject({ workoutId: 's1-w0', order: 1 });
     expect(sent?.workouts?.[0]?.exercises?.[0]).toMatchObject({ exerciseId: 'i-One 0', exerciseExternalId: 'e-One 0' });
     expect(JSON.stringify(request)).not.toContain('allExercises');
   });
@@ -310,7 +330,7 @@ describe('validateDoc', () => {
     const clash = session('c', 'Clash', 1, 2);
     expect(keys(withSession({ ...clash, workouts: clash.workouts?.map((workout) => ({ ...workout, order: 1 })) }))).toContain('sessionOrder');
     // One sequence across workouts and standalone exercises.
-    expect(keys(withSession({ ...session('c2', 'Mixed', 1), standaloneExercises: [{ ...exercise('Plank', 0) }] }))).toContain('sessionOrder');
+    expect(keys(withSession({ ...session('c2', 'Mixed', 1), standaloneExercises: [{ ...exercise('Plank', 1) }] }))).toContain('sessionOrder');
   });
 
   it('refuses more than 14 workouts in a session and 30 exercises in a workout', () => {

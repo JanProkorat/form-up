@@ -267,7 +267,7 @@ function cloneWorkout(workout: TrainingWorkout, order: number): TrainingWorkout 
 }
 
 /** A workout block (fresh ids) from a library workout. */
-export function workoutFromLibrary(workout: WorkoutTemplateResponse, order = 0): TrainingWorkout {
+export function workoutFromLibrary(workout: WorkoutTemplateResponse, order = 1): TrainingWorkout {
   const format = toWorkoutFormat(workout.defaultFormat);
   return cloneWorkout(
     {
@@ -287,7 +287,7 @@ export function sessionFromWorkout(workout: WorkoutTemplateResponse, sessionId: 
     sessionId,
     name: (workout.name ?? '').slice(0, MAX_SESSION_NAME_LENGTH),
     order: 1,
-    workouts: [workoutFromLibrary(workout, 0)],
+    workouts: [workoutFromLibrary(workout, 1)],
     standaloneExercises: [],
   };
 }
@@ -302,9 +302,9 @@ export function sessionFromLibrary(detail: SessionTemplateDetailResponse): Train
   const standaloneExercises: SessionExercise[] = [];
   entries.forEach((entry, index) => {
     if (entry.workout) {
-      workouts.push(cloneWorkout(entry.workout, index));
+      workouts.push(cloneWorkout(entry.workout, index + 1));
     } else if (entry.exercise) {
-      standaloneExercises.push(cloneExercise(entry.exercise, index));
+      standaloneExercises.push(cloneExercise(entry.exercise, index + 1));
     }
   });
   const format = toWorkoutFormat(detail.format);
@@ -335,7 +335,7 @@ export function cloneSession(session: TrainingSession): TrainingSession {
 
 function nextBlockOrder(session: TrainingSession): number {
   const orders = [...(session.workouts ?? []).map((workout) => workout.order ?? 0), ...(session.standaloneExercises ?? []).map((exercise) => exercise.order ?? 0)];
-  return orders.length === 0 ? 0 : Math.max(...orders) + 1;
+  return orders.length === 0 ? 1 : Math.max(...orders) + 1;
 }
 
 // --- Editing -----------------------------------------------------------------------------------------------
