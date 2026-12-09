@@ -3581,7 +3581,122 @@
     "clearFilters": "Zrušit filtry",
     "loadError": "Tréninkové šablony se nepodařilo načíst.",
     "retry": "Zkusit znovu",
-    "editorPlaceholder": "Editor šablon zatím není k dispozici.",
+    "editor": {
+      "back": "Zpět na tréninkové šablony",
+      "loadError": "Tuto šablonu se nepodařilo načíst.",
+      "notFound": {
+        "title": "Šablona nenalezena",
+        "body": "Mohla být smazána, nebo s vámi není sdílená."
+      },
+      "readOnly": "Toto je šablona jiného trenéra. Můžete si ji prohlédnout, ale měnit ji může jen její autor. Zkopírujte si ji ze seznamu do své knihovny a upravte vlastní verzi.",
+      "header": {
+        "untitled": "Šablona bez názvu",
+        "undo": "Zpět",
+        "redo": "Znovu",
+        "save": "Uložit"
+      },
+      "status": {
+        "saving": "Ukládám…",
+        "unsaved": "Neuložené změny",
+        "saved": "Uloženo"
+      },
+      "view": {
+        "label": "Zobrazení editoru",
+        "program": "Program",
+        "session": "Jednotka"
+      },
+      "days": {
+        "1": "Po",
+        "2": "Út",
+        "3": "St",
+        "4": "Čt",
+        "5": "Pá",
+        "6": "So",
+        "7": "Ne"
+      },
+      "panel": {
+        "tabs": "Boční panel",
+        "info": "Info o šabloně",
+        "library": "Knihovna",
+        "collapse": "Sbalit panel",
+        "expand": "Rozbalit panel",
+        "open": "Otevřít {{name}}"
+      },
+      "info": {
+        "placeholder": "Tady se upravuje název šablony, cíl a tréninkové dny."
+      },
+      "library": {
+        "tabs": "Knihovna",
+        "sessions": "Jednotky",
+        "workouts": "Workouty",
+        "exercises": "Cviky",
+        "templates": "Šablony",
+        "searchSessions": "Hledat jednotky…",
+        "searchWorkouts": "Hledat workouty…",
+        "searchTemplates": "Hledat šablony…",
+        "sessionsHint": "Přetáhněte na den, nebo stiskněte + a použije se nejbližší volný den. V jednom dni může být víc jednotek.",
+        "workoutsHint": "Pusťte na den a vznikne nová jednotka s tímto workoutem, nebo na jednotku a přidá se jako další blok.",
+        "exercisesHint": "Cviky patří do workoutu nebo do jednotky. Otevřete jednotku a přidejte je tam.",
+        "templatesHint": "Pusťte na týden a zkopírují se týdny z té šablony.",
+        "emptySessions": "Žádné jednotky.",
+        "emptyTemplates": "Žádné další šablony.",
+        "loadError": "Seznam se nepodařilo načíst.",
+        "drag": "Přetáhnout {{name}} na den",
+        "add": "Přidat {{name}} na nejbližší volný den",
+        "sessionMinutes": "{{count, number}} min",
+        "sessionBlocks_one": "{{count}} blok",
+        "sessionBlocks_few": "{{count}} bloky",
+        "sessionBlocks_many": "{{count}} bloku",
+        "sessionBlocks_other": "{{count}} bloků",
+        "exerciseNotHere": "Cviky nejde přidat na den. Přidejte je do jednotky."
+      },
+      "program": {
+        "label": "Tréninkový program",
+        "week": "Týden {{number}}",
+        "sessions_one": "{{count}} jednotka",
+        "sessions_few": "{{count}} jednotky",
+        "sessions_many": "{{count}} jednotky",
+        "sessions_other": "{{count}} jednotek",
+        "minutes": "{{count, number}} min",
+        "load": "{{count, number}}′",
+        "loadHeader": "Zátěž",
+        "rest": "Volno",
+        "addSession": "Přidat jednotku do týdne {{week}}, {{day}}",
+        "addSessionHint": "Přidat jednotku",
+        "addWeek": "Přidat týden",
+        "chipHint": "Klikněte pro otevření v zobrazení Jednotka · přetažením přesunete · Alt + přetažení kopíruje",
+        "openSession": "Otevřít {{name}}"
+      },
+      "sessionView": {
+        "custom": "Nová jednotka · týden {{week}}, {{day}}",
+        "none": "Otevřete jednotku z Programu a uvidíte ji tady.",
+        "placeholder": "Zobrazení Jednotka bude brzy k dispozici."
+      },
+      "refused": {
+        "weeks": "Šablona může mít nejvýše 52 týdnů.",
+        "weekSessions": "Týden může mít nejvýše 14 jednotek.",
+        "sessionWorkouts": "Jednotka může mít nejvýše 14 workoutů.",
+        "workoutExercises": "Workout může mít nejvýše 30 cviků."
+      },
+      "conflict": {
+        "message": "Tato šablona se mezitím změnila jinde. Vaše úpravy tu zůstaly, ale novější verzi přepsat nejde.",
+        "reload": "Načíst nejnovější verzi"
+      },
+      "errors": {
+        "saveFailed": "Šablonu se nepodařilo uložit. Zkuste to znovu.",
+        "addFailed": "Do šablony se to nepodařilo přidat.",
+        "nameRequired": "Zadejte název šablony.",
+        "weeks": "Šablona musí mít 1 až {{max}} týdnů.",
+        "weekNumbers": "Dva týdny mají stejné číslo.",
+        "days": "Týden {{week}} má zdvojený den.",
+        "weekSessions": "Týden {{week}} má víc než {{max}} jednotek.",
+        "sessionName": "Jednotka v týdnu {{week}} potřebuje název dlouhý nejvýše {{max}} znaků.",
+        "sessionEmpty": "„{{name}}“ v týdnu {{week}} zatím nemá workout ani cvik.",
+        "sessionWorkouts": "„{{name}}“ v týdnu {{week}} má víc než {{max}} workoutů.",
+        "workoutExercises": "Workout v jednotce „{{name}}“ (týden {{week}}) má víc než {{max}} cviků.",
+        "sessionOrder": "„{{name}}“ v týdnu {{week}} má dva bloky na stejném místě."
+      }
+    },
     "filters": {
       "goal": "Cíl",
       "length": "Délka",
@@ -4013,6 +4128,9 @@
     }
   },
   "apiErrors": {
+    "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "Tato šablona se mezitím změnila jinde. Vaše úpravy tu zůstaly — pro pokračování načtěte nejnovější verzi.",
+    "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní šablony.",
+    "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "Tato šablona už neexistuje.",
     "SESSION_TEMPLATE_VERSION_CONFLICT": "Tato jednotka se mezitím změnila jinde. Seznam jsme obnovili — zkuste to znovu.",
     "SESSION_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní jednotky.",
     "SESSION_TEMPLATE_NOT_FOUND": "Tato jednotka už neexistuje.",

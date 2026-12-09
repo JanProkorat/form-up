@@ -28,7 +28,7 @@ interface RowProps {
 }
 
 /** One library workout: the row drags into the block list, "+" adds it at the end. */
-function WorkoutRow({ workout, adding, onAdd }: RowProps) {
+export function WorkoutRow({ workout, adding, onAdd }: RowProps) {
   const { t } = useTranslation();
   const name = workout.name ?? '';
   const id = workout.templateId ?? '';

@@ -1,0 +1,286 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
+import { DragDropProvider } from '@dnd-kit/react';
+import { Info, Layers } from 'lucide-react';
+import type { TrainingPlanTemplateDetailDto } from '@/api/generated';
+import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
+import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
+import { errorCodes } from '@/components/training/sessions/editor/sessionEditorErrors';
+import TemplateEditorHeader from '@/components/training/templates/editor/TemplateEditorHeader';
+import TemplateInfoPanel from '@/components/training/templates/editor/TemplateInfoPanel';
+import TemplateLibraryPanel, { type TemplateLibraryTab } from '@/components/training/templates/editor/TemplateLibraryPanel';
+import TemplateProgramGrid from '@/components/training/templates/editor/TemplateProgramGrid';
+import TemplateSessionView from '@/components/training/templates/editor/TemplateSessionView';
+import { planDrop, type DropPlan } from '@/components/training/templates/editor/template-editor-drag';
+import {
+  buildUpdateRequest,
+  docFromDetail,
+  locateSession,
+  nextFreeDay,
+  sessionFromLibrary,
+  sessionFromWorkout,
+  validateDoc,
+  workoutFromLibrary,
+  type CapReason,
+} from '@/components/training/templates/editor/templateEditorModel';
+import { useTemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
+import { WorkoutLeaveDialog } from '@/components/training/workouts/editor/WorkoutEditorHeader';
+import { Button } from '@/components/ui/button';
+import { sidePanelStartsOpen } from '@/hooks/useSidePanelStartsOpen';
+import {
+  useLibrarySessionLoader,
+  useLibraryWorkoutDetailLoader,
+  useUpdateTrainingTemplate,
+} from '@/hooks/useTrainingTemplatesQueries';
+import { useUnsavedChangesBlocker } from '@/hooks/useUnsavedChangesBlocker';
+import { showApiError } from '@/lib/api-errors';
+import { useToastStore } from '@/stores/toast';
+
+export const VERSION_CONFLICT_CODE = 'TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT';
+
+type SideTab = 'info' | 'library';
+
+const DRAG_SENSORS = [PointerSensor.configure({ activationConstraints: dragActivationConstraints }), KeyboardSensor];
+
+interface Props {
+  template: TrainingPlanTemplateDetailDto;
+  /** Refetches the server copy and remounts the editor on it, dropping the local edits. */
+  onReload: () => void;
+}
+
+/** The editor for one loaded training template. Mounted once per load, so the document is local until it is saved. */
+export default function TrainingTemplateEditor({ template, onReload }: Props) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const templateId = template.templateId ?? '';
+  const readOnly = template.isOwnedByCurrentUser === false;
+
+  const [initial] = useState(() => docFromDetail(template));
+  const [version, setVersion] = useState(template.version ?? 0);
+  const [conflict, setConflict] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(sidePanelStartsOpen);
+  const [sideTab, setSideTab] = useState<SideTab>('library');
+  const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
+  const [addingId, setAddingId] = useState<string | null>(null);
+
+  const state = useTemplateEditorState(initial, {
+    onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error'),
+  });
+  const { doc } = state;
+  const dirty = !readOnly && state.dirty;
+
+  const updateMutation = useUpdateTrainingTemplate();
+  const loadSession = useLibrarySessionLoader();
+  const loadWorkout = useLibraryWorkoutDetailLoader();
+  const { blocker } = useUnsavedChangesBlocker(dirty);
+
+  // Alt is read at drop time: a drag that starts plain and presses Alt before the drop still copies.
+  const altRef = useRef(false);
+  useEffect(() => {
+    function track(event: KeyboardEvent | PointerEvent) {
+      altRef.current = event.altKey;
+    }
+    window.addEventListener('keydown', track);
+    window.addEventListener('keyup', track);
+    window.addEventListener('pointermove', track);
+    return () => {
+      window.removeEventListener('keydown', track);
+      window.removeEventListener('keyup', track);
+      window.removeEventListener('pointermove', track);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!dirty) {
+      return;
+    }
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  async function runPlan(plan: DropPlan) {
+    try {
+      switch (plan.kind) {
+        case 'moveSession':
+          state.moveSession(plan.sessionId, plan.weekNumber, plan.dayOfWeek);
+          return;
+        case 'copySession':
+          state.copySession(plan.sessionId, plan.weekNumber, plan.dayOfWeek);
+          return;
+        case 'addLibrarySession': {
+          setAddingId(plan.templateId);
+          const detail = await loadSession(plan.templateId);
+          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromLibrary(detail));
+          return;
+        }
+        case 'newSessionFromWorkout': {
+          setAddingId(plan.workoutId);
+          const workout = await loadWorkout(plan.workoutId);
+          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromWorkout(workout));
+          return;
+        }
+        case 'appendWorkout': {
+          setAddingId(plan.workoutId);
+          const workout = await loadWorkout(plan.workoutId);
+          state.addWorkoutToSession(plan.sessionId, workoutFromLibrary(workout));
+          return;
+        }
+        case 'none':
+          return;
+      }
+    } catch (error) {
+      showApiError(error, 'trainingTemplates.editor.errors.addFailed');
+    } finally {
+      setAddingId(null);
+    }
+  }
+
+  /** Library "+": the session goes on the next free training day. */
+  function addToNextFreeDay(kind: 'session' | 'workout', id: string) {
+    const target = nextFreeDay(state.doc);
+    if (!target) {
+      useToastStore.getState().addToast(t('trainingTemplates.editor.refused.weekSessions'), 'error');
+      return;
+    }
+    const base = { weekNumber: target.weekNumber, dayOfWeek: target.dayOfWeek };
+    void runPlan(kind === 'session' ? { kind: 'addLibrarySession', templateId: id, ...base } : { kind: 'newSessionFromWorkout', workoutId: id, ...base });
+  }
+
+  async function save() {
+    const issues = validateDoc(doc);
+    if (issues.length > 0) {
+      const first = issues[0];
+      useToastStore.getState().addToast(t(first?.messageKey ?? 'trainingTemplates.editor.errors.saveFailed', first?.params), 'error');
+      return;
+    }
+    const sent = doc;
+    try {
+      const saved = await updateMutation.mutateAsync({ templateId, request: buildUpdateRequest(sent, version) });
+      setVersion(saved.version ?? version + 1);
+      state.markSaved(docFromDetail(saved), sent);
+      setConflict(false);
+    } catch (error) {
+      if (errorCodes(error).includes(VERSION_CONFLICT_CODE)) {
+        setConflict(true);
+        useToastStore.getState().addToast(t(`apiErrors.${VERSION_CONFLICT_CODE}`), 'error');
+        return;
+      }
+      showApiError(error, 'trainingTemplates.editor.errors.saveFailed');
+    }
+  }
+
+  const sideTabs: EditorSideTabDef<SideTab>[] = [
+    {
+      id: 'info',
+      label: t('trainingTemplates.editor.panel.info'),
+      icon: Info,
+      content: <TemplateInfoPanel />,
+    },
+    ...(readOnly
+      ? []
+      : [
+          {
+            id: 'library' as const,
+            label: t('trainingTemplates.editor.panel.library'),
+            icon: Layers,
+            content: (
+              <TemplateLibraryPanel
+                tab={libraryTab}
+                onTabChange={setLibraryTab}
+                templateId={templateId}
+                addingId={addingId}
+                onAddSession={(id) => addToNextFreeDay('session', id)}
+                onAddWorkout={(id) => addToNextFreeDay('workout', id)}
+                onAddExercise={() => useToastStore.getState().addToast(t('trainingTemplates.editor.library.exerciseNotHere'), 'error')}
+              />
+            ),
+          },
+        ]),
+  ];
+
+  const selected = state.selectedSessionId ? locateSession(doc, state.selectedSessionId)?.session : undefined;
+
+  return (
+    <DragDropProvider
+      sensors={DRAG_SENSORS}
+      plugins={(defaults) => defaults.map((plugin) => (plugin === Feedback ? Feedback.configure({ dropAnimation: null }) : plugin))}
+      onDragEnd={(event) => {
+        if (event.canceled || readOnly) {
+          return;
+        }
+        const { source, target } = event.operation;
+        const native = event.nativeEvent;
+        const alt = native instanceof MouseEvent || native instanceof KeyboardEvent ? native.altKey : altRef.current;
+        void runPlan(planDrop(state.doc, source?.data, target?.id, alt || altRef.current));
+      }}
+    >
+      <div className="flex h-full min-h-0">
+        <EditorSidePanel
+          tabs={sideTabs}
+          tab={readOnly ? 'info' : sideTab}
+          onTabChange={setSideTab}
+          open={panelOpen}
+          onOpenChange={setPanelOpen}
+          labels={{
+            tabs: t('trainingTemplates.editor.panel.tabs'),
+            collapse: t('trainingTemplates.editor.panel.collapse'),
+            expand: t('trainingTemplates.editor.panel.expand'),
+            openTab: (name) => t('trainingTemplates.editor.panel.open', { name }),
+          }}
+        />
+
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <TemplateEditorHeader
+            name={doc.name}
+            view={state.view}
+            onViewChange={state.setView}
+            readOnly={readOnly}
+            dirty={dirty}
+            saving={updateMutation.isPending}
+            saveDisabled={conflict}
+            canUndo={state.canUndo}
+            canRedo={state.canRedo}
+            onBack={() => navigate('/training-templates')}
+            onUndo={state.undo}
+            onRedo={state.redo}
+            onSave={() => void save()}
+          />
+
+          <div data-testid="template-editor-scroll" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-6 py-4">
+            {readOnly && (
+              <p role="note" className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
+                {t('trainingTemplates.editor.readOnly')}
+              </p>
+            )}
+            {conflict && (
+              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-body text-destructive">
+                <span className="min-w-0 flex-1">{t('trainingTemplates.editor.conflict.message')}</span>
+                <Button type="button" variant="outline" size="sm" onClick={onReload}>
+                  {t('trainingTemplates.editor.conflict.reload')}
+                </Button>
+              </div>
+            )}
+            {state.view === 'program' ? (
+              <TemplateProgramGrid
+                weeks={state.weeks}
+                trainingDays={doc.trainingDays}
+                readOnly={readOnly}
+                selectedSessionId={state.selectedSessionId}
+                onOpenSession={state.openSession}
+                onAddSession={state.startCustomSession}
+                onAddWeek={() => void state.addWeek()}
+              />
+            ) : (
+              <TemplateSessionView session={selected} draft={state.draft} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <WorkoutLeaveDialog blocker={blocker} />
+    </DragDropProvider>
+  );
+}

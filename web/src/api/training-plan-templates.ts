@@ -9,6 +9,7 @@ import type {
   PrimaryGoal,
   TrainingPlanTemplateDetailDto,
   TrainingPlanTemplateSummaryDto,
+  UpdateTrainingPlanTemplateRequest,
 } from '@/api/generated';
 import api from '@/lib/api';
 
@@ -59,6 +60,14 @@ export async function listTrainingTemplates(params: ListTrainingTemplatesParams)
 /** One training template in full. */
 export async function getTrainingTemplate(templateId: string): Promise<TrainingPlanTemplateDetailDto> {
   return apiClient.getTrainingPlanTemplateEndpoint(templateId);
+}
+
+/** Saves a training template in full: the request replaces its info, training days and every week. */
+export async function updateTrainingTemplate(
+  templateId: string,
+  request: UpdateTrainingPlanTemplateRequest,
+): Promise<TrainingPlanTemplateDetailDto> {
+  return apiClient.updateTrainingPlanTemplateEndpoint(templateId, request);
 }
 
 /** Creates an empty training template (weeks with all seven days, no sessions) owned by the caller. Answers 201. */

@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   Route,
   RouterProvider,
@@ -46,6 +45,7 @@ import IngredientsPage from '@/pages/IngredientsPage';
 import ExercisesPage from '@/pages/ExercisesPage';
 import SessionEditorPage from '@/pages/SessionEditorPage';
 import SessionsPage from '@/pages/SessionsPage';
+import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
 import TrainingTemplatesPage from '@/pages/TrainingTemplatesPage';
 import WorkoutEditorPage from '@/pages/WorkoutEditorPage';
 import WorkoutsPage from '@/pages/WorkoutsPage';
@@ -77,12 +77,6 @@ import { ErrorFallback } from '@/ErrorBoundary';
 function RootErrorElement() {
   const error = useRouteError();
   return <ErrorFallback error={error instanceof Error ? error : null} />;
-}
-
-/** Stands in for the training template editor until its page lands. */
-function TrainingTemplateEditorPlaceholder() {
-  const { t } = useTranslation();
-  return <p className="text-body text-muted-foreground">{t('trainingTemplates.editorPlaceholder')}</p>;
 }
 
 /*
@@ -171,7 +165,6 @@ const router = createBrowserRouter(
             <Route path="/sessions" element={<SessionsPage />} />
             <Route path="/sessions/:templateId" element={<SessionEditorPage />} />
             <Route path="/training-templates" element={<TrainingTemplatesPage />} />
-            <Route path="/training-templates/:templateId" element={<TrainingTemplateEditorPlaceholder />} />
           </Route>
           <Route element={<RoleGuard allowedRoles={['Admin']} />}>
             <Route path="/admin" element={<AdminOverviewPage />} />
@@ -193,6 +186,9 @@ const router = createBrowserRouter(
         {/* Full-bleed workspace: icon-rail sidebar, no main padding (PageTemplateEditor). */}
         <Route element={<AppShell variant="editor" />}>
           <Route path="/forms/:id" element={<FormBuilderPage />} />
+          <Route element={<RoleGuard allowedRoles={['Trainer']} />}>
+            <Route path="/training-templates/:templateId" element={<TrainingTemplateEditorPage />} />
+          </Route>
           <Route element={<RoleGuard allowedRoles={['Nutritionist']} />}>
             <Route path="/plan-templates/:templateId" element={<PlanTemplateEditorPage />} />
             <Route path="/clients/:clientId/nutrition/plans/:planId" element={<ClientPlanEditorPage />} />

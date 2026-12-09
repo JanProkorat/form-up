@@ -1,0 +1,288 @@
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useDraggable } from '@dnd-kit/react';
+import { GripVertical, Loader2, Plus, Search, Timer } from 'lucide-react';
+import { SessionOwnerTab, WorkoutOwnerTab, type SessionTemplateSummaryDto } from '@/api/generated';
+import { WorkoutRow } from '@/components/training/sessions/editor/SessionLibraryPanel';
+import { LIBRARY_SESSION_DRAG } from '@/components/training/templates/editor/template-editor-drag';
+import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
+import { LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useSessions } from '@/hooks/useSessionsQueries';
+import { useTrainingTemplates } from '@/hooks/useTrainingTemplatesQueries';
+import { useWorkouts } from '@/hooks/useWorkoutsQueries';
+import { cn } from '@/lib/utils';
+
+export type TemplateLibraryTab = 'sessions' | 'workouts' | 'exercises' | 'templates';
+
+const PAGE_SIZE = 20;
+
+interface SessionRowProps {
+  session: SessionTemplateSummaryDto;
+  adding: boolean;
+  onAdd: (templateId: string) => void;
+}
+
+/** One library session: the row drags onto a day, "+" puts it on the next free day. */
+function SessionRow({ session, adding, onAdd }: SessionRowProps) {
+  const { t } = useTranslation();
+  const name = session.name ?? '';
+  const id = session.templateId ?? '';
+  const { ref, handleRef, isDragging } = useDraggable({
+    id: `library-session:${id}`,
+    type: LIBRARY_SESSION_DRAG,
+    data: { kind: 'library-session', templateId: id, name },
+    sensors: LIBRARY_SENSORS,
+  });
+  const subline = [
+    t('trainingTemplates.editor.library.sessionMinutes', { count: session.durationMinutes ?? session.computedDurationMinutes ?? 0 }),
+    t('trainingTemplates.editor.library.sessionBlocks', { count: session.blockCount ?? 0 }),
+  ].join(' · ');
+
+  return (
+    <li
+      ref={ref}
+      data-testid="library-session"
+      className={cn('flex items-center gap-2 rounded-xl border border-line bg-card p-2 shadow-panel', isDragging && 'opacity-50')}
+    >
+      <div
+        ref={handleRef}
+        aria-label={t('trainingTemplates.editor.library.drag', { name })}
+        className="flex min-w-0 flex-1 cursor-grab items-center gap-2 active:cursor-grabbing"
+      >
+        <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-training-soft text-training" aria-hidden="true">
+          <Timer className="size-4" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-copy font-semibold text-ink">{name}</span>
+          <span className="truncate text-meta text-muted-foreground">{subline}</span>
+        </span>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        data-no-drag
+        disabled={adding}
+        className="shrink-0 rounded-full"
+        aria-label={t('trainingTemplates.editor.library.add', { name })}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={() => onAdd(id)}
+      >
+        {adding ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}
+      </Button>
+    </li>
+  );
+}
+
+interface ListProps {
+  search: string;
+  onSearch: (value: string) => void;
+  placeholder: string;
+  hint: string;
+  pending: boolean;
+  error: boolean;
+  onRetry: () => void;
+  page: number;
+  totalCount: number;
+  onPage: (page: number) => void;
+  children: ReactNode;
+}
+
+/** The search box, hint, scrolling list and pager every list tab shares. */
+function LibraryList({ search, onSearch, placeholder, hint, pending, error, onRetry, page, totalCount, onPage, children }: ListProps) {
+  const { t } = useTranslation();
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pb-4.5">
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Input
+          type="search"
+          value={search}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className="h-9 pl-9"
+          onChange={(event) => onSearch(event.target.value)}
+        />
+      </div>
+      <p className="text-meta text-muted-foreground">{hint}</p>
+      <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
+        {pending && (
+          <div className="flex flex-col gap-2">
+            {Array.from({ length: 5 }, (_, index) => (
+              <Skeleton key={index} className="h-14 w-full rounded-xl" />
+            ))}
+          </div>
+        )}
+        {error && (
+          <div className="flex flex-col items-start gap-2">
+            <p className="text-body text-muted-foreground">{t('trainingTemplates.editor.library.loadError')}</p>
+            <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+              {t('trainingTemplates.retry')}
+            </Button>
+          </div>
+        )}
+        {!pending && !error && <ul className="flex flex-col gap-2">{children}</ul>}
+      </div>
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between gap-2 text-body text-muted-foreground">
+          <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            {t('workoutsPage.editor.library.previous')}
+          </Button>
+          <span>{t('workoutsPage.editor.library.page', { page, total: totalPages })}</span>
+          <Button type="button" variant="outline" size="sm" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>
+            {t('workoutsPage.editor.library.next')}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface Props {
+  tab: TemplateLibraryTab;
+  onTabChange: (tab: TemplateLibraryTab) => void;
+  /** This template's id, left out of the Templates list. */
+  templateId: string;
+  /** The library session or workout being fetched for a day, if any. */
+  addingId: string | null;
+  onAddSession: (sessionTemplateId: string) => void;
+  onAddWorkout: (workoutId: string) => void;
+  /** An exercise "+" has no place in the Program view. */
+  onAddExercise: () => void;
+}
+
+/** The "Library" tab of the editor: Sessions, Workouts, Exercises and Templates sub-tabs with counts. */
+export default function TemplateLibraryPanel({ tab, onTabChange, templateId, addingId, onAddSession, onAddWorkout, onAddExercise }: Props) {
+  const { t } = useTranslation();
+  const [searchInput, setSearchInput] = useState('');
+  const [page, setPage] = useState(1);
+  const search = useDebouncedValue(searchInput, 300);
+
+  const sessions = useSessions({ search, owner: SessionOwnerTab.All, bodyPart: null, format: null, level: null, time: null, page, pageSize: PAGE_SIZE });
+  const workouts = useWorkouts({ search, owner: WorkoutOwnerTab.All, bodyPart: null, format: null, equipment: null, tags: [], page, pageSize: PAGE_SIZE });
+  const templates = useTrainingTemplates({ search, goal: null, length: null, daysPerWeek: null, inUse: null, page, pageSize: PAGE_SIZE });
+
+  function switchTab(next: TemplateLibraryTab) {
+    setSearchInput('');
+    setPage(1);
+    onTabChange(next);
+  }
+
+  function setSearch(value: string) {
+    setSearchInput(value);
+    setPage(1);
+  }
+
+  // The board shows the four sub-tabs on one line, without counts.
+  const tabs: { id: TemplateLibraryTab; label: string }[] = [
+    { id: 'sessions', label: t('trainingTemplates.editor.library.sessions') },
+    { id: 'workouts', label: t('trainingTemplates.editor.library.workouts') },
+    { id: 'exercises', label: t('trainingTemplates.editor.library.exercises') },
+    { id: 'templates', label: t('trainingTemplates.editor.library.templates') },
+  ];
+
+  const sessionItems = sessions.data?.items ?? [];
+  const workoutItems = workouts.data?.items ?? [];
+  const templateItems = (templates.data?.items ?? []).filter((template) => template.templateId !== templateId);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pt-3">
+      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className="flex gap-1 px-4">
+        {tabs.map(({ id, label }) => {
+          const selected = tab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => switchTab(id)}
+              className={cn(
+                'inline-flex h-9 min-w-0 cursor-pointer shrink-0 items-center rounded-full border px-2 text-copy font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                selected ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-card text-ink hover:bg-muted',
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === 'exercises' && <ExerciseLibraryPanel readOnly={false} onAdd={onAddExercise} hint={t('trainingTemplates.editor.library.exercisesHint')} />}
+
+      {tab === 'sessions' && (
+        <LibraryList
+          search={searchInput}
+          onSearch={setSearch}
+          placeholder={t('trainingTemplates.editor.library.searchSessions')}
+          hint={t('trainingTemplates.editor.library.sessionsHint')}
+          pending={sessions.isPending}
+          error={sessions.isError}
+          onRetry={() => void sessions.refetch()}
+          page={page}
+          totalCount={sessions.data?.totalCount ?? 0}
+          onPage={setPage}
+        >
+          {sessionItems.map((session) => (
+            <SessionRow key={session.templateId} session={session} adding={addingId === session.templateId} onAdd={onAddSession} />
+          ))}
+          {sessionItems.length === 0 && <li className="text-body text-muted-foreground">{t('trainingTemplates.editor.library.emptySessions')}</li>}
+        </LibraryList>
+      )}
+
+      {tab === 'workouts' && (
+        <LibraryList
+          search={searchInput}
+          onSearch={setSearch}
+          placeholder={t('trainingTemplates.editor.library.searchWorkouts')}
+          hint={t('trainingTemplates.editor.library.workoutsHint')}
+          pending={workouts.isPending}
+          error={workouts.isError}
+          onRetry={() => void workouts.refetch()}
+          page={page}
+          totalCount={workouts.data?.totalCount ?? 0}
+          onPage={setPage}
+        >
+          {workoutItems.map((workout) => (
+            <WorkoutRow key={workout.templateId} workout={workout} adding={addingId === workout.templateId} onAdd={onAddWorkout} />
+          ))}
+          {workoutItems.length === 0 && <li className="text-body text-muted-foreground">{t('sessionsPage.editor.library.emptyWorkouts')}</li>}
+        </LibraryList>
+      )}
+
+      {tab === 'templates' && (
+        <LibraryList
+          search={searchInput}
+          onSearch={setSearch}
+          placeholder={t('trainingTemplates.editor.library.searchTemplates')}
+          hint={t('trainingTemplates.editor.library.templatesHint')}
+          pending={templates.isPending}
+          error={templates.isError}
+          onRetry={() => void templates.refetch()}
+          page={page}
+          totalCount={templates.data?.totalCount ?? 0}
+          onPage={setPage}
+        >
+          {templateItems.map((template) => (
+            <li key={template.templateId} data-testid="library-template" className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-line bg-card p-2.5 shadow-panel">
+              <span className="truncate text-copy font-semibold text-ink">{template.name}</span>
+              <span className="truncate text-meta text-muted-foreground">
+                {[
+                  t('trainingTemplates.table.weeks', { count: template.weekCount ?? 0 }),
+                  t('trainingTemplates.table.days', { count: template.daysPerWeek ?? 0 }),
+                ].join(' · ')}
+              </span>
+            </li>
+          ))}
+          {templateItems.length === 0 && <li className="text-body text-muted-foreground">{t('trainingTemplates.editor.library.emptyTemplates')}</li>}
+        </LibraryList>
+      )}
+    </div>
+  );
+}
