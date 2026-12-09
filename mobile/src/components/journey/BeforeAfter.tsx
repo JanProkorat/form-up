@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { ClientPlanSummaryPhoto } from '@/api/generated';
 import { Text } from '@/components/Text';
+import { SectionLabel } from '@/components/ui';
 import { dayLabel, parseTime } from '@/components/journey/format';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -18,6 +19,7 @@ function PhotoTile({ photo, caption }: { photo: ClientPlanSummaryPhoto; caption:
   const theme = useTheme();
   const styles = makeStyles(theme);
   const takenAt = parseTime(photo.takenAt);
+  const date = takenAt !== null ? dayLabel(i18n.language, takenAt) : caption;
   return (
     <View style={styles.tile}>
       <Image
@@ -27,14 +29,9 @@ function PhotoTile({ photo, caption }: { photo: ClientPlanSummaryPhoto; caption:
         accessibilityIgnoresInvertColors
         accessibilityLabel={caption}
       />
-      <View style={styles.caption}>
-        <Text variant="bodyStrong">{caption}</Text>
-        {takenAt !== null ? (
-          <Text variant="bodySmall" color="muted">
-            {dayLabel(i18n.language, takenAt)}
-          </Text>
-        ) : null}
-      </View>
+      <Text variant="mixSectionLabel" style={styles.date}>
+        {date}
+      </Text>
     </View>
   );
 }
@@ -47,10 +44,8 @@ export function BeforeAfter({ first, last }: BeforeAfterProps) {
   const single = first.id !== undefined && first.id === last.id;
 
   return (
-    <View style={styles.card}>
-      <Text variant="subtitle" accessibilityRole="header">
-        {t('journey.summary.beforeAfter')}
-      </Text>
+    <View style={styles.root}>
+      <SectionLabel>{t('journey.summary.beforeAfter')}</SectionLabel>
       <View style={styles.pair}>
         {single ? (
           <PhotoTile photo={first} caption={t('journey.summary.onlyPhoto')} />
@@ -67,30 +62,38 @@ export function BeforeAfter({ first, last }: BeforeAfterProps) {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    card: {
-      gap: theme.spacing.lg,
-      padding: theme.spacing.xl,
-      borderRadius: theme.radii.xxl,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
+    root: {
+      gap: theme.spacing.xs,
     },
     pair: {
       flexDirection: 'row',
-      gap: theme.spacing.md,
+      gap: theme.spacing.sm,
     },
     tile: {
       flex: 1,
       minWidth: 0,
-      gap: theme.spacing.sm,
+      height: theme.sizes.noteRowThumbHeight * 2,
+      borderRadius: theme.radii.mixCard,
+      overflow: 'hidden',
+      backgroundColor: theme.colors.soft,
     },
     photo: {
-      aspectRatio: 1,
-      borderRadius: theme.radii.xl,
-      backgroundColor: theme.colors.field,
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
     },
-    caption: {
-      gap: theme.spacing.hair,
+    date: {
+      position: 'absolute',
+      left: theme.spacing.md,
+      bottom: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.hair,
+      borderRadius: theme.radii.pill,
+      overflow: 'hidden',
+      textTransform: 'uppercase',
+      backgroundColor: theme.colors.act,
+      color: theme.colors.onAct,
     },
   });

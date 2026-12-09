@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next';
 
 import { getErrorStatus } from '@/api/errors';
 import { isPlanId, planKind } from '@/api/plans';
-import { Button } from '@/components/Button';
-import { CoachAvatar } from '@/components/coach/CoachAvatar';
+import { coachInitials } from '@/api/professionals';
 import { BeforeAfter } from '@/components/journey/BeforeAfter';
 import { SummaryTile } from '@/components/journey/SummaryTile';
+import { WeekBars } from '@/components/journey/WeekBars';
 import {
   EMPTY_VALUE,
   changeLabel,
@@ -19,18 +19,17 @@ import {
   weeksBetween,
 } from '@/components/journey/format';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { ListCard } from '@/components/profile/ListCard';
-import { ListRow, RowIcon } from '@/components/profile/ListRow';
+import { PageHeader } from '@/components/profile/PageHeader';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
+import { Button, Card, ListRow } from '@/components/ui';
 import { useClientPlans } from '@/hooks/useClientPlans';
 import { usePlanSummary } from '@/hooks/usePlanSummary';
 import { isOfflineEmpty } from '@/lib/queryState';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-/** Results of one plan: sessions or meals, weight and waist change, and its before and after photos. */
+/** Results of one plan: sessions or meals, weight and waist change, week-by-week meals and its before and after photos. */
 export default function PlanSummaryScreen() {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -59,16 +58,16 @@ export default function PlanSummaryScreen() {
     const notFound = valid && query.isError && getErrorStatus(query.error) === 404;
     return (
       <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap}>
-        <ScreenHeader title="" backLabel={backLabel} onBack={goBack} />
+        <PageHeader title={t('mixProfile.summary.title')} backLabel={backLabel} onBack={goBack} />
         <View style={styles.state}>
           {!valid || query.isPending ? (
-            <ActivityIndicator color={theme.colors.accent} />
+            <ActivityIndicator color={theme.colors.mu} />
           ) : (
             <>
-              <Text variant="heading" accessibilityRole="header" style={styles.centered}>
+              <Text variant="mixH2" accessibilityRole="header" style={styles.centered}>
                 {notFound ? t('journey.summary.notFound.title') : t('journey.summary.error.title')}
               </Text>
-              <Text variant="body" color="muted" style={styles.centered}>
+              <Text variant="mixBody" color="mu" style={styles.centered}>
                 {notFound ? t('journey.summary.notFound.body') : t('journey.summary.error.body')}
               </Text>
               {notFound ? (
@@ -86,14 +85,15 @@ export default function PlanSummaryScreen() {
   const summary = query.data;
   const kind = planKind(summary);
   const training = kind === 'training';
-  const inkColor = training ? 'trainingInk' : 'nutritionInk';
   const start = parseTime(summary.startDate);
   const end = parseTime(summary.endDate);
   const [firstName = '', ...rest] = (summary.coachName ?? '').trim().split(/\s+/);
+  const coachFirstName = firstName;
   const meta = [
-    summary.coachName,
+    coachFirstName,
     start !== null && end !== null ? dayRangeLabel(language, start, end) : null,
     start !== null && end !== null ? t('journey.summary.weeks', { count: weeksBetween(start, end) }) : null,
+    summary.status === 'Active' ? t('journey.summary.activePlan') : t('journey.summary.completedPlan'),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -104,6 +104,7 @@ export default function PlanSummaryScreen() {
   const mealsPercent = plansQuery.data?.find((plan) => plan.planId === summary.planId)?.mealsLoggedPercent;
   const shareDone = hasSessions && total > 0 ? percentLabel(t, language, (done / total) * 100) : null;
   const countFormat = new Intl.NumberFormat(language);
+  const weeks = training ? [] : (summary.weeks ?? []);
 
   const firstTile = training
     ? {
@@ -127,28 +128,23 @@ export default function PlanSummaryScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <ScreenHeader
-        title={summary.planName ?? ''}
-        subtitle={(summary.status === 'Active'
-          ? t('journey.summary.activePlan')
-          : t('journey.summary.completedPlan')
-        ).toUpperCase()}
-        subtitleColor={inkColor}
-        backLabel={backLabel}
-        onBack={goBack}
-      />
+      <PageHeader title={summary.planName ?? ''} backLabel={backLabel} onBack={goBack} />
 
       {summary.coachName || meta ? (
         <View style={styles.meta}>
           {summary.coachName ? (
-            <CoachAvatar
-              coach={{ firstName, lastName: rest.join(' ') }}
-              size={theme.sizes.chatAvatar}
-              initialsVariant="captionStrong"
-            />
+            <View
+              style={[styles.avatar, { backgroundColor: training ? theme.colors.oT : theme.colors.gT }]}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Text variant="mixButtonSmall" style={{ color: training ? theme.colors.oI : theme.colors.gI }}>
+                {coachInitials({ firstName, lastName: rest.join(' ') })}
+              </Text>
+            </View>
           ) : null}
           {meta ? (
-            <Text variant="body" color="muted" style={styles.metaText}>
+            <Text variant="mixSub" color="mu" style={styles.metaText}>
               {meta}
             </Text>
           ) : null}
@@ -169,19 +165,36 @@ export default function PlanSummaryScreen() {
         />
       </View>
 
+      {weeks.length > 0 ? (
+        <Card padded>
+          <View style={styles.weekCard}>
+            <View style={styles.weekHead}>
+              <Text variant="mixSectionLabel" color="mu" style={styles.upper}>
+                {t('mixProfile.summary.weekByWeek')}
+              </Text>
+              <Text variant="mixSub" color="mu">
+                {t('mixProfile.summary.mealsEaten')}
+              </Text>
+            </View>
+            <WeekBars weeks={weeks} />
+          </View>
+        </Card>
+      ) : null}
+
       {summary.firstPhoto && summary.lastPhoto ? (
         <BeforeAfter first={summary.firstPhoto} last={summary.lastPhoto} />
       ) : null}
 
       {training && hasSessions ? (
-        <ListCard>
+        <Card>
           {/* The session list is built with the Training module; until then the row is shown, inert. */}
           <ListRow
-            leading={<RowIcon symbol="list.bullet" tone="neutral" />}
-            label={t('journey.summary.allSessions')}
+            icon="list.bullet"
+            iconTone="training"
+            title={t('journey.summary.allSessions')}
             value={countFormat.format(done)}
           />
-        </ListCard>
+        </Card>
       ) : null}
     </Screen>
   );
@@ -190,7 +203,7 @@ export default function PlanSummaryScreen() {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     content: {
-      gap: theme.spacing.lg,
+      gap: theme.spacing.md,
     },
     state: {
       flex: 1,
@@ -204,12 +217,31 @@ const makeStyles = (theme: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.xxs,
+    },
+    avatar: {
+      width: theme.sizes.chatAvatar + theme.spacing.xxs,
+      height: theme.sizes.chatAvatar + theme.spacing.xxs,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     metaText: {
       flex: 1,
     },
     tiles: {
       flexDirection: 'row',
-      gap: theme.spacing.md,
+      gap: theme.spacing.xs,
+    },
+    weekCard: {
+      gap: theme.spacing.sm,
+    },
+    weekHead: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    upper: {
+      textTransform: 'uppercase',
     },
   });

@@ -11,16 +11,15 @@ import {
   changeLabel,
   domainOf,
   fromToLabel,
-  journeyRangeLabel,
   parseTime,
   planWindow,
 } from '@/components/journey/format';
 import type { PlanBand, SeriesPoint, Unit } from '@/components/journey/format';
-import { Segmented } from '@/components/onboarding/Segmented';
-import type { SegmentOption } from '@/components/onboarding/Segmented';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { PageHeader } from '@/components/profile/PageHeader';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
+import { Card, SegmentedControl } from '@/components/ui';
 import { useClientPlans } from '@/hooks/useClientPlans';
 import { useJourneyPhotos } from '@/hooks/useJourneyPhotos';
 import { useJourneySeries } from '@/hooks/useJourneySeries';
@@ -96,7 +95,7 @@ export default function JourneyScreen() {
   const unit = UNITS[metric];
   const photoDates = photosQuery.data ?? [];
 
-  const options: SegmentOption<Tab>[] = [
+  const options: { value: Tab; label: string }[] = [
     { value: 'weight', label: t('journey.tabs.weight') },
     { value: 'waist', label: t('journey.tabs.waist') },
     { value: 'photos', label: t('journey.tabs.photos') },
@@ -110,18 +109,6 @@ export default function JourneyScreen() {
     setMetric(tab);
   };
 
-  const legend: { key: string; label: string; color: string; ring?: boolean }[] = [
-    ...(bands.some((band) => band.kind === 'training')
-      ? [{ key: 'training', label: t('journey.legend.training'), color: theme.colors.training }]
-      : []),
-    ...(bands.some((band) => band.kind === 'nutrition')
-      ? [{ key: 'nutrition', label: t('journey.legend.nutrition'), color: theme.colors.nutrition }]
-      : []),
-    ...(photoDates.length > 0
-      ? [{ key: 'photos', label: t('journey.legend.photos'), color: theme.colors.accent, ring: true }]
-      : []),
-  ];
-
   return (
     <Screen
       scroll
@@ -130,24 +117,15 @@ export default function JourneyScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <ScreenHeader
-        title={t('journey.title')}
-        subtitle={domain ? journeyRangeLabel(language, domain.start, domain.end) : undefined}
-        backLabel={t('onboarding.back')}
-        onBack={() => router.back()}
-      />
+      <PageHeader title={t('journey.title')} backLabel={t('onboarding.back')} onBack={() => router.back()} />
+      <OfflineBanner />
 
-      <Segmented
-        options={options}
-        value={metric}
-        onChange={onTab}
-        accessibilityLabel={t('journey.tabs.label')}
-      />
+      <SegmentedControl options={options} value={metric} onChange={onTab} />
 
-      <View style={styles.card}>
+      <Card padded>
         {seriesQuery.isPending ? (
           <View style={styles.state}>
-            <ActivityIndicator color={theme.colors.accent} />
+            <ActivityIndicator color={theme.colors.mu} />
           </View>
         ) : showsError(seriesQuery) ? (
           <JourneyError
@@ -156,33 +134,16 @@ export default function JourneyScreen() {
             onRetry={() => void seriesQuery.refetch()}
           />
         ) : first && last && points.length >= 2 && domain ? (
-          <>
+          <View style={styles.chart}>
             <View style={styles.headline}>
-              <Text variant="display" accessibilityRole="header">
+              <Text variant="mixNum" accessibilityRole="header">
                 {changeLabel(t, language, first.value, last.value, unit)}
               </Text>
-              <Text variant="bodySmall" color="muted">
+              <Text variant="mixSectionLabel" color="mu" style={styles.upper}>
                 {fromToLabel(t, language, first.value, last.value, unit)}
               </Text>
             </View>
             <JourneyChart points={points} bands={bands} photoDates={photoDates} domain={domain} />
-            {legend.length > 0 ? (
-              <View style={styles.legend}>
-                {legend.map((item) => (
-                  <View key={item.key} style={styles.legendItem}>
-                    <View
-                      style={[
-                        item.ring ? styles.legendRing : styles.legendDash,
-                        item.ring ? { borderColor: item.color } : { backgroundColor: item.color },
-                      ]}
-                    />
-                    <Text variant="bodySmall" color="muted">
-                      {item.label}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : null}
             {showsError(photosQuery) ? (
               <JourneyError
                 message={t('journey.error.photos')}
@@ -190,23 +151,20 @@ export default function JourneyScreen() {
                 onRetry={() => void photosQuery.refetch()}
               />
             ) : null}
-          </>
+          </View>
         ) : (
           <View style={styles.state}>
-            <Text variant="body" color="muted" style={styles.centered}>
+            <Text variant="mixBody" color="mu" style={styles.centered}>
               {t(`journey.chart.empty.${metric}`)}
             </Text>
           </View>
         )}
-      </View>
+      </Card>
 
-      <View style={styles.card}>
-        <Text variant="heading" accessibilityRole="header">
-          {t('journey.plans.title')}
-        </Text>
+      <Card>
         {plansQuery.isPending ? (
           <View style={styles.state}>
-            <ActivityIndicator color={theme.colors.accent} />
+            <ActivityIndicator color={theme.colors.mu} />
           </View>
         ) : showsError(plansQuery) ? (
           <JourneyError
@@ -216,15 +174,15 @@ export default function JourneyScreen() {
           />
         ) : plans.length === 0 ? (
           <View style={styles.state}>
-            <Text variant="body" color="muted" style={styles.centered}>
+            <Text variant="mixBody" color="mu" style={styles.centered}>
               {t('journey.plans.empty')}
             </Text>
           </View>
         ) : (
-          plans.map((plan) => {
+          plans.map((plan, index) => {
             const planId = plan.planId ?? '';
             return (
-              <View key={planId} style={styles.planDivider}>
+              <View key={planId} style={index > 0 ? styles.planDivider : undefined}>
                 <PlanRow
                   plan={plan}
                   now={now}
@@ -237,7 +195,7 @@ export default function JourneyScreen() {
             );
           })
         )}
-      </View>
+      </Card>
     </Screen>
   );
 }
@@ -245,46 +203,19 @@ export default function JourneyScreen() {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     content: {
-      gap: theme.spacing.lg,
+      gap: theme.spacing.md,
     },
-    card: {
-      paddingHorizontal: theme.spacing.xl,
-      paddingVertical: theme.spacing.xl,
-      borderRadius: theme.radii.xxl,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
+    chart: {
+      gap: theme.spacing.md,
     },
     headline: {
       flexDirection: 'row',
       alignItems: 'baseline',
       flexWrap: 'wrap',
-      columnGap: theme.spacing.md,
-      marginBottom: theme.spacing.xl,
+      columnGap: theme.spacing.snug,
     },
-    legend: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      columnGap: theme.spacing.xl,
-      rowGap: theme.spacing.xs,
-      marginTop: theme.spacing.lg,
-    },
-    legendItem: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.xs,
-    },
-    legendDash: {
-      width: theme.sizes.ruleDot,
-      height: theme.sizes.progressBar,
-      borderRadius: theme.radii.pill,
-    },
-    legendRing: {
-      width: theme.sizes.statusDot + theme.sizes.borderStrong * 2,
-      height: theme.sizes.statusDot + theme.sizes.borderStrong * 2,
-      borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.borderStrong,
+    upper: {
+      textTransform: 'uppercase',
     },
     state: {
       alignItems: 'center',
@@ -295,7 +226,6 @@ const makeStyles = (theme: Theme) =>
     },
     planDivider: {
       borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.lineStrong,
-      marginTop: theme.spacing.md,
+      borderTopColor: theme.colors.line,
     },
   });
