@@ -7,7 +7,7 @@ import { getErrorStatus } from '@/api/errors';
 import { isNutritionId } from '@/api/nutrition';
 import { formatWhole } from '@/components/nutrition/meal/format';
 import { DetailState } from '@/components/nutrition/meal/DetailState';
-import { ScreenBar } from '@/components/nutrition/plan/ScreenBar';
+import { MixHeader } from '@/components/MixHeader';
 import { canCook, normalizeSteps } from '@/components/nutrition/recipe/steps';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -49,7 +49,7 @@ export default function RecipeStepsScreen() {
 
   return (
     <Screen scroll gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} bottomInset={theme.spacing.huge} contentStyle={styles.content}>
-      <ScreenBar title={recipe.name ?? ''} backLabel={t('onboarding.back')} onBack={goBack} />
+      <MixHeader title={recipe.name ?? ''} backLabel={t('onboarding.back')} onBack={goBack} />
       <View style={styles.head}>
         <Text variant="mixH2" accessibilityRole="header">
           {t('nutritionLibrary.recipe.stepsCount', { count: steps.length })}

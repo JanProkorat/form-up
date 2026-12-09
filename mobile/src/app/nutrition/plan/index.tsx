@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { FullPlanWeek, GetFullPlanResponse } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { ScreenBar } from '@/components/nutrition/plan/ScreenBar';
+import { MixHeader } from '@/components/MixHeader';
 import { localToday, parsePlanIdParam, weekPhase } from '@/components/nutrition/plan/model';
 import { PlanHero } from '@/components/nutrition/plans/PlanHero';
 import { PlanTimeline } from '@/components/nutrition/plans/PlanTimeline';
@@ -98,7 +98,7 @@ function PlanContent({ plan, planId, onBack }: PlanContentProps) {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <ScreenBar title={t('nutritionPlan.title')} backLabel={t('onboarding.back')} onBack={onBack} />
+      <MixHeader title={t('nutritionPlan.title')} backLabel={t('onboarding.back')} onBack={onBack} />
       <PlanHero
         planName={plan.planName ?? ''}
         coachName={nutritionist?.professionalName}

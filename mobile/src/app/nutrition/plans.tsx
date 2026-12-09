@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { ClientOwnPlanItem, FullPlanWeek } from '@/api/generated';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { ScreenBar } from '@/components/nutrition/plan/ScreenBar';
+import { MixHeader } from '@/components/MixHeader';
 import { formatShortDate, isoDay, localToday } from '@/components/nutrition/plan/model';
 import { OtherPlans } from '@/components/nutrition/plans/OtherPlans';
 import type { OtherPlanRow } from '@/components/nutrition/plans/OtherPlans';
@@ -93,7 +93,7 @@ export default function NutritionPlansScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <ScreenBar title={screenTitle} backLabel={t('onboarding.back')} onBack={goBack} />
+      <MixHeader title={screenTitle} backLabel={t('onboarding.back')} onBack={goBack} />
       <PlanHero
         planName={focus.planName ?? ''}
         coachName={nutritionist?.professionalName}

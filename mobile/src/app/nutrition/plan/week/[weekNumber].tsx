@@ -14,7 +14,8 @@ import { DayNote } from '@/components/nutrition/plan/DayNote';
 import { PlanMealRow } from '@/components/nutrition/plan/PlanMealRow';
 import type { PlanMealStatus } from '@/components/nutrition/plan/PlanMealRow';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { RoundIconButton, ScreenBar } from '@/components/nutrition/plan/ScreenBar';
+import { MixHeader } from '@/components/MixHeader';
+import { RoundIconButton } from '@/components/nutrition/plan/RoundIconButton';
 import { WeekCard } from '@/components/nutrition/plan/WeekCard';
 import type { DayProgress } from '@/components/nutrition/plan/WeekCard';
 import {
@@ -275,7 +276,7 @@ function WeekContent({ plan, planId, week, initialDay, onBack }: WeekContentProp
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <ScreenBar
+      <MixHeader
         title={t('nutritionPlan.plan.week', { week: weekNumber })}
         backLabel={t('onboarding.back')}
         onBack={onBack}

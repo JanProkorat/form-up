@@ -13,17 +13,19 @@ type MixHeaderProps = {
   onBack: () => void;
   /** Element at the right edge, such as a text action. */
   trailing?: ReactNode;
+  /** `close` shows an X instead of the back chevron. */
+  icon?: 'back' | 'close';
 };
 
 /** Mix screen header: round back button with the large screen title beside it. */
-export function MixHeader({ title, backLabel, onBack, trailing }: MixHeaderProps) {
+export function MixHeader({ title, backLabel, onBack, trailing, icon }: MixHeaderProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
 
   return (
     <View style={styles.root}>
       <View style={styles.row}>
-        <BackButton label={backLabel} onPress={onBack} />
+        <BackButton label={backLabel} onPress={onBack} icon={icon} />
         <Text variant="mixH1" accessibilityRole="header" style={styles.title}>
           {title}
         </Text>

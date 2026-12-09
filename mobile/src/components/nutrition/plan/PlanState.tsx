@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
-import { ScreenBar } from '@/components/nutrition/plan/ScreenBar';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
@@ -35,7 +35,7 @@ export function PlanState({ kind, title, body, screenTitle = '', onBack, onRetry
 
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap}>
-      {onBack ? <ScreenBar title={screenTitle} backLabel={t('onboarding.back')} onBack={onBack} /> : <OfflineBanner />}
+      {onBack ? <MixHeader title={screenTitle} backLabel={t('onboarding.back')} onBack={onBack} /> : <OfflineBanner />}
       <View style={styles.state}>
         {kind === 'pending' ? (
           <ActivityIndicator color={theme.colors.ink} />

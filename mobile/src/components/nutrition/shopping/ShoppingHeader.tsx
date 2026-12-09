@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
-import { RoundIconButton, ScreenBar } from '@/components/nutrition/plan/ScreenBar';
+import { MixHeader } from '@/components/MixHeader';
+import { RoundIconButton } from '@/components/nutrition/plan/RoundIconButton';
 import { Text } from '@/components/Text';
 import { SegmentedControl } from '@/components/ui';
 import { useTheme } from '@/theme';
@@ -39,7 +40,7 @@ export function ShoppingHeader({
 
   return (
     <View style={styles.root}>
-      <ScreenBar
+      <MixHeader
         title={title}
         backLabel={backLabel}
         onBack={onBack}

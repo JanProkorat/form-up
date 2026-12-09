@@ -9,7 +9,7 @@ import { getErrorStatus } from '@/api/errors';
 import type { GetRecipeResponse } from '@/api/generated';
 import { isNutritionId } from '@/api/nutrition';
 import { DetailState } from '@/components/nutrition/meal/DetailState';
-import { RoundIconButton } from '@/components/nutrition/plan/ScreenBar';
+import { MixHeader } from '@/components/MixHeader';
 import { StepTimerPill } from '@/components/nutrition/recipe/cook/StepTimerPill';
 import { normalizeSteps } from '@/components/nutrition/recipe/steps';
 import type { RecipeStep } from '@/components/nutrition/recipe/steps';
@@ -71,15 +71,17 @@ function CookModeContent({ recipe, steps, onExit }: CookModeContentProps) {
 
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} contentStyle={styles.content}>
-      <View style={styles.bar}>
-        <RoundIconButton symbol="xmark" label={t('nutritionRecipe.cook.back')} onPress={onExit} />
-        <Text variant="mixH2" numberOfLines={1} style={styles.name}>
-          {recipe.name ?? ''}
-        </Text>
-        <Text variant="mixSectionLabel" color="mu" accessibilityLiveRegion="polite">
-          {t('nutritionRecipe.cook.progress', { current: current + 1, total: steps.length })}
-        </Text>
-      </View>
+      <MixHeader
+        title={recipe.name ?? ''}
+        backLabel={t('nutritionRecipe.cook.back')}
+        onBack={onExit}
+        icon="close"
+        trailing={
+          <Text variant="mixSectionLabel" color="mu" accessibilityLiveRegion="polite">
+            {t('nutritionRecipe.cook.progress', { current: current + 1, total: steps.length })}
+          </Text>
+        }
+      />
       <ProgressSegments total={steps.length} filled={current + 1} />
 
       <View style={styles.stage}>
@@ -120,15 +122,6 @@ const makeStyles = (theme: Theme) =>
     content: {
       flex: 1,
       gap: theme.spacing.lg,
-    },
-    bar: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.md,
-    },
-    name: {
-      flex: 1,
-      minWidth: 0,
     },
     stage: {
       flex: 1,

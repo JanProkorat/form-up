@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Allergen } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
-import { RoundIconButton, ScreenBar } from '@/components/nutrition/plan/ScreenBar';
+import { MixHeader } from '@/components/MixHeader';
 import { RecipeCard } from '@/components/nutrition/recipes/RecipeCard';
 import { RecipeFiltersSheet } from '@/components/nutrition/recipes/RecipeFiltersSheet';
 import { RecipeGroupHeader } from '@/components/nutrition/recipes/RecipeGroupHeader';
@@ -185,7 +185,7 @@ export default function NutritionRecipesScreen() {
 
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} contentStyle={styles.content}>
-      <ScreenBar
+      <MixHeader
         title={t('nutritionRecipes.title')}
         backLabel={t('nutritionRecipes.back')}
         onBack={goBack}

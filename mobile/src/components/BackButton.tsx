@@ -8,10 +8,12 @@ import type { Theme } from '@/theme';
 type BackButtonProps = {
   label: string;
   onPress: () => void;
+  /** `close` swaps the chevron for an X, as the cook-mode board does. */
+  icon?: 'back' | 'close';
 };
 
 /** Round glass control for the top-left corner of a screen. */
-export function BackButton({ label, onPress }: BackButtonProps) {
+export function BackButton({ label, onPress, icon = 'back' }: BackButtonProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const tint = theme.scheme === 'dark' ? 'systemThinMaterialDark' : 'systemThinMaterialLight';
@@ -25,7 +27,7 @@ export function BackButton({ label, onPress }: BackButtonProps) {
     >
       <BlurView intensity={theme.glass.control.intensity} tint={tint} style={styles.blur}>
         <SymbolView
-          name="chevron.left"
+          name={icon === 'close' ? 'xmark' : 'chevron.left'}
           weight="medium"
           tintColor={theme.colors.ink}
           size={theme.sizes.backIcon}
