@@ -97,6 +97,18 @@ export type Colors = {
   launchRing: string;
   launchUp: string;
 
+  /** Workout format hues (web `--gf-format-*`): chip ink and its tinted fill. */
+  fmtStandard: string;
+  fmtStandardSoft: string;
+  fmtForTime: string;
+  fmtForTimeSoft: string;
+  fmtAmrap: string;
+  fmtAmrapSoft: string;
+  fmtEmom: string;
+  fmtEmomSoft: string;
+  fmtTabata: string;
+  fmtTabataSoft: string;
+
   macroProtein: string;
   macroCarbs: string;
   macroFat: string;
@@ -121,6 +133,16 @@ const mixLight = {
   rI: '#C8382F',
   redI: '#B42318',
   scrim: 'rgba(20,20,20,0.35)',
+  fmtStandard: '#C2510C',
+  fmtStandardSoft: '#C2510C1A',
+  fmtForTime: '#2563EB',
+  fmtForTimeSoft: '#2563EB1A',
+  fmtAmrap: '#7C3AED',
+  fmtAmrapSoft: '#7C3AED1A',
+  fmtEmom: '#0F766E',
+  fmtEmomSoft: '#0F766E1A',
+  fmtTabata: '#BE185D',
+  fmtTabataSoft: '#BE185D1A',
   line: '#ECE9E4',
   ink: '#141414',
 };
@@ -142,6 +164,16 @@ const mixDark = {
   rI: '#F0645A',
   redI: '#F2705F',
   scrim: 'rgba(0,0,0,0.6)',
+  fmtStandard: '#F28C38',
+  fmtStandardSoft: '#F28C3829',
+  fmtForTime: '#60A5FA',
+  fmtForTimeSoft: '#60A5FA29',
+  fmtAmrap: '#A78BFA',
+  fmtAmrapSoft: '#A78BFA29',
+  fmtEmom: '#2DD4BF',
+  fmtEmomSoft: '#2DD4BF29',
+  fmtTabata: '#F472B6',
+  fmtTabataSoft: '#F472B629',
   line: 'rgba(255,255,255,0.08)',
   ink: '#F5F5F7',
 };

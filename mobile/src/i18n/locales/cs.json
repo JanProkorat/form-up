@@ -1692,6 +1692,143 @@
       }
     }
   },
+  "training": {
+    "back": "Zpět",
+    "retry": "Zkusit znovu",
+    "more": "Celý plán a historie",
+    "error": {
+      "title": "Trénink se nepodařilo načíst",
+      "body": "Zkontrolujte připojení a zkuste to znovu."
+    },
+    "empty": {
+      "title": "Zatím žádný tréninkový plán",
+      "body": "Až vám trenér zveřejní plán, uvidíte tady své tréninky."
+    },
+    "notFound": {
+      "title": "Nenalezeno",
+      "body": "Tento trénink už není k dispozici."
+    },
+    "errors": {
+      "title": "Nelze pokračovat",
+      "notFound": "Tento trénink už není ve vašem plánu.",
+      "forbidden": "Tento trénink nelze zahájit. Plán už možná skončil.",
+      "locked": "Váš trenér tento trénink právě upravuje. Zkuste to za chvíli.",
+      "alreadyCompleted": "Tento trénink je už dokončený.",
+      "other": "Něco se nepovedlo. Zkontrolujte připojení a zkuste to znovu."
+    },
+    "today": {
+      "label": "Dnes · {{kind}}",
+      "restTitle": "Den volna",
+      "restBody": "Na dnes nemáte nic naplánováno."
+    },
+    "kind": {
+      "strength": "síla",
+      "mixed": "mix",
+      "forTime": "na čas",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "format": {
+      "standard": "Série a opakování",
+      "forTime": "Na čas",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata",
+      "withMinutes": "{{name}} · {{minutes}} min"
+    },
+    "units": {
+      "min": "min",
+      "exercises_one": "cvik",
+      "exercises_few": "cviky",
+      "exercises_many": "cviku",
+      "exercises_other": "cviků",
+      "sets_one": "série",
+      "sets_few": "série",
+      "sets_many": "série",
+      "sets_other": "sérií",
+      "tonnes": "tun"
+    },
+    "weekdays": {
+      "letter": { "1": "P", "2": "Ú", "3": "S", "4": "Č", "5": "P", "6": "S", "7": "N" },
+      "short": { "1": "Po", "2": "Út", "3": "St", "4": "Čt", "5": "Pá", "6": "So", "7": "Ne" }
+    },
+    "week": {
+      "stripLabel": "Tento týden, od pondělí do neděle",
+      "thisWeek": "Tento týden",
+      "of": "Týden {{week}} z {{total}}",
+      "done": "hotovo"
+    },
+    "session": {
+      "exercises": "Cviky",
+      "locked": "Váš trenér tento trénink právě upravuje. Zahájit ho můžete, až skončí.",
+      "readOnly": "Tento plán skončil, takže si ho můžete jen prohlédnout.",
+      "start": "Zahájit trénink"
+    },
+    "live": {
+      "measure": { "reps": "opakování", "seconds": "sekund", "meters": "metrů" },
+      "position": "{{current}} z {{total}}",
+      "set": "série",
+      "kg": "kg",
+      "next": "Další · {{name}}",
+      "lastExercise": "Poslední cvik",
+      "logSet": "Zapsat sérii",
+      "left": "zbývá",
+      "round": "Kolo {{current}} / {{total}}",
+      "work": "Práce",
+      "rest": "Pauza",
+      "done": "Hotovo",
+      "elapsed": "uplynulo",
+      "cap": "Limit {{time}}",
+      "rounds": "kol",
+      "eachRound": "V každém kole",
+      "finish": "Dokončit",
+      "end": "Ukončit trénink",
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "endTitle": "Ukončit trénink?",
+      "endLogged": "To, co jste zatím zapsali, zůstane uloženo a uvidíte shrnutí.",
+      "endNothing": "Zatím jste nic nezapsali, takže se tento trénink neuloží.",
+      "endConfirm": "Ukončit trénink",
+      "keepGoing": "Pokračovat v tréninku",
+      "emptyTitle": "Tady není co dělat",
+      "emptyBody": "V tomto tréninku zatím nejsou žádné cviky."
+    },
+    "summary": {
+      "title": "Trénink",
+      "done": "Hotovo",
+      "week": "Týden {{week}}",
+      "records": "Osobní rekord",
+      "noteFor": "Poznámka pro {{name}}",
+      "note": "Poznámka pro trenéra",
+      "noteFailed": "Poznámka se neuložila. Zkuste to znovu, nebo ji smažte a dokončete bez ní.",
+      "finish": "Hotovo"
+    },
+    "plan": {
+      "title": "Celý plán",
+      "notFoundTitle": "Plán nenalezen",
+      "notFoundBody": "Tento plán už není k dispozici.",
+      "tabPlan": "Plán",
+      "tabHistory": "Historie",
+      "ends": "končí {{date}}",
+      "ofWeeks": "/ {{total}}\ntýdnů",
+      "week": "Týden {{week}}",
+      "weeks": "Týdny {{from}}–{{to}}",
+      "sessions_one": "{{count}} trénink",
+      "sessions_few": "{{count}} tréninky",
+      "sessions_many": "{{count}} tréninku",
+      "sessions_other": "{{count}} tréninků",
+      "preparing": "připravuje se"
+    },
+    "history": {
+      "empty": "Zatím žádné dokončené tréninky.",
+      "minutes_one": "{{count}} min",
+      "minutes_few": "{{count}} min",
+      "minutes_many": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "record": "osobní rekord"
+    }
+  },
   "nutritionUpcoming": {
     "published": "váš plán je zveřejněn",
     "title": "Váš plán začíná {{when}}",
