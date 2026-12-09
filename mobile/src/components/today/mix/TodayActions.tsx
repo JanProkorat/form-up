@@ -5,31 +5,26 @@ import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
-import { coachInitials } from '@/api/professionals';
 import { AddMeasurementSheet } from '@/components/measurements/AddMeasurementSheet';
-import { Text } from '@/components/Text';
 import { Card, ListRow, Sheet } from '@/components/ui';
 import { useMeasurementHistory } from '@/hooks/useMeasurementHistory';
 import { useUnreadCount } from '@/hooks/useNotifications';
-import { useProfile } from '@/hooks/useProfile';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 /** Wait for the quick-add sheet to slide out before the next sheet opens. */
 const SHEET_HANDOVER_MS = 300;
 
-/** The quick-add, bell and profile buttons at the right of the Today title, and the sheets they open. */
+/** The quick-add and bell buttons at the right of the Today title, and the sheets they open. */
 export function TodayActions() {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const router = useRouter();
   const unread = useUnreadCount();
-  const { data: profile } = useProfile();
   const { data: entries } = useMeasurementHistory();
   const [addOpen, setAddOpen] = useState(false);
   const [weightOpen, setWeightOpen] = useState(false);
-  const initials = coachInitials({ firstName: profile?.firstName, lastName: profile?.lastName });
 
   const openWeight = () => {
     setAddOpen(false);
@@ -51,13 +46,6 @@ export function TodayActions() {
       >
         <SymbolView name="bell" weight="medium" tintColor={theme.colors.ink} size={theme.sizes.bellGlyph} />
         {unread > 0 ? <View style={styles.dot} /> : null}
-      </RoundButton>
-      <RoundButton label={t('today.profile')} onPress={() => router.push('/profile')}>
-        {initials ? (
-          <Text variant="mixPill">{initials}</Text>
-        ) : (
-          <SymbolView name="person" weight="medium" tintColor={theme.colors.ink} size={theme.sizes.bellGlyph} />
-        )}
       </RoundButton>
       <Sheet visible={addOpen} title={t('todayMix.add.title')} onClose={() => setAddOpen(false)}>
         <Card>
