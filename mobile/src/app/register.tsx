@@ -1,39 +1,39 @@
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import { login } from '@/api/auth';
 import { ROLE_CLIENT, ROLE_NUTRITIONIST, ROLE_TRAINER } from '@/api/profile';
 import { AutoLoginError, classifyRegisterError, register } from '@/api/register';
 import type { RegisterField, RegisterInput } from '@/api/register';
-import { BackButton } from '@/components/BackButton';
-import { Button } from '@/components/Button';
+import { AuthField } from '@/components/AuthField';
+import { BackTitleRow } from '@/components/BackTitleRow';
 import { Checkbox } from '@/components/Checkbox';
-import { Input } from '@/components/Input';
+import { PasswordField } from '@/components/PasswordField';
 import { PasswordRules, passwordMeetsRules } from '@/components/PasswordRules';
-import { RoleCard } from '@/components/RoleCard';
-import type { RoleTone } from '@/components/RoleCard';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 
+type RoleTone = 'brand' | 'training' | 'nutrition';
+
 const ROLE_OPTIONS: {
   role: string;
   key: 'client' | 'trainer' | 'nutritionist';
-  symbol: 'person' | 'figure.strengthtraining.traditional' | 'leaf';
+  symbol: SFSymbol;
   tone: RoleTone;
 }[] = [
-  { role: ROLE_CLIENT, key: 'client', symbol: 'person', tone: 'client' },
+  { role: ROLE_CLIENT, key: 'client', symbol: 'person', tone: 'brand' },
   {
     role: ROLE_TRAINER,
     key: 'trainer',
@@ -51,11 +51,58 @@ function toggleRole(current: string[], role: string): string[] {
   return next.length > 0 ? next : coaches;
 }
 
+type RolePickProps = {
+  title: string;
+  hint: string;
+  symbol: SFSymbol;
+  tone: RoleTone;
+  selected: boolean;
+  onPress: () => void;
+};
+
+/** One selectable account type (board `.role`): tinted icon, title and hint, a done badge when picked. */
+function RolePick({ title, hint, symbol, tone, selected, onPress }: RolePickProps) {
+  const theme = useTheme();
+  const styles = makeRoleStyles(theme);
+  const { colors } = theme;
+  const look = {
+    brand: { tile: colors.rT, glyph: colors.rI },
+    training: { tile: colors.oT, glyph: colors.oI },
+    nutrition: { tile: colors.gT, glyph: colors.gI },
+  }[tone];
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${hint}`}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[styles.card, selected && styles.cardSelected]}
+    >
+      <View style={[styles.tile, { backgroundColor: look.tile }]}>
+        <SymbolView name={symbol} weight="medium" tintColor={look.glyph} size={theme.sizes.mixIconTileGlyph} />
+      </View>
+      <View>
+        <Text variant="mixCardTitle" numberOfLines={2}>
+          {title}
+        </Text>
+        <Text variant="mixSub" color="mu">
+          {hint}
+        </Text>
+      </View>
+      {selected ? (
+        <View style={styles.badge}>
+          <SymbolView name="checkmark" weight="bold" tintColor={colors.onAccent} size={theme.sizes.checkGlyph} />
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
 export default function RegisterScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const styles = makeStyles(theme, insets);
+  const styles = makeStyles(theme);
   const lastNameRef = useRef<TextInputInstance>(null);
   const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
@@ -64,7 +111,6 @@ export default function RegisterScreen() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [passwordVisible, setPasswordVisible] = useState(false);
   const [gdprConsent, setGdprConsent] = useState(false);
   const [healthConsent, setHealthConsent] = useState(false);
 
@@ -143,37 +189,33 @@ export default function RegisterScreen() {
           : 'validation'
         : null;
 
-  const iconProps = { tintColor: theme.colors.muted, size: theme.sizes.fieldIcon };
-
   return (
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Screen scroll contentStyle={styles.content}>
-        <View style={styles.topBar}>
-          <View style={styles.heading}>
-            <Text variant="title" accessibilityRole="header" style={styles.headingText}>
-              {t('auth.register.heading')}
-            </Text>
-          </View>
-          <View style={styles.back}>
-            <BackButton label={t('auth.register.back')} onPress={goBack} />
-          </View>
-        </View>
-        <Text variant="body" color="muted">
-          {t('auth.register.subtitle')}
-        </Text>
+      <Screen
+        scroll
+        gutter={theme.spacing.xl}
+        topGap={theme.spacing.xs}
+        bottomInset={theme.spacing.xxxl}
+        contentStyle={styles.content}
+      >
+        <BackTitleRow
+          backLabel={t('auth.register.back')}
+          title={t('auth.register.heading')}
+          onBack={goBack}
+        />
 
         <View accessibilityRole="radiogroup" style={styles.group}>
-          <Text variant="label" color="muted">
+          <Text variant="mixSubStrong" color="mu">
             {t('auth.register.roleLabel')}
           </Text>
           <View style={styles.roles}>
             {ROLE_OPTIONS.map(({ role, key, symbol, tone }) => (
-              <RoleCard
+              <RolePick
                 key={role}
-                label={t(`auth.register.roles.${key}.title`)}
+                title={t(`auth.register.roles.${key}.title`)}
                 hint={t(`auth.register.roles.${key}.hint`)}
                 symbol={symbol}
                 tone={tone}
@@ -185,14 +227,14 @@ export default function RegisterScreen() {
               />
             ))}
           </View>
-          <Text variant="caption" color="muted">
+          <Text variant="mixSub" color="mu">
             {t('auth.register.coachHint')}
           </Text>
         </View>
 
         <View style={styles.names}>
           <View style={styles.name}>
-            <Input
+            <AuthField
               label={t('auth.register.firstName')}
               value={firstName}
               onChangeText={(value) => {
@@ -209,7 +251,7 @@ export default function RegisterScreen() {
             />
           </View>
           <View style={styles.name}>
-            <Input
+            <AuthField
               label={t('auth.register.lastName')}
               value={lastName}
               onChangeText={(value) => {
@@ -228,7 +270,7 @@ export default function RegisterScreen() {
           </View>
         </View>
 
-        <Input
+        <AuthField
           label={t('auth.register.email')}
           value={email}
           onChangeText={(value) => {
@@ -237,7 +279,6 @@ export default function RegisterScreen() {
           }}
           invalid={fieldInvalid('email')}
           inputRef={emailRef}
-          leading={<SymbolView name="envelope" {...iconProps} />}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -249,40 +290,26 @@ export default function RegisterScreen() {
           onSubmitEditing={() => passwordRef.current?.focus()}
         />
 
-        <Input
-          label={t('auth.register.password')}
-          value={password}
-          onChangeText={(value) => {
-            setPassword(value);
-            clear();
-          }}
-          invalid={fieldInvalid('password')}
-          inputRef={passwordRef}
-          leading={<SymbolView name="lock" {...iconProps} />}
-          trailing={
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                passwordVisible ? t('auth.register.hidePassword') : t('auth.register.showPassword')
-              }
-              hitSlop={theme.spacing.xs}
-              onPress={() => setPasswordVisible((visible) => !visible)}
-            >
-              <Text variant="label" color="muted">
-                {passwordVisible ? t('auth.register.hidePassword') : t('auth.register.showPassword')}
-              </Text>
-            </Pressable>
-          }
-          secureTextEntry={!passwordVisible}
-          maxLength={100}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="new-password"
-          textContentType="newPassword"
-          returnKeyType="done"
-          onSubmitEditing={submit}
-        />
-        <PasswordRules password={password} />
+        <View style={styles.passwordGroup}>
+          <PasswordField
+            label={t('auth.register.password')}
+            showLabel={t('auth.register.showPassword')}
+            hideLabel={t('auth.register.hidePassword')}
+            value={password}
+            onChangeText={(value) => {
+              setPassword(value);
+              clear();
+            }}
+            invalid={fieldInvalid('password')}
+            inputRef={passwordRef}
+            maxLength={100}
+            autoComplete="new-password"
+            textContentType="newPassword"
+            returnKeyType="done"
+            onSubmitEditing={submit}
+          />
+          <PasswordRules password={password} />
+        </View>
 
         <View style={styles.consents}>
           <Checkbox
@@ -310,51 +337,32 @@ export default function RegisterScreen() {
           </View>
         </View>
 
+        {messageKey ? (
+          <Text variant="mixSub" color="redI" accessibilityRole="alert">
+            {t(`auth.register.errors.${messageKey}`)}
+          </Text>
+        ) : null}
         <Button
           label={t('auth.register.submit')}
+          size="full"
           onPress={submit}
           disabled={mutation.isPending || mutation.isSuccess || !canSubmit}
           style={styles.submit}
         />
-        {messageKey ? (
-          <Text variant="label" color="error" accessibilityRole="alert">
-            {t(`auth.register.errors.${messageKey}`)}
-          </Text>
-        ) : null}
       </Screen>
     </KeyboardAvoidingView>
   );
 }
 
-const makeStyles = (theme: Theme, insets: EdgeInsets) =>
+const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
       flex: 1,
-      backgroundColor: theme.colors.ground,
+      backgroundColor: theme.colors.bg,
     },
     content: {
       flexGrow: 1,
-      gap: theme.spacing.md,
-      paddingTop: insets.top + theme.spacing.safeAreaGap,
-      paddingBottom: theme.sizes.authBottom,
-    },
-    topBar: {
-      minHeight: theme.sizes.backButton,
-      justifyContent: 'center',
-    },
-    back: {
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
-      left: 0,
-      justifyContent: 'center',
-    },
-    // Equal padding on both sides keeps the title centred and clear of the back button.
-    heading: {
-      paddingHorizontal: theme.sizes.backButton + theme.spacing.sm,
-    },
-    headingText: {
-      textAlign: 'center',
+      gap: theme.spacing.lg,
     },
     group: {
       gap: theme.spacing.snug,
@@ -371,14 +379,51 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
       flex: 1,
       minWidth: 0,
     },
+    passwordGroup: {
+      gap: theme.spacing.snug,
+    },
     consents: {
       gap: theme.spacing.sm,
-      paddingTop: theme.spacing.xxs,
     },
     consentHidden: {
       opacity: 0,
     },
     submit: {
       marginTop: theme.spacing.snug,
+    },
+  });
+
+const makeRoleStyles = (theme: Theme) =>
+  StyleSheet.create({
+    card: {
+      flex: 1,
+      minWidth: 0,
+      gap: theme.spacing.xs,
+      padding: theme.spacing.md,
+      borderRadius: theme.radii.mixOption,
+      borderWidth: theme.sizes.selectionRing,
+      borderColor: theme.colors.line,
+      backgroundColor: theme.colors.sf,
+    },
+    cardSelected: {
+      borderColor: theme.colors.act,
+    },
+    tile: {
+      width: theme.sizes.mixIconTile,
+      height: theme.sizes.mixIconTile,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    badge: {
+      position: 'absolute',
+      top: theme.spacing.sm,
+      right: theme.spacing.sm,
+      width: theme.sizes.checkCircle,
+      height: theme.sizes.checkCircle,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.done,
     },
   });

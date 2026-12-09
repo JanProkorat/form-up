@@ -23,11 +23,40 @@ export function passwordMeetsRules(password: string): boolean {
   return RULES.every((rule) => rule.test(password));
 }
 
-/** Live checklist of the password rules. */
-export function PasswordRules({ password }: { password: string }) {
+/** Live checklist of the password rules: dots in a grid by default, or a plain check/cross list. */
+export function PasswordRules({ password, variant = 'grid' }: { password: string; variant?: 'grid' | 'list' }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const styles = makeStyles(theme);
+
+  if (variant === 'list') {
+    return (
+      <View style={styles.list}>
+        {RULES.map(({ key, test }) => {
+          const met = test(password);
+          return (
+            <View
+              key={key}
+              accessible
+              accessibilityLabel={t(`auth.register.passwordRules.${key}`)}
+              accessibilityValue={{ text: met ? t('auth.register.ruleMet') : t('auth.register.ruleUnmet') }}
+              style={styles.listRule}
+            >
+              <SymbolView
+                name={met ? 'checkmark' : 'xmark'}
+                weight="semibold"
+                tintColor={met ? theme.colors.ink : theme.colors.mu}
+                size={theme.sizes.mixCloseGlyph}
+              />
+              <Text variant="mixBody" color={met ? 'ink' : 'mu'}>
+                {t(`auth.register.passwordRules.${key}`)}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.grid}>
@@ -46,12 +75,12 @@ export function PasswordRules({ password }: { password: string }) {
                 <SymbolView
                   name="checkmark"
                   weight="heavy"
-                  tintColor={theme.colors.onNutrition}
+                  tintColor={theme.colors.onAccent}
                   size={theme.sizes.ruleGlyph}
                 />
               ) : null}
             </View>
-            <Text variant="caption" color={met ? 'ink2' : 'muted'}>
+            <Text variant="mixSub" color={met ? 'ink' : 'mu'}>
               {t(`auth.register.passwordRules.${key}`)}
             </Text>
           </View>
@@ -69,6 +98,15 @@ const makeStyles = (theme: Theme) =>
       columnGap: theme.spacing.sm,
       rowGap: theme.spacing.snug,
     },
+    list: {
+      gap: theme.spacing.xxs,
+    },
+    listRule: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+      paddingHorizontal: theme.spacing.xxs,
+    },
     rule: {
       flexBasis: '48%',
       flexGrow: 1,
@@ -84,10 +122,11 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'center',
     },
     dotMet: {
-      backgroundColor: theme.colors.nutrition,
+      backgroundColor: theme.colors.done,
     },
     dotUnmet: {
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.fieldBorder,
+      borderWidth: theme.sizes.borderStrong,
+      borderColor: theme.colors.mu,
+      opacity: theme.opacity.mixTodo,
     },
   });

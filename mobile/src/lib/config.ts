@@ -14,5 +14,14 @@ function resolveApiBaseUrl(): string {
 
 export const API_BASE_URL = resolveApiBaseUrl();
 
+function resolveWebPortalUrl(): string | undefined {
+  // Must be a static property access so Expo inlines it at bundle time.
+  const fromEnv = process.env.EXPO_PUBLIC_WEB_PORTAL_URL?.trim();
+  return fromEnv ? fromEnv.replace(/\/+$/, '') : undefined;
+}
+
+/** Web portal address shown to coach accounts; undefined when the build does not set one. */
+export const WEB_PORTAL_URL = resolveWebPortalUrl();
+
 /** Request timeout shared by the API client and the token refresh. */
 export const API_TIMEOUT_MS = 15000;
