@@ -1,17 +1,18 @@
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { classifyLoginError, login } from '@/api/auth';
-import { Button } from '@/components/Button';
-import { Input } from '@/components/Input';
+import { AuthField } from '@/components/AuthField';
+import { PasswordField } from '@/components/PasswordField';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
+import { TextLink } from '@/components/TextLink';
 import { Wordmark } from '@/components/Wordmark';
+import { Button } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -28,7 +29,6 @@ export default function LoginScreen() {
   const params = useLocalSearchParams<{ email?: string; registered?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
   const [password, setPassword] = useState('');
-  const [passwordVisible, setPasswordVisible] = useState(false);
 
   const mutation = useMutation({
     mutationFn: async ({ email: address, password: secret }: Credentials) => {
@@ -51,22 +51,25 @@ export default function LoginScreen() {
 
   const failure = mutation.isError ? classifyLoginError(mutation.error) : null;
   const credentialsInvalid = failure === 'invalidCredentials';
-  const iconProps = { tintColor: theme.colors.muted, size: theme.sizes.fieldIcon };
 
   return (
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Screen scroll gutter={theme.spacing.xxxl} contentStyle={styles.content}>
+      <Screen
+        scroll
+        gutter={theme.spacing.xl}
+        topGap={theme.spacing.huge}
+        bottomInset={theme.spacing.xxxl}
+        contentStyle={styles.content}
+      >
         <View style={styles.form}>
-          <View style={styles.wordmark}>
-            <Wordmark />
-          </View>
-          <Text variant="display" accessibilityRole="header" style={styles.heading}>
-            {t('auth.login.heading')}
+          <Wordmark />
+          <Text variant="mixH1" accessibilityRole="header">
+            {t('auth.login.title')}
           </Text>
-          <Input
+          <AuthField
             label={t('auth.login.email')}
             placeholder={t('auth.login.emailPlaceholder')}
             value={email}
@@ -75,7 +78,6 @@ export default function LoginScreen() {
               edited();
             }}
             invalid={credentialsInvalid}
-            leading={<SymbolView name="envelope" {...iconProps} />}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -85,8 +87,10 @@ export default function LoginScreen() {
             submitBehavior="submit"
             onSubmitEditing={() => passwordRef.current?.focus()}
           />
-          <Input
+          <PasswordField
             label={t('auth.login.password')}
+            showLabel={t('auth.login.showPassword')}
+            hideLabel={t('auth.login.hidePassword')}
             value={password}
             onChangeText={(value) => {
               setPassword(value);
@@ -94,64 +98,34 @@ export default function LoginScreen() {
             }}
             invalid={credentialsInvalid}
             inputRef={passwordRef}
-            leading={<SymbolView name="lock" {...iconProps} />}
-            trailing={
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  passwordVisible ? t('auth.login.hidePassword') : t('auth.login.showPassword')
-                }
-                hitSlop={theme.spacing.xs}
-                onPress={() => setPasswordVisible((visible) => !visible)}
-              >
-                <Text variant="label" color="muted">
-                  {passwordVisible ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-                </Text>
-              </Pressable>
-            }
-            secureTextEntry={!passwordVisible}
-            autoCapitalize="none"
-            autoCorrect={false}
             autoComplete="current-password"
             textContentType="password"
             returnKeyType="go"
             onSubmitEditing={submit}
           />
-          <Pressable accessibilityRole="link" hitSlop={theme.spacing.xs} style={styles.forgot}>
-            <Text variant="label" color="ink2">
-              {t('auth.login.forgotPassword')}
-            </Text>
-          </Pressable>
+          <TextLink label={t('auth.login.forgotPassword')} style={styles.forgot} />
           <Button
             label={t('auth.login.submit')}
+            size="full"
             onPress={submit}
             disabled={mutation.isPending || !canSubmit}
-            style={styles.submit}
           />
           {params.registered === '1' && !failure ? (
-            <Text variant="label" color="muted" accessibilityRole="alert">
+            <Text variant="mixSub" color="mu" accessibilityRole="alert">
               {t('auth.login.registeredNotice')}
             </Text>
           ) : null}
           {failure ? (
-            <Text variant="label" color="error" accessibilityRole="alert">
+            <Text variant="mixSub" color="redI" accessibilityRole="alert">
               {t(`auth.login.errors.${failure}`)}
             </Text>
           ) : null}
         </View>
         <View style={styles.footer}>
-          <Text variant="bodySmall" color="muted">
+          <Text variant="mixBody" color="mu">
             {t('auth.login.newHere')}
           </Text>
-          <Pressable
-            accessibilityRole="link"
-            hitSlop={theme.spacing.xs}
-            onPress={() => router.push('/register')}
-          >
-            <Text variant="link" color="accent">
-              {t('auth.login.createAccount')}
-            </Text>
-          </Pressable>
+          <TextLink label={t('auth.login.createAccount')} onPress={() => router.push('/register')} />
         </View>
       </Screen>
     </KeyboardAvoidingView>
@@ -162,35 +136,24 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
       flex: 1,
-      backgroundColor: theme.colors.ground,
+      backgroundColor: theme.colors.bg,
     },
     content: {
       flexGrow: 1,
       justifyContent: 'space-between',
-      paddingTop: theme.sizes.authTop,
-      paddingBottom: theme.sizes.authBottom,
     },
     form: {
-      gap: theme.spacing.lg,
-    },
-    wordmark: {
-      paddingBottom: theme.sizes.wordmarkGap,
-    },
-    heading: {
-      paddingBottom: theme.sizes.authHeadingGap,
+      gap: theme.spacing.xl,
     },
     forgot: {
       alignSelf: 'flex-end',
-    },
-    submit: {
-      marginTop: theme.spacing.snug,
     },
     footer: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'center',
       alignItems: 'center',
-      columnGap: theme.spacing.xxs,
+      columnGap: theme.spacing.xs,
       paddingTop: theme.spacing.xxxl,
     },
   });

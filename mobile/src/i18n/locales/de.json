@@ -5,6 +5,7 @@
   },
   "auth": {
     "login": {
+      "title": "Anmelden",
       "heading": "Training & Ernährung\nan einem Ort.",
       "email": "E-Mail",
       "emailPlaceholder": "jan@example.com",
@@ -694,6 +695,12 @@
     "copied": "Kopiert",
     "paid": "Bezahlt",
     "paidOn": "Bezahlt am {{date}}",
+    "toPayCount": "Zu zahlen · {{count}}",
+    "paidCount": "Bezahlt · {{count}}",
+    "dueLabel": "Fällig",
+    "paidLabel": "Bezahlt",
+    "symbol": "Symbol",
+    "markedBy": "bestätigt von {{name}}",
     "collaborationEnded": "Zusammenarbeit beendet",
     "earlierCollaboration": "Frühere Zusammenarbeit",
     "empty": "Noch keine Zahlungen. Wenn Ihr Trainer oder Ernährungsberater Sie um eine Zahlung bittet, erscheint sie hier.",
@@ -1107,6 +1114,8 @@
     "resent": "E-Mail gesendet.",
     "openEmailApp": "E-Mail-App öffnen",
     "backSignOut": "Zurück, abmelden",
+    "header": "Registrierung",
+    "resendCountdown": "Erneut senden in {{time}}",
     "wrongAddress": "Falsche Adresse?",
     "changeEmail": "E-Mail ändern",
     "errors": {
@@ -1167,6 +1176,8 @@
     "newEmail": "Neue E-Mail-Adresse",
     "password": "Ihr Passwort",
     "submit": "Neuen Link senden",
+    "showPassword": "Anzeigen",
+    "hidePassword": "Verbergen",
     "errors": {
       "wrongPassword": "Dieses Passwort ist nicht korrekt.",
       "alreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet.",
@@ -1182,6 +1193,8 @@
     "verifying": "Wir bestätigen Ihre E-Mail",
     "signIn": "Anmelden",
     "backToSignIn": "Zurück zur Anmeldung",
+    "header": "E-Mail-Link",
+    "resendCountdown": "Erneut senden in {{time}}",
     "retry": "Erneut versuchen",
     "invalid": {
       "title": "Dieser Link ist ungültig",
@@ -1873,7 +1886,10 @@
   },
   "coachPending": {
     "title": "Ihr Coach-Konto ist bereit",
-    "body": "Die Coach-Werkzeuge gibt es in der App noch nicht. Verwalten Sie Ihre Klienten im Form Up Webportal."
+    "body": "Die Coach-Werkzeuge gibt es vorerst im Web. Öffnen Sie das Form Up Portal am Computer, um Ihre Klienten und Pläne zu verwalten.",
+    "openPortal": "Portal öffnen",
+    "copyAddress": "Portaladresse kopieren",
+    "copied": "Adresse kopiert"
   },
   "questionnaireFill": {
     "back": "Zurück",
