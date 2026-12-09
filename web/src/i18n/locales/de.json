@@ -4612,6 +4612,9 @@
       "bodyParts": "Körperpartien",
       "time": "Dauer",
       "level": "Niveau",
+      "usedIn": "Verwendet in",
+      "planCount_one": "{{count}} Plan",
+      "planCount_other": "{{count}} Plänen",
       "actions": "Aktionen"
     },
     "content": {

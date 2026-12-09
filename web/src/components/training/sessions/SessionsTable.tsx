@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { ListChecks, MoreHorizontal } from 'lucide-react';
+import { CalendarDays, ListChecks, MoreHorizontal } from 'lucide-react';
 import { ExerciseDifficulty, LibraryVisibility, type SessionTemplateSummaryDto } from '@/api/generated';
 import MuscleChip from '@/components/training/exercises/MuscleChip';
 import { AttentionPill, LibraryBadge } from '@/components/training/workouts/WorkoutParts';
@@ -60,12 +60,13 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
     <Table className="min-w-240 table-fixed [&_td]:whitespace-normal">
       <TableHeader className="sticky top-0 z-10 bg-card">
         <TableRow className="border-line hover:bg-transparent">
-          <TableHead className={`w-[26%] ${HEAD_CLASS}`}>{t('sessionsPage.table.session')}</TableHead>
-          <TableHead className={`w-[14%] ${HEAD_CLASS}`}>{t('sessionsPage.table.content')}</TableHead>
-          <TableHead className={`w-[20%] ${HEAD_CLASS}`}>{t('sessionsPage.table.formats')}</TableHead>
-          <TableHead className={`w-[18%] ${HEAD_CLASS}`}>{t('sessionsPage.table.bodyParts')}</TableHead>
-          <TableHead className={`w-[8%] ${HEAD_CLASS}`}>{t('sessionsPage.table.time')}</TableHead>
+          <TableHead className={`w-[24%] ${HEAD_CLASS}`}>{t('sessionsPage.table.session')}</TableHead>
+          <TableHead className={`w-[13%] ${HEAD_CLASS}`}>{t('sessionsPage.table.content')}</TableHead>
+          <TableHead className={`w-[18%] ${HEAD_CLASS}`}>{t('sessionsPage.table.formats')}</TableHead>
+          <TableHead className={`w-[16%] ${HEAD_CLASS}`}>{t('sessionsPage.table.bodyParts')}</TableHead>
+          <TableHead className={`w-[7%] ${HEAD_CLASS}`}>{t('sessionsPage.table.time')}</TableHead>
           <TableHead className={`w-[10%] ${HEAD_CLASS}`}>{t('sessionsPage.table.level')}</TableHead>
+          <TableHead className={`w-[10%] ${HEAD_CLASS}`}>{t('sessionsPage.table.usedIn')}</TableHead>
           <TableHead className={`w-12 ${HEAD_CLASS}`}>
             <span className="sr-only">{t('sessionsPage.table.actions')}</span>
           </TableHead>
@@ -150,6 +151,16 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
                     <LevelBars difficulty={session.difficulty} />
                     {t(`enums.difficulty.${session.difficulty}`)}
                   </span>
+                )}
+              </TableCell>
+              <TableCell className={`${CELL_CLASS} text-copy whitespace-nowrap text-ink`}>
+                {session.usedInPlanCount ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                    {t('sessionsPage.table.planCount', { count: session.usedInPlanCount })}
+                  </span>
+                ) : (
+                  '—'
                 )}
               </TableCell>
               {/* The menu content is portalled but still bubbles through React, so the cell swallows its clicks. */}
