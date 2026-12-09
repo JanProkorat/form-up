@@ -581,6 +581,7 @@
     "expiresIn_other": "Vyprší za {{count}} dnů",
     "expiresToday": "Vyprší dnes",
     "detail": {
+      "eyebrow": "Zve vás",
       "back": "Zpět",
       "alsoOnline": "i online",
       "invitedYouAt": "{{name}} vás zve · {{time}}",
@@ -839,6 +840,70 @@
     }
   },
   "chat": {
+    "line": {
+      "you": "Vy",
+      "invite": {
+        "Accepted": "{{actor}}: pozvánka přijata",
+        "Declined": "{{actor}}: pozvánka odmítnuta",
+        "Withdrawn": "{{actor}}: pozvánka stažena"
+      },
+      "request": {
+        "Accepted": "{{actor}}: požadavek přijat",
+        "Declined": "{{actor}}: požadavek odmítnut",
+        "Withdrawn": "{{actor}}: požadavek stažen"
+      },
+      "proposal": {
+        "Accepted": "{{actor}}: balíček přijat",
+        "Declined": "{{actor}}: balíček odmítnut",
+        "Withdrawn": "{{actor}}: nabídka balíčku stažena"
+      }
+    },
+    "image": {
+      "add": "Přidat fotku",
+      "attached": "Fotka v chatu",
+      "remove": "Odebrat fotku",
+      "camera": "Vyfotit",
+      "library": "Vybrat z knihovny",
+      "cancel": "Zrušit",
+      "denied": {
+        "title": "Fotoaparát je vypnutý",
+        "body": "Povolte přístup k fotoaparátu v Nastavení."
+      },
+      "errors": {
+        "tooLarge": {
+          "title": "Fotka je příliš velká",
+          "body": "Vyberte menší fotku. Nic se neodeslalo."
+        },
+        "unsupportedType": {
+          "title": "Formát není podporovaný",
+          "body": "Použijte fotku ve formátu JPEG, PNG nebo WebP."
+        },
+        "unreadable": {
+          "title": "Fotku se nepodařilo načíst",
+          "body": "Vyberte ji znovu."
+        },
+        "upload": {
+          "title": "Fotku se nepodařilo nahrát",
+          "body": "Fotka zůstala připravená. Zkuste to znovu."
+        },
+        "rejected": {
+          "title": "Fotka nebyla přijata",
+          "body": "Vyberte jinou fotku nebo to zkuste znovu."
+        },
+        "gone": {
+          "title": "Chat není dostupný",
+          "body": "Tato konverzace už neexistuje."
+        },
+        "network": {
+          "title": "Bez připojení",
+          "body": "Zkontrolujte připojení. Fotka zůstala připravená."
+        },
+        "generic": {
+          "title": "Fotku se nepodařilo odeslat",
+          "body": "Fotka zůstala připravená. Zkuste to znovu."
+        }
+      }
+    },
     "back": "Zpět",
     "composerPlaceholder": "Zpráva",
     "send": "Odeslat zprávu",
@@ -855,6 +920,34 @@
     "dayToday": "Dnes {{time}}",
     "dayYesterday": "Včera {{time}}",
     "card": {
+      "heading": {
+        "invite": "Pozvánka",
+        "proposal": "Balíček",
+        "request": "Požadavek",
+        "requestSent": "Požadavek odeslán"
+      },
+      "outcome": {
+        "Accepted": "Přijato",
+        "Declined": "Odmítnuto",
+        "Cancelled": "Staženo",
+        "Expired": "Vypršelo"
+      },
+      "requestTo": "Pro {{name}}",
+      "withdraw": "Stáhnout",
+      "withdrawErrors": {
+        "gone": {
+          "title": "Na požadavek už bylo odpovězeno",
+          "body": "Už ho nelze stáhnout. Karta ukazuje výsledek."
+        },
+        "network": {
+          "title": "Bez připojení",
+          "body": "Zkontrolujte připojení a zkuste to znovu."
+        },
+        "generic": {
+          "title": "Požadavek se nepodařilo stáhnout",
+          "body": "Zkuste to za chvíli znovu."
+        }
+      },
       "invite": {
         "title": "Spolupráce s poradcem {{name}}",
         "labels": {
@@ -918,6 +1011,17 @@
     }
   },
   "coachSearch": {
+    "open": "Volno",
+    "filterOpen": "Přijímá klienty",
+    "filterTitle": "Hledání a filtry",
+    "filtersLabel": "Filtry",
+    "reset": "Zrušit filtry",
+    "show_one": "Zobrazit {{count}} poradce",
+    "show_few": "Zobrazit {{count}} poradce",
+    "show_many": "Zobrazit {{count}} poradce",
+    "show_other": "Zobrazit {{count}} poradců",
+    "switchHint": "Přepíná mezi trenéry a výživovými poradci",
+    "switchLabel": "Přepnout trenéry a výživové poradce",
     "title": {
       "All": "Najděte si poradce",
       "Trainer": "Najděte si trenéra",
@@ -960,6 +1064,15 @@
     }
   },
   "packages": {
+    "billingLabel": "Platba",
+    "runsFor": {
+      "label": "Trvá",
+      "payments_one": "{{count}} platbu",
+      "payments_few": "{{count}} platby",
+      "payments_many": "{{count}} platby",
+      "payments_other": "{{count}} plateb",
+      "untilCancelled": "Do zrušení"
+    },
     "chip": {
       "monthly": "Každý měsíc",
       "everyNWeeks_one": "Každý týden",
@@ -978,6 +1091,7 @@
     }
   },
   "coachProfile": {
+    "title": "Profil poradce",
     "alsoOnline": "i online",
     "packages": "Balíčky",
     "how": {
@@ -1016,7 +1130,7 @@
     "subtitle": "Představte se v pár slovech.",
     "cancel": "Zrušit",
     "messageLabel": "Zpráva (nepovinné)",
-    "messagePlaceholder": "Napište, na čem chcete pracovat",
+    "messagePlaceholder": "Pozdravte a napište {{name}}, čeho chcete dosáhnout…",
     "historyLabel": "Sdílet mou historii",
     "historyHint": {
       "Trainer": "Měření, záznamy, rekordy a fotky z doby před spoluprací s tímto trenérem.",
@@ -1038,6 +1152,8 @@
     }
   },
   "requestProposal": {
+    "title": "Nabídka balíčku",
+    "eyebrow": "Navrhuje balíček · {{time}}",
     "back": "Zpět",
     "closed": {
       "title": "Není co potvrzovat",
