@@ -35,6 +35,12 @@ public class UpdateTrainingPlanTemplateRequest
     public ExerciseDifficulty? Difficulty { get; set; }
 
     /// <summary>
+    /// Updated weekdays (1 = Monday … 7 = Sunday) the template trains on. Each 1-7, no duplicates;
+    /// omitted or empty clears them.
+    /// </summary>
+    public List<int>? TrainingDays { get; set; }
+
+    /// <summary>
     /// Full week structure to persist. Replaces all existing weeks, days, sessions, workouts,
     /// and exercises.
     /// </summary>

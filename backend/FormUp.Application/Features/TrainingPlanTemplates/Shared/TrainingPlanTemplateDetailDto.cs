@@ -45,6 +45,11 @@ public class TrainingPlanTemplateDetailDto
     public int WeekCount { get; set; }
 
     /// <summary>
+    /// Weekdays (1 = Monday … 7 = Sunday) the template trains on; empty when never set.
+    /// </summary>
+    public List<int> TrainingDays { get; set; } = [];
+
+    /// <summary>
     /// Who can read this entry besides its owner.
     /// </summary>
     public LibraryVisibility Visibility { get; set; }
@@ -83,6 +88,7 @@ public class TrainingPlanTemplateDetailDto
         Difficulty = template.Difficulty,
         Weeks = template.Weeks,
         WeekCount = template.WeekCount,
+        TrainingDays = template.TrainingDays,
         Visibility = template.Visibility,
         IsOwnedByCurrentUser = template.OwnerId == currentUserId,
         Version = template.Version,

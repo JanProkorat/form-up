@@ -47,6 +47,14 @@ public class CreateTrainingPlanTemplateValidator : Validator<CreateTrainingPlanT
             .ChildRules(TemplateWeekRuleSet.Configure)
             .When(x => x.Weeks is { Count: > 0 });
 
+        RuleForEach(x => x.TrainingDays!)
+            .InclusiveBetween(1, 7).WithErrorCode(ErrorCodes.OutOfRange)
+            .When(x => x.TrainingDays is not null);
+
+        RuleFor(x => x.TrainingDays)
+            .Must(days => days!.Distinct().Count() == days!.Count).WithErrorCode(ErrorCodes.OutOfRange)
+            .When(x => x.TrainingDays is not null);
+
         RuleFor(x => x.Goal)
             .IsInEnum().WithErrorCode(ErrorCodes.OutOfRange)
             .When(x => x.Goal.HasValue);
