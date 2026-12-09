@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
+import type { SFSymbol } from 'expo-symbols';
 
 import { ListRow } from '@/components/ui';
 
 type SettingsRowProps = {
   label: string;
+  /** Round icon tile on the left. */
+  icon?: SFSymbol;
+  /** Second line under the label, such as the names of the coaches a setting applies to. */
+  subtitle?: string;
   /** Muted value on the right, such as the current language. */
   value?: string;
   /** Element on the right instead of a value, such as a switch. */
@@ -16,11 +21,22 @@ type SettingsRowProps = {
   onPress?: () => void;
 };
 
-/** One row of a settings card: label, then a value, a switch or a chevron. */
-export function SettingsRow({ label, value, trailing, destructive, divider, onPress }: SettingsRowProps) {
+/** One row of a settings card: icon, label, then a value, a switch or a chevron. */
+export function SettingsRow({
+  label,
+  icon,
+  subtitle,
+  value,
+  trailing,
+  destructive,
+  divider,
+  onPress,
+}: SettingsRowProps) {
   return (
     <ListRow
       title={label}
+      icon={icon}
+      subtitle={subtitle}
       value={value || undefined}
       trailing={trailing}
       destructive={destructive}

@@ -48,14 +48,12 @@ export function CopyRow({ label, value, copyValue, divider = false }: CopyRowPro
 
   return (
     <View style={[styles.row, divider && styles.divider]}>
-      <View style={styles.copy}>
-        <Text variant="caption" color="muted">
-          {label}
-        </Text>
-        <Text variant="body" style={styles.value} selectable>
-          {value}
-        </Text>
-      </View>
+      <Text variant="mixSectionLabel" color="mu">
+        {label}
+      </Text>
+      <Text variant="mixBodyStrong" selectable numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
+        {value}
+      </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={copied ? t('payments.copied') : t('payments.copy', { label })}
@@ -65,7 +63,7 @@ export function CopyRow({ label, value, copyValue, divider = false }: CopyRowPro
       >
         <SymbolView
           name={copied ? 'checkmark' : 'doc.on.doc'}
-          tintColor={copied ? theme.colors.success : theme.colors.muted}
+          tintColor={copied ? theme.colors.gI : theme.colors.ink}
           size={theme.sizes.copyGlyph}
         />
       </Pressable>
@@ -78,24 +76,25 @@ const makeStyles = (theme: Theme) =>
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: theme.spacing.sm,
-      paddingVertical: theme.spacing.sm,
+      gap: theme.spacing.md,
+      minHeight: theme.sizes.mixRow,
     },
     divider: {
       borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.lineStrong,
-    },
-    copy: {
-      flex: 1,
-      minWidth: 0,
+      borderTopColor: theme.colors.line,
     },
     value: {
+      flex: 1,
+      minWidth: 0,
+      textAlign: 'right',
       fontVariant: ['tabular-nums'],
     },
     button: {
-      width: theme.sizes.copyButton,
-      height: theme.sizes.copyButton,
+      width: theme.sizes.mixClose,
+      height: theme.sizes.mixClose,
       borderRadius: theme.radii.pill,
+      borderWidth: theme.sizes.border,
+      borderColor: theme.colors.line,
       alignItems: 'center',
       justifyContent: 'center',
     },

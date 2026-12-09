@@ -78,13 +78,13 @@ public class ClientPaymentItemDto
     /// <summary>Whether the payment belongs to a collaboration that ended before the current one with this coach.</summary>
     public bool IsEarlierCollaboration { get; set; }
 
-    /// <summary>The coach's IBAN; requested payments only.</summary>
+    /// <summary>The coach's IBAN; requested and paid payments only.</summary>
     public string? Iban { get; set; }
 
-    /// <summary>Name of the account holder; requested payments only.</summary>
+    /// <summary>Name of the account holder; requested and paid payments only.</summary>
     public string? AccountHolder { get; set; }
 
-    /// <summary>Variable symbol to put on the transfer; requested payments only.</summary>
+    /// <summary>Variable symbol of the transfer; requested and paid payments only.</summary>
     public string? VariableSymbol { get; set; }
 
     /// <summary>Transfer message; requested payments only.</summary>
@@ -94,7 +94,7 @@ public class ClientPaymentItemDto
     public string? QrPayload { get; set; }
 
     /// <summary>
-    /// Maps a requested or paid payment. Payment details are included only while it is unpaid.
+    /// Maps a requested or paid payment. Account, holder and symbol are included for both; message and QR payload only while it is unpaid.
     /// </summary>
     /// <param name="payment">The payment.</param>
     /// <param name="today">Today in the schedule's zone, for the derived status.</param>
@@ -118,7 +118,7 @@ public class ClientPaymentItemDto
             IsEarlierCollaboration = isEarlierCollaboration
         };
 
-        if (payment.Status != ClientPaymentStatus.Requested)
+        if (payment.Status is not (ClientPaymentStatus.Requested or ClientPaymentStatus.Paid))
         {
             return item;
         }
@@ -126,6 +126,12 @@ public class ClientPaymentItemDto
         item.Iban = payment.AccountIban;
         item.AccountHolder = payment.AccountHolder;
         item.VariableSymbol = payment.VariableSymbol;
+
+        if (payment.Status != ClientPaymentStatus.Requested)
+        {
+            return item;
+        }
+
         item.Message = payment.Message;
 
         if (payment.AccountIban is not null && payment.Amount is > 0 and <= ClientPaymentSchedule.MaxAmount)
