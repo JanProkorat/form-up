@@ -4,6 +4,7 @@ using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Features.SessionTemplates.Shared;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Infrastructure;
@@ -427,6 +428,10 @@ public class CatalogSeedingTests(CatalogSeedingFactory factory)
             t.Visibility.Should().Be(LibraryVisibility.Public);
             t.Version.Should().Be(1);
             t.Workouts.Should().NotBeEmpty($"template '{t.Name}' must have sections");
+            t.EstimatedDurationMinutes.Should().BeNull($"template '{t.Name}' must not carry a coach override");
+            t.ComputedDurationMinutes.Should().Be(
+                SessionDurationEstimator.EstimateMinutes(t),
+                $"template '{t.Name}' must store the computed duration");
 
             foreach (var section in t.Workouts)
             {

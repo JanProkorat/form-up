@@ -3751,12 +3751,12 @@
     }
   },
   "apiErrors": {
-    "SESSION_TEMPLATE_VERSION_CONFLICT": "Diese Einheit wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
+    "SESSION_TEMPLATE_VERSION_CONFLICT": "Diese Einheit wurde zwischenzeitlich an anderer Stelle geändert. Bitte versuchen Sie es erneut.",
     "SESSION_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Einheiten ändern.",
     "SESSION_TEMPLATE_NOT_FOUND": "Diese Einheit existiert nicht mehr.",
     "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT": "Eine öffentliche Einheit darf nur geteilte Workouts und Übungen enthalten. Entfernen Sie die privaten oder geben Sie sie frei und speichern Sie dann erneut.",
     "SESSION_SOURCE_WORKOUT_NOT_FOUND": "Ein Workout, aus dem diese Einheit aufgebaut wurde, existiert nicht mehr oder ist nicht mehr mit Ihnen geteilt. Entfernen Sie diesen Block und speichern Sie dann erneut.",
-    "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Dieses Workout wurde zwischenzeitlich an anderer Stelle geändert. Die Liste wurde aktualisiert — versuchen Sie es erneut.",
+    "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Dieses Workout wurde zwischenzeitlich an anderer Stelle geändert. Bitte versuchen Sie es erneut.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Ein öffentliches Workout darf nur geteilte Übungen enthalten. Entfernen Sie die privaten Übungen oder geben Sie sie frei und speichern Sie dann erneut.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Workouts ändern.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Dieses Workout existiert nicht mehr.",
