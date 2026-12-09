@@ -11,6 +11,7 @@ import { coachFullName, primaryRole } from '@/api/professionals';
 import { ROLE_NUTRITIONIST } from '@/api/profile';
 import type { CoachRole } from '@/api/professionals';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
+import { MixHeader } from '@/components/MixHeader';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { PackageCarousel } from '@/components/coach/PackageCarousel';
 import { ProfileCard, ProfileRow, ProfileSection } from '@/components/coach/ProfileSection';
@@ -18,7 +19,7 @@ import { RequestSheet } from '@/components/coach/RequestSheet';
 import { instagramUrl, linkLabel, linkedinUrl, websiteUrl } from '@/components/coach/links';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button, Chip, RoundButton, ScreenBar } from '@/components/ui';
+import { Button, Chip, RoundButton } from '@/components/ui';
 import { useCoachProfile } from '@/hooks/useCoachProfile';
 import { useInvites } from '@/hooks/useInvites';
 import { usePaymentsEnabled } from '@/hooks/usePaymentsEnabled';
@@ -67,8 +68,7 @@ export default function CoachProfileScreen() {
     const notFound = getErrorStatus(query.error) === 404;
     return (
       <Screen>
-        <ScreenBar title={t('coachProfile.title')} backLabel={t('onboarding.back')} onBack={back} />
-        <OfflineBanner />
+        <MixHeader title={t('coachProfile.title')} backLabel={t('onboarding.back')} onBack={back} />
         <View style={styles.state}>
           {query.isPending ? (
             <ActivityIndicator color={theme.colors.mu} />

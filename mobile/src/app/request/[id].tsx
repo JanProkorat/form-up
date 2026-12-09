@@ -4,12 +4,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { hasOpenProposal } from '@/api/clientRequests';
-import { OfflineBanner } from '@/components/OfflineBanner';
+import { MixHeader } from '@/components/MixHeader';
 import { Text } from '@/components/Text';
 import { InviteActions } from '@/components/invites/InviteActions';
 import { firstName, relativeTime } from '@/components/invites/format';
 import { OfferScreen } from '@/components/messages/OfferScreen';
-import { ScreenBar } from '@/components/ui';
 import { ProposalPackageCard } from '@/components/requests/ProposalPackageCard';
 import { useCoachProfile } from '@/hooks/useCoachProfile';
 import { useMyClientRequests } from '@/hooks/useMyClientRequests';
@@ -55,9 +54,8 @@ export default function RequestProposalScreen() {
     return (
       <View style={styles.root}>
         <View style={styles.stateBar}>
-          <ScreenBar title={t('requestProposal.title')} backLabel={t('requestProposal.back')} onBack={leave} />
+          <MixHeader title={t('requestProposal.title')} backLabel={t('requestProposal.back')} onBack={leave} />
         </View>
-        <OfflineBanner />
         <View style={styles.state}>
           <Text variant="mixRowTitle" accessibilityRole="header" style={styles.centeredText}>
             {t('requestProposal.closed.title')}

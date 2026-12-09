@@ -7,11 +7,11 @@ import { useTranslation } from 'react-i18next';
 import type { Conversation } from '@/api/conversations';
 import { ConversationRow } from '@/components/messages/ConversationRow';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { OfflineBanner } from '@/components/OfflineBanner';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { TabFade } from '@/components/TabFade';
 import { Text } from '@/components/Text';
-import { RoundButton, ScreenBar } from '@/components/ui';
+import { RoundButton } from '@/components/ui';
 import { useConversations } from '@/hooks/useConversations';
 import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { useTheme } from '@/theme';
@@ -63,14 +63,12 @@ function MessagesContent() {
       bottomInset={barClearance}
       contentStyle={styles.content}
     >
-      <ScreenBar
+      <MixHeader
         title={t('tabs.messages')}
         trailing={
           <RoundButton icon="plus" label={t('messages.compose')} onPress={() => router.push('/coach-search')} />
         }
       />
-
-      <OfflineBanner />
 
       {isPending ? (
         <ActivityIndicator color={theme.colors.mu} style={styles.status} />

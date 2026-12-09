@@ -10,10 +10,10 @@ import type { CoachRole } from '@/api/professionals';
 import { CoachCard } from '@/components/coach/CoachCard';
 import { CoachFilterSheet } from '@/components/coach/CoachFilterSheet';
 import { CoachSearchField } from '@/components/coach/CoachSearchField';
-import { OfflineBanner } from '@/components/OfflineBanner';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button, RoundButton, ScreenBar } from '@/components/ui';
+import { Button, RoundButton } from '@/components/ui';
 import { useCoachSearch } from '@/hooks/useCoachSearch';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -99,7 +99,7 @@ export default function CoachSearchScreen() {
   return (
     <Screen>
       <View style={styles.top}>
-        <ScreenBar
+        <MixHeader
           title={t(`coachSearch.title.${role}`)}
           backLabel={t('onboarding.back')}
           onBack={() => router.back()}
@@ -115,7 +115,6 @@ export default function CoachSearchScreen() {
             />
           }
         />
-        <OfflineBanner />
       </View>
       <FlatList
         data={result.isPending || result.isError ? [] : result.items}

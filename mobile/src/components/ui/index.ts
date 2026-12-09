@@ -18,8 +18,6 @@ export { ProgressSegments } from './ProgressSegments';
 export type { ProgressSegmentsProps } from './ProgressSegments';
 export { RoundButton } from './RoundButton';
 export type { RoundButtonProps } from './RoundButton';
-export { ScreenBar } from './ScreenBar';
-export type { ScreenBarProps } from './ScreenBar';
 export { SectionLabel } from './SectionLabel';
 export type { SectionLabelProps } from './SectionLabel';
 export { SegmentedControl } from './SegmentedControl';

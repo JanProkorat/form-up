@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { ScreenBar } from '@/components/ui';
+import { MixHeader } from '@/components/MixHeader';
 import { useTheme } from '@/theme';
 
 import { MessageAvatar } from './MessageAvatar';
@@ -17,7 +17,7 @@ export function ChatHeader({ name, roles, onBack }: ChatHeaderProps) {
   const theme = useTheme();
 
   return (
-    <ScreenBar
+    <MixHeader
       title={name ?? ''}
       backLabel={t('chat.back')}
       onBack={onBack}
