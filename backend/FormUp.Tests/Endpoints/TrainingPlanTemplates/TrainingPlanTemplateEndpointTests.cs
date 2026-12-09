@@ -482,6 +482,163 @@ public class TrainingPlanTemplateEndpointTests(FitnessApiFactory factory)
         body.Should().Contain("TRAINING_DUPLICATE_SESSION_ORDER");
     }
 
+    // ── detail: UsedByClientCount + ExerciseBodyParts ────────────────────────
+
+    private async Task<Guid> SeedExerciseAsync(params MuscleGroup[] mainMuscles)
+    {
+        var externalId = Guid.NewGuid();
+        using var scope = factory.Services.CreateScope();
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+        await mongo.Exercises.InsertOneAsync(
+            new Exercise
+            {
+                ExternalId = externalId,
+                Name = $"Exercise {externalId:N}",
+                MainMuscles = [.. mainMuscles],
+                AlsoWorkedMuscles = [MuscleGroup.Abs]
+            },
+            cancellationToken: TestContext.Current.CancellationToken);
+        return externalId;
+    }
+
+    [Fact]
+    public async Task GetTemplate_WithClientPlanAndExercises_ReturnsUsageCountAndMainMusclesOnly()
+    {
+        var (owner, ownerId) = await RegisterAsync("Trainer", "owner-detail-extras");
+        var standaloneExercise = await SeedExerciseAsync(MuscleGroup.Chest);
+        var workoutExercise = await SeedExerciseAsync(MuscleGroup.Quadriceps, MuscleGroup.Glutes);
+        var missingExercise = Guid.NewGuid();
+
+        var template = new TrainingPlanTemplateBuilder()
+            .WithOwnerId(ownerId)
+            .WithSession(new TrainingSession
+            {
+                SessionId = Guid.NewGuid(),
+                Name = "Mixed",
+                Order = 1,
+                StandaloneExercises =
+                [
+                    new SessionExercise { ExerciseId = Guid.NewGuid(), ExerciseExternalId = standaloneExercise, ExerciseName = "A", Order = 1 },
+                    new SessionExercise { ExerciseId = Guid.NewGuid(), ExerciseExternalId = missingExercise, ExerciseName = "Gone", Order = 2 }
+                ],
+                Workouts =
+                [
+                    new TrainingWorkout
+                    {
+                        WorkoutId = Guid.NewGuid(),
+                        Name = "W",
+                        Order = 3,
+                        Exercises =
+                        [
+                            new SessionExercise { ExerciseId = Guid.NewGuid(), ExerciseExternalId = workoutExercise, ExerciseName = "B", Order = 1 }
+                        ]
+                    }
+                ]
+            })
+            .Build();
+        await SeedTemplateAsync(template);
+
+        var clientId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+            await mongo.TrainingPlans.InsertManyAsync(
+            [
+                NewPlanFromTemplate(ownerId, clientId, template.ExternalId),
+                NewPlanFromTemplate(ownerId, clientId, template.ExternalId),
+                NewPlanFromTemplate(ownerId, Guid.NewGuid(), template.ExternalId),
+                NewPlanFromTemplate(Guid.NewGuid(), Guid.NewGuid(), template.ExternalId)
+            ], cancellationToken: TestContext.Current.CancellationToken);
+        }
+
+        var response = await owner.GetAsync(
+            $"/training/plan-templates/{template.ExternalId}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<DetailExtrasDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+        body!.UsedByClientCount.Should().Be(2, "two distinct clients of the caller; other trainers' plans do not count");
+        body.ExerciseBodyParts.Should().HaveCount(2, "missing exercises are absent");
+        body.ExerciseBodyParts[standaloneExercise].Should().Equal("Chest");
+        body.ExerciseBodyParts[workoutExercise].Should().BeEquivalentTo("Quadriceps", "Glutes");
+    }
+
+    [Fact]
+    public async Task Put_OwnTemplate_ResponseCarriesUsageCountAndBodyParts()
+    {
+        var (owner, ownerId) = await RegisterAsync("Trainer", "owner-put-extras");
+        var exerciseId = await SeedExerciseAsync(MuscleGroup.Back);
+        var template = BuildTemplate(ownerId);
+        await SeedTemplateAsync(template);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+            await mongo.TrainingPlans.InsertOneAsync(
+                NewPlanFromTemplate(ownerId, Guid.NewGuid(), template.ExternalId),
+                cancellationToken: TestContext.Current.CancellationToken);
+        }
+
+        var response = await owner.PutAsJsonAsync(
+            $"/training/plan-templates/{template.ExternalId}",
+            new
+            {
+                Name = "Updated",
+                Weeks = new[]
+                {
+                    new
+                    {
+                        WeekNumber = 1,
+                        Days = new[]
+                        {
+                            new
+                            {
+                                DayOfWeek = 1,
+                                Sessions = new[]
+                                {
+                                    new
+                                    {
+                                        Name = "Pull",
+                                        Order = 1,
+                                        Workouts = Array.Empty<object>(),
+                                        StandaloneExercises = new[]
+                                        {
+                                            new { ExerciseExternalId = exerciseId, ExerciseName = "Row", Order = 1 }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                Version = template.Version
+            },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<DetailExtrasDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+        body!.UsedByClientCount.Should().Be(1);
+        body.ExerciseBodyParts[exerciseId].Should().Equal("Back");
+    }
+
+    private static TrainingPlan NewPlanFromTemplate(Guid trainerId, Guid clientId, Guid templateId) => new()
+    {
+        ExternalId = Guid.NewGuid(),
+        ClientId = clientId,
+        TrainerId = trainerId,
+        Name = "Plan",
+        Status = TrainingPlanStatus.Active,
+        SourceTemplateId = templateId,
+        DateCreated = DateTime.UtcNow
+    };
+
+    private sealed class DetailExtrasDto
+    {
+        public int UsedByClientCount { get; set; }
+        public Dictionary<Guid, List<string>> ExerciseBodyParts { get; set; } = [];
+    }
+
     private sealed class TemplateSummaryDto
     {
         public Guid TemplateId { get; set; }

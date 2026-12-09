@@ -99,6 +99,11 @@ public class SessionTemplateSummaryDto
     public List<SessionExerciseCopyDto> ExerciseCopies { get; set; } = [];
 
     /// <summary>
+    /// Number of the caller's plan templates and client plans that use this session; 0 when unused.
+    /// </summary>
+    public int UsedInPlanCount { get; set; }
+
+    /// <summary>
     /// Optimistic concurrency version, needed to delete or update the template.
     /// </summary>
     public int Version { get; set; }
@@ -120,12 +125,14 @@ public class SessionTemplateSummaryDto
     /// <param name="currentUserId">Id of the authenticated caller.</param>
     /// <param name="musclesByExercise">Main muscles per exercise id; unknown ids add none.</param>
     /// <param name="ownerNames">Owner display names by user id.</param>
+    /// <param name="usageCounts">The caller's plan usage per session template id; missing ids mean 0.</param>
     /// <returns>A summary DTO.</returns>
     public static SessionTemplateSummaryDto FromDocument(
         SessionTemplate template,
         Guid currentUserId,
         IReadOnlyDictionary<Guid, List<MuscleGroup>> musclesByExercise,
-        IReadOnlyDictionary<Guid, string> ownerNames)
+        IReadOnlyDictionary<Guid, string> ownerNames,
+        IReadOnlyDictionary<Guid, int>? usageCounts = null)
     {
         var isOwn = template.OwnerId == currentUserId;
         var computed = SessionDurationEstimator.ComputedOrEstimate(template);
@@ -156,6 +163,7 @@ public class SessionTemplateSummaryDto
             OwnerName = isOwn ? null : ownerNames.GetValueOrDefault(template.OwnerId),
             Attention = isOwn ? (template.Attention ?? []).Select(SessionAttentionDto.FromDocument).ToList() : [],
             ExerciseCopies = isOwn ? (template.ExerciseCopies ?? []).Select(SessionExerciseCopyDto.FromDocument).ToList() : [],
+            UsedInPlanCount = usageCounts?.GetValueOrDefault(template.ExternalId) ?? 0,
             Version = template.Version,
             DateCreated = template.DateCreated,
             UpdatedAt = template.DateUpdated ?? template.DateCreated

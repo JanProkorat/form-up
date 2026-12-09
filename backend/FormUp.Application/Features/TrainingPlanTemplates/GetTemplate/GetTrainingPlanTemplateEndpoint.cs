@@ -48,6 +48,6 @@ public class GetTrainingPlanTemplateEndpoint(IMongoContext mongo)
             return;
         }
 
-        await Send.OkAsync(TrainingPlanTemplateDetailDto.FromDocument(template, callerId), ct);
+        await Send.OkAsync(await TrainingPlanTemplateDetailLoader.LoadAsync(mongo, template, callerId, ct), ct);
     }
 }

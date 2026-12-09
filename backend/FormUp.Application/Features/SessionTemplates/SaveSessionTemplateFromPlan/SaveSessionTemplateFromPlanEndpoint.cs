@@ -113,7 +113,7 @@ internal sealed class SaveSessionTemplateFromPlanEndpoint(
 
         await Send.CreatedAtAsync<GetSessionTemplateEndpoint>(
             new { TemplateId = template.ExternalId },
-            SessionTemplateDetailResponse.FromDocument(template, trainerId),
+            SessionTemplateDetailResponse.FromDocument(template, trainerId, 0),
             cancellation: ct);
     }
 

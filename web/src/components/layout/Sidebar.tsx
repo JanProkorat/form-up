@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   BookOpen,
   CalendarDays,
+  CalendarRange,
   ChartLine,
   ChevronsLeft,
   ChevronsRight,
@@ -84,6 +85,7 @@ const NAV_SECTIONS: readonly NavSection[] = [
       { to: '/exercises', labelKey: 'sidebar.exercises', Icon: Dumbbell, requiredRole: 'Trainer' },
       { to: '/workouts', labelKey: 'sidebar.workouts', Icon: ClipboardList, requiredRole: 'Trainer' },
       { to: '/sessions', labelKey: 'sidebar.sessions', Icon: ListChecks, requiredRole: 'Trainer' },
+      { to: '/training-templates', labelKey: 'trainingTemplates.sidebar', Icon: CalendarRange, requiredRole: 'Trainer' },
     ],
   },
   {

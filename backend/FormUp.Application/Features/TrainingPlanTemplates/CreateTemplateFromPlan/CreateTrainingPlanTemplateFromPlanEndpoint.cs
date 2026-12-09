@@ -84,6 +84,8 @@ public class CreateTrainingPlanTemplateFromPlanEndpoint(
 
         var weeks = TemplateContentCloner.CloneWeeksFromPlan(plan.Weeks);
 
+        var trainingDays = TrainingPlanTemplateStats.DaysWithSessions(weeks);
+
         var template = new TrainingPlanTemplate
         {
             ExternalId = Guid.NewGuid(),
@@ -93,6 +95,8 @@ public class CreateTrainingPlanTemplateFromPlanEndpoint(
             Goal = plan.Goal,
             Weeks = weeks,
             WeekCount = weeks.Count,
+            TrainingDays = trainingDays,
+            DaysPerWeek = TrainingPlanTemplateStats.ComputeDaysPerWeek(trainingDays, weeks),
             Visibility = req.Visibility,
             Version = 1,
             DateCreated = timeProvider.GetUtcNow().UtcDateTime
@@ -101,6 +105,6 @@ public class CreateTrainingPlanTemplateFromPlanEndpoint(
         await mongo.TrainingPlanTemplates.InsertOneAsync(template, cancellationToken: ct);
 
         await HttpContext.Response.SendAsync(
-            TrainingPlanTemplateSummaryDto.FromDocument(template, ownerId), 201, cancellation: ct);
+            TrainingPlanTemplateSummaryDto.FromDocument(template, ownerId, 0), 201, cancellation: ct);
     }
 }

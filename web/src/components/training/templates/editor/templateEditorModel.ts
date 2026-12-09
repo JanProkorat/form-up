@@ -1,0 +1,811 @@
+/**
+ * The training template editor's document and every pure operation on it: building it from a saved template, placing
+ * library sessions and workouts on a day, moving and copying chips, the per-week load, undo/redo, the client guard
+ * that mirrors the server's validator and the update request.
+ *
+ * The document keeps the API's own session/workout/exercise shapes, so a save sends back what it loaded.
+ */
+import {
+  WorkoutFormat,
+  type ExerciseDifficulty,
+  type MuscleGroup,
+  type PrimaryGoal,
+  type SessionExercise,
+  type SessionTemplateDetailResponse,
+  type TemplateExerciseSetRequest,
+  type TemplateSessionExerciseRequest,
+  type TemplateSessionRequest,
+  type TemplateWorkoutRequest,
+  type TrainingDay,
+  type TrainingPlanTemplateDetailDto,
+  type TrainingPlanTemplateDayRequest,
+  type TrainingPlanTemplateWeekRequest,
+  type TrainingSession,
+  type TrainingTemplateWeek,
+  type TrainingWorkout,
+  type UpdateTrainingPlanTemplateRequest,
+  type WodConfig,
+  type WorkoutTemplateResponse,
+} from '@/api/generated';
+import {
+  draftExerciseFrom,
+  estimateMinutes,
+  toWorkoutFormat,
+  type SessionBlock,
+} from '@/components/training/sessions/editor/sessionEditorModel';
+import { newKey } from '@/components/training/workouts/editor/workoutEditorModel';
+
+export const MAX_WEEKS = 52;
+export const MAX_SESSIONS_PER_WEEK = 14;
+export const MAX_WORKOUTS_PER_SESSION = 14;
+export const MAX_EXERCISES_PER_WORKOUT = 30;
+export const MAX_SESSION_NAME_LENGTH = 200;
+export const MAX_UNDO_STEPS = 50;
+export const DAYS_IN_WEEK = 7;
+
+/** The editable template: its info (edited by the Template info tab) and its week tree. */
+export interface TemplateDoc {
+  name: string;
+  description: string;
+  goal: PrimaryGoal | undefined;
+  difficulty: ExerciseDifficulty | undefined;
+  /** Weekdays (1 = Monday … 7 = Sunday) the template trains on. */
+  trainingDays: number[];
+  weeks: TrainingTemplateWeek[];
+}
+
+/** The cap a refused change would have broken. */
+export type CapReason = 'weeks' | 'weekSessions' | 'sessionWorkouts' | 'workoutExercises';
+
+export type OpResult = { ok: true; doc: TemplateDoc } | { ok: false; reason: CapReason };
+
+/** A custom session that is not in the week tree yet: it has no block, and the server refuses a session without one. */
+export interface SessionDraftTarget {
+  weekNumber: number;
+  dayOfWeek: number;
+  sessionId: string;
+}
+
+/** A fresh GUID for a session, workout or exercise; crypto only, so CodeQL accepts it for session ids. */
+export function newId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
+/** A fresh id for a custom session that is not in the week tree yet. */
+export const newDraftSessionId = newId;
+
+// --- Reading -----------------------------------------------------------------------------------------------
+
+function byOrder<T extends { order?: number }>(items: readonly T[] | undefined): T[] {
+  return [...(items ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+function emptyDay(dayOfWeek: number): TrainingDay {
+  return { dayOfWeek, sessions: [] };
+}
+
+/** A week with its seven days in Monday-to-Sunday order, each session list ordered. */
+function normalizeWeek(week: TrainingTemplateWeek): TrainingTemplateWeek {
+  const days: TrainingDay[] = [];
+  for (let dayOfWeek = 1; dayOfWeek <= DAYS_IN_WEEK; dayOfWeek += 1) {
+    const found = week.days?.find((day) => day.dayOfWeek === dayOfWeek);
+    days.push({
+      ...(found ?? emptyDay(dayOfWeek)),
+      dayOfWeek,
+      sessions: byOrder(found?.sessions).map((session) => ({
+        ...session,
+        sessionId: session.sessionId ?? newId(),
+        workouts: session.workouts ?? [],
+        standaloneExercises: session.standaloneExercises ?? [],
+        // Computed on the server and never sent back: keeping it would only make saved copies look edited.
+        allExercises: undefined,
+      })),
+    });
+  }
+  return { ...week, days };
+}
+
+/** The document a saved template opens as. */
+export function docFromDetail(detail: TrainingPlanTemplateDetailDto): TemplateDoc {
+  return {
+    name: detail.name ?? '',
+    description: detail.description ?? '',
+    goal: detail.goal ?? undefined,
+    difficulty: detail.difficulty ?? undefined,
+    trainingDays: [...(detail.trainingDays ?? [])],
+    weeks: [...(detail.weeks ?? [])].sort((a, b) => (a.weekNumber ?? 0) - (b.weekNumber ?? 0)).map(normalizeWeek),
+  };
+}
+
+export function docSignature(doc: TemplateDoc): string {
+  return JSON.stringify(doc);
+}
+
+// --- Queries -----------------------------------------------------------------------------------------------
+
+export function dayOf(week: TrainingTemplateWeek, dayOfWeek: number): TrainingDay | undefined {
+  return week.days?.find((day) => day.dayOfWeek === dayOfWeek);
+}
+
+export function weekSessionCount(week: TrainingTemplateWeek): number {
+  return (week.days ?? []).reduce((total, day) => total + (day.sessions?.length ?? 0), 0);
+}
+
+/** The week and day a session sits on, or undefined. */
+export function locateSession(doc: TemplateDoc, sessionId: string): { weekNumber: number; dayOfWeek: number; session: TrainingSession } | undefined {
+  for (const week of doc.weeks) {
+    for (const day of week.days ?? []) {
+      const session = day.sessions?.find((candidate) => candidate.sessionId === sessionId);
+      if (session) {
+        return { weekNumber: week.weekNumber ?? 0, dayOfWeek: day.dayOfWeek ?? 0, session };
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * True when a day with no session reads as rest. An empty `trainingDays` means the template never set them, so no
+ * day is rest.
+ */
+export function isRestDay(doc: TemplateDoc, dayOfWeek: number): boolean {
+  return doc.trainingDays.length > 0 && !doc.trainingDays.includes(dayOfWeek);
+}
+
+/**
+ * Where a library "+" puts a session: the first training day with no session, scanning week by week. When every
+ * training day is taken, the first training day of the first week with room.
+ */
+export function nextFreeDay(doc: TemplateDoc): { weekNumber: number; dayOfWeek: number } | undefined {
+  const trainable = (day: TrainingDay) => !isRestDay(doc, day.dayOfWeek ?? 0);
+  for (const week of doc.weeks) {
+    const free = (week.days ?? []).find((day) => trainable(day) && (day.sessions?.length ?? 0) === 0);
+    if (free) {
+      return { weekNumber: week.weekNumber ?? 0, dayOfWeek: free.dayOfWeek ?? 0 };
+    }
+  }
+  for (const week of doc.weeks) {
+    const first = (week.days ?? []).find(trainable);
+    if (first && weekSessionCount(week) < MAX_SESSIONS_PER_WEEK) {
+      return { weekNumber: week.weekNumber ?? 0, dayOfWeek: first.dayOfWeek ?? 0 };
+    }
+  }
+  return undefined;
+}
+
+// --- Minutes and load --------------------------------------------------------------------------------------
+
+/** A session's workouts and standalone exercises as lettered blocks, in their shared order. */
+export function sessionBlocks(session: TrainingSession): SessionBlock[] {
+  const sessionFormat = toWorkoutFormat(session.format) ?? WorkoutFormat.Standard;
+  const entries: { order: number; rank: number; block: SessionBlock }[] = [];
+  for (const workout of session.workouts ?? []) {
+    const own = toWorkoutFormat(workout.format);
+    entries.push({
+      order: workout.order ?? 0,
+      rank: 0,
+      block: {
+        key: newKey('b'),
+        kind: 'workout',
+        workoutId: workout.workoutId ?? '',
+        name: workout.name ?? '',
+        notes: workout.notes ?? '',
+        format: own ?? sessionFormat,
+        formatConfig: own ? (workout.formatConfig ?? undefined) : (session.formatConfig ?? undefined),
+        source: null,
+        exercises: byOrder(workout.exercises).map(draftExerciseFrom),
+      },
+    });
+  }
+  for (const exercise of session.standaloneExercises ?? []) {
+    const draft = draftExerciseFrom(exercise);
+    entries.push({
+      order: exercise.order ?? 0,
+      rank: 1,
+      block: {
+        key: newKey('b'),
+        kind: 'exercise',
+        workoutId: '',
+        name: draft.exerciseName,
+        notes: '',
+        format: draft.format ?? WorkoutFormat.Standard,
+        formatConfig: draft.formatConfig,
+        source: null,
+        exercises: [draft],
+      },
+    });
+  }
+  return entries.sort((a, b) => a.order - b.order || a.rank - b.rank).map((entry) => entry.block);
+}
+
+/** The minutes a session takes, worked out the way the Session editor works them out. */
+export function sessionMinutes(session: TrainingSession): number {
+  return estimateMinutes(sessionBlocks(session));
+}
+
+/** The non-Standard formats a session uses, in block order, each once. */
+export function sessionFormats(session: TrainingSession): WorkoutFormat[] {
+  const formats: WorkoutFormat[] = [];
+  for (const block of sessionBlocks(session)) {
+    if (block.format !== WorkoutFormat.Standard && !formats.includes(block.format)) {
+      formats.push(block.format);
+    }
+  }
+  return formats;
+}
+
+/** The sum of a week's session minutes. */
+export function weekLoad(week: TrainingTemplateWeek): number {
+  return (week.days ?? []).reduce(
+    (total, day) => total + (day.sessions ?? []).reduce((daySum, session) => daySum + sessionMinutes(session), 0),
+    0,
+  );
+}
+
+// --- Building sessions -------------------------------------------------------------------------------------
+
+function cloneExercise(exercise: SessionExercise, order: number): SessionExercise {
+  return {
+    ...exercise,
+    exerciseId: newId(),
+    order,
+    // The backend refuses slots, supersets and goals on a session (only workout templates use them).
+    slots: undefined,
+    supersetGroup: undefined,
+    goal: undefined,
+    sets: (exercise.sets ?? []).map((set) => ({ ...set, repsMax: undefined })),
+  };
+}
+
+function cloneWorkout(workout: TrainingWorkout, order: number): TrainingWorkout {
+  return {
+    ...workout,
+    workoutId: newId(),
+    order,
+    exercises: byOrder(workout.exercises).map((exercise, index) => cloneExercise(exercise, index + 1)),
+  };
+}
+
+/** A workout block (fresh ids) from a library workout. */
+export function workoutFromLibrary(workout: WorkoutTemplateResponse, order = 1): TrainingWorkout {
+  const format = toWorkoutFormat(workout.defaultFormat);
+  return cloneWorkout(
+    {
+      name: workout.name ?? '',
+      notes: workout.notes ?? undefined,
+      format,
+      formatConfig: format && format !== WorkoutFormat.Standard ? (workout.defaultFormatConfig ?? undefined) : undefined,
+      exercises: workout.defaultExercises ?? [],
+    },
+    order,
+  );
+}
+
+/** A new session whose first block A is this library workout. */
+export function sessionFromWorkout(workout: WorkoutTemplateResponse, sessionId: string = newId()): TrainingSession {
+  return {
+    sessionId,
+    name: (workout.name ?? '').slice(0, MAX_SESSION_NAME_LENGTH),
+    order: 1,
+    workouts: [workoutFromLibrary(workout, 1)],
+    standaloneExercises: [],
+  };
+}
+
+/** A copy of a library session (fresh ids, orders renumbered) linked to it by `sourceSessionTemplateId`. */
+export function sessionFromLibrary(detail: SessionTemplateDetailResponse): TrainingSession {
+  const entries = [
+    ...(detail.workouts ?? []).map((workout) => ({ order: workout.order ?? 0, rank: 0, workout, exercise: undefined as SessionExercise | undefined })),
+    ...(detail.standaloneExercises ?? []).map((exercise) => ({ order: exercise.order ?? 0, rank: 1, workout: undefined as TrainingWorkout | undefined, exercise })),
+  ].sort((a, b) => a.order - b.order || a.rank - b.rank);
+  const workouts: TrainingWorkout[] = [];
+  const standaloneExercises: SessionExercise[] = [];
+  entries.forEach((entry, index) => {
+    if (entry.workout) {
+      workouts.push(cloneWorkout(entry.workout, index + 1));
+    } else if (entry.exercise) {
+      standaloneExercises.push(cloneExercise(entry.exercise, index + 1));
+    }
+  });
+  const format = toWorkoutFormat(detail.format);
+  return {
+    sessionId: newId(),
+    name: (detail.name ?? '').slice(0, MAX_SESSION_NAME_LENGTH),
+    order: 1,
+    format: format && format !== WorkoutFormat.Standard ? format : undefined,
+    formatConfig: format && format !== WorkoutFormat.Standard ? (detail.formatConfig ?? undefined) : undefined,
+    sourceSessionTemplateId: detail.templateId,
+    workouts,
+    standaloneExercises,
+  };
+}
+
+/** A copy of a session already in the template: new ids, same content. */
+export function cloneSession(session: TrainingSession): TrainingSession {
+  const copy = sessionFromLibrary({
+    templateId: session.sourceSessionTemplateId,
+    name: session.name,
+    format: session.format,
+    formatConfig: session.formatConfig,
+    workouts: session.workouts,
+    standaloneExercises: session.standaloneExercises,
+  });
+  return { ...copy, notes: session.notes };
+}
+
+function nextBlockOrder(session: TrainingSession): number {
+  const orders = [...(session.workouts ?? []).map((workout) => workout.order ?? 0), ...(session.standaloneExercises ?? []).map((exercise) => exercise.order ?? 0)];
+  return orders.length === 0 ? 1 : Math.max(...orders) + 1;
+}
+
+// --- Editing -----------------------------------------------------------------------------------------------
+
+function renumber(sessions: TrainingSession[]): TrainingSession[] {
+  return sessions.map((session, index) => (session.order === index + 1 ? session : { ...session, order: index + 1 }));
+}
+
+function mapDay(doc: TemplateDoc, weekNumber: number, dayOfWeek: number, update: (sessions: TrainingSession[]) => TrainingSession[]): TemplateDoc {
+  return {
+    ...doc,
+    weeks: doc.weeks.map((week) =>
+      week.weekNumber !== weekNumber
+        ? week
+        : {
+            ...week,
+            days: (week.days ?? []).map((day) => (day.dayOfWeek === dayOfWeek ? { ...day, sessions: renumber(update(day.sessions ?? [])) } : day)),
+          },
+    ),
+  };
+}
+
+function weekOf(doc: TemplateDoc, weekNumber: number): TrainingTemplateWeek | undefined {
+  return doc.weeks.find((week) => week.weekNumber === weekNumber);
+}
+
+/** Appends a new session to a day; refused when the week already holds 14 sessions. */
+export function addSession(doc: TemplateDoc, weekNumber: number, dayOfWeek: number, session: TrainingSession, at?: number): OpResult {
+  const week = weekOf(doc, weekNumber);
+  if (!week || !dayOf(week, dayOfWeek)) {
+    return { ok: true, doc };
+  }
+  if (weekSessionCount(week) >= MAX_SESSIONS_PER_WEEK) {
+    return { ok: false, reason: 'weekSessions' };
+  }
+  return {
+    ok: true,
+    doc: mapDay(doc, weekNumber, dayOfWeek, (sessions) => {
+      const index = at === undefined ? sessions.length : Math.min(Math.max(at, 0), sessions.length);
+      return [...sessions.slice(0, index), session, ...sessions.slice(index)];
+    }),
+  };
+}
+
+/** A copy of a chip placed on a day (Alt-drag). */
+export function copySession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number): OpResult {
+  const found = locateSession(doc, sessionId);
+  if (!found) {
+    return { ok: true, doc };
+  }
+  return addSession(doc, weekNumber, dayOfWeek, cloneSession(found.session));
+}
+
+/** Moves a chip to the end of a day. Refused when it lands in a different, full week. */
+export function moveSession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number): OpResult {
+  const found = locateSession(doc, sessionId);
+  const target = weekOf(doc, weekNumber);
+  if (!found || !target || !dayOf(target, dayOfWeek)) {
+    return { ok: true, doc };
+  }
+  if (found.weekNumber === weekNumber && found.dayOfWeek === dayOfWeek) {
+    return { ok: true, doc };
+  }
+  if (found.weekNumber !== weekNumber && weekSessionCount(target) >= MAX_SESSIONS_PER_WEEK) {
+    return { ok: false, reason: 'weekSessions' };
+  }
+  const without = mapDay(doc, found.weekNumber, found.dayOfWeek, (sessions) => sessions.filter((session) => session.sessionId !== sessionId));
+  return { ok: true, doc: mapDay(without, weekNumber, dayOfWeek, (sessions) => [...sessions, found.session]) };
+}
+
+/** Appends a workout to a session as its next block; refused at 14 workouts or 30 exercises in the workout. */
+export function addWorkoutToSession(doc: TemplateDoc, sessionId: string, workout: TrainingWorkout): OpResult {
+  const found = locateSession(doc, sessionId);
+  if (!found) {
+    return { ok: true, doc };
+  }
+  if ((found.session.workouts?.length ?? 0) >= MAX_WORKOUTS_PER_SESSION) {
+    return { ok: false, reason: 'sessionWorkouts' };
+  }
+  if ((workout.exercises?.length ?? 0) > MAX_EXERCISES_PER_WORKOUT) {
+    return { ok: false, reason: 'workoutExercises' };
+  }
+  const block: TrainingWorkout = { ...workout, order: nextBlockOrder(found.session) };
+  return {
+    ok: true,
+    doc: mapDay(doc, found.weekNumber, found.dayOfWeek, (sessions) =>
+      sessions.map((session) => (session.sessionId === sessionId ? { ...session, workouts: [...(session.workouts ?? []), block] } : session)),
+    ),
+  };
+}
+
+/** Appends an empty week numbered after the last one; refused at 52 weeks. */
+export function addWeek(doc: TemplateDoc): OpResult {
+  if (doc.weeks.length >= MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  const weekNumber = doc.weeks.reduce((highest, week) => Math.max(highest, week.weekNumber ?? 0), 0) + 1;
+  return { ok: true, doc: { ...doc, weeks: [...doc.weeks, normalizeWeek({ weekNumber, days: [] })] } };
+}
+
+// --- Week operations ---------------------------------------------------------------------------------------
+
+export const PROGRESSION_WEIGHT_STEP_KG = 2.5;
+
+/** Weeks numbered 1..N in their order. */
+function renumberWeeks(weeks: TrainingTemplateWeek[]): TrainingTemplateWeek[] {
+  return weeks.map((week, index) => (week.weekNumber === index + 1 ? week : { ...week, weekNumber: index + 1 }));
+}
+
+function withWeeks(doc: TemplateDoc, weeks: TrainingTemplateWeek[]): TemplateDoc {
+  return { ...doc, weeks: renumberWeeks(weeks) };
+}
+
+function mapWeekSessions(week: TrainingTemplateWeek, update: (session: TrainingSession) => TrainingSession): TrainingTemplateWeek {
+  return { ...week, days: (week.days ?? []).map((day) => ({ ...day, sessions: (day.sessions ?? []).map(update) })) };
+}
+
+/** A copy of a week (fresh session ids) with its sessions kept in place. */
+function cloneWeek(week: TrainingTemplateWeek): TrainingTemplateWeek {
+  const copy = mapWeekSessions(normalizeWeek(week), cloneSession);
+  // A cloned session restarts at order 1, so each day's order is rebuilt from its position.
+  return { ...copy, days: (copy.days ?? []).map((day) => ({ ...day, sessions: renumber(day.sessions ?? []) })) };
+}
+
+function progressSet(set: NonNullable<SessionExercise['sets']>[number]): NonNullable<SessionExercise['sets']>[number] {
+  if ((set.weightKg ?? 0) > 0) {
+    return { ...set, weightKg: (set.weightKg ?? 0) + PROGRESSION_WEIGHT_STEP_KG };
+  }
+  if (set.reps !== undefined && set.reps !== null) {
+    return { ...set, reps: set.reps + 1, repsMax: set.repsMax !== undefined && set.repsMax !== null ? set.repsMax + 1 : set.repsMax };
+  }
+  return set;
+}
+
+function progressExercise(exercise: SessionExercise): SessionExercise {
+  return { ...exercise, sets: (exercise.sets ?? []).map(progressSet) };
+}
+
+/**
+ * The session one step heavier: +2.5 kg on a weighted set, otherwise +1 rep. Only Standard blocks move, where a
+ * workout's own format wins over the session's, like in {@link sessionBlocks}.
+ */
+export function progressSession(session: TrainingSession): TrainingSession {
+  const sessionFormat = toWorkoutFormat(session.format) ?? WorkoutFormat.Standard;
+  return {
+    ...session,
+    workouts: (session.workouts ?? []).map((workout) =>
+      (toWorkoutFormat(workout.format) ?? sessionFormat) === WorkoutFormat.Standard
+        ? { ...workout, exercises: (workout.exercises ?? []).map(progressExercise) }
+        : workout,
+    ),
+    standaloneExercises: (session.standaloneExercises ?? []).map((exercise) =>
+      (toWorkoutFormat(exercise.format) ?? WorkoutFormat.Standard) === WorkoutFormat.Standard ? progressExercise(exercise) : exercise,
+    ),
+  };
+}
+
+/** Appends a copy of the last week with fresh session ids, optionally one progression step further. Refused at 52 weeks. */
+export function copyLastWeek(doc: TemplateDoc, progression: boolean): OpResult {
+  if (doc.weeks.length >= MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  const last = doc.weeks[doc.weeks.length - 1];
+  if (!last) {
+    return addWeek(doc);
+  }
+  const copy = cloneWeek(last);
+  return { ok: true, doc: withWeeks(doc, [...doc.weeks, progression ? mapWeekSessions(copy, progressSession) : copy]) };
+}
+
+/** Inserts an empty week at a 0-based position, renumbering the weeks after it. Refused at 52 weeks. */
+export function insertWeek(doc: TemplateDoc, at: number): OpResult {
+  if (doc.weeks.length >= MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  const index = Math.min(Math.max(at, 0), doc.weeks.length);
+  return { ok: true, doc: withWeeks(doc, [...doc.weeks.slice(0, index), normalizeWeek({ weekNumber: index + 1, days: [] }), ...doc.weeks.slice(index)]) };
+}
+
+/** Puts a copy of a week right below it. Refused at 52 weeks. */
+export function duplicateWeek(doc: TemplateDoc, weekNumber: number): OpResult {
+  const index = doc.weeks.findIndex((week) => week.weekNumber === weekNumber);
+  if (index === -1) {
+    return { ok: true, doc };
+  }
+  if (doc.weeks.length >= MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  return { ok: true, doc: withWeeks(doc, [...doc.weeks.slice(0, index + 1), cloneWeek(doc.weeks[index] as TrainingTemplateWeek), ...doc.weeks.slice(index + 1)]) };
+}
+
+/** Empties every day of a week. */
+export function clearWeek(doc: TemplateDoc, weekNumber: number): OpResult {
+  const week = weekOf(doc, weekNumber);
+  if (!week || weekSessionCount(week) === 0) {
+    return { ok: true, doc };
+  }
+  return { ok: true, doc: { ...doc, weeks: doc.weeks.map((candidate) => (candidate === week ? { ...week, days: (week.days ?? []).map((day) => ({ ...day, sessions: [] })) } : candidate)) } };
+}
+
+/** Removes a week and renumbers the rest. The only week stays: a template needs at least one. */
+export function deleteWeek(doc: TemplateDoc, weekNumber: number): OpResult {
+  if (doc.weeks.length <= 1 || !weekOf(doc, weekNumber)) {
+    return { ok: true, doc };
+  }
+  return { ok: true, doc: withWeeks(doc, doc.weeks.filter((week) => week.weekNumber !== weekNumber)) };
+}
+
+/** Moves a week to another position (both by week number) and renumbers. */
+export function moveWeek(doc: TemplateDoc, fromWeekNumber: number, toWeekNumber: number): OpResult {
+  const from = doc.weeks.findIndex((week) => week.weekNumber === fromWeekNumber);
+  const to = doc.weeks.findIndex((week) => week.weekNumber === toWeekNumber);
+  if (from === -1 || to === -1 || from === to) {
+    return { ok: true, doc };
+  }
+  const weeks = [...doc.weeks];
+  const [moved] = weeks.splice(from, 1);
+  weeks.splice(to, 0, moved as TrainingTemplateWeek);
+  return { ok: true, doc: withWeeks(doc, weeks) };
+}
+
+/** The number of the first week with no session, or undefined. */
+export function firstEmptyWeekNumber(doc: TemplateDoc): number | undefined {
+  return doc.weeks.find((week) => weekSessionCount(week) === 0)?.weekNumber;
+}
+
+/**
+ * Copies a template's weeks over this one from a week on: week `weekNumber + k` becomes source week `k + 1` and the
+ * rest are appended. A target week that no longer exists means the end. Training days are not copied. Refused past 52.
+ */
+export function applyTemplateWeeks(doc: TemplateDoc, weekNumber: number, source: readonly TrainingTemplateWeek[]): OpResult {
+  if (source.length === 0) {
+    return { ok: true, doc };
+  }
+  const found = doc.weeks.findIndex((week) => week.weekNumber === weekNumber);
+  const start = found === -1 ? doc.weeks.length : found;
+  if (start + source.length > MAX_WEEKS) {
+    return { ok: false, reason: 'weeks' };
+  }
+  const ordered = [...source].sort((a, b) => (a.weekNumber ?? 0) - (b.weekNumber ?? 0)).map(cloneWeek);
+  const weeks = [...doc.weeks.slice(0, start), ...ordered, ...doc.weeks.slice(start + ordered.length)];
+  return { ok: true, doc: withWeeks(doc, weeks) };
+}
+
+// --- Guard -------------------------------------------------------------------------------------------------
+
+export interface TemplateIssue {
+  messageKey: string;
+  params?: Record<string, string | number>;
+}
+
+const KEY = 'trainingTemplates.editor.errors';
+
+/** What the server's validator would refuse, so Save can say so before the request. */
+export function validateDoc(doc: TemplateDoc): TemplateIssue[] {
+  const issues: TemplateIssue[] = [];
+  if (doc.name.trim() === '') {
+    issues.push({ messageKey: `${KEY}.nameRequired` });
+  }
+  if (doc.weeks.length < 1 || doc.weeks.length > MAX_WEEKS) {
+    issues.push({ messageKey: `${KEY}.weeks`, params: { max: MAX_WEEKS } });
+  }
+  if (new Set(doc.weeks.map((week) => week.weekNumber)).size !== doc.weeks.length) {
+    issues.push({ messageKey: `${KEY}.weekNumbers` });
+  }
+  for (const week of doc.weeks) {
+    const number = week.weekNumber ?? 0;
+    const days = week.days ?? [];
+    if (days.length > DAYS_IN_WEEK || new Set(days.map((day) => day.dayOfWeek)).size !== days.length) {
+      issues.push({ messageKey: `${KEY}.days`, params: { week: number } });
+    }
+    if (weekSessionCount(week) > MAX_SESSIONS_PER_WEEK) {
+      issues.push({ messageKey: `${KEY}.weekSessions`, params: { week: number, max: MAX_SESSIONS_PER_WEEK } });
+    }
+    for (const session of days.flatMap((day) => day.sessions ?? [])) {
+      const params = { week: number, name: session.name ?? '' };
+      const workouts = session.workouts ?? [];
+      const standalone = session.standaloneExercises ?? [];
+      if ((session.name ?? '').trim() === '' || (session.name ?? '').length > MAX_SESSION_NAME_LENGTH) {
+        issues.push({ messageKey: `${KEY}.sessionName`, params: { week: number, max: MAX_SESSION_NAME_LENGTH } });
+      }
+      if (workouts.length === 0 && standalone.length === 0) {
+        issues.push({ messageKey: `${KEY}.sessionEmpty`, params });
+      }
+      if (workouts.length > MAX_WORKOUTS_PER_SESSION) {
+        issues.push({ messageKey: `${KEY}.sessionWorkouts`, params: { ...params, max: MAX_WORKOUTS_PER_SESSION } });
+      }
+      if (workouts.some((workout) => (workout.exercises?.length ?? 0) > MAX_EXERCISES_PER_WORKOUT)) {
+        issues.push({ messageKey: `${KEY}.workoutExercises`, params: { ...params, max: MAX_EXERCISES_PER_WORKOUT } });
+      }
+      const orders = [...workouts.map((workout) => workout.order ?? 0), ...standalone.map((exercise) => exercise.order ?? 0)];
+      if (new Set(orders).size !== orders.length) {
+        issues.push({ messageKey: `${KEY}.sessionOrder`, params });
+      }
+    }
+  }
+  return issues;
+}
+
+// --- Saving ------------------------------------------------------------------------------------------------
+
+function setRequest(set: NonNullable<SessionExercise['sets']>[number]): TemplateExerciseSetRequest {
+  return {
+    setNumber: set.setNumber,
+    type: set.type,
+    reps: set.reps ?? undefined,
+    weightKg: set.weightKg ?? undefined,
+    durationSeconds: set.durationSeconds ?? undefined,
+    rpe: set.rpe ?? undefined,
+    distanceMeters: set.distanceMeters ?? undefined,
+    restSeconds: set.restSeconds ?? undefined,
+  };
+}
+
+function exerciseRequest(exercise: SessionExercise): TemplateSessionExerciseRequest {
+  return {
+    exerciseId: exercise.exerciseId,
+    exerciseExternalId: exercise.exerciseExternalId,
+    exerciseName: exercise.exerciseName,
+    order: exercise.order,
+    notes: exercise.notes ?? undefined,
+    restSeconds: exercise.restSeconds ?? undefined,
+    movementType: exercise.movementType,
+    format: exercise.format ?? undefined,
+    formatConfig: (exercise.formatConfig as WodConfig | null | undefined) ?? undefined,
+    sets: (exercise.sets ?? []).map(setRequest),
+  };
+}
+
+function workoutRequest(workout: TrainingWorkout): TemplateWorkoutRequest {
+  return {
+    workoutId: workout.workoutId,
+    order: workout.order,
+    name: workout.name,
+    format: workout.format ?? undefined,
+    formatConfig: workout.formatConfig ?? undefined,
+    notes: workout.notes ?? undefined,
+    exercises: (workout.exercises ?? []).map(exerciseRequest),
+  };
+}
+
+function sessionRequest(session: TrainingSession): TemplateSessionRequest {
+  return {
+    sessionId: session.sessionId,
+    name: session.name,
+    order: session.order,
+    notes: session.notes ?? undefined,
+    format: session.format ?? undefined,
+    formatConfig: session.formatConfig ?? undefined,
+    sourceSessionTemplateId: session.sourceSessionTemplateId ?? undefined,
+    workouts: (session.workouts ?? []).map(workoutRequest),
+    // `allExercises` is computed on the server and has no member on the request: it is never sent.
+    standaloneExercises: (session.standaloneExercises ?? []).map(exerciseRequest),
+  };
+}
+
+/** The PUT body. It replaces everything, so the template's info and training days go with the weeks. */
+export function buildUpdateRequest(doc: TemplateDoc, version: number): UpdateTrainingPlanTemplateRequest {
+  const weeks: TrainingPlanTemplateWeekRequest[] = doc.weeks.map((week) => ({
+    weekNumber: week.weekNumber,
+    days: (week.days ?? []).map(
+      (day): TrainingPlanTemplateDayRequest => ({
+        dayOfWeek: day.dayOfWeek,
+        note: day.note ?? undefined,
+        sessions: (day.sessions ?? []).map(sessionRequest),
+      }),
+    ),
+  }));
+  return {
+    name: doc.name.trim(),
+    description: doc.description.trim() === '' ? undefined : doc.description,
+    goal: doc.goal,
+    difficulty: doc.difficulty,
+    trainingDays: [...doc.trainingDays],
+    weeks,
+    version,
+  };
+}
+
+// --- Undo / redo -------------------------------------------------------------------------------------------
+
+export interface EditorState {
+  doc: TemplateDoc;
+  past: TemplateDoc[];
+  future: TemplateDoc[];
+  baselineSignature: string;
+  /** The key of the last edit, so a run of edits with the same key is one undo step. */
+  coalesceKey: string | null;
+}
+
+export type EditorAction =
+  | { type: 'edit'; update: (doc: TemplateDoc) => TemplateDoc; coalesceKey: string | null }
+  | { type: 'undo' }
+  | { type: 'redo' }
+  | { type: 'saved'; baseline: TemplateDoc; sent: TemplateDoc };
+
+export function initialState(doc: TemplateDoc): EditorState {
+  return { doc, past: [], future: [], baselineSignature: docSignature(doc), coalesceKey: null };
+}
+
+export function editorReducer(state: EditorState, action: EditorAction): EditorState {
+  switch (action.type) {
+    case 'edit': {
+      const next = action.update(state.doc);
+      if (next === state.doc) {
+        return state;
+      }
+      const merge = action.coalesceKey !== null && action.coalesceKey === state.coalesceKey && state.past.length > 0;
+      const past = merge ? state.past : [...state.past, state.doc].slice(-MAX_UNDO_STEPS);
+      return { ...state, doc: next, past, future: [], coalesceKey: action.coalesceKey };
+    }
+    case 'undo': {
+      const previous = state.past[state.past.length - 1];
+      return previous
+        ? { ...state, doc: previous, past: state.past.slice(0, -1), future: [state.doc, ...state.future], coalesceKey: null }
+        : state;
+    }
+    case 'redo': {
+      const [next, ...rest] = state.future;
+      return next ? { ...state, doc: next, past: [...state.past, state.doc], future: rest, coalesceKey: null } : state;
+    }
+    case 'saved':
+      // The server's copy is the new baseline; edits made while the save was in flight stay as unsaved changes.
+      return {
+        ...state,
+        baselineSignature: docSignature(action.baseline),
+        doc: docSignature(state.doc) === docSignature(action.sent) ? action.baseline : state.doc,
+      };
+  }
+}
+
+// --- Template info -----------------------------------------------------------------------------------------
+
+/** The week the Template info load card describes: the selected session's week, else the first week. */
+export function infoWeek(doc: TemplateDoc, selectedSessionId: string | null): TrainingTemplateWeek | undefined {
+  const located = selectedSessionId ? locateSession(doc, selectedSessionId) : undefined;
+  return (located && doc.weeks.find((week) => week.weekNumber === located.weekNumber)) || doc.weeks[0];
+}
+
+/** How many days of a week hold at least one session. */
+export function weekDayCount(week: TrainingTemplateWeek): number {
+  return (week.days ?? []).filter((day) => (day.sessions?.length ?? 0) > 0).length;
+}
+
+/** The rounded minutes per session across a week, or undefined when the week has no session. */
+export function weekAverageMinutes(week: TrainingTemplateWeek): number | undefined {
+  const count = weekSessionCount(week);
+  return count === 0 ? undefined : Math.round(weekLoad(week) / count);
+}
+
+/** The distinct main muscles a week trains, in first-seen order, from the server's per-exercise muscle map. */
+export function weekBodyParts(week: TrainingTemplateWeek, bodyParts: Record<string, MuscleGroup[]> | undefined): MuscleGroup[] {
+  const seen: MuscleGroup[] = [];
+  for (const day of week.days ?? []) {
+    for (const session of day.sessions ?? []) {
+      const exercises = [...(session.workouts ?? []).flatMap((workout) => workout.exercises ?? []), ...(session.standaloneExercises ?? [])];
+      for (const exercise of exercises) {
+        for (const muscle of bodyParts?.[exercise.exerciseExternalId ?? ''] ?? []) {
+          if (!seen.includes(muscle)) {
+            seen.push(muscle);
+          }
+        }
+      }
+    }
+  }
+  return seen;
+}
+
+/** The document with one weekday switched on or off in the training days (kept sorted Monday to Sunday). */
+export function toggleTrainingDay(doc: TemplateDoc, dayOfWeek: number): TemplateDoc {
+  const next = doc.trainingDays.includes(dayOfWeek) ? doc.trainingDays.filter((day) => day !== dayOfWeek) : [...doc.trainingDays, dayOfWeek];
+  return { ...doc, trainingDays: next.sort((a, b) => a - b) };
+}

@@ -402,6 +402,7 @@ public class UpdateTrainingPlanEndpoint(
                                 Notes = rs.Notes?.Trim(),
                                 Format = rs.Format,
                                 FormatConfig = rs.FormatConfig,
+                                SourceSessionTemplateId = rs.SourceSessionTemplateId,
                                 Workouts = rs.Workouts.Select(rWorkout => new TrainingWorkout
                                 {
                                     WorkoutId = ResolveOrMintId(rWorkout.WorkoutId),

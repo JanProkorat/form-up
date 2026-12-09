@@ -1,0 +1,152 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useDraggable, useDroppable } from '@dnd-kit/react';
+import { GripVertical, MoreHorizontal, Moon, Plus } from 'lucide-react';
+import type { TrainingDay, TrainingTemplateWeek } from '@/api/generated';
+import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
+import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayDropId, weekDropId } from '@/components/training/templates/editor/template-editor-drag';
+import { weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
+import { cn } from '@/lib/utils';
+
+/** One column template for the header and every week row, so the columns line up. */
+export const WEEK_GRID_COLUMNS = 'grid-cols-[7rem_repeat(7,minmax(5rem,1fr))_3.75rem]';
+
+interface DayCellProps {
+  weekNumber: number;
+  day: TrainingDay;
+  /** The template does not train on this weekday: an empty day reads as rest. */
+  rest: boolean;
+  readOnly: boolean;
+  selectedSessionId: string | null;
+  onOpenSession: (sessionId: string) => void;
+  onAddSession: (weekNumber: number, dayOfWeek: number) => void;
+}
+
+function DayCell({ weekNumber, day, rest, readOnly, selectedSessionId, onOpenSession, onAddSession }: DayCellProps) {
+  const { t } = useTranslation();
+  const dayOfWeek = day.dayOfWeek ?? 0;
+  const sessions = day.sessions ?? [];
+  const { ref, isDropTarget } = useDroppable({ id: dayDropId(weekNumber, dayOfWeek), accept: DAY_ACCEPTS, disabled: readOnly });
+  const dayName = t(`trainingTemplates.editor.days.${dayOfWeek}`);
+
+  return (
+    <div
+      ref={ref}
+      data-testid={`day-${weekNumber}-${dayOfWeek}`}
+      className={cn('flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl', isDropTarget && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training')}
+    >
+      {sessions.map((session) => (
+        <TemplateSessionChip
+          key={session.sessionId}
+          session={session}
+          selected={session.sessionId === selectedSessionId}
+          readOnly={readOnly}
+          onOpen={onOpenSession}
+        />
+      ))}
+      {sessions.length === 0 &&
+        (rest ? (
+          <div className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line text-body text-muted-foreground">
+            <Moon className="size-3.5" aria-hidden="true" />
+            {t('trainingTemplates.editor.program.rest')}
+          </div>
+        ) : readOnly ? (
+          <div className="flex-1 rounded-xl bg-muted/50" />
+        ) : (
+          <button
+            type="button"
+            aria-label={t('trainingTemplates.editor.program.addSession', { week: weekNumber, day: dayName })}
+            title={t('trainingTemplates.editor.program.addSessionHint')}
+            onClick={() => onAddSession(weekNumber, dayOfWeek)}
+            className="flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-muted text-muted-foreground outline-none hover:bg-line hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+          </button>
+        ))}
+    </div>
+  );
+}
+
+interface Props {
+  week: TrainingTemplateWeek;
+  trainingDays: readonly number[];
+  readOnly: boolean;
+  /** The biggest weekly load in the template: the bar's full width. */
+  maxLoad: number;
+  selectedSessionId: string | null;
+  onOpenSession: (sessionId: string) => void;
+  onAddSession: (weekNumber: number, dayOfWeek: number) => void;
+  /** The "..." menu of the week; #2564 supplies it. Without one the row shows the inert button of the board. */
+  menu?: ReactNode;
+}
+
+/** One week of the Program grid: handle, title and session count, seven day cells and the week's load. */
+export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad, selectedSessionId, onOpenSession, onAddSession, menu }: Props) {
+  const { t } = useTranslation();
+  const weekNumber = week.weekNumber ?? 0;
+  const count = weekSessionCount(week);
+  const load = weekLoad(week);
+
+  const { ref: dropRef, isDropTarget } = useDroppable({ id: weekDropId(weekNumber), accept: WEEK_ACCEPTS, disabled: readOnly });
+  const {
+    ref: dragRef,
+    handleRef,
+    isDragging,
+  } = useDraggable({ id: `template-week-drag:${weekNumber}`, type: WEEK_DRAG, data: { kind: 'week', weekNumber }, disabled: readOnly });
+
+  return (
+    <div
+      ref={(node) => {
+        dropRef(node);
+        dragRef(node);
+      }}
+      role="row"
+      data-testid={`week-${weekNumber}`}
+      className={cn(
+        'grid items-stretch gap-x-2.5 rounded-xl py-1.5',
+        WEEK_GRID_COLUMNS,
+        isDropTarget && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+        isDragging && 'opacity-50',
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-1 pt-1" title={readOnly ? undefined : t('trainingTemplates.editor.weekOps.gridHint')}>
+        <div
+          ref={handleRef}
+          aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
+          className={cn('mt-0.5 shrink-0', !readOnly && 'cursor-grab active:cursor-grabbing')}
+        >
+          <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        </div>
+        <div className="flex min-w-0 flex-col">
+          <span className="text-copy font-bold text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
+          <span className="text-meta text-muted-foreground">{t('trainingTemplates.editor.program.sessions', { count })}</span>
+          {menu ?? <MoreHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />}
+        </div>
+      </div>
+      {(week.days ?? []).map((day) => (
+        <DayCell
+          key={day.dayOfWeek}
+          weekNumber={weekNumber}
+          day={day}
+          rest={trainingDays.length > 0 && !trainingDays.includes(day.dayOfWeek ?? 0)}
+          readOnly={readOnly}
+          selectedSessionId={selectedSessionId}
+          onOpenSession={onOpenSession}
+          onAddSession={onAddSession}
+        />
+      ))}
+      <div className="flex flex-col items-end gap-1 pt-1">
+        {load > 0 && (
+          <>
+            <span data-testid={`load-${weekNumber}`} className="text-copy font-bold text-ink">
+              {t('trainingTemplates.editor.program.load', { count: load })}
+            </span>
+            <span className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <span className="block h-full rounded-full bg-training" style={{ width: `${maxLoad > 0 ? Math.round((load / maxLoad) * 100) : 0}%` }} />
+            </span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

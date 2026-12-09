@@ -68,6 +68,46 @@ public class TrainingPlanTemplateSerializationTests
     }
 
     [Fact]
+    public void TrainingDaysAndDaysPerWeek_FieldsAbsentOnRealDocument_DeserializeToEmptyAndZero()
+    {
+        var original = new TrainingPlanTemplate
+        {
+            ExternalId = Guid.NewGuid(),
+            OwnerId = Guid.NewGuid(),
+            Name = "Legacy Template",
+            TrainingDays = [1, 3],
+            DaysPerWeek = 2,
+            DateCreated = DateTime.UtcNow
+        };
+
+        var bsonDoc = original.ToBsonDocument();
+        bsonDoc.Remove("trainingDays");
+        bsonDoc.Remove("daysPerWeek");
+
+        var deserialized = BsonSerializer.Deserialize<TrainingPlanTemplate>(bsonDoc);
+
+        deserialized.TrainingDays.Should().BeEmpty();
+        deserialized.DaysPerWeek.Should().Be(0);
+    }
+
+    [Fact]
+    public void TrainingPlan_SourceTemplateIdAbsent_DeserializesToNull()
+    {
+        var original = new TrainingPlan
+        {
+            ExternalId = Guid.NewGuid(),
+            Name = "Plan",
+            SourceTemplateId = Guid.NewGuid(),
+            DateCreated = DateTime.UtcNow
+        };
+
+        var bsonDoc = original.ToBsonDocument();
+        bsonDoc.Remove("sourceTemplateId");
+
+        BsonSerializer.Deserialize<TrainingPlan>(bsonDoc).SourceTemplateId.Should().BeNull();
+    }
+
+    [Fact]
     public void TrainingPlanTemplate_RoundTripsWeeksSessionsAndWorkouts()
     {
         var sessionId = Guid.NewGuid();

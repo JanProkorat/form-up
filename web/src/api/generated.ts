@@ -2833,9 +2833,13 @@ export class ApiClient {
      * @param goal (optional) Optional filter by primary fitness goal.
      * @param difficulty (optional) Optional filter by difficulty level.
      * @param weekCount (optional) Optional filter by exact week count.
-     * @return Success
+     * @param minWeeks (optional) Optional filter by minimum week count (inclusive, at least 1).
+     * @param maxWeeks (optional) Optional filter by maximum week count (inclusive, at least 1, not below MinWeeks).
+     * @param daysPerWeek (optional) Optional filter by training days per week (1-7).
+     * @param inUse (optional) Optional filter: true keeps templates the caller has clients on, false keeps the rest.
+     * @return Page of templates
      */
-    searchTrainingPlanTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, goal?: PrimaryGoal | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, weekCount?: number | null | undefined, signal?: AbortSignal): Promise<SearchTrainingPlanTemplatesResponse> {
+    searchTrainingPlanTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, goal?: PrimaryGoal | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, weekCount?: number | null | undefined, minWeeks?: number | null | undefined, maxWeeks?: number | null | undefined, daysPerWeek?: number | null | undefined, inUse?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchTrainingPlanTemplatesResponse> {
         let url_ = this.baseUrl + "/training/plan-templates?";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
@@ -2853,6 +2857,14 @@ export class ApiClient {
             url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
         if (weekCount !== undefined && weekCount !== null)
             url_ += "weekCount=" + encodeURIComponent("" + weekCount) + "&";
+        if (minWeeks !== undefined && minWeeks !== null)
+            url_ += "minWeeks=" + encodeURIComponent("" + minWeeks) + "&";
+        if (maxWeeks !== undefined && maxWeeks !== null)
+            url_ += "maxWeeks=" + encodeURIComponent("" + maxWeeks) + "&";
+        if (daysPerWeek !== undefined && daysPerWeek !== null)
+            url_ += "daysPerWeek=" + encodeURIComponent("" + daysPerWeek) + "&";
+        if (inUse !== undefined && inUse !== null)
+            url_ += "inUse=" + encodeURIComponent("" + inUse) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -2892,9 +2904,16 @@ export class ApiClient {
             result200 = JSON.parse(resultData200);
             return Promise.resolve<SearchTrainingPlanTemplatesResponse>(result200);
 
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid filter or paging value", status, _responseText, _headers, result400);
+
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
@@ -28104,6 +28123,8 @@ export interface TrainingPlanTemplateDetailDto {
     weeks?: TrainingTemplateWeek[];
     /** Number of weeks, server-computed from Weeks. */
     weekCount?: number;
+    /** Weekdays (1 = Monday … 7 = Sunday) the template trains on; empty when never set. */
+    trainingDays?: number[];
     /** Who can read this entry besides its owner. */
     visibility?: LibraryVisibility;
     /** True when the authenticated caller is the trainer who owns this template. */
@@ -28114,6 +28135,12 @@ export interface TrainingPlanTemplateDetailDto {
     dateCreated?: string;
     /** When the template was last updated. */
     dateUpdated?: string | undefined;
+    /** Distinct clients the caller currently has on plans built from this template (Draft or
+Active); same meaning as on the list summary. */
+    usedByClientCount?: number;
+    /** Main muscles per exercise (exercise external id to muscle groups) for every distinct
+exercise in the week tree; exercises that no longer exist are absent. */
+    exerciseBodyParts?: { [key: string]: MuscleGroup[]; };
 }
 
 /** Primary fitness or health goal selected during onboarding. */
@@ -28161,6 +28188,9 @@ workouts inherit when their own Format is null. Null means Standard. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** ExternalId of the library session this one was copied from.
+Informational only: never checked on write, and deleting or privatising the library session leaves it. */
+    sourceSessionTemplateId?: string | undefined;
     /** Workouts in this session. Each workout contains its own exercises. Every document is
 created directly in this shape — there is no production data predating the workouts
 model, so no migration or read-time backfill from a legacy flat exercises field
@@ -28211,6 +28241,9 @@ export interface UpdateTrainingPlanTemplateRequest {
     goal?: PrimaryGoal | undefined;
     /** Updated difficulty level. */
     difficulty?: ExerciseDifficulty | undefined;
+    /** Updated weekdays (1 = Monday … 7 = Sunday) the template trains on. Each 1-7, no duplicates;
+omitted or empty clears them. */
+    trainingDays?: number[] | undefined;
     /** Full week structure to persist. Replaces all existing weeks, days, sessions, workouts,
 and exercises. */
     weeks: TrainingPlanTemplateWeekRequest[];
@@ -28251,6 +28284,8 @@ Workouts inherit this when their own Format is null. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** Id of the library session this one was copied from. Informational; not checked. */
+    sourceSessionTemplateId?: string | undefined;
     /** Ordered workouts in this session. Each workout contains its own exercises. */
     workouts?: TemplateWorkoutRequest[];
     /** Standalone exercises directly on this session — not grouped under any workout.
@@ -28348,6 +28383,14 @@ export interface TrainingPlanTemplateSummaryDto {
     difficulty?: ExerciseDifficulty | undefined;
     /** Number of weeks, server-computed from the template's week tree. */
     weekCount?: number;
+    /** Weekdays (1 = Monday … 7 = Sunday) the template trains on; empty when never set. */
+    trainingDays?: number[];
+    /** Training days per week, server-computed (see DaysPerWeek). */
+    daysPerWeek?: number;
+    /** Rounded mean estimated minutes per session across the template; null when it has no sessions. */
+    avgSessionMinutes?: number | undefined;
+    /** Distinct clients the caller currently has on Draft or Active plans built from this template. */
+    usedByClientCount?: number;
     /** Who can read this entry besides its owner. */
     visibility?: LibraryVisibility;
     /** True when the authenticated caller is the trainer who owns this template. */
@@ -28423,6 +28466,8 @@ always server-computed from the resulting week tree. */
     weekCount?: number | undefined;
     /** A full week tree to persist directly. Mutually exclusive with WeekCount. */
     weeks?: TrainingPlanTemplateWeekRequest[] | undefined;
+    /** Optional weekdays (1 = Monday … 7 = Sunday) the template trains on. Each 1-7, no duplicates. */
+    trainingDays?: number[] | undefined;
     /** Who can read this entry besides the caller. Defaults to Private. */
     visibility?: LibraryVisibility;
 }
@@ -28694,6 +28739,8 @@ Workouts inherit this when their own Format is null. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** Id of the library session this one was copied from. Informational; not checked. */
+    sourceSessionTemplateId?: string | undefined;
     /** Ordered workouts in this session. Each workout contains its own exercises. */
     workouts?: UpdateTrainingWorkoutRequest[];
     /** Standalone exercises directly on this session — not grouped under any workout.
@@ -30599,6 +30646,8 @@ persist every nested workout exercise a second time, compounding on each save. *
     exerciseCopies?: SessionExerciseCopyDto[];
     /** Flags telling the owner an exercise or workout change needs a look. Owner only; empty otherwise. */
     attention?: SessionAttentionDto[];
+    /** Number of the caller's plan templates and client plans that use this session; 0 when unused. */
+    usedInPlanCount?: number;
     /** When the template was created. */
     dateCreated?: string;
     /** When the template was last updated. */
@@ -30767,6 +30816,8 @@ export interface SessionTemplateSummaryDto {
     attention?: SessionAttentionDto[];
     /** Exercise snapshots this template keeps after their owner made the exercise private. Owner only; empty otherwise. */
     exerciseCopies?: SessionExerciseCopyDto[];
+    /** Number of the caller's plan templates and client plans that use this session; 0 when unused. */
+    usedInPlanCount?: number;
     /** Optimistic concurrency version, needed to delete or update the template. */
     version?: number;
     /** When the template was created. */

@@ -43,6 +43,11 @@ public class CreateTrainingPlanTemplateRequest
     public List<TrainingPlanTemplateWeekRequest>? Weeks { get; set; }
 
     /// <summary>
+    /// Optional weekdays (1 = Monday … 7 = Sunday) the template trains on. Each 1-7, no duplicates.
+    /// </summary>
+    public List<int>? TrainingDays { get; set; }
+
+    /// <summary>
     /// Who can read this entry besides the caller. Defaults to <see cref="LibraryVisibility.Private"/>.
     /// </summary>
     public LibraryVisibility Visibility { get; set; } = LibraryVisibility.Private;

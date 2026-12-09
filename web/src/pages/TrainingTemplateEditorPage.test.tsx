@@ -1,0 +1,129 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import { LibraryVisibility } from '@/api/generated';
+import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
+import { server } from '@/test/msw/server';
+import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
+import { renderWithProviders } from '@/test/render';
+import { TEMPLATE_ID, serveTemplateEditorApi, templateDetail, templateProblem } from '@/test/trainingTemplateEditor';
+import { useToastStore } from '@/stores/toast';
+
+const trainer = { auth: { roles: ['Trainer'] } };
+
+function renderEditor() {
+  return renderWithProviders(
+    [
+      { path: '/training-templates/:templateId', element: <TrainingTemplateEditorPage /> },
+      { path: '/training-templates', element: <div data-testid="list-route" /> },
+    ],
+    { ...trainer, initialEntries: [`/training-templates/${TEMPLATE_ID}`] },
+  );
+}
+
+describe('TrainingTemplateEditorPage', () => {
+  beforeEach(() => {
+    useToastStore.setState({ toasts: [] });
+  });
+
+  it('renders the week grid: sessions, rest days, the live load and the Add week row', async () => {
+    serveTemplateEditorApi(templateDetail());
+    renderEditor();
+
+    expect(await screen.findByRole('heading', { name: 'Strength base — 8 weeks' })).toBeInTheDocument();
+    expect(screen.getByTestId('save-status')).toHaveTextContent('Saved');
+
+    const weekOne = screen.getByTestId('week-1');
+    expect(within(weekOne).getByText('Week 1')).toBeInTheDocument();
+    expect(within(weekOne).getByText('3 sessions')).toBeInTheDocument();
+    // Monday holds two stacked sessions; Tuesday is not a training day, so it reads as rest.
+    expect(within(screen.getByTestId('day-1-1')).getAllByTestId('template-session-chip')).toHaveLength(2);
+    expect(within(screen.getByTestId('day-1-2')).getByText('Rest')).toBeInTheDocument();
+    // Wednesday is a training day with nothing on it: a "+" instead of rest.
+    expect(within(screen.getByTestId('day-1-3')).getByRole('button', { name: 'Add a session to week 1, Wed' })).toBeInTheDocument();
+    expect(screen.getByTestId('load-1')).toHaveTextContent('5′');
+    expect(screen.getByTestId('load-2')).toHaveTextContent('2′');
+    expect(screen.getByRole('button', { name: 'Add week' })).toBeInTheDocument();
+  });
+
+  it('sends exactly one PUT on Save with the template info, training days and version, then reads Saved', async () => {
+    const api = serveTemplateEditorApi(templateDetail());
+    const { user } = renderEditor();
+
+    await user.click(await screen.findByRole('button', { name: 'Add week' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
+    expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(screen.getByTestId('save-status')).toHaveTextContent('Saved'));
+    expect(api.updates).toHaveLength(1);
+    const body = api.updates[0];
+    expect(body).toMatchObject({ name: 'Strength base — 8 weeks', trainingDays: [1, 3, 5], version: 4, goal: 'Performance' });
+    expect(body?.weeks.map((week) => week.weekNumber)).toEqual([1, 2, 3]);
+    expect(JSON.stringify(body)).not.toContain('allExercises');
+    expect(screen.getByTestId('week-3')).toBeInTheDocument();
+  });
+
+  it('shows a translated toast on a version conflict, keeps the edits and never reloads', async () => {
+    const api = serveTemplateEditorApi(templateDetail(), {
+      updateResponder: () => templateProblem(409, 'TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT'),
+    });
+    const { user } = renderEditor();
+
+    await user.click(await screen.findByRole('button', { name: 'Add week' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual([
+        'This template was changed elsewhere. Your edits are still here — load the latest version to continue.',
+      ]),
+    );
+    expect(api.updates).toHaveLength(1);
+    expect(api.detailRequests.count).toBe(1);
+    // The edit is still on screen and still unsaved.
+    expect(screen.getByTestId('week-3')).toBeInTheDocument();
+    expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
+  });
+
+  it('blocks Save before the request when the guard fails', async () => {
+    const detail = templateDetail();
+    detail.weeks = [{ weekNumber: 1, days: [{ dayOfWeek: 1, sessions: [{ sessionId: 'empty', name: 'Empty one', order: 1, workouts: [], standaloneExercises: [] }] }] }];
+    const api = serveTemplateEditorApi(detail);
+    const { user } = renderEditor();
+
+    await user.click(await screen.findByRole('button', { name: 'Add week' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(useToastStore.getState().toasts).toHaveLength(1));
+    expect(useToastStore.getState().toasts[0]?.message).toBe('"Empty one" in week 1 has no workout or exercise yet.');
+    expect(api.updates).toHaveLength(0);
+  });
+
+  it('opens read-only for a template the caller does not own', async () => {
+    serveTemplateEditorApi(templateDetail({ isOwnedByCurrentUser: false, visibility: LibraryVisibility.Public }));
+    renderEditor();
+
+    expect(await screen.findByRole('heading', { name: 'Strength base — 8 weeks' })).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent("another trainer's template");
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add week' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Add a session to week/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Library' })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('save-status')).not.toBeInTheDocument();
+  });
+
+  it('shows a not-found state with a way back when the template does not exist', async () => {
+    serveTemplateEditorApi(templateDetail());
+    server.use(
+      http.get(apiUrl('/training/plan-templates/:templateId'), () =>
+        HttpResponse.json({ status: 404, title: 'Not Found', errorCode: 'TRAINING_PLAN_TEMPLATE_NOT_FOUND' }, { status: 404, headers: { 'Content-Type': 'application/problem+json' } }),
+      ),
+    );
+    renderEditor();
+
+    expect(await screen.findByText('Template not found')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to training templates' })).toHaveAttribute('href', '/training-templates');
+  });
+});
