@@ -63,7 +63,7 @@ export function ListRow({
         </View>
       ) : null}
       <View style={styles.text}>
-        <Text variant="mixRowTitle" color={destructive ? 'redI' : 'ink'} numberOfLines={1}>
+        <Text variant="mixRowTitle" color={destructive ? 'redI' : 'ink'} numberOfLines={subtitle ? 2 : 1}>
           {title}
         </Text>
         {subtitle ? (
@@ -73,7 +73,7 @@ export function ListRow({
         ) : null}
       </View>
       {value ? (
-        <Text variant="mixBody" color="mu" numberOfLines={1} style={styles.value}>
+        <Text variant="mixSectionLabel" color="mu" numberOfLines={1} style={styles.value}>
           {value}
         </Text>
       ) : null}

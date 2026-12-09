@@ -29,7 +29,7 @@ export function OptionCard({ title, subtitle, selected, onPress, leading }: Opti
     >
       {leading}
       <View style={styles.text}>
-        <Text variant="mixRowTitle" numberOfLines={2}>
+        <Text variant="mixCardTitle" numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (

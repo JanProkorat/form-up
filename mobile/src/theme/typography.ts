@@ -37,6 +37,7 @@ export type TypeStyle = {
   fontSize: number;
   lineHeight: number;
   letterSpacing?: number;
+  textTransform?: 'uppercase';
 };
 
 const style = (
@@ -44,7 +45,8 @@ const style = (
   fontSize: number,
   lineHeight: number,
   letterSpacing?: number,
-): TypeStyle => ({ fontFamily, fontSize, lineHeight, letterSpacing });
+  textTransform?: 'uppercase',
+): TypeStyle => ({ fontFamily, fontSize, lineHeight, letterSpacing, textTransform });
 
 export const typography = {
   logo: style('Outfit_300Light', 30, 34, -0.45),
@@ -79,20 +81,23 @@ export const typography = {
   buttonSmall: style('DMSans_600SemiBold', 13, 16),
 
   // Mix roles (mix.css). Headings and numbers use the display family; the rest is Outfit.
-  mixH1: style('ArchivoCondensed_ExtraBoldItalic', 34, 32, 0),
-  mixH2: style('ArchivoCondensed_ExtraBoldItalic', 24, 24, 0),
-  mixDl: style('ArchivoCondensed_ExtraBoldItalic', 30, 28.5, 0),
-  mixDlSmall: style('ArchivoCondensed_ExtraBoldItalic', 22, 21, 0),
+  mixH1: style('ArchivoCondensed_ExtraBoldItalic', 34, 32, 0, 'uppercase'),
+  mixH2: style('ArchivoCondensed_ExtraBoldItalic', 24, 24, 0, 'uppercase'),
+  mixDl: style('ArchivoCondensed_ExtraBoldItalic', 30, 28.5, 0, 'uppercase'),
+  mixDlSmall: style('ArchivoCondensed_ExtraBoldItalic', 22, 21, 0, 'uppercase'),
   mixNum: style('ArchivoCondensed_ExtraBoldItalic', 44, 42, 0),
   mixNumSmall: style('ArchivoCondensed_ExtraBoldItalic', 24, 22, 0),
   mixStep: style('ArchivoCondensed_ExtraBoldItalic', 16, 18, 0),
   mixGhost: style('ArchivoCondensed_BlackItalic', 220, 176, 0),
   mixBody: style('Outfit_400Regular', 15, 20),
   mixBodyStrong: style('Outfit_600SemiBold', 15, 20),
-  mixRowTitle: style('Outfit_600SemiBold', 16, 22),
+  // `.tli .dl` at the 20px size the list boards set inline.
+  mixRowTitle: style('ArchivoCondensed_ExtraBoldItalic', 20, 20, 0, 'uppercase'),
+  mixCardTitle: style('Outfit_600SemiBold', 16, 22),
   mixSub: style('Outfit_400Regular', 13, 18),
   mixSubStrong: style('Outfit_600SemiBold', 13, 18),
-  mixSectionLabel: style('Outfit_800ExtraBold', 12, 16, 1.2),
+  // `.blk-tl` and `.unit` share this style.
+  mixSectionLabel: style('Outfit_800ExtraBold', 12, 16, 1.2, 'uppercase'),
   mixButton: style('Outfit_700Bold', 15, 20),
   mixButtonLarge: style('Outfit_700Bold', 16, 20),
   mixButtonSmall: style('Outfit_700Bold', 13, 18),
