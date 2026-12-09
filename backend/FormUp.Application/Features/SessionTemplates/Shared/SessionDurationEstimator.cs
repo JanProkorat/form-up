@@ -47,6 +47,12 @@ internal static class SessionDurationEstimator
         EstimateMinutes(template.Format, template.FormatConfig, template.Workouts, template.StandaloneExercises);
 
     /// <summary>
+    /// Minutes computed from a plan session's own blocks; a null session format means Standard.
+    /// </summary>
+    public static int EstimateMinutes(TrainingSession session) =>
+        EstimateMinutes(session.Format ?? WorkoutFormat.Standard, session.FormatConfig, session.Workouts, session.StandaloneExercises);
+
+    /// <summary>
     /// The stored computed minutes, or a fresh estimate for a document written before they were stored.
     /// </summary>
     public static int ComputedOrEstimate(SessionTemplate template) =>
