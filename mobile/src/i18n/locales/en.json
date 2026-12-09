@@ -2024,7 +2024,24 @@
       "eyebrowOutside": "Outside the plan · {{kcal}} kcal / 100 g",
       "add": "Add",
       "error": "Could not add the food. Please try again.",
-      "noMeal": "Outside the plan"
+      "noMeal": "Outside the plan",
+      "ownFood": "Your own food"
+    },
+    "ownFood": {
+      "title": "Own food",
+      "name": "Name",
+      "amount": "Amount (g)",
+      "amountHint": "e.g. 350",
+      "nutrition": "Nutrition",
+      "optional": "Optional",
+      "gramsOf": "{{name}} (g)",
+      "nutritionHint": "Enter the values for {{grams}} g, as written on the package or in your recipe.",
+      "errors": {
+        "number": "Enter a number, 0 or more.",
+        "create": "Could not save the food. Please try again.",
+        "offline": "Saving your own food needs a connection. Please try again when you are online.",
+        "log": "The food was saved, but could not be added to your day. Tap Add to try again."
+      }
     },
     "food": {
       "inPlan": "In your plan",

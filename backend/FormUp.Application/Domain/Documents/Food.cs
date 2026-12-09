@@ -81,9 +81,16 @@ public class Food
     public Guid? NutritionistId { get; set; }
 
     /// <summary>
+    /// The client who created this food when <see cref="Visibility"/> is
+    /// <see cref="FoodVisibility.ClientOwned"/>; null otherwise. Matches ApplicationUser.Id.
+    /// </summary>
+    [BsonElement("clientId")]
+    [BsonIgnoreIfNull]
+    public Guid? ClientId { get; set; }
+
+    /// <summary>
     /// Visibility of the food. Public foods are visible to every nutritionist;
-    /// private foods are visible only to their creator. Only the creator can
-    /// edit, regardless of visibility.
+    /// private foods are visible only to their creator; client-owned foods belong to one client.
     /// </summary>
     [BsonElement("visibility")]
     [BsonRepresentation(BsonType.String)]

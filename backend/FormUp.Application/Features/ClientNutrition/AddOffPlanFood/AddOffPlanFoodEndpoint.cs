@@ -100,7 +100,7 @@ internal sealed class AddOffPlanFoodEndpoint(IMongoContext mongo, IApplicationDb
             return;
         }
 
-        var food = await LoadAccessibleFoodAsync(req.FoodExternalId, plan.NutritionistId, ct);
+        var food = await LoadAccessibleFoodAsync(req.FoodExternalId, plan.NutritionistId, clientId, ct);
 
         if (food is null)
         {
@@ -186,7 +186,8 @@ internal sealed class AddOffPlanFoodEndpoint(IMongoContext mongo, IApplicationDb
         return PlanWindowResolver.ResolveCurrentPlan(activePlans, p => p.StartDate, p => p.Weeks.Count, todayUtc);
     }
 
-    private async Task<Food?> LoadAccessibleFoodAsync(Guid foodExternalId, Guid planNutritionistId, CancellationToken ct)
+    private async Task<Food?> LoadAccessibleFoodAsync(
+        Guid foodExternalId, Guid planNutritionistId, Guid clientId, CancellationToken ct)
     {
         using var cursor = await mongo.Foods.FindAsync(
             Builders<Food>.Filter.Eq(f => f.ExternalId, foodExternalId), cancellationToken: ct);
@@ -197,7 +198,13 @@ internal sealed class AddOffPlanFoodEndpoint(IMongoContext mongo, IApplicationDb
             return null;
         }
 
-        var accessible = food.Visibility == FoodVisibility.Public || food.NutritionistId == planNutritionistId;
+        // A client-owned food is usable by its creator only; it has no coach owner, so the plan owner test fails for it.
+        var accessible = food.Visibility switch
+        {
+            FoodVisibility.Public => true,
+            FoodVisibility.ClientOwned => food.ClientId == clientId,
+            _ => food.NutritionistId == planNutritionistId,
+        };
 
         return accessible ? food : null;
     }

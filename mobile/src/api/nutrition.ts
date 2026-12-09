@@ -4,6 +4,8 @@ import type {
   AddOffPlanFoodResponse,
   Allergen,
   ClientRecipeListItem,
+  CreateOwnFoodRequest,
+  CreateOwnFoodResponse,
   GetFullPlanResponse,
   GetRecipeResponse,
   GetTodayLogResponse,
@@ -393,6 +395,15 @@ export const OFF_PLAN_MAX_GRAMS = 10000;
 /** Logs a food eaten outside the plan today (POST /client/nutrition/log/off-plan-foods); `mealId` links it to a plan meal. */
 export function addOffPlanFood(foodExternalId: string, amountGrams: number, mealId?: string): Promise<AddOffPlanFoodResponse> {
   return api.addOffPlanFoodEndpoint({ foodExternalId, amountGrams, mealId });
+}
+
+/** Longest name and largest amount the server accepts for a client's own food. */
+export const OWN_FOOD_MAX_NAME_LENGTH = 200;
+export const OWN_FOOD_MAX_GRAMS = 5000;
+
+/** Creates a food that belongs to the signed-in client (POST /client/nutrition/foods); values are for `amountGrams`. Needs a connection. */
+export function createOwnFood(request: CreateOwnFoodRequest, signal?: AbortSignal): Promise<CreateOwnFoodResponse> {
+  return api.createClientOwnFoodEndpoint(request, signal);
 }
 
 /** Error codes the server sends when a meal, or its whole day, can no longer be changed. */

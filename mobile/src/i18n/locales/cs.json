@@ -2123,7 +2123,24 @@
       "eyebrowOutside": "Mimo plán · {{kcal}} kcal / 100 g",
       "add": "Přidat",
       "error": "Potravinu se nepodařilo přidat. Zkuste to prosím znovu.",
-      "noMeal": "Mimo plán"
+      "noMeal": "Mimo plán",
+      "ownFood": "Vaše vlastní jídlo"
+    },
+    "ownFood": {
+      "title": "Vlastní jídlo",
+      "name": "Název",
+      "amount": "Množství (g)",
+      "amountHint": "např. 350",
+      "nutrition": "Výživa",
+      "optional": "Volitelné",
+      "gramsOf": "{{name}} (g)",
+      "nutritionHint": "Zadejte hodnoty pro {{grams}} g, jak jsou uvedeny na obalu nebo ve vašem receptu.",
+      "errors": {
+        "number": "Zadejte číslo, 0 nebo více.",
+        "create": "Jídlo se nepodařilo uložit. Zkuste to prosím znovu.",
+        "offline": "Uložení vlastního jídla vyžaduje připojení. Zkuste to prosím, až budete online.",
+        "log": "Jídlo je uložené, ale nepodařilo se ho přidat do vašeho dne. Klepněte na Přidat a zkuste to znovu."
+      }
     },
     "food": {
       "inPlan": "Ve vašem plánu",

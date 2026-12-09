@@ -63,6 +63,17 @@ public class CreateFoodValidatorTests
     }
 
     [Fact]
+    public void Validate_ClientOwnedVisibility_Fails()
+    {
+        var request = ValidRequest();
+        request.Visibility = FoodVisibility.ClientOwned;
+
+        var result = new CreateFoodValidator().TestValidate(request);
+
+        result.ShouldHaveValidationErrorFor(x => x.Visibility);
+    }
+
+    [Fact]
     public void Validate_ValidRequest_Passes()
     {
         var result = new CreateFoodValidator().TestValidate(ValidRequest());

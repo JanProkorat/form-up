@@ -27,13 +27,22 @@ public readonly record struct LibraryCallerScope(Guid UserId, bool SystemOnly)
     /// <param name="ownerId">The recipe's owner.</param>
     public bool HidesRecipe(Guid ownerId) => SystemOnly && ownerId != SystemUsers.AdminId;
 
-    /// <summary>Whether an admin-only caller must not see a food with this owner (system foods have none).</summary>
-    /// <param name="ownerId">The food's owner, null for a system food.</param>
-    public bool HidesFood(Guid? ownerId) => SystemOnly && ownerId is not null;
+    /// <summary>
+    /// Whether the caller must not see a food: an admin-only caller sees system foods alone, and nobody manages
+    /// a client-owned food through the library.
+    /// </summary>
+    /// <param name="food">The food.</param>
+    public bool HidesFood(Food food) =>
+        food.Visibility == FoodVisibility.ClientOwned || (SystemOnly && food.NutritionistId is not null);
 
-    /// <summary>Whether the caller owns a food: an admin-only caller owns the owner-less system foods.</summary>
-    /// <param name="ownerId">The food's owner, null for a system food.</param>
-    public bool OwnsFood(Guid? ownerId) => SystemOnly ? ownerId is null : ownerId == UserId;
+    /// <summary>
+    /// Whether the caller owns a food: an admin-only caller owns the owner-less system foods; a client-owned
+    /// food is never owned through the library.
+    /// </summary>
+    /// <param name="food">The food.</param>
+    public bool OwnsFood(Food food) =>
+        food.Visibility != FoodVisibility.ClientOwned
+        && (SystemOnly ? food.NutritionistId is null : food.NutritionistId == UserId);
 
     /// <summary>Matches the foods the caller owns: the owner-less system foods for an admin-only caller.</summary>
     public FilterDefinition<Food> FoodOwnerFilter() =>
@@ -58,9 +67,16 @@ public readonly record struct LibraryCallerScope(Guid UserId, bool SystemOnly)
     public FilterDefinition<Recipe> RecipeFilter() =>
         SystemOnly ? Builders<Recipe>.Filter.Eq(r => r.NutritionistId, SystemUsers.AdminId) : Builders<Recipe>.Filter.Empty;
 
-    /// <summary>Matches only system foods for an admin-only caller, everything otherwise.</summary>
-    public FilterDefinition<Food> FoodFilter() =>
-        SystemOnly ? Builders<Food>.Filter.Eq(f => f.NutritionistId, null) : Builders<Food>.Filter.Empty;
+    /// <summary>
+    /// Matches only system foods for an admin-only caller, everything otherwise; client-owned foods never match.
+    /// </summary>
+    public FilterDefinition<Food> FoodFilter()
+    {
+        var filter = Builders<Food>.Filter;
+        var notClientOwned = filter.Ne(f => f.Visibility, FoodVisibility.ClientOwned);
+
+        return SystemOnly ? filter.Eq(f => f.NutritionistId, null) & notClientOwned : notClientOwned;
+    }
 
     /// <summary>
     /// Matches the exercises the caller may read: system exercises alone for an admin-only caller; system, own and

@@ -32,6 +32,17 @@ public class UpdateFoodValidatorTests
     }
 
     [Fact]
+    public void Validate_ClientOwnedVisibility_Fails()
+    {
+        var request = ValidRequest();
+        request.Visibility = FoodVisibility.ClientOwned;
+
+        var result = new UpdateFoodValidator().TestValidate(request);
+
+        result.ShouldHaveValidationErrorFor(x => x.Visibility);
+    }
+
+    [Fact]
     public void Validate_EmptyCommonServings_FailsWithCorrectMessage()
     {
         var request = ValidRequest();
