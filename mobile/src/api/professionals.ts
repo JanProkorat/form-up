@@ -14,6 +14,8 @@ export type CoachSearchFilters = {
   /** Sent to the backend exactly as listed on a result. */
   specialization: string | undefined;
   online: boolean;
+  /** Only coaches accepting new clients; off sends no filter. */
+  acceptingOnly: boolean;
 };
 
 export type CoachSearchPage = {
@@ -44,6 +46,7 @@ export async function fetchCoachPage(
     filters.role,
     search.length > 0 ? search : undefined,
     filters.online ? true : undefined,
+    filters.acceptingOnly ? true : undefined,
     signal,
   );
   return {
