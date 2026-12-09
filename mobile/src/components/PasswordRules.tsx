@@ -75,12 +75,12 @@ export function PasswordRules({ password, variant = 'grid' }: { password: string
                 <SymbolView
                   name="checkmark"
                   weight="heavy"
-                  tintColor={theme.colors.onNutrition}
+                  tintColor={theme.colors.onAccent}
                   size={theme.sizes.ruleGlyph}
                 />
               ) : null}
             </View>
-            <Text variant="caption" color={met ? 'ink2' : 'muted'}>
+            <Text variant="mixSub" color={met ? 'ink' : 'mu'}>
               {t(`auth.register.passwordRules.${key}`)}
             </Text>
           </View>
@@ -122,10 +122,11 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'center',
     },
     dotMet: {
-      backgroundColor: theme.colors.nutrition,
+      backgroundColor: theme.colors.done,
     },
     dotUnmet: {
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.fieldBorder,
+      borderWidth: theme.sizes.borderStrong,
+      borderColor: theme.colors.mu,
+      opacity: theme.opacity.mixTodo,
     },
   });
