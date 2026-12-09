@@ -3741,7 +3741,7 @@ public static class QaSeedRunner
             PreferredActivities      = "strength,cardio",
             Injuries                 = "knees,back",
             MealsPerDay              = MealsPerDay.FourToFive,
-            DietaryStyle             = DietaryStyle.Standard,
+            DietaryPreferences       = [],
             Allergies                = "lactose,nuts",
             DietRating               = 3,
             Dislikes                 = [.. dislikes ?? []],

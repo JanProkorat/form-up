@@ -61,8 +61,8 @@ public class ClientOnboardingData : TimestampableEntity
     // --- Step 6: Nutrition ---
     /// <summary>Number of meals per day.</summary>
     public MealsPerDay MealsPerDay { get; set; }
-    /// <summary>Dietary style preference.</summary>
-    public DietaryStyle DietaryStyle { get; set; }
+    /// <summary>Dietary preferences the client picked. Empty = none. Stored as a native integer array.</summary>
+    public List<DietaryPreference> DietaryPreferences { get; set; } = [];
     /// <summary>Food allergies/intolerances (comma-separated: none,lactose,gluten,nuts).</summary>
     [MaxLength(200)]
     public string Allergies { get; set; } = string.Empty;

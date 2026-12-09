@@ -1,3 +1,4 @@
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.Client.OnboardingAnswers.Update;
 using FluentAssertions;
 using FluentValidation.TestHelper;
@@ -24,7 +25,7 @@ public class UpdateClientOnboardingAnswersValidatorTests
             DesiredTrainingFrequency = "ThreePerWeek",
             GymAccess = "Sometimes",
             Injuries = ["knees"],
-            DietaryStyle = "Vegan",
+            DietaryPreferences = [DietaryPreference.Vegan, DietaryPreference.GlutenFree],
             Allergies = ["nuts"],
             Dislikes = ["mushrooms"],
         }).Should().BeTrue();
@@ -37,8 +38,29 @@ public class UpdateClientOnboardingAnswersValidatorTests
         Passes(new() { PrimaryGoal = value }).Should().BeFalse();
         Passes(new() { DesiredTrainingFrequency = value }).Should().BeFalse();
         Passes(new() { GymAccess = value }).Should().BeFalse();
-        Passes(new() { DietaryStyle = value }).Should().BeFalse();
     }
+
+    [Fact]
+    public void Validate_EmptyDietaryPreferences_Passes() =>
+        Passes(new() { DietaryPreferences = [] }).Should().BeTrue();
+
+    [Fact]
+    public void Validate_UndefinedDietaryPreference_Fails() =>
+        Passes(new() { DietaryPreferences = [(DietaryPreference)99] }).Should().BeFalse();
+
+    [Fact]
+    public void Validate_DuplicateDietaryPreference_FailsWithMessage() =>
+        new UpdateClientOnboardingAnswersValidator()
+            .TestValidate(new UpdateClientOnboardingAnswersRequest
+            {
+                DietaryPreferences = [DietaryPreference.Keto, DietaryPreference.Keto],
+            })
+            .Errors.Should().ContainSingle(error => error.ErrorMessage == "Dietary preferences must not repeat.");
+
+    [Fact]
+    public void Validate_NineDietaryPreferences_Fails() =>
+        Passes(new() { DietaryPreferences = [.. Enum.GetValues<DietaryPreference>(), DietaryPreference.Vegan] })
+            .Should().BeFalse();
 
     [Theory]
     [InlineData(39.9, false)]

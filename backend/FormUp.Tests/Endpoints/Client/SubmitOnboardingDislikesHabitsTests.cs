@@ -36,7 +36,7 @@ public class SubmitOnboardingDislikesHabitsTests(FitnessApiFactory factory)
         PreferredActivities = new[] { "strength" },
         Injuries = new[] { "none" },
         MealsPerDay = "FourToFive",
-        DietaryStyle = "Standard",
+        DietaryPreferences = [],
         Allergies = new[] { "none" },
         DietRating = 3,
         PlanExperience = "TriedFailed",
@@ -136,7 +136,7 @@ public class SubmitOnboardingDislikesHabitsTests(FitnessApiFactory factory)
         DesiredTrainingFrequency = "FourPerWeek",
         FitnessRating = 6,
         MealsPerDay = "FourToFive",
-        DietaryStyle = "Standard",
+        DietaryPreferences = [],
         PlanExperience = "TriedFailed",
         PrimaryMotivation = "Appearance",
     };

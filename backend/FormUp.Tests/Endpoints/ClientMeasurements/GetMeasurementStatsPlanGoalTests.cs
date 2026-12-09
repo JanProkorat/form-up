@@ -43,7 +43,7 @@ public class GetMeasurementStatsPlanGoalTests
             DesiredTrainingFrequency = DesiredTrainingFrequency.ThreePerWeek,
             FitnessRating = 6,
             MealsPerDay = MealsPerDay.TwoToThree,
-            DietaryStyle = DietaryStyle.Standard,
+            DietaryPreferences = [],
             PlanExperience = PlanExperience.TriedFailed,
             PrimaryMotivation = PrimaryMotivation.Health,
         };

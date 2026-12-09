@@ -135,11 +135,10 @@ internal sealed class UpdateClientOnboardingAnswersEndpoint(
             changed.Add(NotificationTemplates.OnboardingFieldInjuries);
         }
 
-        if (req.DietaryStyle is not null
-            && Enum.Parse<DietaryStyle>(req.DietaryStyle, true) is var dietaryStyle
-            && dietaryStyle != data.DietaryStyle)
+        if (req.DietaryPreferences is not null
+            && !req.DietaryPreferences.ToHashSet().SetEquals(data.DietaryPreferences))
         {
-            data.DietaryStyle = dietaryStyle;
+            data.DietaryPreferences = req.DietaryPreferences.Distinct().ToList();
             changed.Add(NotificationTemplates.OnboardingFieldDietaryStyle);
         }
 

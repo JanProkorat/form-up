@@ -28,7 +28,14 @@ public class SubmitOnboardingValidator : Validator<SubmitOnboardingRequest>
         RuleFor(x => x.FitnessRating).InclusiveBetween(1, 10);
         RuleFor(x => x.GymAccess).Must(v => v == null || Enum.TryParse<GymAccess>(v, true, out _)).When(x => x.GymAccess != null);
         RuleFor(x => x.MealsPerDay).NotEmpty().Must(v => Enum.TryParse<MealsPerDay>(v, true, out _));
-        RuleFor(x => x.DietaryStyle).NotEmpty().MaximumLength(100);
+        RuleFor(x => x.DietaryPreferences)
+            .Must(items => items!.Count <= 8)
+            .WithMessage("At most 8 dietary preferences are allowed.")
+            .Must(items => items!.Distinct().Count() == items.Count)
+            .WithMessage("Dietary preferences must not repeat.")
+            .When(x => x.DietaryPreferences is not null);
+        RuleForEach(x => x.DietaryPreferences).IsInEnum()
+            .When(x => x.DietaryPreferences is not null);
         RuleFor(x => x.DietRating).InclusiveBetween(1, 5).When(x => x.DietRating.HasValue);
         RuleFor(x => x.Dislikes)
             .NotNull()
