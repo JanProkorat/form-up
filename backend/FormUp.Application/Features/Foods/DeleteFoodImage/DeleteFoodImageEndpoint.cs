@@ -72,13 +72,13 @@ public class DeleteFoodImageEndpoint(IMongoContext mongo) : Endpoint<DeleteFoodI
             return;
         }
 
-        if (scope.HidesFood(food.NutritionistId))
+        if (scope.HidesFood(food))
         {
             await Send.NotFoundAsync(ct);
             return;
         }
 
-        if (!scope.OwnsFood(food.NutritionistId))
+        if (!scope.OwnsFood(food))
         {
             this.ThrowErrorWithCode(ErrorCodes.FoodNotOwned, "You can only remove the image on your own custom foods.");
             return;

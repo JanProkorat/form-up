@@ -75,13 +75,13 @@ public class UploadFoodImageUrlEndpoint(IMongoContext mongo, IImageUploadService
             return;
         }
 
-        if (scope.HidesFood(food.NutritionistId))
+        if (scope.HidesFood(food))
         {
             await Send.NotFoundAsync(ct);
             return;
         }
 
-        if (!scope.OwnsFood(food.NutritionistId))
+        if (!scope.OwnsFood(food))
         {
             this.ThrowErrorWithCode(ErrorCodes.FoodNotOwned,
                 "You can only upload images for your own custom foods.");

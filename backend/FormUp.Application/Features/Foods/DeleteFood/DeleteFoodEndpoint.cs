@@ -68,13 +68,13 @@ public class DeleteFoodEndpoint(IMongoContext mongo) : Endpoint<DeleteFoodReques
             return;
         }
 
-        if (scope.HidesFood(food.NutritionistId))
+        if (scope.HidesFood(food))
         {
             await Send.NotFoundAsync(ct);
             return;
         }
 
-        if (!scope.OwnsFood(food.NutritionistId))
+        if (!scope.OwnsFood(food))
         {
             this.ThrowErrorWithCode(ErrorCodes.FoodNotOwned, "You can only delete your own custom foods.");
             return;
