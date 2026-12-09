@@ -3,6 +3,7 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { MixHeader } from '@/components/MixHeader';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Screen } from '@/components/Screen';
 import { TabFade } from '@/components/TabFade';
@@ -14,11 +15,11 @@ import {
 } from '@/components/today/collaborationRoles';
 import type { CoachRole } from '@/components/today/collaborationRoles';
 import { CoachProgressView } from '@/components/today/mix/CoachProgressView';
-import { MixHeader } from '@/components/today/mix/MixHeader';
 import { NoCoachView } from '@/components/today/mix/NoCoachView';
 import { OfflineView } from '@/components/today/mix/OfflineView';
 import { RunningView } from '@/components/today/mix/RunningView';
 import { StartsLaterView } from '@/components/today/mix/StartsLaterView';
+import { TodayActions } from '@/components/today/mix/TodayActions';
 import { TodoRows } from '@/components/today/tasks/TodoRows';
 import { hasRunningPlan, selectAreaBlocks } from '@/components/today/todayBlocks';
 import { isActivePlan } from '@/api/plans';
@@ -68,7 +69,15 @@ function TodayContent() {
       collapseTabBar
       header={
         <View style={styles.header}>
-          {header ?? <MixHeader ghost={ghost} />}
+          {header ?? (
+            <MixHeader
+              title={t('todayMix.title')}
+              ghost={ghost}
+              topGap={theme.spacing.xxxl}
+              trailing={<TodayActions />}
+              offlineBanner={false}
+            />
+          )}
           <OfflineBanner />
         </View>
       }
