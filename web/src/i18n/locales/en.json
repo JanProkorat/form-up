@@ -3485,6 +3485,7 @@
         "level": "LEVEL",
         "trainingDays": "TRAINING DAYS",
         "trainingDaysHint": "Days left out show as rest days in the editor.",
+        "dayLetters": { "1": "M", "2": "T", "3": "W", "4": "T", "5": "F", "6": "S", "7": "S" },
         "loadTitle": "WEEK {{week}} · TRAINING LOAD",
         "minutesPerWeek": "min / week",
         "sessions": "Sessions",
@@ -3492,8 +3493,8 @@
         "average": "Avg / session",
         "averageValue": "{{count, number}} min",
         "bodyParts": "Body parts trained",
-        "clients_one": "{{count}} client",
-        "clients_other": "{{count}} clients",
+        "clientsLabel_one": "client",
+        "clientsLabel_other": "clients",
         "private": "Private · only you",
         "public": "Public"
       },

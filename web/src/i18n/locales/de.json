@@ -3484,6 +3484,7 @@
         "level": "NIVEAU",
         "trainingDays": "TRAININGSTAGE",
         "trainingDaysHint": "Nicht gewählte Tage erscheinen im Editor als Ruhetage.",
+        "dayLetters": { "1": "M", "2": "D", "3": "M", "4": "D", "5": "F", "6": "S", "7": "S" },
         "loadTitle": "WOCHE {{week}} · TRAININGSUMFANG",
         "minutesPerWeek": "Min. / Woche",
         "sessions": "Einheiten",
@@ -3491,8 +3492,8 @@
         "average": "Ø / Einheit",
         "averageValue": "{{count, number}} Min.",
         "bodyParts": "Trainierte Körperpartien",
-        "clients_one": "{{count}} Klient",
-        "clients_other": "{{count}} Klienten",
+        "clientsLabel_one": "Klient",
+        "clientsLabel_other": "Klienten",
         "private": "Privat · nur Sie",
         "public": "Öffentlich"
       },

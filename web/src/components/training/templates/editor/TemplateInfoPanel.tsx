@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Check } from 'lucide-react';
+import { Check, Globe, Lock, User } from 'lucide-react';
 import { ExerciseDifficulty, LibraryVisibility, type MuscleGroup } from '@/api/generated';
 import GoalDot from '@/components/plan-templates/GoalDot';
 import { GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
@@ -25,6 +25,9 @@ const NAME_MAX = 200;
 const DESCRIPTION_MAX = 2000;
 const WEEKDAYS = Array.from({ length: DAYS_IN_WEEK }, (_, index) => index + 1);
 const ACTIVE_PILL = 'border-ink bg-ink text-primary-foreground';
+const SECTION_LABEL = 'text-meta font-semibold uppercase tracking-wide text-muted-foreground';
+const DAY_TILE_CLASS =
+  'flex size-10 cursor-pointer items-center justify-center rounded-lg border text-copy font-semibold transition-colors disabled:cursor-default';
 const IDLE_PILL = 'border-line bg-background text-ink hover:bg-muted disabled:opacity-60 disabled:hover:bg-background';
 
 interface Props {
@@ -45,9 +48,12 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
   const week = infoWeek(doc, selectedSessionId);
   const average = week ? weekAverageMinutes(week) : undefined;
   const muscles = week ? weekBodyParts(week, bodyParts) : [];
+  const isPublic = visibility === LibraryVisibility.Public;
+  const VisibilityIcon = isPublic ? Globe : Lock;
 
   return (
-    <div data-testid="template-info" className="flex flex-col gap-5 px-4 pb-4 pt-4">
+    <div data-testid="template-info" className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4 pt-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="template-info-name">
           {t('trainingTemplates.editor.info.name')} <span className="text-destructive">*</span>
@@ -83,7 +89,7 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
       </div>
 
       <div className="flex flex-col gap-2">
-        <span id="template-info-goal-label" className="text-copy font-semibold text-ink">
+        <span id="template-info-goal-label" className={SECTION_LABEL}>
           {t('trainingTemplates.editor.info.goal')}
         </span>
         <div role="radiogroup" aria-labelledby="template-info-goal-label" className="flex flex-wrap gap-2">
@@ -108,7 +114,7 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
       </div>
 
       <div className="flex flex-col gap-2">
-        <span id="template-info-level-label" className="text-copy font-semibold text-ink">
+        <span id="template-info-level-label" className={SECTION_LABEL}>
           {t('trainingTemplates.editor.info.level')}
         </span>
         <div role="radiogroup" aria-labelledby="template-info-level-label" className="flex flex-wrap gap-2">
@@ -133,10 +139,10 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
       </div>
 
       <div className="flex flex-col gap-2">
-        <span id="template-info-days-label" className="text-copy font-semibold text-ink">
+        <span id="template-info-days-label" className={SECTION_LABEL}>
           {t('trainingTemplates.editor.info.trainingDays')}
         </span>
-        <div role="group" aria-labelledby="template-info-days-label" className="flex flex-wrap gap-2">
+        <div role="group" aria-labelledby="template-info-days-label" className="flex gap-1.5">
           {WEEKDAYS.map((day) => {
             const active = doc.trainingDays.includes(day);
             return (
@@ -144,11 +150,12 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
                 key={day}
                 type="button"
                 aria-pressed={active}
+                aria-label={t(`trainingTemplates.editor.days.${day}`)}
                 disabled={readOnly}
                 onClick={() => edit((current) => toggleTrainingDay(current, day))}
-                className={cn(PICKER_PILL_CLASS, active ? ACTIVE_PILL : IDLE_PILL)}
+                className={cn(DAY_TILE_CLASS, active ? ACTIVE_PILL : IDLE_PILL)}
               >
-                {t(`trainingTemplates.editor.days.${day}`)}
+                {t(`trainingTemplates.editor.info.dayLetters.${day}`)}
               </button>
             );
           })}
@@ -157,12 +164,12 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
       </div>
 
       {week && (
-        <section aria-labelledby="template-info-load-title" data-testid="template-info-load" className="flex flex-col gap-3 rounded-xl border border-line bg-sunken p-3.5">
-          <h3 id="template-info-load-title" className="text-meta font-semibold uppercase tracking-wide text-muted-foreground">
+        <section aria-labelledby="template-info-load-title" data-testid="template-info-load" className="flex flex-col gap-3 rounded-xl border border-line bg-background p-3.5 shadow-panel">
+          <h3 id="template-info-load-title" className={SECTION_LABEL}>
             {t('trainingTemplates.editor.info.loadTitle', { week: week.weekNumber })}
           </h3>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-stat font-semibold text-ink">{weekLoad(week).toLocaleString()}</span>
+            <span className="text-stat font-semibold text-training">{weekLoad(week).toLocaleString()}</span>
             <span className="text-body text-muted-foreground">{t('trainingTemplates.editor.info.minutesPerWeek')}</span>
           </div>
           <dl className="grid grid-cols-3 gap-2 text-body">
@@ -191,10 +198,19 @@ export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSession
         </section>
       )}
 
-      <div className="flex flex-col gap-1 border-t border-line pt-3 text-body text-muted-foreground">
-        <p data-testid="template-info-usage">{t('trainingTemplates.editor.info.clients', { count: usedByClientCount })}</p>
-        <p data-testid="template-info-visibility">
-          {visibility === LibraryVisibility.Public ? t('trainingTemplates.editor.info.public') : t('trainingTemplates.editor.info.private')}
+      </div>
+
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-body text-muted-foreground">
+        <p data-testid="template-info-usage" className="flex items-center gap-1.5">
+          <User className="size-4 shrink-0" aria-hidden="true" />
+          <span>
+            <strong className="font-bold text-ink">{usedByClientCount}</strong>
+            {` ${t('trainingTemplates.editor.info.clientsLabel', { count: usedByClientCount })}`}
+          </span>
+        </p>
+        <p data-testid="template-info-visibility" className="flex items-center gap-1.5">
+          <VisibilityIcon className="size-4 shrink-0" aria-hidden="true" />
+          {isPublic ? t('trainingTemplates.editor.info.public') : t('trainingTemplates.editor.info.private')}
         </p>
       </div>
     </div>
