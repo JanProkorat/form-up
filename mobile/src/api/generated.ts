@@ -10191,9 +10191,10 @@ export class ApiClient {
      * @param role (optional) 
      * @param search (optional) 
      * @param online (optional) When set, only professionals whose live online state (connected to the app) matches are returned.
+     * @param acceptNewClients (optional) When set, only professionals whose accepting-new-clients flag matches are returned.
      * @return Success
      */
-    searchProfessionalsEndpoint(page: number, pageSize: number, city?: string | null | undefined, specialization?: string | null | undefined, role?: string | null | undefined, search?: string | null | undefined, online?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchProfessionalsResponse> {
+    searchProfessionalsEndpoint(page: number, pageSize: number, city?: string | null | undefined, specialization?: string | null | undefined, role?: string | null | undefined, search?: string | null | undefined, online?: boolean | null | undefined, acceptNewClients?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchProfessionalsResponse> {
         let url_ = this.baseUrl + "/professionals/search?";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
@@ -10213,6 +10214,8 @@ export class ApiClient {
             url_ += "search=" + encodeURIComponent("" + search) + "&";
         if (online !== undefined && online !== null)
             url_ += "online=" + encodeURIComponent("" + online) + "&";
+        if (acceptNewClients !== undefined && acceptNewClients !== null)
+            url_ += "acceptNewClients=" + encodeURIComponent("" + acceptNewClients) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -35803,6 +35806,8 @@ Defaults to the server clock; at most 5 minutes ahead and 7 days back. */
 export interface SearchClientRecipesResponse {
     /** Items on this page, newest plan first. */
     items?: ClientRecipeListItem[];
+    /** The caller's own onboarding allergies mapped to EU allergens; empty when none are declared. */
+    profileAllergens?: Allergen[];
 }
 
 /** A recipe as used in one of the client's plans. */
@@ -35821,6 +35826,12 @@ export interface ClientRecipeListItem {
     protein?: number;
     /** Preparation time in minutes, when known. */
     prepTimeMinutes?: number | undefined;
+    /** Cooking time in minutes, when known. */
+    cookTimeMinutes?: number | undefined;
+    /** The recipe's dietary tags (for example Vegan). */
+    dietaryPreferences?: DietaryPreference[];
+    /** Allergens derived from the recipe's ingredient foods, in enum order. */
+    allergens?: Allergen[];
     /** Recipe image URL, when the recipe has one. */
     imageUrl?: string | undefined;
     /** The plan's ExternalId. */
@@ -36999,11 +37010,11 @@ export interface ClientPaymentItemDto {
     paidOn?: string | undefined;
     /** Whether the payment belongs to a collaboration that ended before the current one with this coach. */
     isEarlierCollaboration?: boolean;
-    /** The coach's IBAN; requested payments only. */
+    /** The coach's IBAN; requested and paid payments only. */
     iban?: string | undefined;
-    /** Name of the account holder; requested payments only. */
+    /** Name of the account holder; requested and paid payments only. */
     accountHolder?: string | undefined;
-    /** Variable symbol to put on the transfer; requested payments only. */
+    /** Variable symbol of the transfer; requested and paid payments only. */
     variableSymbol?: string | undefined;
     /** Transfer message; requested payments only. */
     message?: string | undefined;

@@ -24,10 +24,10 @@ export function RecipeGroupHeader({ group }: { group: RecipeGroup }) {
   return (
     <View style={styles.row}>
       <View style={styles.bar} />
-      <Text variant="bodyStrong" numberOfLines={1} style={styles.name}>
+      <Text variant="mixRowTitle" numberOfLines={1} style={styles.name}>
         {group.planName}
       </Text>
-      <Text variant="caption" color="muted" numberOfLines={1} style={styles.meta}>
+      <Text variant="mixSectionLabel" color="mu" numberOfLines={1} style={styles.meta}>
         {meta}
       </Text>
     </View>
@@ -46,7 +46,7 @@ const makeStyles = (theme: Theme, current: boolean) =>
       width: theme.sizes.recipeGroupBar,
       height: theme.sizes.recipeGroupBarHeight,
       borderRadius: theme.radii.pill,
-      backgroundColor: current ? theme.colors.nutrition : theme.colors.stepRing,
+      backgroundColor: current ? theme.colors.nutrition : theme.colors.line,
     },
     name: {
       flexShrink: 1,

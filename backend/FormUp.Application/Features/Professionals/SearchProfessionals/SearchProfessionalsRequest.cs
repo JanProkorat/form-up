@@ -9,6 +9,9 @@ public class SearchProfessionalsRequest
 
     /// <summary>When set, only professionals whose live online state (connected to the app) matches are returned.</summary>
     public bool? Online { get; set; }
+
+    /// <summary>When set, only professionals whose accepting-new-clients flag matches are returned.</summary>
+    public bool? AcceptNewClients { get; set; }
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 20;
 }

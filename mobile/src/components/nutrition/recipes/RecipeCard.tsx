@@ -3,9 +3,9 @@ import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import type { ClientRecipeListItem } from '@/api/generated';
-import { primaryKind } from '@/components/nutrition/recipes/model';
+import { totalMinutes } from '@/components/nutrition/recipes/model';
 import { Text } from '@/components/Text';
-import { opacity as opacityTokens, useTheme } from '@/theme';
+import { dietColours, opacity as opacityTokens, useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 type RecipeCardProps = {
@@ -15,18 +15,16 @@ type RecipeCardProps = {
   onPress: () => void;
 };
 
-/** One recipe: image (or a token placeholder), name and a kind, kcal, protein, time line. */
+/** One recipe (board 09-03): image or a bowl placeholder, the name, "kcal · min" and a dot per diet. */
 export function RecipeCard({ recipe, showThisWeek, onPress }: RecipeCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const name = recipe.name ?? '';
-  const kind = primaryKind(recipe);
+  const minutes = totalMinutes(recipe);
   const meta = [
-    kind ? t(`nutritionRecipes.kind.${kind}`) : undefined,
     recipe.kcal ? t('nutritionRecipes.kcal', { value: Math.round(recipe.kcal) }) : undefined,
-    recipe.protein ? t('nutritionRecipes.protein', { value: Math.round(recipe.protein) }) : undefined,
-    recipe.prepTimeMinutes ? t('nutritionRecipes.minutes', { value: recipe.prepTimeMinutes }) : undefined,
+    minutes > 0 ? t('nutritionRecipes.minutes', { value: minutes }) : undefined,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -43,24 +41,31 @@ export function RecipeCard({ recipe, showThisWeek, onPress }: RecipeCardProps) {
           <Image source={{ uri: recipe.imageUrl }} style={styles.image} accessibilityIgnoresInvertColors />
         ) : (
           <View style={styles.placeholder}>
-            <SymbolView name="fork.knife" tintColor={theme.colors.muted} size={theme.sizes.recipeCardGlyph} />
+            <SymbolView name="fork.knife" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.recipeCardGlyph} />
           </View>
         )}
         {showThisWeek && recipe.isThisWeek ? (
           <View style={styles.badge}>
-            <Text variant="chipSmall" color="ink">
+            <Text variant="mixPill" color="ink" style={styles.badgeText}>
               {t('nutritionRecipes.thisWeek')}
             </Text>
           </View>
         ) : null}
       </View>
-      <Text variant="bodyStrong" numberOfLines={2}>
+      <Text variant="mixRowTitle" numberOfLines={2}>
         {name}
       </Text>
       {meta ? (
-        <Text variant="caption" color="muted" numberOfLines={2}>
+        <Text variant="mixSectionLabel" color="mu" numberOfLines={1}>
           {meta}
         </Text>
+      ) : null}
+      {(recipe.dietaryPreferences ?? []).length > 0 ? (
+        <View style={styles.dots}>
+          {(recipe.dietaryPreferences ?? []).map((diet) => (
+            <View key={diet} style={[styles.dot, { backgroundColor: dietColours[diet] }]} />
+          ))}
+        </View>
       ) : null}
     </Pressable>
   );
@@ -77,9 +82,9 @@ const makeStyles = (theme: Theme) =>
     },
     imageBox: {
       aspectRatio: theme.sizes.recipeCardRatio,
-      borderRadius: theme.radii.xl,
+      borderRadius: theme.radii.mixCard,
       overflow: 'hidden',
-      backgroundColor: theme.colors.subtle,
+      backgroundColor: theme.colors.soft,
     },
     image: {
       width: '100%',
@@ -89,15 +94,29 @@ const makeStyles = (theme: Theme) =>
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.subtle,
+      backgroundColor: theme.colors.soft,
     },
     badge: {
       position: 'absolute',
       top: theme.spacing.xs,
       left: theme.spacing.xs,
-      paddingVertical: theme.spacing.xxs,
-      paddingHorizontal: theme.spacing.sm,
+      height: theme.sizes.mixChipSmall - theme.spacing.xxs,
+      paddingHorizontal: theme.spacing.md,
       borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.sf,
+    },
+    badgeText: {
+      textTransform: 'uppercase',
+    },
+    dots: {
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+    },
+    dot: {
+      width: theme.sizes.mixTagDot,
+      height: theme.sizes.mixTagDot,
+      borderRadius: theme.radii.pill,
     },
   });

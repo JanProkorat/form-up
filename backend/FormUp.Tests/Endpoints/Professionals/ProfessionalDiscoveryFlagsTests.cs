@@ -115,6 +115,22 @@ public class ProfessionalDiscoveryFlagsTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task Search_AcceptNewClientsFilter_NarrowsToFlag()
+    {
+        var lastName = $"Acc{Guid.NewGuid():N}";
+        var accepting = await CoachAsync(lastName, accepting: true);
+        var waitlisted = await CoachAsync(lastName, accepting: false);
+        var client = await TestActors.Client(factory).CreateAsync(Ct);
+
+        (await SearchAsync(client, $"search={lastName}&acceptNewClients=true")).Select(i => i.PublicId)
+            .Should().Equal(accepting.PublicId);
+        (await SearchAsync(client, $"search={lastName}&acceptNewClients=false")).Select(i => i.PublicId)
+            .Should().Equal(waitlisted.PublicId);
+        (await SearchAsync(client, $"search={lastName}")).Select(i => i.PublicId)
+            .Should().BeEquivalentTo([accepting.PublicId, waitlisted.PublicId]);
+    }
+
+    [Fact]
     public async Task GetPublicProfile_ReturnsOnlineAndAcceptNewClients()
     {
         var coach = await CoachAsync($"Prof{Guid.NewGuid():N}", accepting: false);

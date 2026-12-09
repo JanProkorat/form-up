@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { StyleSheet, View } from 'react-native';
 import type { SFSymbol } from 'expo-symbols';
 
 import { Text } from '@/components/Text';
+import { Card, ListRow, SectionLabel } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 type ProfileSectionProps = {
   label: string;
-  /** Small hint at the right edge of the label row. */
+  /** Small hint under the label. */
   note?: string;
   children: ReactNode;
 };
@@ -21,124 +21,40 @@ export function ProfileSection({ label, note, children }: ProfileSectionProps) {
 
   return (
     <View style={styles.section}>
-      <View style={styles.header}>
-        <Text variant="overline" color="muted" style={styles.overline}>
-          {label.toUpperCase()}
+      <SectionLabel>{label}</SectionLabel>
+      {note ? (
+        <Text variant="mixSub" color="mu">
+          {note}
         </Text>
-        {note ? (
-          <Text variant="caption" color="muted">
-            {note}
-          </Text>
-        ) : null}
-      </View>
+      ) : null}
       {children}
     </View>
   );
 }
 
-/** The rounded card that holds a profile section's rows. */
+/** The card that holds a profile section's rows. */
 export function ProfileCard({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  const styles = makeStyles(theme);
-  return <View style={styles.card}>{children}</View>;
+  return <Card>{children}</Card>;
 }
 
 type ProfileRowProps = {
   symbol: SFSymbol;
   title: string;
   subtitle?: string;
-  /** Row is a link: shows a chevron when `chevron` and responds to taps. */
+  /** Row is a link: shows a chevron and responds to taps. */
   onPress?: () => void;
-  chevron?: boolean;
   /** First row in a card has no divider. */
   first?: boolean;
 };
 
-/** An icon, a title and an optional second line; tappable when `onPress` is given. */
-export function ProfileRow({ symbol, title, subtitle, onPress, chevron = false, first = false }: ProfileRowProps) {
-  const theme = useTheme();
-  const styles = makeStyles(theme);
-  const body = (
-    <>
-      <View style={styles.icon}>
-        <SymbolView name={symbol} tintColor={theme.colors.ink2} size={theme.sizes.listGlyph} />
-      </View>
-      <View style={styles.copy}>
-        <Text variant="body">{title}</Text>
-        {subtitle ? (
-          <Text variant="caption" color="muted">
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-      {chevron ? (
-        <SymbolView name="chevron.right" tintColor={theme.colors.muted} size={theme.sizes.coachChevron} />
-      ) : null}
-    </>
-  );
-  const rowStyle = [styles.row, !first && styles.divider];
-
-  if (!onPress) {
-    return <View style={rowStyle}>{body}</View>;
-  }
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
-      onPress={onPress}
-      style={({ pressed }) => [rowStyle, pressed && styles.pressed]}
-    >
-      {body}
-    </Pressable>
-  );
+/** An icon tile, a title and an optional second line; tappable when `onPress` is given. */
+export function ProfileRow({ symbol, title, subtitle, onPress, first = false }: ProfileRowProps) {
+  return <ListRow icon={symbol} title={title} subtitle={subtitle} divider={!first} onPress={onPress} />;
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     section: {
-      gap: theme.spacing.snug,
-    },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'baseline',
-      justifyContent: 'space-between',
-    },
-    overline: {
-      paddingHorizontal: theme.spacing.xxs,
-      letterSpacing: theme.typography.overline.letterSpacing,
-    },
-    card: {
-      paddingHorizontal: theme.spacing.xl,
-      borderRadius: theme.radii.xl,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
-    },
-    row: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.md,
-      paddingVertical: theme.spacing.md,
-    },
-    divider: {
-      borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.line,
-    },
-    pressed: {
-      opacity: theme.opacity.pressedRow,
-    },
-    icon: {
-      width: theme.sizes.listIcon,
-      height: theme.sizes.listIcon,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.field,
-    },
-    copy: {
-      flex: 1,
-      minWidth: 0,
-      gap: theme.spacing.hair,
+      gap: theme.spacing.xxs,
     },
   });

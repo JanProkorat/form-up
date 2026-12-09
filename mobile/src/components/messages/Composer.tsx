@@ -1,8 +1,10 @@
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import { MESSAGE_MAX_LENGTH } from '@/api/conversations';
+import type { ChatImage } from '@/api/conversations';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -12,33 +14,73 @@ type ComposerProps = {
   onChangeDraft: (value: string) => void;
   onSend: () => void;
   sending: boolean;
-  /** Shown under the field when the last send failed; the draft is still in the field. */
+  /** Shown above the field when the last send failed; the draft and image are still in place. */
   failed: boolean;
+  /** The picked image waiting to be sent with the next message. */
+  image: ChatImage | null;
+  onPickImage: () => void;
+  onRemoveImage: () => void;
+  /** Off for a chat the client cannot write images to. */
+  imageEnabled: boolean;
 };
 
-/** Message field and send button. The draft stays in the field until the server has taken it. */
-export function Composer({ draft, onChangeDraft, onSend, sending, failed }: ComposerProps) {
+/** Camera button, message field and send button. The draft and image stay until the server has taken them. */
+export function Composer({
+  draft,
+  onChangeDraft,
+  onSend,
+  sending,
+  failed,
+  image,
+  onPickImage,
+  onRemoveImage,
+  imageEnabled,
+}: ComposerProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const canSend = draft.trim().length > 0 && !sending;
+  const canSend = (draft.trim().length > 0 || image !== null) && !sending;
 
   return (
     <View style={styles.wrap}>
       {failed ? (
-        <Text variant="caption" style={{ color: theme.colors.error }} accessibilityLiveRegion="polite">
+        <Text variant="mixSub" color="redI" accessibilityLiveRegion="polite">
           {t('chat.sendFailed')}
         </Text>
       ) : null}
-      <View style={styles.field}>
+      {image ? (
+        <View style={styles.preview}>
+          <Image source={{ uri: image.uri }} contentFit="cover" style={styles.thumb} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('chat.image.remove')}
+            disabled={sending}
+            onPress={onRemoveImage}
+            style={styles.remove}
+          >
+            <SymbolView name="xmark" weight="semibold" tintColor={theme.colors.onAct} size={theme.sizes.chipRemoveGlyph} />
+          </Pressable>
+        </View>
+      ) : null}
+      <View style={styles.row}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('chat.image.add')}
+          accessibilityState={{ disabled: !imageEnabled || sending }}
+          disabled={!imageEnabled || sending}
+          onPress={onPickImage}
+          style={[styles.round, styles.camera, (!imageEnabled || sending) && styles.disabled]}
+        >
+          <SymbolView name="camera" weight="medium" tintColor={theme.colors.rI} size={theme.sizes.searchFabGlyph} />
+        </Pressable>
         <TextInput
           value={draft}
           onChangeText={onChangeDraft}
           placeholder={t('chat.composerPlaceholder')}
-          placeholderTextColor={theme.colors.muted}
+          placeholderTextColor={theme.colors.mu}
           maxLength={MESSAGE_MAX_LENGTH}
           multiline
-          style={[theme.typography.bodyLarge, styles.input]}
+          style={[theme.typography.mixInput, styles.input]}
         />
         <Pressable
           accessibilityRole="button"
@@ -46,9 +88,9 @@ export function Composer({ draft, onChangeDraft, onSend, sending, failed }: Comp
           accessibilityState={{ disabled: !canSend }}
           disabled={!canSend}
           onPress={onSend}
-          style={[styles.send, !canSend && styles.sendDisabled]}
+          style={[styles.round, styles.send, !canSend && styles.disabled]}
         >
-          <SymbolView name="arrow.up" weight="semibold" tintColor={theme.colors.onAccent} size={theme.sizes.sendGlyph} />
+          <SymbolView name="paperplane" weight="medium" tintColor={theme.colors.onAccent} size={theme.sizes.searchFabGlyph} />
         </Pressable>
       </View>
     </View>
@@ -60,35 +102,55 @@ const makeStyles = (theme: Theme) =>
     wrap: {
       gap: theme.spacing.xs,
     },
-    field: {
+    row: {
       flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.xs,
-      minHeight: theme.sizes.composer,
-      paddingVertical: theme.spacing.xxs,
-      paddingLeft: theme.spacing.xxl,
-      paddingRight: theme.spacing.xxs,
-      borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.glass,
+      alignItems: 'flex-end',
+      gap: theme.spacing.sm,
     },
-    input: {
-      flex: 1,
-      maxHeight: theme.sizes.messageField,
-      paddingVertical: theme.spacing.xs,
-      color: theme.colors.ink,
-    },
-    send: {
-      width: theme.sizes.sendButton,
-      height: theme.sizes.sendButton,
+    round: {
+      width: theme.sizes.mixButtonFull,
+      height: theme.sizes.mixButtonFull,
       borderRadius: theme.radii.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.accent,
     },
-    sendDisabled: {
+    camera: {
+      backgroundColor: theme.colors.rT,
+    },
+    send: {
+      backgroundColor: theme.colors.red,
+    },
+    disabled: {
       opacity: theme.opacity.disabled,
+    },
+    input: {
+      flex: 1,
+      minHeight: theme.sizes.mixButtonFull,
+      maxHeight: theme.sizes.messageField,
+      paddingHorizontal: theme.spacing.xl,
+      paddingTop: theme.spacing.md,
+      paddingBottom: theme.spacing.md,
+      borderRadius: theme.radii.mixOption + theme.spacing.xxs,
+      backgroundColor: theme.colors.soft,
+      color: theme.colors.ink,
+    },
+    preview: {
+      alignSelf: 'flex-start',
+    },
+    thumb: {
+      width: theme.sizes.noteRowThumbWidth,
+      height: theme.sizes.noteRowThumbHeight,
+      borderRadius: theme.radii.md,
+    },
+    remove: {
+      position: 'absolute',
+      top: theme.spacing.xxs,
+      right: theme.spacing.xxs,
+      width: theme.sizes.noteRowRemove,
+      height: theme.sizes.noteRowRemove,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.act,
     },
   });

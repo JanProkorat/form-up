@@ -9,6 +9,9 @@ public class SearchClientRecipesResponse
 {
     /// <summary>Items on this page, newest plan first.</summary>
     public List<ClientRecipeListItem> Items { get; set; } = [];
+
+    /// <summary>The caller's own onboarding allergies mapped to EU allergens; empty when none are declared.</summary>
+    public List<Allergen> ProfileAllergens { get; set; } = [];
 }
 
 /// <summary>
@@ -36,6 +39,15 @@ public class ClientRecipeListItem
 
     /// <summary>Preparation time in minutes, when known.</summary>
     public int? PrepTimeMinutes { get; set; }
+
+    /// <summary>Cooking time in minutes, when known.</summary>
+    public int? CookTimeMinutes { get; set; }
+
+    /// <summary>The recipe's dietary tags (for example Vegan).</summary>
+    public List<DietaryPreference> DietaryPreferences { get; set; } = [];
+
+    /// <summary>Allergens derived from the recipe's ingredient foods, in enum order.</summary>
+    public List<Allergen> Allergens { get; set; } = [];
 
     /// <summary>Recipe image URL, when the recipe has one.</summary>
     public string? ImageUrl { get; set; }
