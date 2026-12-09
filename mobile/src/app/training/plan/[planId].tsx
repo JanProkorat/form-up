@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next';
 
 import type { GetFullTrainingPlanResponse, WorkoutLogSummary } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
+import { MixHeader } from '@/components/MixHeader';
 import { Text } from '@/components/Text';
 import { ProgressSegments, SegmentedControl } from '@/components/ui';
 import { AreaDisc } from '@/components/training/AreaDisc';
 import { HeroCard } from '@/components/training/HeroCard';
 import { Num } from '@/components/training/Num';
-import { PageTop } from '@/components/training/PageTop';
 import { TimelineRow } from '@/components/training/TimelineRow';
 import { TrainingState } from '@/components/training/TrainingState';
 import { isGuid, planRows } from '@/components/training/model';
@@ -85,7 +85,7 @@ function PlanContent({ plan, tab, onTab, onBack }: PlanContentProps) {
       style={styles.root}
       contentContainerStyle={styles.content}
     >
-      <PageTop title={t('training.plan.title')} actionLabel={t('training.back')} onAction={onBack} />
+      <MixHeader title={t('training.plan.title')} backLabel={t('training.back')} onBack={onBack} />
       <SegmentedControl<Tab>
         value={tab}
         onChange={onTab}

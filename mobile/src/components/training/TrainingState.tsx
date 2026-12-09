@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { MixHeader } from '@/components/MixHeader';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -8,7 +9,6 @@ import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-import { PageTop } from './PageTop';
 
 type TrainingStateProps = {
   kind: 'pending' | 'empty' | 'error' | 'offline';
@@ -29,7 +29,7 @@ export function TrainingState({ kind, title, body, onBack, onRetry }: TrainingSt
 
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.xl}>
-      {onBack ? <PageTop title={heading ?? ''} actionLabel={t('training.back')} onAction={onBack} /> : <OfflineBanner />}
+      {onBack ? <MixHeader title={heading ?? ''} backLabel={t('training.back')} onBack={onBack} /> : <OfflineBanner />}
       <View style={styles.state}>
         {kind === 'pending' ? (
           <ActivityIndicator color={theme.colors.ink} />

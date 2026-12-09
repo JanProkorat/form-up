@@ -3,6 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
@@ -10,7 +11,6 @@ import { AreaDisc } from '@/components/training/AreaDisc';
 import { FooterBar } from '@/components/training/FooterBar';
 import { HeroCard } from '@/components/training/HeroCard';
 import { Num } from '@/components/training/Num';
-import { PageTop } from '@/components/training/PageTop';
 import { SessionRows } from '@/components/training/SessionRows';
 import { exerciseCount, isPlanReadOnly, sessionKind } from '@/components/training/model';
 import { sessionGate } from '@/components/training/sessionGate';
@@ -63,7 +63,7 @@ export default function SessionDetailScreen() {
   return (
     <View style={styles.root}>
       <Screen scroll gutter={theme.spacing.xl} topGap={theme.spacing.xl} bottomInset={theme.spacing.xl} contentStyle={styles.content}>
-        <PageTop title={session.name} actionLabel={t('training.back')} onAction={goBack} />
+        <MixHeader title={session.name} backLabel={t('training.back')} onBack={goBack} />
         <HeroCard>
           <View style={styles.head}>
             <AreaDisc />
