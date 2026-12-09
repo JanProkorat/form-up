@@ -5,6 +5,7 @@
   },
   "auth": {
     "login": {
+      "title": "Anmelden",
       "heading": "Training & Ernährung\nan einem Ort.",
       "email": "E-Mail",
       "emailPlaceholder": "jan@example.com",
@@ -694,6 +695,12 @@
     "copied": "Kopiert",
     "paid": "Bezahlt",
     "paidOn": "Bezahlt am {{date}}",
+    "toPayCount": "Zu zahlen · {{count}}",
+    "paidCount": "Bezahlt · {{count}}",
+    "dueLabel": "Fällig",
+    "paidLabel": "Bezahlt",
+    "symbol": "Symbol",
+    "markedBy": "bestätigt von {{name}}",
     "collaborationEnded": "Zusammenarbeit beendet",
     "earlierCollaboration": "Frühere Zusammenarbeit",
     "empty": "Noch keine Zahlungen. Wenn Ihr Trainer oder Ernährungsberater Sie um eine Zahlung bittet, erscheint sie hier.",
@@ -1036,6 +1043,134 @@
     "stepTodo": "Nicht begonnen",
     "stepCurrent": "Aktueller Schritt"
   },
+  "todayMix": {
+    "title": "Heute",
+    "now": "Jetzt",
+    "add": {
+      "open": "Hinzufügen",
+      "title": "Hinzufügen"
+    },
+    "offline": {
+      "title": "Offline",
+      "retry": "Erneut versuchen"
+    },
+    "fresh": {
+      "title": "Finden Sie Ihren Coach"
+    },
+    "how": {
+      "title": "So funktioniert es",
+      "pick": "Coach auswählen",
+      "pickMeta": "Anfrage",
+      "plan": "Plan erhalten",
+      "planMeta": "Wenige Tage",
+      "train": "Training · Essen · Check-in",
+      "trainMeta": "Wöchentlich"
+    },
+    "next": {
+      "title": "Wie es weitergeht"
+    },
+    "invite": {
+      "label": "Einladung",
+      "accept": "Einladung annehmen"
+    },
+    "request": {
+      "eyebrow": "Anfrage gesendet · Warten",
+      "cancel": "Abbrechen",
+      "keep": "Behalten",
+      "cancelTitle": "Anfrage abbrechen?",
+      "cancelBody": "{{name}} sieht Ihre Anfrage dann nicht mehr.",
+      "cancelFailed": "Die Anfrage konnte nicht abgebrochen werden. Bitte versuchen Sie es erneut.",
+      "sent": "Anfrage gesendet",
+      "replies": "{{name}} antwortet",
+      "waiting": "Wartet"
+    },
+    "steps": {
+      "aboutYou": "Über Sie",
+      "payment": "Zahlung",
+      "qr": "QR",
+      "yourPlan": "Ihr Plan",
+      "startPhotos": "Startfotos",
+      "photos": "Fotos",
+      "firstWeek": "Erste Woche",
+      "checkInDay": "Check-in {{day}}",
+      "planInProgress": "Plan in Arbeit",
+      "startWeight": "Startgewicht"
+    },
+    "progress": {
+      "accepted": "Einladung angenommen",
+      "step": "Schritt {{step}} von {{total}} · für {{name}}",
+      "building": "{{name}} erstellt ihn",
+      "gettingStarted": "Erste Schritte"
+    },
+    "making": {
+      "title": "In Arbeit",
+      "training": "Training",
+      "nutrition": "Ernährung",
+      "setup": "Einrichtung",
+      "building": "Plan wird erstellt"
+    },
+    "starts": {
+      "title": "Startet {{weekday}}",
+      "days_one": "Tag",
+      "days_other": "Tage",
+      "getReady": "Bereiten Sie sich vor",
+      "published": "Plan veröffentlicht",
+      "firstSession": "Erste Einheit"
+    },
+    "tasks": {
+      "count_one": "{{count}} Aufgabe",
+      "count_other": "{{count}} Aufgaben",
+      "toDo": "Offen",
+      "more": "+ {{rest}}",
+      "actions": {
+        "fillIn": "Ausfüllen",
+        "start": "Starten",
+        "add": "Hinzufügen",
+        "pay": "Zahlen",
+        "view": "Ansehen",
+        "log": "Eintragen"
+      },
+      "checkIn": {
+        "title": "Check-in",
+        "by": "bis {{when}}"
+      },
+      "form": {
+        "title": "Formular von {{name}}",
+        "titleNoName": "Formular von Ihrem Coach",
+        "questions_one": "{{count}} Frage",
+        "questions_other": "{{count}} Fragen"
+      },
+      "photos": {
+        "day": "Fotos · Tag {{day}}",
+        "dayOpen": "von {{total}} · heute noch keine",
+        "dayDone": "von {{total}} · heute gesendet",
+        "everyDay": "Fotos jeden Tag",
+        "days_one": "{{count}} Tag",
+        "days_other": "{{count}} Tage",
+        "once": "Startfotos"
+      },
+      "payment": {
+        "title": "{{name}} bezahlen",
+        "titleNoName": "Zahlung fällig",
+        "by": "bis {{date}}",
+        "late_one": "{{count}} Tag überfällig",
+        "late_other": "{{count}} Tage überfällig",
+        "overdue": "Überfällig"
+      },
+      "invite": {
+        "title": "Einladung",
+        "daysLeft_one": "noch {{count}} Tag",
+        "daysLeft_other": "noch {{count}} Tage"
+      },
+      "proposal": {
+        "title": "Neues Paket"
+      },
+      "weight": {
+        "title": "Gewicht",
+        "sub": "diese Woche nicht eingetragen"
+      }
+    }
+  },
   "offline": {
     "banner": "Sie sind offline",
     "detail": ". Änderungen werden synchronisiert, sobald Sie wieder online sind.",
@@ -1107,6 +1242,8 @@
     "resent": "E-Mail gesendet.",
     "openEmailApp": "E-Mail-App öffnen",
     "backSignOut": "Zurück, abmelden",
+    "header": "Registrierung",
+    "resendCountdown": "Erneut senden in {{time}}",
     "wrongAddress": "Falsche Adresse?",
     "changeEmail": "E-Mail ändern",
     "errors": {
@@ -1167,6 +1304,8 @@
     "newEmail": "Neue E-Mail-Adresse",
     "password": "Ihr Passwort",
     "submit": "Neuen Link senden",
+    "showPassword": "Anzeigen",
+    "hidePassword": "Verbergen",
     "errors": {
       "wrongPassword": "Dieses Passwort ist nicht korrekt.",
       "alreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet.",
@@ -1182,6 +1321,8 @@
     "verifying": "Wir bestätigen Ihre E-Mail",
     "signIn": "Anmelden",
     "backToSignIn": "Zurück zur Anmeldung",
+    "header": "E-Mail-Link",
+    "resendCountdown": "Erneut senden in {{time}}",
     "retry": "Erneut versuchen",
     "invalid": {
       "title": "Dieser Link ist ungültig",
@@ -1957,7 +2098,10 @@
   },
   "coachPending": {
     "title": "Ihr Coach-Konto ist bereit",
-    "body": "Die Coach-Werkzeuge gibt es in der App noch nicht. Verwalten Sie Ihre Klienten im Form Up Webportal."
+    "body": "Die Coach-Werkzeuge gibt es vorerst im Web. Öffnen Sie das Form Up Portal am Computer, um Ihre Klienten und Pläne zu verwalten.",
+    "openPortal": "Portal öffnen",
+    "copyAddress": "Portaladresse kopieren",
+    "copied": "Adresse kopiert"
   },
   "questionnaireFill": {
     "back": "Zurück",

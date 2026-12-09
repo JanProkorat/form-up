@@ -2,11 +2,10 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { isClientProfile } from '@/api/profile';
-import { Button } from '@/components/Button';
-import { HeroIcon } from '@/components/HeroIcon';
 import { Screen } from '@/components/Screen';
-import { Text } from '@/components/Text';
+import { StatusHero } from '@/components/StatusHero';
 import { VerifiedNextSteps } from '@/components/VerifiedNextSteps';
+import { Button } from '@/components/ui';
 import { useProfile } from '@/hooks/useProfile';
 import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme';
@@ -24,21 +23,19 @@ export default function VerifiedScreen() {
   const showNextSteps = isClient && !profile?.isOnboardingComplete;
 
   return (
-    <Screen contentStyle={styles.content}>
+    <Screen gutter={theme.spacing.xl} topGap={theme.spacing.xs} bottomInset={theme.spacing.xxxl}>
       <View style={styles.main}>
-        <View style={styles.hero}>
-          <HeroIcon symbol="checkmark" tone="success" />
-          <Text variant="title" accessibilityRole="header" style={styles.centered}>
-            {t('verified.title')}
-          </Text>
-          <Text variant="body" color="ink2" style={styles.centered}>
-            {name ? t('verified.welcome', { name }) : t('verified.welcomeAnonymous')}
-          </Text>
-        </View>
+        <StatusHero
+          symbol="checkmark"
+          tone="done"
+          title={t('verified.title')}
+          body={name ? t('verified.welcome', { name }) : t('verified.welcomeAnonymous')}
+        />
         {showNextSteps ? <VerifiedNextSteps /> : null}
       </View>
       <Button
         label={showNextSteps ? t('verified.cta') : t('verified.continue')}
+        size="full"
         onPress={() => useAuthStore.getState().acknowledgeVerified()}
       />
     </Screen>
@@ -47,20 +44,9 @@ export default function VerifiedScreen() {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    content: {
-      flex: 1,
-      paddingBottom: theme.sizes.authBottom,
-    },
     main: {
       flex: 1,
       justifyContent: 'center',
-      gap: theme.spacing.huge,
-    },
-    hero: {
-      alignItems: 'center',
-      gap: theme.spacing.lg,
-    },
-    centered: {
-      textAlign: 'center',
+      gap: theme.spacing.xl,
     },
   });
