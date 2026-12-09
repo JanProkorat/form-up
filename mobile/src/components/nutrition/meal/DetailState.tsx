@@ -1,11 +1,12 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
+import { MixHeader } from '@/components/nutrition/day/MixHeader';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -29,22 +30,25 @@ export function DetailState({ kind, title, body, onBack, onRetry }: DetailStateP
 
   return (
     <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap}>
-      <ScreenHeader title="" backLabel={t('onboarding.back')} onBack={onBack} />
+      <View style={styles.header}>
+        <MixHeader title={t('nutritionMeal.title')} backLabel={t('onboarding.back')} onBack={onBack} />
+        <OfflineBanner />
+      </View>
       <View style={styles.state}>
         {kind === 'pending' ? (
-          <ActivityIndicator color={theme.colors.accent} />
+          <ActivityIndicator color={theme.colors.mu} />
         ) : (
           <>
-            <Text variant="heading" accessibilityRole="header" style={styles.centered}>
+            <Text variant="mixH2" accessibilityRole="header" style={styles.centered}>
               {title}
             </Text>
-            <Text variant="body" color="muted" style={styles.centered}>
+            <Text variant="mixBody" color="mu" style={styles.centered}>
               {body}
             </Text>
             {kind === 'error' && onRetry ? (
               <Button label={t('nutritionMeal.retry')} onPress={onRetry} />
             ) : (
-              <Button label={t('nutritionMeal.back')} onPress={onBack} />
+              <Button label={t('nutritionMeal.back')} variant="soft" onPress={onBack} />
             )}
           </>
         )}
@@ -55,9 +59,13 @@ export function DetailState({ kind, title, body, onBack, onRetry }: DetailStateP
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
+    header: {
+      gap: theme.spacing.lg,
+    },
     state: {
       flex: 1,
       justifyContent: 'center',
+      alignItems: 'center',
       gap: theme.spacing.xl,
     },
     centered: {

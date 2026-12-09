@@ -14,7 +14,8 @@ import {
   mealItemIdsOf,
 } from '@/api/nutrition';
 import type { NutritionMeal } from '@/api/nutrition';
-import { Button } from '@/components/Button';
+import { toggleErrorText } from '@/components/nutrition/day/toggleError';
+import { Button } from '@/components/ui';
 import { useMealItemEaten } from '@/hooks/useMealItemEaten';
 import { useTodayMealLog } from '@/hooks/useTodayMealLog';
 import { useTheme } from '@/theme';
@@ -30,23 +31,18 @@ function MarkEatenButton({ meal, itemId, eaten }: MarkEatenButtonProps) {
   const press = () =>
     mutation.mutate(
       { itemId, eaten: !eaten },
-      { onError: () => Alert.alert(t('nutritionTab.errors.toggleTitle'), t('nutritionMeal.errors.toggle')) },
+      { onError: (error) => Alert.alert(t('nutritionTab.errors.toggleTitle'), toggleErrorText(t, error)) },
     );
 
   return (
     <Button
-      variant={eaten ? 'ink' : 'nutrition'}
+      variant={eaten ? 'soft' : 'ink'}
+      size="full"
       label={eaten ? t('nutritionMeal.markEaten.undo') : t('nutritionMeal.markEaten.mark')}
       disabled={mutation.isPending}
       onPress={press}
-      icon={
-        <SymbolView
-          name="checkmark"
-          weight="bold"
-          tintColor={eaten ? theme.colors.onPrimary : theme.colors.onNutrition}
-          size={theme.sizes.mealStatusGlyph}
-        />
-      }
+      style={{ flex: 1 }}
+      icon={<SymbolView name="checkmark" weight="bold" tintColor={eaten ? theme.colors.ink : theme.colors.onAct} size={theme.sizes.mealStatusGlyph} />}
     />
   );
 }

@@ -30,6 +30,8 @@ export type OutboxWrite =
         amountGrams: number;
         /** Nutrients per 100 g from the picked search result, used to build the local row. */
         per100: MacroSet;
+        /** The plan meal the food is linked to; absent for food outside every meal. */
+        mealId?: string;
       };
     }
   | { kind: 'offPlanRemoved'; payload: { entryId: string } }

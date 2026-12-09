@@ -17,8 +17,8 @@ import { useTheme } from '@/theme';
 import { noteExpandMotion } from '@/theme/motion';
 import type { Theme } from '@/theme';
 
-/** Lines a note shows before it is cut with "…"; tapping it slides the rest open. */
-const NOTE_PREVIEW_LINES = 2;
+/** Lines a note shows (its label plus two lines of text) before it is cut with "…"; tapping it slides the rest open. */
+const NOTE_PREVIEW_LINES = 3;
 
 /** The note's text without surrounding whitespace, or undefined when there is nothing to show. */
 export function trimmedNote(note: string | null | undefined): string | undefined {
@@ -32,9 +32,9 @@ type NoteBoxProps = {
 };
 
 /**
- * A coach note in a soft grey box: bubble glyph inline at the start of the first line, bold label, then the text
- * wrapping under the glyph. A note longer than two lines is cut with "…" and slides open on tap. Renders nothing for
- * an empty note.
+ * A coach note in a soft box: green bubble glyph inline at the start of the first line, small uppercase label, then the
+ * text on the lines below. A note longer than two lines of text is cut with "…" and slides open on tap. Renders nothing
+ * for an empty note.
  */
 export function NoteBox({ label, note }: NoteBoxProps) {
   const { t } = useTranslation();
@@ -53,14 +53,12 @@ export function NoteBox({ label, note }: NoteBoxProps) {
   if (!text) return null;
 
   const body = (lines?: number, onTextLayout?: (event: TextLayoutEvent) => void) => (
-    <Text variant="bodySmall" numberOfLines={lines} onTextLayout={onTextLayout}>
+    <Text variant="mixBody" numberOfLines={lines} onTextLayout={onTextLayout}>
       <View style={styles.glyph}>
-        <SymbolView name="text.bubble" weight="medium" tintColor={theme.colors.muted} size={theme.sizes.noteGlyph} />
+        <SymbolView name="text.bubble" weight="medium" tintColor={theme.colors.gI} size={theme.sizes.noteGlyph} />
       </View>
-      <Text variant="link">{` ${label}`}</Text>
-      <Text variant="bodySmall" color="muted">
-        {` · ${text}`}
-      </Text>
+      <Text variant="mixSectionLabel" color="mu">{` ${label}`}</Text>
+      <Text variant="mixBody">{`\n${text}`}</Text>
     </Text>
   );
 
@@ -133,10 +131,10 @@ export function NoteBox({ label, note }: NoteBoxProps) {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     box: {
-      padding: theme.spacing.md,
-      borderRadius: theme.radii.md,
-      // `field` equals the card colour in dark mode; `subtle` stays visible in both themes.
-      backgroundColor: theme.colors.subtle,
+      paddingVertical: theme.spacing.md,
+      paddingHorizontal: theme.spacing.xl,
+      borderRadius: theme.radii.mixOption,
+      backgroundColor: theme.colors.soft,
       marginVertical: theme.spacing.snug,
     },
     // Inline views need a fixed size inside Text.
