@@ -2937,25 +2937,194 @@
       "notionPageId": null
     },
     {
-      "id": "client.training.placeholder",
+      "id": "client.training.tab",
       "app": "client",
       "area": "Training",
-      "title": "Training tab placeholder",
+      "title": "Training",
       "route": "/training",
-      "roles": ["Client"],
+      "roles": [
+        "Client"
+      ],
       "files": [
         "mobile/src/app/(tabs)/training.tsx",
-        "mobile/src/components/today/TabPlaceholder.tsx",
-        "mobile/src/components/Button.tsx",
-        "mobile/src/components/Screen.tsx",
-        "mobile/src/components/TabFade.tsx",
-        "mobile/src/components/Text.tsx",
-        "mobile/src/components/OfflineBanner.tsx"
+        "mobile/src/components/training/WeekStrip.tsx",
+        "mobile/src/components/training/TodayCard.tsx",
+        "mobile/src/components/training/TimelineRow.tsx",
+        "mobile/src/components/training/HeroCard.tsx",
+        "mobile/src/components/training/FormatChip.tsx",
+        "mobile/src/hooks/useTodayTrainingSession.ts",
+        "mobile/src/hooks/useFullTrainingPlan.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
       ],
-      "endpoints": [],
-      "board": null,
+      "endpoints": [
+        "GET /client/training/plan/today",
+        "GET /client/training/plans/{planId}"
+      ],
+      "board": "Training",
       "shots": [
-        { "name": "default", "steps": "tap the Training tab" }
+        {
+          "name": "default",
+          "steps": "client with a published training plan; tap the Training tab"
+        }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.training.session",
+      "app": "client",
+      "area": "Training",
+      "title": "Session detail",
+      "route": "/training/session/[sessionId]",
+      "roles": [
+        "Client"
+      ],
+      "files": [
+        "mobile/src/app/training/_layout.tsx",
+        "mobile/src/app/training/session/*.tsx",
+        "mobile/src/components/training/SessionRows.tsx",
+        "mobile/src/components/training/PageTop.tsx",
+        "mobile/src/components/training/FooterBar.tsx",
+        "mobile/src/components/training/sessionGate.tsx",
+        "mobile/src/components/training/useSessionTarget.ts",
+        "mobile/src/components/training/useTrainerName.ts",
+        "mobile/src/hooks/useWorkoutLogActions.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
+      ],
+      "endpoints": [
+        "GET /client/training/plan/today",
+        "GET /client/training/plans/{planId}",
+        "POST /client/training/logs",
+        "POST /client/training/logs/{logId}/go-live",
+        "GET /client/collaborations"
+      ],
+      "board": "SessionDetail",
+      "shots": [
+        {
+          "name": "default",
+          "steps": "Training tab; tap today's session card"
+        }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.training.workout",
+      "app": "client",
+      "area": "Training",
+      "title": "Live workout",
+      "route": "/training/workout/[sessionId]",
+      "roles": [
+        "Client"
+      ],
+      "files": [
+        "mobile/src/app/training/workout/*.tsx",
+        "mobile/src/components/training/LiveWorkout.tsx",
+        "mobile/src/components/training/StrengthStep.tsx",
+        "mobile/src/components/training/TimedStep.tsx",
+        "mobile/src/components/training/useClock.ts",
+        "mobile/src/components/training/live.ts",
+        "mobile/src/hooks/useWorkoutLogActions.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
+      ],
+      "endpoints": [
+        "GET /client/training/plans/{planId}",
+        "PUT /client/training/logs/{logId}",
+        "POST /client/training/logs/{logId}/abandon"
+      ],
+      "board": "Workout",
+      "shots": [
+        {
+          "name": "default",
+          "steps": "session detail; tap Start workout (strength session); an AMRAP session shows the WorkoutAmrap layout"
+        }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.training.summary",
+      "app": "client",
+      "area": "Training",
+      "title": "Workout summary",
+      "route": "/training/summary/[logId]",
+      "roles": [
+        "Client"
+      ],
+      "files": [
+        "mobile/src/app/training/summary/*.tsx",
+        "mobile/src/components/training/live.ts",
+        "mobile/src/components/training/useTrainerName.ts",
+        "mobile/src/hooks/useWorkoutLog.ts",
+        "mobile/src/hooks/useWorkoutLogActions.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
+      ],
+      "endpoints": [
+        "GET /client/training/logs/{logId}",
+        "PUT /client/training/logs/{logId}",
+        "POST /client/training/logs/{logId}/complete",
+        "GET /client/collaborations"
+      ],
+      "board": "SessionSummary",
+      "shots": [
+        {
+          "name": "default",
+          "steps": "finish the last set of a live workout"
+        }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.training.plan",
+      "app": "client",
+      "area": "Training",
+      "title": "Full training plan",
+      "route": "/training/plan/[planId]",
+      "roles": [
+        "Client"
+      ],
+      "files": [
+        "mobile/src/app/training/plan/*.tsx",
+        "mobile/src/components/training/PageTop.tsx",
+        "mobile/src/components/training/TimelineRow.tsx",
+        "mobile/src/hooks/useFullTrainingPlan.ts",
+        "mobile/src/hooks/useWorkoutLogs.ts",
+        "mobile/src/components/training/useTrainerName.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
+      ],
+      "endpoints": [
+        "GET /client/training/plans/{planId}",
+        "GET /client/training/logs",
+        "GET /client/collaborations"
+      ],
+      "board": "TrainingPlan",
+      "shots": [
+        {
+          "name": "default",
+          "steps": "Training tab; tap the more button top right"
+        }
       ],
       "notionPageId": null
     },
