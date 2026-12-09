@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { Href } from 'expo-router';
 
 import { isOverdue } from '@/api/payments';
@@ -72,6 +73,18 @@ const startOfWeek = (time: number): number => {
   return day - weekday * DAY_MS;
 };
 
+const CLOCK_TICK_MS = 60 * 1000;
+
+/** The current time in ms, refreshed every minute so deadlines move without a remount. */
+function useClock(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
 /**
  * The client's open to-dos in board order: check-in, forms, photos, payments (overdue first), invites, package
  * proposals, weekly weight. Built from existing hooks only; `isLoading` is true until the first answers are in.
@@ -87,7 +100,7 @@ export function useTodoItems(): { items: TodoItem[]; isLoading: boolean } {
   const collaborations = useCollaborations();
   const history = useMeasurementHistory();
 
-  const now = Date.now();
+  const now = useClock();
   const items: TodoItem[] = [];
 
   const forms = fillableForms(pending.data?.questionnaires);

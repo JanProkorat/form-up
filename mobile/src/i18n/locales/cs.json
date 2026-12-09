@@ -1197,6 +1197,38 @@
     "stepCurrent": "Aktuální krok"
   },
   "todayMix": {
+    "running": {
+      "today": "Dnes",
+      "sessionsLabel": "Dnešní tréninky",
+      "sessionOf": "{{index}}. ze {{total}} dnes",
+      "nextMeal": "Další jídlo · {{kcal}} kcal",
+      "next": "Další · {{meal}}",
+      "nutritionToday": "Výživa dnes",
+      "mealsDone": "Vše snězeno",
+      "mealsLabel": "Dnešní jídla",
+      "kcalLeft": "kcal zbývá",
+      "lastWeek": "Poslední týden · další plán je připraven",
+      "planEnds": "Plán končí {{date}}",
+      "weeks_one": "týden",
+      "weeks_few": "týdny",
+      "weeks_many": "týdne",
+      "weeks_other": "týdnů",
+      "weeksLeft_one": "týden zbývá",
+      "weeksLeft_few": "týdny zbývají",
+      "weeksLeft_many": "týdne zbývá",
+      "weeksLeft_other": "týdnů zbývá",
+      "shopping": "Nákup",
+      "items_one": "položka",
+      "items_few": "položky",
+      "items_many": "položky",
+      "items_other": "položek",
+      "building": {
+        "training": "Připravuje se trénink",
+        "nutrition": "Připravuje se výživa"
+      },
+      "allDone": "Hotovo",
+      "tomorrow": "Zítra"
+    },
     "title": "Dnes",
     "now": "Teď",
     "add": {
