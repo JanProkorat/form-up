@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { usePhotoRequestLists } from '@/components/photoRequest/hooks';
 import { useSubmittedQuestionnaires } from '@/hooks/useSubmittedQuestionnaires';
 
@@ -15,9 +17,10 @@ const isRecent = (value: string | undefined, now: number): boolean => {
 export function useDoneLately(): number | null {
   const submitted = useSubmittedQuestionnaires();
   const lists = usePhotoRequestLists();
+  // Read once on mount: render must stay pure, and a 30-day window does not need a ticking clock.
+  const [now] = useState(() => Date.now());
   if (submitted.data === undefined && lists.data === undefined) return null;
 
-  const now = Date.now();
   const forms = (submitted.data ?? []).reduce(
     (total, coach) => total + (coach.responses ?? []).filter((response) => isRecent(response.submittedAt, now)).length,
     0,

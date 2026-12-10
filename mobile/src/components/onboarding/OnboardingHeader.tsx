@@ -2,7 +2,6 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { MixHeader } from '@/components/MixHeader';
-import { OfflineBanner } from '@/components/OfflineBanner';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -34,21 +33,7 @@ export function OnboardingHeader({ title, step, total, onBack }: OnboardingHeade
 
   return (
     <View style={styles.root}>
-      {onBack ? (
-        <MixHeader title={title} backLabel={t('onboarding.back')} onBack={onBack} trailing={count} />
-      ) : (
-        <View style={styles.root}>
-          <View style={styles.firstRow}>
-            <View style={styles.firstTitle}>
-              <Text variant="mixH1" accessibilityRole="header">
-                {title}
-              </Text>
-            </View>
-            {count}
-          </View>
-          <OfflineBanner short />
-        </View>
-      )}
+      <MixHeader title={title} backLabel={t('onboarding.back')} onBack={onBack} trailing={count} />
       <View
         accessible
         accessibilityRole="progressbar"
@@ -68,15 +53,6 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
       gap: theme.spacing.lg,
-    },
-    firstRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.md,
-    },
-    firstTitle: {
-      flex: 1,
-      minWidth: 0,
     },
     count: {
       flexDirection: 'row',
