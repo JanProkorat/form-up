@@ -11,7 +11,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 // The table keeps this much width and the panel around it scrolls sideways below it, so no column is squeezed
-// at 1024 px; the padding tightens below xl.
+// at 1024 px; the padding tightens below xl. The Level column is sized for the bars plus the longest level label
+// ("Fortgeschritten" in de) at the 960 px minimum, since ListChip truncates.
 const HEAD_CLASS = 'px-2 py-3.5 text-meta font-semibold xl:px-4';
 const CELL_CLASS = 'px-2 py-2.75 align-middle xl:px-4';
 const BODY_PART_LIMIT = 3;
@@ -60,12 +61,12 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
     <Table className="min-w-240 table-fixed [&_td]:whitespace-normal">
       <TableHeader className="sticky top-0 z-10 bg-card">
         <TableRow className="border-line hover:bg-transparent">
-          <TableHead className={`w-[24%] ${HEAD_CLASS}`}>{t('sessionsPage.table.session')}</TableHead>
+          <TableHead className={`w-[18%] ${HEAD_CLASS}`}>{t('sessionsPage.table.session')}</TableHead>
           <TableHead className={`w-[13%] ${HEAD_CLASS}`}>{t('sessionsPage.table.content')}</TableHead>
           <TableHead className={`w-[18%] ${HEAD_CLASS}`}>{t('sessionsPage.table.formats')}</TableHead>
           <TableHead className={`w-[16%] ${HEAD_CLASS}`}>{t('sessionsPage.table.bodyParts')}</TableHead>
           <TableHead className={`w-[7%] ${HEAD_CLASS}`}>{t('sessionsPage.table.time')}</TableHead>
-          <TableHead className={`w-[10%] ${HEAD_CLASS}`}>{t('sessionsPage.table.level')}</TableHead>
+          <TableHead className={`w-[18%] ${HEAD_CLASS}`}>{t('sessionsPage.table.level')}</TableHead>
           <TableHead className={`w-[10%] ${HEAD_CLASS}`}>{t('sessionsPage.table.usedIn')}</TableHead>
           <TableHead className={`w-12 ${HEAD_CLASS}`}>
             <span className="sr-only">{t('sessionsPage.table.actions')}</span>
