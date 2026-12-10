@@ -1,5 +1,6 @@
 using FastEndpoints;
 using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Enums;
 using FluentValidation;
 
 namespace FormUp.Application.Features.TrainingPlanTemplates.SearchTemplates;
@@ -10,25 +11,41 @@ namespace FormUp.Application.Features.TrainingPlanTemplates.SearchTemplates;
 /// </summary>
 public class SearchTrainingPlanTemplatesValidator : Validator<SearchTrainingPlanTemplatesRequest>
 {
+    private const int DaysInWeek = 7;
+
     /// <summary>
     /// Initializes validation rules for training plan template search.
     /// </summary>
     public SearchTrainingPlanTemplatesValidator()
     {
+        RuleFor(x => x.Goals)
+            .Must(values => values.Count <= Enum.GetValues<TrainingTemplateGoal>().Length)
+            .WithMessage("Too many Goals values supplied.");
+
+        RuleForEach(x => x.Goals).IsInEnum();
+
+        RuleFor(x => x.Difficulties)
+            .Must(values => values.Count <= Enum.GetValues<ExerciseDifficulty>().Length)
+            .WithMessage("Too many Difficulties values supplied.");
+
+        RuleForEach(x => x.Difficulties).IsInEnum();
+
+        RuleFor(x => x.Lengths)
+            .Must(values => values.Count <= Enum.GetValues<TrainingTemplateLengthRange>().Length)
+            .WithMessage("Too many Lengths values supplied.");
+
+        RuleForEach(x => x.Lengths).IsInEnum();
+
         RuleFor(x => x.DaysPerWeek)
-            .InclusiveBetween(1, 7).WithErrorCode(ErrorCodes.OutOfRange)
-            .When(x => x.DaysPerWeek.HasValue);
+            .Must(values => values.Count <= DaysInWeek)
+            .WithErrorCode(ErrorCodes.OutOfRange)
+            .WithMessage("At most 7 DaysPerWeek values may be supplied.");
 
-        RuleFor(x => x.MinWeeks)
-            .GreaterThanOrEqualTo(1).WithErrorCode(ErrorCodes.OutOfRange)
-            .When(x => x.MinWeeks.HasValue);
+        RuleForEach(x => x.DaysPerWeek)
+            .InclusiveBetween(1, DaysInWeek).WithErrorCode(ErrorCodes.OutOfRange);
 
-        RuleFor(x => x.MaxWeeks)
-            .GreaterThanOrEqualTo(1).WithErrorCode(ErrorCodes.OutOfRange)
-            .When(x => x.MaxWeeks.HasValue);
-
-        RuleFor(x => x.MaxWeeks)
-            .GreaterThanOrEqualTo(x => x.MinWeeks!.Value).WithErrorCode(ErrorCodes.OutOfRange)
-            .When(x => x.MinWeeks.HasValue && x.MaxWeeks.HasValue);
+        RuleFor(x => x.InUse)
+            .Must(values => values.Count <= 2)
+            .WithMessage("At most 2 InUse values may be supplied.");
     }
 }

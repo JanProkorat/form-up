@@ -70,6 +70,8 @@ public class ExerciseVisibilityIntegrationTests(FitnessApiFactory factory)
     [InlineData("equipment=Nope")]
     [InlineData("category=Nope")]
     [InlineData("owner=Nope")]
+    [InlineData("difficulty=Nope")]
+    [InlineData("owner=Mine&owner=Shared&owner=System&owner=Mine")]
     [InlineData("page=0")]
     [InlineData("pageSize=101")]
     public async Task Search_InvalidParameter_Returns400(string query)

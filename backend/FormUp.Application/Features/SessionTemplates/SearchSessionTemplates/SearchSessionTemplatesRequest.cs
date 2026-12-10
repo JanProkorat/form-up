@@ -20,30 +20,33 @@ public class SearchSessionTemplatesRequest
     public SessionOwnerTab Owner { get; set; } = SessionOwnerTab.All;
 
     /// <summary>
-    /// Optional level filter.
+    /// Optional level filter: matches ANY of these. Bound from the repeated <c>difficulty</c> query
+    /// param. Empty applies no filter.
     /// </summary>
-    public ExerciseDifficulty? Difficulty { get; set; }
+    [BindFrom("difficulty")]
+    public List<ExerciseDifficulty> Difficulties { get; set; } = [];
 
     /// <summary>
-    /// Optional body part filter: sessions with an exercise whose main muscles include it.
+    /// Optional body part filter: sessions with an exercise whose main muscles include ANY of these.
+    /// Bound from the repeated <c>bodyPart</c> query param. Empty applies no filter.
     /// </summary>
-    public MuscleGroup? BodyPart { get; set; }
+    [BindFrom("bodyPart")]
+    public List<MuscleGroup> BodyParts { get; set; } = [];
 
     /// <summary>
-    /// Optional format filter: sessions where any block has this format. Standard also matches
-    /// blocks with no format of their own when the session itself is Standard.
+    /// Optional format filter: sessions where any block has ANY of these formats. Standard also
+    /// matches blocks with no format of their own when the session itself is Standard. Bound from
+    /// the repeated <c>format</c> query param. Empty applies no filter.
     /// </summary>
-    public WorkoutFormat? Format { get; set; }
+    [BindFrom("format")]
+    public List<WorkoutFormat> Formats { get; set; } = [];
 
     /// <summary>
-    /// Optional minimum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
+    /// Optional duration filter: sessions whose shown minutes fall in ANY of these buckets. Bound
+    /// from the repeated <c>duration</c> query param. Empty applies no filter.
     /// </summary>
-    public int? MinMinutes { get; set; }
-
-    /// <summary>
-    /// Optional maximum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
-    /// </summary>
-    public int? MaxMinutes { get; set; }
+    [BindFrom("duration")]
+    public List<SessionDurationRange> Durations { get; set; } = [];
 
     /// <summary>
     /// Page number (1-based). Defaults to 1.

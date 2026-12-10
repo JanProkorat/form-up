@@ -1,4 +1,5 @@
 using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.TrainingPlanTemplates.SearchTemplates;
 using FluentAssertions;
 using FluentValidation.TestHelper;
@@ -19,13 +20,17 @@ public class SearchTrainingPlanTemplatesValidatorTests
         _validator.TestValidate(new SearchTrainingPlanTemplatesRequest()).IsValid.Should().BeTrue();
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(7)]
-    public void Validate_DaysPerWeekInRange_Passes(int daysPerWeek)
+    [Fact]
+    public void Validate_MultiValueFilters_Pass()
     {
-        _validator.TestValidate(new SearchTrainingPlanTemplatesRequest { DaysPerWeek = daysPerWeek })
-            .IsValid.Should().BeTrue();
+        _validator.TestValidate(new SearchTrainingPlanTemplatesRequest
+        {
+            Goals = [TrainingTemplateGoal.Strength, TrainingTemplateGoal.LoseFat],
+            Difficulties = [ExerciseDifficulty.Beginner],
+            Lengths = [TrainingTemplateLengthRange.UpTo4, TrainingTemplateLengthRange.Over12],
+            DaysPerWeek = [1, 7],
+            InUse = [true, false]
+        }).IsValid.Should().BeTrue();
     }
 
     [Theory]
@@ -33,39 +38,39 @@ public class SearchTrainingPlanTemplatesValidatorTests
     [InlineData(8)]
     public void Validate_DaysPerWeekOutOfRange_FailsWithOutOfRange(int daysPerWeek)
     {
-        var result = _validator.TestValidate(new SearchTrainingPlanTemplatesRequest { DaysPerWeek = daysPerWeek });
+        var result = _validator.TestValidate(new SearchTrainingPlanTemplatesRequest { DaysPerWeek = [daysPerWeek] });
 
         result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(ErrorCodes.OutOfRange);
     }
 
     [Fact]
-    public void Validate_MinWeeksBelowOne_FailsWithOutOfRange()
+    public void Validate_MoreThanSevenDaysPerWeek_FailsWithOutOfRange()
     {
-        var result = _validator.TestValidate(new SearchTrainingPlanTemplatesRequest { MinWeeks = 0 });
+        var result = _validator.TestValidate(new SearchTrainingPlanTemplatesRequest { DaysPerWeek = [1, 2, 3, 4, 5, 6, 7, 1] });
 
         result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(ErrorCodes.OutOfRange);
     }
 
     [Fact]
-    public void Validate_MaxWeeksBelowOne_FailsWithOutOfRange()
+    public void Validate_UndefinedEnumsAndOverCapLists_Fail()
     {
-        var result = _validator.TestValidate(new SearchTrainingPlanTemplatesRequest { MaxWeeks = 0 });
+        var result = _validator.TestValidate(new SearchTrainingPlanTemplatesRequest
+        {
+            Goals = [(TrainingTemplateGoal)99],
+            Difficulties = [(ExerciseDifficulty)99],
+            Lengths = [(TrainingTemplateLengthRange)99],
+            InUse = [true, false, true]
+        });
 
-        result.Errors.Should().Contain(error => error.ErrorCode == ErrorCodes.OutOfRange);
-    }
+        result.Errors.Should().HaveCount(4);
 
-    [Fact]
-    public void Validate_MinWeeksGreaterThanMaxWeeks_FailsWithOutOfRange()
-    {
-        var result = _validator.TestValidate(new SearchTrainingPlanTemplatesRequest { MinWeeks = 6, MaxWeeks = 4 });
+        var overCap = _validator.TestValidate(new SearchTrainingPlanTemplatesRequest
+        {
+            Goals = Enumerable.Repeat(TrainingTemplateGoal.Strength, Enum.GetValues<TrainingTemplateGoal>().Length + 1).ToList(),
+            Difficulties = Enumerable.Repeat(ExerciseDifficulty.Beginner, Enum.GetValues<ExerciseDifficulty>().Length + 1).ToList(),
+            Lengths = Enumerable.Repeat(TrainingTemplateLengthRange.UpTo4, Enum.GetValues<TrainingTemplateLengthRange>().Length + 1).ToList()
+        });
 
-        result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(ErrorCodes.OutOfRange);
-    }
-
-    [Fact]
-    public void Validate_MinWeeksEqualToMaxWeeks_Passes()
-    {
-        _validator.TestValidate(new SearchTrainingPlanTemplatesRequest { MinWeeks = 4, MaxWeeks = 4 })
-            .IsValid.Should().BeTrue();
+        overCap.Errors.Should().HaveCount(3);
     }
 }
