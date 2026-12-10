@@ -17,9 +17,14 @@ const WEIGHT_STEP = 0.5;
 const roundWeight = (value: number): number => Math.round(value * 10) / 10;
 
 export function BasicsStep({ form }: StepProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
+  // Locale decimal separator, one fraction digit kept: "70,0" in cs/de, "70.0" in en.
+  const formatWeight = new Intl.NumberFormat(i18n.language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format;
   const { answers, set } = form;
   const { age, heightCm, weightKg, targetWeightKg } = answers;
 
@@ -63,7 +68,7 @@ export function BasicsStep({ form }: StepProps) {
         <StepperRow
           divider
           label={t('onboarding.basics.weight')}
-          display={weightKg.toFixed(1)}
+          display={formatWeight(weightKg)}
           unit={t('onboarding.basics.weightUnit')}
           canDecrease={weightKg > LIMITS.weightKg.min}
           canIncrease={weightKg < LIMITS.weightKg.max}
@@ -74,7 +79,7 @@ export function BasicsStep({ form }: StepProps) {
           divider
           optional
           label={t('onboarding.basics.targetWeight')}
-          display={targetWeightKg === null ? null : targetWeightKg.toFixed(1)}
+          display={targetWeightKg === null ? null : formatWeight(targetWeightKg)}
           unit={t('onboarding.basics.weightUnit')}
           canDecrease={targetWeightKg === null || targetWeightKg > LIMITS.weightKg.min}
           canIncrease={targetWeightKg === null || targetWeightKg < LIMITS.weightKg.max}
