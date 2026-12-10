@@ -68,11 +68,13 @@ public class UpdateExerciseValidator : Validator<UpdateExerciseRequest>
             .MaximumLength(2000)
             .When(x => x.Description is not null);
 
-        // Whether a URL is this exercise's own blob needs the blob service, so the endpoint checks that.
         RuleFor(x => x.VideoUrl)
-            .MaximumLength(ExerciseMedia.MaxUrlLength)
+            .Must(ExerciseMedia.IsYouTubeUrl)
             .WithErrorCode(ErrorCodes.InvalidExerciseVideoUrl)
+            .WithMessage("VideoUrl must be an https YouTube link.")
             .When(x => x.VideoUrl is not null);
+
+        // Whether a thumbnail URL is this exercise's own blob needs the blob service, so the endpoint checks that.
 
         RuleFor(x => x.ThumbnailUrl)
             .MaximumLength(ExerciseMedia.MaxUrlLength)

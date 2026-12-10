@@ -78,7 +78,7 @@ public class UpdateExerciseRequest
     public ExerciseVisibility Visibility { get; set; } = ExerciseVisibility.Mine;
 
     /// <summary>
-    /// Full replace; null removes the video. An https YouTube link, or this exercise's own uploaded video blob.
+    /// Full replace; null removes the video. An https YouTube link.
     /// </summary>
     public string? VideoUrl { get; set; }
 
