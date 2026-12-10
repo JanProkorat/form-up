@@ -44,11 +44,11 @@ export async function listWorkouts(params: ListWorkoutsParams): Promise<ListWork
     params.page,
     params.pageSize,
     params.owner,
+    params.format === undefined ? [] : [params.format],
+    params.bodyPart === undefined ? [] : [params.bodyPart],
+    params.equipment === undefined ? [] : [params.equipment],
     params.tagIds,
     params.q,
-    params.format,
-    params.bodyPart,
-    params.equipment,
   );
   return {
     items: response.items ?? [],

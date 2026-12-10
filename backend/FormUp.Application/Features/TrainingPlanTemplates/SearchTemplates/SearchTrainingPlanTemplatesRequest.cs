@@ -1,3 +1,4 @@
+using FastEndpoints;
 using FormUp.Application.Domain.Enums;
 
 namespace FormUp.Application.Features.TrainingPlanTemplates.SearchTemplates;
@@ -13,39 +14,39 @@ public class SearchTrainingPlanTemplatesRequest
     public string? Search { get; set; }
 
     /// <summary>
-    /// Optional filter by primary fitness goal.
+    /// Optional filter by primary fitness goal: matches ANY of these. Bound from the repeated
+    /// <c>goal</c> query param. Empty applies no filter.
     /// </summary>
-    public TrainingTemplateGoal? Goal { get; set; }
+    [BindFrom("goal")]
+    public List<TrainingTemplateGoal> Goals { get; set; } = [];
 
     /// <summary>
-    /// Optional filter by difficulty level.
+    /// Optional filter by difficulty level: matches ANY of these. Bound from the repeated
+    /// <c>difficulty</c> query param. Empty applies no filter.
     /// </summary>
-    public ExerciseDifficulty? Difficulty { get; set; }
+    [BindFrom("difficulty")]
+    public List<ExerciseDifficulty> Difficulties { get; set; } = [];
 
     /// <summary>
-    /// Optional filter by exact week count.
+    /// Optional filter by length bucket: matches templates whose week count is in ANY of these.
+    /// Bound from the repeated <c>length</c> query param. Empty applies no filter.
     /// </summary>
-    public int? WeekCount { get; set; }
+    [BindFrom("length")]
+    public List<TrainingTemplateLengthRange> Lengths { get; set; } = [];
 
     /// <summary>
-    /// Optional filter by minimum week count (inclusive, at least 1).
+    /// Optional filter by training days per week, each 1-7: matches ANY of these. Bound from the
+    /// repeated <c>daysPerWeek</c> query param. Empty applies no filter.
     /// </summary>
-    public int? MinWeeks { get; set; }
+    [BindFrom("daysPerWeek")]
+    public List<int> DaysPerWeek { get; set; } = [];
 
     /// <summary>
-    /// Optional filter by maximum week count (inclusive, at least 1, not below <see cref="MinWeeks"/>).
+    /// Optional usage filter: InUse keeps templates the caller has clients on, NotInUse keeps the
+    /// rest; both together (or none) apply no filter. Bound from the repeated <c>usage</c> query param.
     /// </summary>
-    public int? MaxWeeks { get; set; }
-
-    /// <summary>
-    /// Optional filter by training days per week (1-7).
-    /// </summary>
-    public int? DaysPerWeek { get; set; }
-
-    /// <summary>
-    /// Optional filter: true keeps templates the caller has clients on, false keeps the rest.
-    /// </summary>
-    public bool? InUse { get; set; }
+    [BindFrom("usage")]
+    public List<TrainingTemplateUsage> Usages { get; set; } = [];
 
     /// <summary>
     /// Page number (1-based).

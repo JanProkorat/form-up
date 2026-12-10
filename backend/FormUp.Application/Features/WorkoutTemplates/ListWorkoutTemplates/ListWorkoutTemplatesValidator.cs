@@ -1,5 +1,6 @@
 using FastEndpoints;
 using FluentValidation;
+using FormUp.Application.Domain.Enums;
 
 namespace FormUp.Application.Features.WorkoutTemplates.ListWorkoutTemplates;
 
@@ -21,9 +22,23 @@ public class ListWorkoutTemplatesValidator : Validator<ListWorkoutTemplatesReque
         RuleFor(x => x.Query).MaximumLength(200);
 
         RuleFor(x => x.Owner).IsInEnum();
-        RuleFor(x => x.Format).IsInEnum().When(x => x.Format.HasValue);
-        RuleFor(x => x.BodyPart).IsInEnum().When(x => x.BodyPart.HasValue);
-        RuleFor(x => x.Equipment).IsInEnum().When(x => x.Equipment.HasValue);
+        RuleFor(x => x.Formats)
+            .Must(values => values.Count <= Enum.GetValues<WorkoutFormat>().Length)
+            .WithMessage("Too many Formats values supplied.");
+
+        RuleForEach(x => x.Formats).IsInEnum();
+
+        RuleFor(x => x.BodyParts)
+            .Must(values => values.Count <= Enum.GetValues<MuscleGroup>().Length)
+            .WithMessage("Too many BodyParts values supplied.");
+
+        RuleForEach(x => x.BodyParts).IsInEnum();
+
+        RuleFor(x => x.Equipment)
+            .Must(values => values.Count <= Enum.GetValues<ExerciseEquipment>().Length)
+            .WithMessage("Too many Equipment values supplied.");
+
+        RuleForEach(x => x.Equipment).IsInEnum();
 
         RuleFor(x => x.TagIds)
             .Must(ids => ids is not null && ids.Count <= MaxTagFilters)
