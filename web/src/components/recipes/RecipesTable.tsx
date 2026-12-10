@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FoodSortDirection, RecipeSortField, type RecipeSummaryDto } from '@/api/recipe-types';
 import LibraryBadge from '@/components/library/LibraryBadge';
+import ListChip from '@/components/library/ListChip';
 import Thumbnail from '@/components/library/Thumbnail';
 import NutrientDots from '@/components/library/NutrientDots';
 import TagPill from '@/components/tags/TagPill';
@@ -181,9 +181,7 @@ export default function RecipesTable({
                   <TableCell className={CELL_CLASS}>
                     <div className="flex flex-wrap items-center gap-1">
                       {(recipe.mealTypes ?? []).map((mealType) => (
-                        <Badge key={mealType} variant="outline" className="px-2.5 py-1 text-meta font-semibold">
-                          {t(`recipes.mealType.${mealType}`)}
-                        </Badge>
+                        <ListChip key={mealType}>{t(`recipes.mealType.${mealType}`)}</ListChip>
                       ))}
                     </div>
                   </TableCell>

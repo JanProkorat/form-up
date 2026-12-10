@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { CalendarDays, ListChecks, MoreHorizontal } from 'lucide-react';
 import { ExerciseDifficulty, LibraryVisibility, type SessionTemplateSummaryDto } from '@/api/generated';
-import MuscleChip from '@/components/training/exercises/MuscleChip';
+import ListChip from '@/components/library/ListChip';
 import { AttentionPill, LibraryBadge } from '@/components/training/workouts/WorkoutParts';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
 import { Button } from '@/components/ui/button';
@@ -135,7 +135,7 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
               <TableCell className={CELL_CLASS}>
                 <div className="flex flex-wrap items-center gap-1">
                   {bodyParts.slice(0, BODY_PART_LIMIT).map((muscle) => (
-                    <MuscleChip key={muscle} muscle={muscle} main />
+                    <ListChip key={muscle}>{t(`enums.muscleGroup.${muscle}`)}</ListChip>
                   ))}
                   {hiddenBodyParts > 0 && (
                     <span className="text-meta font-semibold text-muted-foreground">+{hiddenBodyParts}</span>
@@ -145,12 +145,11 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
               <TableCell className={`${CELL_CLASS} text-copy whitespace-nowrap text-ink`}>
                 {session.durationMinutes ? t('sessionsPage.minutes', { count: session.durationMinutes }) : '—'}
               </TableCell>
-              <TableCell className={`${CELL_CLASS} text-copy text-ink`}>
+              <TableCell className={CELL_CLASS}>
                 {session.difficulty && (
-                  <span className="inline-flex items-center gap-1.75">
-                    <LevelBars difficulty={session.difficulty} />
+                  <ListChip icon={<LevelBars difficulty={session.difficulty} />}>
                     {t(`enums.difficulty.${session.difficulty}`)}
-                  </span>
+                  </ListChip>
                 )}
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-copy whitespace-nowrap text-ink`}>

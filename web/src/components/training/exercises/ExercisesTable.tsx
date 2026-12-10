@@ -1,17 +1,17 @@
 import type { KeyboardEvent } from 'react';
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Play } from 'lucide-react';
 import { ExerciseVisibility, type ExerciseSummary } from '@/api/generated';
 import { FoodSortDirection } from '@/api/food-types';
 import SortableColumnHeader from '@/components/library/SortableColumnHeader';
 import { sortAriaValue } from '@/components/library/sortAria';
-import MuscleChip from '@/components/training/exercises/MuscleChip';
+import ListChip from '@/components/library/ListChip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ExerciseSortField } from '@/hooks/useExerciseListParams';
+import { extractYouTubeVideoId, youtubeThumbnailUrl } from '@/lib/youtube';
 
 const SKELETON_ROW_COUNT = 5;
 // Fixed layout with percentage widths keeps all columns visible from 1024 up without a horizontal scroll;
@@ -19,9 +19,13 @@ const SKELETON_ROW_COUNT = 5;
 const HEAD_CLASS = 'px-2 py-3.5 text-meta font-semibold xl:px-4';
 const CELL_CLASS = 'px-2 py-2.75 xl:px-4';
 
-/** The Equipment column text: every equipment label, comma separated. */
-function equipmentText(exercise: ExerciseSummary, t: TFunction): string {
-  return (exercise.equipment ?? []).map((item) => t(`enums.equipment.${item}`)).join(', ');
+/** The row tile picture: the cover wins, else a YouTube link's thumbnail, else none (the placeholder shows). */
+function tileImageUrl(exercise: ExerciseSummary): string | null {
+  if (exercise.thumbnailUrl) {
+    return exercise.thumbnailUrl;
+  }
+  const videoId = exercise.videoUrl ? extractYouTubeVideoId(exercise.videoUrl) : null;
+  return videoId ? youtubeThumbnailUrl(videoId) : null;
 }
 
 const LIBRARY_BADGE = {
@@ -153,6 +157,7 @@ export default function ExercisesTable({
             const badge = LIBRARY_BADGE[exercise.visibility ?? ExerciseVisibility.System];
             // The cover picture is `thumbnailUrl` and does not count; only an uploaded video or a YouTube link sets `videoUrl`.
             const hasVideo = Boolean(exercise.videoUrl);
+            const imageUrl = tileImageUrl(exercise);
             return (
               <TableRow
                 key={exercise.exerciseId}
@@ -164,8 +169,14 @@ export default function ExercisesTable({
                 <TableCell className={CELL_CLASS}>
                   <div className="flex items-center gap-2 xl:gap-3">
                     <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted xl:size-11">
-                      {exercise.thumbnailUrl && (
-                        <img src={exercise.thumbnailUrl} alt="" className="size-full object-cover" />
+                      {imageUrl && (
+                        <img
+                          src={imageUrl}
+                          alt=""
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="size-full object-cover"
+                        />
                       )}
                       {hasVideo && (
                         <span
@@ -187,27 +198,30 @@ export default function ExercisesTable({
                 <TableCell className={CELL_CLASS}>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {mainMuscles.map((muscle) => (
-                      <MuscleChip key={muscle} muscle={muscle} main />
+                      <ListChip key={muscle}>{t(`enums.muscleGroup.${muscle}`)}</ListChip>
                     ))}
                     {alsoWorked.map((muscle) => (
-                      <MuscleChip key={muscle} muscle={muscle} main={false} />
+                      <ListChip key={muscle} emphasis="outline">
+                        {t(`enums.muscleGroup.${muscle}`)}
+                      </ListChip>
                     ))}
                   </div>
                 </TableCell>
-                <TableCell className={`${CELL_CLASS} text-copy text-ink`}>{equipmentText(exercise, t)}</TableCell>
-                <TableCell className={`${CELL_CLASS} text-copy text-ink`}>
-                  {exercise.category && t(`enums.category.${exercise.category}`)}
+                <TableCell className={CELL_CLASS}>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {(exercise.equipment ?? []).map((item) => (
+                      <ListChip key={item}>{t(`enums.equipment.${item}`)}</ListChip>
+                    ))}
+                  </div>
+                </TableCell>
+                <TableCell className={CELL_CLASS}>
+                  {exercise.category && <ListChip>{t(`enums.category.${exercise.category}`)}</ListChip>}
                 </TableCell>
                 {showTagsColumn && (
                   <TableCell className={CELL_CLASS}>
                     <div className="flex flex-wrap items-center gap-1">
                       {(exercise.tags ?? []).map((tag) => (
-                        <span
-                          key={tag.id}
-                          className="inline-block max-w-full truncate rounded-md bg-tag-chip px-2 py-1 text-meta font-semibold text-tag-chip-foreground"
-                        >
-                          {tag.name}
-                        </span>
+                        <ListChip key={tag.id}>{tag.name}</ListChip>
                       ))}
                     </div>
                   </TableCell>
