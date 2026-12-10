@@ -4,7 +4,7 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace FormUp.Application.Domain.Documents;
 
 /// <summary>
-/// MongoDB document holding the full set of <see cref="TrainingTag"/> ids a coach has assigned to
+/// MongoDB document holding the full set of <see cref="FoodTag"/> ids a coach has assigned to
 /// one exercise — one document per (<see cref="OwnerUserId"/>, <see cref="ExerciseExternalId"/>).
 /// </summary>
 [BsonIgnoreExtraElements]
@@ -31,7 +31,7 @@ public class TrainingTagAssignment
     public Guid ExerciseExternalId { get; set; }
 
     /// <summary>
-    /// The full set of <see cref="TrainingTag.ExternalId"/> values currently assigned. Replaced
+    /// The full set of <see cref="FoodTag.ExternalId"/> values currently assigned. Replaced
     /// wholesale on every write.
     /// </summary>
     [BsonElement("tagIds")]

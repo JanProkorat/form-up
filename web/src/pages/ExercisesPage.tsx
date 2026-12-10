@@ -10,7 +10,6 @@ import { useActiveRoles } from '@/hooks/useActiveRoles';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { MAX_TAG_FILTER, useExerciseListParams } from '@/hooks/useExerciseListParams';
 import { useExercises } from '@/hooks/useExercisesQueries';
-import { useTrainingTags } from '@/hooks/useTrainingTagsQueries';
 
 interface DrawerState {
   open: boolean;
@@ -56,8 +55,6 @@ export default function ExercisesPage() {
     }
   });
 
-  // The tag endpoint answers 403 to anyone but a Trainer, so only a Trainer requests it.
-  const tagsQuery = useTrainingTags(isTrainer);
   // A tag filter left in the URL must not narrow (or fail) a caller who has no tags.
   const effectiveTags = isTrainer ? filters.tags : [];
   const exercisesQuery = useExercises({ ...filters, tags: effectiveTags });
@@ -95,8 +92,6 @@ export default function ExercisesPage() {
         onTagIdsChange={setTags}
         showOwner
         showTags={isTrainer}
-        tags={tagsQuery.data ?? []}
-        tagsPending={tagsQuery.isPending}
         maxTags={MAX_TAG_FILTER}
         action={
           <Button

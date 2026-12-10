@@ -190,7 +190,7 @@ public class UpdateExerciseEndpoint(
 
         var tags = scope.SystemOnly
             ? []
-            : (await TrainingTagLookup.GetTagsByExerciseIdAsync(mongo, scope.UserId, [updated!.ExternalId], ct))
+            : (await FoodTagLookup.GetTagsByExerciseIdAsync(mongo, scope.UserId, [updated!.ExternalId], ct))
                 .GetValueOrDefault(updated.ExternalId);
 
         await Send.OkAsync(ExerciseSummary.FromDocument(updated, scope, tags: tags), ct);

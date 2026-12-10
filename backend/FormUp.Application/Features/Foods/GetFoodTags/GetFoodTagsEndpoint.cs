@@ -18,7 +18,7 @@ public class GetFoodTagsEndpoint(IMongoContext mongo) : EndpointWithoutRequest<G
     public override void Configure()
     {
         Get("/trainer/food-tags");
-        Roles(AppRoles.Nutritionist);
+        Roles(AppRoles.Trainer, AppRoles.Nutritionist);
         Summary(s =>
         {
             s.Summary = "List food tags";
@@ -37,13 +37,6 @@ public class GetFoodTagsEndpoint(IMongoContext mongo) : EndpointWithoutRequest<G
         if (!Guid.TryParse(userIdClaim, out var ownerUserId))
         {
             await Send.UnauthorizedAsync(ct);
-            return;
-        }
-
-        if (await this.RespondIfCoachFeatureNotEntitledAsync(
-                ownerUserId, entitlements => entitlements.CanUseIngredients,
-                "The current subscription does not include ingredients.", ct))
-        {
             return;
         }
 

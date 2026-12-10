@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LibraryVisibility, WorkoutFormat, type TrainingTagDto } from '@/api/generated';
+import { LibraryVisibility, WorkoutFormat, type FoodTagDto } from '@/api/generated';
 import { UnitInput } from '@/components/training/workouts/editor/EditorControls';
 import {
   MAX_NAME_LENGTH,
@@ -11,7 +11,7 @@ import {
   switchFormat,
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
-import ExerciseTagsSelect from '@/components/training/exercises/ExerciseTagsSelect';
+import LibraryTagPickerPopover from '@/components/library/LibraryTagPickerPopover';
 import WorkoutVisibilityControl from '@/components/training/workouts/WorkoutVisibilityControl';
 import {
   FORMAT_CAPABILITIES,
@@ -32,13 +32,12 @@ type Edit = (update: (draft: WorkoutDraft) => WorkoutDraft) => void;
 const UNIT_KEYS = { min: 'workoutsPage.drawer.units.min', s: 'workoutsPage.drawer.units.s', none: null } as const;
 
 export interface TagsControl {
-  /** The caller's tags to pick from. */
-  options: TrainingTagDto[];
-  /** The tags on this workout; null while they are unknown (still loading, or not found). */
-  selectedIds: string[] | null;
-  isCreating: boolean;
-  onChange: (ids: string[]) => void;
-  onCreate: (name: string) => Promise<void>;
+  /** The caller's tags on this workout. */
+  assigned: FoodTagDto[];
+  /** True while a replace call is in flight. */
+  isReplacing: boolean;
+  /** Called with the full desired tag set. */
+  onReplace: (ids: string[]) => void;
 }
 
 interface Props {
@@ -280,14 +279,11 @@ export default function WorkoutInfoPanel({ draft, readOnly, invalid, edit, tags 
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="workout-editor-tags">{t('workoutsPage.editor.tags.label')}</Label>
-        <ExerciseTagsSelect
+        <LibraryTagPickerPopover
           id="workout-editor-tags"
-          tags={tags.options}
-          selectedIds={tags.selectedIds ?? []}
-          disabled={tags.selectedIds === null}
-          isCreating={tags.isCreating}
-          onChange={tags.onChange}
-          onCreate={tags.onCreate}
+          assignedTags={tags.assigned}
+          isReplacing={tags.isReplacing}
+          onReplace={tags.onReplace}
         />
       </div>
     </div>

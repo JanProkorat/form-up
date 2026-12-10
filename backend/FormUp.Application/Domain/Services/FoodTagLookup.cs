@@ -103,6 +103,78 @@ public static class FoodTagLookup
             mongo, callerUserId, assignments.Select(a => (a.RecipeExternalId, a.TagIds)).ToList(), ct);
     }
 
+    /// <summary>
+    /// Resolves the exercise ids the caller has assigned ANY of the supplied tags to. An empty
+    /// list means "zero results", not "skip the filter".
+    /// </summary>
+    public static async Task<List<Guid>> FindExerciseIdsWithAnyTagAsync(
+        IMongoContext mongo, Guid callerUserId, IReadOnlyCollection<Guid> tagIds, CancellationToken ct)
+    {
+        var filter = Builders<TrainingTagAssignment>.Filter.Eq(a => a.OwnerUserId, callerUserId)
+            & Builders<TrainingTagAssignment>.Filter.AnyIn(a => a.TagIds, tagIds);
+
+        var assignments = await mongo.TrainingTagAssignments.Find(filter).ToListAsync(ct);
+
+        return assignments.Select(a => a.ExerciseExternalId).Distinct().ToList();
+    }
+
+    /// <summary>
+    /// Resolves the workout ids the caller has assigned ANY of the supplied tags to. An empty
+    /// list means "zero results", not "skip the filter".
+    /// </summary>
+    public static async Task<List<Guid>> FindWorkoutIdsWithAnyTagAsync(
+        IMongoContext mongo, Guid callerUserId, IReadOnlyCollection<Guid> tagIds, CancellationToken ct)
+    {
+        var filter = Builders<WorkoutTagAssignment>.Filter.Eq(a => a.OwnerUserId, callerUserId)
+            & Builders<WorkoutTagAssignment>.Filter.AnyIn(a => a.TagIds, tagIds);
+
+        var assignments = await mongo.WorkoutTagAssignments.Find(filter).ToListAsync(ct);
+
+        return assignments.Select(a => a.WorkoutExternalId).Distinct().ToList();
+    }
+
+    /// <summary>
+    /// Resolves the tag chips for a page of exercises. An exercise with no assignment is absent
+    /// from the result; assigned ids that no longer resolve to one of the caller's tags are dropped.
+    /// </summary>
+    public static async Task<Dictionary<Guid, List<FoodTagDto>>> GetTagsByExerciseIdAsync(
+        IMongoContext mongo, Guid callerUserId, IReadOnlyCollection<Guid> exerciseIds, CancellationToken ct)
+    {
+        if (exerciseIds.Count == 0)
+        {
+            return [];
+        }
+
+        var assignmentFilter = Builders<TrainingTagAssignment>.Filter.Eq(a => a.OwnerUserId, callerUserId)
+            & Builders<TrainingTagAssignment>.Filter.In(a => a.ExerciseExternalId, exerciseIds);
+
+        var assignments = await mongo.TrainingTagAssignments.Find(assignmentFilter).ToListAsync(ct);
+
+        return await ResolveTagsAsync(
+            mongo, callerUserId, assignments.Select(a => (a.ExerciseExternalId, a.TagIds)).ToList(), ct);
+    }
+
+    /// <summary>
+    /// Resolves the tag chips for a page of workouts, same shape as
+    /// <see cref="GetTagsByExerciseIdAsync"/>.
+    /// </summary>
+    public static async Task<Dictionary<Guid, List<FoodTagDto>>> GetTagsByWorkoutIdAsync(
+        IMongoContext mongo, Guid callerUserId, IReadOnlyCollection<Guid> workoutIds, CancellationToken ct)
+    {
+        if (workoutIds.Count == 0)
+        {
+            return [];
+        }
+
+        var assignmentFilter = Builders<WorkoutTagAssignment>.Filter.Eq(a => a.OwnerUserId, callerUserId)
+            & Builders<WorkoutTagAssignment>.Filter.In(a => a.WorkoutExternalId, workoutIds);
+
+        var assignments = await mongo.WorkoutTagAssignments.Find(assignmentFilter).ToListAsync(ct);
+
+        return await ResolveTagsAsync(
+            mongo, callerUserId, assignments.Select(a => (a.WorkoutExternalId, a.TagIds)).ToList(), ct);
+    }
+
     private static async Task<Dictionary<Guid, List<FoodTagDto>>> ResolveTagsAsync(
         IMongoContext mongo,
         Guid callerUserId,

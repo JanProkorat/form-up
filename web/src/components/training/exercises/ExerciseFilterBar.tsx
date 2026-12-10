@@ -1,15 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import {
-  ExerciseCategory,
-  ExerciseEquipment,
-  ExerciseVisibility,
-  MuscleGroup,
-  type TrainingTagDto,
-} from '@/api/generated';
+import { ExerciseCategory, ExerciseEquipment, ExerciseVisibility, MuscleGroup } from '@/api/generated';
 import FilterDropdown from '@/components/library/FilterDropdown';
-import TrainingTagFilter from '@/components/library/TrainingTagFilter';
+import LibraryTagFilterPopover from '@/components/library/LibraryTagFilterPopover';
 import { Input } from '@/components/ui/input';
 
 export interface ExerciseFilterValues {
@@ -32,8 +26,6 @@ interface Props {
   /** Which optional filters this caller can use; the owner and tag filters are coach-only. */
   showOwner: boolean;
   showTags: boolean;
-  tags: TrainingTagDto[];
-  tagsPending: boolean;
   maxTags: number;
   /** Rendered at the end of the row, e.g. the New Exercise button. */
   action?: ReactNode;
@@ -51,8 +43,6 @@ export default function ExerciseFilterBar({
   onTagIdsChange,
   showOwner,
   showTags,
-  tags,
-  tagsPending,
   maxTags,
   action,
 }: Props) {
@@ -124,12 +114,12 @@ export default function ExerciseFilterBar({
           />
         )}
         {showTags && (
-          <TrainingTagFilter
-            tags={tags}
-            isPending={tagsPending}
+          <LibraryTagFilterPopover
+            tone="training"
             selectedTagIds={values.tagIds}
             onChange={onTagIdsChange}
             max={maxTags}
+            maxLabel={t('exercisesPage.filters.tagsLimit', { max: maxTags })}
           />
         )}
         {action && <div className="ml-auto flex items-center gap-3">{action}</div>}

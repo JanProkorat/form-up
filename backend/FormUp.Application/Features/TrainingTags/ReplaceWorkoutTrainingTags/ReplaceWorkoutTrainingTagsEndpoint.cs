@@ -68,13 +68,13 @@ internal sealed class ReplaceWorkoutTrainingTagsEndpoint(IMongoContext mongo)
         }
 
         var distinctTagIds = req.TagIds.Distinct().ToList();
-        var ownedTags = await TrainingTagLookup.FindOwnedTagsAsync(mongo, ownerUserId, distinctTagIds, ct);
+        var ownedTags = await FoodTagLookup.FindOwnedTagsAsync(mongo, ownerUserId, distinctTagIds, ct);
 
         if (ownedTags.Count != distinctTagIds.Count)
         {
             await this.SendProblemAsync(
                 StatusCodes.Status404NotFound,
-                ErrorCodes.TrainingTagNotFound,
+                ErrorCodes.FoodTagNotFound,
                 "One or more tags were not found.",
                 ct);
             return;
@@ -96,7 +96,7 @@ internal sealed class ReplaceWorkoutTrainingTagsEndpoint(IMongoContext mongo)
             WorkoutId = req.WorkoutId,
             Tags = ownedTags
                 .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(TrainingTagDto.FromDocument)
+                .Select(FoodTagDto.FromDocument)
                 .ToList(),
         }, ct);
     }

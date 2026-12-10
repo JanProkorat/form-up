@@ -339,7 +339,6 @@ public class UnverifiedAccountCleanupService(
         await DeleteByAsync(mongo.FoodTags, x => x.OwnerUserId, userId, ct);
         await DeleteByAsync(mongo.FoodTagAssignments, x => x.OwnerUserId, userId, ct);
         await DeleteByAsync(mongo.RecipeTagAssignments, x => x.OwnerUserId, userId, ct);
-        await DeleteByAsync(mongo.TrainingTags, x => x.OwnerUserId, userId, ct);
         await DeleteByAsync(mongo.TrainingTagAssignments, x => x.OwnerUserId, userId, ct);
         await DeleteByAsync(mongo.WorkoutTagAssignments, x => x.OwnerUserId, userId, ct);
     }

@@ -20,7 +20,7 @@ export class ApiClient {
 
         this.instance = instance || axios.create();
 
-        this.baseUrl = baseUrl ?? "https://localhost:5001";
+        this.baseUrl = baseUrl ?? "https://localhost:55619";
 
     }
 
@@ -283,15 +283,18 @@ export class ApiClient {
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Page size. Defaults to 50.
      * @param owner Which workouts to show. Defaults to All.
+     * @param format Filter by workout format: matches ANY of these. Standard also matches workouts with no format
+    set. Bound from the repeated format query param. Empty applies no filter.
+     * @param bodyPart Filter by body part: matches workouts with an exercise whose main muscles include ANY of
+    these. Bound from the repeated bodyPart query param. Empty applies no filter.
+     * @param equipment Filter by equipment: matches workouts with an exercise that needs ANY of these. Bound from
+    the repeated equipment query param. Empty applies no filter.
      * @param tagIds Filter by the caller's own training tags: matches workouts carrying ANY of them (max 20).
     Ids the caller does not own match nothing.
      * @param q (optional) Free-text search on the workout name.
-     * @param format (optional) Filter by workout format. Standard also matches workouts with no format set.
-     * @param bodyPart (optional) Filter by body part: matches workouts with an exercise whose main muscles include it.
-     * @param equipment (optional) Filter by equipment: matches workouts with an exercise that needs it.
      * @return One page of workout templates
      */
-    listWorkoutTemplatesEndpoint(page: number, pageSize: number, owner: WorkoutOwnerTab, tagIds: string[], q?: string | null | undefined, format?: WorkoutFormat | null | undefined, bodyPart?: MuscleGroup | null | undefined, equipment?: ExerciseEquipment | null | undefined, signal?: AbortSignal): Promise<ListWorkoutTemplatesResponse> {
+    listWorkoutTemplatesEndpoint(page: number, pageSize: number, owner: WorkoutOwnerTab, format: WorkoutFormat[], bodyPart: MuscleGroup[], equipment: ExerciseEquipment[], tagIds: string[], q?: string | null | undefined, signal?: AbortSignal): Promise<ListWorkoutTemplatesResponse> {
         let url_ = this.baseUrl + "/training/workout-templates?";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
@@ -305,18 +308,24 @@ export class ApiClient {
             throw new globalThis.Error("The parameter 'owner' must be defined and cannot be null.");
         else
             url_ += "owner=" + encodeURIComponent("" + owner) + "&";
+        if (format === undefined || format === null)
+            throw new globalThis.Error("The parameter 'format' must be defined and cannot be null.");
+        else
+            format && format.forEach(item => { url_ += "format=" + encodeURIComponent("" + item) + "&"; });
+        if (bodyPart === undefined || bodyPart === null)
+            throw new globalThis.Error("The parameter 'bodyPart' must be defined and cannot be null.");
+        else
+            bodyPart && bodyPart.forEach(item => { url_ += "bodyPart=" + encodeURIComponent("" + item) + "&"; });
+        if (equipment === undefined || equipment === null)
+            throw new globalThis.Error("The parameter 'equipment' must be defined and cannot be null.");
+        else
+            equipment && equipment.forEach(item => { url_ += "equipment=" + encodeURIComponent("" + item) + "&"; });
         if (tagIds === undefined || tagIds === null)
             throw new globalThis.Error("The parameter 'tagIds' must be defined and cannot be null.");
         else
             tagIds && tagIds.forEach(item => { url_ += "tagIds=" + encodeURIComponent("" + item) + "&"; });
         if (q !== undefined && q !== null)
             url_ += "q=" + encodeURIComponent("" + q) + "&";
-        if (format !== undefined && format !== null)
-            url_ += "format=" + encodeURIComponent("" + format) + "&";
-        if (bodyPart !== undefined && bodyPart !== null)
-            url_ += "bodyPart=" + encodeURIComponent("" + bodyPart) + "&";
-        if (equipment !== undefined && equipment !== null)
-            url_ += "equipment=" + encodeURIComponent("" + equipment) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -2185,153 +2194,6 @@ export class ApiClient {
     }
 
     /**
-     * Rename a training tag
-     * @param tagId Public identifier of the tag, from the route.
-     * @return Tag renamed
-     */
-    updateTrainingTagEndpoint(tagId: string, updateTrainingTagRequest: UpdateTrainingTagRequest, signal?: AbortSignal): Promise<TrainingTagDto> {
-        let url_ = this.baseUrl + "/trainer/training-tags/{tagId}";
-        if (tagId === undefined || tagId === null)
-            throw new globalThis.Error("The parameter 'tagId' must be defined.");
-        url_ = url_.replace("{tagId}", encodeURIComponent("" + tagId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(updateTrainingTagRequest);
-
-        let options_: AxiosRequestConfig = {
-            data: content_,
-            method: "PUT",
-            url: url_,
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processUpdateTrainingTagEndpoint(_response);
-        });
-    }
-
-    protected processUpdateTrainingTagEndpoint(response: AxiosResponse): Promise<TrainingTagDto> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 200) {
-            const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<TrainingTagDto>(result200);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = JSON.parse(resultData400);
-            return throwException("Invalid request body", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or invalid credentials", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status === 404) {
-            const _responseText = response.data;
-            return throwException("Tag not found, or owned by a different trainer", status, _responseText, _headers);
-
-        } else if (status === 409) {
-            const _responseText = response.data;
-            return throwException("A different tag with this name already exists for the caller", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<TrainingTagDto>(null as any);
-    }
-
-    /**
-     * Delete a training tag
-     * @param tagId Public identifier of the tag to delete, from the route.
-     * @return Tag deleted
-     */
-    deleteTrainingTagEndpoint(tagId: string, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/trainer/training-tags/{tagId}";
-        if (tagId === undefined || tagId === null)
-            throw new globalThis.Error("The parameter 'tagId' must be defined.");
-        url_ = url_.replace("{tagId}", encodeURIComponent("" + tagId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "DELETE",
-            url: url_,
-            headers: {
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processDeleteTrainingTagEndpoint(_response);
-        });
-    }
-
-    protected processDeleteTrainingTagEndpoint(response: AxiosResponse): Promise<void> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 204) {
-            const _responseText = response.data;
-            return Promise.resolve<void>(null as any);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or invalid credentials", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status === 404) {
-            const _responseText = response.data;
-            return throwException("Tag not found, or owned by a different trainer", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
      * Replace a workout's training tags
      * @param workoutId Public identifier of the workout template, from the route.
      * @return The resulting tag set
@@ -2490,141 +2352,6 @@ export class ApiClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<ReplaceExerciseTrainingTagsResponse>(null as any);
-    }
-
-    /**
-     * List training tags
-     * @return The caller's training tags
-     */
-    getTrainingTagsEndpoint(signal?: AbortSignal): Promise<GetTrainingTagsResponse> {
-        let url_ = this.baseUrl + "/trainer/training-tags";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "GET",
-            url: url_,
-            headers: {
-                "Accept": "application/json"
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processGetTrainingTagsEndpoint(_response);
-        });
-    }
-
-    protected processGetTrainingTagsEndpoint(response: AxiosResponse): Promise<GetTrainingTagsResponse> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 200) {
-            const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<GetTrainingTagsResponse>(result200);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or invalid credentials", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<GetTrainingTagsResponse>(null as any);
-    }
-
-    /**
-     * Create a training tag
-     * @return Tag created
-     */
-    createTrainingTagEndpoint(createTrainingTagRequest: CreateTrainingTagRequest, signal?: AbortSignal): Promise<TrainingTagDto> {
-        let url_ = this.baseUrl + "/trainer/training-tags";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(createTrainingTagRequest);
-
-        let options_: AxiosRequestConfig = {
-            data: content_,
-            method: "POST",
-            url: url_,
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processCreateTrainingTagEndpoint(_response);
-        });
-    }
-
-    protected processCreateTrainingTagEndpoint(response: AxiosResponse): Promise<TrainingTagDto> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 201) {
-            const _responseText = response.data;
-            let result201: any = null;
-            let resultData201  = _responseText;
-            result201 = JSON.parse(resultData201);
-            return Promise.resolve<TrainingTagDto>(result201);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = JSON.parse(resultData400);
-            return throwException("Invalid request body", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or invalid credentials", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status === 409) {
-            const _responseText = response.data;
-            return throwException("A tag with this name already exists for the caller", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<TrainingTagDto>(null as any);
     }
 
     /**
@@ -2827,16 +2554,43 @@ export class ApiClient {
 
     /**
      * Search training plan templates
+     * @param goal Optional filter by primary fitness goal: matches ANY of these. Bound from the repeated
+    goal query param. Empty applies no filter.
+     * @param difficulty Optional filter by difficulty level: matches ANY of these. Bound from the repeated
+    difficulty query param. Empty applies no filter.
+     * @param length Optional filter by length bucket: matches templates whose week count is in ANY of these.
+    Bound from the repeated length query param. Empty applies no filter.
+     * @param daysPerWeek Optional filter by training days per week, each 1-7: matches ANY of these. Bound from the
+    repeated daysPerWeek query param. Empty applies no filter.
+     * @param usage Optional usage filter: InUse keeps templates the caller has clients on, NotInUse keeps the
+    rest; both together (or none) apply no filter. Bound from the repeated usage query param.
      * @param page Page number (1-based).
      * @param pageSize Number of items per page.
      * @param search (optional) Optional case-insensitive substring match against the template name.
-     * @param goal (optional) Optional filter by primary fitness goal.
-     * @param difficulty (optional) Optional filter by difficulty level.
-     * @param weekCount (optional) Optional filter by exact week count.
-     * @return Success
+     * @return Page of templates
      */
-    searchTrainingPlanTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, goal?: PrimaryGoal | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, weekCount?: number | null | undefined, signal?: AbortSignal): Promise<SearchTrainingPlanTemplatesResponse> {
+    searchTrainingPlanTemplatesEndpoint(goal: TrainingTemplateGoal[], difficulty: ExerciseDifficulty[], length: TrainingTemplateLengthRange[], daysPerWeek: number[], usage: TrainingTemplateUsage[], page: number, pageSize: number, search?: string | null | undefined, signal?: AbortSignal): Promise<SearchTrainingPlanTemplatesResponse> {
         let url_ = this.baseUrl + "/training/plan-templates?";
+        if (goal === undefined || goal === null)
+            throw new globalThis.Error("The parameter 'goal' must be defined and cannot be null.");
+        else
+            goal && goal.forEach(item => { url_ += "goal=" + encodeURIComponent("" + item) + "&"; });
+        if (difficulty === undefined || difficulty === null)
+            throw new globalThis.Error("The parameter 'difficulty' must be defined and cannot be null.");
+        else
+            difficulty && difficulty.forEach(item => { url_ += "difficulty=" + encodeURIComponent("" + item) + "&"; });
+        if (length === undefined || length === null)
+            throw new globalThis.Error("The parameter 'length' must be defined and cannot be null.");
+        else
+            length && length.forEach(item => { url_ += "length=" + encodeURIComponent("" + item) + "&"; });
+        if (daysPerWeek === undefined || daysPerWeek === null)
+            throw new globalThis.Error("The parameter 'daysPerWeek' must be defined and cannot be null.");
+        else
+            daysPerWeek && daysPerWeek.forEach(item => { url_ += "daysPerWeek=" + encodeURIComponent("" + item) + "&"; });
+        if (usage === undefined || usage === null)
+            throw new globalThis.Error("The parameter 'usage' must be defined and cannot be null.");
+        else
+            usage && usage.forEach(item => { url_ += "usage=" + encodeURIComponent("" + item) + "&"; });
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -2847,12 +2601,6 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (search !== undefined && search !== null)
             url_ += "search=" + encodeURIComponent("" + search) + "&";
-        if (goal !== undefined && goal !== null)
-            url_ += "goal=" + encodeURIComponent("" + goal) + "&";
-        if (difficulty !== undefined && difficulty !== null)
-            url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
-        if (weekCount !== undefined && weekCount !== null)
-            url_ += "weekCount=" + encodeURIComponent("" + weekCount) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -2892,9 +2640,16 @@ export class ApiClient {
             result200 = JSON.parse(resultData200);
             return Promise.resolve<SearchTrainingPlanTemplatesResponse>(result200);
 
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid filter or paging value", status, _responseText, _headers, result400);
+
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
@@ -6919,23 +6674,42 @@ export class ApiClient {
     /**
      * Search session templates
      * @param owner Which sessions to show. Defaults to All.
+     * @param difficulty Optional level filter: matches ANY of these. Bound from the repeated difficulty query
+    param. Empty applies no filter.
+     * @param bodyPart Optional body part filter: sessions with an exercise whose main muscles include ANY of these.
+    Bound from the repeated bodyPart query param. Empty applies no filter.
+     * @param format Optional format filter: sessions where any block has ANY of these formats. Standard also
+    matches blocks with no format of their own when the session itself is Standard. Bound from
+    the repeated format query param. Empty applies no filter.
+     * @param duration Optional duration filter: sessions whose shown minutes fall in ANY of these buckets. Bound
+    from the repeated duration query param. Empty applies no filter.
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Number of items per page. Defaults to 20.
      * @param search (optional) Optional search term to filter templates by name.
-     * @param difficulty (optional) Optional level filter.
-     * @param bodyPart (optional) Optional body part filter: sessions with an exercise whose main muscles include it.
-     * @param format (optional) Optional format filter: sessions where any block has this format. Standard also matches
-    blocks with no format of their own when the session itself is Standard.
-     * @param minMinutes (optional) Optional minimum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
-     * @param maxMinutes (optional) Optional maximum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
      * @return One page of session templates with per-tab counts
      */
-    searchSessionTemplatesEndpoint(owner: SessionOwnerTab, page: number, pageSize: number, search?: string | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, bodyPart?: MuscleGroup | null | undefined, format?: WorkoutFormat | null | undefined, minMinutes?: number | null | undefined, maxMinutes?: number | null | undefined, signal?: AbortSignal): Promise<SearchSessionTemplatesResponse> {
+    searchSessionTemplatesEndpoint(owner: SessionOwnerTab, difficulty: ExerciseDifficulty[], bodyPart: MuscleGroup[], format: WorkoutFormat[], duration: SessionDurationRange[], page: number, pageSize: number, search?: string | null | undefined, signal?: AbortSignal): Promise<SearchSessionTemplatesResponse> {
         let url_ = this.baseUrl + "/training/session-templates?";
         if (owner === undefined || owner === null)
             throw new globalThis.Error("The parameter 'owner' must be defined and cannot be null.");
         else
             url_ += "owner=" + encodeURIComponent("" + owner) + "&";
+        if (difficulty === undefined || difficulty === null)
+            throw new globalThis.Error("The parameter 'difficulty' must be defined and cannot be null.");
+        else
+            difficulty && difficulty.forEach(item => { url_ += "difficulty=" + encodeURIComponent("" + item) + "&"; });
+        if (bodyPart === undefined || bodyPart === null)
+            throw new globalThis.Error("The parameter 'bodyPart' must be defined and cannot be null.");
+        else
+            bodyPart && bodyPart.forEach(item => { url_ += "bodyPart=" + encodeURIComponent("" + item) + "&"; });
+        if (format === undefined || format === null)
+            throw new globalThis.Error("The parameter 'format' must be defined and cannot be null.");
+        else
+            format && format.forEach(item => { url_ += "format=" + encodeURIComponent("" + item) + "&"; });
+        if (duration === undefined || duration === null)
+            throw new globalThis.Error("The parameter 'duration' must be defined and cannot be null.");
+        else
+            duration && duration.forEach(item => { url_ += "duration=" + encodeURIComponent("" + item) + "&"; });
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -6946,16 +6720,6 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (search !== undefined && search !== null)
             url_ += "search=" + encodeURIComponent("" + search) + "&";
-        if (difficulty !== undefined && difficulty !== null)
-            url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
-        if (bodyPart !== undefined && bodyPart !== null)
-            url_ += "bodyPart=" + encodeURIComponent("" + bodyPart) + "&";
-        if (format !== undefined && format !== null)
-            url_ += "format=" + encodeURIComponent("" + format) + "&";
-        if (minMinutes !== undefined && minMinutes !== null)
-            url_ += "minMinutes=" + encodeURIComponent("" + minMinutes) + "&";
-        if (maxMinutes !== undefined && maxMinutes !== null)
-            url_ += "maxMinutes=" + encodeURIComponent("" + maxMinutes) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -11796,18 +11560,38 @@ export class ApiClient {
 
     /**
      * Search nutrition plan templates
+     * @param goal Optional filter by primary fitness goal: matches ANY of these. Bound from the repeated
+    goal query param. Empty applies no filter.
+     * @param weekCount Optional filter by exact week count: matches ANY of these. Bound from the repeated
+    weekCount query param. Empty applies no filter.
+     * @param mealsPerDay Optional filter by exact meals-per-day (most common meal count over non-empty days): matches
+    ANY of these. Bound from the repeated mealsPerDay query param. Empty applies no filter.
+     * @param usage Optional usage filter: InUse keeps templates the caller has an Active plan on, NotInUse keeps
+    the rest; both together (or none) apply no filter. Bound from the repeated usage query param.
      * @param page Page number (1-based).
      * @param pageSize Number of items per page.
      * @param search (optional) Optional case-insensitive substring match against the template name.
-     * @param goal (optional) Optional filter by primary fitness goal.
      * @param dietaryStyle (optional) Optional filter by dietary style.
-     * @param weekCount (optional) Optional filter by exact week count.
-     * @param mealsPerDay (optional) Optional filter by exact meals-per-day (most common meal count over non-empty days).
-     * @param inUse (optional) Optional filter on whether the caller has at least one Active plan instantiated from the template.
      * @return Success
      */
-    searchTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, goal?: PrimaryGoal | null | undefined, dietaryStyle?: DietaryStyle | null | undefined, weekCount?: number | null | undefined, mealsPerDay?: number | null | undefined, inUse?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchNutritionPlanTemplatesResponse> {
+    searchTemplatesEndpoint(goal: PrimaryGoal[], weekCount: number[], mealsPerDay: number[], usage: NutritionTemplateUsage[], page: number, pageSize: number, search?: string | null | undefined, dietaryStyle?: DietaryStyle | null | undefined, signal?: AbortSignal): Promise<SearchNutritionPlanTemplatesResponse> {
         let url_ = this.baseUrl + "/nutrition/plan-templates?";
+        if (goal === undefined || goal === null)
+            throw new globalThis.Error("The parameter 'goal' must be defined and cannot be null.");
+        else
+            goal && goal.forEach(item => { url_ += "goal=" + encodeURIComponent("" + item) + "&"; });
+        if (weekCount === undefined || weekCount === null)
+            throw new globalThis.Error("The parameter 'weekCount' must be defined and cannot be null.");
+        else
+            weekCount && weekCount.forEach(item => { url_ += "weekCount=" + encodeURIComponent("" + item) + "&"; });
+        if (mealsPerDay === undefined || mealsPerDay === null)
+            throw new globalThis.Error("The parameter 'mealsPerDay' must be defined and cannot be null.");
+        else
+            mealsPerDay && mealsPerDay.forEach(item => { url_ += "mealsPerDay=" + encodeURIComponent("" + item) + "&"; });
+        if (usage === undefined || usage === null)
+            throw new globalThis.Error("The parameter 'usage' must be defined and cannot be null.");
+        else
+            usage && usage.forEach(item => { url_ += "usage=" + encodeURIComponent("" + item) + "&"; });
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -11818,16 +11602,8 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (search !== undefined && search !== null)
             url_ += "search=" + encodeURIComponent("" + search) + "&";
-        if (goal !== undefined && goal !== null)
-            url_ += "goal=" + encodeURIComponent("" + goal) + "&";
         if (dietaryStyle !== undefined && dietaryStyle !== null)
             url_ += "dietaryStyle=" + encodeURIComponent("" + dietaryStyle) + "&";
-        if (weekCount !== undefined && weekCount !== null)
-            url_ += "weekCount=" + encodeURIComponent("" + weekCount) + "&";
-        if (mealsPerDay !== undefined && mealsPerDay !== null)
-            url_ += "mealsPerDay=" + encodeURIComponent("" + mealsPerDay) + "&";
-        if (inUse !== undefined && inUse !== null)
-            url_ += "inUse=" + encodeURIComponent("" + inUse) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -14466,6 +14242,14 @@ export class ApiClient {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
 
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Tag not found, or owned by a different coach", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("A different tag with this Name already exists for the caller", status, _responseText, _headers);
+
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -14525,6 +14309,10 @@ export class ApiClient {
         } else if (status === 403) {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Tag not found, or owned by a different coach", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15322,6 +15110,10 @@ export class ApiClient {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
 
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("A tag with this Name already exists for the caller", status, _responseText, _headers);
+
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -15917,6 +15709,17 @@ export class ApiClient {
 
     /**
      * Search exercises
+     * @param bodyPart Filter by body part: matches exercises with ANY of these muscles among the main or the
+    also-worked muscles. Bound from the repeated bodyPart query param. Empty applies no filter.
+     * @param equipment Filter by required equipment: matches exercises whose equipment list contains ANY of these.
+    Bound from the repeated equipment query param. Empty applies no filter.
+     * @param category Filter by exercise category: matches ANY of these. Bound from the repeated category
+    query param. Empty applies no filter.
+     * @param difficulty Filter by difficulty level: matches ANY of these. Bound from the repeated difficulty
+    query param. Empty applies no filter.
+     * @param owner Filter by owner, unioned: System is built-in exercises, Mine the caller's own (private or
+    shared), Shared what other coaches shared. Bound from the repeated owner query param.
+    Empty applies no filter.
      * @param tagIds Filter by the caller's own training tags: matches exercises carrying ANY of them (max 20).
     Ids the caller does not own match nothing.
      * @param sortBy Column to sort by. Defaults to Name.
@@ -15924,16 +15727,30 @@ export class ApiClient {
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Number of items per page. Defaults to 20.
      * @param q (optional) Free-text search query.
-     * @param bodyPart (optional) Filter by body part: matches exercises with this muscle among the main or the also-worked muscles.
-     * @param equipment (optional) Filter by required equipment: matches exercises whose equipment list contains it.
-     * @param category (optional) Filter by exercise category.
-     * @param difficulty (optional) Filter by difficulty level.
-     * @param owner (optional) Filter by owner. System: built-in exercises. Mine: the caller's own, private or shared.
-    Shared: exercises other coaches shared.
      * @return Success
      */
-    searchExercisesEndpoint(tagIds: string[], sortBy: ExerciseSortField, sortDirection: ExerciseSortDirection, page: number, pageSize: number, q?: string | null | undefined, bodyPart?: MuscleGroup | null | undefined, equipment?: ExerciseEquipment | null | undefined, category?: ExerciseCategory | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, owner?: ExerciseVisibility | null | undefined, signal?: AbortSignal): Promise<SearchExercisesResponse> {
+    searchExercisesEndpoint(bodyPart: MuscleGroup[], equipment: ExerciseEquipment[], category: ExerciseCategory[], difficulty: ExerciseDifficulty[], owner: ExerciseVisibility[], tagIds: string[], sortBy: ExerciseSortField, sortDirection: ExerciseSortDirection, page: number, pageSize: number, q?: string | null | undefined, signal?: AbortSignal): Promise<SearchExercisesResponse> {
         let url_ = this.baseUrl + "/exercises/search?";
+        if (bodyPart === undefined || bodyPart === null)
+            throw new globalThis.Error("The parameter 'bodyPart' must be defined and cannot be null.");
+        else
+            bodyPart && bodyPart.forEach(item => { url_ += "bodyPart=" + encodeURIComponent("" + item) + "&"; });
+        if (equipment === undefined || equipment === null)
+            throw new globalThis.Error("The parameter 'equipment' must be defined and cannot be null.");
+        else
+            equipment && equipment.forEach(item => { url_ += "equipment=" + encodeURIComponent("" + item) + "&"; });
+        if (category === undefined || category === null)
+            throw new globalThis.Error("The parameter 'category' must be defined and cannot be null.");
+        else
+            category && category.forEach(item => { url_ += "category=" + encodeURIComponent("" + item) + "&"; });
+        if (difficulty === undefined || difficulty === null)
+            throw new globalThis.Error("The parameter 'difficulty' must be defined and cannot be null.");
+        else
+            difficulty && difficulty.forEach(item => { url_ += "difficulty=" + encodeURIComponent("" + item) + "&"; });
+        if (owner === undefined || owner === null)
+            throw new globalThis.Error("The parameter 'owner' must be defined and cannot be null.");
+        else
+            owner && owner.forEach(item => { url_ += "owner=" + encodeURIComponent("" + item) + "&"; });
         if (tagIds === undefined || tagIds === null)
             throw new globalThis.Error("The parameter 'tagIds' must be defined and cannot be null.");
         else
@@ -15956,16 +15773,6 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (q !== undefined && q !== null)
             url_ += "q=" + encodeURIComponent("" + q) + "&";
-        if (bodyPart !== undefined && bodyPart !== null)
-            url_ += "bodyPart=" + encodeURIComponent("" + bodyPart) + "&";
-        if (equipment !== undefined && equipment !== null)
-            url_ += "equipment=" + encodeURIComponent("" + equipment) + "&";
-        if (category !== undefined && category !== null)
-            url_ += "category=" + encodeURIComponent("" + category) + "&";
-        if (difficulty !== undefined && difficulty !== null)
-            url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
-        if (owner !== undefined && owner !== null)
-            url_ += "owner=" + encodeURIComponent("" + owner) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -27051,7 +26858,7 @@ export interface WorkoutTemplateResponse {
     /** True when the calling trainer owns this template. */
     isOwn?: boolean;
     /** The caller's own tags on this template. Empty when none are assigned. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
     /** Exercise snapshots this workout holds. Sent to the owner only; empty for other readers. */
     exerciseCopies?: WorkoutExerciseCopyDto[];
     /** Flags that need the owner's attention. Sent to the owner only; empty for other readers. */
@@ -27165,12 +26972,16 @@ export enum LibraryVisibility {
     Public = "Public",
 }
 
-/** A single coach training tag, as returned by the training-tags slice and embedded as a chip on exercise summaries and details. */
-export interface TrainingTagDto {
+/** A single coach tag, as returned by the food-tags slice and embedded as a chip on food and recipe summaries. */
+export interface FoodTagDto {
     /** Public identifier of the tag. */
-    id?: string;
+    tagId?: string;
     /** Tag label. */
     name?: string;
+    /** Optional free-text description. */
+    description?: string | undefined;
+    /** Display color as a lowercase 6-digit hex string, e.g. "#3b82f6". */
+    colorHex?: string;
 }
 
 /** An exercise snapshot a workout keeps after its owner made the exercise private. A workout row whose exerciseExternalId equals CopyId uses it. */
@@ -27348,27 +27159,20 @@ export enum PublicSessionResolution {
     RemoveFromSessions = "RemoveFromSessions",
 }
 
-/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
-    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
-/** the error details object */
 export interface ProblemDetails_Error {
-    /** the name of the error or property of the dto that caused the error */
     name?: string;
-    /** the reason for the error */
     reason?: string;
-    /** the code of the error */
     code?: string | undefined;
-    /** the severity of the error */
     severity?: string | undefined;
 }
 
@@ -27403,7 +27207,7 @@ export interface WorkoutTemplateListItem {
     /** Distinct equipment of the workout's exercises, in workout order. */
     equipment?: ExerciseEquipment[];
     /** The calling trainer's own tags on this workout, ordered by name. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
     /** Who may read this template: Private or Public. */
     visibility?: LibraryVisibility;
     /** True when the calling trainer owns this template. */
@@ -28122,18 +27926,12 @@ export interface AddRoleRequest {
     role: string;
 }
 
-/** Request for renaming a training tag. TagId is bound from the route. */
-export interface UpdateTrainingTagRequest {
-    /** New tag label. Unique (case-insensitive, trimmed) per owning trainer. */
-    name: string;
-}
-
 /** The resulting tag set the caller has on the workout. */
 export interface ReplaceWorkoutTrainingTagsResponse {
     /** Public identifier of the workout template the tags were assigned to. */
     workoutId?: string;
     /** The tags now assigned, ordered by name. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
 }
 
 /** Request body for replacing the full set of training tags on a workout. WorkoutId is bound from the route. */
@@ -28148,7 +27946,7 @@ export interface ReplaceExerciseTrainingTagsResponse {
     /** Public identifier of the exercise the tags were assigned to. */
     exerciseId?: string;
     /** The tags now assigned, ordered by name. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
 }
 
 /** Request body for replacing the full set of training tags on an exercise. ExerciseId is bound from the route. */
@@ -28156,22 +27954,6 @@ export interface ReplaceExerciseTrainingTagsRequest {
     /** Public identifiers of the tags to assign (max 20). An empty list clears the caller's tags
 on this exercise. */
     tagIds: string[];
-}
-
-/** The training tags owned by the calling trainer. */
-export interface GetTrainingTagsResponse {
-    /** The caller's training tags, ordered by name. */
-    tags?: TrainingTagDto[];
-}
-
-/** Request for deleting a training tag. Bodyless — TagId is bound from the route. */
-export interface DeleteTrainingTagRequest {
-}
-
-/** Request body for creating a training tag owned by the calling trainer. */
-export interface CreateTrainingTagRequest {
-    /** Tag label. Unique (case-insensitive, trimmed) per owning trainer. */
-    name: string;
 }
 
 /** Full training-plan-template detail including all weeks, days, sessions, workouts, and exercises. Used by the detail GET and by PUT's response. */
@@ -28183,13 +27965,15 @@ export interface TrainingPlanTemplateDetailDto {
     /** Optional free-text description. */
     description?: string | undefined;
     /** Primary fitness goal this template targets. */
-    goal?: PrimaryGoal | undefined;
+    goal?: TrainingTemplateGoal | undefined;
     /** Difficulty level this template targets. */
     difficulty?: ExerciseDifficulty | undefined;
     /** All weeks in the template with their days, sessions, workouts, and exercises. */
     weeks?: TrainingTemplateWeek[];
     /** Number of weeks, server-computed from Weeks. */
     weekCount?: number;
+    /** Weekdays (1 = Monday … 7 = Sunday) the template trains on; empty when never set. */
+    trainingDays?: number[];
     /** Who can read this entry besides its owner. */
     visibility?: LibraryVisibility;
     /** True when the authenticated caller is the trainer who owns this template. */
@@ -28200,10 +27984,16 @@ export interface TrainingPlanTemplateDetailDto {
     dateCreated?: string;
     /** When the template was last updated. */
     dateUpdated?: string | undefined;
+    /** Distinct clients the caller currently has on plans built from this template (Draft or
+Active); same meaning as on the list summary. */
+    usedByClientCount?: number;
+    /** Main muscles per exercise (exercise external id to muscle groups) for every distinct
+exercise in the week tree; exercises that no longer exist are absent. */
+    exerciseBodyParts?: { [key: string]: MuscleGroup[]; };
 }
 
-/** Primary fitness or health goal selected during onboarding. */
-export enum PrimaryGoal {
+/** Goal a training plan template targets. Superset of PrimaryGoal by name; the trailing three values exist only on templates. */
+export enum TrainingTemplateGoal {
     LoseFat = "LoseFat",
     GainMuscle = "GainMuscle",
     Recomposition = "Recomposition",
@@ -28211,6 +28001,9 @@ export enum PrimaryGoal {
     Health = "Health",
     Maintain = "Maintain",
     Performance = "Performance",
+    Strength = "Strength",
+    Endurance = "Endurance",
+    Mobility = "Mobility",
 }
 
 /** A single week within a TrainingPlanTemplate. Slim compared to TrainingWeek — no Status or DatePublished, both meaningless outside a client plan. Everything below the week — TrainingDay, TrainingSession, TrainingWorkout, SessionExercise, ExerciseSet — is reused unchanged from the client-plan shape, so copying either direction (template ↔ plan) is a straight clone of the same types. */
@@ -28247,6 +28040,9 @@ workouts inherit when their own Format is null. Null means Standard. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** ExternalId of the library session this one was copied from.
+Informational only: never checked on write, and deleting or privatising the library session leaves it. */
+    sourceSessionTemplateId?: string | undefined;
     /** Workouts in this session. Each workout contains its own exercises. Every document is
 created directly in this shape — there is no production data predating the workouts
 model, so no migration or read-time backfill from a legacy flat exercises field
@@ -28294,9 +28090,12 @@ export interface UpdateTrainingPlanTemplateRequest {
     /** Updated free-text description. */
     description?: string | undefined;
     /** Updated primary fitness goal. */
-    goal?: PrimaryGoal | undefined;
+    goal?: TrainingTemplateGoal | undefined;
     /** Updated difficulty level. */
     difficulty?: ExerciseDifficulty | undefined;
+    /** Updated weekdays (1 = Monday … 7 = Sunday) the template trains on. Each 1-7, no duplicates;
+omitted or empty clears them. */
+    trainingDays?: number[] | undefined;
     /** Full week structure to persist. Replaces all existing weeks, days, sessions, workouts,
 and exercises. */
     weeks: TrainingPlanTemplateWeekRequest[];
@@ -28337,6 +28136,8 @@ Workouts inherit this when their own Format is null. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** Id of the library session this one was copied from. Informational; not checked. */
+    sourceSessionTemplateId?: string | undefined;
     /** Ordered workouts in this session. Each workout contains its own exercises. */
     workouts?: TemplateWorkoutRequest[];
     /** Standalone exercises directly on this session — not grouped under any workout.
@@ -28429,11 +28230,19 @@ export interface TrainingPlanTemplateSummaryDto {
     /** Optional free-text description. */
     description?: string | undefined;
     /** Primary fitness goal this template targets. */
-    goal?: PrimaryGoal | undefined;
+    goal?: TrainingTemplateGoal | undefined;
     /** Difficulty level this template targets. */
     difficulty?: ExerciseDifficulty | undefined;
     /** Number of weeks, server-computed from the template's week tree. */
     weekCount?: number;
+    /** Weekdays (1 = Monday … 7 = Sunday) the template trains on; empty when never set. */
+    trainingDays?: number[];
+    /** Training days per week, server-computed (see DaysPerWeek). */
+    daysPerWeek?: number;
+    /** Rounded mean estimated minutes per session across the template; null when it has no sessions. */
+    avgSessionMinutes?: number | undefined;
+    /** Distinct clients the caller currently has on Draft or Active plans built from this template. */
+    usedByClientCount?: number;
     /** Who can read this entry besides its owner. */
     visibility?: LibraryVisibility;
     /** True when the authenticated caller is the trainer who owns this template. */
@@ -28448,6 +28257,20 @@ export interface TrainingPlanTemplateSummaryDto {
 
 /** Request to search training plan templates with optional filters and pagination. */
 export interface SearchTrainingPlanTemplatesRequest {
+}
+
+/** Fixed length buckets (in weeks) of the plan template library's Length filter. They do not overlap. */
+export enum TrainingTemplateLengthRange {
+    UpTo4 = "UpTo4",
+    From5To8 = "From5To8",
+    From9To12 = "From9To12",
+    Over12 = "Over12",
+}
+
+/** Whether a plan template is in use, for the plan template library's Usage filter. */
+export enum TrainingTemplateUsage {
+    InUse = "InUse",
+    NotInUse = "NotInUse",
 }
 
 /** Response describing the new client plan created by instantiating a template. */
@@ -28499,7 +28322,7 @@ export interface CreateTrainingPlanTemplateRequest {
     /** Optional free-text description. */
     description?: string | undefined;
     /** Optional primary fitness goal this template targets. */
-    goal?: PrimaryGoal | undefined;
+    goal?: TrainingTemplateGoal | undefined;
     /** Optional difficulty level this template targets. */
     difficulty?: ExerciseDifficulty | undefined;
     /** A materialisation instruction for the empty-weeks path: creates this many weeks, each
@@ -28509,6 +28332,8 @@ always server-computed from the resulting week tree. */
     weekCount?: number | undefined;
     /** A full week tree to persist directly. Mutually exclusive with WeekCount. */
     weeks?: TrainingPlanTemplateWeekRequest[] | undefined;
+    /** Optional weekdays (1 = Monday … 7 = Sunday) the template trains on. Each 1-7, no duplicates. */
+    trainingDays?: number[] | undefined;
     /** Who can read this entry besides the caller. Defaults to Private. */
     visibility?: LibraryVisibility;
 }
@@ -28780,6 +28605,8 @@ Workouts inherit this when their own Format is null. */
     format?: WorkoutFormat | undefined;
     /** Session-level format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** Id of the library session this one was copied from. Informational; not checked. */
+    sourceSessionTemplateId?: string | undefined;
     /** Ordered workouts in this session. Each workout contains its own exercises. */
     workouts?: UpdateTrainingWorkoutRequest[];
     /** Standalone exercises directly on this session — not grouped under any workout.
@@ -28849,6 +28676,17 @@ export interface UpdateExerciseSetRequest {
     distanceMeters?: number | undefined;
     /** Rest time after this set in seconds. */
     restSeconds?: number | undefined;
+}
+
+/** Primary fitness or health goal selected during onboarding. */
+export enum PrimaryGoal {
+    LoseFat = "LoseFat",
+    GainMuscle = "GainMuscle",
+    Recomposition = "Recomposition",
+    Fitness = "Fitness",
+    Health = "Health",
+    Maintain = "Maintain",
+    Performance = "Performance",
 }
 
 /** Request to acquire an Editing lock on a published training session. */
@@ -30697,6 +30535,8 @@ persist every nested workout exercise a second time, compounding on each save. *
     exerciseCopies?: SessionExerciseCopyDto[];
     /** Flags telling the owner an exercise or workout change needs a look. Owner only; empty otherwise. */
     attention?: SessionAttentionDto[];
+    /** Number of the caller's plan templates and client plans that use this session; 0 when unused. */
+    usedInPlanCount?: number;
     /** When the template was created. */
     dateCreated?: string;
     /** When the template was last updated. */
@@ -30865,6 +30705,8 @@ export interface SessionTemplateSummaryDto {
     attention?: SessionAttentionDto[];
     /** Exercise snapshots this template keeps after their owner made the exercise private. Owner only; empty otherwise. */
     exerciseCopies?: SessionExerciseCopyDto[];
+    /** Number of the caller's plan templates and client plans that use this session; 0 when unused. */
+    usedInPlanCount?: number;
     /** Optimistic concurrency version, needed to delete or update the template. */
     version?: number;
     /** When the template was created. */
@@ -30900,6 +30742,14 @@ export enum SessionOwnerTab {
     All = "All",
     Mine = "Mine",
     Public = "Public",
+}
+
+/** Fixed duration buckets of the session library's Time filter. They do not overlap. */
+export enum SessionDurationRange {
+    UpTo30 = "UpTo30",
+    From31To45 = "From31To45",
+    From46To60 = "From46To60",
+    Over60 = "Over60",
 }
 
 /** Request model for saving a session template from an existing training plan session. */
@@ -31390,18 +31240,6 @@ export enum Allergen {
     Sulphites = "Sulphites",
     Lupin = "Lupin",
     Molluscs = "Molluscs",
-}
-
-/** A single coach tag, as returned by the food-tags slice and embedded as a chip on food and recipe summaries. */
-export interface FoodTagDto {
-    /** Public identifier of the tag. */
-    tagId?: string;
-    /** Tag label. */
-    name?: string;
-    /** Optional free-text description. */
-    description?: string | undefined;
-    /** Display color as a lowercase 6-digit hex string, e.g. "#3b82f6". */
-    colorHex?: string;
 }
 
 /** Request model for updating an existing recipe. */
@@ -32741,6 +32579,12 @@ nutritionists' usage is never counted. */
 export interface SearchNutritionPlanTemplatesRequest {
 }
 
+/** Whether a nutrition plan template is in use, for the plan template library's Usage filter. */
+export enum NutritionTemplateUsage {
+    InUse = "InUse",
+    NotInUse = "NotInUse",
+}
+
 /** Response describing the new client plan created by instantiating a template. */
 export interface InstantiateNutritionPlanTemplateResponse {
     /** The newly created plan's public identifier. */
@@ -34025,7 +33869,7 @@ export interface ExerciseSummary {
     /** Optimistic concurrency version. Clients must echo this back on update/delete. */
     version?: number;
     /** The caller's own training tags on this exercise, ordered by name. Never another coach's tags. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
 }
 
 /** Controls who can see an exercise. */
@@ -34063,7 +33907,7 @@ export interface UpdateExerciseRequest {
     instructionSteps: string[];
     /** Mine or Shared. System is reserved for the admin-only caller, who is always stored as System. */
     visibility?: ExerciseVisibility;
-    /** Full replace; null removes the video. An https YouTube link, or this exercise's own uploaded video blob. */
+    /** Full replace; null removes the video. An https YouTube link. */
     videoUrl?: string | undefined;
     /** Full replace; null removes the picture. Must be this exercise's own uploaded image blob. */
     thumbnailUrl?: string | undefined;
@@ -34161,7 +34005,7 @@ export interface ExerciseDetail {
     /** Optimistic concurrency version. Clients must echo this back on update/delete. */
     version?: number;
     /** The caller's own training tags on this exercise, ordered by name. Never another coach's tags. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
 }
 
 /** Request model for retrieving a single exercise. */
@@ -34188,13 +34032,13 @@ export interface GetCustomExercisesRequest {
 export interface GenerateUploadUrlResponse {
     /** The pre-signed URL the client should PUT the file to. */
     uploadUrl?: string;
-    /** The URL the file will have after upload; send it as VideoUrl or ThumbnailUrl on the exercise update. */
+    /** The URL the file will have after upload; send it as ThumbnailUrl on the exercise update. */
     blobUrl?: string;
 }
 
-/** Request model for generating a video upload URL. */
+/** Request model for generating a picture upload URL. */
 export interface GenerateUploadUrlRequest {
-    /** Content type of the file: video/mp4, video/webm, video/quicktime, image/jpeg, image/png or image/webp. */
+    /** Content type of the picture: image/jpeg, image/png or image/webp. */
     contentType?: string;
 }
 

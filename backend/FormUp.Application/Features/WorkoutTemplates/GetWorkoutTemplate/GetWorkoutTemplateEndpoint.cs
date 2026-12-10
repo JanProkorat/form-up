@@ -59,7 +59,7 @@ public class GetWorkoutTemplateEndpoint(IMongoContext mongo)
             return;
         }
 
-        var tags = (await TrainingTagLookup.GetTagsByWorkoutIdAsync(mongo, trainerId, [template.ExternalId], ct))
+        var tags = (await FoodTagLookup.GetTagsByWorkoutIdAsync(mongo, trainerId, [template.ExternalId], ct))
             .GetValueOrDefault(template.ExternalId);
 
         await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template, trainerId, tags), ct);

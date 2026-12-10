@@ -8,8 +8,8 @@ using FluentAssertions;
 namespace FormUp.Tests.Endpoints.Foods;
 
 /// <summary>
-/// A coach whose plan lacks ingredients cannot manage their own food library or tags; searching and reading foods
-/// stays open.
+/// A coach whose plan lacks ingredients cannot manage their own food library or assign tags to foods; searching and
+/// reading foods, and managing the tags themselves, stays open.
 /// </summary>
 [Collection(TestCollection.Name)]
 public class FoodsEntitlementTests(FitnessApiFactory factory)
@@ -34,8 +34,8 @@ public class FoodsEntitlementTests(FitnessApiFactory factory)
         {
             ["GET /foods/custom"] = await coach.Http.GetAsync("/foods/custom", Ct),
             ["DELETE /foods/{id}"] = await coach.Http.DeleteAsync($"/foods/{foodId}", Ct),
-            ["GET /trainer/food-tags"] = await coach.Http.GetAsync("/trainer/food-tags", Ct),
-            ["POST /trainer/food-tags"] = await coach.Http.PostAsJsonAsync("/trainer/food-tags", new { Name = "Gate tag", ColorHex = "#aabbcc" }, Ct),
+            ["PUT /trainer/foods/{id}/tags"] = await coach.Http.PutAsJsonAsync(
+                $"/trainer/foods/{foodId}/tags", new { TagIds = Array.Empty<Guid>() }, Ct),
             ["DELETE /foods/{id}/image"] = await coach.Http.DeleteAsync($"/foods/{foodId}/image", Ct),
         };
 
@@ -44,6 +44,19 @@ public class FoodsEntitlementTests(FitnessApiFactory factory)
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden, call);
             (await response.Content.ReadAsStringAsync(Ct)).Should().Contain(ErrorCodes.SubscriptionRequired, call);
         }
+    }
+
+    [Fact]
+    public async Task FoodTagListAndCreate_PlanWithoutIngredients_StayOpen()
+    {
+        var coach = await NutritionistAsync(canUseIngredients: false);
+
+        var list = await coach.Http.GetAsync("/trainer/food-tags", Ct);
+        var create = await coach.Http.PostAsJsonAsync(
+            "/trainer/food-tags", new { Name = $"Open tag {Guid.NewGuid():N}", ColorHex = "#aabbcc" }, Ct);
+
+        list.StatusCode.Should().Be(HttpStatusCode.OK);
+        create.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
     [Fact]

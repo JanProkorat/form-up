@@ -31,7 +31,6 @@ import {
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
 import { Button } from '@/components/ui/button';
-import { useTrainingTags, useCreateTrainingTag } from '@/hooks/useTrainingTagsQueries';
 import { useUnsavedChangesBlocker } from '@/hooks/useUnsavedChangesBlocker';
 import { useSaveWorkoutExerciseCopy } from '@/hooks/useExercisesQueries';
 import { useDismissWorkoutAttention, useReplaceWorkoutTags, useUpdateWorkout } from '@/hooks/useWorkoutsQueries';
@@ -208,11 +207,7 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
   const copies: CopyControl = { copyIds, saveBlocked: dirty, savingCopyId, onSave: saveCopyAsMine };
 
   // --- Tags: their own endpoint, saved on each change, and allowed on another trainer's workout. ---
-  const allTags = useTrainingTags();
-  const createTag = useCreateTrainingTag();
   const replaceTags = useReplaceWorkoutTags();
-  // The API sends JSON null for an unset list despite the generated type.
-  const selectedTagIds = (workout.tags ?? []).map((tag) => tag.id ?? '').filter(Boolean);
 
   function changeTags(ids: string[]) {
     if (ids.length > MAX_TAGS) {
@@ -222,26 +217,10 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
   }
 
   const tags: TagsControl = {
-    options: allTags.data ?? [],
-    selectedIds: selectedTagIds,
-    isCreating: createTag.isPending,
-    onChange: changeTags,
-    onCreate: async (name) => {
-      try {
-        const tag = await createTag.mutateAsync(name);
-        if (tag.id) {
-          changeTags([...selectedTagIds, tag.id]);
-        }
-      } catch (error) {
-        if (getErrorCode(error) === 'TRAINING_TAG_NAME_ALREADY_EXISTS') {
-          const existing = (allTags.data ?? []).find((tag) => tag.name?.trim().toLowerCase() === name.toLowerCase());
-          if (existing?.id && !selectedTagIds.includes(existing.id)) {
-            changeTags([...selectedTagIds, existing.id]);
-          }
-        }
-        showApiError(error, 'workoutsPage.editor.tags.createFailed');
-      }
-    },
+    // The API sends JSON null for an unset list despite the generated type.
+    assigned: workout.tags ?? [],
+    isReplacing: replaceTags.isPending,
+    onReplace: changeTags,
   };
 
   const sideTabs: EditorSideTabDef<SideTab>[] = [

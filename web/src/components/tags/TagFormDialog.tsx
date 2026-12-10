@@ -86,12 +86,6 @@ export interface TagFormDialogDeleteLabels {
   cancelLabel: string;
 }
 
-/** The strings the name-only variant renders; colour and description copy is not needed. */
-export type TagFormDialogNameLabels = Pick<
-  TagFormDialogLabels,
-  'title' | 'description' | 'nameLabel' | 'namePlaceholder' | 'submitLabel' | 'savingLabel' | 'cancelLabel' | 'nameRequiredError'
->;
-
 interface BaseProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -108,17 +102,10 @@ interface BaseProps {
   onDelete?: () => void;
   isDeleting?: boolean;
   deleteLabels?: TagFormDialogDeleteLabels;
+  labels: TagFormDialogLabels;
 }
 
-type Props = BaseProps &
-  (
-    | {
-        /** `full` (default) shows colour, description and preview; `name` asks for the name only. */
-        fields?: 'full';
-        labels: TagFormDialogLabels;
-      }
-    | { fields: 'name'; labels: TagFormDialogNameLabels }
-  );
+type Props = BaseProps;
 
 /**
  * Generalised tag create/edit modal — 8 color presets, live preview,
@@ -135,20 +122,16 @@ export default function TagFormDialog({
   isPending,
   onSubmit,
   labels,
-  fields = 'full',
   onCloseAutoFocus,
   onDelete,
   isDeleting,
   deleteLabels,
 }: Props) {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-  const nameOnly = fields === 'name';
-  // Only read when `fields` is 'full', where the props union guarantees every label is present.
-  const fullLabels = labels as TagFormDialogLabels;
   const showDelete = mode === 'edit' && Boolean(onDelete) && Boolean(deleteLabels);
   const schema = z.object({
     name: z.string().min(1, labels.nameRequiredError).max(50),
-    colorHex: z.string().regex(HEX_PATTERN, fullLabels.colorInvalidError),
+    colorHex: z.string().regex(HEX_PATTERN, labels.colorInvalidError),
     description: z.string().max(200),
   });
 
@@ -237,59 +220,55 @@ export default function TagFormDialog({
             />
             {errors.name && <p className="text-meta text-destructive">{errors.name.message}</p>}
           </div>
-          {!nameOnly && (
-            <>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="tag-description">{fullLabels.descriptionLabel}</Label>
-              <Textarea
-                id="tag-description"
-                placeholder={fullLabels.descriptionPlaceholder}
-                {...register('description')}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label id="tag-color-label">{fullLabels.colorLabel}</Label>
-              <RadioGroupPrimitive.Root
-                value={selectedPresetHex ?? ''}
-                onValueChange={(value) =>
-                  setValue('colorHex', value.toUpperCase(), { shouldValidate: true, shouldTouch: true })
-                }
-                orientation="horizontal"
-                aria-labelledby="tag-color-label"
-                className="flex items-center gap-2"
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="tag-description">{labels.descriptionLabel}</Label>
+            <Textarea
+              id="tag-description"
+              placeholder={labels.descriptionPlaceholder}
+              {...register('description')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label id="tag-color-label">{labels.colorLabel}</Label>
+            <RadioGroupPrimitive.Root
+              value={selectedPresetHex ?? ''}
+              onValueChange={(value) =>
+                setValue('colorHex', value.toUpperCase(), { shouldValidate: true, shouldTouch: true })
+              }
+              orientation="horizontal"
+              aria-labelledby="tag-color-label"
+              className="flex items-center gap-2"
+            >
+              {TAG_COLOR_PRESETS.map((preset) => (
+                <RadioGroupPrimitive.Item
+                  key={preset.hex}
+                  value={preset.hex}
+                  aria-label={labels.colorPresetLabels[preset.labelKey]}
+                  className="size-swatch shrink-0 cursor-pointer rounded-full border-2 border-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=checked]:border-foreground"
+                  style={{ backgroundColor: preset.hex }}
+                />
+              ))}
+            </RadioGroupPrimitive.Root>
+            <Input
+              id="tag-color"
+              aria-label={labels.colorLabel}
+              aria-invalid={!!errors.colorHex}
+              {...register('colorHex')}
+            />
+            {errors.colorHex && <p className="text-meta text-destructive">{errors.colorHex.message}</p>}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{labels.previewLabel}</Label>
+            <div className="rounded-md border border-border bg-muted p-3">
+              <span
+                className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-caption font-medium"
+                style={{ backgroundColor: `${lastValidColor}1a`, color: lastValidColor }}
               >
-                {TAG_COLOR_PRESETS.map((preset) => (
-                  <RadioGroupPrimitive.Item
-                    key={preset.hex}
-                    value={preset.hex}
-                    aria-label={fullLabels.colorPresetLabels[preset.labelKey]}
-                    className="size-swatch shrink-0 cursor-pointer rounded-full border-2 border-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=checked]:border-foreground"
-                    style={{ backgroundColor: preset.hex }}
-                  />
-                ))}
-              </RadioGroupPrimitive.Root>
-              <Input
-                id="tag-color"
-                aria-label={fullLabels.colorLabel}
-                aria-invalid={!!errors.colorHex}
-                {...register('colorHex')}
-              />
-              {errors.colorHex && <p className="text-meta text-destructive">{errors.colorHex.message}</p>}
+                <TagIcon className="size-3 shrink-0" aria-hidden="true" />
+                {labels.previewSampleName}
+              </span>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>{fullLabels.previewLabel}</Label>
-              <div className="rounded-md border border-border bg-muted p-3">
-                <span
-                  className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-caption font-medium"
-                  style={{ backgroundColor: `${lastValidColor}1a`, color: lastValidColor }}
-                >
-                  <TagIcon className="size-3 shrink-0" aria-hidden="true" />
-                  {fullLabels.previewSampleName}
-                </span>
-              </div>
-            </div>
-            </>
-          )}
+          </div>
           <DialogFooter className={showDelete ? 'sm:justify-between' : undefined}>
             {showDelete && (
               <Button

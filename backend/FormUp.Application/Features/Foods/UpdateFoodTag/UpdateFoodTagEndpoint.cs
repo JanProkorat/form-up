@@ -12,26 +12,26 @@ using MongoDB.Driver;
 namespace FormUp.Application.Features.Foods.UpdateFoodTag;
 
 /// <summary>
-/// Updates a food tag's name, description, and color. Only the owning nutritionist may update.
+/// Updates a food tag's name, description, and color. Only the owning coach may update.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
-[RemovedCoachRole(AppRoles.Nutritionist, RemovedCoachRoleMode.Refuse)]
+[RemovedCoachRole(RemovedCoachRoleMode.Refuse)]
 public class UpdateFoodTagEndpoint(IMongoContext mongo) : Endpoint<UpdateFoodTagRequest, FoodTagDto>
 {
     /// <inheritdoc />
     public override void Configure()
     {
         Put("/trainer/food-tags/{TagId}");
-        Roles(AppRoles.Nutritionist);
+        Roles(AppRoles.Trainer, AppRoles.Nutritionist);
         Summary(s =>
         {
             s.Summary = "Update a food tag";
             s.Description = "Renames, recolors, or redescribes a tag. Only the owning nutritionist may update.";
-            s.Responses[StatusCodes.Status200OK] = "Tag updated";
-            s.Responses[StatusCodes.Status400BadRequest] = "Invalid request body";
-            s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status404NotFound] = "Tag not found, or owned by a different nutritionist";
-            s.Responses[StatusCodes.Status409Conflict] = "A different tag with this Name already exists for the caller";
+            s.Response<FoodTagDto>(StatusCodes.Status200OK, "Tag updated");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request body");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response(StatusCodes.Status404NotFound, "Tag not found, or owned by a different coach");
+            s.Response(StatusCodes.Status409Conflict, "A different tag with this Name already exists for the caller");
         });
     }
 
@@ -48,14 +48,7 @@ public class UpdateFoodTagEndpoint(IMongoContext mongo) : Endpoint<UpdateFoodTag
 
         var ownerUserId = Guid.Parse(userId);
 
-        if (await this.RespondIfCoachFeatureNotEntitledAsync(
-                ownerUserId, entitlements => entitlements.CanUseIngredients,
-                "The current subscription does not include ingredients.", ct))
-        {
-            return;
-        }
-
-        // Single owner-filtered query — a tag owned by a different nutritionist is
+        // Single owner-filtered query — a tag owned by a different coach is
         // indistinguishable from one that does not exist at all.
         var tag = await mongo.FoodTags
             .Find(t => t.ExternalId == req.TagId && t.OwnerUserId == ownerUserId)

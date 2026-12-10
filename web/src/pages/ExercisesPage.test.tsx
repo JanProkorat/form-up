@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import type { CreateFoodTagRequest } from '@/api/generated';
 import ExercisesPage from '@/pages/ExercisesPage';
 import { BENCH, TAG_COMPOUND, TAG_REHAB, serveExercisesApi } from '@/test/exercises';
 import { HttpResponse, apiUrl, http, problem } from '@/test/msw/handlers';
@@ -109,12 +110,12 @@ describe('ExercisesPage', () => {
 
   it('creates a tag from the Tags filter, reopens the filter and leaves the new tag unselected', async () => {
     const api = serveExercisesApi();
-    const created: string[] = [];
+    const created: CreateFoodTagRequest[] = [];
     server.use(
-      http.post(apiUrl('/trainer/training-tags'), async ({ request }) => {
-        const { name } = (await request.json()) as { name: string };
-        created.push(name);
-        return HttpResponse.json({ id: 'a0000000-0000-4000-8000-0000000000aa', name }, { status: 201 });
+      http.post(apiUrl('/trainer/food-tags'), async ({ request }) => {
+        const body = (await request.json()) as CreateFoodTagRequest;
+        created.push(body);
+        return HttpResponse.json({ tagId: 'a0000000-0000-4000-8000-0000000000aa', ...body }, { status: 201 });
       }),
     );
     const { user } = renderWithProviders(<ExercisesPage />, trainer);
@@ -123,37 +124,38 @@ describe('ExercisesPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Tags' }));
     await user.click(await screen.findByRole('button', { name: 'Create tag' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByRole('textbox'), 'Warm-up');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Warm-up');
+    await user.click(within(dialog).getByRole('radio', { name: 'Green' }));
     await user.click(within(dialog).getByRole('button', { name: 'Create tag' }));
 
-    await waitFor(() => expect(created).toEqual(['Warm-up']));
+    await waitFor(() => expect(created).toEqual([{ name: 'Warm-up', colorHex: '#10B981' }]));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Create a new tag' })).not.toBeInTheDocument());
     expect(await screen.findByRole('checkbox', { name: 'Compound' })).toBeInTheDocument();
     expect(lastSearch(api).searchParams.getAll('tagIds')).toEqual([]);
     expect(screen.getByRole('button', { name: 'Tags' })).toBeInTheDocument();
   });
 
-  it('answers a duplicate tag name with an error toast, closes the dialog and reopens the filter', async () => {
-    serveExercisesApi();
+  it('answers a duplicate tag name with an error toast and keeps the dialog open and the filter as it was', async () => {
+    const api = serveExercisesApi();
     useToastStore.setState({ toasts: [] });
-    server.use(http.post(apiUrl('/trainer/training-tags'), () => problem(409, 'TRAINING_TAG_NAME_ALREADY_EXISTS')));
+    server.use(http.post(apiUrl('/trainer/food-tags'), () => problem(409, 'FOOD_TAG_NAME_ALREADY_EXISTS')));
     const { user } = renderWithProviders(<ExercisesPage />, {
       ...trainer,
-      initialEntries: [`/exercises?tags=${TAG_REHAB.id}`],
+      initialEntries: [`/exercises?tags=${TAG_REHAB.tagId}`],
     });
 
     await screen.findByText('Bench press');
     await user.click(await screen.findByRole('button', { name: 'Tags1' }));
     await user.click(await screen.findByRole('button', { name: 'Create tag' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByRole('textbox'), 'Rehab');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Rehab');
     await user.click(within(dialog).getByRole('button', { name: 'Create tag' }));
 
     await waitFor(() =>
-      expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual(['You already have a tag with that name.']),
+      expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual(['A tag with this name already exists.']),
     );
-    expect(await screen.findByRole('checkbox', { name: 'Rehab' })).toBeChecked();
-    expect(screen.queryByRole('dialog', { name: 'Create a new tag' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Create a new tag' })).toBeInTheDocument();
+    expect(lastSearch(api).searchParams.getAll('tagIds')).toEqual([TAG_REHAB.tagId]);
   });
 
   it('sends the selected tags as repeated tagIds parameters', async () => {
@@ -165,8 +167,8 @@ describe('ExercisesPage', () => {
     await user.click(await screen.findByRole('checkbox', { name: 'Compound' }));
     await user.click(await screen.findByRole('checkbox', { name: 'Rehab' }));
 
-    await waitFor(() => expect(lastSearch(api).searchParams.getAll('tagIds')).toEqual([TAG_COMPOUND.id, TAG_REHAB.id]));
-    expect(lastSearch(api).search).toContain(`tagIds=${TAG_COMPOUND.id}&tagIds=${TAG_REHAB.id}`);
+    await waitFor(() => expect(lastSearch(api).searchParams.getAll('tagIds')).toEqual([TAG_COMPOUND.tagId, TAG_REHAB.tagId]));
+    expect(lastSearch(api).search).toContain(`tagIds=${TAG_COMPOUND.tagId}&tagIds=${TAG_REHAB.tagId}`);
     expect(lastSearch(api).searchParams.get('page')).toBe('1');
   });
 
@@ -237,9 +239,9 @@ describe('ExercisesPage', () => {
     expect(await screen.findByDisplayValue('Bench press')).toBeInTheDocument();
   });
 
-  it('never requests the training tags for a caller without the Trainer role', async () => {
+  it('never requests the tags for a caller without the Trainer role', async () => {
     const api = serveExercisesApi({ coachRoles: ['Nutritionist'] });
-    renderWithProviders(<ExercisesPage />, { auth: { roles: ['Nutritionist'] }, initialEntries: [`/exercises?tags=${TAG_COMPOUND.id}`] });
+    renderWithProviders(<ExercisesPage />, { auth: { roles: ['Nutritionist'] }, initialEntries: [`/exercises?tags=${TAG_COMPOUND.tagId}`] });
 
     await screen.findByText('Bench press');
     expect(api.tagRequests()).toBe(0);

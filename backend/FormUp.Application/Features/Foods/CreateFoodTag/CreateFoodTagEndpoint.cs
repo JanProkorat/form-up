@@ -15,22 +15,22 @@ namespace FormUp.Application.Features.Foods.CreateFoodTag;
 /// Creates a new food tag owned by the calling nutritionist.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
-[RemovedCoachRole(AppRoles.Nutritionist, RemovedCoachRoleMode.Refuse)]
+[RemovedCoachRole(RemovedCoachRoleMode.Refuse)]
 public class CreateFoodTagEndpoint(IMongoContext mongo) : Endpoint<CreateFoodTagRequest, FoodTagDto>
 {
     /// <inheritdoc />
     public override void Configure()
     {
         Post("/trainer/food-tags");
-        Roles(AppRoles.Nutritionist);
+        Roles(AppRoles.Trainer, AppRoles.Nutritionist);
         Summary(s =>
         {
             s.Summary = "Create a food tag";
-            s.Description = "Creates a new food tag owned by the calling nutritionist.";
+            s.Description = "Creates a new food tag owned by the calling coach.";
             s.Response<FoodTagDto>(StatusCodes.Status201Created, "Tag created");
-            s.Responses[StatusCodes.Status400BadRequest] = "Invalid request body";
-            s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status409Conflict] = "A tag with this Name already exists for the caller";
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request body");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response(StatusCodes.Status409Conflict, "A tag with this Name already exists for the caller");
         });
     }
 
@@ -42,13 +42,6 @@ public class CreateFoodTagEndpoint(IMongoContext mongo) : Endpoint<CreateFoodTag
         if (userId is null)
         {
             await Send.UnauthorizedAsync(ct);
-            return;
-        }
-
-        if (await this.RespondIfCoachFeatureNotEntitledAsync(
-                Guid.Parse(userId), entitlements => entitlements.CanUseIngredients,
-                "The current subscription does not include ingredients.", ct))
-        {
             return;
         }
 

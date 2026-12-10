@@ -17,7 +17,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { MAX_TAG_FILTER } from '@/hooks/useExerciseListParams';
-import { useTrainingTags } from '@/hooks/useTrainingTagsQueries';
 import { useViewMode } from '@/hooks/useViewMode';
 import { useWorkoutListParams } from '@/hooks/useWorkoutListParams';
 import { useDeleteWorkout, useWorkoutTabCounts, useWorkouts } from '@/hooks/useWorkoutsQueries';
@@ -59,7 +58,6 @@ export default function WorkoutsPage() {
     }
   });
 
-  const tagsQuery = useTrainingTags();
   const workoutsQuery = useWorkouts(filters);
   const deleteMutation = useDeleteWorkout();
 
@@ -151,8 +149,6 @@ export default function WorkoutsPage() {
         onFormatChange={setFormat}
         onEquipmentChange={setEquipment}
         onTagIdsChange={setTags}
-        tags={tagsQuery.data ?? []}
-        tagsPending={tagsQuery.isPending}
         maxTags={MAX_TAG_FILTER}
         viewMode={viewMode}
         onViewModeChange={setViewMode}

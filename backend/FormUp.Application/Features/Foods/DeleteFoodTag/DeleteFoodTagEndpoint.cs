@@ -15,22 +15,22 @@ namespace FormUp.Application.Features.Foods.DeleteFoodTag;
 /// nutritionist may delete.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
-[RemovedCoachRole(AppRoles.Nutritionist, RemovedCoachRoleMode.Refuse)]
+[RemovedCoachRole(RemovedCoachRoleMode.Refuse)]
 public class DeleteFoodTagEndpoint(IMongoContext mongo) : Endpoint<DeleteFoodTagRequest>
 {
     /// <inheritdoc />
     public override void Configure()
     {
         Delete("/trainer/food-tags/{TagId}");
-        Roles(AppRoles.Nutritionist);
+        Roles(AppRoles.Trainer, AppRoles.Nutritionist);
         Summary(s =>
         {
             s.Summary = "Delete a food tag";
             s.Description = "Permanently deletes a food tag and removes it from every assignment "
                 + "that references it. Only the owning nutritionist may delete.";
-            s.Responses[StatusCodes.Status204NoContent] = "Tag deleted";
-            s.Responses[StatusCodes.Status401Unauthorized] = "Missing or invalid credentials";
-            s.Responses[StatusCodes.Status404NotFound] = "Tag not found, or owned by a different nutritionist";
+            s.Response(StatusCodes.Status204NoContent, "Tag deleted");
+            s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
+            s.Response(StatusCodes.Status404NotFound, "Tag not found, or owned by a different coach");
         });
     }
 
@@ -47,14 +47,7 @@ public class DeleteFoodTagEndpoint(IMongoContext mongo) : Endpoint<DeleteFoodTag
 
         var ownerUserId = Guid.Parse(userId);
 
-        if (await this.RespondIfCoachFeatureNotEntitledAsync(
-                ownerUserId, entitlements => entitlements.CanUseIngredients,
-                "The current subscription does not include ingredients.", ct))
-        {
-            return;
-        }
-
-        // Single owner-filtered query — a tag owned by a different nutritionist is
+        // Single owner-filtered query — a tag owned by a different coach is
         // indistinguishable from one that does not exist at all.
         var tag = await mongo.FoodTags
             .Find(t => t.ExternalId == req.TagId && t.OwnerUserId == ownerUserId)
@@ -78,10 +71,21 @@ public class DeleteFoodTagEndpoint(IMongoContext mongo) : Endpoint<DeleteFoodTag
             Builders<FoodTagAssignment>.Update.Pull(a => a.TagIds, req.TagId),
             cancellationToken: ct);
 
-        // Tags are shared with recipes, so recipe assignments are cleaned the same way.
+        // Tags are shared with recipes, exercises and workouts, so their assignments are cleaned
+        // the same way.
         await mongo.RecipeTagAssignments.UpdateManyAsync(
             a => a.OwnerUserId == ownerUserId && a.TagIds.Contains(req.TagId),
             Builders<RecipeTagAssignment>.Update.Pull(a => a.TagIds, req.TagId),
+            cancellationToken: ct);
+
+        await mongo.TrainingTagAssignments.UpdateManyAsync(
+            a => a.OwnerUserId == ownerUserId && a.TagIds.Contains(req.TagId),
+            Builders<TrainingTagAssignment>.Update.Pull(a => a.TagIds, req.TagId),
+            cancellationToken: ct);
+
+        await mongo.WorkoutTagAssignments.UpdateManyAsync(
+            a => a.OwnerUserId == ownerUserId && a.TagIds.Contains(req.TagId),
+            Builders<WorkoutTagAssignment>.Update.Pull(a => a.TagIds, req.TagId),
             cancellationToken: ct);
 
         await Send.NoContentAsync(ct);

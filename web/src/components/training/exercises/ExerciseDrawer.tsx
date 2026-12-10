@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useForm, useWatch, type FieldErrors, type FieldPath, type FieldPathValue } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronDown, Loader2, Trash2 } from 'lucide-react';
-import { ExerciseEquipment, MuscleGroup, ExerciseCategory, type PublicWorkoutResolution } from '@/api/generated';
+import {
+  ExerciseEquipment,
+  MuscleGroup,
+  ExerciseCategory,
+  type FoodTagDto,
+  type PublicWorkoutResolution,
+} from '@/api/generated';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -11,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { putFileToBlobStorage } from '@/components/library/pictureUpload';
+import LibraryTagPickerPopover from '@/components/library/LibraryTagPickerPopover';
 import VisibilityToggle from '@/components/library/VisibilityToggle';
 import {
   EMPTY_COVER,
@@ -37,7 +44,6 @@ import {
 } from '@/components/training/exercises/ExerciseDrawerModel';
 import ExerciseMadePrivateDialog from '@/components/training/exercises/ExerciseMadePrivateDialog';
 import ExerciseMediaField from '@/components/training/exercises/ExerciseMediaField';
-import ExerciseTagsSelect from '@/components/training/exercises/ExerciseTagsSelect';
 import InstructionStepsEditor from '@/components/training/exercises/InstructionStepsEditor';
 import MuscleChip from '@/components/training/exercises/MuscleChip';
 import MuscleMultiSelect from '@/components/training/exercises/MuscleMultiSelect';
@@ -47,10 +53,11 @@ import {
   useDeleteExercise,
   useExercise,
   useGenerateExerciseUploadUrl,
+  useReplaceExerciseTags,
   useUpdateExercise,
 } from '@/hooks/useExercisesQueries';
-import { useCreateTrainingTag, useReplaceExerciseTags, useTrainingTags } from '@/hooks/useTrainingTagsQueries';
-import { getErrorCode, showApiError } from '@/lib/api-errors';
+import { useFoodTags } from '@/hooks/useIngredientsQueries';
+import { showApiError } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toast';
 
@@ -116,12 +123,11 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   const tagsEnabled = showTags && hasRole('Trainer');
 
   const detailQuery = useExercise(exerciseId, open);
-  const tagsQuery = useTrainingTags(tagsEnabled && open);
+  const tagsQuery = useFoodTags(tagsEnabled && open);
   const createMutation = useCreateExercise();
   const updateMutation = useUpdateExercise();
   const deleteMutation = useDeleteExercise();
   const uploadUrlMutation = useGenerateExerciseUploadUrl();
-  const createTagMutation = useCreateTrainingTag();
   const replaceTagsMutation = useReplaceExerciseTags();
 
   const form = useForm<ExerciseFormValues>({
@@ -135,6 +141,10 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   const video = useWatch({ control, name: 'video' });
   const cover = useWatch({ control, name: 'cover' });
   const tagIds = useWatch({ control, name: 'tagIds' });
+  // The picked tags as full tags; an id the list has not loaded yet (just created) shows once it does.
+  const assignedTags: FoodTagDto[] = tagIds.map(
+    (tagId) => (tagsQuery.data ?? []).find((tag) => tag.tagId === tagId) ?? { tagId },
+  );
   const visibility = useWatch({ control, name: 'visibility' });
   const equipment = useWatch({ control, name: 'equipment' });
   const mainMuscles = useWatch({ control, name: 'mainMuscles' });
@@ -340,25 +350,6 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
     }
   }
 
-  async function handleCreateTag(name: string) {
-    const selected = getValues('tagIds');
-    try {
-      const tag = await createTagMutation.mutateAsync(name);
-      if (tag.id) {
-        setField('tagIds', [...selected, tag.id]);
-      }
-    } catch (error) {
-      if (getErrorCode(error) === 'TRAINING_TAG_NAME_ALREADY_EXISTS') {
-        const existing = (tagsQuery.data ?? []).find((tag) => tag.name?.trim().toLowerCase() === name.toLowerCase());
-        if (existing?.id && !selected.includes(existing.id)) {
-          setValue('tagIds', [...selected, existing.id], { shouldDirty: true });
-        }
-      }
-      showApiError(error, 'exercisesPage.drawer.errors.tagCreateFailed');
-      setError('tagIds', { type: 'server', message: t('exercisesPage.drawer.errors.tagCreateFailed') });
-    }
-  }
-
   async function handleDelete(resolution?: PublicWorkoutResolution) {
     const state = session.current;
     if (state.id === null) {
@@ -469,14 +460,12 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                     {tagsEnabled && (
                       <div className="flex flex-col gap-1.5">
                         <Label htmlFor="exercise-tags">{t('exercisesPage.drawer.tags.label')}</Label>
-                        <ExerciseTagsSelect
+                        <LibraryTagPickerPopover
                           id="exercise-tags"
-                          tags={tagsQuery.data ?? []}
-                          selectedIds={tagIds}
+                          assignedTags={assignedTags}
                           invalid={Boolean(errors.tagIds)}
-                          isCreating={createTagMutation.isPending}
-                          onChange={(ids) => setField('tagIds', ids)}
-                          onCreate={handleCreateTag}
+                          isReplacing={false}
+                          onReplace={(ids) => setField('tagIds', ids)}
                         />
                       </div>
                     )}

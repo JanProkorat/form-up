@@ -6,10 +6,10 @@ import { postEmptyJson } from '@/api/empty-body';
 import type {
   CreateWorkoutTemplateRequest,
   ExerciseEquipment,
+  FoodTagDto,
   ListWorkoutTemplatesResponse,
   PublicSessionResolution,
   MuscleGroup,
-  TrainingTagDto,
   UpdateWorkoutTemplateRequest,
   WorkoutFormat,
   WorkoutOwnerTab,
@@ -75,7 +75,7 @@ export async function updateWorkout(templateId: string, request: UpdateWorkoutTe
 }
 
 /** Replaces the caller's whole tag set on a workout (at most 20); an empty list clears it. Allowed on any readable workout. */
-export async function replaceWorkoutTags(workoutId: string, tagIds: string[]): Promise<TrainingTagDto[]> {
+export async function replaceWorkoutTags(workoutId: string, tagIds: string[]): Promise<FoodTagDto[]> {
   const response = await apiClient.replaceWorkoutTrainingTagsEndpoint(workoutId, { tagIds });
   return response.tags ?? [];
 }

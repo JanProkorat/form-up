@@ -1,15 +1,4 @@
 {
-  "trainingTags": {
-    "create": {
-      "title": "Neuen Tag erstellen",
-      "description": "Tags helfen Ihnen, Ihre Übungen und Trainings zu gruppieren und zu filtern.",
-      "nameLabel": "Name",
-      "namePlaceholder": "Tag-Namen eingeben",
-      "submit": "Tag erstellen",
-      "nameRequired": "Der Tag-Name ist erforderlich.",
-      "failed": "Der Tag konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
-    }
-  },
   "common": {
     "appName": "Form Up",
     "loading": "Laden...",
@@ -1973,13 +1962,13 @@
       "placeholder": "Tags wählen",
       "createTag": "Tag erstellen",
       "createTitle": "Neuen Tag erstellen",
-      "createDescription": "Tags helfen Ihnen, Ihre Zutaten und Rezepte zu gruppieren und zu filtern.",
+      "createDescription": "Tags helfen Ihnen, Ihre Zutaten, Rezepte, Übungen und Trainings zu gruppieren und zu filtern.",
       "editTitle": "Tag bearbeiten",
       "editDescription": "Benennen Sie diesen Tag um, ändern Sie seine Farbe oder Beschreibung.",
       "editTag": "„{{name}}“ bearbeiten",
       "deleteTag": "Löschen",
       "deleteConfirmTitle": "Tag löschen",
-      "deleteConfirmDescription": "Möchten Sie den Tag „{{name}}“ wirklich löschen? Er wird von allen Zutaten und Rezepten entfernt, denen er zugewiesen ist. Dies kann nicht rückgängig gemacht werden.",
+      "deleteConfirmDescription": "Möchten Sie den Tag „{{name}}“ wirklich löschen? Er wird von allen Zutaten, Rezepten, Übungen und Trainings entfernt, denen er zugewiesen ist. Dies kann nicht rückgängig gemacht werden.",
       "deleteConfirmSubmit": "Löschen",
       "nameLabel": "Name",
       "namePlaceholder": "Tag-Namen eingeben",
@@ -4243,8 +4232,6 @@
     "INVALID_EXERCISE_VIDEO_URL": "Der Videolink muss ein YouTube-Link oder ein zu dieser Übung hochgeladenes Video sein.",
     "INVALID_EXERCISE_THUMBNAIL_URL": "Das Bild muss ein zu dieser Übung hochgeladenes Bild sein.",
     "INVALID_EXERCISE_UPLOAD_CONTENT_TYPE": "Laden Sie ein Video als MP4, WebM oder MOV oder ein Bild als JPEG, PNG oder WebP hoch.",
-    "TRAINING_TAG_NAME_ALREADY_EXISTS": "Sie haben bereits einen Tag mit diesem Namen.",
-    "TRAINING_TAG_NOT_FOUND": "Einer der Tags existiert nicht mehr.",
     "PROFESSIONAL_NOT_FOUND": "Profil des Fachmanns nicht gefunden.",
     "ALREADY_LINKED": "Sie sind bereits mit diesem Fachmann verknüpft.",
     "REQUEST_ALREADY_PENDING": "Eine Anfrage an diesen Fachmann ist bereits ausstehend.",
@@ -4770,8 +4757,6 @@
       "equipment": "Equipment",
       "category": "Kategorie",
       "owner": "Besitzer",
-      "tags": "Tags",
-      "noTags": "Noch keine Tags.",
       "tagsLimit": "Sie können nach höchstens {{max}} Tags filtern."
     },
     "table": {
@@ -4879,10 +4864,7 @@
         "equipmentPlaceholder": "Equipment wählen"
       },
       "tags": {
-        "label": "Meine Tags",
-        "placeholder": "Tags wählen",
-        "empty": "Noch keine Tags. Legen Sie unten den ersten an.",
-        "create": "Tag erstellen"
+        "label": "Meine Tags"
       },
       "body": {
         "section": "Körperpartien",
@@ -4917,7 +4899,6 @@
         "saveFailed": "Die Übung konnte nicht gespeichert werden. Prüfen Sie die markierten Felder und versuchen Sie es erneut.",
         "uploadFailed": "Die Datei konnte nicht hochgeladen werden. Versuchen Sie es erneut.",
         "tagsFailed": "Die Übung wurde gespeichert, Ihre Tags jedoch nicht. Speichern Sie erneut.",
-        "tagCreateFailed": "Der Tag konnte nicht erstellt werden.",
         "deleteFailed": "Die Übung konnte nicht gelöscht werden."
       }
     }
@@ -5410,8 +5391,7 @@
       },
       "tags": {
         "label": "Tags",
-        "saveFailed": "Die Tags konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
-        "createFailed": "Der Tag konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+        "saveFailed": "Die Tags konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut."
       },
       "library": {
         "search": "Übungen suchen…",

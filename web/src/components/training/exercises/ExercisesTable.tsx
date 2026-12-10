@@ -6,6 +6,7 @@ import { FoodSortDirection } from '@/api/food-types';
 import SortableColumnHeader from '@/components/library/SortableColumnHeader';
 import { sortAriaValue } from '@/components/library/sortAria';
 import ListChip from '@/components/library/ListChip';
+import TagPill from '@/components/tags/TagPill';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -221,7 +222,7 @@ export default function ExercisesTable({
                   <TableCell className={CELL_CLASS}>
                     <div className="flex flex-wrap items-center gap-1">
                       {(exercise.tags ?? []).map((tag) => (
-                        <ListChip key={tag.id}>{tag.name}</ListChip>
+                        <TagPill key={tag.tagId} name={tag.name ?? ''} colorHex={tag.colorHex} variant="table" />
                       ))}
                     </div>
                   </TableCell>

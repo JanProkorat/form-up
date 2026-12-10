@@ -1,6 +1,6 @@
 /**
  * Fakes for the exercise drawer tests: a typed exercise detail and the msw handlers for every request the drawer
- * can make (detail, create, update, delete, upload-url, the blob PUT, training tags). Each handle records what
+ * can make (detail, create, update, delete, upload-url, the blob PUT, food tags). Each handle records what
  * was sent; a responder lets one test answer a call with an error.
  */
 import {
@@ -10,22 +10,23 @@ import {
   ExerciseVisibility,
   MuscleGroup,
   type CreateExerciseRequest,
+  type CreateFoodTagRequest,
   type ExerciseDetail,
   type ExerciseSummary,
   type GenerateUploadUrlRequest,
   type GenerateUploadUrlResponse,
   type GetMyCoachRolesResponse,
-  type GetTrainingTagsResponse,
+  type GetFoodTagsResponse,
   type ReplaceExerciseTrainingTagsRequest,
   type ReplaceExerciseTrainingTagsResponse,
-  type TrainingTagDto,
+  type FoodTagDto,
   type UpdateExerciseRequest,
 } from '@/api/generated';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 
-export const TAG_COMPOUND: TrainingTagDto = { id: 'a0000000-0000-4000-8000-000000000001', name: 'Compound' };
-export const TAG_REHAB: TrainingTagDto = { id: 'a0000000-0000-4000-8000-000000000002', name: 'Rehab' };
+export const TAG_COMPOUND: FoodTagDto = { tagId: 'a0000000-0000-4000-8000-000000000001', name: 'Compound', colorHex: '#3b82f6' };
+export const TAG_REHAB: FoodTagDto = { tagId: 'a0000000-0000-4000-8000-000000000002', name: 'Rehab', colorHex: '#10b981' };
 export const NEW_EXERCISE_ID = 'e0000000-0000-4000-8000-0000000000ff';
 export const OWN_EXERCISE_ID = 'e0000000-0000-4000-8000-000000000002';
 
@@ -109,7 +110,7 @@ export function exerciseUsedInWorkouts(workouts?: unknown, sessions?: unknown): 
 interface Options {
   /** The exercise GET /exercises/{id} answers; omit for a new-exercise test. */
   detail?: ExerciseDetail;
-  tags?: TrainingTagDto[];
+  tags?: FoodTagDto[];
   coachRoles?: string[];
   /** Each responder may return a Response to replace the default answer; `call` counts from 1. */
   createResponder?: (call: number) => Response | undefined;
@@ -131,7 +132,7 @@ export interface ExerciseDrawerApi {
   /** Every file PUT to the fake blob storage: its URL and content type. */
   blobPuts: { url: string; contentType: string | null }[];
   tagPuts: { exerciseId: string; body: ReplaceExerciseTrainingTagsRequest }[];
-  tagCreates: { name: string }[];
+  tagCreates: CreateFoodTagRequest[];
   /** Order of the exercise-saving calls, to prove "create, then upload, then update". */
   calls: string[];
 }
@@ -173,8 +174,8 @@ export function serveExerciseDrawerApi({
 
   server.use(
     http.get(apiUrl('/users/me/roles'), () => HttpResponse.json(roles)),
-    http.get(apiUrl('/trainer/training-tags'), () => {
-      const body: GetTrainingTagsResponse = { tags };
+    http.get(apiUrl('/trainer/food-tags'), () => {
+      const body: GetFoodTagsResponse = { tags };
       return HttpResponse.json(body);
     }),
     http.get(apiUrl('/exercises/:exerciseId'), ({ params }) => {
@@ -248,19 +249,24 @@ export function serveExerciseDrawerApi({
       }
       const response: ReplaceExerciseTrainingTagsResponse = {
         exerciseId: String(params.exerciseId),
-        tags: tags.filter((tag) => tag.id && body.tagIds.includes(tag.id)),
+        tags: tags.filter((tag) => tag.tagId && body.tagIds.includes(tag.tagId)),
       };
       return HttpResponse.json(response);
     }),
-    http.post(apiUrl('/trainer/training-tags'), async ({ request }) => {
+    http.post(apiUrl('/trainer/food-tags'), async ({ request }) => {
       tagCreateCalls += 1;
-      const { name } = (await request.json()) as { name: string };
-      api.tagCreates.push({ name });
+      const body = (await request.json()) as CreateFoodTagRequest;
+      api.tagCreates.push(body);
       const custom = tagCreateResponder?.(tagCreateCalls);
       if (custom) {
         return custom;
       }
-      const created: TrainingTagDto = { id: 'a0000000-0000-4000-8000-0000000000aa', name };
+      const created: FoodTagDto = {
+        tagId: 'a0000000-0000-4000-8000-0000000000aa',
+        name: body.name,
+        colorHex: body.colorHex,
+        description: body.description,
+      };
       // The tag list the refetch returns now includes it.
       tags.push(created);
       return HttpResponse.json(created, { status: 201 });

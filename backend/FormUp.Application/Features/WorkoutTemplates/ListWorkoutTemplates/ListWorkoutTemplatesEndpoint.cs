@@ -74,7 +74,7 @@ public class ListWorkoutTemplatesEndpoint(IMongoContext mongo, IApplicationDbCon
 
         var exerciseTraits = await LoadExerciseTraitsAsync(templates, ct);
         var ownerNames = await LoadOwnerNamesAsync(templates, trainerId, ct);
-        var tagsByWorkout = await TrainingTagLookup.GetTagsByWorkoutIdAsync(
+        var tagsByWorkout = await FoodTagLookup.GetTagsByWorkoutIdAsync(
             mongo, trainerId, templates.Select(t => t.ExternalId).ToList(), ct);
 
         await Send.OkAsync(new ListWorkoutTemplatesResponse
@@ -98,7 +98,7 @@ public class ListWorkoutTemplatesEndpoint(IMongoContext mongo, IApplicationDbCon
         Guid trainerId,
         Dictionary<Guid, ExerciseTraits> exerciseTraits,
         Dictionary<Guid, string> ownerNames,
-        List<TrainingTagDto>? tags)
+        List<FoodTagDto>? tags)
     {
         var copyTraits = template.ExerciseCopies
             .Select(copy => new ExerciseTraits
@@ -198,7 +198,7 @@ public class ListWorkoutTemplatesEndpoint(IMongoContext mongo, IApplicationDbCon
 
         if (req.TagIds.Count > 0)
         {
-            var taggedWorkoutIds = await TrainingTagLookup.FindWorkoutIdsWithAnyTagAsync(
+            var taggedWorkoutIds = await FoodTagLookup.FindWorkoutIdsWithAnyTagAsync(
                 mongo, trainerId, req.TagIds, ct);
 
             filter &= filterBuilder.In(t => t.ExternalId, taggedWorkoutIds);

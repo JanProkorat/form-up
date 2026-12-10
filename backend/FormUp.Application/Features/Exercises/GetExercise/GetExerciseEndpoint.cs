@@ -56,7 +56,7 @@ public class GetExerciseEndpoint(IMongoContext mongo) : Endpoint<GetExerciseRequ
 
         var tags = scope.SystemOnly
             ? []
-            : (await TrainingTagLookup.GetTagsByExerciseIdAsync(mongo, scope.UserId, [exercise.ExternalId], ct))
+            : (await FoodTagLookup.GetTagsByExerciseIdAsync(mongo, scope.UserId, [exercise.ExternalId], ct))
                 .GetValueOrDefault(exercise.ExternalId);
 
         await Send.OkAsync(ExerciseDetail.FromDocument(exercise, scope, language, tags), ct);

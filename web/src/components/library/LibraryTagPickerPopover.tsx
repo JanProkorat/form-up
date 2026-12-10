@@ -12,16 +12,27 @@ interface Props {
   onReplace: (tagIds: string[]) => void;
   /** True while the parent's replace call is in flight. */
   isReplacing: boolean;
+  /** Id for the trigger, so a `<Label htmlFor>` can point at it. */
+  id?: string;
+  invalid?: boolean;
+  disabled?: boolean;
 }
 
 /**
- * Per-item tag assignment shared by the Ingredients and Recipes drawers (the
- * caller's tag list is one list for both): a full-width select showing the
+ * Per-item tag assignment shared by the Ingredients, Recipes, Exercises and
+ * Workouts editors (the caller's tag list is one list for all of them): a full-width select showing the
  * assigned tags, a checkbox list, and a "Create tag" entry that opens the full
  * tag dialog and assigns the new tag once created. Always sends the *full*
  * desired tag set so a stale double-click can't partially apply.
  */
-export default function LibraryTagPickerPopover({ assignedTags, onReplace, isReplacing }: Props) {
+export default function LibraryTagPickerPopover({
+  assignedTags,
+  onReplace,
+  isReplacing,
+  id,
+  invalid,
+  disabled,
+}: Props) {
   const { t } = useTranslation();
   const [createOpen, setCreateOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -41,6 +52,9 @@ export default function LibraryTagPickerPopover({ assignedTags, onReplace, isRep
   return (
     <>
       <TagMultiSelect
+        id={id}
+        invalid={invalid}
+        disabled={disabled}
         triggerRef={triggerRef}
         tags={options}
         selectedIds={assignedIds}

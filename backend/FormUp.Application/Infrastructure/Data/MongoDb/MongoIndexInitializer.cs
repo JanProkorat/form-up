@@ -564,26 +564,12 @@ public class MongoIndexInitializer : IHostedService
     }
 
     /// <summary>
-    /// Creates the coach-private training-tag indexes: TrainingTag ExternalId (unique) and
-    /// (OwnerUserId, NormalizedName) (unique — DuplicateKey on it is how the create and rename
-    /// endpoints detect a name collision). TrainingTagAssignment gets a unique
+    /// Creates the exercise and workout tag-assignment indexes. TrainingTagAssignment gets a unique
     /// (OwnerUserId, ExerciseExternalId) index plus an (OwnerUserId, TagIds) multikey index for
-    /// SearchExercisesEndpoint's tag filter.
+    /// SearchExercisesEndpoint's tag filter. The tags themselves are food tags.
     /// </summary>
     private async Task CreateTrainingTagIndexes(CancellationToken ct)
     {
-        var tagExternalIdIndex = new CreateIndexModel<TrainingTag>(
-            Builders<TrainingTag>.IndexKeys.Ascending(t => t.ExternalId),
-            new CreateIndexOptions { Name = "idx_trainingtag_externalId", Unique = true });
-
-        var tagOwnerNameIndex = new CreateIndexModel<TrainingTag>(
-            Builders<TrainingTag>.IndexKeys
-                .Ascending(t => t.OwnerUserId)
-                .Ascending(t => t.NormalizedName),
-            new CreateIndexOptions { Name = "idx_trainingtag_ownerUserId_normalizedName", Unique = true });
-
-        await _mongo.TrainingTags.Indexes.CreateManyAsync([tagExternalIdIndex, tagOwnerNameIndex], ct);
-
         var assignmentOwnerExerciseIndex = new CreateIndexModel<TrainingTagAssignment>(
             Builders<TrainingTagAssignment>.IndexKeys
                 .Ascending(a => a.OwnerUserId)

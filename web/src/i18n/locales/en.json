@@ -1,15 +1,4 @@
 {
-  "trainingTags": {
-    "create": {
-      "title": "Create a new tag",
-      "description": "Tags help you group and filter your exercises and workouts.",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter tag name",
-      "submit": "Create tag",
-      "nameRequired": "Tag name is required.",
-      "failed": "Couldn't create the tag. Please try again."
-    }
-  },
   "common": {
     "appName": "Form Up",
     "loading": "Loading...",
@@ -1974,13 +1963,13 @@
       "placeholder": "Select tags",
       "createTag": "Create tag",
       "createTitle": "Create a new tag",
-      "createDescription": "Tags help you group and filter your ingredients and recipes.",
+      "createDescription": "Tags help you group and filter your ingredients, recipes, exercises and workouts.",
       "editTitle": "Edit tag",
       "editDescription": "Rename, recolor, or redescribe this tag.",
       "editTag": "Edit \"{{name}}\"",
       "deleteTag": "Delete",
       "deleteConfirmTitle": "Delete tag",
-      "deleteConfirmDescription": "Are you sure you want to delete \"{{name}}\"? It will be removed from every ingredient and recipe it's assigned to. This can't be undone.",
+      "deleteConfirmDescription": "Are you sure you want to delete \"{{name}}\"? It will be removed from every ingredient, recipe, exercise and workout it's assigned to. This can't be undone.",
       "deleteConfirmSubmit": "Delete",
       "nameLabel": "Name",
       "namePlaceholder": "Enter tag name",
@@ -4244,8 +4233,6 @@
     "INVALID_EXERCISE_VIDEO_URL": "The video link must be a YouTube link or a video uploaded to this exercise.",
     "INVALID_EXERCISE_THUMBNAIL_URL": "The picture must be one uploaded to this exercise.",
     "INVALID_EXERCISE_UPLOAD_CONTENT_TYPE": "Upload an MP4, WebM or MOV video, or a JPEG, PNG or WebP picture.",
-    "TRAINING_TAG_NAME_ALREADY_EXISTS": "You already have a tag with that name.",
-    "TRAINING_TAG_NOT_FOUND": "One of the tags no longer exists.",
     "PROFESSIONAL_NOT_FOUND": "Professional profile not found.",
     "ALREADY_LINKED": "You are already linked with this professional.",
     "REQUEST_ALREADY_PENDING": "A request to this professional is already pending.",
@@ -4771,8 +4758,6 @@
       "equipment": "Equipment",
       "category": "Category",
       "owner": "Owner",
-      "tags": "Tags",
-      "noTags": "No tags yet.",
       "tagsLimit": "You can filter by up to {{max}} tags."
     },
     "table": {
@@ -4880,10 +4865,7 @@
         "equipmentPlaceholder": "Select equipment"
       },
       "tags": {
-        "label": "My tags",
-        "placeholder": "Select tags",
-        "empty": "No tags yet. Create your first one below.",
-        "create": "Create tag"
+        "label": "My tags"
       },
       "body": {
         "section": "Body parts",
@@ -4918,7 +4900,6 @@
         "saveFailed": "Couldn't save the exercise. Check the highlighted fields and try again.",
         "uploadFailed": "Couldn't upload the file. Try again.",
         "tagsFailed": "The exercise was saved, but your tags were not. Try saving again.",
-        "tagCreateFailed": "Couldn't create the tag.",
         "deleteFailed": "Couldn't delete the exercise."
       }
     }
@@ -5411,8 +5392,7 @@
       },
       "tags": {
         "label": "Tags",
-        "saveFailed": "Couldn't update the tags. Please try again.",
-        "createFailed": "Couldn't create the tag. Please try again."
+        "saveFailed": "Couldn't update the tags. Please try again."
       },
       "library": {
         "search": "Search exercises…",
