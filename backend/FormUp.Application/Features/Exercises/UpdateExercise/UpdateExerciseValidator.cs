@@ -69,6 +69,8 @@ public class UpdateExerciseValidator : Validator<UpdateExerciseRequest>
             .When(x => x.Description is not null);
 
         RuleFor(x => x.VideoUrl)
+            .MaximumLength(ExerciseMedia.MaxUrlLength)
+            .WithErrorCode(ErrorCodes.InvalidExerciseVideoUrl)
             .Must(ExerciseMedia.IsYouTubeUrl)
             .WithErrorCode(ErrorCodes.InvalidExerciseVideoUrl)
             .WithMessage("VideoUrl must be an https YouTube link.")

@@ -2,6 +2,7 @@ using FluentAssertions;
 using FluentValidation.TestHelper;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.Exercises.Shared;
 using FormUp.Application.Features.Exercises.UpdateExercise;
 
 namespace FormUp.Tests.Validators.Exercises;
@@ -205,5 +206,15 @@ public class UpdateExerciseValidatorTests
 
         Validator.TestValidate(request).Errors.Should().ContainSingle()
             .Which.ErrorCode.Should().Be(ErrorCodes.InvalidExerciseVideoUrl);
+    }
+
+    [Fact]
+    public void Validate_YouTubeVideoUrlOverMaxLength_FailsWithCode()
+    {
+        var request = Valid();
+        request.VideoUrl = "https://youtu.be/" + new string('a', ExerciseMedia.MaxUrlLength);
+
+        Validator.TestValidate(request).Errors.Should().NotBeEmpty()
+            .And.OnlyContain(error => error.ErrorCode == ErrorCodes.InvalidExerciseVideoUrl);
     }
 }
