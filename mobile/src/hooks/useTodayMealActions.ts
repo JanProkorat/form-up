@@ -104,12 +104,14 @@ export function useTodayMealActions(todayLog: GetTodayLogResponse | undefined, t
     });
   };
 
-  const openRecipe = (recipeId: string, servings: number, target?: MealItemTarget) =>
+  /** `kind` is the plan meal's kind; the recipe passes it on so its ingredients read "in your plan". */
+  const openRecipe = (recipeId: string, servings: number, target?: MealItemTarget, kind?: string) =>
     router.push({
       pathname: '/nutrition/recipe/[recipeId]',
       params: {
         recipeId,
         servings: String(servings),
+        ...(kind ? { meal: kind } : {}),
         ...(target ? { mealId: target.mealId, itemId: target.itemId } : {}),
       },
     });

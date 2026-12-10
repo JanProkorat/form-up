@@ -641,8 +641,8 @@
       "sessions": "Sessions",
       "sessionsValue": "{{done}} / {{total}}",
       "completedShare": "{{value}} completed",
-      "mealsLogged": "Meals logged",
-      "ofPlanned": "of planned meals",
+      "mealsLogged": "Meals",
+      "ofPlanned": "of planned",
       "weight": "Weight",
       "waist": "Waist",
       "beforeAfter": "Before and after",
@@ -938,6 +938,7 @@
           "Expired": "Invitation expired"
         },
         "details": {
+          "Pending": "{{name}} invites you to work together",
           "Accepted": "You started working together",
           "Declined": "You declined",
           "Cancelled": "{{name}} withdrew the invite",
@@ -1000,8 +1001,8 @@
     "switchLabel": "Switch trainers and nutritionists",
     "title": {
       "All": "Find a coach",
-      "Trainer": "Find a trainer",
-      "Nutritionist": "Find a nutritionist"
+      "Trainer": "Trainers",
+      "Nutritionist": "Nutritionists"
     },
     "segmentsLabel": "Coach type",
     "segments": {
@@ -1079,7 +1080,7 @@
     "email": "Email",
     "phone": "Phone",
     "backToInvite": "Back to invite",
-    "invite": "Invite",
+    "invite": "Send request",
     "pending": "Request pending",
     "retry": "Try again",
     "error": {
@@ -1849,6 +1850,8 @@
       "empty": "No finished workouts yet.",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
+      "sets_one": "{{count}} set",
+      "sets_other": "{{count}} sets",
       "record": "personal record"
     }
   },
@@ -2498,7 +2501,8 @@
       "meal": "Meal",
       "diet": "Diet",
       "leaveOut": "Leave out allergens",
-      "fromProfile": "{{names}} is on from your profile",
+      "fromProfile_one": "{{names}} is on from your profile",
+      "fromProfile_other": "{{names}} are on from your profile",
       "time": "Time",
       "anyTime": "Any",
       "clear": "Clear",

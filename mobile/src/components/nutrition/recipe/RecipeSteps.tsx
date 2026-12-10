@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
@@ -29,7 +29,9 @@ export function RecipeSteps({ count, onOpen, onCookMode }: RecipeStepsProps) {
         onPress={onOpen}
         style={({ pressed }) => [styles.title, pressed && styles.pressed]}
       >
-        <Text variant="mixH2">{t('nutritionLibrary.recipe.stepsCount', { count })}</Text>
+        <Text variant="mixSectionLabel" color="mu" accessibilityRole="header">
+          {t('nutritionLibrary.recipe.stepsCount', { count })}
+        </Text>
         <SymbolView name="chevron.right" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.mixChevron} />
       </Pressable>
       {onCookMode ? (

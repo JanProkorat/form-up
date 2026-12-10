@@ -27,8 +27,10 @@ export function Stepper({
   canDecrement = true,
 }: StepperProps) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const styles = makeStyles(theme);
+  // Locale decimal separator: "97,5" in cs/de, "97.5" in en.
+  const shown = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(value);
 
   return (
     <View style={styles.row}>
@@ -42,8 +44,8 @@ export function Stepper({
       >
         <SymbolView name="minus" weight="medium" tintColor={theme.colors.ink} size={theme.sizes.mixStepperGlyph} />
       </Pressable>
-      <View accessible accessibilityRole="adjustable" accessibilityValue={{ text: unit ? `${value} ${unit}` : String(value) }} style={styles.value}>
-        <Text variant="mixNum">{String(value)}</Text>
+      <View accessible accessibilityRole="adjustable" accessibilityValue={{ text: unit ? `${shown} ${unit}` : shown }} style={styles.value}>
+        <Text variant="mixNum">{shown}</Text>
         {unit ? (
           <Text variant="mixSectionLabel" color="mu">
             {unit}

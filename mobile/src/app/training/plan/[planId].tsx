@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import type { GetFullTrainingPlanResponse, WorkoutLogSummary } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
 import { MixHeader } from '@/components/MixHeader';
+import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { ProgressSegments, SegmentedControl } from '@/components/ui';
 import { AreaDisc } from '@/components/training/AreaDisc';
@@ -81,9 +82,12 @@ function PlanContent({ plan, tab, onTab, onBack }: PlanContentProps) {
   const caption = [trainer, endText ? t('training.plan.ends', { date: endText }) : ''].filter(Boolean).join(' · ');
 
   return (
-    <ScrollView
-      style={styles.root}
-      contentContainerStyle={styles.content}
+    <Screen
+      scroll
+      gutter={theme.spacing.xl}
+      topGap={theme.spacing.safeAreaGap}
+      bottomInset={theme.spacing.huge}
+      contentStyle={styles.content}
     >
       <MixHeader title={t('training.plan.title')} backLabel={t('training.back')} onBack={onBack} />
       <SegmentedControl<Tab>
@@ -177,7 +181,7 @@ function PlanContent({ plan, tab, onTab, onBack }: PlanContentProps) {
       ) : (
         <History />
       )}
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -212,11 +216,12 @@ function History() {
         <TimelineRow
           key={log.logId}
           state="done"
+          fixedTitle
           connector={index < finished.length - 1}
           title={log.startedAt ? date.format(new Date(log.startedAt)) : ''}
           detail={[
             log.durationSeconds ? t('training.history.minutes', { count: Math.max(1, Math.round(log.durationSeconds / 60)) }) : '',
-            t('training.units.sets', { count: log.setCount ?? 0 }),
+            t('training.history.sets', { count: log.setCount ?? 0 }),
             log.hasPR ? t('training.history.record') : '',
           ]
             .filter(Boolean)
@@ -230,15 +235,8 @@ function History() {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    root: {
-      flex: 1,
-      backgroundColor: theme.colors.ground,
-    },
     content: {
       gap: theme.spacing.md,
-      paddingTop: theme.spacing.huge + theme.spacing.xl,
-      paddingHorizontal: theme.spacing.xl,
-      paddingBottom: theme.spacing.huge,
     },
     head: {
       flexDirection: 'row',

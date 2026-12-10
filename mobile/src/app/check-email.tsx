@@ -96,7 +96,7 @@ export default function CheckEmailScreen() {
     resendFailure === 'alreadyVerified' ? null : limitReached ? 'limitReached' : resendFailure;
 
   return (
-    <Screen topGap={theme.spacing.xs} gutter={theme.spacing.xl} bottomInset={theme.spacing.xxxl}>
+    <Screen topGap={theme.spacing.safeAreaGap} gutter={theme.spacing.xl} bottomInset={theme.spacing.xxxl}>
       <MixHeader
         title={t('checkEmail.header')}
         backLabel={t('checkEmail.backSignOut')}

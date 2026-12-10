@@ -1,5 +1,11 @@
 import { WorkoutFormat } from '@/api/generated';
-import type { UpdateWorkoutExerciseRequest, UpdateWorkoutRequest, WodResult } from '@/api/generated';
+import type {
+  UpdateWorkoutExerciseRequest,
+  UpdateWorkoutRequest,
+  WodResult,
+  WorkoutExercise,
+  WorkoutLogDetail,
+} from '@/api/generated';
 
 import { blocksOf } from './model';
 import type { Measure, PlannedExercise, PlannedSession, PlannedSet, PlannedWorkout } from './model';
@@ -133,6 +139,56 @@ export function buildRequest(steps: LiveStep[], log: LiveLog, notes?: string): U
     wodResult: sessionResult,
     exercises: everyHasWorkout ? exercises : exercises.map((exercise) => ({ ...exercise, workoutId: undefined })),
   };
+}
+
+/** A draft log read back into live state. */
+export type RestoredLog = { log: LiveLog; stepIndex: number };
+
+/** True when the step has everything it needs logged: all planned sets, or a timed result. */
+function stepComplete(step: LiveStep, log: LiveLog): boolean {
+  return step.kind === 'strength' ? (log.sets[step.key]?.length ?? 0) >= setCountOf(step.exercise) : step.key in log.wod;
+}
+
+/**
+ * The inverse of `buildRequest`: maps the exercises of a stored draft back onto the steps by exercise id, in order,
+ * so two steps with the same exercise each take one stored entry. The stored sets carry no step key, only the
+ * exercise id; stored entries that match no step are dropped. A timed result is restored from the first exercise of
+ * its workout; a result saved on the session itself (workout without exercises) is not part of the log response,
+ * so that step starts fresh. `stepIndex` is the first step not yet complete (the last one when all are).
+ */
+export function restoreLog(steps: LiveStep[], stored: WorkoutLogDetail | undefined): RestoredLog {
+  const log: LiveLog = { sets: {}, wod: {} };
+  const pending = [...(stored?.exercises ?? [])];
+  const take = (matches: (exercise: WorkoutExercise) => boolean): WorkoutExercise | undefined => {
+    const at = pending.findIndex(matches);
+    return at < 0 ? undefined : pending.splice(at, 1)[0];
+  };
+
+  for (const step of steps) {
+    if (step.kind === 'strength') {
+      const found = take((e) => e.exerciseExternalId === step.exercise.externalId && (e.sets?.length ?? 0) > 0);
+      const sets = (found?.sets ?? []).map((set): LoggedSet => ({
+        weightKg: set.weightKg ?? 0,
+        amount:
+          (step.exercise.measure === 'seconds' ? set.durationSeconds : step.exercise.measure === 'meters' ? set.distanceMeters : set.reps) ?? 0,
+        completedAt: set.completedAt ?? new Date().toISOString(),
+      }));
+      if (sets.length > 0) log.sets[step.key] = sets;
+    } else {
+      const first = step.workout.exercises[0];
+      const found = first ? take((e) => e.exerciseExternalId === first.externalId && e.wodResult !== undefined) : undefined;
+      if (found?.wodResult) log.wod[step.key] = found.wodResult;
+    }
+  }
+
+  const firstOpen = steps.findIndex((step) => !stepComplete(step, log));
+  return { log, stepIndex: firstOpen < 0 ? Math.max(0, steps.length - 1) : firstOpen };
+}
+
+/** Whole seconds since the draft started; 0 when the start is missing or unreadable. Pauses are not accounted for. */
+export function elapsedSince(startedAt: string | undefined, now: number = Date.now()): number {
+  const started = startedAt ? Date.parse(startedAt) : Number.NaN;
+  return Number.isNaN(started) ? 0 : Math.max(0, Math.floor((now - started) / 1000));
 }
 
 /**

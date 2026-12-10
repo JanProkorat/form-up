@@ -152,7 +152,7 @@ export default function CoachProfileScreen() {
               size={theme.sizes.heroIcon}
             />
           )}
-          <View style={[styles.back, { top: insets.top + theme.spacing.safeAreaGap, left: insets.left + theme.spacing.xxl }]}>
+          <View style={[styles.back, { top: insets.top + theme.spacing.headerTop, left: insets.left + theme.spacing.xxl }]}>
             <RoundButton icon="chevron.left" label={t('onboarding.back')} onPress={back} />
           </View>
         </View>

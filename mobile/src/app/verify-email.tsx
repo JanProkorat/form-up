@@ -164,7 +164,7 @@ export default function VerifyEmailScreen() {
 
   const screenProps = {
     gutter: theme.spacing.xl,
-    topGap: theme.spacing.xs,
+    topGap: theme.spacing.safeAreaGap,
     bottomInset: theme.spacing.xxxl,
   };
 

@@ -146,7 +146,7 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
     heroImage: StyleSheet.absoluteFill,
     back: {
       position: 'absolute',
-      top: insets.top + theme.spacing.safeAreaGap,
+      top: insets.top + theme.spacing.headerTop,
       left: insets.left + theme.spacing.xxl,
     },
     sheet: {

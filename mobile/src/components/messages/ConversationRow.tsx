@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Conversation } from '@/api/conversations';
+import { ChatEventType } from '@/api/generated';
 import { Text } from '@/components/Text';
 import { Card } from '@/components/ui';
 import { useTheme } from '@/theme';
@@ -15,15 +16,24 @@ type ConversationRowProps = {
   onPress: () => void;
 };
 
+/** Event types that have a `messages.eventPreview.*` key; others (e.g. ProposalSent) show the server text. */
+const EVENT_PREVIEW_TYPES: ReadonlySet<ChatEventType> = new Set([
+  ChatEventType.Invited,
+  ChatEventType.Requested,
+  ChatEventType.Accepted,
+  ChatEventType.Declined,
+  ChatEventType.Withdrawn,
+]);
+
 function previewText(t: ReturnType<typeof useTranslation>['t'], conversation: Conversation): string {
-  const text = conversation.lastMessage?.trim() ?? '';
+  const eventType = conversation.lastMessageEventType;
+  // Server event text is written for the coach, so a known event type uses the localized client wording.
+  const eventPreview =
+    eventType && EVENT_PREVIEW_TYPES.has(eventType) ? t(`messages.eventPreview.${eventType}`) : '';
+  const text = eventPreview || (conversation.lastMessage?.trim() ?? '');
   const body =
     text ||
-    (conversation.lastMessageHasImage
-      ? t('messages.photo')
-      : conversation.lastMessageEventType
-        ? t(`messages.eventPreview.${conversation.lastMessageEventType}`)
-        : '');
+    (conversation.lastMessageHasImage ? t('messages.photo') : '');
   return conversation.lastMessageIsOwn && body ? t('messages.you', { text: body }) : body;
 }
 

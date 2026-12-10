@@ -118,4 +118,21 @@ export const launchTracking = { from: 15.12, to: 7.92 } as const;
 
 export type TypographyRole = keyof typeof typography;
 
+/**
+ * Archivo roles that can show letters. The boards use line heights below the font size, which browsers draw over
+ * but iOS clips, so accents (Ř, Ů, Ü) vanish. `Text` lifts these to `accentLineRatio` x font size and cancels the
+ * extra with negative vertical margins, so the board layout is unchanged.
+ */
+export const accentRoles: readonly TypographyRole[] = [
+  'mixH1',
+  'mixH2',
+  'mixDl',
+  'mixDlSmall',
+  'mixRowTitle',
+  'mixStep',
+];
+
+/** Minimum line height / font size for Archivo letters (iOS rendered 34/44 = 1.29 in full). */
+export const accentLineRatio = 1.3;
+
 export const textStyle = (role: TypographyRole): TextStyle => typography[role];

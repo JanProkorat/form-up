@@ -641,8 +641,8 @@
       "sessions": "Einheiten",
       "sessionsValue": "{{done}} / {{total}}",
       "completedShare": "{{value}} geschafft",
-      "mealsLogged": "Erfasste Mahlzeiten",
-      "ofPlanned": "der geplanten Mahlzeiten",
+      "mealsLogged": "Mahlzeiten",
+      "ofPlanned": "der geplanten",
       "weight": "Gewicht",
       "waist": "Taille",
       "beforeAfter": "Vorher und nachher",
@@ -938,6 +938,7 @@
           "Expired": "Einladung abgelaufen"
         },
         "details": {
+          "Pending": "{{name}} lädt Sie zur Zusammenarbeit ein",
           "Accepted": "Sie arbeiten jetzt zusammen",
           "Declined": "Sie haben abgelehnt",
           "Cancelled": "{{name}} hat die Einladung zurückgezogen",
@@ -1000,8 +1001,8 @@
     "switchLabel": "Zwischen Trainern und Ernährungsberatern wechseln",
     "title": {
       "All": "Finden Sie einen Coach",
-      "Trainer": "Finden Sie einen Trainer",
-      "Nutritionist": "Finden Sie einen Ernährungsberater"
+      "Trainer": "Trainer",
+      "Nutritionist": "Ernährungsberater"
     },
     "segmentsLabel": "Art des Coaches",
     "segments": {
@@ -1079,7 +1080,7 @@
     "email": "E-Mail",
     "phone": "Telefon",
     "backToInvite": "Zurück zur Einladung",
-    "invite": "Einladen",
+    "invite": "Anfrage senden",
     "pending": "Anfrage ausstehend",
     "retry": "Erneut versuchen",
     "error": {
@@ -1849,6 +1850,8 @@
       "empty": "Noch keine abgeschlossenen Trainings.",
       "minutes_one": "{{count}} Min.",
       "minutes_other": "{{count}} Min.",
+      "sets_one": "{{count}} Satz",
+      "sets_other": "{{count}} Sätze",
       "record": "persönlicher Rekord"
     }
   },
@@ -2498,7 +2501,8 @@
       "meal": "Mahlzeit",
       "diet": "Ernährungsform",
       "leaveOut": "Allergene weglassen",
-      "fromProfile": "{{names}} ist aus Ihrem Profil aktiv",
+      "fromProfile_one": "{{names}} ist aus Ihrem Profil aktiv",
+      "fromProfile_other": "{{names}} sind aus Ihrem Profil aktiv",
       "time": "Zeit",
       "anyTime": "Beliebig",
       "clear": "Zurücksetzen",

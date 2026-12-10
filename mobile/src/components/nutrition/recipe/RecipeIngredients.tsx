@@ -17,10 +17,12 @@ type RecipeIngredientsProps = {
   baseServings: number;
   /** Named on the food screen so it can say which recipe the amount belongs to. */
   recipeName: string;
+  /** Kind of the plan meal the recipe belongs to, when opened from one. */
+  mealKind?: string;
 };
 
 /** Ingredients with the amount and energy for the chosen portions; a row opens the food. */
-export function RecipeIngredients({ foods, portions, baseServings, recipeName }: RecipeIngredientsProps) {
+export function RecipeIngredients({ foods, portions, baseServings, recipeName, mealKind }: RecipeIngredientsProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -80,6 +82,7 @@ export function RecipeIngredients({ foods, portions, baseServings, recipeName }:
                   grams: String(Math.round(grams * 10) / 10),
                   recipeName,
                   servings: String(portions),
+                  ...(mealKind ? { meal: mealKind } : {}),
                 },
               })
             }

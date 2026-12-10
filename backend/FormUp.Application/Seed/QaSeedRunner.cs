@@ -5,6 +5,7 @@ using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.Questionnaires.Shared;
+using FormUp.Application.Features.Recipes.Shared;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using Microsoft.AspNetCore.Identity;
@@ -2457,6 +2458,11 @@ public static class QaSeedRunner
                 ],
             },
         };
+
+        foreach (var recipe in recipes)
+        {
+            recipe.TotalNutrients = RecipeContent.CalculateTotals(recipe.Foods);
+        }
 
         // Insert only those that are missing.
         var existingIds = (await mongo.Recipes

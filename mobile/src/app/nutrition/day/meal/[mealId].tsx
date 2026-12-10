@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { getErrorStatus } from '@/api/errors';
@@ -75,6 +76,7 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = makeStyles(theme);
   const language = i18n.language;
   const noteLabel = useNoteLabel();
@@ -106,7 +108,7 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
         amount: t('nutritionPlan.amount.portions', { count: servings, value: formatAmount(language, servings) }),
         note: recipe.note?.trim() || undefined,
         open: recipeId
-          ? () => openRecipe(recipeId, servings, canLog && itemId ? { mealId: meal.mealId, itemId } : undefined)
+          ? () => openRecipe(recipeId, servings, canLog && itemId ? { mealId: meal.mealId, itemId } : undefined, meal.kind ?? undefined)
           : undefined,
       };
     }),
@@ -179,147 +181,158 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
     router.push({ pathname: '/nutrition/day/add-food', params: { mealId: meal.mealId, from: 'meal' } });
 
   return (
-    <Screen
-      scroll
-      gutter={theme.spacing.xl}
-      contentStyle={styles.content}
-      header={<MixHeader title={title} backLabel={t('onboarding.back')} onBack={onBack} />}
-    >
-      <Card padded style={styles.hero}>
-        <View style={styles.heroHead}>
-          <BowlBadge />
-          <Text variant="mixSectionLabel" color="mu" style={styles.rowName}>
-            {meta}
-          </Text>
-        </View>
-        <MacroStrip macros={mealMacros(meal)} />
-      </Card>
-
-      <NoteBox label={noteLabel} note={dayNote} />
-
-      {items.length > 0 ? (
-        <View style={styles.section}>
-          <SectionLabel>{t('nutritionDay.meal.items')}</SectionLabel>
-          <Card style={styles.list}>
-            {items.map((item, index) => {
-              const itemDone = item.itemId !== undefined && isItemEaten(eaten, eatenIds, item.itemId);
-              return (
-                <View
-                  key={item.key}
-                  style={[styles.row, index > 0 && styles.divider, failedKey === item.key && styles.failed]}
-                >
-                  <Pressable
-                    accessibilityRole={item.open ? 'link' : undefined}
-                    accessibilityLabel={`${item.name}, ${item.amount}`}
-                    disabled={!item.open}
-                    onPress={item.open}
-                    style={styles.rowMain}
-                  >
-                    <View style={styles.rowName}>
-                      <Text variant="mixRowTitle" numberOfLines={2}>
-                        {item.name}
-                      </Text>
-                      {item.note ? (
-                        <Text variant="mixSub" color="mu">
-                          {item.note}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <Text variant="mixSectionLabel" color="mu" style={styles.amount}>
-                      {item.amount}
-                    </Text>
-                  </Pressable>
-                  <MealStatusIcon
-                    size="item"
-                    status={itemDone ? 'eaten' : 'pending'}
-                    label={t(itemDone ? 'nutritionDay.meal.untick' : 'nutritionDay.meal.tick', { name: item.name })}
-                    hidden={!canLog || !item.itemId}
-                    onPress={() => tick(item)}
-                  />
-                </View>
-              );
-            })}
-          </Card>
-        </View>
-      ) : null}
-
-      {extras.length > 0 ? (
-        <View style={styles.section}>
-          <SectionLabel>{t('nutritionDay.meal.outside')}</SectionLabel>
-          <Card style={styles.list}>
-            {extras.map((food, index) => {
-              const entryId = food.entryId;
-              const name = food.foodName ?? '';
-              const amount = t('nutritionTab.offPlan.amount', {
-                grams: formatWhole(language, food.amountGrams ?? 0),
-                kcal: formatWhole(language, food.kcal ?? 0),
-              });
-              return (
-                <View
-                  key={entryId ?? `${food.foodExternalId ?? ''}-${index}`}
-                  style={[styles.row, index > 0 && styles.divider, entryId !== undefined && failedKey === entryId && styles.failed]}
-                >
-                  <Pressable
-                    accessibilityRole={food.foodExternalId ? 'link' : undefined}
-                    accessibilityLabel={`${name}, ${amount}`}
-                    disabled={!food.foodExternalId}
-                    onPress={() => openFood(food.foodExternalId)}
-                    style={styles.rowMain}
-                  >
-                    <Text variant="mixRowTitle" numberOfLines={2} style={styles.rowName}>
-                      {name}
-                    </Text>
-                    <Text variant="mixSectionLabel" color="mu" style={styles.amount}>
-                      {amount}
-                    </Text>
-                  </Pressable>
-                  {entryId ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('nutritionDay.meal.removeFood', { name })}
-                      disabled={removeOffPlan.isPending && removeOffPlan.variables === entryId}
-                      hitSlop={theme.spacing.xxs}
-                      onPress={() => removeExtra(entryId)}
-                      style={styles.remove}
-                    >
-                      <SymbolView name="xmark" weight="semibold" tintColor={theme.colors.ink} size={theme.sizes.mealMissedGlyph} />
-                    </Pressable>
-                  ) : null}
-                </View>
-              );
-            })}
-          </Card>
-        </View>
-      ) : null}
-
-      {photos.length > 0 || (isToday && logAvailable) ? (
-        <View style={styles.section}>
-          <SectionLabel>{t('nutritionDay.meal.photos')}</SectionLabel>
-          <View style={styles.photos}>
-            {photos.map((photo, index) => (
-              <Pressable
-                key={photo.key}
-                accessibilityRole="imagebutton"
-                accessibilityLabel={t('nutritionPlan.photo.open', { meal: title, index: index + 1, count: photos.length })}
-                onPress={() => setViewer({ mealId: meal.mealId, index })}
-              >
-                <Image source={{ uri: photo.uri }} style={styles.photo} accessibilityIgnoresInvertColors />
-              </Pressable>
-            ))}
-            {isToday && logAvailable ? (
-              <RoundButton
-                symbol="camera"
-                label={t('nutritionPlan.photo.add', { meal: title })}
-                busy={addPhotoBusy(meal.mealId)}
-                onPress={() => askSource(meal)}
-              />
-            ) : null}
+    <View style={styles.root}>
+      <Screen
+        scroll
+        gutter={theme.spacing.xl}
+        topGap={theme.spacing.safeAreaGap}
+        bottomInset={canLog ? theme.sizes.heroActionClearance : theme.spacing.xl}
+        contentStyle={styles.content}
+        header={<MixHeader title={title} backLabel={t('onboarding.back')} onBack={onBack} />}
+      >
+        <Card padded style={styles.hero}>
+          <View style={styles.heroHead}>
+            <BowlBadge />
+            <Text variant="mixSectionLabel" color="mu" style={styles.rowName}>
+              {meta}
+            </Text>
           </View>
-        </View>
-      ) : null}
+          <MacroStrip macros={mealMacros(meal)} />
+        </Card>
 
+        <NoteBox label={noteLabel} note={dayNote} />
+
+        {items.length > 0 ? (
+          <View style={styles.section}>
+            <SectionLabel>{t('nutritionDay.meal.items')}</SectionLabel>
+            <Card style={styles.list}>
+              {items.map((item, index) => {
+                const itemDone = item.itemId !== undefined && isItemEaten(eaten, eatenIds, item.itemId);
+                return (
+                  <View
+                    key={item.key}
+                    style={[styles.row, index > 0 && styles.divider, failedKey === item.key && styles.failed]}
+                  >
+                    <Pressable
+                      accessibilityRole={item.open ? 'link' : undefined}
+                      accessibilityLabel={`${item.name}, ${item.amount}`}
+                      disabled={!item.open}
+                      onPress={item.open}
+                      style={styles.rowMain}
+                    >
+                      <View style={styles.rowName}>
+                        <Text variant="mixRowTitle" numberOfLines={2}>
+                          {item.name}
+                        </Text>
+                        {item.note ? (
+                          <Text variant="mixSub" color="mu">
+                            {item.note}
+                          </Text>
+                        ) : null}
+                      </View>
+                      <Text variant="mixSectionLabel" color="mu" style={styles.amount}>
+                        {item.amount}
+                      </Text>
+                    </Pressable>
+                    <MealStatusIcon
+                      size="item"
+                      status={itemDone ? 'eaten' : 'pending'}
+                      label={t(itemDone ? 'nutritionDay.meal.untick' : 'nutritionDay.meal.tick', { name: item.name })}
+                      hidden={!canLog || !item.itemId}
+                      onPress={() => tick(item)}
+                    />
+                  </View>
+                );
+              })}
+            </Card>
+          </View>
+        ) : null}
+
+        {extras.length > 0 ? (
+          <View style={styles.section}>
+            <SectionLabel>{t('nutritionDay.meal.outside')}</SectionLabel>
+            <Card style={styles.list}>
+              {extras.map((food, index) => {
+                const entryId = food.entryId;
+                const name = food.foodName ?? '';
+                const amount = t('nutritionTab.offPlan.amount', {
+                  grams: formatWhole(language, food.amountGrams ?? 0),
+                  kcal: formatWhole(language, food.kcal ?? 0),
+                });
+                return (
+                  <View
+                    key={entryId ?? `${food.foodExternalId ?? ''}-${index}`}
+                    style={[styles.row, index > 0 && styles.divider, entryId !== undefined && failedKey === entryId && styles.failed]}
+                  >
+                    <Pressable
+                      accessibilityRole={food.foodExternalId ? 'link' : undefined}
+                      accessibilityLabel={`${name}, ${amount}`}
+                      disabled={!food.foodExternalId}
+                      onPress={() => openFood(food.foodExternalId)}
+                      style={styles.rowMain}
+                    >
+                      <Text variant="mixRowTitle" numberOfLines={2} style={styles.rowName}>
+                        {name}
+                      </Text>
+                      <Text variant="mixSectionLabel" color="mu" style={styles.amount}>
+                        {amount}
+                      </Text>
+                    </Pressable>
+                    {entryId ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t('nutritionDay.meal.removeFood', { name })}
+                        disabled={removeOffPlan.isPending && removeOffPlan.variables === entryId}
+                        hitSlop={theme.spacing.xxs}
+                        onPress={() => removeExtra(entryId)}
+                        style={styles.remove}
+                      >
+                        <SymbolView name="xmark" weight="semibold" tintColor={theme.colors.ink} size={theme.sizes.mealMissedGlyph} />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </Card>
+          </View>
+        ) : null}
+
+        {photos.length > 0 || (isToday && logAvailable) ? (
+          <View style={styles.section}>
+            <SectionLabel>{t('nutritionDay.meal.photos')}</SectionLabel>
+            <View style={styles.photos}>
+              {photos.map((photo, index) => (
+                <Pressable
+                  key={photo.key}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={t('nutritionPlan.photo.open', { meal: title, index: index + 1, count: photos.length })}
+                  onPress={() => setViewer({ mealId: meal.mealId, index })}
+                >
+                  <Image source={{ uri: photo.uri }} style={styles.photo} accessibilityIgnoresInvertColors />
+                </Pressable>
+              ))}
+              {isToday && logAvailable ? (
+                <RoundButton
+                  symbol="camera"
+                  label={t('nutritionPlan.photo.add', { meal: title })}
+                  busy={addPhotoBusy(meal.mealId)}
+                  onPress={() => askSource(meal)}
+                />
+              ) : null}
+            </View>
+          </View>
+        ) : null}
+
+        <MealPhotoViewer
+          title={title}
+          photos={photos}
+          index={viewer && photos.length > 0 ? Math.min(viewer.index, photos.length - 1) : null}
+          onIndexChange={(index) => setViewer((current) => (current ? { ...current, index } : current))}
+          onClose={() => setViewer(null)}
+        />
+      </Screen>
       {canLog ? (
-        <View style={[styles.footer, failedKey === 'meal' && styles.failedFooter]}>
+        <View style={[styles.footer, { bottom: insets.bottom + theme.spacing.xxl }, failedKey === 'meal' && styles.failedFooter]}>
           <RoundButton symbol="plus" tone="soft" size="large" label={t('nutritionDay.meal.addFood', { meal: title })} onPress={addFood} />
           <Button
             label={eaten ? t('nutritionMeal.markEaten.undo') : t('nutritionDay.meal.ateAll')}
@@ -332,20 +345,15 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
           />
         </View>
       ) : null}
-
-      <MealPhotoViewer
-        title={title}
-        photos={photos}
-        index={viewer && photos.length > 0 ? Math.min(viewer.index, photos.length - 1) : null}
-        onIndexChange={(index) => setViewer((current) => (current ? { ...current, index } : current))}
-        onClose={() => setViewer(null)}
-      />
-    </Screen>
+    </View>
   );
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
+    root: {
+      flex: 1,
+    },
     content: {
       gap: theme.spacing.xl,
     },
@@ -420,6 +428,9 @@ const makeStyles = (theme: Theme) =>
       borderRadius: theme.radii.field,
     },
     footer: {
+      position: 'absolute',
+      left: theme.spacing.xl,
+      right: theme.spacing.xl,
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,

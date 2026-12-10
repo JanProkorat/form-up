@@ -24,8 +24,6 @@ type MixHeaderProps = {
   icon?: 'back' | 'close';
   /** Giant faint number behind the title; the Today board uses the step the client is on. */
   ghost?: string | number;
-  /** Extra space above the title row, on top of the safe-area gap. */
-  topGap?: number;
   /** False when the screen draws its own offline banner under the header. */
   offlineBanner?: boolean;
 };
@@ -41,7 +39,6 @@ export function MixHeader({
   titleHint,
   icon,
   ghost,
-  topGap = 0,
   offlineBanner = true,
 }: MixHeaderProps) {
   const theme = useTheme();
@@ -54,9 +51,9 @@ export function MixHeader({
   );
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, !onBack && styles.tabRoot]}>
       {ghost !== undefined ? <GhostNumber>{ghost}</GhostNumber> : null}
-      <View style={[styles.row, topGap > 0 && { paddingTop: theme.spacing.safeAreaGap + topGap }]}>
+      <View style={styles.row}>
         {onBack ? <BackButton label={backLabel ?? ''} onPress={onBack} icon={icon} /> : null}
         {leading}
         {onTitlePress ? (
@@ -84,11 +81,15 @@ const makeStyles = (theme: Theme) =>
     root: {
       gap: theme.spacing.lg,
     },
+    // Tab-root title: the boards' `.top` row has 4 px of side padding inside the 16 px screen gutter.
+    tabRoot: {
+      paddingHorizontal: theme.spacing.xxs,
+    },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,
-      paddingTop: theme.spacing.safeAreaGap,
+      paddingTop: theme.spacing.headerTop,
     },
     titleSlot: {
       flex: 1,

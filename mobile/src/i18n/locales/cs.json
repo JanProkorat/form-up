@@ -665,8 +665,8 @@
       "sessions": "Tréninky",
       "sessionsValue": "{{done}} / {{total}}",
       "completedShare": "{{value}} splněno",
-      "mealsLogged": "Zapsaná jídla",
-      "ofPlanned": "z plánovaných jídel",
+      "mealsLogged": "Jídla",
+      "ofPlanned": "z plánovaných",
       "weight": "Váha",
       "waist": "Pas",
       "beforeAfter": "Před a po",
@@ -965,6 +965,7 @@
           "Expired": "Pozvánka vypršela"
         },
         "details": {
+          "Pending": "{{name}} vás zve ke spolupráci",
           "Accepted": "Začali jste spolupracovat",
           "Declined": "Odmítli jste",
           "Cancelled": "{{name}} pozvánku stáhl(a)",
@@ -1031,8 +1032,8 @@
     "switchLabel": "Přepnout trenéry a výživové poradce",
     "title": {
       "All": "Najděte si poradce",
-      "Trainer": "Najděte si trenéra",
-      "Nutritionist": "Najděte si nutričního poradce"
+      "Trainer": "Trenéři",
+      "Nutritionist": "Nutriční poradci"
     },
     "segmentsLabel": "Typ poradce",
     "segments": {
@@ -1120,7 +1121,7 @@
     "email": "E-mail",
     "phone": "Telefon",
     "backToInvite": "Zpět na pozvánku",
-    "invite": "Pozvat",
+    "invite": "Odeslat žádost",
     "pending": "Žádost čeká na vyřízení",
     "retry": "Zkusit znovu",
     "error": {
@@ -1936,6 +1937,10 @@
       "minutes_few": "{{count}} min",
       "minutes_many": "{{count}} min",
       "minutes_other": "{{count}} min",
+      "sets_one": "{{count}} série",
+      "sets_few": "{{count}} série",
+      "sets_many": "{{count}} série",
+      "sets_other": "{{count}} sérií",
       "record": "osobní rekord"
     }
   },
@@ -2613,7 +2618,10 @@
       "meal": "Jídlo",
       "diet": "Strava",
       "leaveOut": "Vynechat alergeny",
-      "fromProfile": "{{names}} je zapnuto z vašeho profilu",
+      "fromProfile_one": "{{names}} je zapnuto z vašeho profilu",
+      "fromProfile_few": "{{names}} jsou zapnuty z vašeho profilu",
+      "fromProfile_many": "{{names}} jsou zapnuty z vašeho profilu",
+      "fromProfile_other": "{{names}} jsou zapnuty z vašeho profilu",
       "time": "Čas",
       "anyTime": "Libovolný",
       "clear": "Zrušit",

@@ -94,7 +94,9 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, recipeName, 
     ? t('nutritionFood.per100')
     : mealLabel
       ? `${mealLabel} · ${t('nutritionDay.food.inPlan')}`
-      : t('nutritionDay.addFood.noMeal');
+      : recipeName
+        ? '' // A library recipe's ingredient is neither in the plan nor off it.
+        : t('nutritionDay.addFood.noMeal');
 
   return (
     <DetailLayout
@@ -107,9 +109,11 @@ function FoodDetailContent({ food, grams, mealKind, mealId, itemId, recipeName, 
     >
       <View style={styles.eyebrow}>
         <BowlBadge />
-        <Text variant="mixSectionLabel" color="mu" style={styles.grow}>
-          {eyebrow}
-        </Text>
+        {eyebrow ? (
+          <Text variant="mixSectionLabel" color="mu" style={styles.grow}>
+            {eyebrow}
+          </Text>
+        ) : null}
       </View>
 
       <View style={styles.title}>

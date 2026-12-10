@@ -333,6 +333,13 @@ public class QaSeedRunnerTests(QaSeedRunnerFactory factory)
             cancellationToken: ct);
         recipeCount.Should().Be(3, "all three QA recipes must be present with no duplicates");
 
+        var seededRecipes = await mongo.Recipes
+            .Find(Builders<Recipe>.Filter.In(r => r.ExternalId, recipeExternalIds))
+            .ToListAsync(ct);
+        seededRecipes.Should().OnlyContain(
+            r => r.TotalNutrients.Kcal > 0,
+            "seeded recipes must carry computed totals, not zeros");
+
         // MongoDB — nutrition plan.
         var planCount = await mongo.NutritionPlans.CountDocumentsAsync(
             Builders<NutritionPlan>.Filter.Eq(p => p.ExternalId, QaSeedRunner.QaNutritionPlanExternalId),

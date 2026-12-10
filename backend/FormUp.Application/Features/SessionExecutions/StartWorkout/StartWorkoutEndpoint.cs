@@ -47,6 +47,9 @@ public class StartWorkoutEndpoint(
             s.Summary = "Start a workout (create draft log)";
             s.Description = "Creates or resumes a draft session execution and returns its ID for progressive logging. " +
                             "Does NOT acquire a Live lock — call POST .../go-live when the client presses Start.";
+            s.Response<StartWorkoutResponse>(StatusCodes.Status201Created, "Draft log created or resumed (idempotent for the same session and day)");
+            s.Response(StatusCodes.Status404NotFound, "Plan not found");
+            s.Response(StatusCodes.Status403Forbidden, "Plan belongs to another client");
         });
     }
 

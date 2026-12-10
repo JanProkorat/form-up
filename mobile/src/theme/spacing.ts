@@ -14,6 +14,8 @@ export const spacing = {
   xxxl: 24,
   huge: 32,
   safeAreaGap: 0,
+  /** Gap between the top safe-area inset and the back/close button or tab title of every screen header (MixHeader owns it). */
+  headerTop: 16,
 } as const;
 
 export const opacity = {

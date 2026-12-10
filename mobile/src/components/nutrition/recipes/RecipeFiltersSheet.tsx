@@ -102,16 +102,15 @@ export function RecipeFiltersSheet({
         </View>
 
         <View style={styles.group}>
-          <View style={styles.labelRow}>
-            <SectionLabel>{t('nutritionLibrary.filters.leaveOut')}</SectionLabel>
-            {fromProfile.length > 0 ? (
-              <Text variant="mixSub" color="mu" numberOfLines={1} style={styles.profileNote}>
-                {t('nutritionLibrary.filters.fromProfile', {
-                  names: fromProfile.map((allergen) => t(`nutritionFood.allergenNames.${allergen}`)).join(', '),
-                })}
-              </Text>
-            ) : null}
-          </View>
+          <SectionLabel>{t('nutritionLibrary.filters.leaveOut')}</SectionLabel>
+          {fromProfile.length > 0 ? (
+            <Text variant="mixSub" color="mu">
+              {t('nutritionLibrary.filters.fromProfile', {
+                count: fromProfile.length,
+                names: fromProfile.map((allergen) => t(`nutritionFood.allergenNames.${allergen}`)).join(', '),
+              })}
+            </Text>
+          ) : null}
           <View style={styles.wrap}>
             {ALLERGENS.map((allergen) => (
               <AllergenTag
@@ -169,15 +168,6 @@ const makeStyles = (theme: Theme) =>
     },
     group: {
       gap: theme.spacing.xs,
-    },
-    labelRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: theme.spacing.md,
-    },
-    profileNote: {
-      flexShrink: 1,
     },
     wrap: {
       flexDirection: 'row',

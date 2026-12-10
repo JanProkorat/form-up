@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
@@ -42,15 +43,25 @@ export function DetailLayout({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const styles = makeStyles(theme);
+  const [scrollY] = useState(() => new Animated.Value(0));
+  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false });
+  const barHeight = insets.top + theme.spacing.headerTop + theme.sizes.mixButton + theme.spacing.md;
+  const backdropOpacity = scrollY.interpolate({
+    inputRange: [0, Math.max(heroHeight - theme.sizes.heroOverlap - barHeight, 1)],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
 
   return (
     <View style={styles.root}>
       <ScrollView
         ref={scrollRef}
         contentInsetAdjustmentBehavior="never"
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={{ paddingBottom: footer ? theme.sizes.heroActionClearance + insets.bottom : insets.bottom }}
       >
-        <View style={[styles.hero, { height: heroHeight }]}>
+        <View style={[styles.hero, { height: heroHeight, paddingTop: insets.top + theme.spacing.headerTop + theme.sizes.mixButton }]}>
           {imageUri ? (
             <Image source={{ uri: imageUri }} contentFit="cover" style={styles.image} accessibilityIgnoresInvertColors />
           ) : (
@@ -63,7 +74,11 @@ export function DetailLayout({
         </View>
       </ScrollView>
 
-      <View style={[styles.topBar, { top: insets.top + theme.spacing.xs }]}>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.backdrop, { height: barHeight, opacity: backdropOpacity }]}
+      />
+      <View style={[styles.topBar, { top: insets.top + theme.spacing.headerTop }]}>
         <View style={styles.back}>
           <RoundButton symbol="chevron.left" label={backLabel} onPress={onBack} />
           {title ? (
@@ -133,6 +148,13 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: theme.spacing.md,
+    },
+    backdrop: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: theme.colors.bg,
     },
     back: {
       flex: 1,

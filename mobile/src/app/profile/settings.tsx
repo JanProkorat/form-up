@@ -212,7 +212,7 @@ export default function SettingsScreen() {
           <SettingsRow
             icon="rectangle.portrait.and.arrow.right"
             label={t('settings.logout')}
-            destructive
+            noChevron
             onPress={() => void useAuthStore.getState().logout()}
           />
           <SettingsRow

@@ -49,6 +49,7 @@ function NutritionContent() {
           <OfflineBanner />
         </View>
       }
+      gutter={theme.spacing.xl}
       topGap={theme.spacing.safeAreaGap}
       bottomInset={barClearance}
       contentStyle={styles.content}

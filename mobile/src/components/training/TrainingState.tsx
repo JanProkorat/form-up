@@ -28,7 +28,7 @@ export function TrainingState({ kind, title, body, onBack, onRetry }: TrainingSt
   const message = kind === 'offline' ? t('offline.notSaved.body') : body;
 
   return (
-    <Screen gutter={theme.spacing.xl} topGap={theme.spacing.xl}>
+    <Screen gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap}>
       {onBack ? <MixHeader title={heading ?? ''} backLabel={t('training.back')} onBack={onBack} /> : <OfflineBanner />}
       <View style={styles.state}>
         {kind === 'pending' ? (

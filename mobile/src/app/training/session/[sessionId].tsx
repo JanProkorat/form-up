@@ -62,7 +62,7 @@ export default function SessionDetailScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen scroll gutter={theme.spacing.xl} topGap={theme.spacing.xl} bottomInset={theme.spacing.xl} contentStyle={styles.content}>
+      <Screen scroll gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} bottomInset={theme.spacing.xl} contentStyle={styles.content}>
         <MixHeader title={session.name} backLabel={t('training.back')} onBack={goBack} />
         <HeroCard>
           <View style={styles.head}>
