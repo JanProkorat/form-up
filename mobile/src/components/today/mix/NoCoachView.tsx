@@ -191,7 +191,13 @@ function RoleCard({ role, onPress }: { role: CoachRole; onPress: () => void }) {
       style={({ pressed }) => [styles.role, pressed && styles.pressed]}
     >
       <MixAvatar role={role} size={theme.sizes.mixButtonFull + theme.spacing.xs} />
-      <Text variant="mixDl" style={styles.roleTitle} numberOfLines={1}>
+      <Text
+        variant="mixDl"
+        style={styles.roleTitle}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+      >
         {title}
       </Text>
       <SymbolView name="chevron.right" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.mixChevron} />
