@@ -6,6 +6,7 @@ import { useFill } from '@/components/questionnaire/FillContext';
 import { StatusHero } from '@/components/StatusHero';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
 import { SentSummary } from '@/components/questionnaire/SentSummary';
+import { useBackToToday } from '@/components/photoRequest/hooks';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -16,6 +17,7 @@ export default function QuestionnaireSentScreen() {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const fill = useFill();
+  const backToToday = useBackToToday();
   const name = fill.coachFirstName || t('questionnaireFill.coachFallback');
 
   // Opened without a send (a stale link into the flow): start from the intro.
@@ -27,9 +29,9 @@ export default function QuestionnaireSentScreen() {
 
   return (
     <FlowFrame
-      header={{ onClose: fill.leave, title: t('questionnaireFill.sent.title') }}
+      header={{ onClose: backToToday, title: t('questionnaireFill.sent.title') }}
       contentStyle={styles.content}
-      footer={<Button size="full" label={t('questionnaireFill.sent.back')} onPress={fill.leave} />}
+      footer={<Button size="full" label={t('questionnaireFill.sent.back')} onPress={backToToday} />}
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
       <StatusHero
