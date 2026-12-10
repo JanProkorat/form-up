@@ -24,12 +24,24 @@ SplashScreen.preventAutoHideAsync();
 
 /** Screens are reachable only in the phase that owns them; this layout is the sole router. */
 function AppStack({ phase, onRetry }: { phase: ReturnType<typeof useAuthPhase>['phase']; onRetry: () => void }) {
+  const theme = useTheme();
+
   if (phase === 'error') {
     return <ProfileErrorState onRetry={onRetry} />;
   }
 
+  // The native stack's top screen owns the iOS status bar style (the root StatusBar component is
+  // bypassed and the screen default 'auto' follows the trait collection, not our chosen scheme),
+  // so the style is set explicitly on every screen.
+  // UNVERIFIED: this ownership order is read from react-native-screens/expo-modules-core source, not
+  // from Expo docs — https://docs.expo.dev/develop/user-interface/system-bars.md
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        statusBarStyle: theme.scheme === 'dark' ? 'light' : 'dark',
+      }}
+    >
       <Stack.Protected guard={phase === 'loggedOut' || phase === 'loading'}>
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
