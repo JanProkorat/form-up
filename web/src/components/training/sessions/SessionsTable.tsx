@@ -61,7 +61,7 @@ export default function SessionsTable({ sessions, onCopy, onDelete }: Props) {
     <Table className="min-w-240 table-fixed [&_td]:whitespace-normal">
       <TableHeader className="sticky top-0 z-10 bg-card">
         <TableRow className="border-line hover:bg-transparent">
-          <TableHead className={`w-[19%] ${HEAD_CLASS}`}>{t('sessionsPage.table.session')}</TableHead>
+          <TableHead className={`w-[18%] ${HEAD_CLASS}`}>{t('sessionsPage.table.session')}</TableHead>
           <TableHead className={`w-[13%] ${HEAD_CLASS}`}>{t('sessionsPage.table.content')}</TableHead>
           <TableHead className={`w-[18%] ${HEAD_CLASS}`}>{t('sessionsPage.table.formats')}</TableHead>
           <TableHead className={`w-[16%] ${HEAD_CLASS}`}>{t('sessionsPage.table.bodyParts')}</TableHead>
