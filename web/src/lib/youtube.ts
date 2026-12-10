@@ -62,6 +62,11 @@ export function youtubeWatchUrl(videoId: string): string {
   return `https://www.youtube.com/watch?v=${videoId}`;
 }
 
+/** Privacy-enhanced embed URL. Pass only an id returned by `extractYouTubeVideoId`; the host is fixed. */
+export function youtubeEmbedUrl(videoId: string): string {
+  return `https://www.youtube-nocookie.com/embed/${videoId}`;
+}
+
 /**
  * Removes the matched URL from a message's text so the preview card's
  * caption reads as a title rather than repeating the raw link, then trims

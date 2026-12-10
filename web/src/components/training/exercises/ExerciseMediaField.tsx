@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ImagePlus, Link as LinkIcon, Pencil, Trash2, type LucideIcon } from 'lucide-react';
+import { ImagePlus, Link as LinkIcon, Pencil, Play, Trash2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FILE_PICKER_ACCEPT, imageFileErrorKey } from '@/components/library/pictureUpload';
@@ -12,7 +12,7 @@ import {
   type VideoValue,
 } from '@/components/training/exercises/ExerciseDrawerModel';
 import { showError } from '@/lib/api-errors';
-import { extractYouTubeVideoId, youtubeThumbnailUrl } from '@/lib/youtube';
+import { extractYouTubeVideoId, youtubeEmbedUrl, youtubeThumbnailUrl } from '@/lib/youtube';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -54,9 +54,50 @@ interface AreaProps {
   uploadLabel?: string;
   replaceLabel?: string;
   uploadIcon?: LucideIcon;
+  /** 16:9 box (the video slot) instead of the fixed-height cover box. */
+  wide?: boolean;
   onPick?: () => void;
   onRemove: () => void;
   children: ReactNode;
+}
+
+/** Thumbnail with a play button; a click swaps it for the embedded player (created only then). */
+function VideoPreview({ videoId }: { videoId: string }) {
+  const { t } = useTranslation();
+  const [playing, setPlaying] = useState(false);
+
+  if (playing) {
+    return (
+      // UNVERIFIED: YouTube embeds need a Referer header — https://developers.google.com/youtube/player_parameters
+      <iframe
+        src={`${youtubeEmbedUrl(videoId)}?autoplay=1`}
+        title={t('exercisesPage.drawer.media.video.playerTitle')}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        className="size-full border-0"
+      />
+    );
+  }
+
+  return (
+    <>
+      <img
+        src={youtubeThumbnailUrl(videoId)}
+        alt={t('exercisesPage.drawer.media.video.thumbnailAlt')}
+        className="size-full object-cover"
+      />
+      <button
+        type="button"
+        aria-label={t('exercisesPage.drawer.media.video.play')}
+        title={t('exercisesPage.drawer.media.video.play')}
+        className="absolute top-1/2 left-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ink shadow-popover hover:bg-muted"
+        onClick={() => setPlaying(true)}
+      >
+        <Play className="size-5 fill-current" aria-hidden="true" />
+      </button>
+    </>
+  );
 }
 
 /** One slot: the preview with remove (and replace) on it, or the dashed empty state with the hint or upload button. */
@@ -71,6 +112,7 @@ function MediaArea({
   uploadLabel,
   replaceLabel,
   uploadIcon: UploadIcon,
+  wide = false,
   onPick,
   onRemove,
   children,
@@ -80,7 +122,11 @@ function MediaArea({
       <span className="text-body font-semibold text-foreground">{label}</span>
       {filled ? (
         <div
-          className={cn('relative h-28 w-full overflow-hidden rounded-xl bg-muted', invalid && 'ring-2 ring-error')}
+          className={cn(
+            'relative w-full overflow-hidden rounded-xl bg-muted',
+            wide ? 'aspect-video' : 'h-28',
+            invalid && 'ring-2 ring-error',
+          )}
           data-invalid={invalid ? 'true' : 'false'}
         >
           {children}
@@ -116,7 +162,8 @@ function MediaArea({
       ) : (
         <div
           className={cn(
-            'flex h-28 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted px-4 text-center',
+            'flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted px-4 text-center',
+            wide ? 'aspect-video' : 'h-28',
             invalid && 'border-error',
           )}
           data-invalid={invalid ? 'true' : 'false'}
@@ -206,15 +253,10 @@ export default function ExerciseMediaField({
           removeLabel={t('exercisesPage.drawer.media.video.remove')}
           noneLabel={videoHint}
           hint={videoHint}
+          wide
           onRemove={() => onVideoChange(EMPTY_VIDEO)}
         >
-          {videoId !== null && (
-            <img
-              src={youtubeThumbnailUrl(videoId)}
-              alt={t('exercisesPage.drawer.media.video.thumbnailAlt')}
-              className="size-full object-cover"
-            />
-          )}
+          {videoId !== null && <VideoPreview key={videoId} videoId={videoId} />}
         </MediaArea>
 
         {!(readOnly && youtube === '') && (

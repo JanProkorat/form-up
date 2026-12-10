@@ -4775,10 +4775,6 @@
       "noTags": "No tags yet.",
       "tagsLimit": "You can filter by up to {{max}} tags."
     },
-    "legend": {
-      "main": "main muscles",
-      "alsoWorked": "also worked"
-    },
     "table": {
       "name": "Name",
       "bodyParts": "Body parts",
@@ -4806,7 +4802,6 @@
       "tabsLabel": "Exercise sections",
       "tabs": {
         "details": "Details",
-        "body": "Body parts",
         "steps": "Steps",
         "media": "Media"
       },
@@ -4860,7 +4855,9 @@
           "youtubePlaceholder": "Paste a YouTube link",
           "legacyHint": "The uploaded video can no longer be shown. Paste a YouTube link instead; saving removes the old video.",
           "invalid": "This link is not a valid YouTube video",
-          "thumbnailAlt": "Video thumbnail"
+          "thumbnailAlt": "Video thumbnail",
+          "play": "Play video",
+          "playerTitle": "Exercise video"
         },
         "cover": {
           "label": "Cover picture",

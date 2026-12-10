@@ -34,6 +34,8 @@ describe('ExercisesPage', () => {
     expect(bench.getByText('Compound')).toBeInTheDocument();
     expect(bench.getByText('Mine')).toBeInTheDocument();
     expect(screen.getByText('Viewing 2 of 412')).toBeInTheDocument();
+    expect(screen.queryByText(/main muscles/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/also worked/i)).not.toBeInTheDocument();
   });
 
   it('labels a row Video only when it has a video, not for a picture-only thumbnail', async () => {

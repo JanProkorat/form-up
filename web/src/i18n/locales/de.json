@@ -4774,10 +4774,6 @@
       "noTags": "Noch keine Tags.",
       "tagsLimit": "Sie können nach höchstens {{max}} Tags filtern."
     },
-    "legend": {
-      "main": "Hauptmuskeln",
-      "alsoWorked": "Hilfsmuskeln"
-    },
     "table": {
       "name": "Name",
       "bodyParts": "Körperpartien",
@@ -4805,7 +4801,6 @@
       "tabsLabel": "Abschnitte der Übung",
       "tabs": {
         "details": "Details",
-        "body": "Körperpartien",
         "steps": "Schritte",
         "media": "Medien"
       },
@@ -4859,7 +4854,9 @@
           "youtubePlaceholder": "YouTube-Link einfügen",
           "legacyHint": "Das hochgeladene Video kann nicht mehr angezeigt werden. Fügen Sie stattdessen einen YouTube-Link ein; beim Speichern wird das alte Video entfernt.",
           "invalid": "Dieser Link ist kein gültiges YouTube-Video",
-          "thumbnailAlt": "Videovorschau"
+          "thumbnailAlt": "Videovorschau",
+          "play": "Video abspielen",
+          "playerTitle": "Übungsvideo"
         },
         "cover": {
           "label": "Titelbild",
