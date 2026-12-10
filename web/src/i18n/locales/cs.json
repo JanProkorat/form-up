@@ -5363,6 +5363,9 @@
     "drawer": {
       "title": "Nový workout",
       "subtitle": "Nastavte základ — cviky přidáte v editoru",
+      "tabsLabel": "Sekce workoutu",
+      "tabDetails": "Detaily",
+      "tabFormat": "Formát",
       "name": "Název",
       "namePlaceholder": "např. Horní tlaky A",
       "notes": "Poznámka pro klienta",

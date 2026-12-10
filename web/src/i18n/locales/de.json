@@ -5178,6 +5178,9 @@
     "drawer": {
       "title": "Neues Workout",
       "subtitle": "Legen Sie die Grundlagen fest — die Übungen fügen Sie im Editor hinzu",
+      "tabsLabel": "Workout-Bereiche",
+      "tabDetails": "Details",
+      "tabFormat": "Format",
       "name": "Name",
       "namePlaceholder": "z. B. Oberkörper Drücken A",
       "notes": "Hinweis für den Klienten",
