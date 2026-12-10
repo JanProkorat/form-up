@@ -1,4 +1,14 @@
 {
+  "trainingTags": {
+    "create": {
+      "title": "Create a new tag",
+      "description": "Tags help you group and filter your exercises and workouts.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter tag name",
+      "submit": "Create tag",
+      "nameRequired": "Tag name is required."
+    }
+  },
   "common": {
     "appName": "Form Up",
     "loading": "Loading...",
@@ -1960,6 +1970,7 @@
       "filter": "Tags",
       "empty": "No tags yet.",
       "open": "Assign tags",
+      "placeholder": "Select tags",
       "createTag": "Create tag",
       "createTitle": "Create a new tag",
       "createDescription": "Tags help you group and filter your ingredients and recipes.",
@@ -4868,8 +4879,7 @@
         "label": "My tags",
         "placeholder": "Select tags",
         "empty": "No tags yet. Create your first one below.",
-        "newName": "New tag name",
-        "create": "Create"
+        "create": "Create tag"
       },
       "body": {
         "section": "Body parts",

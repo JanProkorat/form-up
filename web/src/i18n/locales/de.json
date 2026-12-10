@@ -1,4 +1,14 @@
 {
+  "trainingTags": {
+    "create": {
+      "title": "Neuen Tag erstellen",
+      "description": "Tags helfen Ihnen, Ihre Übungen und Trainings zu gruppieren und zu filtern.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Tag-Namen eingeben",
+      "submit": "Tag erstellen",
+      "nameRequired": "Der Tag-Name ist erforderlich."
+    }
+  },
   "common": {
     "appName": "Form Up",
     "loading": "Laden...",
@@ -1959,6 +1969,7 @@
       "filter": "Tags",
       "empty": "Noch keine Tags.",
       "open": "Tags zuweisen",
+      "placeholder": "Tags wählen",
       "createTag": "Tag erstellen",
       "createTitle": "Neuen Tag erstellen",
       "createDescription": "Tags helfen Ihnen, Ihre Zutaten und Rezepte zu gruppieren und zu filtern.",
@@ -4867,8 +4878,7 @@
         "label": "Meine Tags",
         "placeholder": "Tags wählen",
         "empty": "Noch keine Tags. Legen Sie unten den ersten an.",
-        "newName": "Name des neuen Tags",
-        "create": "Erstellen"
+        "create": "Tag erstellen"
       },
       "body": {
         "section": "Körperpartien",

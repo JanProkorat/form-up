@@ -1,4 +1,14 @@
 {
+  "trainingTags": {
+    "create": {
+      "title": "Vytvořit nový štítek",
+      "description": "Štítky vám pomohou třídit a filtrovat cviky a tréninky.",
+      "nameLabel": "Název",
+      "namePlaceholder": "Zadejte název štítku",
+      "submit": "Vytvořit štítek",
+      "nameRequired": "Název štítku je povinný."
+    }
+  },
   "common": {
     "appName": "Form Up",
     "loading": "Načítání...",
@@ -2049,6 +2059,7 @@
       "filter": "Štítky",
       "empty": "Zatím žádné štítky.",
       "open": "Přiřadit štítky",
+      "placeholder": "Vyberte štítky",
       "createTag": "Vytvořit štítek",
       "createTitle": "Vytvořit nový štítek",
       "createDescription": "Štítky vám pomohou třídit a filtrovat suroviny a recepty.",
@@ -5042,8 +5053,7 @@
         "label": "Moje štítky",
         "placeholder": "Vyberte štítky",
         "empty": "Zatím žádné štítky. Níže vytvořte první.",
-        "newName": "Název nového štítku",
-        "create": "Vytvořit"
+        "create": "Vytvořit štítek"
       },
       "body": {
         "section": "Partie",

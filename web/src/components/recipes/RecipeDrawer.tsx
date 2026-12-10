@@ -39,7 +39,6 @@ import {
 import MultiSelectPopover from '@/components/library/MultiSelectPopover';
 import LibraryTagPickerPopover from '@/components/library/LibraryTagPickerPopover';
 import VisibilityToggle from '@/components/library/VisibilityToggle';
-import TagPill from '@/components/tags/TagPill';
 import RecipeIngredientsTab from '@/components/recipes/RecipeIngredientsTab';
 import RecipePreparationTab from '@/components/recipes/RecipePreparationTab';
 import RecipePicturesTab from '@/components/recipes/RecipePicturesTab';
@@ -506,16 +505,11 @@ function RecipeForm({ recipe, mode, onClose, onDeleteClick, onBusyChange, summar
                   <Tag className="size-4 text-muted-foreground" aria-hidden="true" />
                   {t('recipes.drawer.myTags')}
                 </h3>
-                <div className="flex flex-wrap items-center gap-2">
-                  {assignedTags.map((tag) => (
-                    <TagPill key={tag.tagId} name={tag.name ?? ''} colorHex={tag.colorHex} />
-                  ))}
-                  <LibraryTagPickerPopover
-                    assignedTags={assignedTags}
-                    isReplacing={replaceTagsMutation.isPending}
-                    onReplace={replaceTags}
-                  />
-                </div>
+                <LibraryTagPickerPopover
+                  assignedTags={assignedTags}
+                  isReplacing={replaceTagsMutation.isPending}
+                  onReplace={replaceTags}
+                />
               </div>
             )}
           </TabsContent>

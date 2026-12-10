@@ -94,6 +94,15 @@ async function fillRequired(user: UserEvent, name = 'Romanian deadlift') {
   await pick(user, 'Main muscles', ['Hamstrings']);
 }
 
+/** Opens the tag picker, then the name-only create dialog, and submits the given name. */
+async function createTagFromPicker(user: UserEvent, name: string) {
+  await user.click(screen.getByRole('button', { name: 'My tags' }));
+  await user.click(await screen.findByRole('button', { name: 'Create tag' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Create a new tag' });
+  await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), name);
+  await user.click(within(dialog).getByRole('button', { name: 'Create tag' }));
+}
+
 async function openOwnExercise() {
   const api = serveExerciseDrawerApi({ detail: exerciseDetail() });
   const view = renderDrawer(OWN_EXERCISE_ID);
@@ -556,12 +565,12 @@ describe('ExerciseDrawer', () => {
     const { user } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
-    await user.click(screen.getByRole('button', { name: 'My tags' }));
-    await user.type(await screen.findByRole('textbox', { name: 'New tag name' }), 'rehab');
-    await user.click(screen.getByRole('button', { name: 'Create' }));
+    await createTagFromPicker(user, 'rehab');
 
     await waitFor(() => expect(toasts()).toContain('You already have a tag with that name.'));
     expect(api.tagCreates).toEqual([{ name: 'rehab' }]);
+    expect(api.updates).toEqual([]);
+    expect(api.creates).toEqual([]);
     const trigger = screen.getByRole('button', { name: 'My tags' });
     expect(trigger).toHaveAttribute('data-invalid', 'true');
     expect(within(trigger).getByText('Rehab')).toBeInTheDocument();
@@ -572,13 +581,15 @@ describe('ExerciseDrawer', () => {
     const { user } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
-    await user.click(screen.getByRole('button', { name: 'My tags' }));
-    await user.type(await screen.findByRole('textbox', { name: 'New tag name' }), 'Mobility');
-    await user.click(screen.getByRole('button', { name: 'Create' }));
+    await createTagFromPicker(user, 'Mobility');
 
     expect(await within(screen.getByRole('button', { name: 'My tags' })).findByText('Mobility')).toBeInTheDocument();
     expect(api.tagCreates).toEqual([{ name: 'Mobility' }]);
+    // The create dialog's submit must not leak into the drawer's own form.
+    expect(api.updates).toEqual([]);
+    expect(api.creates).toEqual([]);
     expect(api.tagPuts).toEqual([]);
+    expect(screen.queryByRole('dialog', { name: 'Create a new tag' })).not.toBeInTheDocument();
     expect(toasts()).toEqual([]);
   });
 
