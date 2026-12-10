@@ -10,18 +10,24 @@ import type { FoodTagDto } from '@/api/food-types';
 interface Props {
   selectedTagIds: string[];
   onChange: (tagIds: string[]) => void;
+  /** Colours the trigger like the module it sits in. */
+  tone?: 'nutrition' | 'training';
+  /** Most tags that can be selected at once; the rest are disabled. */
+  max?: number;
+  /** Shown once `max` is reached. */
+  maxLabel?: string;
 }
 
 /**
- * Tag multi-select for filtering the ingredients and recipes tables, plus
- * create/edit/delete affordances for the caller's tags (one list shared by
- * both libraries). Nutritionist-only — the pages never mount this for a
- * trainer-only coach. Mirrors
+ * Tag multi-select for filtering the ingredients, recipes, exercises and
+ * workouts tables, plus create/edit/delete affordances for the caller's tags
+ * (one list shared by every library). For Trainer and Nutritionist callers;
+ * a page for other roles never mounts it. Mirrors
  * `ClientTagFilterPopover`'s create-tag pattern (`+ Create tag` reopens the
  * popover without ticking the new tag) and adds the edit/delete affordances
  * client tags don't have a UI for yet.
  */
-export default function LibraryTagFilterPopover({ selectedTagIds, onChange }: Props) {
+export default function LibraryTagFilterPopover({ selectedTagIds, onChange, tone, max, maxLabel }: Props) {
   const { t } = useTranslation();
   const tagsQuery = useFoodTags();
   const tags = tagsQuery.data ?? [];
@@ -144,6 +150,9 @@ export default function LibraryTagFilterPopover({ selectedTagIds, onChange }: Pr
         onChange={onChange}
         isPending={tagsQuery.isPending}
         emptyLabel={t('library.tags.empty')}
+        tone={tone}
+        max={max}
+        maxLabel={maxLabel}
         open={open}
         onOpenChange={setOpen}
         triggerRef={triggerRef}

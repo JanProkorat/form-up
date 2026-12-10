@@ -13,6 +13,7 @@ import type {
   ExerciseSortField,
   ExerciseSummary,
   ExerciseVisibility,
+  FoodTagDto,
   GenerateUploadUrlResponse,
   GetCustomExercisesResponse,
   MuscleGroup,
@@ -117,4 +118,10 @@ export async function saveWorkoutExerciseCopy(copyId: string): Promise<SaveWorko
 /** Get custom exercises for the authenticated trainer. */
 export async function getCustomExercises(page: number, pageSize: number): Promise<GetCustomExercisesResponse> {
   return apiClient.getCustomExercisesEndpoint(page, pageSize);
+}
+
+/** Replace the caller's whole tag set on an exercise (at most 20); an empty list clears it. */
+export async function replaceExerciseTags(exerciseId: string, tagIds: string[]): Promise<FoodTagDto[]> {
+  const response = await apiClient.replaceExerciseTrainingTagsEndpoint(exerciseId, { tagIds });
+  return response.tags ?? [];
 }

@@ -164,7 +164,7 @@ export function valuesFromDetail(detail: ExerciseDetail): ExerciseFormValues {
     mainMuscles: detail.mainMuscles ?? [],
     alsoWorkedMuscles: detail.alsoWorkedMuscles ?? [],
     steps: detail.instructionSteps ?? [],
-    tagIds: (detail.tags ?? []).map((tag) => tag.id).filter((id): id is string => Boolean(id)),
+    tagIds: (detail.tags ?? []).map((tag) => tag.tagId).filter((id): id is string => Boolean(id)),
     visibility: detail.visibility === ExerciseVisibility.Shared ? 'Public' : 'Private',
     // A stored value that is not a usable YouTube link seeds an empty slot, so it never blocks a save.
     video: { youtubeUrl: youtube ? videoUrl : '', legacyUpload: videoUrl !== '' && !youtube },

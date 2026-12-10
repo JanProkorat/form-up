@@ -1,15 +1,4 @@
 {
-  "trainingTags": {
-    "create": {
-      "title": "Vytvořit nový štítek",
-      "description": "Štítky vám pomohou třídit a filtrovat cviky a tréninky.",
-      "nameLabel": "Název",
-      "namePlaceholder": "Zadejte název štítku",
-      "submit": "Vytvořit štítek",
-      "nameRequired": "Název štítku je povinný.",
-      "failed": "Štítek se nepodařilo vytvořit. Zkuste to prosím znovu."
-    }
-  },
   "common": {
     "appName": "Form Up",
     "loading": "Načítání...",
@@ -2063,13 +2052,13 @@
       "placeholder": "Vyberte štítky",
       "createTag": "Vytvořit štítek",
       "createTitle": "Vytvořit nový štítek",
-      "createDescription": "Štítky vám pomohou třídit a filtrovat suroviny a recepty.",
+      "createDescription": "Štítky vám pomohou třídit a filtrovat suroviny, recepty, cviky a tréninky.",
       "editTitle": "Upravit štítek",
       "editDescription": "Přejmenujte, změňte barvu nebo popis tohoto štítku.",
       "editTag": "Upravit „{{name}}“",
       "deleteTag": "Smazat",
       "deleteConfirmTitle": "Smazat štítek",
-      "deleteConfirmDescription": "Opravdu chcete smazat štítek „{{name}}“? Bude odebrán ze všech surovin a receptů, ke kterým je přiřazen. Tuto akci nelze vrátit zpět.",
+      "deleteConfirmDescription": "Opravdu chcete smazat štítek „{{name}}“? Bude odebrán ze všech surovin, receptů, cviků a tréninků, ke kterým je přiřazen. Tuto akci nelze vrátit zpět.",
       "deleteConfirmSubmit": "Smazat",
       "nameLabel": "Název",
       "namePlaceholder": "Zadejte název štítku",
@@ -4412,8 +4401,6 @@
     "INVALID_EXERCISE_VIDEO_URL": "Odkaz na video musí vést na YouTube nebo na video nahrané k tomuto cviku.",
     "INVALID_EXERCISE_THUMBNAIL_URL": "Obrázek musí být ten, který byl nahrán k tomuto cviku.",
     "INVALID_EXERCISE_UPLOAD_CONTENT_TYPE": "Nahrajte video MP4, WebM nebo MOV, nebo obrázek JPEG, PNG či WebP.",
-    "TRAINING_TAG_NAME_ALREADY_EXISTS": "Štítek s tímto názvem už máte.",
-    "TRAINING_TAG_NOT_FOUND": "Jeden ze štítků už neexistuje.",
     "PROFESSIONAL_NOT_FOUND": "Profil profesionála nebyl nalezen.",
     "ALREADY_LINKED": "S tímto profesionálem jste již propojeni.",
     "REQUEST_ALREADY_PENDING": "Žádost k tomuto profesionálovi již čeká na vyřízení.",
@@ -4945,8 +4932,6 @@
       "equipment": "Vybavení",
       "category": "Kategorie",
       "owner": "Vlastník",
-      "tags": "Štítky",
-      "noTags": "Zatím žádné štítky.",
       "tagsLimit": "Filtrovat lze nejvýše podle {{max}} štítků."
     },
     "table": {
@@ -5054,10 +5039,7 @@
         "equipmentPlaceholder": "Vyberte vybavení"
       },
       "tags": {
-        "label": "Moje štítky",
-        "placeholder": "Vyberte štítky",
-        "empty": "Zatím žádné štítky. Níže vytvořte první.",
-        "create": "Vytvořit štítek"
+        "label": "Moje štítky"
       },
       "body": {
         "section": "Partie",
@@ -5092,7 +5074,6 @@
         "saveFailed": "Cvik se nepodařilo uložit. Zkontrolujte zvýrazněná pole a zkuste to znovu.",
         "uploadFailed": "Soubor se nepodařilo nahrát. Zkuste to znovu.",
         "tagsFailed": "Cvik byl uložen, ale štítky ne. Zkuste uložit znovu.",
-        "tagCreateFailed": "Štítek se nepodařilo vytvořit.",
         "deleteFailed": "Cvik se nepodařilo smazat."
       }
     }
@@ -5599,8 +5580,7 @@
       },
       "tags": {
         "label": "Štítky",
-        "saveFailed": "Štítky se nepodařilo upravit. Zkuste to prosím znovu.",
-        "createFailed": "Štítek se nepodařilo vytvořit. Zkuste to prosím znovu."
+        "saveFailed": "Štítky se nepodařilo upravit. Zkuste to prosím znovu."
       },
       "library": {
         "search": "Hledat cviky…",

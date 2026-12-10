@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Globe, Lock, TriangleAlert } from 'lucide-react';
 import type { WorkoutTemplateListItem } from '@/api/generated';
 import ListChip from '@/components/library/ListChip';
+import TagPill from '@/components/tags/TagPill';
 import { cn } from '@/lib/utils';
 
 interface BodyPartChipsProps {
@@ -26,12 +27,12 @@ export function BodyPartChips({ workout, limit = 4 }: BodyPartChipsProps) {
   );
 }
 
-/** The caller's own tags on a workout, in the neutral tag colour (a training tag is never a module colour). */
+/** The caller's own tags on a workout, each in its own colour. */
 export function TagChips({ workout }: { workout: WorkoutTemplateListItem }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
       {(workout.tags ?? []).map((tag) => (
-        <ListChip key={tag.id}>{tag.name}</ListChip>
+        <TagPill key={tag.tagId} name={tag.name ?? ''} colorHex={tag.colorHex} variant="table" />
       ))}
     </div>
   );

@@ -1,16 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import {
-  ExerciseEquipment,
-  MuscleGroup,
-  WorkoutFormat,
-  WorkoutOwnerTab,
-  type TrainingTagDto,
-} from '@/api/generated';
+import { ExerciseEquipment, MuscleGroup, WorkoutFormat, WorkoutOwnerTab } from '@/api/generated';
 import LibraryOwnerTabs from '@/components/library/LibraryOwnerTabs';
 import FilterDropdown from '@/components/library/FilterDropdown';
-import TrainingTagFilter from '@/components/library/TrainingTagFilter';
+import LibraryTagFilterPopover from '@/components/library/LibraryTagFilterPopover';
 import ViewModeToggle from '@/components/library/ViewModeToggle';
 import { FORMAT_NAME_KEYS, WORKOUT_FORMATS } from '@/components/training/workouts/workoutFormatModel';
 import { Input } from '@/components/ui/input';
@@ -35,8 +29,6 @@ interface Props {
   onFormatChange: (value: WorkoutFormat[]) => void;
   onEquipmentChange: (value: ExerciseEquipment[]) => void;
   onTagIdsChange: (tagIds: string[]) => void;
-  tags: TrainingTagDto[];
-  tagsPending: boolean;
   maxTags: number;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
@@ -61,8 +53,6 @@ export default function WorkoutFilterBar({
   onFormatChange,
   onEquipmentChange,
   onTagIdsChange,
-  tags,
-  tagsPending,
   maxTags,
   viewMode,
   onViewModeChange,
@@ -117,12 +107,12 @@ export default function WorkoutFilterBar({
         selected={values.equipment}
         onChange={onEquipmentChange}
       />
-      <TrainingTagFilter
-        tags={tags}
-        isPending={tagsPending}
+      <LibraryTagFilterPopover
+        tone="training"
         selectedTagIds={values.tagIds}
         onChange={onTagIdsChange}
         max={maxTags}
+        maxLabel={t('exercisesPage.filters.tagsLimit', { max: maxTags })}
       />
 
       <div className="ml-auto flex flex-wrap items-center gap-3">

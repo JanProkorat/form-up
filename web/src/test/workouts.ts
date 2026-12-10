@@ -1,6 +1,6 @@
 /**
  * Fakes for the Workouts page tests: typed workout list items and the msw handlers for the workout list and the
- * training tags. Record what the page sends through the returned handle.
+ * food tags. Record what the page sends through the returned handle.
  */
 import {
   ExerciseEquipment,
@@ -8,11 +8,12 @@ import {
   MuscleGroup,
   WorkoutFormat,
   WorkoutOwnerTab,
-  type GetTrainingTagsResponse,
+  type CreateFoodTagRequest,
+  type GetFoodTagsResponse,
   type ListWorkoutTemplatesResponse,
   type ReplaceWorkoutTrainingTagsRequest,
   type ReplaceWorkoutTrainingTagsResponse,
-  type TrainingTagDto,
+  type FoodTagDto,
   type WorkoutTemplateListItem,
   type WorkoutTemplateResponse,
 } from '@/api/generated';
@@ -21,8 +22,8 @@ import { serveUpdateWorkout, serveWorkoutDetail, type UpdateWorkoutApi } from '@
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 
-export const TAG_HYPERTROPHY: TrainingTagDto = { id: 'a0000000-0000-4000-8000-000000000011', name: 'Hypertrophy' };
-export const TAG_FINISHER: TrainingTagDto = { id: 'a0000000-0000-4000-8000-000000000012', name: 'Finisher' };
+export const TAG_HYPERTROPHY: FoodTagDto = { tagId: 'a0000000-0000-4000-8000-000000000011', name: 'Hypertrophy', colorHex: '#f97316' };
+export const TAG_FINISHER: FoodTagDto = { tagId: 'a0000000-0000-4000-8000-000000000012', name: 'Finisher', colorHex: '#8b5cf6' };
 
 export function workoutItem(overrides: Partial<WorkoutTemplateListItem> = {}): WorkoutTemplateListItem {
   return {
@@ -72,7 +73,7 @@ interface Options {
   items?: WorkoutTemplateListItem[];
   /** The `totalCount` each owner tab answers with. */
   totals?: Partial<Record<WorkoutOwnerTab, number>>;
-  tags?: TrainingTagDto[];
+  tags?: FoodTagDto[];
   /** Answers each request in turn (1-based); return undefined to fall through to the payload above. */
   listResponder?: (call: number, url: URL) => Response | undefined;
 }
@@ -113,8 +114,8 @@ export function serveWorkoutsApi({
       };
       return HttpResponse.json(body);
     }),
-    http.get(apiUrl('/trainer/training-tags'), () => {
-      const body: GetTrainingTagsResponse = { tags };
+    http.get(apiUrl('/trainer/food-tags'), () => {
+      const body: GetFoodTagsResponse = { tags };
       return HttpResponse.json(body);
     }),
   );
@@ -129,11 +130,13 @@ export interface WorkoutEditorApi {
   updates: UpdateWorkoutApi;
   /** The tag ids of every tag-replace request, in order. */
   tagRequests: string[][];
+  /** The body of every create-tag request, in order. */
+  tagCreates: CreateFoodTagRequest[];
 }
 
 interface EditorOptions {
   /** The caller's tags on the workout before the test starts. */
-  tags?: TrainingTagDto[];
+  tags?: FoodTagDto[];
   /** Fails or answers a save; see `serveUpdateWorkout`. */
   updateResponder?: (call: number) => Response | undefined;
 }
@@ -149,13 +152,26 @@ export function serveWorkoutEditorApi(
 ): WorkoutEditorApi {
   const catalogue = [TAG_HYPERTROPHY, TAG_FINISHER];
   const tagRequests: string[][] = [];
+  const tagCreates: CreateFoodTagRequest[] = [];
   serveWorkoutDetail({ ...detail, tags: detail.tags ?? tags });
   // The exercise library serves its own tag list, so it goes first and the workout's catalogue wins.
   serveExercisesApi();
   server.use(
-    http.get(apiUrl('/trainer/training-tags'), () => {
-      const body: GetTrainingTagsResponse = { tags: catalogue };
+    http.get(apiUrl('/trainer/food-tags'), () => {
+      const body: GetFoodTagsResponse = { tags: catalogue };
       return HttpResponse.json(body);
+    }),
+    http.post(apiUrl('/trainer/food-tags'), async ({ request }) => {
+      const created = (await request.json()) as CreateFoodTagRequest;
+      tagCreates.push(created);
+      const tag: FoodTagDto = {
+        tagId: 'a0000000-0000-4000-8000-0000000000bb',
+        name: created.name,
+        colorHex: created.colorHex,
+        description: created.description,
+      };
+      catalogue.push(tag);
+      return HttpResponse.json(tag, { status: 201 });
     }),
   );
   const updates = serveUpdateWorkout(detail, updateResponder);
@@ -165,10 +181,10 @@ export function serveWorkoutEditorApi(
       tagRequests.push(tagIds);
       const body: ReplaceWorkoutTrainingTagsResponse = {
         workoutId: String(params.workoutId),
-        tags: catalogue.filter((tag) => tag.id !== undefined && tagIds.includes(tag.id)),
+        tags: catalogue.filter((tag) => tag.tagId !== undefined && tagIds.includes(tag.tagId)),
       };
       return HttpResponse.json(body);
     }),
   );
-  return { updates, tagRequests };
+  return { updates, tagRequests, tagCreates };
 }

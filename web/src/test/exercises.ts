@@ -1,6 +1,6 @@
 /**
  * Fakes for the Exercises page tests: typed exercise and tag payloads, and the msw handlers for the roles lookup,
- * the exercise search and the training tags. Record what the page sends through the returned handles.
+ * the exercise search and the food tags. Record what the page sends through the returned handles.
  */
 import {
   ExerciseCategory,
@@ -9,15 +9,15 @@ import {
   MuscleGroup,
   type ExerciseSummary,
   type GetMyCoachRolesResponse,
-  type GetTrainingTagsResponse,
+  type GetFoodTagsResponse,
   type SearchExercisesResponse,
-  type TrainingTagDto,
+  type FoodTagDto,
 } from '@/api/generated';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 
-export const TAG_COMPOUND: TrainingTagDto = { id: 'a0000000-0000-4000-8000-000000000001', name: 'Compound' };
-export const TAG_REHAB: TrainingTagDto = { id: 'a0000000-0000-4000-8000-000000000002', name: 'Rehab' };
+export const TAG_COMPOUND: FoodTagDto = { tagId: 'a0000000-0000-4000-8000-000000000001', name: 'Compound', colorHex: '#3b82f6' };
+export const TAG_REHAB: FoodTagDto = { tagId: 'a0000000-0000-4000-8000-000000000002', name: 'Rehab', colorHex: '#10b981' };
 
 export function exerciseSummary(overrides: Partial<ExerciseSummary> = {}): ExerciseSummary {
   return {
@@ -55,7 +55,7 @@ interface Options {
   exercises?: ExerciseSummary[];
   /** The total across all pages; defaults to the number of exercises. */
   totalCount?: number;
-  tags?: TrainingTagDto[];
+  tags?: FoodTagDto[];
   /** The caller's active coach roles (what GET /users/me/roles answers). */
   coachRoles?: string[];
   /** Answers each search request in turn; defaults to the payload above. */
@@ -65,7 +65,7 @@ interface Options {
 export interface ExercisesApi {
   /** The URL of every search request, in order. */
   searches: URL[];
-  /** How many times the training tags were requested. */
+  /** How many times the tags were requested. */
   tagRequests: () => number;
 }
 
@@ -93,9 +93,9 @@ export function serveExercisesApi({
       const body: SearchExercisesResponse = { exercises, totalCount, page: 1, pageSize: 20 };
       return HttpResponse.json(body, { headers: { 'X-Total-Count': String(totalCount) } });
     }),
-    http.get(apiUrl('/trainer/training-tags'), () => {
+    http.get(apiUrl('/trainer/food-tags'), () => {
       tagRequests += 1;
-      const body: GetTrainingTagsResponse = { tags };
+      const body: GetFoodTagsResponse = { tags };
       return HttpResponse.json(body);
     }),
   );

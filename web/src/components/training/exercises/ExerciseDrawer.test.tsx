@@ -93,12 +93,14 @@ async function fillRequired(user: UserEvent, name = 'Romanian deadlift') {
   await pick(user, 'Main muscles', ['Hamstrings']);
 }
 
-/** Opens the tag picker, then the name-only create dialog, and submits the given name. */
+/** Opens the tag picker, then the full create dialog, and submits the given name, a colour and a description. */
 async function createTagFromPicker(user: UserEvent, name: string) {
-  await user.click(screen.getByRole('button', { name: 'My tags' }));
+  await user.click(screen.getByRole('button', { name: 'Assign tags' }));
   await user.click(await screen.findByRole('button', { name: 'Create tag' }));
   const dialog = await screen.findByRole('dialog', { name: 'Create a new tag' });
   await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), name);
+  await user.type(within(dialog).getByRole('textbox', { name: 'Description' }), 'Warm-up work');
+  await user.click(within(dialog).getByRole('radio', { name: 'Red' }));
   await user.click(within(dialog).getByRole('button', { name: 'Create tag' }));
 }
 
@@ -204,32 +206,32 @@ describe('ExerciseDrawer', () => {
   it('saves the exercise first and then replaces the tags when the tag set changed', async () => {
     const { api, user, onClose } = await openOwnExercise();
 
-    await pick(user, 'My tags', ['Rehab']);
+    await pick(user, 'Assign tags', ['Rehab']);
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.calls).toEqual(['update', 'tags']);
     expect(api.tagPuts).toEqual([
-      { exerciseId: OWN_EXERCISE_ID, body: { tagIds: [TAG_COMPOUND.id, TAG_REHAB.id] } },
+      { exerciseId: OWN_EXERCISE_ID, body: { tagIds: [TAG_COMPOUND.tagId, TAG_REHAB.tagId] } },
     ]);
   });
 
   it('keeps the saved exercise open in edit mode with the tags field highlighted when only the tags call fails', async () => {
     const api = serveExerciseDrawerApi({
       detail: exerciseDetail(),
-      tagsPutResponder: () => problem(404, 'TRAINING_TAG_NOT_FOUND'),
+      tagsPutResponder: () => problem(404, 'FOOD_TAG_NOT_FOUND'),
     });
     const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
-    await pick(user, 'My tags', ['Rehab']);
+    await pick(user, 'Assign tags', ['Rehab']);
     await user.click(saveButton());
 
-    await waitFor(() => expect(toasts()).toContain('One of the tags no longer exists.'));
+    await waitFor(() => expect(toasts()).toContain('This tag could not be found.'));
     expect(api.updates).toHaveLength(1);
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('heading', { name: 'Edit Exercise' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'My tags' })).toHaveAttribute('data-invalid', 'true');
+    expect(screen.getByRole('button', { name: 'Assign tags' })).toHaveAttribute('data-invalid', 'true');
   });
 
   it('after a create whose cover upload failed, the retry sends an update with the created id and version, never a second create', async () => {
@@ -531,7 +533,7 @@ describe('ExerciseDrawer', () => {
     expect(screen.getByRole('combobox', { name: /^Category/ })).toBeDisabled();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Assign tags' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Main muscles' })).toBeDisabled();
     await openTab(user, 'Steps');
     expect(screen.queryByRole('button', { name: 'Add step' })).not.toBeInTheDocument();
@@ -542,12 +544,12 @@ describe('ExerciseDrawer', () => {
     expect(screen.queryByRole('button', { name: 'Remove video' })).not.toBeInTheDocument();
     await openTab(user, 'Details');
 
-    await pick(user, 'My tags', ['Rehab']);
+    await pick(user, 'Assign tags', ['Rehab']);
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.tagPuts).toEqual([
-      { exerciseId: SYSTEM_EXERCISE_ID, body: { tagIds: [TAG_COMPOUND.id, TAG_REHAB.id] } },
+      { exerciseId: SYSTEM_EXERCISE_ID, body: { tagIds: [TAG_COMPOUND.tagId, TAG_REHAB.tagId] } },
     ]);
     expect(api.updates).toEqual([]);
     expect(api.creates).toEqual([]);
@@ -565,7 +567,7 @@ describe('ExerciseDrawer', () => {
     const { user, onClose } = renderDrawer(SYSTEM_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
-    await pick(user, 'My tags', ['Rehab']);
+    await pick(user, 'Assign tags', ['Rehab']);
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
@@ -629,38 +631,39 @@ describe('ExerciseDrawer', () => {
     expect(nameField()).toBeDisabled();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Assign tags' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Also worked' })).toBeDisabled();
   });
 
-  it('on a duplicate tag name shows a toast, highlights the tags field and selects the tag that already exists', async () => {
+  it('on a duplicate tag name shows a toast, keeps the create dialog open and selects nothing', async () => {
     const api = serveExerciseDrawerApi({
       detail: exerciseDetail(),
-      tagCreateResponder: () => problem(409, 'TRAINING_TAG_NAME_ALREADY_EXISTS'),
+      tagCreateResponder: () => problem(409, 'FOOD_TAG_NAME_ALREADY_EXISTS'),
     });
     const { user } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
     await createTagFromPicker(user, 'rehab');
 
-    await waitFor(() => expect(toasts()).toContain('You already have a tag with that name.'));
-    expect(api.tagCreates).toEqual([{ name: 'rehab' }]);
+    await waitFor(() => expect(toasts()).toContain('A tag with this name already exists.'));
+    expect(api.tagCreates).toHaveLength(1);
     expect(api.updates).toEqual([]);
     expect(api.creates).toEqual([]);
-    const trigger = screen.getByRole('button', { name: 'My tags' });
-    expect(trigger).toHaveAttribute('data-invalid', 'true');
-    expect(within(trigger).getByText('Rehab')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Create a new tag' })).toBeInTheDocument();
+    // The open dialog hides the drawer behind it from the accessibility tree.
+    const trigger = screen.getByRole('button', { name: 'Assign tags', hidden: true });
+    expect(within(trigger).queryByText('rehab')).not.toBeInTheDocument();
   });
 
-  it('creates a tag on the spot and selects it', async () => {
+  it('creates a tag through the full dialog, sends its colour and description, and selects it', async () => {
     const api = serveExerciseDrawerApi({ detail: exerciseDetail() });
     const { user } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
     await createTagFromPicker(user, 'Mobility');
 
-    expect(await within(screen.getByRole('button', { name: 'My tags' })).findByText('Mobility')).toBeInTheDocument();
-    expect(api.tagCreates).toEqual([{ name: 'Mobility' }]);
+    expect(await within(screen.getByRole('button', { name: 'Assign tags' })).findByText('Mobility')).toBeInTheDocument();
+    expect(api.tagCreates).toEqual([{ name: 'Mobility', colorHex: '#EF4444', description: 'Warm-up work' }]);
     // The create dialog's submit must not leak into the drawer's own form.
     expect(api.updates).toEqual([]);
     expect(api.creates).toEqual([]);

@@ -82,13 +82,14 @@ export function useIngredients(filters: IngredientListFilters) {
   });
 }
 
-/** The caller's own food tags (#1120) — powers the Tags filter popover, the
- * drawer's tag picker, and the table's per-row chips. Nutritionist-only;
- * a trainer-only coach's caller never mounts this (see `IngredientsPage`). */
-export function useFoodTags() {
+/** The caller's own tags, one list for ingredients, recipes, exercises and workouts — powers the Tags filter
+ * popovers, the drawers' tag pickers and the tables' per-row chips. Open to Trainer and Nutritionist; pass
+ * `enabled: false` for any other role so the request is never sent. */
+export function useFoodTags(enabled = true) {
   return useQuery({
     queryKey: ['foodTags'],
     queryFn: getFoodTags,
+    enabled,
   });
 }
 
@@ -115,8 +116,8 @@ export interface UpdateFoodTagVariables {
   request: UpdateFoodTagRequest;
 }
 
-/** Renames/recolors/redescribes a food tag. Invalidates `['ingredients']` too
- * — the tag's name/color is denormalised onto every tagged food's `tags` chip. */
+/** Renames/recolors/redescribes a food tag. Invalidates every list the tag shows on — the tag's name/color is
+ * denormalised onto each tagged item's `tags` chip. */
 export function useUpdateFoodTag() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -125,6 +126,8 @@ export function useUpdateFoodTag() {
       queryClient.invalidateQueries({ queryKey: ['foodTags'] });
       queryClient.invalidateQueries({ queryKey: ['ingredients'] });
       queryClient.invalidateQueries({ queryKey: ['recipes'] });
+      queryClient.invalidateQueries({ queryKey: ['exercises'] });
+      queryClient.invalidateQueries({ queryKey: ['workouts'] });
     },
     onError: (error) => {
       showApiError(error, 'ingredients.tags.updateError');
@@ -140,6 +143,8 @@ export function useDeleteFoodTag() {
       queryClient.invalidateQueries({ queryKey: ['foodTags'] });
       queryClient.invalidateQueries({ queryKey: ['ingredients'] });
       queryClient.invalidateQueries({ queryKey: ['recipes'] });
+      queryClient.invalidateQueries({ queryKey: ['exercises'] });
+      queryClient.invalidateQueries({ queryKey: ['workouts'] });
     },
     onError: (error) => {
       showApiError(error, 'ingredients.tags.deleteError');

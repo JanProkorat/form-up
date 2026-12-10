@@ -131,11 +131,11 @@ describe('WorkoutEditorPage', () => {
         expect(row).not.toHaveAttribute('aria-roledescription');
       }
 
-      const tags = screen.getByRole('button', { name: 'My tags' });
+      const tags = screen.getByRole('button', { name: 'Assign tags' });
       await waitFor(() => expect(tags).toBeEnabled());
       await user.click(tags);
       await user.click(await screen.findByText('Finisher'));
-      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_FINISHER.id]]));
+      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_FINISHER.tagId]]));
     });
   });
 
@@ -643,22 +643,44 @@ describe('WorkoutEditorPage', () => {
       const api = serveWorkoutEditorApi(detail({ tags: [TAG_HYPERTROPHY] }));
       const { user } = renderEditor();
 
-      const tags = await screen.findByRole('button', { name: 'My tags' });
+      const tags = await screen.findByRole('button', { name: 'Assign tags' });
       await waitFor(() => expect(tags).toBeEnabled());
       await user.click(tags);
       await user.click(await screen.findByText('Finisher'));
 
       // The picked tag is added to the one the workout came with; no workout list is requested (it is not served).
-      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_HYPERTROPHY.id, TAG_FINISHER.id]]));
+      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_HYPERTROPHY.tagId, TAG_FINISHER.tagId]]));
       expect(api.updates.bodies).toHaveLength(0);
     });
 
-    it('on a duplicate tag name from the create dialog selects the tag that already exists', async () => {
+    it('creates a tag through the full dialog, sends its colour and description, and assigns it to the workout', async () => {
       const api = serveWorkoutEditorApi(detail({ tags: [TAG_HYPERTROPHY] }));
-      server.use(http.post(apiUrl('/trainer/training-tags'), () => problem(409, 'TRAINING_TAG_NAME_ALREADY_EXISTS')));
       const { user } = renderEditor();
 
-      const tags = await screen.findByRole('button', { name: 'My tags' });
+      const tags = await screen.findByRole('button', { name: 'Assign tags' });
+      await waitFor(() => expect(tags).toBeEnabled());
+      await user.click(tags);
+      await user.click(await screen.findByRole('button', { name: 'Create tag' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Create a new tag' });
+      await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Mobility');
+      await user.type(within(dialog).getByRole('textbox', { name: 'Description' }), 'Range of motion');
+      await user.click(within(dialog).getByRole('radio', { name: 'Purple' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Create tag' }));
+
+      await waitFor(() =>
+        expect(api.tagCreates).toEqual([{ name: 'Mobility', colorHex: '#8B5CF6', description: 'Range of motion' }]),
+      );
+      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_HYPERTROPHY.tagId, 'a0000000-0000-4000-8000-0000000000bb']]));
+      expect(api.updates.bodies).toHaveLength(0);
+    });
+
+    it('on a duplicate tag name from the create dialog shows a toast, keeps the dialog open and assigns nothing', async () => {
+      const api = serveWorkoutEditorApi(detail({ tags: [TAG_HYPERTROPHY] }));
+      server.use(http.post(apiUrl('/trainer/food-tags'), () => problem(409, 'FOOD_TAG_NAME_ALREADY_EXISTS')));
+      useToastStore.setState({ toasts: [] });
+      const { user } = renderEditor();
+
+      const tags = await screen.findByRole('button', { name: 'Assign tags' });
       await waitFor(() => expect(tags).toBeEnabled());
       await user.click(tags);
       await user.click(await screen.findByRole('button', { name: 'Create tag' }));
@@ -666,9 +688,12 @@ describe('WorkoutEditorPage', () => {
       await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'finisher');
       await user.click(within(dialog).getByRole('button', { name: 'Create tag' }));
 
-      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_HYPERTROPHY.id, TAG_FINISHER.id]]));
+      await waitFor(() =>
+        expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual(['A tag with this name already exists.']),
+      );
+      expect(screen.getByRole('dialog', { name: 'Create a new tag' })).toBeInTheDocument();
+      expect(api.tagRequests).toEqual([]);
       expect(api.updates.bodies).toHaveLength(0);
-      expect(useToastStore.getState().toasts.length).toBeGreaterThan(0);
     });
 
     it('asks before leaving with unsaved edits and leaves silently once saved', async () => {

@@ -4,6 +4,7 @@ import {
   deleteExercise,
   generateUploadUrl,
   getExercise,
+  replaceExerciseTags,
   saveWorkoutExerciseCopy,
   searchExercises,
   updateExercise,
@@ -91,6 +92,14 @@ export function useCreateExercise() {
   return useApiMutation((request: CreateExerciseRequest) => createExercise(request), {
     invalidateKeys: INVALIDATE_EXERCISES,
   });
+}
+
+/** Replaces the caller's tags on one exercise. The list shows tags, so it is refetched. */
+export function useReplaceExerciseTags() {
+  return useApiMutation(
+    ({ exerciseId, tagIds }: { exerciseId: string; tagIds: string[] }) => replaceExerciseTags(exerciseId, tagIds),
+    { invalidateKeys: INVALIDATE_EXERCISES },
+  );
 }
 
 /** Also refetches workouts and sessions: a resolved private switch makes them Private or drops rows from them. */
