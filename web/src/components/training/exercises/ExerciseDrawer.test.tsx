@@ -288,10 +288,10 @@ describe('ExerciseDrawer', () => {
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.creates[0].videoUrl).toBe(SHORT_LINK);
+    expect(api.creates[0].videoUrl).toBe(SHORT_LINK_CANONICAL);
     expect(api.creates[0].thumbnailUrl).toBeUndefined();
     expect(api.uploadUrls).toHaveLength(1);
-    expect(api.updates[0].body.videoUrl).toBe(SHORT_LINK);
+    expect(api.updates[0].body.videoUrl).toBe(SHORT_LINK_CANONICAL);
     expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(1));
   });
 
@@ -331,7 +331,7 @@ describe('ExerciseDrawer', () => {
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.updates[0].body.videoUrl).toBe(SHORT_LINK);
+    expect(api.updates[0].body.videoUrl).toBe(SHORT_LINK_CANONICAL);
     expect(api.updates[0].body.thumbnailUrl).toBe(COVER_URL);
   });
 
@@ -700,7 +700,7 @@ describe('ExerciseDrawer', () => {
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.creates[0].videoUrl).toBe(SHORT_LINK);
+    expect(api.creates[0].videoUrl).toBe(SHORT_LINK_CANONICAL);
     expect(api.creates[0].thumbnailUrl).toBeUndefined();
     expect(api.updates).toEqual([]);
   });
@@ -712,6 +712,19 @@ describe('ExerciseDrawer', () => {
     await fillRequired(user);
     await openTab(user, 'Media');
     await user.type(youtubeField(), 'http://youtu.be/abcdefghijk');
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.creates[0].videoUrl).toBe(SHORT_LINK_CANONICAL);
+  });
+
+  it('sends a www.youtu.be link, which the backend refuses as typed, as the watch link', async () => {
+    const api = serveExerciseDrawerApi();
+    const { user, onClose } = renderDrawer(null);
+
+    await fillRequired(user);
+    await openTab(user, 'Media');
+    await user.type(youtubeField(), 'https://www.youtu.be/abcdefghijk');
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));

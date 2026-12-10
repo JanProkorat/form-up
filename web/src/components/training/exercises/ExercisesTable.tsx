@@ -155,7 +155,7 @@ export default function ExercisesTable({
             const mainMuscles = exercise.mainMuscles ?? [];
             const alsoWorked = (exercise.alsoWorkedMuscles ?? []).filter((muscle) => !mainMuscles.includes(muscle));
             const badge = LIBRARY_BADGE[exercise.visibility ?? ExerciseVisibility.System];
-            // The cover picture is `thumbnailUrl` and does not count; only an uploaded video or a YouTube link sets `videoUrl`.
+            // The cover picture is `thumbnailUrl` and does not count; only a YouTube link sets `videoUrl`.
             const hasVideo = Boolean(exercise.videoUrl);
             const imageUrl = tileImageUrl(exercise);
             return (

@@ -57,8 +57,8 @@ const videoSchema = z
   );
 
 /**
- * The link to send: the trimmed https link as typed, or the canonical watch link when it was typed as http. Null for
- * an empty or unusable link, which the backend reads as "no video".
+ * The link to send: always the canonical https watch link, so hosts the backend refuses (www.youtu.be) and http links
+ * both pass. Undefined for an empty or unusable link, which the backend reads as "no video".
  */
 export function videoUrlToSend(video: VideoValue): string | undefined {
   const trimmed = video.youtubeUrl.trim();
@@ -66,7 +66,7 @@ export function videoUrlToSend(video: VideoValue): string | undefined {
   if (id === null) {
     return undefined;
   }
-  return trimmed.toLowerCase().startsWith('https://') ? trimmed : youtubeWatchUrl(id);
+  return youtubeWatchUrl(id);
 }
 
 const coverSchema = z.object({
