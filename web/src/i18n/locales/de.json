@@ -4784,6 +4784,13 @@
       "save": "Übung speichern",
       "delete": "Löschen",
       "loadError": "Die Übung konnte nicht geladen werden.",
+      "tabsLabel": "Abschnitte der Übung",
+      "tabs": {
+        "details": "Details",
+        "body": "Körperpartien",
+        "steps": "Schritte",
+        "media": "Medien"
+      },
       "deleteDialog": {
         "title": "Diese Übung löschen?",
         "description": "„{{name}}“ wird aus Ihrer Bibliothek entfernt. Dies kann nicht rückgängig gemacht werden.",
@@ -4827,15 +4834,14 @@
         "section": "Video & Bild",
         "video": {
           "label": "Video",
-          "upload": "Video hochladen",
-          "hint": "Video als MP4, WebM oder MOV",
+          "hint": "Fügen Sie unten einen YouTube-Link ein",
           "none": "Kein Video",
-          "replace": "Video ersetzen",
           "remove": "Video entfernen",
-          "fileInput": "Videodatei",
           "youtubeLabel": "YouTube-Link",
-          "youtubePlaceholder": "Oder einen YouTube-Link einfügen",
-          "wrongType": "Laden Sie ein Video als MP4, WebM oder MOV hoch."
+          "youtubePlaceholder": "YouTube-Link einfügen",
+          "legacyHint": "Das hochgeladene Video kann nicht mehr angezeigt werden. Fügen Sie stattdessen einen YouTube-Link ein; beim Speichern wird das alte Video entfernt.",
+          "invalid": "Dieser Link ist kein gültiges YouTube-Video",
+          "thumbnailAlt": "Videovorschau"
         },
         "cover": {
           "label": "Titelbild",
