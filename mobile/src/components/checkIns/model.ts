@@ -150,3 +150,13 @@ export function dueWeekday(language: string, dueAt: string | undefined): string 
   const time = parseInstant(dueAt);
   return time === null ? null : new Intl.DateTimeFormat(language, { weekday: 'long' }).format(time);
 }
+
+/** "2 November" ("2. listopadu" in Czech, where the month is genitive), with the year once it is not the current one. */
+export function sinceLabel(language: string, date: Date, now: number): string {
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  return new Intl.DateTimeFormat(language, {
+    day: 'numeric',
+    month: 'long',
+    year: sameYear ? undefined : 'numeric',
+  }).format(date);
+}

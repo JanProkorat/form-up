@@ -115,7 +115,7 @@ function RecipeDetailContent({ recipe, planServings, mealId, itemId, mealKind }:
     );
     const message = [
       recipe.name ?? '',
-      t('nutritionRecipe.ingredients.forPortions', { value: formatAmount(language, portions) }),
+      t('nutritionRecipe.ingredients.forPortions', { count: portions, value: formatAmount(language, portions) }),
       ...lines,
     ].join('\n');
     void Share.share({ message });

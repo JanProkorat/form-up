@@ -2371,11 +2371,13 @@
     },
     "macros": {
       "perPortion": "Per portion",
-      "allPortions": "All {{value}} portions"
+      "allPortions_one": "The whole {{value}} portion",
+      "allPortions_other": "All {{value}} portions"
     },
     "ingredients": {
       "title": "Ingredients",
-      "forPortions": "for {{value}} portions",
+      "forPortions_one": "for {{value}} portion",
+      "forPortions_other": "for {{value}} portions",
       "kcal": "{{value}} kcal",
       "grams": "{{value}} g"
     },
@@ -2387,7 +2389,8 @@
       "cookMode": "Cook mode"
     },
     "cook": {
-      "forPortions": "For {{value}} portions",
+      "forPortions_one": "For {{value}} portion",
+      "forPortions_other": "For {{value}} portions",
       "progress": "Step {{current}} of {{total}}",
       "awake": "Screen stays on",
       "back": "Back to recipe",

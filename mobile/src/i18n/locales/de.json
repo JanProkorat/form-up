@@ -2371,11 +2371,13 @@
     },
     "macros": {
       "perPortion": "Pro Portion",
-      "allPortions": "Alle {{value}} Portionen"
+      "allPortions_one": "Die ganze {{value}} Portion",
+      "allPortions_other": "Alle {{value}} Portionen"
     },
     "ingredients": {
       "title": "Zutaten",
-      "forPortions": "für {{value}} Portionen",
+      "forPortions_one": "für {{value}} Portion",
+      "forPortions_other": "für {{value}} Portionen",
       "kcal": "{{value}} kcal",
       "grams": "{{value}} g"
     },
@@ -2387,7 +2389,8 @@
       "cookMode": "Kochmodus"
     },
     "cook": {
-      "forPortions": "Für {{value}} Portionen",
+      "forPortions_one": "Für {{value}} Portion",
+      "forPortions_other": "Für {{value}} Portionen",
       "progress": "Schritt {{current}} von {{total}}",
       "awake": "Bildschirm bleibt an",
       "back": "Zurück zum Rezept",
