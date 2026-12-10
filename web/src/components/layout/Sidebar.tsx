@@ -37,7 +37,7 @@ import { useScrollEdgeFade } from '@/hooks/useScrollEdgeFade';
 const SHOW_HELP = false;
 
 /**
- * Sidebar navigation: a headerless daily-work block, the Library and Business
+ * Sidebar navigation: Clients, Nutrition, Training and Business
  * groups, and the Admin section. Wireframe areas with no backend feature yet
  * (Storage, Templates, Mealplans, Metrics) are not rendered.
  */
@@ -54,8 +54,7 @@ interface NavItem {
 }
 
 interface NavSection {
-  /** Omitted for the headerless first block. */
-  headerKey?: string;
+  headerKey: string;
   dot: boolean;
   /** Colour class of the header dot; the nutrition colour when omitted. */
   dotClass?: string;
@@ -66,22 +65,31 @@ interface NavSection {
 
 const NAV_SECTIONS: readonly NavSection[] = [
   {
+    headerKey: 'sidebar.clientsSection',
     dot: false,
     items: [
       { to: '/overview', labelKey: 'sidebar.overview', Icon: LayoutGrid },
       { to: '/clients', labelKey: 'sidebar.clients', Icon: Users },
       { to: '/inbox', labelKey: 'sidebar.inbox', Icon: MessageSquare },
       { to: '/check-ins', labelKey: 'sidebar.checkIns', Icon: ClipboardCheck },
+      { to: '/forms', labelKey: 'sidebar.forms', Icon: FileText },
     ],
   },
   {
-    headerKey: 'sidebar.librarySection',
-    dot: false,
+    headerKey: 'sidebar.nutritionSection',
+    dot: true,
+    dotClass: 'bg-nutrition',
     items: [
-      { to: '/forms', labelKey: 'sidebar.forms', Icon: FileText },
-      { to: '/recipes', labelKey: 'sidebar.recipes', Icon: BookOpen, adminOnly: true, requiredRole: 'Nutritionist' },
       { to: '/ingredients', labelKey: 'sidebar.ingredients', Icon: Columns, adminOnly: true, requiredRole: 'Nutritionist' },
+      { to: '/recipes', labelKey: 'sidebar.recipes', Icon: BookOpen, adminOnly: true, requiredRole: 'Nutritionist' },
       { to: '/plan-templates', labelKey: 'sidebar.planTemplates', Icon: CalendarDays, requiredRole: 'Nutritionist' },
+    ],
+  },
+  {
+    headerKey: 'sidebar.trainingSection',
+    dot: true,
+    dotClass: 'bg-training',
+    items: [
       { to: '/exercises', labelKey: 'sidebar.exercises', Icon: Dumbbell, requiredRole: 'Trainer' },
       { to: '/workouts', labelKey: 'sidebar.workouts', Icon: ClipboardList, requiredRole: 'Trainer' },
       { to: '/sessions', labelKey: 'sidebar.sessions', Icon: ListChecks, requiredRole: 'Trainer' },
@@ -254,20 +262,20 @@ export default function Sidebar({ onNavigate, collapsed = false, onToggleCollaps
             collapsed ? 'gap-1' : 'gap-5',
           )}
         >
-          {visibleSections.map((section) => (
-            <div key={section.headerKey ?? 'daily'} className="flex flex-col">
-              {section.headerKey && (
-                <Fold open={!collapsed}>
-                  <div className="flex h-3 items-center px-2 box-content pb-1">
-                    <span className="flex items-center gap-1.5 text-label font-semibold tracking-label whitespace-nowrap text-sidebar-muted uppercase">
-                      {section.dot && (
-                        <span className={cn('size-1.5 rounded-full', section.dotClass ?? 'bg-nutrition')} aria-hidden="true" />
-                      )}
-                      {t(section.headerKey)}
-                    </span>
-                  </div>
-                </Fold>
-              )}
+          {visibleSections.map((section, index) => (
+            <div key={section.headerKey} className="flex flex-col">
+              {/* The rail has no headers, so a thin rule separates the groups instead. */}
+              {collapsed && index > 0 && <div aria-hidden="true" className="mb-1 border-t border-sidebar-active" />}
+              <Fold open={!collapsed}>
+                <div className="flex h-3 items-center px-2 box-content pb-1">
+                  <span className="flex items-center gap-1.5 text-label font-semibold tracking-label whitespace-nowrap text-sidebar-muted uppercase">
+                    {section.dot && (
+                      <span className={cn('size-1.5 rounded-full', section.dotClass ?? 'bg-nutrition')} aria-hidden="true" />
+                    )}
+                    {t(section.headerKey)}
+                  </span>
+                </div>
+              </Fold>
               <div className="flex flex-col gap-1">
                 {section.items.map(({ to, labelKey, Icon, disabled }) =>
                   disabled ? (

@@ -288,14 +288,14 @@ test.describe('plan template editor', () => {
     try {
       await page.goto(`/plan-templates/${templateId}`);
       await page.getByLabel('Plan name').fill(`${name} edited`);
-      await page.getByRole('button', { name: 'Plan templates', exact: true }).click();
+      await page.getByRole('button', { name: 'Meal plan templates', exact: true }).click();
 
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByRole('heading', { name: 'Leave without saving?' })).toBeVisible();
       await dialog.getByRole('button', { name: 'Keep editing' }).click();
       await expect(page).toHaveURL(new RegExp(`/plan-templates/${templateId}$`));
 
-      await page.getByRole('button', { name: 'Plan templates', exact: true }).click();
+      await page.getByRole('button', { name: 'Meal plan templates', exact: true }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
       await expect(page).toHaveURL(/\/plan-templates$/);
     } finally {
@@ -369,7 +369,7 @@ test.describe('plan template editor', () => {
       await expect(aside).toHaveCSS('width', '248px');
       expect(await page.evaluate(() => window.localStorage.getItem('sidebar-collapsed'))).toBe('0');
 
-      await page.getByRole('button', { name: 'Back to Plan templates' }).click();
+      await page.getByRole('button', { name: 'Back to Meal plan templates' }).click();
       await expect(page).toHaveURL(/\/plan-templates$/);
       await expect(aside).toHaveCSS('width', '248px');
 
@@ -387,14 +387,14 @@ test.describe('plan template editor', () => {
     try {
       await page.goto(`/plan-templates/${templateId}`);
       await page.getByLabel('Plan name').fill(`${name} edited`);
-      await page.getByRole('button', { name: 'Back to Plan templates' }).click();
+      await page.getByRole('button', { name: 'Back to Meal plan templates' }).click();
 
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByRole('heading', { name: 'Leave without saving?' })).toBeVisible();
       await dialog.getByRole('button', { name: 'Keep editing' }).click();
       await expect(page).toHaveURL(new RegExp(`/plan-templates/${templateId}$`));
 
-      await page.getByRole('button', { name: 'Back to Plan templates' }).click();
+      await page.getByRole('button', { name: 'Back to Meal plan templates' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
       await expect(page).toHaveURL(/\/plan-templates$/);
     } finally {
@@ -412,7 +412,7 @@ test.describe('plan template editor', () => {
       await nameInput.fill(`${name} edited`);
       const sidebarLink = page
         .getByRole('navigation', { name: 'Navigation', exact: true })
-        .getByRole('link', { name: 'Plan templates' });
+        .getByRole('link', { name: 'Meal plan templates' });
       await sidebarLink.click();
 
       const dialog = page.getByRole('dialog');
@@ -463,7 +463,7 @@ test.describe('plan template editor', () => {
       await expect(page.getByTestId('meal-cell')).toHaveCount(14);
       await page
         .getByRole('navigation', { name: 'Navigation', exact: true })
-        .getByRole('link', { name: 'Plan templates' })
+        .getByRole('link', { name: 'Meal plan templates' })
         .click();
       await expect(page).toHaveURL(/\/plan-templates$/);
       await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -503,7 +503,7 @@ test.describe('plan template editor', () => {
   test('a template that does not exist shows a not-found state with a way back', async ({ page }) => {
     await page.goto('/plan-templates/00000000-0000-4000-8000-000000000000');
     await expect(page.getByText('Template not found')).toBeVisible();
-    await page.getByRole('main').getByRole('link', { name: 'Plan templates' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Meal plan templates' }).click();
     await expect(page).toHaveURL(/\/plan-templates$/);
   });
 });

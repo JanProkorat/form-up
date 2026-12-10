@@ -1,5 +1,5 @@
 /**
- * Plan templates list (epic #1237, task #1239): list columns, the New template
+ * Meal plan templates list (epic #1237, task #1239): list columns, the New template
  * drawer (full weeks tree, chronological meal order, no weekCount), validation,
  * search + filters, copy, owner-only delete behind a confirm, the empty state and
  * the not-owned row (both stubbed — the QA seed has neither), and the trainer-only
@@ -94,7 +94,7 @@ test.describe('plan templates page', () => {
     const templateId = await createTemplateViaApi(origin, name);
     try {
       await page.goto('/plan-templates');
-      await expect(page.getByRole('heading', { name: 'Plan templates', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Meal plan templates', exact: true })).toBeVisible();
       await page.getByPlaceholder('Search templates…').fill(name);
 
       for (const column of ['Template', 'Goal', 'Length', 'Avg per day', 'Meals / day', 'Used by', 'Edited']) {
