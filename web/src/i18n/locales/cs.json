@@ -496,9 +496,9 @@
         "benefit2": "Používejte je v receptech a plánech výživy"
       },
       "planTemplates": {
-        "title": "Šablony plánů jsou součástí vyššího tarifu",
+        "title": "Šablony jídelníčků jsou součástí vyššího tarifu",
         "body": "Uložte plán výživy jednou a přiřaďte ho mnoha klientům.",
-        "benefit1": "Znovupoužitelné šablony plánů",
+        "benefit1": "Znovupoužitelné šablony jídelníčků",
         "benefit2": "Přiřazení šablony klientovi na pár kliknutí"
       },
       "automations": {
@@ -3486,13 +3486,13 @@
     "deleteSuccess": "Šablona byla smazána.",
     "deleteError": "Šablonu se nepodařilo smazat. Zkuste to prosím znovu.",
     "empty": {
-      "title": "Zatím žádné šablony plánů",
+      "title": "Zatím žádné šablony jídelníčků",
       "hint": "Vytvořte první šablonu a používejte ji u více klientů",
       "create": "Nová šablona"
     },
     "nutritionistsOnly": {
-      "title": "Šablony plánů jsou dostupné nutričním poradcům",
-      "body": "Váš účet je trenérský, proto pro vás šablony plánů nejsou dostupné."
+      "title": "Šablony jídelníčků jsou dostupné nutričním poradcům",
+      "body": "Váš účet je trenérský, proto pro vás šablony jídelníčků nejsou dostupné."
     },
     "filters": {
       "goal": "Cíl",
@@ -4469,9 +4469,9 @@
     "NO_ACTIVE_COACH_ROLE": "Nemáte žádnou aktivní trenérskou roli, takže není co deaktivovat. Vaše role byly obnoveny.",
     "COACH_ACCOUNT_NOT_DISABLING": "Váš trenérský účet se nedeaktivuje. Vaše role byly obnoveny.",
     "COACH_ACCOUNT_DISABLE_ENDED": "Deaktivace už skončila a nelze ji vrátit. Přidejte roli a účet znovu aktivujte.",
-    "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "Tato šablona plánu už neexistuje.",
-    "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "Měnit můžete jen vlastní šablony plánů.",
-    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "Tato šablona plánu byla změněna jinde. Načtěte ji znovu, abyste viděli nejnovější verzi.",
+    "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "Tato šablona jídelníčku už neexistuje.",
+    "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "Měnit můžete jen vlastní šablony jídelníčků.",
+    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "Tato šablona jídelníčku byla změněna jinde. Načtěte ji znovu, abyste viděli nejnovější verzi.",
     "WORKOUT_USED_IN_PUBLIC_SESSION": "Tento workout používáte ve veřejných jednotkách. Uložte znovu a vyberte, co s nimi bude.",
     "WORKOUT_USED_IN_SESSIONS": "Tento workout používáte v jednotkách. Smažte ho znovu a vyberte, co s nimi bude."
   },
@@ -6447,7 +6447,7 @@
       },
       "saveTemplate": {
         "title": "Uložit jako šablonu",
-        "description": "Šablona se uloží mezi vaše šablony plánů a uvidíte ji jen vy.",
+        "description": "Šablona se uloží mezi vaše šablony jídelníčků a uvidíte ji jen vy.",
         "name": "Název šablony",
         "nameInvalid": "Zadejte název dlouhý nejvýše {{max}} znaků.",
         "submit": "Uložit šablonu",
@@ -6514,7 +6514,7 @@
         "matchKcal": "{{kcal}} kcal",
         "templatesLabel": "Odpovídající šablony",
         "templatesError": "Vaše šablony se nepodařilo načíst.",
-        "noTemplates": "Zatím nemáte žádné šablony plánů. Vytvořte jednu v části Šablony plánů a vraťte se sem.",
+        "noTemplates": "Zatím nemáte žádné šablony jídelníčků. Vytvořte jednu v části Šablony jídelníčků a vraťte se sem.",
         "recommended": "Doporučeno",
         "scrollPrevious": "Předchozí šablony",
         "scrollNext": "Další šablony",
@@ -8585,7 +8585,7 @@
       "features": {
         "chat": { "label": "Chat", "hint": "Zprávy a konverzace s klienty" },
         "nutritionPlans": { "label": "Výživové plány", "hint": "Editor plánu klienta a záložka Výživa" },
-        "planTemplates": { "label": "Šablony plánů", "hint": "Znovupoužitelné plány k přiřazení klientům" },
+        "planTemplates": { "label": "Šablony jídelníčků", "hint": "Znovupoužitelné plány k přiřazení klientům" },
         "recipes": { "label": "Recepty", "hint": "Knihovna receptů" },
         "ingredients": { "label": "Suroviny", "hint": "Vlastní suroviny a potraviny" },
         "progressPhotos": { "label": "Fotky pokroku", "hint": "Záložka Fotky a žádosti o fotky" },
@@ -9111,7 +9111,7 @@
     "features": {
       "chat": { "label": "Chat", "hint": "Pište svým klientům přímo v aplikaci" },
       "nutritionPlans": { "label": "Výživové plány", "hint": "Týdenní jídelníčky pro každého klienta" },
-      "planTemplates": { "label": "Šablony plánů", "hint": "Používejte své plány znovu jako šablony" },
+      "planTemplates": { "label": "Šablony jídelníčků", "hint": "Používejte své plány znovu jako šablony" },
       "recipes": { "label": "Recepty", "hint": "Vlastní knihovna receptů" },
       "ingredients": { "label": "Suroviny", "hint": "Vlastní suroviny a potraviny" },
       "progressPhotos": { "label": "Fotky pokroku", "hint": "Fotodeník a žádosti o fotky" },

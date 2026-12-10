@@ -490,9 +490,9 @@
         "benefit2": "In Rezepten und Ernährungsplänen verwenden"
       },
       "planTemplates": {
-        "title": "Planvorlagen gehören zu einem höheren Tarif",
+        "title": "Ernährungsplanvorlagen gehören zu einem höheren Tarif",
         "body": "Speichern Sie einen Ernährungsplan einmal und weisen Sie ihn vielen Klienten zu.",
-        "benefit1": "Wiederverwendbare Planvorlagen",
+        "benefit1": "Wiederverwendbare Ernährungsplanvorlagen",
         "benefit2": "Eine Vorlage mit wenigen Klicks einem Klienten zuweisen"
       },
       "automations": {
@@ -3345,13 +3345,13 @@
     "deleteSuccess": "Vorlage gelöscht.",
     "deleteError": "Die Vorlage konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
     "empty": {
-      "title": "Noch keine Planvorlagen",
+      "title": "Noch keine Ernährungsplanvorlagen",
       "hint": "Erstellen Sie Ihre erste Vorlage und nutzen Sie sie für mehrere Klienten",
       "create": "Neue Vorlage"
     },
     "nutritionistsOnly": {
-      "title": "Planvorlagen sind für Ernährungsberater verfügbar",
-      "body": "Ihr Konto ist ein Trainerkonto, daher sind Planvorlagen für Sie nicht verfügbar."
+      "title": "Ernährungsplanvorlagen sind für Ernährungsberater verfügbar",
+      "body": "Ihr Konto ist ein Trainerkonto, daher sind Ernährungsplanvorlagen für Sie nicht verfügbar."
     },
     "filters": {
       "goal": "Ziel",
@@ -4300,9 +4300,9 @@
     "NO_ACTIVE_COACH_ROLE": "Sie haben keine aktive Coach-Rolle, daher gibt es nichts zu deaktivieren. Ihre Rollen wurden aktualisiert.",
     "COACH_ACCOUNT_NOT_DISABLING": "Ihr Coach-Konto wird nicht deaktiviert. Ihre Rollen wurden aktualisiert.",
     "COACH_ACCOUNT_DISABLE_ENDED": "Die Deaktivierung ist bereits beendet und kann nicht rückgängig gemacht werden. Fügen Sie eine Rolle hinzu, um Ihr Konto zu reaktivieren.",
-    "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "Diese Planvorlage existiert nicht mehr.",
-    "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Planvorlagen ändern.",
-    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "Diese Planvorlage wurde an anderer Stelle geändert. Laden Sie sie neu, um die aktuelle Version zu sehen.",
+    "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "Diese Ernährungsplanvorlage existiert nicht mehr.",
+    "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Ernährungsplanvorlagen ändern.",
+    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "Diese Ernährungsplanvorlage wurde an anderer Stelle geändert. Laden Sie sie neu, um die aktuelle Version zu sehen.",
     "WORKOUT_USED_IN_PUBLIC_SESSION": "Ihre öffentlichen Einheiten verwenden dieses Workout. Speichern Sie erneut und legen Sie fest, was mit ihnen geschieht.",
     "WORKOUT_USED_IN_SESSIONS": "Ihre Einheiten verwenden dieses Workout. Löschen Sie es erneut und legen Sie fest, was mit ihnen geschieht."
   },
@@ -6230,7 +6230,7 @@
       },
       "saveTemplate": {
         "title": "Als Vorlage speichern",
-        "description": "Die Vorlage landet in Ihren Planvorlagen und ist nur für Sie sichtbar.",
+        "description": "Die Vorlage landet in Ihren Ernährungsplanvorlagen und ist nur für Sie sichtbar.",
         "name": "Name der Vorlage",
         "nameInvalid": "Geben Sie einen Namen mit höchstens {{max}} Zeichen ein.",
         "submit": "Vorlage speichern",
@@ -6297,7 +6297,7 @@
         "matchKcal": "{{kcal}} kcal",
         "templatesLabel": "Passende Vorlagen",
         "templatesError": "Ihre Vorlagen konnten nicht geladen werden.",
-        "noTemplates": "Sie haben noch keine Planvorlagen. Erstellen Sie eine unter Planvorlagen und kommen Sie zurück.",
+        "noTemplates": "Sie haben noch keine Ernährungsplanvorlagen. Erstellen Sie eine unter Ernährungsplanvorlagen und kommen Sie zurück.",
         "recommended": "Empfohlen",
         "scrollPrevious": "Vorherige Vorlagen",
         "scrollNext": "Weitere Vorlagen",
@@ -8294,7 +8294,7 @@
       "features": {
         "chat": { "label": "Chat", "hint": "Posteingang und Nachrichten mit Klienten" },
         "nutritionPlans": { "label": "Ernährungspläne", "hint": "Planeditor für Klienten und der Tab Ernährung" },
-        "planTemplates": { "label": "Planvorlagen", "hint": "Wiederverwendbare Pläne zum Zuweisen an Klienten" },
+        "planTemplates": { "label": "Ernährungsplanvorlagen", "hint": "Wiederverwendbare Pläne zum Zuweisen an Klienten" },
         "recipes": { "label": "Rezepte", "hint": "Rezeptbibliothek" },
         "ingredients": { "label": "Zutaten", "hint": "Eigene Zutaten und Lebensmittel" },
         "progressPhotos": { "label": "Fortschrittsfotos", "hint": "Tab Fotos und Fotoanfragen" },
@@ -8769,7 +8769,7 @@
     "features": {
       "chat": { "label": "Chat", "hint": "Schreiben Sie Ihren Klienten direkt in der App" },
       "nutritionPlans": { "label": "Ernährungspläne", "hint": "Wöchentliche Mahlzeitenpläne für jeden Klienten" },
-      "planTemplates": { "label": "Planvorlagen", "hint": "Ihre Pläne als Vorlagen wiederverwenden" },
+      "planTemplates": { "label": "Ernährungsplanvorlagen", "hint": "Ihre Pläne als Vorlagen wiederverwenden" },
       "recipes": { "label": "Rezepte", "hint": "Ihre eigene Rezeptbibliothek" },
       "ingredients": { "label": "Zutaten", "hint": "Ihre eigenen Zutaten und Lebensmittel" },
       "progressPhotos": { "label": "Fortschrittsfotos", "hint": "Fototagebuch und Fotoanfragen" },
