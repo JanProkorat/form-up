@@ -17,8 +17,8 @@ public class ClientOnboardingAnswersResponse
     /// <summary>Desired training frequency (enum name).</summary>
     public string DesiredTrainingFrequency { get; set; } = string.Empty;
 
-    /// <summary>Gym access (enum name).</summary>
-    public string GymAccess { get; set; } = string.Empty;
+    /// <summary>Gym access (enum name); null when the client did not answer.</summary>
+    public string? GymAccess { get; set; }
 
     /// <summary>Injuries or limitations.</summary>
     public List<string> Injuries { get; set; } = [];
@@ -68,7 +68,7 @@ public class ClientOnboardingAnswersResponse
         PrimaryGoal = data.PrimaryGoal.ToString(),
         TargetWeightKg = data.TargetWeightKg,
         DesiredTrainingFrequency = data.DesiredTrainingFrequency.ToString(),
-        GymAccess = data.GymAccess.ToString(),
+        GymAccess = data.GymAccess?.ToString(),
         Injuries = SplitList(data.Injuries),
         DietaryPreferences = [.. data.DietaryPreferences],
         Allergies = SplitList(data.Allergies),

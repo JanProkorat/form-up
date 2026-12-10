@@ -1359,7 +1359,8 @@
       "days_other": "dní",
       "getReady": "Připravte se",
       "published": "Plán zveřejněn",
-      "firstSession": "První trénink"
+      "firstSession": "První trénink",
+      "firstDay": "První den plánu"
     },
     "tasks": {
       "count_one": "{{count}} úkol",

@@ -66,7 +66,7 @@ public class SubmitOnboardingEndpoint(IApplicationDbContext dbContext, IAuditSer
         data.CurrentTrainingFrequency = Enum.Parse<CurrentTrainingFrequency>(req.CurrentTrainingFrequency, true);
         data.DesiredTrainingFrequency = Enum.Parse<DesiredTrainingFrequency>(req.DesiredTrainingFrequency, true);
         data.FitnessRating = req.FitnessRating;
-        data.GymAccess = !string.IsNullOrEmpty(req.GymAccess) ? Enum.Parse<GymAccess>(req.GymAccess, true) : GymAccess.No;
+        data.GymAccess = !string.IsNullOrEmpty(req.GymAccess) ? Enum.Parse<GymAccess>(req.GymAccess, true) : null;
         data.PreferredActivities = string.Join(",", req.PreferredActivities);
         data.Injuries = string.Join(",", req.Injuries);
         data.MealsPerDay = Enum.Parse<MealsPerDay>(req.MealsPerDay, true);

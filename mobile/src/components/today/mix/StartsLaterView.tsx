@@ -108,7 +108,14 @@ export function StartsLaterView({ blocks, covering, missing, onAddCoach }: Start
       action: { label: t('todayMix.tasks.actions.add'), run: () => router.push('/profile/photos') },
     });
   }
-  items.push({ key: 'first', title: t('todayMix.starts.firstSession'), done: false, meta: weekdayShort });
+  // A nutrition-only start has no session: its last step is the plan's first day.
+  const startsTraining = later.some((entry) => planKind(entry.plan) === 'training');
+  items.push({
+    key: 'first',
+    title: t(startsTraining ? 'todayMix.starts.firstSession' : 'todayMix.starts.firstDay'),
+    done: false,
+    meta: weekdayShort,
+  });
 
   const currentIndex = items.findIndex((item) => !item.done);
   const steps: MixStep[] = items.map((item, index) => ({

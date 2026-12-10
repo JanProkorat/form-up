@@ -49,8 +49,8 @@ public class ClientOnboardingData : TimestampableEntity
     public int FitnessRating { get; set; }
 
     // --- Step 5: Equipment & Preferences ---
-    /// <summary>Gym membership / access level.</summary>
-    public GymAccess GymAccess { get; set; }
+    /// <summary>Gym membership / access level; null when the client skipped the question.</summary>
+    public GymAccess? GymAccess { get; set; }
     /// <summary>Preferred activity types (comma-separated: strength,cardio,hiit,yoga,cycling,martial_arts).</summary>
     [MaxLength(200)]
     public string PreferredActivities { get; set; } = string.Empty;

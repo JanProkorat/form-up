@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using FormUp.Application.Features.Client.OnboardingAnswers.Shared;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Tests.Infrastructure;
 using FluentAssertions;
@@ -25,7 +26,7 @@ public class SubmitOnboardingIdempotencyIntegrationTests(FitnessApiFactory facto
 {
     private static string UniqueEmail() => $"{Guid.NewGuid():N}@onboarding-idempotency.com";
 
-    private static object BuildRequest(decimal weightKg) => new
+    private static object BuildRequest(decimal weightKg, string? gymAccess = "Yes") => new
     {
         Age = 25,
         Sex = "Male",
@@ -41,7 +42,7 @@ public class SubmitOnboardingIdempotencyIntegrationTests(FitnessApiFactory facto
         CurrentTrainingFrequency = "Regular",
         DesiredTrainingFrequency = "FourPerWeek",
         FitnessRating = 6,
-        GymAccess = "Yes",
+        GymAccess = gymAccess,
         PreferredActivities = new[] { "strength", "cardio" },
         Injuries = new[] { "none" },
         MealsPerDay = "FourToFive",
@@ -117,5 +118,30 @@ public class SubmitOnboardingIdempotencyIntegrationTests(FitnessApiFactory facto
             targets.Bmr.Should().NotBe(firstBmr,
                 "the recalculated Bmr from the new WeightKg must have been persisted");
         }
+    }
+
+    /// <summary>
+    /// A skipped gym-access question is stored as null and read back as null, not as "No".
+    /// </summary>
+    [Fact]
+    public async Task SubmitOnboarding_WithoutGymAccess_GetAnswersReturnsNull()
+    {
+        var http = factory.CreateClient();
+        var email = UniqueEmail();
+
+        await TestHelpers.RegisterAsync(http, email, "TestPass1!", "Test", "Client", "Client");
+        var (token, _) = await TestHelpers.LoginAsync(http, email, "TestPass1!");
+        TestHelpers.SetBearerToken(http, token);
+
+        var submit = await http.PostAsJsonAsync(
+            "/client/onboarding", BuildRequest(weightKg: 80, gymAccess: null), TestContext.Current.CancellationToken);
+        submit.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var response = await http.GetAsync("/client/onboarding/answers", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<ClientOnboardingAnswersResponse>(
+            cancellationToken: TestContext.Current.CancellationToken);
+        body!.GymAccess.Should().BeNull();
     }
 }

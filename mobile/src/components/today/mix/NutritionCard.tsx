@@ -45,6 +45,8 @@ export function NutritionCard({ variant, meals, kcalLeft, notice, onPress }: Nut
         : t('todayMix.running.next', { meal: nextName })
       : t('todayMix.running.nutritionToday'));
   const title = nextName ?? t('todayMix.running.mealsDone');
+  // One long word ("Frühstück") would break mid-word beside the kcal figure: shrink it on one line instead.
+  const singleWord = !/\s/.test(title.trim());
   const left = kcalLeft === undefined ? undefined : formatWhole(i18n.language, Math.max(kcalLeft, 0));
   const unit = t('todayMix.running.kcalLeft');
 
@@ -77,7 +79,14 @@ export function NutritionCard({ variant, meals, kcalLeft, notice, onPress }: Nut
       </View>
       {hero ? (
         <View style={styles.titleRow}>
-          <Display title size="doneTitle" numberOfLines={2} style={styles.title}>
+          <Display
+            title
+            size="doneTitle"
+            numberOfLines={singleWord ? 1 : 2}
+            adjustsFontSizeToFit={singleWord}
+            minimumFontScale={singleWord ? 0.6 : undefined}
+            style={styles.title}
+          >
             {title}
           </Display>
           {figure}

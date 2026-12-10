@@ -1037,7 +1037,7 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("fitness_rating");
 
-                    b.Property<int>("GymAccess")
+                    b.Property<int?>("GymAccess")
                         .HasColumnType("integer")
                         .HasColumnName("gym_access");
 

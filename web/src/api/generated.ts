@@ -7469,7 +7469,7 @@ export class ApiClient {
 
     /**
      * Start a workout (create draft log)
-     * @return Success
+     * @return Draft log created or resumed (idempotent for the same session and day)
      */
     startWorkoutEndpoint(startWorkoutRequest: StartWorkoutRequest, signal?: AbortSignal): Promise<StartWorkoutResponse> {
         let url_ = this.baseUrl + "/client/training/logs";
@@ -7509,12 +7509,12 @@ export class ApiClient {
                 }
             }
         }
-        if (status === 200) {
+        if (status === 201) {
             const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<StartWorkoutResponse>(result200);
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<StartWorkoutResponse>(result201);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -7522,7 +7522,11 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("Plan belongs to another client", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Plan not found", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -36957,8 +36961,8 @@ export interface ClientOnboardingAnswersResponse {
     targetWeightKg?: number | undefined;
     /** Desired training frequency (enum name). */
     desiredTrainingFrequency?: string;
-    /** Gym access (enum name). */
-    gymAccess?: string;
+    /** Gym access (enum name); null when the client did not answer. */
+    gymAccess?: string | undefined;
     /** Injuries or limitations. */
     injuries?: string[];
     /** Dietary preferences the client picked; empty = none. */

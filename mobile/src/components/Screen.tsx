@@ -3,7 +3,7 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import type { RefreshControlProps, StyleProp, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@/theme';
+import { accentHeadroom, useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 import { useTabBarScrollHandler } from './TabBarCollapse';
@@ -51,8 +51,11 @@ export function Screen({
   const fixedHeader = scroll && header !== undefined;
   const insetOnScrollView =
     scroll && !fixedHeader && refreshControl !== undefined && Platform.OS === 'ios';
+  // Under a fixed header the body scroll view starts right below it and clips, so a big title at its top lost its
+  // accents (Ě, É). The body keeps accent headroom and the header gives up the same amount: the layout is unchanged.
+  const headroom = fixedHeader ? Math.min(accentHeadroom, theme.spacing.xl) : 0;
   const padding = {
-    paddingTop: fixedHeader ? 0 : (insetOnScrollView ? 0 : insets.top) + topGap,
+    paddingTop: fixedHeader ? headroom : (insetOnScrollView ? 0 : insets.top) + topGap,
     paddingBottom: insets.bottom + bottomInset,
     paddingLeft: insets.left + sideGutter,
     paddingRight: insets.right + sideGutter,
@@ -79,7 +82,7 @@ export function Screen({
     }
     const headerPadding = {
       paddingTop: insets.top + topGap,
-      paddingBottom: theme.spacing.xl,
+      paddingBottom: theme.spacing.xl - headroom,
       paddingLeft: insets.left + sideGutter,
       paddingRight: insets.right + sideGutter,
     };
