@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { putFileToBlobStorage } from '@/components/library/pictureUpload';
 import VisibilityToggle from '@/components/library/VisibilityToggle';
 import {
+  EMPTY_COVER,
   EMPTY_VALUES,
   NEW_EXERCISE_META,
   buildCreateRequest,
@@ -24,6 +25,7 @@ import {
   publicWorkoutsOf,
   sameIds,
   valuesFromDetail,
+  type CoverValue,
   type ExerciseFormValues,
   type MediaSlot,
   type ExerciseUsage,
@@ -179,6 +181,17 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   function setField<K extends FieldPath<ExerciseFormValues>>(name: K, value: FieldPathValue<ExerciseFormValues, K>) {
     setValue(name, value, { shouldDirty: true });
     clearErrors(name);
+  }
+
+  /**
+   * RHF's setValue skips a value it deems unchanged and compares objects by own keys, which a File has none of, so a
+   * second picked file looks equal to the first. Clearing first makes the new file differ, so preview and save follow it.
+   */
+  function setCover(next: CoverValue) {
+    if (next.file !== null && cover.file !== null && next.file !== cover.file) {
+      setValue('cover', EMPTY_COVER, { shouldDirty: true });
+    }
+    setField('cover', next);
   }
 
   function toast(message: string) {
@@ -571,7 +584,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                     videoInvalid={Boolean(errors.video)}
                     coverInvalid={Boolean(errors.cover)}
                     onVideoChange={(next) => setField('video', next)}
-                    onCoverChange={(next) => setField('cover', next)}
+                    onCoverChange={setCover}
                     onFileRejected={(slot) => setError(slot, { type: 'client' })}
                   />
                 </TabsContent>
