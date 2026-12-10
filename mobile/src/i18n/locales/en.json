@@ -1300,7 +1300,8 @@
       "days_other": "days",
       "getReady": "Get ready",
       "published": "Plan published",
-      "firstSession": "First session"
+      "firstSession": "First session",
+      "firstDay": "First plan day"
     },
     "tasks": {
       "count_one": "{{count}} to do",

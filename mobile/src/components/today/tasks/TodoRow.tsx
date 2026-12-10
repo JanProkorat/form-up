@@ -86,7 +86,9 @@ export function todoCopy(t: TFunction, language: string, item: TodoItem): Copy {
         title: t('todayMix.tasks.invite.title'),
         subtitle: join([
           coach,
-          item.coachRole,
+          item.coachRole === 'Trainer' || item.coachRole === 'Nutritionist'
+            ? t(`invites.roles.${item.coachRole}`)
+            : undefined,
           days !== undefined ? t('todayMix.tasks.invite.daysLeft', { count: days }) : undefined,
         ]),
         action: t('todayMix.tasks.actions.view'),

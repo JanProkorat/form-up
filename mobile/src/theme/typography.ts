@@ -135,4 +135,12 @@ export const accentRoles: readonly TypographyRole[] = [
 /** Minimum line height / font size for Archivo letters (iOS rendered 34/44 = 1.29 in full). */
 export const accentLineRatio = 1.3;
 
+/**
+ * The most room any accent role takes above its first line. A clipping parent (a scroll view) must have at least
+ * this much space above its first child, or that child's accents are cut off.
+ */
+export const accentHeadroom = Math.max(
+  ...accentRoles.map((role) => Math.ceil(typography[role].fontSize * accentLineRatio) - typography[role].lineHeight),
+);
+
 export const textStyle = (role: TypographyRole): TextStyle => typography[role];

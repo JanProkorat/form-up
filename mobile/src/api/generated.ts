@@ -27348,20 +27348,27 @@ export enum PublicSessionResolution {
     RemoveFromSessions = "RemoveFromSessions",
 }
 
+/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
+    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
+/** the error details object */
 export interface ProblemDetails_Error {
+    /** the name of the error or property of the dto that caused the error */
     name?: string;
+    /** the reason for the error */
     reason?: string;
+    /** the code of the error */
     code?: string | undefined;
+    /** the severity of the error */
     severity?: string | undefined;
 }
 
@@ -36954,8 +36961,8 @@ export interface ClientOnboardingAnswersResponse {
     targetWeightKg?: number | undefined;
     /** Desired training frequency (enum name). */
     desiredTrainingFrequency?: string;
-    /** Gym access (enum name). */
-    gymAccess?: string;
+    /** Gym access (enum name); null when the client did not answer. */
+    gymAccess?: string | undefined;
     /** Injuries or limitations. */
     injuries?: string[];
     /** Dietary preferences the client picked; empty = none. */
