@@ -42,11 +42,11 @@ public class SearchTrainingPlanTemplatesRequest
     public List<int> DaysPerWeek { get; set; } = [];
 
     /// <summary>
-    /// Optional filter, at most two values: true keeps templates the caller has clients on, false
-    /// keeps the rest; both together apply no filter. Bound from the repeated <c>inUse</c> query param.
+    /// Optional usage filter: InUse keeps templates the caller has clients on, NotInUse keeps the
+    /// rest; both together (or none) apply no filter. Bound from the repeated <c>usage</c> query param.
     /// </summary>
-    [BindFrom("inUse")]
-    public List<bool> InUse { get; set; } = [];
+    [BindFrom("usage")]
+    public List<TrainingTemplateUsage> Usages { get; set; } = [];
 
     /// <summary>
     /// Page number (1-based).

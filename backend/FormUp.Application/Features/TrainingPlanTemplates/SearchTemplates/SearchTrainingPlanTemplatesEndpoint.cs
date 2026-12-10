@@ -27,7 +27,7 @@ public class SearchTrainingPlanTemplatesEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Search training plan templates";
-            s.Description = "Returns the caller's own templates at any visibility plus every Public template, filtered by goals, difficulties, length buckets, days per week and in use; each filter takes repeated values, OR-ed within a filter. In-use counts only the caller's own Draft or Active plans.";
+            s.Description = "Returns the caller's own templates at any visibility plus every Public template, filtered by goals, difficulties, length buckets, days per week and usage; each filter takes repeated values, OR-ed within a filter. In-use counts only the caller's own Draft or Active plans.";
             s.Response<SearchTrainingPlanTemplatesResponse>(StatusCodes.Status200OK, "Page of templates");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid filter or paging value");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
@@ -73,12 +73,12 @@ public class SearchTrainingPlanTemplatesEndpoint(IMongoContext mongo)
         var usageByTemplate = await TrainingPlanTemplateUsage.LoadCallerUsageAsync(mongo, callerId, null, ct);
 
         // Both values together keep everything, so only a single distinct value narrows.
-        var inUseValues = req.InUse.Distinct().ToList();
+        var usages = req.Usages.Distinct().ToList();
 
-        if (inUseValues.Count == 1)
+        if (usages.Count == 1)
         {
             var usedTemplateIds = usageByTemplate.Keys.ToList();
-            extraFilter &= inUseValues[0]
+            extraFilter &= usages[0] == TrainingTemplateUsage.InUse
                 ? filterBuilder.In(t => t.ExternalId, usedTemplateIds)
                 : filterBuilder.Nin(t => t.ExternalId, usedTemplateIds);
         }

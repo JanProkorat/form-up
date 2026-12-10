@@ -374,7 +374,7 @@ public class TrainingPlanTemplateListDataEndpointTests(FitnessApiFactory factory
     }
 
     [Fact]
-    public async Task Search_InUseFilter_SplitsUsedFromUnusedAndBothValuesKeepEverything()
+    public async Task Search_UsageFilter_SplitsUsedFromUnusedAndBothValuesKeepEverything()
     {
         var (trainer, trainerId) = await RegisterTrainerAsync("filter-inuse");
         var prefix = Prefix();
@@ -387,9 +387,9 @@ public class TrainingPlanTemplateListDataEndpointTests(FitnessApiFactory factory
         await SeedPlanAsync(trainerId, Guid.NewGuid(), used.ExternalId, TrainingPlanStatus.Active);
         await SeedPlanAsync(trainerId, Guid.NewGuid(), endedOnly.ExternalId, TrainingPlanStatus.Completed);
 
-        var inUse = await SearchAsync(trainer, prefix, "&inUse=true");
-        var notInUse = await SearchAsync(trainer, prefix, "&inUse=false");
-        var both = await SearchAsync(trainer, prefix, "&inUse=true&inUse=false");
+        var inUse = await SearchAsync(trainer, prefix, "&usage=InUse");
+        var notInUse = await SearchAsync(trainer, prefix, "&usage=NotInUse");
+        var both = await SearchAsync(trainer, prefix, "&usage=InUse&usage=NotInUse");
 
         inUse.Select(t => t.TemplateId).Should().Equal(used.ExternalId);
         notInUse.Select(t => t.TemplateId).Should().BeEquivalentTo([unused.ExternalId, endedOnly.ExternalId]);
@@ -425,7 +425,8 @@ public class TrainingPlanTemplateListDataEndpointTests(FitnessApiFactory factory
     [InlineData("daysPerWeek=0")]
     [InlineData("daysPerWeek=8")]
     [InlineData("length=UpTo4&length=From5To8&length=From9To12&length=Over12&length=UpTo4")]
-    [InlineData("inUse=true&inUse=false&inUse=true")]
+    [InlineData("usage=Nope")]
+    [InlineData("usage=InUse&usage=NotInUse&usage=InUse")]
     public async Task Search_InvalidFilter_Returns400(string query)
     {
         var (trainer, _) = await RegisterTrainerAsync("filter-invalid");

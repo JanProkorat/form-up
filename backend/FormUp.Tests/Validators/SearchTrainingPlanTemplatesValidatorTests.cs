@@ -29,7 +29,7 @@ public class SearchTrainingPlanTemplatesValidatorTests
             Difficulties = [ExerciseDifficulty.Beginner],
             Lengths = [TrainingTemplateLengthRange.UpTo4, TrainingTemplateLengthRange.Over12],
             DaysPerWeek = [1, 7],
-            InUse = [true, false]
+            Usages = [TrainingTemplateUsage.InUse, TrainingTemplateUsage.NotInUse]
         }).IsValid.Should().BeTrue();
     }
 
@@ -59,7 +59,7 @@ public class SearchTrainingPlanTemplatesValidatorTests
             Goals = [(TrainingTemplateGoal)99],
             Difficulties = [(ExerciseDifficulty)99],
             Lengths = [(TrainingTemplateLengthRange)99],
-            InUse = [true, false, true]
+            Usages = [(TrainingTemplateUsage)99]
         });
 
         result.Errors.Should().HaveCount(4);

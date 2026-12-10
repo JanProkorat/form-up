@@ -44,8 +44,10 @@ public class SearchTrainingPlanTemplatesValidator : Validator<SearchTrainingPlan
         RuleForEach(x => x.DaysPerWeek)
             .InclusiveBetween(1, DaysInWeek).WithErrorCode(ErrorCodes.OutOfRange);
 
-        RuleFor(x => x.InUse)
-            .Must(values => values.Count <= 2)
-            .WithMessage("At most 2 InUse values may be supplied.");
+        RuleFor(x => x.Usages)
+            .Must(values => values.Count <= Enum.GetValues<TrainingTemplateUsage>().Length)
+            .WithMessage("Too many Usages values supplied.");
+
+        RuleForEach(x => x.Usages).IsInEnum();
     }
 }
