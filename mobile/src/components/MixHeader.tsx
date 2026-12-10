@@ -44,8 +44,15 @@ export function MixHeader({
   const theme = useTheme();
   const styles = makeStyles(theme);
 
+  // A single word must never be split mid-word: shrink it to one line instead.
+  // Multi-word titles keep wrapping onto several lines.
+  const singleWord = !/\s/.test(title.trim());
   const heading = (
-    <Text variant="mixH1" accessibilityRole="header">
+    <Text
+      variant="mixH1"
+      accessibilityRole="header"
+      {...(singleWord ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : null)}
+    >
       {title}
     </Text>
   );
