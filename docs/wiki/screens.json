@@ -3269,7 +3269,8 @@
         "mobile/src/components/photoRequest/format.ts",
         "mobile/src/components/photoRequest/hooks.ts",
         "mobile/src/components/photoRequest/model.ts",
-        "mobile/src/hooks/usePhotos.ts"
+        "mobile/src/hooks/usePhotos.ts",
+        "mobile/src/hooks/useLocalizedFoodNames.ts"
       ],
       "endpoints": [
         "DELETE /client/nutrition/log/meals/{mealId}/eaten",
@@ -3294,7 +3295,8 @@
         "POST /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
         "DELETE /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
         "GET /client/me/photos",
-        "GET /client/photo-diary-requests"
+        "GET /client/photo-diary-requests",
+        "GET /foods/{foodId}"
       ],
       "board": "Nutrition",
       "shots": [
@@ -3726,7 +3728,8 @@
         "mobile/src/hooks/useMealEaten.ts",
         "mobile/src/hooks/useMealItemEaten.ts",
         "mobile/src/hooks/useOffPlanFood.ts",
-        "mobile/src/hooks/useTodayMealLog.ts"
+        "mobile/src/hooks/useTodayMealLog.ts",
+        "mobile/src/hooks/useLocalizedFoodNames.ts"
       ],
       "endpoints": [
         "GET /client/nutrition/log/today",
@@ -3737,7 +3740,8 @@
         "DELETE /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
         "DELETE /client/nutrition/log/off-plan-foods/{entryId}",
         "POST /client/nutrition/log/meals/{mealId}/photo-upload-url",
-        "POST /client/nutrition/log/meals/{mealId}/photos"
+        "POST /client/nutrition/log/meals/{mealId}/photos",
+        "GET /foods/{foodId}"
       ],
       "board": "Meal",
       "shots": [
@@ -3758,11 +3762,13 @@
         "mobile/src/components/nutrition/day/FoodSearchField.tsx",
         "mobile/src/components/nutrition/day/useMealDay.ts",
         "mobile/src/hooks/useFoodSearch.ts",
-        "mobile/src/hooks/useTodayMealLog.ts"
+        "mobile/src/hooks/useTodayMealLog.ts",
+        "mobile/src/hooks/useLocalizedFoodNames.ts"
       ],
       "endpoints": [
         "GET /foods/search",
-        "GET /client/nutrition/log/today"
+        "GET /client/nutrition/log/today",
+        "GET /foods/{foodId}"
       ],
       "board": "AddFoodSearch",
       "shots": [
@@ -3922,7 +3928,9 @@
         "mobile/src/hooks/useProfileSummary.ts",
         "mobile/src/hooks/useWeightSeries.ts",
         "mobile/src/api/appConfig.ts",
-        "mobile/src/components/OfflineBanner.tsx"
+        "mobile/src/components/OfflineBanner.tsx",
+        "mobile/src/hooks/usePayments.ts",
+        "mobile/src/api/payments.ts"
       ],
       "endpoints": [
         "GET /users/me",
@@ -3930,7 +3938,8 @@
         "GET /client/collaborations",
         "GET /client/onboarding/answers",
         "GET /client/measurements",
-        "GET /client/app-config"
+        "GET /client/app-config",
+        "GET /client/payments"
       ],
       "board": "GlassProfile",
       "shots": [
@@ -4621,7 +4630,8 @@
         "mobile/src/hooks/usePendingQuestionnaires.ts",
         "mobile/src/hooks/usePhotos.ts",
         "mobile/src/components/photoRequest/**",
-        "mobile/src/components/questionnaire/CoachTag.tsx"
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4678,7 +4688,8 @@
         "mobile/src/hooks/usePendingQuestionnaires.ts",
         "mobile/src/hooks/usePhotos.ts",
         "mobile/src/components/photoRequest/**",
-        "mobile/src/components/questionnaire/CoachTag.tsx"
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4739,7 +4750,8 @@
         "mobile/src/hooks/usePhotos.ts",
         "mobile/src/hooks/useProfile.ts",
         "mobile/src/components/photoRequest/**",
-        "mobile/src/components/questionnaire/CoachTag.tsx"
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4794,7 +4806,8 @@
         "mobile/src/hooks/usePendingQuestionnaires.ts",
         "mobile/src/hooks/usePhotos.ts",
         "mobile/src/components/photoRequest/**",
-        "mobile/src/components/questionnaire/CoachTag.tsx"
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4855,7 +4868,8 @@
         "mobile/src/hooks/usePhotos.ts",
         "mobile/src/hooks/useProfile.ts",
         "mobile/src/components/photoRequest/**",
-        "mobile/src/components/questionnaire/CoachTag.tsx"
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4911,7 +4925,8 @@
         "mobile/src/hooks/usePendingQuestionnaires.ts",
         "mobile/src/hooks/usePhotos.ts",
         "mobile/src/components/photoRequest/**",
-        "mobile/src/components/questionnaire/CoachTag.tsx"
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
