@@ -61,14 +61,14 @@ const MUSCLE_VALUES = Object.values(MuscleGroup);
 const EQUIPMENT_VALUES = Object.values(ExerciseEquipment);
 const CATEGORY_VALUES = Object.values(ExerciseCategory);
 
-type TabValue = 'details' | 'body' | 'steps' | 'media';
+type TabValue = 'details' | 'steps' | 'media';
 
 /** The tab holding each field, in the order a failed validation looks for the first message. */
 const FIELD_TABS: [keyof ExerciseFormValues, TabValue][] = [
   ['name', 'details'],
   ['category', 'details'],
-  ['mainMuscles', 'body'],
-  ['alsoWorkedMuscles', 'body'],
+  ['mainMuscles', 'details'],
+  ['alsoWorkedMuscles', 'details'],
   ['equipment', 'details'],
   ['steps', 'steps'],
   ['video', 'media'],
@@ -443,9 +443,6 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                   <TabsTrigger variant="underline" value="details">
                     {t('exercisesPage.drawer.tabs.details')}
                   </TabsTrigger>
-                  <TabsTrigger variant="underline" value="body">
-                    {t('exercisesPage.drawer.tabs.body')}
-                  </TabsTrigger>
                   <TabsTrigger variant="underline" value="steps">
                     {t('exercisesPage.drawer.tabs.steps')}
                   </TabsTrigger>
@@ -522,6 +519,39 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                       />
                     </div>
                   </div>
+                  <div className="flex flex-col gap-3">
+                    <p className="text-body text-muted-foreground">{t('exercisesPage.drawer.body.caption')}</p>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="exercise-main-muscles">{t('exercisesPage.drawer.body.main')}</Label>
+                        <MuscleMultiSelect
+                          id="exercise-main-muscles"
+                          ariaLabel={t('exercisesPage.drawer.body.main')}
+                          placeholder={t('exercisesPage.drawer.body.mainPlaceholder')}
+                          options={muscleOptions(alsoWorkedMuscles)}
+                          selected={mainMuscles}
+                          invalid={Boolean(errors.mainMuscles)}
+                          disabled={readOnly}
+                          renderChip={(option) => <MuscleChip muscle={option.value as MuscleGroup} main />}
+                          onChange={(next) => setField('mainMuscles', next as MuscleGroup[])}
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="exercise-also-worked">{t('exercisesPage.drawer.body.alsoWorked')}</Label>
+                        <MuscleMultiSelect
+                          id="exercise-also-worked"
+                          ariaLabel={t('exercisesPage.drawer.body.alsoWorked')}
+                          placeholder={t('exercisesPage.drawer.body.alsoWorkedPlaceholder')}
+                          options={muscleOptions(mainMuscles)}
+                          selected={alsoWorkedMuscles}
+                          invalid={Boolean(errors.alsoWorkedMuscles)}
+                          disabled={readOnly}
+                          renderChip={(option) => <MuscleChip muscle={option.value as MuscleGroup} main={false} />}
+                          onChange={(next) => setField('alsoWorkedMuscles', next as MuscleGroup[])}
+                        />
+                      </div>
+                    </div>
+                  </div>
                   {!readOnly && (
                     <VisibilityToggle
                       id="exercise-visibility"
@@ -530,40 +560,6 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                       onChange={(next) => setField('visibility', next)}
                     />
                   )}
-                </TabsContent>
-
-                <TabsContent value="body" className="flex flex-col gap-3 overflow-y-auto pb-4">
-                  <p className="text-body text-muted-foreground">{t('exercisesPage.drawer.body.caption')}</p>
-<div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="exercise-main-muscles">{t('exercisesPage.drawer.body.main')}</Label>
-                      <MuscleMultiSelect
-                        id="exercise-main-muscles"
-                        ariaLabel={t('exercisesPage.drawer.body.main')}
-                        placeholder={t('exercisesPage.drawer.body.mainPlaceholder')}
-                        options={muscleOptions(alsoWorkedMuscles)}
-                        selected={mainMuscles}
-                        invalid={Boolean(errors.mainMuscles)}
-                        disabled={readOnly}
-                        renderChip={(option) => <MuscleChip muscle={option.value as MuscleGroup} main />}
-                        onChange={(next) => setField('mainMuscles', next as MuscleGroup[])}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="exercise-also-worked">{t('exercisesPage.drawer.body.alsoWorked')}</Label>
-                      <MuscleMultiSelect
-                        id="exercise-also-worked"
-                        ariaLabel={t('exercisesPage.drawer.body.alsoWorked')}
-                        placeholder={t('exercisesPage.drawer.body.alsoWorkedPlaceholder')}
-                        options={muscleOptions(mainMuscles)}
-                        selected={alsoWorkedMuscles}
-                        invalid={Boolean(errors.alsoWorkedMuscles)}
-                        disabled={readOnly}
-                        renderChip={(option) => <MuscleChip muscle={option.value as MuscleGroup} main={false} />}
-                        onChange={(next) => setField('alsoWorkedMuscles', next as MuscleGroup[])}
-                      />
-                    </div>
-                  </div>
                 </TabsContent>
 
                 <TabsContent value="steps" className="flex flex-col gap-3 overflow-y-auto pb-4">

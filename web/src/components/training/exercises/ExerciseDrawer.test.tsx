@@ -86,11 +86,10 @@ async function pick(user: UserEvent, field: string, names: string[]) {
   await user.keyboard('{Escape}');
 }
 
-/** The minimum a create needs: a name, a category and one main muscle. Leaves the Body parts tab open. */
+/** The minimum a create needs: a name, a category and one main muscle. Leaves the Details tab open. */
 async function fillRequired(user: UserEvent, name = 'Romanian deadlift') {
   await user.type(await screen.findByRole('textbox', { name: /^Name/ }), name);
   await user.selectOptions(screen.getByRole('combobox', { name: /^Category/ }), 'Strength');
-  await openTab(user, 'Body parts');
   await pick(user, 'Main muscles', ['Hamstrings']);
 }
 
@@ -351,6 +350,58 @@ describe('ExerciseDrawer', () => {
     expect(screen.queryByLabelText('Video file')).not.toBeInTheDocument();
   });
 
+  it('has three tabs and keeps the body-part fields under Details', async () => {
+    serveExerciseDrawerApi({ detail: exerciseDetail() });
+    renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Details', 'Steps', 'Media']);
+    expectTab('Details');
+    expect(screen.getByRole('button', { name: 'Main muscles' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Also worked' })).toBeInTheDocument();
+  });
+
+  it('plays the video inline only after the play button is clicked', async () => {
+    serveExerciseDrawerApi({ detail: exerciseDetail() });
+    const { user } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
+
+    expect(document.querySelector('iframe')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Play video' }));
+
+    const player = screen.getByTitle('Exercise video');
+    expect(player.tagName).toBe('IFRAME');
+    expect(player).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1');
+    expect(screen.queryByRole('button', { name: 'Play video' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove video' })).toBeInTheDocument();
+  });
+
+  it('lets a read-only exercise play its video without edit controls', async () => {
+    serveExerciseDrawerApi({
+      detail: exerciseDetail({ exerciseId: SYSTEM_EXERCISE_ID, visibility: ExerciseVisibility.System, isOwner: false }),
+    });
+    const { user } = renderDrawer(SYSTEM_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
+
+    expect(screen.queryByRole('button', { name: 'Remove video' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Play video' }));
+    expect(screen.getByTitle('Exercise video')).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1',
+    );
+  });
+
+  it('shows no play button for a legacy uploaded video', async () => {
+    serveExerciseDrawerApi({ detail: exerciseDetail({ videoUrl: LEGACY_BLOB }) });
+    const { user } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
+
+    expect(screen.queryByRole('button', { name: 'Play video' })).not.toBeInTheDocument();
+  });
+
   it('shows a legacy uploaded video as an empty slot with a hint and clears it on save', async () => {
     const api = serveExerciseDrawerApi({ detail: exerciseDetail({ videoUrl: LEGACY_BLOB }) });
     const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
@@ -481,7 +532,6 @@ describe('ExerciseDrawer', () => {
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
-    await openTab(user, 'Body parts');
     expect(screen.getByRole('button', { name: 'Main muscles' })).toBeDisabled();
     await openTab(user, 'Steps');
     expect(screen.queryByRole('button', { name: 'Add step' })).not.toBeInTheDocument();
@@ -573,14 +623,13 @@ describe('ExerciseDrawer', () => {
     serveExerciseDrawerApi({
       detail: exerciseDetail({ exerciseId: SHARED_EXERCISE_ID, visibility: ExerciseVisibility.Shared, isOwner: false }),
     });
-    const { user } = renderDrawer(SHARED_EXERCISE_ID);
+    renderDrawer(SHARED_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
     expect(nameField()).toBeDisabled();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
-    await openTab(user, 'Body parts');
     expect(screen.getByRole('button', { name: 'Also worked' })).toBeDisabled();
   });
 
@@ -677,7 +726,6 @@ describe('ExerciseDrawer', () => {
     serveExerciseDrawerApi();
     const { user } = renderDrawer(null);
     await screen.findByRole('heading', { name: 'New Exercise' });
-    await openTab(user, 'Body parts');
 
     await pick(user, 'Main muscles', ['Chest']);
     await user.click(screen.getByRole('button', { name: 'Also worked' }));
@@ -784,7 +832,7 @@ describe('ExerciseDrawer', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: /^Category/ }), 'Strength');
     await openTab(user, 'Media');
     await user.click(saveButton());
-    await waitFor(() => expectTab('Body parts'));
+    await waitFor(() => expectTab('Details'));
     expect(screen.getByRole('button', { name: 'Main muscles' })).toHaveAttribute('data-invalid', 'true');
 
     await pick(user, 'Main muscles', ['Hamstrings']);

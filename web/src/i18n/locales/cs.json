@@ -4949,10 +4949,6 @@
       "noTags": "Zatím žádné štítky.",
       "tagsLimit": "Filtrovat lze nejvýše podle {{max}} štítků."
     },
-    "legend": {
-      "main": "hlavní svaly",
-      "alsoWorked": "zapojené svaly"
-    },
     "table": {
       "name": "Název",
       "bodyParts": "Partie",
@@ -4980,7 +4976,6 @@
       "tabsLabel": "Sekce cviku",
       "tabs": {
         "details": "Podrobnosti",
-        "body": "Části těla",
         "steps": "Kroky",
         "media": "Média"
       },
@@ -5034,7 +5029,9 @@
           "youtubePlaceholder": "Vložte odkaz na YouTube",
           "legacyHint": "Nahrané video už nelze zobrazit. Vložte místo něj odkaz na YouTube; po uložení se staré video odebere.",
           "invalid": "Tento odkaz není platné video na YouTube",
-          "thumbnailAlt": "Náhled videa"
+          "thumbnailAlt": "Náhled videa",
+          "play": "Přehrát video",
+          "playerTitle": "Video cvičení"
         },
         "cover": {
           "label": "Úvodní obrázek",

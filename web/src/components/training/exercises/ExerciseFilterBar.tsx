@@ -9,7 +9,6 @@ import {
   type TrainingTagDto,
 } from '@/api/generated';
 import FilterDropdown from '@/components/library/FilterDropdown';
-import ListChip from '@/components/library/ListChip';
 import TrainingTagFilter from '@/components/library/TrainingTagFilter';
 import { Input } from '@/components/ui/input';
 
@@ -40,7 +39,7 @@ interface Props {
   action?: ReactNode;
 }
 
-/** Search box, filter pills and the muscle legend of the exercises page. Presentational: all state comes in as props. */
+/** Search box and filter pills of the exercises page. Presentational: all state comes in as props. */
 export default function ExerciseFilterBar({
   searchInput,
   onSearchInputChange,
@@ -134,17 +133,6 @@ export default function ExerciseFilterBar({
           />
         )}
         {action && <div className="ml-auto flex items-center gap-3">{action}</div>}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-body text-muted-foreground">
-        <span className="inline-flex items-center gap-2">
-          <ListChip emphasis="filled">{t(`enums.muscleGroup.${MuscleGroup.Quadriceps}`)}</ListChip>
-          {t('exercisesPage.legend.main')}
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <ListChip emphasis="outline">{t(`enums.muscleGroup.${MuscleGroup.Abs}`)}</ListChip>
-          {t('exercisesPage.legend.alsoWorked')}
-        </span>
       </div>
     </div>
   );
