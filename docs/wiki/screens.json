@@ -823,7 +823,9 @@
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/PaywallPanel.tsx",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/components/library/foodFilterValues.ts"
       ],
       "endpoints": [
         "GET /foods/search",
@@ -866,7 +868,9 @@
         "web/src/api/foods.ts",
         "web/src/api/food-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/tags/TagMultiSelect.tsx",
+        "web/src/components/tags/FoodTagCreateDialog.tsx"
       ],
       "endpoints": [
         "GET /foods/{foodId}",
@@ -917,7 +921,10 @@
         "web/src/api/exercises.ts",
         "web/src/api/training-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/components/tags/TrainingTagCreateDialog.tsx",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /exercises/search",
@@ -953,7 +960,9 @@
         "web/src/api/exercises.ts",
         "web/src/api/training-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/tags/TagMultiSelect.tsx",
+        "web/src/components/tags/TrainingTagCreateDialog.tsx"
       ],
       "endpoints": [
         "GET /exercises/{exerciseId}",
@@ -1006,7 +1015,10 @@
         "web/src/api/training-tags.ts",
         "web/src/constants/training.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/components/tags/TrainingTagCreateDialog.tsx",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /training/workout-templates",
@@ -1075,7 +1087,9 @@
         "web/src/api/exercises.ts",
         "web/src/api/training-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/tags/TagMultiSelect.tsx",
+        "web/src/components/tags/TrainingTagCreateDialog.tsx"
       ],
       "endpoints": [
         "GET /training/workout-templates/{templateId}",
@@ -1117,7 +1131,9 @@
         "web/src/hooks/useDebouncedValue.ts",
         "web/src/api/sessions.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /training/session-templates",
@@ -1176,7 +1192,9 @@
         "web/src/lib/api-errors.ts",
         "web/src/api/training-plan-templates.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /training/plan-templates",
@@ -1350,7 +1368,9 @@
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/PaywallPanel.tsx",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/components/library/foodFilterValues.ts"
       ],
       "endpoints": [
         "GET /recipes",
@@ -1401,7 +1421,9 @@
         "web/src/api/foods.ts",
         "web/src/api/food-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/tags/TagMultiSelect.tsx",
+        "web/src/components/tags/FoodTagCreateDialog.tsx"
       ],
       "endpoints": [
         "GET /recipes/{recipeId}",
@@ -1449,7 +1471,8 @@
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/PaywallPanel.tsx",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /nutrition/plan-templates",
@@ -1637,7 +1660,8 @@
         "web/src/components/subscription/PaywallCard.tsx",
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /trainer/questionnaires",
