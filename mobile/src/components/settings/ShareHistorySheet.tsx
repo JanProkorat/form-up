@@ -2,7 +2,6 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Collaboration } from '@/api/collaborations';
-import { firstName } from '@/api/collaborations';
 import { CoachInitials } from '@/components/CoachInitials';
 import { Text } from '@/components/Text';
 import { Sheet } from '@/components/ui';
@@ -42,8 +41,8 @@ export function ShareHistorySheet({ visible, collaborations, onClose }: ShareHis
             <View key={collaboration.publicId} style={styles.row}>
               <CoachInitials name={name} role={role} />
               <View style={styles.rowCopy}>
-                <Text variant="mixRowTitle" numberOfLines={1}>
-                  {firstName(name)}
+                <Text variant="mixRowTitle" numberOfLines={2}>
+                  {t('settings.privacy.rowTitle', { name })}
                 </Text>
                 <Text variant="mixSub" color="mu" numberOfLines={1}>
                   {t(`settings.privacy.roles.${role}`)}

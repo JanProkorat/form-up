@@ -111,6 +111,7 @@
       "none": "No one",
       "sheetTitle": "Share my history",
       "explanation": "Your coach sees your measurements, logs, records and photos from before you started working together. Plans from other coaches are never shared.",
+      "rowTitle": "Share history with {{name}}",
       "switchLabel": "Share my history with {{name}}",
       "roles": { "Trainer": "Trainer", "Nutritionist": "Nutritionist" },
       "loadError": "Couldn't load your coaches. Tap to try again.",
@@ -596,7 +597,7 @@
   },
   "journey": {
     "title": "My journey",
-    "now": "now",
+    "since": "since {{date}}",
     "fromTo": "{{from}} → {{to}}",
     "units": {
       "kg": "{{value}} kg",
@@ -1179,6 +1180,7 @@
     "barNote": "Accepting starts the package. Declining ends your request to {{name}}, and the chat stays open.",
     "accept": "Accept package",
     "decline": "Decline",
+    "declineConfirm": { "title": "Decline the package?", "body": "Your request to {{name}} ends. The chat stays open.", "confirm": "Decline", "keep": "Keep" },
     "errors": {
       "ok": "OK",
       "notFound": { "title": "This proposal is no longer open", "body": "It was withdrawn or already answered." },
@@ -2023,7 +2025,7 @@
       "recent": "Recent",
       "searchOpen": "Search foods",
       "searchClose": "Close search",
-      "eyebrowMeal": "To {{meal}} · {{kcal}} kcal / 100 g",
+      "eyebrowMeal": "For {{meal}} · {{kcal}} kcal / 100 g",
       "eyebrowOutside": "Outside the plan · {{kcal}} kcal / 100 g",
       "add": "Add",
       "error": "Could not add the food. Please try again.",
@@ -2500,7 +2502,7 @@
       "button": "Filters",
       "buttonCount": "Filters · {{count}}",
       "onlyInPlan": "Only in my plan",
-      "onlyInPlanHint": "Off shows recipes from all your plans.",
+      "onlyInPlanHint": "Turn off to see recipes from all your plans.",
       "meal": "Meal",
       "diet": "Diet",
       "leaveOut": "Leave out allergens",
@@ -2776,7 +2778,7 @@
   },
   "mixProfile": {
     "title": "Profile",
-    "requestsCount": "{{count}} open",
+    "toPay": "{{count}} to pay",
     "kg": "kg",
     "save": "Save",
     "personal": "Personal",
@@ -2784,8 +2786,7 @@
       "journey": "Journey",
       "body": "Body",
       "photos": "Photos",
-      "checkIns": "Check-ins",
-      "requests": "Requests"
+      "checkIns": "Check-ins"
     },
     "allergies": {
       "hint": "Tap everything you avoid.",
@@ -2814,6 +2815,7 @@
       "title": "Check-in",
       "submitted": "Submitted {{date}}",
       "noAnswer": "No answer",
+      "noAnswers": "No answers",
       "notFound": {
         "title": "Check-in not found",
         "body": "This check-in does not exist or is not yours."

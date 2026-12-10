@@ -48,8 +48,9 @@ export function CopyRow({ label, value, copyValue, divider = false }: CopyRowPro
 
   return (
     <View style={[styles.row, divider && styles.divider]}>
-      <Text variant="mixSectionLabel" color="mu">
-        {label}
+      {/* Brief visible confirmation in place of the label; the checkmark alone is easy to miss. */}
+      <Text variant="mixSectionLabel" color={copied ? 'ink' : 'mu'} accessibilityLiveRegion="polite">
+        {copied ? t('payments.copied') : label}
       </Text>
       <Text variant="mixBodyStrong" selectable numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
         {value}

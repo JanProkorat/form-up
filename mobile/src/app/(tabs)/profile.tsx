@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
+import { countOpenPayments } from '@/api/payments';
 import { ROLE_NUTRITIONIST } from '@/api/profile';
 import { coachFullName, primaryRole } from '@/api/professionals';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
@@ -15,6 +16,7 @@ import { MixHeader } from '@/components/MixHeader';
 import { Button, Card, ListRow, RoundButton } from '@/components/ui';
 import { useTodoItems } from '@/components/today/tasks/todoItems';
 import { useCollaborations } from '@/hooks/useCollaborations';
+import { usePayments } from '@/hooks/usePayments';
 import { usePaymentsEnabled } from '@/hooks/usePaymentsEnabled';
 import { useProfile } from '@/hooks/useProfile';
 import { useProfileSummary } from '@/hooks/useProfileSummary';
@@ -53,7 +55,10 @@ function ProfileContent() {
   const summary = summaryQuery.data;
   const { enabled: paymentsEnabled } = usePaymentsEnabled();
   const { items: todos } = useTodoItems();
-  const requestCount = todos.filter((item) => item.kind === 'proposal').length;
+  // Same list the Requests screen opens (proposals and every other task), so the two counts agree.
+  const requestCount = todos.length;
+  const { data: payments } = usePayments(paymentsEnabled);
+  const unpaidCount = countOpenPayments(payments ?? []);
   const barClearance = theme.sizes.tabBar + theme.sizes.tabBarBottom + theme.spacing.xxl;
 
   const name = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ');
@@ -158,9 +163,10 @@ function ProfileContent() {
         <Card>
           <ListRow
             icon="tray"
-            title={t('mixProfile.rows.requests')}
+            title={t('requests.title')}
+            accessibilityLabel={`${t('requests.title')}, ${t('requests.count', { count: requestCount })}`}
             trailing={
-              <Text variant="mixNumSmall" color="redI" accessibilityLabel={t('mixProfile.requestsCount', { count: requestCount })}>
+              <Text variant="mixNumSmall" color="redI">
                 {requestCount}
               </Text>
             }
@@ -210,6 +216,7 @@ function ProfileContent() {
             divider
             icon="qrcode"
             title={t('profile.payments')}
+            value={unpaidCount > 0 ? t('mixProfile.toPay', { count: unpaidCount }) : undefined}
             onPress={() => router.push('/payments')}
           />
         ) : null}

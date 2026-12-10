@@ -93,7 +93,13 @@ export default function OnboardingScreen() {
           {status ? (
             <>
               {status.error ? null : (
-                <SymbolView name="flag" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.noteGlyph} />
+                <SymbolView
+                  name="flag"
+                  weight="medium"
+                  tintColor={theme.colors.mu}
+                  size={theme.sizes.noteGlyph}
+                  style={styles.statusIcon}
+                />
               )}
               <Text variant="mixBody" color={status.error ? 'redI' : 'mu'} style={styles.statusText}>
                 {status.text}
@@ -158,13 +164,17 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
     },
     status: {
       flexDirection: 'row',
-      alignItems: 'center',
+      alignItems: 'flex-start',
       justifyContent: 'center',
       gap: theme.spacing.xs,
       minHeight: theme.typography.mixBody.lineHeight * 2,
     },
+    statusIcon: {
+      marginTop: Math.max(0, (theme.typography.mixBody.lineHeight - theme.sizes.noteGlyph) / 2),
+    },
     statusText: {
       flexShrink: 1,
-      textAlign: 'center',
+      // Left, not centre: a wrapped hint fills the row, and centred lines drift away from the flag.
+      textAlign: 'left',
     },
   });

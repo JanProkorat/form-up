@@ -111,6 +111,7 @@
       "none": "Nikdo",
       "sheetTitle": "Sdílet mou historii",
       "explanation": "Váš trenér / poradce uvidí vaše měření, záznamy, rekordy a fotky z doby před začátkem spolupráce. Plány od jiných trenérů / poradců se nikdy nesdílejí.",
+      "rowTitle": "Sdílet historii s {{name}}",
       "switchLabel": "Sdílet mou historii: {{name}}",
       "roles": { "Trainer": "Trenér", "Nutritionist": "Nutriční poradce" },
       "loadError": "Vaše trenéry / poradce se nepodařilo načíst. Klepnutím to zkusíte znovu.",
@@ -618,7 +619,7 @@
   },
   "journey": {
     "title": "Moje cesta",
-    "now": "dosud",
+    "since": "od {{date}}",
     "fromTo": "{{from}} → {{to}}",
     "units": {
       "kg": "{{value}} kg",
@@ -1230,6 +1231,7 @@
     "barNote": "Přijetím se balíček spustí. Odmítnutím vaše žádost u osoby {{name}} končí, chat zůstane k dispozici.",
     "accept": "Přijmout balíček",
     "decline": "Odmítnout",
+    "declineConfirm": { "title": "Odmítnout balíček?", "body": "Vaše žádost u osoby {{name}} skončí. Chat zůstane k dispozici.", "confirm": "Odmítnout", "keep": "Ponechat" },
     "errors": {
       "ok": "OK",
       "notFound": { "title": "Návrh už není otevřený", "body": "Byl stažen nebo už je vyřízený." },
@@ -1281,7 +1283,7 @@
         "training": "Připravuje se trénink",
         "nutrition": "Připravuje se výživa"
       },
-      "allDone": "Hotovo",
+      "allDone": "Vše hotovo",
       "tomorrow": "Zítra"
     },
     "title": "Dnes",
@@ -2124,7 +2126,7 @@
       "recent": "Naposledy",
       "searchOpen": "Hledat potraviny",
       "searchClose": "Zavřít hledání",
-      "eyebrowMeal": "K jídlu {{meal}} · {{kcal}} kcal / 100 g",
+      "eyebrowMeal": "K jídlu: {{meal}} · {{kcal}} kcal / 100 g",
       "eyebrowOutside": "Mimo plán · {{kcal}} kcal / 100 g",
       "add": "Přidat",
       "error": "Potravinu se nepodařilo přidat. Zkuste to prosím znovu.",
@@ -2623,7 +2625,7 @@
       "button": "Filtry",
       "buttonCount": "Filtry · {{count}}",
       "onlyInPlan": "Jen v mém plánu",
-      "onlyInPlanHint": "Vypnuté ukáže recepty ze všech vašich plánů.",
+      "onlyInPlanHint": "Po vypnutí uvidíte recepty ze všech svých plánů.",
       "meal": "Jídlo",
       "diet": "Strava",
       "leaveOut": "Vynechat alergeny",
@@ -2633,7 +2635,7 @@
       "fromProfile_other": "{{names}} jsou zapnuty z vašeho profilu",
       "time": "Čas",
       "anyTime": "Libovolný",
-      "clear": "Zrušit",
+      "clear": "Vymazat",
       "show_one": "Zobrazit {{count}} recept",
       "show_few": "Zobrazit {{count}} recepty",
       "show_many": "Zobrazit {{count}} receptu",
@@ -2923,7 +2925,7 @@
   },
   "mixProfile": {
     "title": "Profil",
-    "requestsCount": "{{count}} otevřených",
+    "toPay": "{{count}} k úhradě",
     "kg": "kg",
     "save": "Uložit",
     "personal": "Osobní údaje",
@@ -2931,8 +2933,7 @@
       "journey": "Moje cesta",
       "body": "Tělo",
       "photos": "Fotky",
-      "checkIns": "Check-iny",
-      "requests": "Žádosti"
+      "checkIns": "Check-iny"
     },
     "allergies": {
       "hint": "Klepněte na vše, čemu se vyhýbáte.",
@@ -2961,6 +2962,7 @@
       "title": "Check-in",
       "submitted": "Odesláno {{date}}",
       "noAnswer": "Bez odpovědi",
+      "noAnswers": "Bez odpovědí",
       "notFound": {
         "title": "Check-in nenalezen",
         "body": "Tento check-in neexistuje nebo vám nepatří."

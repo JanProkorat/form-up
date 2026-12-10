@@ -28,12 +28,12 @@ export function InfoRow({ label, value, valueNode, error, onPress }: InfoRowProp
 
   const content = (
     <>
-      <Text variant="mixRowTitle" numberOfLines={1} style={styles.label}>
+      <Text variant="mixRowTitle" style={styles.label}>
         {label}
       </Text>
       <View style={styles.value}>
         {valueNode ?? (
-          <Text variant="mixSectionLabel" color="mu" numberOfLines={1} style={styles.valueText}>
+          <Text variant="mixSectionLabel" color="mu" numberOfLines={2} style={styles.valueText}>
             {shown}
           </Text>
         )}

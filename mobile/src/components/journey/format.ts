@@ -98,7 +98,13 @@ export function dayLabel(language: string, time: number): string {
   return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(time);
 }
 
-/** "Jul – now" or "Mar – Jun"; years are added when the plan crosses a year boundary. */
+/** "1. 11. 2026" style: numeric day, month and year, so the order never depends on a month name. */
+function numericDate(language: string, time: number): string {
+  const locale = language.startsWith('en') ? 'en-GB' : language;
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(time);
+}
+
+/** "1. 11. 2026 – 30. 11. 2026", or "since 1. 11. 2026" for a plan that is still running. */
 export function planPeriodLabel(
   t: TFunction,
   language: string,
@@ -107,13 +113,9 @@ export function planPeriodLabel(
   active: boolean,
 ): string {
   if (start === null) return '';
-  const endLabel = active ? t('journey.now') : end === null ? '' : monthName(language, end, 'short');
-  const crossesYear = !active && end !== null && yearOf(start) !== yearOf(end);
-  const startLabel = crossesYear
-    ? `${monthName(language, start, 'short')} ${yearOf(start)}`
-    : monthName(language, start, 'short');
-  const closing = crossesYear && end !== null ? `${endLabel} ${yearOf(end)}` : endLabel;
-  return closing ? `${startLabel} – ${closing}` : startLabel;
+  const startLabel = numericDate(language, start);
+  if (active) return t('journey.since', { date: startLabel });
+  return end === null ? startLabel : `${startLabel} – ${numericDate(language, end)}`;
 }
 
 export type PlanBand = { kind: PlanKind; from: number; to: number };

@@ -38,7 +38,7 @@ const OUTCOME: Record<
   Exclude<CooperationCardStatus, CooperationCardStatus.Pending>,
   { symbol: SFSymbol; color: keyof Colors }
 > = {
-  [CooperationCardStatus.Accepted]: { symbol: 'checkmark', color: 'done' },
+  [CooperationCardStatus.Accepted]: { symbol: 'checkmark', color: 'ink' },
   [CooperationCardStatus.Declined]: { symbol: 'xmark', color: 'mu' },
   [CooperationCardStatus.Cancelled]: { symbol: 'minus.circle', color: 'mu' },
   [CooperationCardStatus.Expired]: { symbol: 'clock', color: 'mu' },
@@ -64,7 +64,7 @@ export function EventCard({ kind, status, name, domain, detail, onView, onWithdr
           <SymbolView name={KIND_SYMBOLS[kind]} weight="medium" tintColor={glyph} size={theme.sizes.coachGlyph} />
         </View>
         <View style={styles.copy}>
-          <Text variant="mixRowTitle" numberOfLines={1}>
+          <Text variant="mixRowTitle" numberOfLines={2}>
             {heading}
           </Text>
           {detail ? (

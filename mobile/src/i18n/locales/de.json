@@ -111,6 +111,7 @@
       "none": "Niemand",
       "sheetTitle": "Meinen Verlauf teilen",
       "explanation": "Ihr Coach sieht Ihre Messungen, Protokolle, Rekorde und Fotos aus der Zeit vor Beginn der Zusammenarbeit. Pläne anderer Coaches werden nie geteilt.",
+      "rowTitle": "Verlauf mit {{name}} teilen",
       "switchLabel": "Meinen Verlauf mit {{name}} teilen",
       "roles": { "Trainer": "Trainer", "Nutritionist": "Ernährungsberater" },
       "loadError": "Ihre Coaches konnten nicht geladen werden. Tippen Sie, um es erneut zu versuchen.",
@@ -596,7 +597,7 @@
   },
   "journey": {
     "title": "Meine Reise",
-    "now": "heute",
+    "since": "seit {{date}}",
     "fromTo": "{{from}} → {{to}}",
     "units": {
       "kg": "{{value}} kg",
@@ -1179,6 +1180,7 @@
     "barNote": "Mit der Annahme startet das Paket. Mit der Ablehnung endet Ihre Anfrage an {{name}}, der Chat bleibt erhalten.",
     "accept": "Paket annehmen",
     "decline": "Ablehnen",
+    "declineConfirm": { "title": "Paket ablehnen?", "body": "Ihre Anfrage an {{name}} endet. Der Chat bleibt verfügbar.", "confirm": "Ablehnen", "keep": "Behalten" },
     "errors": {
       "ok": "OK",
       "notFound": { "title": "Vorschlag nicht mehr offen", "body": "Er wurde zurückgezogen oder ist bereits beantwortet." },
@@ -2023,7 +2025,7 @@
       "recent": "Zuletzt",
       "searchOpen": "Lebensmittel suchen",
       "searchClose": "Suche schließen",
-      "eyebrowMeal": "Zu {{meal}} · {{kcal}} kcal / 100 g",
+      "eyebrowMeal": "Für {{meal}} · {{kcal}} kcal / 100 g",
       "eyebrowOutside": "Außerhalb des Plans · {{kcal}} kcal / 100 g",
       "add": "Hinzufügen",
       "error": "Das Lebensmittel konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut.",
@@ -2500,7 +2502,7 @@
       "button": "Filter",
       "buttonCount": "Filter · {{count}}",
       "onlyInPlan": "Nur in meinem Plan",
-      "onlyInPlanHint": "Ausgeschaltet zeigt es Rezepte aus allen Ihren Plänen.",
+      "onlyInPlanHint": "Wenn Sie es ausschalten, sehen Sie Rezepte aus allen Ihren Plänen.",
       "meal": "Mahlzeit",
       "diet": "Ernährungsform",
       "leaveOut": "Allergene weglassen",
@@ -2776,7 +2778,7 @@
   },
   "mixProfile": {
     "title": "Profil",
-    "requestsCount": "{{count}} offen",
+    "toPay": "{{count}} offen",
     "kg": "kg",
     "save": "Speichern",
     "personal": "Persönliches",
@@ -2784,8 +2786,7 @@
       "journey": "Mein Weg",
       "body": "Körper",
       "photos": "Fotos",
-      "checkIns": "Check-ins",
-      "requests": "Anfragen"
+      "checkIns": "Check-ins"
     },
     "allergies": {
       "hint": "Tippen Sie alles an, was Sie meiden.",
@@ -2814,6 +2815,7 @@
       "title": "Check-in",
       "submitted": "Gesendet am {{date}}",
       "noAnswer": "Keine Antwort",
+      "noAnswers": "Keine Antworten",
       "notFound": {
         "title": "Check-in nicht gefunden",
         "body": "Dieser Check-in existiert nicht oder gehört nicht Ihnen."

@@ -32,8 +32,9 @@ export default function QuestionnaireStepScreen() {
   const last = number === total;
   const single = step.type === 'single';
   const name = fill.coachFirstName || fill.coachName || t('questionnaireFill.coachFallback');
-  // The header names the section; a form without sections is named by the form itself, never by a question.
-  const title = single ? fill.title || t('questionnaireFill.intro.allQuestions') : (step.title ?? t('questionnaireFill.unnamedSection'));
+  // The header names the section when it has a title, otherwise the form itself, never a question.
+  const sectionTitle = single ? undefined : step.title?.trim();
+  const title = sectionTitle || fill.title || t('questionnaireFill.intro.allQuestions');
   const description = single ? null : step.description;
   const blocked = stepBlocked(step, fill.drafts);
 
