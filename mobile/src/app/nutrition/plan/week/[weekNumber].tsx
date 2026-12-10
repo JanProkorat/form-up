@@ -244,7 +244,7 @@ function WeekContent({ plan, planId, week, initialDay, onBack }: WeekContentProp
       return () =>
         router.push({
           pathname: '/nutrition/recipe/[recipeId]',
-          params: { recipeId, servings: String(recipe.servings ?? 1) },
+          params: { recipeId, servings: String(recipe.servings ?? 1), ...(meal.kind ? { meal: meal.kind } : {}) },
         });
     }
     const food = (meal.foods ?? []).find((candidate) => candidate.foodExternalId);

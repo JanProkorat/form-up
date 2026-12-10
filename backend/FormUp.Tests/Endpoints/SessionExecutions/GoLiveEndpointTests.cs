@@ -245,6 +245,61 @@ public class GoLiveEndpointTests
     }
 
     [Fact]
+    public async Task GoLive_ConflictFromOwnLiveLock_RefreshesTtl_Returns200_BroadcastsLive()
+    {
+        // The client already holds the Live lock (app restarted, Start pressed again) — resume, don't lock out.
+        var logId = Guid.NewGuid();
+        var log = WorkoutLogTestHelpers.CreateLog(
+            externalId: logId, clientId: _clientId, planId: _planId, sessionId: _sessionId);
+
+        var mongo = WorkoutLogTestHelpers.CreateMockMongo(logs: [log], plans: [MakePlan()]);
+        var lockService = ConflictLockService();
+        lockService.RefreshOwnLiveAsync(
+                _sessionId, _clientId, TimeSpan.FromHours(6), Arg.Any<CancellationToken>())
+            .Returns(true);
+        var notifier = Substitute.For<IRealtimeNotifier>();
+
+        var ep = Factory.Create<GoLiveEndpoint>(
+            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
+                new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(_clientId, AppRoles.Client))),
+            mongo, lockService, LockOptions, notifier, EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+
+        await ep.HandleAsync(new GoLiveRequest { LogId = logId }, TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(200);
+
+        await notifier.Received(1).NotifyAsync(
+            _clientId,
+            "sessioneditlockchanged",
+            Arg.Is<SessionLockChangedPayload>(p => p.State == "Live" && p.Holder == "Client"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GoLive_ConflictNotOwnLiveLock_RefreshDeclined_Returns409()
+    {
+        var logId = Guid.NewGuid();
+        var log = WorkoutLogTestHelpers.CreateLog(
+            externalId: logId, clientId: _clientId, planId: _planId, sessionId: _sessionId);
+
+        var mongo = WorkoutLogTestHelpers.CreateMockMongo(logs: [log], plans: [MakePlan()]);
+        var lockService = ConflictLockService();
+        lockService.RefreshOwnLiveAsync(
+                Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>())
+            .Returns(false);
+
+        var ep = Factory.Create<GoLiveEndpoint>(
+            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
+                new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(_clientId, AppRoles.Client))),
+            mongo, lockService, LockOptions, Substitute.For<IRealtimeNotifier>(),
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+
+        await ep.HandleAsync(new GoLiveRequest { LogId = logId }, TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(409);
+    }
+
+    [Fact]
     public async Task GoLive_AdHocLog_NoSessionId_Returns200_NoLockAcquired()
     {
         // Ad-hoc workouts have no session — go-live is a no-op success

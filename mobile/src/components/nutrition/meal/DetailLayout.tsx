@@ -50,7 +50,7 @@ export function DetailLayout({
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: footer ? theme.sizes.heroActionClearance + insets.bottom : insets.bottom }}
       >
-        <View style={[styles.hero, { height: heroHeight }]}>
+        <View style={[styles.hero, { height: heroHeight, paddingTop: insets.top + theme.spacing.headerTop + theme.sizes.mixButton }]}>
           {imageUri ? (
             <Image source={{ uri: imageUri }} contentFit="cover" style={styles.image} accessibilityIgnoresInvertColors />
           ) : (
@@ -63,7 +63,7 @@ export function DetailLayout({
         </View>
       </ScrollView>
 
-      <View style={[styles.topBar, { top: insets.top + theme.spacing.xs }]}>
+      <View style={[styles.topBar, { top: insets.top + theme.spacing.headerTop }]}>
         <View style={styles.back}>
           <RoundButton symbol="chevron.left" label={backLabel} onPress={onBack} />
           {title ? (

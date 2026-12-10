@@ -1936,6 +1936,10 @@
       "minutes_few": "{{count}} min",
       "minutes_many": "{{count}} min",
       "minutes_other": "{{count}} min",
+      "sets_one": "{{count}} série",
+      "sets_few": "{{count}} série",
+      "sets_many": "{{count}} série",
+      "sets_other": "{{count}} sérií",
       "record": "osobní rekord"
     }
   },

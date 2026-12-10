@@ -97,7 +97,7 @@ export default function TrainingScreen() {
 
   return (
     <TabFade>
-      <Screen scroll collapseTabBar gutter={theme.spacing.xl} topGap={theme.spacing.xl} bottomInset={theme.spacing.huge * 3} contentStyle={styles.content}>
+      <Screen scroll collapseTabBar gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} bottomInset={theme.spacing.huge * 3} contentStyle={styles.content}>
         {today.data.currentWeek ? <GhostNumber>{String(today.data.currentWeek).padStart(2, '0')}</GhostNumber> : null}
         <View style={styles.top}>
           <MixHeader
@@ -166,7 +166,6 @@ const makeStyles = (theme: Theme) =>
       gap: theme.spacing.md,
     },
     top: {
-      paddingHorizontal: theme.spacing.xxs,
       marginBottom: theme.spacing.lg,
     },
     card: {

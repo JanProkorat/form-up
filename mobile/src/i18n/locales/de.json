@@ -1849,6 +1849,8 @@
       "empty": "Noch keine abgeschlossenen Trainings.",
       "minutes_one": "{{count}} Min.",
       "minutes_other": "{{count}} Min.",
+      "sets_one": "{{count}} Satz",
+      "sets_other": "{{count}} Sätze",
       "record": "persönlicher Rekord"
     }
   },

@@ -73,7 +73,6 @@ function TodayContent() {
             <MixHeader
               title={t('todayMix.title')}
               ghost={ghost}
-              topGap={theme.spacing.xxxl}
               trailing={<TodayActions />}
               offlineBanner={false}
             />
@@ -81,6 +80,7 @@ function TodayContent() {
           <OfflineBanner />
         </View>
       }
+      gutter={theme.spacing.xl}
       topGap={theme.spacing.safeAreaGap}
       bottomInset={barClearance}
       contentStyle={tight ? styles.contentTight : styles.content}

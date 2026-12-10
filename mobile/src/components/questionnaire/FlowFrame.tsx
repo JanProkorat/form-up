@@ -78,7 +78,7 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
       opacity: theme.opacity.chartBand,
     },
     header: {
-      paddingTop: insets.top + theme.spacing.xs,
+      paddingTop: insets.top + theme.spacing.headerTop,
       paddingBottom: theme.spacing.md,
       paddingLeft: insets.left + theme.spacing.xl,
       paddingRight: insets.right + theme.spacing.xl,

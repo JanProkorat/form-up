@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -7,6 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { getErrorStatus } from '@/api/errors';
 import { trainingFailure } from '@/api/training';
 import { MixHeader } from '@/components/MixHeader';
+import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button, SectionLabel } from '@/components/ui';
 import { AreaDisc } from '@/components/training/AreaDisc';
@@ -77,6 +78,8 @@ export default function WorkoutSummaryScreen() {
   const weekday = session?.dayOfWeek ? t(`today.areaBlocks.weekday.${session.dayOfWeek}`) : '';
   const caption = [week?.weekNumber ? t('training.summary.week', { week: week.weekNumber }) : '', weekday].filter(Boolean).join(' · ');
   const numberFormat = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
+  // Same digits as the workout stepper, so a 62.25 kg record is not rounded.
+  const weightFormat = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 });
 
   const finish = async () => {
     setBusy(true);
@@ -111,7 +114,7 @@ export default function WorkoutSummaryScreen() {
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Screen scroll gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} bottomInset={theme.spacing.xl} contentStyle={styles.content}>
         <MixHeader
           title={session?.name ?? t('training.summary.title')}
           trailing={<IconButton symbol="xmark" label={t('common.close')} onPress={() => void finish()} />}
@@ -149,7 +152,7 @@ export default function WorkoutSummaryScreen() {
                 <Text variant="mixRowTitle" numberOfLines={1} style={styles.rowName}>
                   {record.name}
                 </Text>
-                <Num size="rowNumber">{`${record.best?.weightKg ?? 0} × ${record.best?.reps ?? 0}`}</Num>
+                <Num size="rowNumber">{`${weightFormat.format(record.best?.weightKg ?? 0)} × ${record.best?.reps ?? 0}`}</Num>
               </View>
             ))}
           </View>
@@ -166,7 +169,7 @@ export default function WorkoutSummaryScreen() {
             style={styles.input}
           />
         )}
-      </ScrollView>
+      </Screen>
       <FooterBar>
         <Button size="full" label={t('training.summary.finish')} disabled={busy} onPress={() => void finish()} />
       </FooterBar>
@@ -195,9 +198,6 @@ const makeStyles = (theme: Theme) =>
     },
     content: {
       gap: theme.spacing.md,
-      paddingTop: theme.spacing.huge + theme.spacing.xl,
-      paddingHorizontal: theme.spacing.xl,
-      paddingBottom: theme.spacing.xl,
     },
     done: {
       alignItems: 'center',

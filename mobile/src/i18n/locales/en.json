@@ -1849,6 +1849,8 @@
       "empty": "No finished workouts yet.",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
+      "sets_one": "{{count}} set",
+      "sets_other": "{{count}} sets",
       "record": "personal record"
     }
   },

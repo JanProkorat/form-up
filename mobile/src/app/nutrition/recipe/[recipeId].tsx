@@ -36,7 +36,7 @@ const parsePlanServings = (value: string | undefined): number | undefined => {
 export default function RecipeDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ recipeId?: string; servings?: string; mealId?: string; itemId?: string }>();
+  const params = useLocalSearchParams<{ recipeId?: string; servings?: string; mealId?: string; itemId?: string; meal?: string }>();
   const recipeId = typeof params.recipeId === 'string' ? params.recipeId : '';
   const valid = isNutritionId(recipeId);
   const query = useRecipeDetail(recipeId, valid);
@@ -62,6 +62,7 @@ export default function RecipeDetailScreen() {
       planServings={typeof params.servings === 'string' ? parsePlanServings(params.servings) : undefined}
       mealId={typeof params.mealId === 'string' ? params.mealId : undefined}
       itemId={typeof params.itemId === 'string' ? params.itemId : undefined}
+      mealKind={typeof params.meal === 'string' ? params.meal : undefined}
     />
   );
 }
@@ -72,9 +73,11 @@ type RecipeDetailContentProps = {
   /** The plan meal and item the recipe was opened from; present only from a row that can log today. */
   mealId?: string;
   itemId?: string;
+  /** Kind of the plan meal the recipe was opened from; passed on to the ingredient screens. */
+  mealKind?: string;
 };
 
-function RecipeDetailContent({ recipe, planServings, mealId, itemId }: RecipeDetailContentProps) {
+function RecipeDetailContent({ recipe, planServings, mealId, itemId, mealKind }: RecipeDetailContentProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -166,7 +169,7 @@ function RecipeDetailContent({ recipe, planServings, mealId, itemId }: RecipeDet
         onDecrease={() => setPortions((current) => Math.max(1, current - 1))}
         onIncrease={() => setPortions((current) => Math.min(MAX_PORTIONS, current + 1))}
       />
-      <RecipeIngredients foods={foods} portions={portions} baseServings={baseServings} recipeName={recipe.name ?? ''} />
+      <RecipeIngredients foods={foods} portions={portions} baseServings={baseServings} recipeName={recipe.name ?? ''} mealKind={mealKind} />
 
       {recipe.note ? <DayNote label={t('nutritionLibrary.recipe.note')} note={recipe.note} /> : null}
 

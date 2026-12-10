@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { WodResult } from '@/api/generated';
 import { trainingFailure } from '@/api/training';
 import { Text } from '@/components/Text';
+import { TrainingState } from '@/components/training/TrainingState';
 import { Button, Dialog, ProgressSegments } from '@/components/ui';
+import { useWorkoutLog } from '@/hooks/useWorkoutLog';
 import { useWorkoutLogActions } from '@/hooks/useWorkoutLogActions';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -18,8 +20,8 @@ import { IconButton } from './IconButton';
 import { Num } from './Num';
 import { StrengthStep } from './StrengthStep';
 import { TimedStep } from './TimedStep';
-import { EMPTY_LOG, buildRequest, buildSteps, hasLogged, rememberDraft } from './live';
-import type { LiveLog } from './live';
+import { buildRequest, buildSteps, elapsedSince, hasLogged, rememberDraft, restoreLog } from './live';
+import type { LiveLog, RestoredLog } from './live';
 import { FORMAT_KEYS, formatClock, formatMinutes } from './model';
 import type { PlannedSession } from './model';
 import { useClock } from './useClock';
@@ -30,11 +32,42 @@ type LiveWorkoutProps = {
   logId: string;
 };
 
+type Seed = RestoredLog & { elapsedSeconds: number };
+
 /**
- * The live workout: one step at a time, saved to the server after every logged set. Pause is local, the screen
- * stays awake, and the log is only completed from the summary so its note can still be saved.
+ * The live workout. It opens on the stored draft: the editable workout is only rendered once the draft has loaded,
+ * because every save replaces the whole list and an empty local state would wipe sets logged before a relaunch.
  */
 export function LiveWorkout({ session, planId, logId }: LiveWorkoutProps) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const draft = useWorkoutLog(logId, { fresh: true });
+  const [seed, setSeed] = useState<Seed | null>(null);
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/training'));
+
+  // Seeded once, when the first fresh fetch settles; later refetches (a save invalidates the log) must not reseed.
+  if (!seed && draft.isSuccess && !draft.isFetching) {
+    setSeed({ ...restoreLog(buildSteps(session), draft.data), elapsedSeconds: elapsedSince(draft.data.startedAt) });
+  }
+  if (seed) return <LiveWorkoutBody session={session} planId={planId} logId={logId} seed={seed} />;
+  if (draft.isError) {
+    return (
+      <TrainingState
+        kind="error"
+        title={t('training.errors.title')}
+        body={t('training.errors.other')}
+        onBack={goBack}
+        onRetry={() => void draft.refetch()}
+      />
+    );
+  }
+  return <TrainingState kind="pending" />;
+}
+
+type BodyProps = LiveWorkoutProps & { seed: Seed };
+
+/** One step at a time, saved to the server after every logged set. Pause is local, the screen stays awake, and the log is only completed from the summary so its note can still be saved. */
+function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -44,12 +77,16 @@ export function LiveWorkout({ session, planId, logId }: LiveWorkoutProps) {
   useKeepAwake();
 
   const steps = useMemo(() => buildSteps(session), [session]);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [log, setLog] = useState<LiveLog>(EMPTY_LOG);
+  const [stepIndex, setStepIndex] = useState(seed.stepIndex);
+  const [log, setLog] = useState<LiveLog>(seed.log);
   const [paused, setPaused] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const elapsed = useClock(!paused);
+  const elapsed = useClock(!paused, seed.elapsedSeconds);
   const step = steps[stepIndex];
+  useEffect(() => {
+    // A restored draft is what the summary adds its note to, as after a normal save.
+    if (hasLogged(seed.log)) rememberDraft(logId, buildRequest(steps, seed.log));
+  }, [logId, seed, steps]);
   const saving = actions.save.isPending;
 
   const toSummary = () => router.replace({ pathname: '/training/summary/[logId]', params: { logId, planId, sessionId: session.id } });
@@ -191,7 +228,7 @@ const makeStyles = (theme: Theme, topInset: number) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: theme.spacing.md,
-      paddingTop: topInset + theme.spacing.xl,
+      paddingTop: topInset + theme.spacing.headerTop,
       paddingBottom: theme.spacing.md,
       paddingHorizontal: theme.spacing.xl,
     },

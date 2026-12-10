@@ -97,6 +97,22 @@ public interface ISessionLockService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Slides <c>ExpiresAt</c> forward on a still-live Client/Live lock owned by the given client.
+    /// Lets a client resume its own workout after an <see cref="AcquireResult.LockConflict"/> caused by
+    /// its own earlier lock. A coach Editing lock, another client's lock or an expired lock never match.
+    /// </summary>
+    /// <param name="sessionId">The session whose lock should be refreshed.</param>
+    /// <param name="clientId">The client user id that must own the lock.</param>
+    /// <param name="ttl">The new TTL duration, measured from <c>DateTime.UtcNow</c>.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><c>true</c> if the caller's own live lock was refreshed; otherwise <c>false</c>.</returns>
+    Task<bool> RefreshOwnLiveAsync(
+        Guid sessionId,
+        Guid clientId,
+        TimeSpan ttl,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Returns the set of currently active (non-expired) locks for the given session ids.
     /// A session whose lock doc has <c>ExpiresAt &lt;= UtcNow</c> is treated as absent
     /// (i.e. <c>Stable</c>) at the query layer without waiting for the Mongo TTL reaper.

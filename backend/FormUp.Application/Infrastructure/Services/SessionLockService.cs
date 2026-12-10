@@ -95,6 +95,27 @@ public class SessionLockService(IMongoContext mongo, ILogger<SessionLockService>
     }
 
     /// <inheritdoc />
+    public async Task<bool> RefreshOwnLiveAsync(
+        Guid sessionId,
+        Guid clientId,
+        TimeSpan ttl,
+        CancellationToken ct = default)
+    {
+        var now = DateTime.UtcNow;
+
+        var filter = Builders<SessionLock>.Filter.Eq(l => l.SessionId, sessionId)
+            & Builders<SessionLock>.Filter.Eq(l => l.Holder, LockHolder.Client)
+            & Builders<SessionLock>.Filter.Eq(l => l.Type, LockType.Live)
+            & Builders<SessionLock>.Filter.Eq(l => l.ClientId, clientId)
+            & Builders<SessionLock>.Filter.Gt(l => l.ExpiresAt, now);
+
+        var update = Builders<SessionLock>.Update.Set(l => l.ExpiresAt, now.Add(ttl));
+
+        var result = await mongo.SessionLocks.UpdateOneAsync(filter, update, cancellationToken: ct);
+        return result.MatchedCount > 0;
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<SessionLock>> GetStateAsync(
         IEnumerable<Guid> sessionIds,
         CancellationToken ct = default)

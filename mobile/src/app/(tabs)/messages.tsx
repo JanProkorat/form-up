@@ -59,6 +59,7 @@ function MessagesContent() {
     <Screen
       scroll
       collapseTabBar
+      gutter={theme.spacing.xl}
       topGap={theme.spacing.safeAreaGap}
       bottomInset={barClearance}
       contentStyle={styles.content}

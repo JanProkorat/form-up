@@ -18,20 +18,26 @@ type TimelineRowProps = {
   connector?: boolean;
   /** Muted title: finished and upcoming rows. */
   muted?: boolean;
+  /** Title keeps its natural width; the detail shrinks and ellipsizes instead. */
+  fixedTitle?: boolean;
   onPress?: () => void;
 };
 
 /** One row of a vertical timeline: status dot, display title, detail (board `.tli`). */
-export function TimelineRow({ state, title, detail, trailing, connector = false, muted = false, onPress }: TimelineRowProps) {
+export function TimelineRow({ state, title, detail, trailing, connector = false, muted = false, fixedTitle = false, onPress }: TimelineRowProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const content = (
     <>
       <StepDot state={state} />
-      <Text variant="mixDlSmall" color={muted ? 'mu' : 'ink'} numberOfLines={1} style={styles.title}>
+      <Text variant="mixDlSmall" color={muted ? 'mu' : 'ink'} numberOfLines={1} style={fixedTitle ? styles.titleFixed : styles.title}>
         {title}
       </Text>
-      {trailing ?? (detail ? <Text variant="mixSectionLabel" color="mu">{detail}</Text> : null)}
+      {trailing ?? (detail ? (
+        <Text variant="mixSectionLabel" color="mu" numberOfLines={fixedTitle ? 1 : undefined} style={fixedTitle ? styles.detailFlex : undefined}>
+          {detail}
+        </Text>
+      ) : null)}
     </>
   );
   const line = connector ? (
@@ -70,6 +76,14 @@ const makeStyles = (theme: Theme) =>
     title: {
       flex: 1,
       minWidth: 0,
+    },
+    titleFixed: {
+      flexShrink: 0,
+    },
+    detailFlex: {
+      flex: 1,
+      minWidth: 0,
+      textAlign: 'right',
     },
     line: {
       position: 'absolute',
