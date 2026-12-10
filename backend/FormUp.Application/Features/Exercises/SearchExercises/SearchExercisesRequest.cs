@@ -15,30 +15,40 @@ public class SearchExercisesRequest
     public string? Query { get; set; }
 
     /// <summary>
-    /// Filter by body part: matches exercises with this muscle among the main or the also-worked muscles.
+    /// Filter by body part: matches exercises with ANY of these muscles among the main or the
+    /// also-worked muscles. Bound from the repeated <c>bodyPart</c> query param. Empty applies no filter.
     /// </summary>
-    public MuscleGroup? BodyPart { get; set; }
+    [BindFrom("bodyPart")]
+    public List<MuscleGroup> BodyParts { get; set; } = [];
 
     /// <summary>
-    /// Filter by required equipment: matches exercises whose equipment list contains it.
+    /// Filter by required equipment: matches exercises whose equipment list contains ANY of these.
+    /// Bound from the repeated <c>equipment</c> query param. Empty applies no filter.
     /// </summary>
-    public ExerciseEquipment? Equipment { get; set; }
+    [BindFrom("equipment")]
+    public List<ExerciseEquipment> Equipment { get; set; } = [];
 
     /// <summary>
-    /// Filter by exercise category.
+    /// Filter by exercise category: matches ANY of these. Bound from the repeated <c>category</c>
+    /// query param. Empty applies no filter.
     /// </summary>
-    public ExerciseCategory? Category { get; set; }
+    [BindFrom("category")]
+    public List<ExerciseCategory> Categories { get; set; } = [];
 
     /// <summary>
-    /// Filter by difficulty level.
+    /// Filter by difficulty level: matches ANY of these. Bound from the repeated <c>difficulty</c>
+    /// query param. Empty applies no filter.
     /// </summary>
-    public ExerciseDifficulty? Difficulty { get; set; }
+    [BindFrom("difficulty")]
+    public List<ExerciseDifficulty> Difficulties { get; set; } = [];
 
     /// <summary>
-    /// Filter by owner. System: built-in exercises. Mine: the caller's own, private or shared.
-    /// Shared: exercises other coaches shared.
+    /// Filter by owner, unioned: System is built-in exercises, Mine the caller's own (private or
+    /// shared), Shared what other coaches shared. Bound from the repeated <c>owner</c> query param.
+    /// Empty applies no filter.
     /// </summary>
-    public ExerciseVisibility? Owner { get; set; }
+    [BindFrom("owner")]
+    public List<ExerciseVisibility> Owners { get; set; } = [];
 
     /// <summary>
     /// Filter by the caller's own training tags: matches exercises carrying ANY of them (max 20).

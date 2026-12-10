@@ -82,8 +82,7 @@ describe('TrainingTemplatesPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Length' }));
     await user.click(await screen.findByRole('radio', { name: '5–8 weeks' }));
-    await waitFor(() => expect(lastList(api).searchParams.get('minWeeks')).toBe('5'));
-    expect(lastList(api).searchParams.get('maxWeeks')).toBe('8');
+    await waitFor(() => expect(lastList(api).searchParams.getAll('length')).toEqual(['From5To8']));
     expect(lastList(api).searchParams.get('page')).toBe('1');
 
     await user.click(screen.getByRole('button', { name: 'Goal' }));
@@ -96,7 +95,7 @@ describe('TrainingTemplatesPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'In use' }));
     await user.click(await screen.findByRole('radio', { name: 'Not in use' }));
-    await waitFor(() => expect(lastList(api).searchParams.get('inUse')).toBe('false'));
+    await waitFor(() => expect(lastList(api).searchParams.getAll('usage')).toEqual(['NotInUse']));
   });
 
   it('offers the ten training goals and sends a goal from the URL as the search parameter', async () => {

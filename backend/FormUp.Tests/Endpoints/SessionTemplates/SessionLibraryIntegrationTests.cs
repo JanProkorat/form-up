@@ -218,18 +218,47 @@ public class SessionLibraryIntegrationTests(FitnessApiFactory factory)
         (await ListNamesAsync(me.Http, $"search={token}&format=EMOM")).Should().Equal($"{token} legs");
         (await ListNamesAsync(me.Http, $"search={token}&format=Tabata")).Should().BeEmpty();
         (await ListNamesAsync(me.Http, $"search={token}&difficulty=Intermediate")).Should().Equal($"{token} chest");
-        (await ListNamesAsync(me.Http, $"search={token}&minMinutes=11&maxMinutes=12")).Should().Equal($"{token} chest");
-        (await ListNamesAsync(me.Http, $"search={token}&minMinutes=40")).Should().Equal($"{token} inherit");
-        (await ListNamesAsync(me.Http, $"search={token}&maxMinutes=11")).Should().Equal($"{token} empty", $"{token} legs");
+        (await ListNamesAsync(me.Http, $"search={token}&duration=From31To45")).Should().Equal($"{token} inherit");
+        (await ListNamesAsync(me.Http, $"search={token}&duration=UpTo30")).Should()
+            .Equal($"{token} chest", $"{token} empty", $"{token} legs");
+
+        // Several values: OR within a filter. Non-contiguous buckets leave out the 45-minute session.
+        (await ListNamesAsync(me.Http, $"search={token}&duration=UpTo30&duration=Over60")).Should()
+            .Equal($"{token} chest", $"{token} empty", $"{token} legs");
+        (await ListNamesAsync(me.Http, $"search={token}&bodyPart=Chest&bodyPart=Quadriceps")).Should()
+            .Equal($"{token} chest", $"{token} inherit", $"{token} legs");
+        (await ListNamesAsync(me.Http, $"search={token}&format=AMRAP&format=EMOM")).Should()
+            .Equal($"{token} chest", $"{token} inherit", $"{token} legs");
+        (await ListNamesAsync(me.Http, $"search={token}&difficulty=Intermediate&difficulty=Beginner")).Should()
+            .HaveCount(4);
+
+        // AND across filters.
+        (await ListNamesAsync(me.Http, $"search={token}&bodyPart=Quadriceps&bodyPart=Chest&format=EMOM")).Should()
+            .Equal($"{token} legs");
+        (await ListNamesAsync(me.Http, $"search={token}&format=AMRAP&duration=From31To45")).Should()
+            .Equal($"{token} inherit");
+
+        // The per-tab counts honour the same filters.
+        var counts = (await ListAsync(me.Http, $"search={token}&bodyPart=Chest&bodyPart=Quadriceps"))
+            .GetProperty("tabCounts");
+        counts.GetProperty("mine").GetInt64().Should().Be(3);
+        counts.GetProperty("public").GetInt64().Should().Be(0);
+        counts.GetProperty("all").GetInt64().Should().Be(3);
 
         var paged = await me.Http.GetAsync($"/training/session-templates?search={token}&pageSize=1&page=2", Ct);
         paged.Headers.GetValues("X-Total-Count").Single().Should().Be("4");
         (await ReadAsync(paged)).GetProperty("templates").GetArrayLength().Should().Be(1);
 
-        (await me.Http.GetAsync("/training/session-templates?minMinutes=30&maxMinutes=10", Ct))
-            .StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await me.Http.GetAsync("/training/session-templates?owner=Nobody", Ct))
-            .StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        foreach (var invalid in new[]
+        {
+            "duration=Forever",
+            "owner=Nobody",
+            "duration=UpTo30&duration=From31To45&duration=From46To60&duration=Over60&duration=UpTo30"
+        })
+        {
+            (await me.Http.GetAsync($"/training/session-templates?{invalid}", Ct))
+                .StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
     }
 
     [Fact]
@@ -254,7 +283,7 @@ public class SessionLibraryIntegrationTests(FitnessApiFactory factory)
         }, cancellationToken: Ct);
 
         (await ListNamesAsync(me.Http, $"search={name}")).Should().Equal(name);
-        (await ListNamesAsync(me.Http, $"search={name}&minMinutes=1")).Should().BeEmpty();
+        (await ListNamesAsync(me.Http, $"search={name}&duration=Over60")).Should().BeEmpty();
 
         var detail = await me.Http.GetAsync($"/training/session-templates/{externalId}", Ct);
         detail.StatusCode.Should().Be(HttpStatusCode.OK);

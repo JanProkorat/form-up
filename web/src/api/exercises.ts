@@ -21,6 +21,11 @@ import type {
   UpdateExerciseRequest,
 } from '@/api/generated';
 
+/** A single optional filter value as the one-item list the endpoint takes; empty means no filter. */
+function oneOf<T>(value: T | undefined): T[] {
+  return value === undefined ? [] : [value];
+}
+
 export interface SearchExercisesParams {
   q?: string;
   /** Matches a muscle among the main or the also-worked ones. */
@@ -47,19 +52,19 @@ export interface SearchExercisesResult {
 
 /** Search exercises by text, body part, equipment, category, owner and training tags, with pagination. */
 export async function searchExercises(params: SearchExercisesParams): Promise<SearchExercisesResult> {
-  // Argument order follows the generated `searchExercisesEndpoint` signature (arrays and required params first).
+  // Argument order follows the generated `searchExercisesEndpoint` signature (list params first, then the required scalars).
   const response = await apiClient.searchExercisesEndpoint(
+    oneOf(params.bodyPart),
+    oneOf(params.equipment),
+    oneOf(params.category),
+    oneOf(params.difficulty),
+    oneOf(params.owner),
     params.tagIds,
     params.sortBy,
     params.sortDirection,
     params.page,
     params.pageSize,
     params.q,
-    params.bodyPart,
-    params.equipment,
-    params.category,
-    params.difficulty,
-    params.owner,
   );
   return {
     exercises: response.exercises ?? [],

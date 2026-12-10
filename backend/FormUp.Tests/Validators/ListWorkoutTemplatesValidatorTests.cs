@@ -37,12 +37,25 @@ public class ListWorkoutTemplatesValidatorTests
         var result = _list.TestValidate(new ListWorkoutTemplatesRequest
         {
             Owner = (WorkoutOwnerTab)99,
-            Format = (WorkoutFormat)99,
-            BodyPart = (MuscleGroup)999,
-            Equipment = (ExerciseEquipment)999
+            Formats = [(WorkoutFormat)99],
+            BodyParts = [(MuscleGroup)999],
+            Equipment = [(ExerciseEquipment)999]
         });
 
         result.Errors.Should().HaveCount(4);
+    }
+
+    [Fact]
+    public void List_FilterListsOverCap_Fail()
+    {
+        var result = _list.TestValidate(new ListWorkoutTemplatesRequest
+        {
+            Formats = Enumerable.Repeat(WorkoutFormat.Standard, Enum.GetValues<WorkoutFormat>().Length + 1).ToList(),
+            BodyParts = Enumerable.Repeat(MuscleGroup.Hips, Enum.GetValues<MuscleGroup>().Length + 1).ToList(),
+            Equipment = Enumerable.Repeat(ExerciseEquipment.RowingMachine, Enum.GetValues<ExerciseEquipment>().Length + 1).ToList()
+        });
+
+        result.Errors.Should().HaveCount(3);
     }
 
     [Fact]

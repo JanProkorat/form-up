@@ -24,11 +24,11 @@ public class SearchExercisesValidatorTests
         var request = new SearchExercisesRequest
         {
             Query = "row",
-            BodyPart = MuscleGroup.Hips,
-            Equipment = ExerciseEquipment.RowingMachine,
-            Category = ExerciseCategory.Core,
-            Difficulty = ExerciseDifficulty.Advanced,
-            Owner = ExerciseVisibility.Shared,
+            BodyParts = [MuscleGroup.Hips, MuscleGroup.Chest],
+            Equipment = [ExerciseEquipment.RowingMachine],
+            Categories = [ExerciseCategory.Core],
+            Difficulties = [ExerciseDifficulty.Advanced],
+            Owners = [ExerciseVisibility.Mine, ExerciseVisibility.Shared],
         };
 
         Validator.TestValidate(request).ShouldNotHaveAnyValidationErrors();
@@ -81,17 +81,28 @@ public class SearchExercisesValidatorTests
     {
         var result = Validator.TestValidate(new SearchExercisesRequest
         {
-            BodyPart = (MuscleGroup)99,
-            Equipment = (ExerciseEquipment)99,
-            Category = (ExerciseCategory)99,
-            Difficulty = (ExerciseDifficulty)99,
-            Owner = (ExerciseVisibility)99,
+            BodyParts = [(MuscleGroup)99],
+            Equipment = [(ExerciseEquipment)99],
+            Categories = [(ExerciseCategory)99],
+            Difficulties = [(ExerciseDifficulty)99],
+            Owners = [(ExerciseVisibility)99],
         });
 
-        result.ShouldHaveValidationErrorFor(x => x.BodyPart);
-        result.ShouldHaveValidationErrorFor(x => x.Equipment);
-        result.ShouldHaveValidationErrorFor(x => x.Category);
-        result.ShouldHaveValidationErrorFor(x => x.Difficulty);
-        result.ShouldHaveValidationErrorFor(x => x.Owner);
+        result.Errors.Should().HaveCount(5);
+    }
+
+    [Fact]
+    public void Validate_FilterListsOverCap_Fail()
+    {
+        var result = Validator.TestValidate(new SearchExercisesRequest
+        {
+            BodyParts = Enumerable.Repeat(MuscleGroup.Hips, Enum.GetValues<MuscleGroup>().Length + 1).ToList(),
+            Equipment = Enumerable.Repeat(ExerciseEquipment.RowingMachine, Enum.GetValues<ExerciseEquipment>().Length + 1).ToList(),
+            Categories = Enumerable.Repeat(ExerciseCategory.Core, Enum.GetValues<ExerciseCategory>().Length + 1).ToList(),
+            Difficulties = Enumerable.Repeat(ExerciseDifficulty.Advanced, Enum.GetValues<ExerciseDifficulty>().Length + 1).ToList(),
+            Owners = Enumerable.Repeat(ExerciseVisibility.Mine, Enum.GetValues<ExerciseVisibility>().Length + 1).ToList(),
+        });
+
+        result.Errors.Should().HaveCount(5);
     }
 }
