@@ -27,6 +27,7 @@ import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button, Card, SectionLabel } from '@/components/ui';
+import { useLocalizedFoodNames } from '@/hooks/useLocalizedFoodNames';
 import { useMealEaten } from '@/hooks/useMealEaten';
 import { useMealItemEaten } from '@/hooks/useMealItemEaten';
 import { useNutritionWeekPlan } from '@/hooks/useNutritionWeekPlan';
@@ -133,6 +134,7 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
 
   // Foods the client added to this meal; they never change the eaten state or the ticks.
   const extras = isToday ? (todayLog.data?.offPlanFoods ?? []).filter((food) => food.mealId === meal.mealId) : [];
+  const extraName = useLocalizedFoodNames(extras.map((food) => food.foodExternalId));
 
   const photos: ViewerPhoto[] = isToday
     ? mealPhotos(entry).map((photo) => ({ key: photo.blobUrl, uri: photo.displayUrl, note: photo.note, uploadedAt: photo.uploadedAt }))
@@ -254,7 +256,7 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
             <Card style={styles.list}>
               {extras.map((food, index) => {
                 const entryId = food.entryId;
-                const name = food.foodName ?? '';
+                const name = extraName(food.foodExternalId, food.foodName ?? '');
                 const amount = t('nutritionTab.offPlan.amount', {
                   grams: formatWhole(language, food.amountGrams ?? 0),
                   kcal: formatWhole(language, food.kcal ?? 0),
@@ -334,15 +336,17 @@ function MealContent({ meal, day, onBack }: MealContentProps) {
       {canLog ? (
         <View style={[styles.footer, { bottom: insets.bottom + theme.spacing.xxl }, failedKey === 'meal' && styles.failedFooter]}>
           <RoundButton symbol="plus" tone="soft" size="large" label={t('nutritionDay.meal.addFood', { meal: title })} onPress={addFood} />
-          <Button
-            label={eaten ? t('nutritionMeal.markEaten.undo') : t('nutritionDay.meal.ateAll')}
-            variant={eaten ? 'soft' : 'ink'}
-            size="full"
-            icon={<SymbolView name="checkmark" weight="bold" tintColor={eaten ? theme.colors.ink : theme.colors.onAct} size={theme.sizes.mealStatusGlyph} />}
-            disabled={mealEaten.isPending}
-            onPress={ateAll}
-            style={styles.ateAll}
-          />
+          {items.length > 0 || eaten ? (
+            <Button
+              label={eaten ? t('nutritionMeal.markEaten.undo') : t('nutritionDay.meal.ateAll')}
+              variant={eaten ? 'soft' : 'ink'}
+              size="full"
+              icon={<SymbolView name="checkmark" weight="bold" tintColor={eaten ? theme.colors.ink : theme.colors.onAct} size={theme.sizes.mealStatusGlyph} />}
+              disabled={mealEaten.isPending}
+              onPress={ateAll}
+              style={styles.ateAll}
+            />
+          ) : null}
         </View>
       ) : null}
     </View>

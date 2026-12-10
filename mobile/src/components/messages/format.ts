@@ -72,6 +72,15 @@ export function readOnlyLine(t: TFunction, locale: string, endedAt: string | und
   return t('messages.readOnlyEnded', { date });
 }
 
+/** True while an invite sent to the client is waiting for an answer, even from a coach the client no longer works with. */
+export function hasPendingInvite(cooperation: ConversationCooperationDto | undefined): boolean {
+  return (
+    cooperation?.status === CooperationCardStatus.Pending &&
+    cooperation.type === CooperationType.Invite &&
+    cooperation.direction === CooperationDirection.Received
+  );
+}
+
 /** Label for the list row: invite waiting on the client, or a request the client sent; nothing otherwise. */
 export function cooperationLabel(t: TFunction, cooperation: ConversationCooperationDto | undefined): string | null {
   if (cooperation?.status !== CooperationCardStatus.Pending) return null;

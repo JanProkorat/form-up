@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -7,7 +7,7 @@ import { hasOpenProposal } from '@/api/clientRequests';
 import { MixHeader } from '@/components/MixHeader';
 import { Text } from '@/components/Text';
 import { InviteActions } from '@/components/invites/InviteActions';
-import { firstName, relativeTime } from '@/components/invites/format';
+import { relativeTime } from '@/components/invites/format';
 import { OfferScreen } from '@/components/messages/OfferScreen';
 import { ProposalPackageCard } from '@/components/requests/ProposalPackageCard';
 import { useCoachProfile } from '@/hooks/useCoachProfile';
@@ -69,7 +69,17 @@ export default function RequestProposalScreen() {
   }
 
   const name = request.professionalName ?? '';
-  const first = firstName(name);
+  // The full display name, so two coaches who share a first name stay apart.
+  const display = name.trim() || t('today.progress.coachFallback');
+  const confirmDecline = () =>
+    Alert.alert(t('requestProposal.declineConfirm.title'), t('requestProposal.declineConfirm.body', { name: display }), [
+      { text: t('requestProposal.declineConfirm.keep'), style: 'cancel' },
+      {
+        text: t('requestProposal.declineConfirm.confirm'),
+        style: 'destructive',
+        onPress: () => decline(request.publicId ?? id),
+      },
+    ]);
   const profile = coach.data;
   const avatarUrl = profile?.avatarBlobUrl?.startsWith('http') ? profile.avatarBlobUrl : undefined;
   const pack = proposal.package;
@@ -77,7 +87,7 @@ export default function RequestProposalScreen() {
   const questionnaireTitle = proposal.questionnaireTitle?.trim();
   const statement = proposal.statement?.trim();
   const notes = [
-    t('requestProposal.noPackagePicked', { name: first }),
+    t('requestProposal.noPackagePicked', { name: display }),
     questionnaireTitle ? t('requestProposal.questionnaire', { title: questionnaireTitle }) : undefined,
   ].filter((note): note is string => note !== undefined);
 
@@ -99,17 +109,17 @@ export default function RequestProposalScreen() {
               })
           : undefined
       }
-      profileLabel={t('invites.detail.viewProfile', { name: first })}
+      profileLabel={t('invites.detail.viewProfile', { name: display })}
       message={statement || undefined}
       notes={notes}
-      footnote={t('requestProposal.barNote', { name: first })}
+      footnote={t('requestProposal.barNote', { name: display })}
       actions={
         <InviteActions
           busy={busy}
           acceptLabel={t('requestProposal.accept')}
           declineLabel={t('requestProposal.decline')}
           onAccept={() => accept(request.publicId ?? id)}
-          onDecline={() => decline(request.publicId ?? id)}
+          onDecline={confirmDecline}
         />
       }
     >

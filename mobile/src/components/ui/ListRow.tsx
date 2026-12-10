@@ -27,6 +27,8 @@ export type ListRowProps = {
   divider?: boolean;
   /** Shows a chevron when the row has a handler. */
   onPress?: () => void;
+  /** Screen-reader label when the title and value do not say enough, such as a count in `trailing`. */
+  accessibilityLabel?: string;
 };
 
 const tones: Record<NonNullable<ListRowProps['iconTone']>, { tile: keyof Colors; glyph: keyof Colors }> = {
@@ -47,11 +49,12 @@ export function ListRow({
   noChevron = false,
   divider = false,
   onPress,
+  accessibilityLabel,
 }: ListRowProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const tone = tones[iconTone];
-  const label = value ? `${title}, ${value}` : title;
+  const label = accessibilityLabel ?? (value ? `${title}, ${value}` : title);
 
   const content = (
     <>

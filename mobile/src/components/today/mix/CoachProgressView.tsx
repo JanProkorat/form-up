@@ -7,7 +7,7 @@ import { firstName } from '@/components/invites/format';
 import { usePhotoStatus } from '@/components/photoRequest/hooks';
 import { statusRoute } from '@/components/photoRequest/model';
 import { Text } from '@/components/Text';
-import { Button, Card } from '@/components/ui';
+import { Button, Card, SectionLabel } from '@/components/ui';
 import { usePaymentsEnabled } from '@/hooks/usePaymentsEnabled';
 import { usePendingQuestionnaires } from '@/hooks/usePendingQuestionnaires';
 import { useSubmittedQuestionnaires } from '@/hooks/useSubmittedQuestionnaires';
@@ -66,9 +66,7 @@ export function CoachProgressView({ entries, missing, onAddCoach }: CoachProgres
 
   return (
     <View style={styles.stack}>
-      <Text variant="mixH1" accessibilityRole="header">
-        {t('todayMix.making.title')}
-      </Text>
+      <SectionLabel>{t('todayMix.making.title')}</SectionLabel>
       {cards.map(({ entry, role }) => (
         <PlanCard key={`${entry.collaboration.publicId ?? entry.collaboration.professionalName}-${role}`} collaboration={entry.collaboration} role={role} />
       ))}

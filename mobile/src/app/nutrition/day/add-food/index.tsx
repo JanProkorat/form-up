@@ -15,6 +15,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Card, Chip, ListRow, SectionLabel } from '@/components/ui';
 import { useFoodSearch } from '@/hooks/useFoodSearch';
+import { useLocalizedFoodNames } from '@/hooks/useLocalizedFoodNames';
 import { useNutritionWeekPlan } from '@/hooks/useNutritionWeekPlan';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -71,6 +72,7 @@ export default function AddFoodSearchScreen() {
   const results =(query.data?.foods ?? []).filter((item) => Boolean(item.foodId));
   const searchActive = term.trim().length > 0;
   const recent = recentFoods(day.todayLog.data?.offPlanFoods ?? []);
+  const recentName = useLocalizedFoodNames(recent.map((food) => food.foodExternalId));
 
   return (
     <View style={styles.root}>
@@ -93,6 +95,18 @@ export default function AddFoodSearchScreen() {
             ))}
           </View>
         ) : null}
+
+        {/* Above the lists so its position does not move with the recent foods or search results. */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={openOwnFood}
+          style={({ pressed }) => [styles.own, pressed && styles.pressed]}
+        >
+          <SymbolView name="plus" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.mixStepperGlyph} />
+          <Text variant="mixRowTitle" color="mu">
+            {t('nutritionDay.addFood.ownFood')}
+          </Text>
+        </Pressable>
 
         {searchActive ? (
           <View style={styles.section}>
@@ -143,7 +157,7 @@ export default function AddFoodSearchScreen() {
                   key={food.foodExternalId}
                   icon="clock"
                   iconTone="nutrition"
-                  title={food.foodName ?? ''}
+                  title={recentName(food.foodExternalId, food.foodName ?? '')}
                   subtitle={t('nutritionTab.offPlan.amount', {
                     grams: formatWhole(i18n.language, food.amountGrams ?? 0),
                     kcal: formatWhole(i18n.language, food.kcal ?? 0),
@@ -155,17 +169,6 @@ export default function AddFoodSearchScreen() {
             </Card>
           </View>
         ) : null}
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={openOwnFood}
-          style={({ pressed }) => [styles.own, pressed && styles.pressed]}
-        >
-          <SymbolView name="plus" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.mixStepperGlyph} />
-          <Text variant="mixRowTitle" color="mu">
-            {t('nutritionDay.addFood.ownFood')}
-          </Text>
-        </Pressable>
       </Screen>
 
       <FoodSearchField

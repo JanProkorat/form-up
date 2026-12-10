@@ -144,7 +144,7 @@ export function InfoSection({ answers, errors, serverFlagged, onChange }: InfoSe
       <InfoGroup title={t('editProfile.info.goalSection')}>
           <InfoRow
             label={t('editProfile.info.goal')}
-            value={answers.goal ? t(`profile.goals.${answers.goal}`) : null}
+            value={answers.goal ? t(`onboarding.goal.options.${answers.goal}.title`) : null}
             onPress={() => setOpen('goal')}
           />
           <InfoRow

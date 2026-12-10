@@ -150,7 +150,7 @@ export function TodoRow({ item, onPress }: TodoRowProps) {
             ) : null}
           </View>
           {copy.subtitle ? (
-            <Text variant="mixSub" color="mu" numberOfLines={1}>
+            <Text variant="mixSub" color="mu" numberOfLines={2}>
               {copy.subtitle}
             </Text>
           ) : null}

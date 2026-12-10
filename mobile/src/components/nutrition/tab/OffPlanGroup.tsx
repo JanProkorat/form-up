@@ -6,6 +6,7 @@ import type { TodayOffPlanFoodDto } from '@/api/generated';
 import { formatWhole } from '@/components/nutrition/meal/format';
 import { PendingMark } from '@/components/offline/PendingMark';
 import { Text } from '@/components/Text';
+import { useLocalizedFoodNames } from '@/hooks/useLocalizedFoodNames';
 import { usePendingKeys } from '@/stores/outbox';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -28,6 +29,7 @@ export function OffPlanGroup({ entries = [], removingId, onOpenFood, onRemove, o
   const styles = makeStyles(theme);
   const language = i18n.language;
   const pendingKeys = usePendingKeys();
+  const localName = useLocalizedFoodNames(entries.map((entry) => entry.foodExternalId));
   const total = entries.reduce((sum, entry) => sum + (entry.kcal ?? 0), 0);
 
   if (entries.length === 0 && !onAdd) return null;
@@ -45,7 +47,7 @@ export function OffPlanGroup({ entries = [], removingId, onOpenFood, onRemove, o
             </Text>
           </View>
           {entries.map((entry) => {
-            const name = entry.foodName ?? '';
+            const name = localName(entry.foodExternalId, entry.foodName ?? '');
             const amount = t('nutritionTab.offPlan.amount', {
               grams: formatWhole(language, entry.amountGrams ?? 0),
               kcal: formatWhole(language, entry.kcal ?? 0),

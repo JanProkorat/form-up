@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Conversation } from '@/api/conversations';
 import { ConversationRow } from '@/components/messages/ConversationRow';
+import { hasPendingInvite } from '@/components/messages/format';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
 import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
@@ -39,8 +40,14 @@ function MessagesContent() {
   const barClearance = theme.sizes.tabBar + theme.sizes.tabBarBottom + theme.spacing.xxl;
 
   const rows = (data ?? []).filter((conversation) => conversation.id);
-  const active = rows.filter((conversation) => !conversation.isFormer).sort(byRecency);
-  const former = rows.filter((conversation) => conversation.isFormer).sort(byRecency);
+  // Open invites go first, including one from a past coach, which would otherwise be folded away.
+  const invites = rows.filter((conversation) => hasPendingInvite(conversation.cooperation)).sort(byRecency);
+  const isInvite = (conversation: Conversation) => hasPendingInvite(conversation.cooperation);
+  const active = [
+    ...invites,
+    ...rows.filter((conversation) => !conversation.isFormer && !isInvite(conversation)).sort(byRecency),
+  ];
+  const former = rows.filter((conversation) => conversation.isFormer && !isInvite(conversation)).sort(byRecency);
 
   const open = (conversation: Conversation) => {
     if (conversation.id) router.push({ pathname: '/chat/[id]', params: { id: conversation.id } });

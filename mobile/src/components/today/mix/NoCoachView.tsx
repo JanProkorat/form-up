@@ -5,9 +5,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { MY_REQUESTS_KEY, cancelClientRequest, isPendingRequest } from '@/api/clientRequests';
+import { coachFullName } from '@/api/professionals';
 import { firstName } from '@/components/invites/format';
 import { Text } from '@/components/Text';
 import { Button, Card, SectionLabel } from '@/components/ui';
+import { useCoachSearch } from '@/hooks/useCoachSearch';
 import { useMyClientRequests } from '@/hooks/useMyClientRequests';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -21,6 +23,9 @@ import { HeroCard } from './HeroCard';
 import { MixAvatar } from './MixAvatar';
 import { StepsCard } from './StepsCard';
 import type { MixStep } from './StepsCard';
+
+/** Board `TodayFresh`: up to two coach initials on each role card. */
+const ROLE_PREVIEW_COUNT = 2;
 
 type NoCoachViewProps = {
   /** Roles no coach covers yet. */
@@ -181,6 +186,15 @@ function RoleCard({ role, onPress }: { role: CoachRole; onPress: () => void }) {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const title = t(`today.findCoach.${role === 'Trainer' ? 'trainer' : 'nutritionist'}.title`);
+  // Same query as Find a coach, so opening it afterwards is already cached.
+  const { items } = useCoachSearch({
+    role,
+    search: '',
+    specialization: undefined,
+    online: false,
+    acceptingOnly: false,
+  });
+  const preview = items.slice(0, ROLE_PREVIEW_COUNT);
 
   return (
     <Pressable
@@ -200,6 +214,15 @@ function RoleCard({ role, onPress }: { role: CoachRole; onPress: () => void }) {
       >
         {title}
       </Text>
+      {preview.length > 0 ? (
+        <View style={styles.previewRow}>
+          {preview.map((coach, index) => (
+            <View key={coach.publicId ?? index} style={[styles.previewRing, index > 0 && styles.previewOverlap]}>
+              <MixAvatar name={coachFullName(coach)} role={role} tone="soft" size={theme.sizes.mixIconTile} />
+            </View>
+          ))}
+        </View>
+      ) : null}
       <SymbolView name="chevron.right" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.mixChevron} />
     </Pressable>
   );
@@ -226,6 +249,17 @@ const makeStyles = (theme: Theme) =>
     },
     pressed: {
       opacity: theme.opacity.pressedRow,
+    },
+    previewRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    previewRing: {
+      borderRadius: theme.radii.pill,
+      boxShadow: `0 0 0 ${theme.spacing.xxs / 2}px ${theme.colors.sf}`,
+    },
+    previewOverlap: {
+      marginLeft: -theme.spacing.xs,
     },
     howRow: {
       flexDirection: 'row',

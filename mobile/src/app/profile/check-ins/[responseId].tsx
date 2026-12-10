@@ -97,6 +97,11 @@ export default function CheckInAnswersScreen() {
               {t('mixProfile.answers.submitted', { date: submittedLabel })}
             </Text>
           ) : null}
+          {(data.answers ?? []).length === 0 ? (
+            <Text variant="mixBody" color="mu" style={styles.centered}>
+              {t('mixProfile.answers.noAnswers')}
+            </Text>
+          ) : (
           <Card padded>
             {(data.answers ?? []).map((answer, index) => {
               const text = answerText(answer, i18n.language) || t('mixProfile.answers.noAnswer');
@@ -115,6 +120,7 @@ export default function CheckInAnswersScreen() {
               );
             })}
           </Card>
+          )}
         </>
       )}
     </Screen>

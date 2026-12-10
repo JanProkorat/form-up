@@ -9,7 +9,7 @@ import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 import { MessageAvatar } from './MessageAvatar';
-import { cooperationLabel, listTime, readOnlyLine } from './format';
+import { cooperationLabel, hasPendingInvite, listTime, readOnlyLine } from './format';
 
 type ConversationRowProps = {
   conversation: Conversation;
@@ -46,7 +46,8 @@ export function ConversationRow({ conversation, onPress }: ConversationRowProps)
   const roles = conversation.participant?.roles;
   const unread = conversation.unreadCount ?? 0;
   const isUnread = unread > 0;
-  const former = conversation.isFormer === true;
+  // A past coach's open invite is a live thing to answer, so it is drawn like an active conversation.
+  const former = conversation.isFormer === true && !hasPendingInvite(conversation.cooperation);
 
   const label = former ? null : cooperationLabel(t, conversation.cooperation);
   const time = former ? '' : listTime(t, i18n.language, conversation.lastMessageAt);
