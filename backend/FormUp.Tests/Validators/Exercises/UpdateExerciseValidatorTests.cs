@@ -1,6 +1,8 @@
 using FluentAssertions;
 using FluentValidation.TestHelper;
+using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Features.Exercises.Shared;
 using FormUp.Application.Features.Exercises.UpdateExercise;
 
 namespace FormUp.Tests.Validators.Exercises;
@@ -179,5 +181,40 @@ public class UpdateExerciseValidatorTests
         request.Name = "";
 
         Validator.TestValidate(request).ShouldHaveValidationErrorFor(x => x.Name);
+    }
+
+    [Theory]
+    [InlineData("https://youtu.be/abc123")]
+    [InlineData("https://www.youtube.com/watch?v=abc")]
+    public void Validate_YouTubeVideoUrl_Passes(string videoUrl)
+    {
+        var request = Valid();
+        request.VideoUrl = videoUrl;
+
+        Validator.TestValidate(request).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Theory]
+    [InlineData("https://example.com/video.mp4")]
+    [InlineData("http://www.youtube.com/watch?v=abc")]
+    [InlineData("https://minio.test/form-up/exercises/videos/00000000000000000000000000000000-00000000000000000000000000000000.mp4")]
+    [InlineData("https://minio.test/form-up/exercises/videos/00000000-0000-0000-0000-000000000000.mp4")]
+    public void Validate_NonYouTubeVideoUrl_FailsWithCode(string videoUrl)
+    {
+        var request = Valid();
+        request.VideoUrl = videoUrl;
+
+        Validator.TestValidate(request).Errors.Should().ContainSingle()
+            .Which.ErrorCode.Should().Be(ErrorCodes.InvalidExerciseVideoUrl);
+    }
+
+    [Fact]
+    public void Validate_YouTubeVideoUrlOverMaxLength_FailsWithCode()
+    {
+        var request = Valid();
+        request.VideoUrl = "https://youtu.be/" + new string('a', ExerciseMedia.MaxUrlLength);
+
+        Validator.TestValidate(request).Errors.Should().NotBeEmpty()
+            .And.OnlyContain(error => error.ErrorCode == ErrorCodes.InvalidExerciseVideoUrl);
     }
 }

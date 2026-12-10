@@ -285,7 +285,7 @@ public class AdminLibraryIntegrationTests(FitnessApiFactory factory)
         (await admin.Http.GetAsync($"/exercises/{coachExercise}", Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await admin.Http.DeleteAsync($"/exercises/{coachExercise}?Version=1", Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await admin.Http.PostAsJsonAsync(
-            $"/exercises/{coachExercise}/upload-url", new { ContentType = "video/mp4" }, Ct))
+            $"/exercises/{coachExercise}/upload-url", new { ContentType = "image/jpeg" }, Ct))
             .StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 

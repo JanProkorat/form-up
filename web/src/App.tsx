@@ -161,9 +161,7 @@ const router = createBrowserRouter(
           <Route element={<RoleGuard allowedRoles={['Trainer']} />}>
             <Route path="/exercises" element={<ExercisesPage />} />
             <Route path="/workouts" element={<WorkoutsPage />} />
-            <Route path="/workouts/:templateId" element={<WorkoutEditorPage />} />
             <Route path="/sessions" element={<SessionsPage />} />
-            <Route path="/sessions/:templateId" element={<SessionEditorPage />} />
             <Route path="/training-templates" element={<TrainingTemplatesPage />} />
           </Route>
           <Route element={<RoleGuard allowedRoles={['Admin']} />}>
@@ -187,6 +185,8 @@ const router = createBrowserRouter(
         <Route element={<AppShell variant="editor" />}>
           <Route path="/forms/:id" element={<FormBuilderPage />} />
           <Route element={<RoleGuard allowedRoles={['Trainer']} />}>
+            <Route path="/workouts/:templateId" element={<WorkoutEditorPage />} />
+            <Route path="/sessions/:templateId" element={<SessionEditorPage />} />
             <Route path="/training-templates/:templateId" element={<TrainingTemplateEditorPage />} />
           </Route>
           <Route element={<RoleGuard allowedRoles={['Nutritionist']} />}>
