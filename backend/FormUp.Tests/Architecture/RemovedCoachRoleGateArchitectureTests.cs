@@ -151,13 +151,13 @@ public class RemovedCoachRoleGateArchitectureTests(FitnessApiFactory factory)
             .GroupBy(e => e)
             .ToDictionary(g => g.Key, g => g.Count());
 
-        counts.GetValueOrDefault((AppRoles.Trainer, RemovedCoachRoleMode.Refuse)).Should().Be(30);
+        counts.GetValueOrDefault((AppRoles.Trainer, RemovedCoachRoleMode.Refuse)).Should().Be(27);
         counts.GetValueOrDefault((AppRoles.Trainer, RemovedCoachRoleMode.WhilePlanInProgress)).Should().Be(8);
         counts.GetValueOrDefault((AppRoles.Trainer, RemovedCoachRoleMode.Exempt)).Should().Be(0);
-        counts.GetValueOrDefault((AppRoles.Nutritionist, RemovedCoachRoleMode.Refuse)).Should().Be(40);
+        counts.GetValueOrDefault((AppRoles.Nutritionist, RemovedCoachRoleMode.Refuse)).Should().Be(37);
         counts.GetValueOrDefault((AppRoles.Nutritionist, RemovedCoachRoleMode.WhilePlanInProgress)).Should().Be(6);
         counts.GetValueOrDefault((AppRoles.Nutritionist, RemovedCoachRoleMode.Exempt)).Should().Be(1);
-        counts.Values.Sum().Should().Be(85);
+        counts.Values.Sum().Should().Be(79);
     }
 
     [Fact]
@@ -168,8 +168,8 @@ public class RemovedCoachRoleGateArchitectureTests(FitnessApiFactory factory)
             .GroupBy(e => e.Type.GetCustomAttribute<RemovedCoachRoleAttribute>()!.Mode)
             .ToDictionary(g => g.Key, g => g.Count());
 
-        counts.GetValueOrDefault(RemovedCoachRoleMode.Refuse).Should().Be(56);
+        counts.GetValueOrDefault(RemovedCoachRoleMode.Refuse).Should().Be(59);
         counts.GetValueOrDefault(RemovedCoachRoleMode.Exempt).Should().Be(12);
-        counts.Values.Sum().Should().Be(68);
+        counts.Values.Sum().Should().Be(71);
     }
 }

@@ -102,12 +102,6 @@ public static class ErrorCodes
     /// <summary>A food tag with this Name already exists for the owning nutritionist.</summary>
     public const string FoodTagNameAlreadyExists = "FOOD_TAG_NAME_ALREADY_EXISTS";
 
-    /// <summary>Training tag not found, or belongs to a different owning coach.</summary>
-    public const string TrainingTagNotFound = "TRAINING_TAG_NOT_FOUND";
-
-    /// <summary>A training tag with this Name already exists for the owning coach.</summary>
-    public const string TrainingTagNameAlreadyExists = "TRAINING_TAG_NAME_ALREADY_EXISTS";
-
     /// <summary>A coach cannot hide a food they own; they delete it instead.</summary>
     public const string FoodHideOwnNotAllowed = "FOOD_HIDE_OWN_NOT_ALLOWED";
 

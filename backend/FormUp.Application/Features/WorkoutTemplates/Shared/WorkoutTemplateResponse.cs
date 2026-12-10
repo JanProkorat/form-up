@@ -49,7 +49,7 @@ public class WorkoutTemplateResponse
     public bool IsOwn { get; set; }
 
     /// <summary>The caller's own tags on this template. Empty when none are assigned.</summary>
-    public List<TrainingTagDto> Tags { get; set; } = [];
+    public List<FoodTagDto> Tags { get; set; } = [];
 
     /// <summary>Exercise snapshots this workout holds. Sent to the owner only; empty for other readers.</summary>
     public List<WorkoutExerciseCopyDto> ExerciseCopies { get; set; } = [];
@@ -59,7 +59,7 @@ public class WorkoutTemplateResponse
 
     /// <summary>Maps a <see cref="WorkoutTemplate"/> document to the response DTO.</summary>
     public static WorkoutTemplateResponse FromDocument(
-        WorkoutTemplate t, Guid callerId, List<TrainingTagDto>? tags = null)
+        WorkoutTemplate t, Guid callerId, List<FoodTagDto>? tags = null)
     {
         var isOwn = callerId != Guid.Empty && t.OwnerTrainerId == callerId;
 

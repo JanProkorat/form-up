@@ -35,7 +35,6 @@ public class MongoContext : IMongoContext
         FoodTags = database.GetCollection<FoodTag>(MongoCollections.FoodTags);
         FoodTagAssignments = database.GetCollection<FoodTagAssignment>(MongoCollections.FoodTagAssignments);
         RecipeTagAssignments = database.GetCollection<RecipeTagAssignment>(MongoCollections.RecipeTagAssignments);
-        TrainingTags = database.GetCollection<TrainingTag>(MongoCollections.TrainingTags);
         TrainingTagAssignments = database.GetCollection<TrainingTagAssignment>(MongoCollections.TrainingTagAssignments);
         WorkoutTagAssignments = database.GetCollection<WorkoutTagAssignment>(MongoCollections.WorkoutTagAssignments);
         ShoppingListTicks = database.GetCollection<ShoppingListTick>(MongoCollections.ShoppingListTicks);
@@ -102,9 +101,6 @@ public class MongoContext : IMongoContext
 
     /// <inheritdoc />
     public IMongoCollection<RecipeTagAssignment> RecipeTagAssignments { get; }
-
-    /// <inheritdoc />
-    public IMongoCollection<TrainingTag> TrainingTags { get; }
 
     /// <inheritdoc />
     public IMongoCollection<TrainingTagAssignment> TrainingTagAssignments { get; }

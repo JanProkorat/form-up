@@ -152,7 +152,7 @@ public class UpdateWorkoutTemplateEndpoint(IMongoContext mongo, ISessionWorkoutU
                 [new WithdrawnWorkout(template.ExternalId, template.Name)], trainerId, WorkoutWithdrawal.MadePrivate, ct);
         }
 
-        var tags = (await TrainingTagLookup.GetTagsByWorkoutIdAsync(mongo, trainerId, [template.ExternalId], ct))
+        var tags = (await FoodTagLookup.GetTagsByWorkoutIdAsync(mongo, trainerId, [template.ExternalId], ct))
             .GetValueOrDefault(template.ExternalId);
 
         await Send.OkAsync(WorkoutTemplateResponse.FromDocument(template, trainerId, tags), ct);

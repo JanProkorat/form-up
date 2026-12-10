@@ -15,5 +15,5 @@ public class ReplaceExerciseTrainingTagsResponse
     /// <summary>
     /// The tags now assigned, ordered by name.
     /// </summary>
-    public List<TrainingTagDto> Tags { get; set; } = [];
+    public List<FoodTagDto> Tags { get; set; } = [];
 }

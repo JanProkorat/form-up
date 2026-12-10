@@ -146,7 +146,7 @@ public class WorkoutTemplateVisibilityIntegrationTests(FitnessApiFactory factory
         own.GetProperty("totalSetCount").GetInt32().Should().Be(2);
         own.GetProperty("bodyParts").EnumerateArray().Select(p => p.GetString()).Should().Equal("Chest");
         own.GetProperty("equipment").EnumerateArray().Select(p => p.GetString()).Should().Equal("Barbell");
-        own.GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("id").GetGuid()).Should().Equal(myTag);
+        own.GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("tagId").GetGuid()).Should().Equal(myTag);
 
         var theirs = items[$"{token} theirs"];
         theirs.GetProperty("isOwn").GetBoolean().Should().BeFalse();
@@ -349,15 +349,15 @@ public class WorkoutTemplateVisibilityIntegrationTests(FitnessApiFactory factory
 
         var foreignTag = await me.Http.PutAsJsonAsync($"/trainer/workout-templates/{otherPublic}/tags", new { TagIds = new[] { theirTag } }, Ct);
         foreignTag.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await ErrorCodeAsync(foreignTag)).Should().Be(ErrorCodes.TrainingTagNotFound);
+        (await ErrorCodeAsync(foreignTag)).Should().Be(ErrorCodes.FoodTagNotFound);
 
         var ok = await me.Http.PutAsJsonAsync($"/trainer/workout-templates/{otherPublic}/tags", new { TagIds = new[] { myTag } }, Ct);
         ok.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await ReadAsync(ok)).GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("id").GetGuid())
+        (await ReadAsync(ok)).GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("tagId").GetGuid())
             .Should().Equal(myTag);
 
         // Deleting the tag pulls it out of the workout assignment.
-        (await me.Http.DeleteAsync($"/trainer/training-tags/{myTag}", Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await me.Http.DeleteAsync($"/trainer/food-tags/{myTag}", Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
         var stored = await Mongo.WorkoutTagAssignments
             .Find(a => a.OwnerUserId == me.UserId && a.WorkoutExternalId == otherPublic)
             .SingleAsync(Ct);
@@ -380,8 +380,8 @@ public class WorkoutTemplateVisibilityIntegrationTests(FitnessApiFactory factory
 
     private static async Task<Guid> CreateTagAsync(HttpClient http, string name)
     {
-        var response = await http.PostAsJsonAsync("/trainer/training-tags", new { Name = name }, Ct);
+        var response = await http.PostAsJsonAsync("/trainer/food-tags", new { Name = name, ColorHex = "#3b82f6" }, Ct);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
-        return (await ReadAsync(response)).GetProperty("id").GetGuid();
+        return (await ReadAsync(response)).GetProperty("tagId").GetGuid();
     }
 }

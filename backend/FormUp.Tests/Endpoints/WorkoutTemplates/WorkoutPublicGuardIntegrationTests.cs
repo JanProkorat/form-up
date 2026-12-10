@@ -325,13 +325,13 @@ public class WorkoutPublicGuardIntegrationTests(FitnessApiFactory factory)
             .StatusCode.Should().Be(HttpStatusCode.OK);
 
         var viewed = await ReadAsync(await me.Http.GetAsync($"/training/workout-templates/{id}", Ct));
-        viewed.GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("id").GetGuid()).Should().Equal(myTag);
+        viewed.GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("tagId").GetGuid()).Should().Equal(myTag);
 
         var updated = await other.Http.PutAsJsonAsync(
             $"/training/workout-templates/{id}", UpdateBody(version, null, []), Ct);
         updated.StatusCode.Should().Be(HttpStatusCode.OK);
         (await ReadAsync(updated)).GetProperty("tags").EnumerateArray()
-            .Select(t => t.GetProperty("id").GetGuid()).Should().Equal(theirTag);
+            .Select(t => t.GetProperty("tagId").GetGuid()).Should().Equal(theirTag);
 
         var created = await ReadAsync(await me.Http.PostAsJsonAsync(
             "/training/workout-templates", WorkoutBody("Private", []), Ct));
@@ -340,8 +340,8 @@ public class WorkoutPublicGuardIntegrationTests(FitnessApiFactory factory)
 
     private static async Task<Guid> CreateTagAsync(HttpClient http, string name)
     {
-        var response = await http.PostAsJsonAsync("/trainer/training-tags", new { Name = name }, Ct);
+        var response = await http.PostAsJsonAsync("/trainer/food-tags", new { Name = name, ColorHex = "#3b82f6" }, Ct);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
-        return (await ReadAsync(response)).GetProperty("id").GetGuid();
+        return (await ReadAsync(response)).GetProperty("tagId").GetGuid();
     }
 }

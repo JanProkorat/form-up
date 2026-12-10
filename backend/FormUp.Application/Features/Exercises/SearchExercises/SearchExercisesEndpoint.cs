@@ -53,7 +53,7 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
         {
             taggedExerciseIds = scope.SystemOnly
                 ? []
-                : await TrainingTagLookup.FindExerciseIdsWithAnyTagAsync(mongo, scope.UserId, req.TagIds, ct);
+                : await FoodTagLookup.FindExerciseIdsWithAnyTagAsync(mongo, scope.UserId, req.TagIds, ct);
         }
 
         var filter = BuildFilter(req, scope, language, taggedExerciseIds);
@@ -66,7 +66,7 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
 
         var tagsByExercise = scope.SystemOnly
             ? []
-            : await TrainingTagLookup.GetTagsByExerciseIdAsync(
+            : await FoodTagLookup.GetTagsByExerciseIdAsync(
                 mongo, scope.UserId, exercises.Select(e => e.ExternalId).ToList(), ct);
 
         await Send.OkAsync(new SearchExercisesResponse

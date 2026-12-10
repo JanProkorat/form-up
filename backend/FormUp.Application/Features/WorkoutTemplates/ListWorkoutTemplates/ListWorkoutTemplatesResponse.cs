@@ -53,7 +53,7 @@ public class WorkoutTemplateListItem
     public List<ExerciseEquipment> Equipment { get; set; } = [];
 
     /// <summary>The calling trainer's own tags on this workout, ordered by name.</summary>
-    public List<TrainingTagDto> Tags { get; set; } = [];
+    public List<FoodTagDto> Tags { get; set; } = [];
 
     /// <summary>Who may read this template: Private or Public.</summary>
     public LibraryVisibility Visibility { get; set; }

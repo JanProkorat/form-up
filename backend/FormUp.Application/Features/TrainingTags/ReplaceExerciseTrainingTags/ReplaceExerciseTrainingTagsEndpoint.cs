@@ -54,13 +54,13 @@ internal sealed class ReplaceExerciseTrainingTagsEndpoint(IMongoContext mongo)
         var ownerUserId = scope.UserId;
         var distinctTagIds = req.TagIds.Distinct().ToList();
 
-        var ownedTags = await TrainingTagLookup.FindOwnedTagsAsync(mongo, ownerUserId, distinctTagIds, ct);
+        var ownedTags = await FoodTagLookup.FindOwnedTagsAsync(mongo, ownerUserId, distinctTagIds, ct);
 
         if (ownedTags.Count != distinctTagIds.Count)
         {
             await this.SendProblemAsync(
                 StatusCodes.Status404NotFound,
-                ErrorCodes.TrainingTagNotFound,
+                ErrorCodes.FoodTagNotFound,
                 "One or more tags were not found.",
                 ct);
             return;
@@ -92,7 +92,7 @@ internal sealed class ReplaceExerciseTrainingTagsEndpoint(IMongoContext mongo)
             ExerciseId = req.ExerciseId,
             Tags = ownedTags
                 .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(TrainingTagDto.FromDocument)
+                .Select(FoodTagDto.FromDocument)
                 .ToList(),
         }, ct);
     }

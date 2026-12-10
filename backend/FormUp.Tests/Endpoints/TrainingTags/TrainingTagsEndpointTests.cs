@@ -18,8 +18,8 @@ using MongoDB.Driver;
 namespace FormUp.Tests.Endpoints.TrainingTags;
 
 /// <summary>
-/// Integration tests for the coach-private training tags: the CRUD slice under
-/// <c>/trainer/training-tags</c>, <c>PUT /trainer/exercises/{ExerciseId}/tags</c>, and the tags
+/// Integration tests for tagging exercises with the coach's food tags:
+/// <c>PUT /trainer/exercises/{ExerciseId}/tags</c>, and the tags
 /// the exercise reads return and filter on. Real MongoDB — the owner scoping and the search tag
 /// gate are filter behaviour a mocked collection would never evaluate.
 /// </summary>
@@ -37,132 +37,6 @@ public class TrainingTagsEndpointTests(FitnessApiFactory factory)
     private IMongoContext Mongo => factory.Services.GetRequiredService<IMongoContext>();
 
     [Fact]
-    public async Task Create_ValidRequest_Returns201AndPersistsTrimmedTag()
-    {
-        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
-
-        var response = await coach.Http.PostAsJsonAsync("/trainer/training-tags", new { Name = "  Mobility  " }, Ct);
-
-        response.StatusCode.Should().Be(HttpStatusCode.Created);
-        var body = await response.Content.ReadFromJsonAsync<TrainingTagDto>(JsonOptions, Ct);
-        body!.Name.Should().Be("Mobility");
-
-        var persisted = await Mongo.TrainingTags.Find(t => t.ExternalId == body.Id).FirstOrDefaultAsync(Ct);
-        persisted.OwnerUserId.Should().Be(coach.UserId);
-        persisted.NormalizedName.Should().Be("mobility");
-    }
-
-    [Fact]
-    public async Task Create_DuplicateNameCaseVariant_Returns409WithCode()
-    {
-        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
-        await CreateTagAsync(coach.Http, "Warm-up");
-
-        var response = await coach.Http.PostAsJsonAsync("/trainer/training-tags", new { Name = " WARM-UP " }, Ct);
-
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await response.Content.ReadAsStringAsync(Ct)).Should().Contain("TRAINING_TAG_NAME_ALREADY_EXISTS");
-    }
-
-    [Fact]
-    public async Task Create_SameNameForDifferentCoaches_BothSucceed()
-    {
-        var first = await TestActors.Trainer(factory).CreateAsync(Ct);
-        var second = await TestActors.Trainer(factory).CreateAsync(Ct);
-
-        await CreateTagAsync(first.Http, "Shared Name");
-        var response = await second.Http.PostAsJsonAsync("/trainer/training-tags", new { Name = "Shared Name" }, Ct);
-
-        response.StatusCode.Should().Be(HttpStatusCode.Created);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public async Task Create_BlankName_Returns400(string name)
-    {
-        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
-
-        var response = await coach.Http.PostAsJsonAsync("/trainer/training-tags", new { Name = name }, Ct);
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-    }
-
-    [Fact]
-    public async Task Get_ReturnsOnlyOwnTagsOrderedByName()
-    {
-        var first = await TestActors.Trainer(factory).CreateAsync(Ct);
-        await CreateTagAsync(first.Http, "Not Mine");
-        var second = await TestActors.Trainer(factory).CreateAsync(Ct);
-        await CreateTagAsync(second.Http, "beta");
-        await CreateTagAsync(second.Http, "Alpha");
-
-        var response = await second.Http.GetAsync("/trainer/training-tags", Ct);
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadFromJsonAsync<TagListDto>(JsonOptions, Ct);
-        body!.Tags.Select(t => t.Name).Should().Equal("Alpha", "beta");
-    }
-
-    [Fact]
-    public async Task Update_Rename_Returns200AndKeepsTheId()
-    {
-        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
-        var tagId = await CreateTagAsync(coach.Http, "Old");
-
-        var response = await coach.Http.PutAsJsonAsync($"/trainer/training-tags/{tagId}", new { Name = "New" }, Ct);
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadFromJsonAsync<TrainingTagDto>(JsonOptions, Ct);
-        body!.Id.Should().Be(tagId);
-        body.Name.Should().Be("New");
-    }
-
-    [Fact]
-    public async Task Update_RenameToExistingName_Returns409()
-    {
-        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
-        await CreateTagAsync(coach.Http, "Taken");
-        var otherTagId = await CreateTagAsync(coach.Http, "Free");
-
-        var response = await coach.Http.PutAsJsonAsync($"/trainer/training-tags/{otherTagId}", new { Name = "taken" }, Ct);
-
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await response.Content.ReadAsStringAsync(Ct)).Should().Contain("TRAINING_TAG_NAME_ALREADY_EXISTS");
-    }
-
-    [Fact]
-    public async Task Update_OtherCoachsOrUnknownTag_Returns404WithCode()
-    {
-        var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
-        var tagId = await CreateTagAsync(owner.Http, "Owned");
-        var other = await TestActors.Trainer(factory).CreateAsync(Ct);
-
-        var foreign = await other.Http.PutAsJsonAsync($"/trainer/training-tags/{tagId}", new { Name = "Hijacked" }, Ct);
-        var unknown = await other.Http.PutAsJsonAsync($"/trainer/training-tags/{Guid.NewGuid()}", new { Name = "X" }, Ct);
-
-        foreign.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await foreign.Content.ReadAsStringAsync(Ct)).Should().Contain("TRAINING_TAG_NOT_FOUND");
-        unknown.StatusCode.Should().Be(HttpStatusCode.NotFound);
-
-        var untouched = await Mongo.TrainingTags.Find(t => t.ExternalId == tagId).FirstAsync(Ct);
-        untouched.Name.Should().Be("Owned");
-    }
-
-    [Fact]
-    public async Task Delete_OtherCoachsTag_Returns404AndLeavesTheTag()
-    {
-        var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
-        var tagId = await CreateTagAsync(owner.Http, "Owned");
-        var other = await TestActors.Trainer(factory).CreateAsync(Ct);
-
-        var response = await other.Http.DeleteAsync($"/trainer/training-tags/{tagId}", Ct);
-
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await Mongo.TrainingTags.CountDocumentsAsync(t => t.ExternalId == tagId, cancellationToken: Ct)).Should().Be(1);
-    }
-
-    [Fact]
     public async Task Delete_AssignedTag_PullsItFromAssignmentsAndExerciseReads()
     {
         var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
@@ -173,7 +47,7 @@ public class TrainingTagsEndpointTests(FitnessApiFactory factory)
             $"/trainer/exercises/{exercise.ExternalId}/tags", new { TagIds = new[] { keptTagId, doomedTagId } }, Ct))
             .StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var delete = await coach.Http.DeleteAsync($"/trainer/training-tags/{doomedTagId}", Ct);
+        var delete = await coach.Http.DeleteAsync($"/trainer/food-tags/{doomedTagId}", Ct);
 
         delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var assignment = await Mongo.TrainingTagAssignments
@@ -183,6 +57,44 @@ public class TrainingTagsEndpointTests(FitnessApiFactory factory)
 
         var detail = await GetExerciseAsync(coach.Http, exercise.ExternalId);
         detail.Tags.Select(t => t.Name).Should().Equal("Kept");
+    }
+
+    [Fact]
+    public async Task CreateTag_DualRoleCoachWhoDroppedNutritionist_StillCreatesAndTagsAnExercise()
+    {
+        var coach = await TestActors.Professional(factory, UserRole.Trainer, UserRole.Nutritionist).CreateAsync(Ct);
+        (await coach.Http.DeleteAsync("/users/me/roles/Nutritionist", Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
+        var exercise = await InsertExerciseAsync(ExerciseVisibility.System, null);
+
+        var tagId = await CreateTagAsync(coach.Http, "Still allowed");
+        await TagAsync(coach.Http, exercise.ExternalId, tagId);
+
+        (await GetExerciseAsync(coach.Http, exercise.ExternalId)).Tags.Select(t => t.Name)
+            .Should().Equal("Still allowed");
+    }
+
+    [Fact]
+    public async Task GetExerciseAndSearch_LeftoverUnknownTagIdInAssignment_AreIgnored()
+    {
+        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var tagId = await CreateTagAsync(coach.Http, "Real");
+        var staleTagId = Guid.NewGuid();
+        var exercise = await InsertExerciseAsync(ExerciseVisibility.Mine, coach.UserId);
+        await Mongo.TrainingTagAssignments.InsertOneAsync(
+            new TrainingTagAssignment
+            {
+                OwnerUserId = coach.UserId,
+                ExerciseExternalId = exercise.ExternalId,
+                TagIds = [staleTagId, tagId],
+                DateCreated = DateTime.UtcNow,
+            },
+            cancellationToken: Ct);
+
+        var detail = await GetExerciseAsync(coach.Http, exercise.ExternalId);
+        var byStale = await SearchAsync(coach.Http, $"tagIds={Guid.NewGuid()}");
+
+        detail.Tags.Select(t => t.Name).Should().Equal("Real");
+        byStale.Exercises.Should().BeEmpty();
     }
 
     [Fact]
@@ -223,7 +135,7 @@ public class TrainingTagsEndpointTests(FitnessApiFactory factory)
             $"/trainer/exercises/{exercise.ExternalId}/tags", new { TagIds = new[] { ownTag, foreignTag } }, Ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await response.Content.ReadAsStringAsync(Ct)).Should().Contain("TRAINING_TAG_NOT_FOUND");
+        (await response.Content.ReadAsStringAsync(Ct)).Should().Contain("FOOD_TAG_NOT_FOUND");
         (await Mongo.TrainingTagAssignments.CountDocumentsAsync(
             a => a.OwnerUserId == coach.UserId, cancellationToken: Ct)).Should().Be(0);
     }
@@ -381,10 +293,10 @@ public class TrainingTagsEndpointTests(FitnessApiFactory factory)
 
     private static async Task<Guid> CreateTagAsync(HttpClient http, string name)
     {
-        var response = await http.PostAsJsonAsync("/trainer/training-tags", new { Name = name }, Ct);
+        var response = await http.PostAsJsonAsync("/trainer/food-tags", new { Name = name, ColorHex = "#3b82f6" }, Ct);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
 
-        return (await response.Content.ReadFromJsonAsync<TrainingTagDto>(JsonOptions, Ct))!.Id;
+        return (await response.Content.ReadFromJsonAsync<FoodTagDto>(JsonOptions, Ct))!.TagId;
     }
 
     private static async Task TagAsync(HttpClient http, Guid exerciseId, params Guid[] tagIds)
@@ -411,13 +323,13 @@ public class TrainingTagsEndpointTests(FitnessApiFactory factory)
 
     private sealed class TagListDto
     {
-        public List<TrainingTagDto> Tags { get; set; } = [];
+        public List<FoodTagDto> Tags { get; set; } = [];
     }
 
     private sealed class ReplaceResultDto
     {
         public Guid ExerciseId { get; set; }
 
-        public List<TrainingTagDto> Tags { get; set; } = [];
+        public List<FoodTagDto> Tags { get; set; } = [];
     }
 }

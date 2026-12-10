@@ -173,18 +173,12 @@ public class UnverifiedAccountCleanupServiceTests(FitnessApiFactory factory)
     }
 
     [Fact]
-    public async Task Sweep_StaleUnverifiedCoach_DeletesTrainingTagsAndAssignments_KeepsOtherCoachsTags()
+    public async Task Sweep_StaleUnverifiedCoach_DeletesExerciseAndWorkoutTagAssignments_KeepsOtherCoachsAssignments()
     {
         var ct = TestContext.Current.CancellationToken;
         var coach = await TestActors.Trainer(factory).Unverified().CreatedAt(StaleCreatedAt).CreateAsync(ct);
         var otherCoachId = Guid.NewGuid();
 
-        await Mongo.TrainingTags.InsertManyAsync(
-            [
-                new TrainingTag { ExternalId = Guid.NewGuid(), OwnerUserId = coach.UserId, Name = "A", NormalizedName = "a" },
-                new TrainingTag { ExternalId = Guid.NewGuid(), OwnerUserId = otherCoachId, Name = "B", NormalizedName = "b" },
-            ],
-            cancellationToken: ct);
         await Mongo.TrainingTagAssignments.InsertManyAsync(
             [
                 new TrainingTagAssignment { OwnerUserId = coach.UserId, ExerciseExternalId = Guid.NewGuid() },
@@ -205,12 +199,8 @@ public class UnverifiedAccountCleanupServiceTests(FitnessApiFactory factory)
             .Should().Be(0);
         (await Mongo.WorkoutTagAssignments.CountDocumentsAsync(a => a.OwnerUserId == otherCoachId, cancellationToken: ct))
             .Should().Be(1);
-        (await Mongo.TrainingTags.CountDocumentsAsync(t => t.OwnerUserId == coach.UserId, cancellationToken: ct))
-            .Should().Be(0);
         (await Mongo.TrainingTagAssignments.CountDocumentsAsync(a => a.OwnerUserId == coach.UserId, cancellationToken: ct))
             .Should().Be(0);
-        (await Mongo.TrainingTags.CountDocumentsAsync(t => t.OwnerUserId == otherCoachId, cancellationToken: ct))
-            .Should().Be(1);
         (await Mongo.TrainingTagAssignments.CountDocumentsAsync(a => a.OwnerUserId == otherCoachId, cancellationToken: ct))
             .Should().Be(1);
     }

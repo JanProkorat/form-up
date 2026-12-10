@@ -122,13 +122,8 @@ public interface IMongoContext
     IMongoCollection<RecipeTagAssignment> RecipeTagAssignments { get; }
 
     /// <summary>
-    /// Coach-private training tags — keyed by <see cref="TrainingTag.OwnerUserId"/>.
-    /// </summary>
-    IMongoCollection<TrainingTag> TrainingTags { get; }
-
-    /// <summary>
-    /// Per-owner, per-exercise training tag assignments — one document per
-    /// (ownerUserId, exerciseExternalId) pair.
+    /// Per-owner, per-exercise tag assignments — one document per
+    /// (ownerUserId, exerciseExternalId) pair. The tags themselves are <see cref="FoodTags"/>.
     /// </summary>
     IMongoCollection<TrainingTagAssignment> TrainingTagAssignments { get; }
 
