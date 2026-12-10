@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { classifySendRequestError, sendClientRequest } from '@/api/clientRequests';
+import { MY_REQUESTS_KEY, classifySendRequestError, sendClientRequest } from '@/api/clientRequests';
 import { CONVERSATIONS_QUERY_KEY } from '@/api/conversations';
 import { coachProfileQueryKey } from '@/api/professionals';
 import { PROFILE_QUERY_KEY } from '@/api/profile';
@@ -15,7 +15,8 @@ export function useSendClientRequest(professionalPublicId: string) {
     mutationFn: (input: { message: string; shareHistory: boolean; packagePublicId?: string }) =>
       sendClientRequest({ professionalPublicId, ...input }),
     onSuccess: () => {
-      // The new request conversation is not pushed to the client.
+      // Today's request hero reads the client's own requests; the new conversation is not pushed either.
+      void queryClient.invalidateQueries({ queryKey: MY_REQUESTS_KEY });
       void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_QUERY_KEY });
       return refreshCoach();
     },

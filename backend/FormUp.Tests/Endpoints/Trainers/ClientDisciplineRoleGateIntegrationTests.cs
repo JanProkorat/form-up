@@ -171,7 +171,7 @@ public class ClientDisciplineRoleGateIntegrationTests(FitnessApiFactory factory)
             PreferredActivities = "strength,cardio",
             Injuries = "none",
             MealsPerDay = MealsPerDay.FourToFive,
-            DietaryStyle = DietaryStyle.Standard,
+            DietaryPreferences = [],
             Allergies = "none",
             DietRating = 4,
             PlanExperience = PlanExperience.TriedFailed,
@@ -228,7 +228,7 @@ public class ClientDisciplineRoleGateIntegrationTests(FitnessApiFactory factory)
         if (expectNutrition)
         {
             onboarding.Bmr.Should().Be(1780);
-            onboarding.DietaryStyle.Should().NotBeNull();
+            onboarding.DietaryPreferences.Should().NotBeNull();
         }
         else
         {
@@ -239,7 +239,7 @@ public class ClientDisciplineRoleGateIntegrationTests(FitnessApiFactory factory)
             onboarding.CarbsGrams.Should().BeNull();
             onboarding.FatGrams.Should().BeNull();
             onboarding.MealDistribution.Should().BeNull();
-            onboarding.DietaryStyle.Should().BeNull();
+            onboarding.DietaryPreferences.Should().BeNull();
             body.NutritionCompliancePercent.Should().BeNull();
         }
 

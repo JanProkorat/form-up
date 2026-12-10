@@ -44,7 +44,7 @@ public class SubmitOnboardingEndpointTests
         CurrentTrainingFrequency = "Regular", DesiredTrainingFrequency = "FourPerWeek",
         FitnessRating = 6, GymAccess = "Yes",
         PreferredActivities = ["strength", "cardio"], Injuries = ["none"],
-        MealsPerDay = "FourToFive", DietaryStyle = "Standard", Allergies = ["none"],
+        MealsPerDay = "FourToFive", DietaryPreferences = [], Allergies = ["none"],
         DietRating = 3, PlanExperience = "TriedFailed",
         PastBlockers = ["time", "motivation"], PrimaryMotivation = "Appearance",
     };
@@ -76,6 +76,33 @@ public class SubmitOnboardingEndpointTests
         clientProfile.WeightKg.Should().Be(80);
         clientProfile.DateOfBirth.Should().NotBeNull();
         await db.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Verifies that picked dietary preferences are stored as sent, with no fallback to a default.
+    /// </summary>
+    [Fact]
+    public async Task HappyPath_StoresDietaryPreferences_AndEmptyStaysEmpty()
+    {
+        var clientProfile = EntityBuilder.ClientProfile.WithUserId(UserId).Build();
+        clientProfile.OnboardingData = EntityBuilder.ClientOnboardingData
+            .WithClientProfileId(clientProfile.Id).Build();
+        var db = new MockDbBuilder()
+            .With(clientProfile)
+            .With(clientProfile.OnboardingData)
+            .Build();
+        var request = ValidRequest();
+        request.DietaryPreferences = [DietaryPreference.Vegan, DietaryPreference.GlutenFree];
+
+        await CreateEndpoint(db, _audit, UserId).HandleAsync(request, CancellationToken.None);
+
+        clientProfile.OnboardingData!.DietaryPreferences
+            .Should().BeEquivalentTo([DietaryPreference.Vegan, DietaryPreference.GlutenFree]);
+
+        request.DietaryPreferences = null;
+        await CreateEndpoint(db, _audit, UserId).HandleAsync(request, CancellationToken.None);
+
+        clientProfile.OnboardingData!.DietaryPreferences.Should().BeEmpty();
     }
 
     /// <summary>

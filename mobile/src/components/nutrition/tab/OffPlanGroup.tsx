@@ -6,6 +6,7 @@ import type { TodayOffPlanFoodDto } from '@/api/generated';
 import { formatWhole } from '@/components/nutrition/meal/format';
 import { PendingMark } from '@/components/offline/PendingMark';
 import { Text } from '@/components/Text';
+import { useLocalizedFoodNames } from '@/hooks/useLocalizedFoodNames';
 import { usePendingKeys } from '@/stores/outbox';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -28,6 +29,7 @@ export function OffPlanGroup({ entries = [], removingId, onOpenFood, onRemove, o
   const styles = makeStyles(theme);
   const language = i18n.language;
   const pendingKeys = usePendingKeys();
+  const localName = useLocalizedFoodNames(entries.map((entry) => entry.foodExternalId));
   const total = entries.reduce((sum, entry) => sum + (entry.kcal ?? 0), 0);
 
   if (entries.length === 0 && !onAdd) return null;
@@ -37,15 +39,15 @@ export function OffPlanGroup({ entries = [], removingId, onOpenFood, onRemove, o
       {entries.length > 0 ? (
         <View style={styles.list}>
           <View style={styles.head}>
-            <Text variant="bodyStrong" accessibilityRole="header">
+            <Text variant="mixCardTitle" accessibilityRole="header">
               {t('nutritionTab.offPlan.title')}
             </Text>
-            <Text variant="label" color="muted">
+            <Text variant="mixSub" color="mu">
               {t('nutritionTab.offPlan.kcal', { value: formatWhole(language, total) })}
             </Text>
           </View>
           {entries.map((entry) => {
-            const name = entry.foodName ?? '';
+            const name = localName(entry.foodExternalId, entry.foodName ?? '');
             const amount = t('nutritionTab.offPlan.amount', {
               grams: formatWhole(language, entry.amountGrams ?? 0),
               kcal: formatWhole(language, entry.kcal ?? 0),
@@ -65,12 +67,12 @@ export function OffPlanGroup({ entries = [], removingId, onOpenFood, onRemove, o
                   style={styles.itemMain}
                 >
                   <View style={styles.itemName}>
-                    <Text variant="body" numberOfLines={2}>
+                    <Text variant="mixBody" numberOfLines={2}>
                       {name}
                     </Text>
                     {pending ? <PendingMark /> : null}
                   </View>
-                  <Text variant="label" color="muted" style={styles.itemAmount}>
+                  <Text variant="mixSub" color="mu" style={styles.itemAmount}>
                     {amount}
                   </Text>
                 </Pressable>
@@ -87,7 +89,7 @@ export function OffPlanGroup({ entries = [], removingId, onOpenFood, onRemove, o
                     <SymbolView
                       name="xmark"
                       weight="semibold"
-                      tintColor={theme.colors.ink2}
+                      tintColor={theme.colors.ink}
                       size={theme.sizes.mealMissedGlyph}
                     />
                   </Pressable>
@@ -104,8 +106,8 @@ export function OffPlanGroup({ entries = [], removingId, onOpenFood, onRemove, o
           onPress={onAdd}
           style={[styles.add, entries.length > 0 && styles.addDivider]}
         >
-          <SymbolView name="plus" weight="regular" tintColor={theme.colors.muted} size={theme.sizes.fieldIcon} />
-          <Text variant="body" color="ink2">
+          <SymbolView name="plus" weight="regular" tintColor={theme.colors.mu} size={theme.sizes.fieldIcon} />
+          <Text variant="mixBody" color="mu">
             {t('nutritionTab.offPlan.add')}
           </Text>
         </Pressable>
@@ -118,7 +120,7 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     group: {
       borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.lineStrong,
+      borderTopColor: theme.colors.line,
     },
     list: {
       paddingTop: theme.spacing.lg,
@@ -159,7 +161,7 @@ const makeStyles = (theme: Theme) =>
       borderRadius: theme.radii.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.subtle,
+      backgroundColor: theme.colors.soft,
     },
     removing: {
       opacity: theme.opacity.disabled,
@@ -173,6 +175,6 @@ const makeStyles = (theme: Theme) =>
     },
     addDivider: {
       borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.lineStrong,
+      borderTopColor: theme.colors.line,
     },
   });

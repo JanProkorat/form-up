@@ -10,6 +10,7 @@ namespace FormUp.Application.Features.Client.OnboardingAnswers.Update;
 internal sealed class UpdateClientOnboardingAnswersValidator : Validator<UpdateClientOnboardingAnswersRequest>
 {
     private const int MaxListLength = 200;
+    private const int MaxDietaryPreferences = 8;
     private const int MaxDislikes = 20;
     private const int MaxDislikeLength = 60;
     private const int MaxHabits = 20;
@@ -28,8 +29,15 @@ internal sealed class UpdateClientOnboardingAnswersValidator : Validator<UpdateC
             .When(x => x.DesiredTrainingFrequency is not null).WithMessage("Unknown training frequency.");
         RuleFor(x => x.GymAccess).Must(IsDefinedName<GymAccess>)
             .When(x => x.GymAccess is not null).WithMessage("Unknown gym access.");
-        RuleFor(x => x.DietaryStyle).Must(IsDefinedName<DietaryStyle>)
-            .When(x => x.DietaryStyle is not null).WithMessage("Unknown dietary style.");
+        RuleFor(x => x.DietaryPreferences)
+            .Must(items => items!.Count <= MaxDietaryPreferences)
+            .WithMessage($"At most {MaxDietaryPreferences} dietary preferences are allowed.")
+            .Must(items => items!.Distinct().Count() == items.Count)
+            .WithMessage("Dietary preferences must not repeat.")
+            .When(x => x.DietaryPreferences is not null);
+        RuleForEach(x => x.DietaryPreferences).IsInEnum()
+            .WithMessage("Unknown dietary preference.")
+            .When(x => x.DietaryPreferences is not null);
 
         RuleFor(x => x.TargetWeightKg)
             .InclusiveBetween(40m, 250m)

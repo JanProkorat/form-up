@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="ptop"><a class="ib" href="Nutrition.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Recipes</span><a class="pb sm" href="RecipeFilters.dc.html" aria-label="Filters, 3 on">Filters · 3</a></div>
+  <div class="chips" aria-label="Active filters">
+    <span class="tg k d-glutenfree x" role="button" aria-label="Remove Gluten-free">Gluten-free</span>
+    <span class="tg k a-milk x" role="button" aria-label="Remove Without milk">No milk</span>
+    <span class="tg x" role="button" aria-label="Remove Up to 30 min">≤ 30 min</span>
+  </div>
+  <div class="blk-tl" style="padding:2px 4px 0">12 recipes</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    <a href="RecipeDetail.dc.html" style="color:inherit"><div class="img" style="height:132px;border-radius:22px"><i class="i i-bowl" style="width:30px;height:30px"></i></div><div class="dl" style="font-size:20px;margin-top:10px">Chicken rice bowl</div><div class="unit" style="margin-top:4px">524 kcal · 25 min</div><div class="rdots" aria-label="glutenfree, dairyfree"><i class="d-glutenfree"></i><i class="d-dairyfree"></i></div></a>
+    <a href="RecipeDetail.dc.html" style="color:inherit"><div class="img" style="height:132px;border-radius:22px"><i class="i i-bowl" style="width:30px;height:30px"></i></div><div class="dl" style="font-size:20px;margin-top:10px">Lentil curry</div><div class="unit" style="margin-top:4px">480 kcal · 25 min</div><div class="rdots" aria-label="vegan, vegetarian, glutenfree, dairyfree"><i class="d-vegan"></i><i class="d-vegetarian"></i><i class="d-glutenfree"></i><i class="d-dairyfree"></i></div></a>
+    <a href="RecipeDetail.dc.html" style="color:inherit"><div class="img" style="height:132px;border-radius:22px"><i class="i i-bowl" style="width:30px;height:30px"></i></div><div class="dl" style="font-size:20px;margin-top:10px">Baked salmon</div><div class="unit" style="margin-top:4px">610 kcal · 30 min</div><div class="rdots" aria-label="pescatarian, glutenfree, dairyfree"><i class="d-pescatarian"></i><i class="d-glutenfree"></i><i class="d-dairyfree"></i></div></a>
+    <a href="RecipeDetail.dc.html" style="color:inherit"><div class="img" style="height:132px;border-radius:22px"><i class="i i-bowl" style="width:30px;height:30px"></i></div><div class="dl" style="font-size:20px;margin-top:10px">Tuna salad</div><div class="unit" style="margin-top:4px">390 kcal · 10 min</div><div class="rdots" aria-label="pescatarian, glutenfree, dairyfree, lowcarb"><i class="d-pescatarian"></i><i class="d-glutenfree"></i><i class="d-dairyfree"></i><i class="d-lowcarb"></i></div></a>
+  </div>
+</div>
+<label class="fsearch"><input type="search" aria-label="Search recipes" placeholder="Search recipes"><i class="i i-search"></i></label>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

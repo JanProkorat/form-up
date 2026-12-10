@@ -5,6 +5,7 @@
   },
   "auth": {
     "login": {
+      "title": "Přihlášení",
       "heading": "Trénink a výživa\nna jednom místě.",
       "email": "E-mail",
       "emailPlaceholder": "jan@example.com",
@@ -110,6 +111,7 @@
       "none": "Nikdo",
       "sheetTitle": "Sdílet mou historii",
       "explanation": "Váš trenér / poradce uvidí vaše měření, záznamy, rekordy a fotky z doby před začátkem spolupráce. Plány od jiných trenérů / poradců se nikdy nesdílejí.",
+      "rowTitle": "Sdílet historii s {{name}}",
       "switchLabel": "Sdílet mou historii: {{name}}",
       "roles": { "Trainer": "Trenér", "Nutritionist": "Nutriční poradce" },
       "loadError": "Vaše trenéry / poradce se nepodařilo načíst. Klepnutím to zkusíte znovu.",
@@ -581,6 +583,7 @@
     "expiresIn_other": "Vyprší za {{count}} dnů",
     "expiresToday": "Vyprší dnes",
     "detail": {
+      "eyebrow": "Zve vás",
       "back": "Zpět",
       "alsoOnline": "i online",
       "invitedYouAt": "{{name}} vás zve · {{time}}",
@@ -616,7 +619,7 @@
   },
   "journey": {
     "title": "Moje cesta",
-    "now": "dosud",
+    "since": "od {{date}}",
     "fromTo": "{{from}} → {{to}}",
     "units": {
       "kg": "{{value}} kg",
@@ -663,8 +666,8 @@
       "sessions": "Tréninky",
       "sessionsValue": "{{done}} / {{total}}",
       "completedShare": "{{value}} splněno",
-      "mealsLogged": "Zapsaná jídla",
-      "ofPlanned": "z plánovaných jídel",
+      "mealsLogged": "Jídla",
+      "ofPlanned": "z plánovaných",
       "weight": "Váha",
       "waist": "Pas",
       "beforeAfter": "Před a po",
@@ -718,6 +721,12 @@
     "copied": "Zkopírováno",
     "paid": "Zaplaceno",
     "paidOn": "Zaplaceno {{date}}",
+    "toPayCount": "K zaplacení · {{count}}",
+    "paidCount": "Zaplaceno · {{count}}",
+    "dueLabel": "Splatnost",
+    "paidLabel": "Zaplaceno",
+    "symbol": "Symbol",
+    "markedBy": "potvrzeno: {{name}}",
     "collaborationEnded": "Spolupráce skončila",
     "earlierCollaboration": "Předchozí spolupráce",
     "empty": "Zatím tu nejsou žádné platby. Až vás trenér nebo nutriční poradce požádá o platbu, objeví se tady.",
@@ -839,6 +848,70 @@
     }
   },
   "chat": {
+    "line": {
+      "you": "Vy",
+      "invite": {
+        "Accepted": "{{actor}}: pozvánka přijata",
+        "Declined": "{{actor}}: pozvánka odmítnuta",
+        "Withdrawn": "{{actor}}: pozvánka stažena"
+      },
+      "request": {
+        "Accepted": "{{actor}}: požadavek přijat",
+        "Declined": "{{actor}}: požadavek odmítnut",
+        "Withdrawn": "{{actor}}: požadavek stažen"
+      },
+      "proposal": {
+        "Accepted": "{{actor}}: balíček přijat",
+        "Declined": "{{actor}}: balíček odmítnut",
+        "Withdrawn": "{{actor}}: nabídka balíčku stažena"
+      }
+    },
+    "image": {
+      "add": "Přidat fotku",
+      "attached": "Fotka v chatu",
+      "remove": "Odebrat fotku",
+      "camera": "Vyfotit",
+      "library": "Vybrat z knihovny",
+      "cancel": "Zrušit",
+      "denied": {
+        "title": "Fotoaparát je vypnutý",
+        "body": "Povolte přístup k fotoaparátu v Nastavení."
+      },
+      "errors": {
+        "tooLarge": {
+          "title": "Fotka je příliš velká",
+          "body": "Vyberte menší fotku. Nic se neodeslalo."
+        },
+        "unsupportedType": {
+          "title": "Formát není podporovaný",
+          "body": "Použijte fotku ve formátu JPEG, PNG nebo WebP."
+        },
+        "unreadable": {
+          "title": "Fotku se nepodařilo načíst",
+          "body": "Vyberte ji znovu."
+        },
+        "upload": {
+          "title": "Fotku se nepodařilo nahrát",
+          "body": "Fotka zůstala připravená. Zkuste to znovu."
+        },
+        "rejected": {
+          "title": "Fotka nebyla přijata",
+          "body": "Vyberte jinou fotku nebo to zkuste znovu."
+        },
+        "gone": {
+          "title": "Chat není dostupný",
+          "body": "Tato konverzace už neexistuje."
+        },
+        "network": {
+          "title": "Bez připojení",
+          "body": "Zkontrolujte připojení. Fotka zůstala připravená."
+        },
+        "generic": {
+          "title": "Fotku se nepodařilo odeslat",
+          "body": "Fotka zůstala připravená. Zkuste to znovu."
+        }
+      }
+    },
     "back": "Zpět",
     "composerPlaceholder": "Zpráva",
     "send": "Odeslat zprávu",
@@ -855,6 +928,34 @@
     "dayToday": "Dnes {{time}}",
     "dayYesterday": "Včera {{time}}",
     "card": {
+      "heading": {
+        "invite": "Pozvánka",
+        "proposal": "Balíček",
+        "request": "Požadavek",
+        "requestSent": "Požadavek odeslán"
+      },
+      "outcome": {
+        "Accepted": "Přijato",
+        "Declined": "Odmítnuto",
+        "Cancelled": "Staženo",
+        "Expired": "Vypršelo"
+      },
+      "requestTo": "Pro {{name}}",
+      "withdraw": "Stáhnout",
+      "withdrawErrors": {
+        "gone": {
+          "title": "Na požadavek už bylo odpovězeno",
+          "body": "Už ho nelze stáhnout. Karta ukazuje výsledek."
+        },
+        "network": {
+          "title": "Bez připojení",
+          "body": "Zkontrolujte připojení a zkuste to znovu."
+        },
+        "generic": {
+          "title": "Požadavek se nepodařilo stáhnout",
+          "body": "Zkuste to za chvíli znovu."
+        }
+      },
       "invite": {
         "title": "Spolupráce s poradcem {{name}}",
         "labels": {
@@ -865,6 +966,7 @@
           "Expired": "Pozvánka vypršela"
         },
         "details": {
+          "Pending": "{{name}} vás zve ke spolupráci",
           "Accepted": "Začali jste spolupracovat",
           "Declined": "Odmítli jste",
           "Cancelled": "{{name}} pozvánku stáhl(a)",
@@ -918,10 +1020,21 @@
     }
   },
   "coachSearch": {
+    "open": "Volno",
+    "filterOpen": "Přijímá klienty",
+    "filterTitle": "Hledání a filtry",
+    "filtersLabel": "Filtry",
+    "reset": "Zrušit filtry",
+    "show_one": "Zobrazit {{count}} poradce",
+    "show_few": "Zobrazit {{count}} poradce",
+    "show_many": "Zobrazit {{count}} poradce",
+    "show_other": "Zobrazit {{count}} poradců",
+    "switchHint": "Přepíná mezi trenéry a výživovými poradci",
+    "switchLabel": "Přepnout trenéry a výživové poradce",
     "title": {
       "All": "Najděte si poradce",
-      "Trainer": "Najděte si trenéra",
-      "Nutritionist": "Najděte si nutričního poradce"
+      "Trainer": "Trenéři",
+      "Nutritionist": "Nutriční poradci"
     },
     "segmentsLabel": "Typ poradce",
     "segments": {
@@ -960,6 +1073,15 @@
     }
   },
   "packages": {
+    "billingLabel": "Platba",
+    "runsFor": {
+      "label": "Trvá",
+      "payments_one": "{{count}} platbu",
+      "payments_few": "{{count}} platby",
+      "payments_many": "{{count}} platby",
+      "payments_other": "{{count}} plateb",
+      "untilCancelled": "Do zrušení"
+    },
     "chip": {
       "monthly": "Každý měsíc",
       "everyNWeeks_one": "Každý týden",
@@ -978,6 +1100,7 @@
     }
   },
   "coachProfile": {
+    "title": "Profil poradce",
     "alsoOnline": "i online",
     "packages": "Balíčky",
     "how": {
@@ -999,7 +1122,7 @@
     "email": "E-mail",
     "phone": "Telefon",
     "backToInvite": "Zpět na pozvánku",
-    "invite": "Pozvat",
+    "invite": "Odeslat žádost",
     "pending": "Žádost čeká na vyřízení",
     "retry": "Zkusit znovu",
     "error": {
@@ -1011,12 +1134,66 @@
       "body": "Tento profil už není dostupný."
     }
   },
+  "requests": {
+    "title": "K řešení",
+    "back": "Zpět",
+    "count_one": "{{count}} úkol",
+    "count_few": "{{count}} úkoly",
+    "count_many": "{{count}} úkolu",
+    "count_other": "{{count}} úkolů",
+    "loading": "Načítání",
+    "error": "Seznam úkolů se nepodařilo načíst. Klepnutím to zkusíte znovu.",
+    "empty": "Teď nemáte nic k řešení.",
+    "doneLately": "Nedávno hotovo",
+    "doneLatelyCount_one": "{{count}} nedávno hotová",
+    "doneLatelyCount_few": "{{count}} nedávno hotové",
+    "doneLatelyCount_many": "{{count}} nedávno hotové",
+    "doneLatelyCount_other": "{{count}} nedávno hotových",
+    "kind": {
+      "checkIn": "Check-in",
+      "form": "Formulář",
+      "photos": "Fotky",
+      "payment": "Platba",
+      "invite": "Pozvánka",
+      "proposal": "Nový balíček",
+      "weight": "Váha"
+    },
+    "by": "do {{when}}",
+    "byDate": "do {{date}}",
+    "progress": "{{done}} / {{total}}",
+    "questions_one": "{{count}} otázka",
+    "questions_few": "{{count}} otázky",
+    "questions_many": "{{count}} otázky",
+    "questions_other": "{{count}} otázek",
+    "dayOf": "Den {{day}} / {{total}}",
+    "days_one": "{{count}} den",
+    "days_few": "{{count}} dny",
+    "days_many": "{{count}} dne",
+    "days_other": "{{count}} dní",
+    "everyDay": "Každý den",
+    "once": "Jednou",
+    "overdue": "Po splatnosti",
+    "daysLeft_one": "zbývá {{count}} den",
+    "daysLeft_few": "zbývají {{count}} dny",
+    "daysLeft_many": "zbývá {{count}} dne",
+    "daysLeft_other": "zbývá {{count}} dní",
+    "weightSub": "Tento týden nezapsána",
+    "actions": {
+      "fillIn": "Vyplnit",
+      "start": "Začít",
+      "goOn": "Pokračovat",
+      "add": "Přidat",
+      "view": "Zobrazit",
+      "pay": "Zaplatit",
+      "log": "Zapsat"
+    }
+  },
   "requestSheet": {
     "title": "Žádost: {{name}}",
     "subtitle": "Představte se v pár slovech.",
     "cancel": "Zrušit",
     "messageLabel": "Zpráva (nepovinné)",
-    "messagePlaceholder": "Napište, na čem chcete pracovat",
+    "messagePlaceholder": "Pozdravte a napište {{name}}, čeho chcete dosáhnout…",
     "historyLabel": "Sdílet mou historii",
     "historyHint": {
       "Trainer": "Měření, záznamy, rekordy a fotky z doby před spoluprací s tímto trenérem.",
@@ -1038,6 +1215,8 @@
     }
   },
   "requestProposal": {
+    "title": "Nabídka balíčku",
+    "eyebrow": "Navrhuje balíček · {{time}}",
     "back": "Zpět",
     "closed": {
       "title": "Není co potvrzovat",
@@ -1052,6 +1231,7 @@
     "barNote": "Přijetím se balíček spustí. Odmítnutím vaše žádost u osoby {{name}} končí, chat zůstane k dispozici.",
     "accept": "Přijmout balíček",
     "decline": "Odmítnout",
+    "declineConfirm": { "title": "Odmítnout balíček?", "body": "Vaše žádost u osoby {{name}} skončí. Chat zůstane k dispozici.", "confirm": "Odmítnout", "keep": "Ponechat" },
     "errors": {
       "ok": "OK",
       "notFound": { "title": "Návrh už není otevřený", "body": "Byl stažen nebo už je vyřízený." },
@@ -1063,7 +1243,188 @@
     }
   },
   "common": {
-    "signOut": "Odhlásit se"
+    "signOut": "Odhlásit se",
+    "close": "Zavřít",
+    "decrease": "Snížit",
+    "increase": "Zvýšit",
+    "progress": "{{done}} z {{total}}",
+    "stepDone": "Hotovo",
+    "stepPartial": "Částečně hotovo",
+    "stepTodo": "Nezačato",
+    "stepCurrent": "Aktuální krok"
+  },
+  "todayMix": {
+    "running": {
+      "today": "Dnes",
+      "sessionsLabel": "Dnešní tréninky",
+      "sessionOf": "{{index}}. ze {{total}}",
+      "nextMeal": "Další jídlo · {{kcal}} kcal",
+      "next": "Další · {{meal}}",
+      "nutritionToday": "Výživa dnes",
+      "mealsDone": "Vše snězeno",
+      "mealsLabel": "Dnešní jídla",
+      "kcalLeft": "kcal zbývá",
+      "lastWeek": "Poslední týden · další plán je připraven",
+      "planEnds": "Plán končí {{date}}",
+      "weeks_one": "týden",
+      "weeks_few": "týdny",
+      "weeks_many": "týdne",
+      "weeks_other": "týdnů",
+      "weeksLeft_one": "týden zbývá",
+      "weeksLeft_few": "týdny zbývají",
+      "weeksLeft_many": "týdne zbývá",
+      "weeksLeft_other": "týdnů zbývá",
+      "shopping": "Nákup",
+      "items_one": "položka",
+      "items_few": "položky",
+      "items_many": "položky",
+      "items_other": "položek",
+      "building": {
+        "training": "Připravuje se trénink",
+        "nutrition": "Připravuje se výživa"
+      },
+      "allDone": "Vše hotovo",
+      "tomorrow": "Zítra"
+    },
+    "title": "Dnes",
+    "now": "Teď",
+    "add": {
+      "open": "Přidat",
+      "title": "Přidat"
+    },
+    "offline": {
+      "title": "Offline",
+      "retry": "Zkusit znovu"
+    },
+    "fresh": {
+      "title": "Najděte svého trenéra"
+    },
+    "how": {
+      "title": "Jak to funguje",
+      "pick": "Vyberte si trenéra",
+      "pickMeta": "Žádost",
+      "plan": "Dostanete plán",
+      "planMeta": "Pár dní",
+      "train": "Trénink · jídlo · check-in",
+      "trainMeta": "Týdně"
+    },
+    "next": {
+      "title": "Co bude dál"
+    },
+    "invite": {
+      "label": "Pozvánka",
+      "accept": "Přijmout pozvánku"
+    },
+    "request": {
+      "eyebrow": "Žádost odeslána · čeká se",
+      "cancel": "Zrušit",
+      "keep": "Ponechat",
+      "cancelTitle": "Zrušit žádost?",
+      "cancelBody": "{{name}} už vaši žádost neuvidí.",
+      "cancelFailed": "Žádost se nepodařilo zrušit. Zkuste to znovu.",
+      "sent": "Žádost odeslána",
+      "replies": "{{name}} odpoví",
+      "waiting": "Čeká se"
+    },
+    "steps": {
+      "aboutYou": "O vás",
+      "payment": "Platba",
+      "qr": "QR",
+      "yourPlan": "Váš plán",
+      "startPhotos": "Úvodní fotky",
+      "photos": "Fotky",
+      "firstWeek": "První týden",
+      "checkInDay": "Check-in {{day}}",
+      "planInProgress": "Plán se připravuje",
+      "startWeight": "Úvodní váha"
+    },
+    "progress": {
+      "accepted": "Pozvánka přijata",
+      "step": "Krok {{step}} ze {{total}} · pro {{name}}",
+      "building": "{{name}} ho připravuje",
+      "gettingStarted": "Začínáme"
+    },
+    "making": {
+      "title": "Připravuje se",
+      "training": "Trénink",
+      "nutrition": "Výživa",
+      "setup": "Nastavení",
+      "building": "Příprava plánu"
+    },
+    "starts": {
+      "title": "Začíná {{weekday}}",
+      "days_one": "den",
+      "days_few": "dny",
+      "days_many": "dne",
+      "days_other": "dní",
+      "getReady": "Připravte se",
+      "published": "Plán zveřejněn",
+      "firstSession": "První trénink",
+      "firstDay": "První den plánu"
+    },
+    "tasks": {
+      "count_one": "{{count}} úkol",
+      "count_few": "{{count}} úkoly",
+      "count_many": "{{count}} úkolu",
+      "count_other": "{{count}} úkolů",
+      "toDo": "K řešení",
+      "more": "+ {{rest}}",
+      "actions": {
+        "fillIn": "Vyplnit",
+        "start": "Začít",
+        "add": "Přidat",
+        "pay": "Zaplatit",
+        "view": "Zobrazit",
+        "log": "Zapsat"
+      },
+      "checkIn": {
+        "title": "Check-in",
+        "by": "do {{when}}"
+      },
+      "form": {
+        "title": "Formulář od {{name}}",
+        "titleNoName": "Formulář od vašeho trenéra",
+        "questions_one": "{{count}} otázka",
+        "questions_few": "{{count}} otázky",
+        "questions_many": "{{count}} otázky",
+        "questions_other": "{{count}} otázek"
+      },
+      "photos": {
+        "day": "Fotky · den {{day}}",
+        "dayOpen": "z {{total}} · dnes zatím žádná",
+        "dayDone": "z {{total}} · dnes odeslány",
+        "everyDay": "Fotky každý den",
+        "days_one": "{{count}} den",
+        "days_few": "{{count}} dny",
+        "days_many": "{{count}} dne",
+        "days_other": "{{count}} dní",
+        "once": "Úvodní fotky"
+      },
+      "payment": {
+        "title": "Zaplaťte: {{name}}",
+        "titleNoName": "Platba k úhradě",
+        "by": "do {{date}}",
+        "late_one": "{{count}} den po splatnosti",
+        "late_few": "{{count}} dny po splatnosti",
+        "late_many": "{{count}} dne po splatnosti",
+        "late_other": "{{count}} dní po splatnosti",
+        "overdue": "Po splatnosti"
+      },
+      "invite": {
+        "title": "Pozvánka",
+        "daysLeft_one": "zbývá {{count}} den",
+        "daysLeft_few": "zbývají {{count}} dny",
+        "daysLeft_many": "zbývá {{count}} dne",
+        "daysLeft_other": "zbývá {{count}} dní"
+      },
+      "proposal": {
+        "title": "Nový balíček"
+      },
+      "weight": {
+        "title": "Váha",
+        "sub": "tento týden nezapsána"
+      }
+    }
   },
   "offline": {
     "banner": "Jste offline",
@@ -1142,6 +1503,8 @@
     "resent": "E-mail odeslán.",
     "openEmailApp": "Otevřít e-mail",
     "backSignOut": "Zpět, odhlásit se",
+    "header": "Registrace",
+    "resendCountdown": "Znovu odeslat za {{time}}",
     "wrongAddress": "Špatná adresa?",
     "changeEmail": "Změnit e-mail",
     "errors": {
@@ -1206,6 +1569,8 @@
     "newEmail": "Nová e-mailová adresa",
     "password": "Vaše heslo",
     "submit": "Poslat nový odkaz",
+    "showPassword": "Zobrazit",
+    "hidePassword": "Skrýt",
     "errors": {
       "wrongPassword": "Heslo není správné.",
       "alreadyInUse": "Tato e-mailová adresa se už používá.",
@@ -1221,6 +1586,8 @@
     "verifying": "Ověřujeme váš e-mail",
     "signIn": "Přihlásit se",
     "backToSignIn": "Zpět na přihlášení",
+    "header": "Odkaz z e-mailu",
+    "resendCountdown": "Odeslat znovu za {{time}}",
     "retry": "Zkusit znovu",
     "invalid": {
       "title": "Tento odkaz není platný",
@@ -1280,6 +1647,28 @@
     "decrease": "Snížit: {{field}}",
     "increase": "Zvýšit: {{field}}",
     "removeItem": "Odebrat: {{item}}",
+    "header": {
+      "goal": "Váš cíl",
+      "basics": "O vás",
+      "lifestyle": "Běžný den",
+      "training": "Trénink",
+      "eating": "Jídlo",
+      "motivation": "Co vás žene"
+    },
+    "hint": {
+      "goal": "Vyberte cíl a pokračujte",
+      "horizon": "Vyberte termín a pokračujte",
+      "sex": "Vyberte pohlaví a pokračujte",
+      "bodyType": "Vyberte typ postavy a pokračujte",
+      "jobType": "Vyberte, jaká je vaše práce, a pokračujte",
+      "stress": "Ohodnoťte svůj stres a pokračujte",
+      "currentFrequency": "Vyberte, jak často nyní trénujete, a pokračujte",
+      "desiredDays": "Vyberte dny v týdnu, kdy můžete trénovat, a pokračujte",
+      "fitness": "Ohodnoťte svou kondici a pokračujte",
+      "mealsPerDay": "Vyberte počet jídel denně a pokračujte",
+      "motivation": "Vyberte, co vás motivuje, a pokračujte",
+      "planExperience": "Vyberte, jak vám šlo dodržování plánu, a pokračujte"
+    },
     "errors": {
       "network": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.",
       "generic": "Odpovědi se nepodařilo uložit. Zkuste to prosím znovu."
@@ -1371,6 +1760,8 @@
         "Vegan": "Vegan",
         "GlutenFree": "Bez lepku"
       },
+      "pickAnyOrNone": "Vyberte libovolně, nebo žádné",
+      "allergiesNote": "Vidí je váš trenér a recepty",
       "ratingLabel": "Ohodnoťte dnešní stravu",
       "ratingLow": "Špatná",
       "ratingHigh": "Skvělá"
@@ -1413,6 +1804,147 @@
         "Soy": "Sója",
         "Sesame": "Sezam"
       }
+    }
+  },
+  "training": {
+    "back": "Zpět",
+    "retry": "Zkusit znovu",
+    "more": "Celý plán a historie",
+    "error": {
+      "title": "Trénink se nepodařilo načíst",
+      "body": "Zkontrolujte připojení a zkuste to znovu."
+    },
+    "empty": {
+      "title": "Zatím žádný tréninkový plán",
+      "body": "Až vám trenér zveřejní plán, uvidíte tady své tréninky."
+    },
+    "notFound": {
+      "title": "Nenalezeno",
+      "body": "Tento trénink už není k dispozici."
+    },
+    "errors": {
+      "title": "Nelze pokračovat",
+      "notFound": "Tento trénink už není ve vašem plánu.",
+      "forbidden": "Tento trénink nelze zahájit. Plán už možná skončil.",
+      "locked": "Váš trenér tento trénink právě upravuje. Zkuste to za chvíli.",
+      "alreadyCompleted": "Tento trénink je už dokončený.",
+      "other": "Něco se nepovedlo. Zkontrolujte připojení a zkuste to znovu."
+    },
+    "today": {
+      "label": "Dnes · {{kind}}",
+      "restTitle": "Den volna",
+      "restBody": "Na dnes nemáte nic naplánováno."
+    },
+    "kind": {
+      "strength": "síla",
+      "mixed": "mix",
+      "forTime": "na čas",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "format": {
+      "standard": "Série a opakování",
+      "forTime": "Na čas",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata",
+      "withMinutes": "{{name}} · {{minutes}} min"
+    },
+    "units": {
+      "min": "min",
+      "exercises_one": "cvik",
+      "exercises_few": "cviky",
+      "exercises_many": "cviku",
+      "exercises_other": "cviků",
+      "sets_one": "série",
+      "sets_few": "série",
+      "sets_many": "série",
+      "sets_other": "sérií",
+      "tonnes": "tun"
+    },
+    "weekdays": {
+      "letter": { "1": "P", "2": "Ú", "3": "S", "4": "Č", "5": "P", "6": "S", "7": "N" },
+      "short": { "1": "Po", "2": "Út", "3": "St", "4": "Čt", "5": "Pá", "6": "So", "7": "Ne" }
+    },
+    "week": {
+      "stripLabel": "Tento týden, od pondělí do neděle",
+      "thisWeek": "Tento týden",
+      "of": "Týden {{week}} z {{total}}",
+      "done": "hotovo"
+    },
+    "session": {
+      "exercises": "Cviky",
+      "locked": "Váš trenér tento trénink právě upravuje. Zahájit ho můžete, až skončí.",
+      "readOnly": "Tento plán skončil, takže si ho můžete jen prohlédnout.",
+      "start": "Zahájit trénink"
+    },
+    "live": {
+      "measure": { "reps": "opakování", "seconds": "sekund", "meters": "metrů" },
+      "position": "{{current}} z {{total}}",
+      "set": "série",
+      "kg": "kg",
+      "next": "Další · {{name}}",
+      "lastExercise": "Poslední cvik",
+      "logSet": "Zapsat sérii",
+      "left": "zbývá",
+      "round": "Kolo {{current}} / {{total}}",
+      "work": "Práce",
+      "rest": "Pauza",
+      "done": "Hotovo",
+      "elapsed": "uplynulo",
+      "cap": "Limit {{time}}",
+      "rounds": "kol",
+      "eachRound": "V každém kole",
+      "finish": "Dokončit",
+      "end": "Ukončit trénink",
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "endTitle": "Ukončit trénink?",
+      "endLogged": "To, co jste zatím zapsali, zůstane uloženo a uvidíte shrnutí.",
+      "endNothing": "Zatím jste nic nezapsali, takže se tento trénink neuloží.",
+      "endConfirm": "Ukončit trénink",
+      "keepGoing": "Pokračovat v tréninku",
+      "emptyTitle": "Tady není co dělat",
+      "emptyBody": "V tomto tréninku zatím nejsou žádné cviky."
+    },
+    "summary": {
+      "title": "Trénink",
+      "done": "Hotovo",
+      "week": "Týden {{week}}",
+      "records": "Osobní rekord",
+      "noteFor": "Poznámka pro {{name}}",
+      "note": "Poznámka pro trenéra",
+      "noteFailed": "Poznámka se neuložila. Zkuste to znovu, nebo ji smažte a dokončete bez ní.",
+      "finish": "Hotovo"
+    },
+    "plan": {
+      "title": "Celý plán",
+      "notFoundTitle": "Plán nenalezen",
+      "notFoundBody": "Tento plán už není k dispozici.",
+      "tabPlan": "Plán",
+      "tabHistory": "Historie",
+      "ends": "končí {{date}}",
+      "ofWeeks": "/ {{total}}\ntýdnů",
+      "week": "Týden {{week}}",
+      "weeks": "Týdny {{from}}–{{to}}",
+      "sessions_one": "{{count}} trénink",
+      "sessions_few": "{{count}} tréninky",
+      "sessions_many": "{{count}} tréninku",
+      "sessions_other": "{{count}} tréninků",
+      "preparing": "připravuje se"
+    },
+    "history": {
+      "empty": "Zatím žádné dokončené tréninky.",
+      "minutes_one": "{{count}} min",
+      "minutes_few": "{{count}} min",
+      "minutes_many": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "sets_one": "{{count}} série",
+      "sets_few": "{{count}} série",
+      "sets_many": "{{count}} série",
+      "sets_other": "{{count}} sérií",
+      "record": "osobní rekord"
     }
   },
   "nutritionUpcoming": {
@@ -1532,6 +2064,121 @@
         "title": "Vaše stravovací preference",
         "body": "{{name}} s nimi plánuje. Změnit je můžete kdykoli.",
         "bodyGeneric": "Váš nutriční poradce s nimi plánuje. Změnit je můžete kdykoli."
+      }
+    }
+  },
+  "nutritionDay": {
+    "macroLetter": {
+      "protein": "B",
+      "carbs": "S",
+      "fat": "T",
+      "fiber": "V"
+    },
+    "menu": {
+      "open": "Více",
+      "plans": "Plány",
+      "recipes": "Recepty",
+      "shopping": "Nákupní seznam"
+    },
+    "strip": {
+      "done": "{{day}}, všechna jídla snědena",
+      "today": "{{day}}, dnes"
+    },
+    "tab": {
+      "kcalLeft": "kcal zbývá",
+      "kcalEaten": "kcal snězeno",
+      "kcalPlanned": "kcal v plánu",
+      "headToday": "Dnes · snězeno {{done}} z {{total}}",
+      "headDay": "{{day}} · snězeno {{done}} z {{total}}",
+      "headFuture_one": "{{day}} · {{count}} jídlo",
+      "headFuture_few": "{{day}} · {{count}} jídla",
+      "headFuture_many": "{{day}} · {{count}} jídla",
+      "headFuture_other": "{{day}} · {{count}} jídel",
+      "now": "Teď",
+      "half": "Půlka",
+      "missed": "Vynecháno",
+      "addFood": "Přidat jídlo"
+    },
+    "note": {
+      "from": "Poznámka od {{name}}",
+      "generic": "Poznámka od vašeho nutričního poradce"
+    },
+    "errors": {
+      "locked": "Toto jídlo už nelze změnit.",
+      "remove": "Jídlo se nepodařilo odebrat. Zkuste to prosím znovu."
+    },
+    "meal": {
+      "metaTime": "{{day}} · {{time}} · snězeno {{done}} z {{total}}",
+      "meta": "{{day}} · snězeno {{done}} z {{total}}",
+      "items": "Potraviny",
+      "outside": "Mimo plán",
+      "ateAll": "Vše snězeno",
+      "addFood": "Přidat potravinu k jídlu {{meal}}",
+      "photos": "Fotky",
+      "removeFood": "Odebrat {{name}}",
+      "tick": "Označit {{name}} jako snězené",
+      "untick": "{{name}} snězeno, klepnutím zrušíte",
+      "notFoundTitle": "Jídlo nenalezeno",
+      "notFoundBody": "Toto jídlo už ve vašem plánu není."
+    },
+    "addFood": {
+      "title": "Přidat jídlo",
+      "meal": "Jídlo",
+      "recent": "Naposledy",
+      "searchOpen": "Hledat potraviny",
+      "searchClose": "Zavřít hledání",
+      "eyebrowMeal": "K jídlu: {{meal}} · {{kcal}} kcal / 100 g",
+      "eyebrowOutside": "Mimo plán · {{kcal}} kcal / 100 g",
+      "add": "Přidat",
+      "error": "Potravinu se nepodařilo přidat. Zkuste to prosím znovu.",
+      "noMeal": "Mimo plán",
+      "ownFood": "Vaše vlastní jídlo"
+    },
+    "ownFood": {
+      "title": "Vlastní jídlo",
+      "name": "Název",
+      "amount": "Množství (g)",
+      "amountHint": "např. 350",
+      "nutrition": "Výživa",
+      "optional": "Volitelné",
+      "gramsOf": "{{name}} (g)",
+      "nutritionHint": "Zadejte hodnoty pro {{grams}} g, jak jsou uvedeny na obalu nebo ve vašem receptu.",
+      "errors": {
+        "number": "Zadejte číslo, 0 nebo více.",
+        "create": "Jídlo se nepodařilo uložit. Zkuste to prosím znovu.",
+        "offline": "Uložení vlastního jídla vyžaduje připojení. Zkuste to prosím, až budete online.",
+        "log": "Jídlo je uložené, ale nepodařilo se ho přidat do vašeho dne. Klepněte na Přidat a zkuste to znovu."
+      }
+    },
+    "food": {
+      "inPlan": "Ve vašem plánu",
+      "title": "Potravina",
+      "inRecipe_one": "V receptu {{recipe}} · {{count}} porce",
+      "inRecipe_few": "V receptu {{recipe}} · {{count}} porce",
+      "inRecipe_many": "V receptu {{recipe}} · {{count}} porce",
+      "inRecipe_other": "V receptu {{recipe}} · {{count}} porcí"
+    },
+    "noCoach": {
+      "steps": {
+        "find": "Vyberte poradce",
+        "request": "Poradce odpoví",
+        "plan": "Váš plán"
+      },
+      "eyebrow": {
+        "none": "Zatím bez nutričního poradce",
+        "pending": "Žádost odeslána",
+        "linked": "Poradce propojen"
+      },
+      "none": {
+        "title": "Jídlo šité na míru"
+      },
+      "pending": {
+        "title": "Čekáte na odpověď"
+      },
+      "linked": {
+        "title": "Váš plán se připravuje",
+        "body": "{{name}} pro vás sestavuje jídelní plán. Objeví se tady, jakmile ho zveřejní.",
+        "bodyGeneric": "Váš nutriční poradce pro vás sestavuje jídelní plán. Objeví se tady, jakmile ho zveřejní."
       }
     }
   },
@@ -1838,11 +2485,17 @@
     },
     "macros": {
       "perPortion": "Na porci",
-      "allPortions": "Všech {{value}} porcí"
+      "allPortions_one": "Celá {{value}} porce",
+      "allPortions_few": "Všechny {{value}} porce",
+      "allPortions_many": "Všech {{value}} porce",
+      "allPortions_other": "Všech {{value}} porcí"
     },
     "ingredients": {
       "title": "Suroviny",
-      "forPortions": "na {{value}} porcí",
+      "forPortions_one": "na {{value}} porci",
+      "forPortions_few": "na {{value}} porce",
+      "forPortions_many": "na {{value}} porce",
+      "forPortions_other": "na {{value}} porcí",
       "kcal": "{{value}} kcal",
       "grams": "{{value}} g"
     },
@@ -1856,7 +2509,10 @@
       "cookMode": "Režim vaření"
     },
     "cook": {
-      "forPortions": "Na {{value}} porcí",
+      "forPortions_one": "Na {{value}} porci",
+      "forPortions_few": "Na {{value}} porce",
+      "forPortions_many": "Na {{value}} porce",
+      "forPortions_other": "Na {{value}} porcí",
       "progress": "Krok {{current}} z {{total}}",
       "awake": "Displej zůstane svítit",
       "back": "Zpět na recept",
@@ -1934,9 +2590,80 @@
       "body": "Zkontrolujte připojení a zkuste to znovu."
     }
   },
+  "nutritionLibrary": {
+    "macroLetters": {
+      "protein": "B",
+      "carbs": "S",
+      "fat": "T",
+      "fiber": "V"
+    },
+    "plans": {
+      "title": "Plány",
+      "now": "Teď",
+      "preparing": "Připravuje se",
+      "other": "Další plány",
+      "from": "Od {{date}}",
+      "running": "Probíhá",
+      "finished": "Dokončeno",
+      "kcalADay": "{{value}} kcal denně",
+      "weeksOf": "z {{total}} týdnů",
+      "weeks": "týdnů"
+    },
+    "week": {
+      "finishedRange": "Dokončeno · {{range}}",
+      "percentEaten": "% snězeno",
+      "kcalADay": "kcal denně",
+      "target": "cíl",
+      "dayToday": "{{day}} · dnes",
+      "eatenOf": "{{done}} z {{total}} snězeno",
+      "ofKcal": "/ {{target}} kcal",
+      "skipped": "Vynecháno",
+      "today": "dnes",
+      "noteFor": "Poznámka · {{day}}"
+    },
+    "filters": {
+      "title": "Filtry",
+      "button": "Filtry",
+      "buttonCount": "Filtry · {{count}}",
+      "onlyInPlan": "Jen v mém plánu",
+      "onlyInPlanHint": "Po vypnutí uvidíte recepty ze všech svých plánů.",
+      "meal": "Jídlo",
+      "diet": "Strava",
+      "leaveOut": "Vynechat alergeny",
+      "fromProfile_one": "{{names}} je zapnuto z vašeho profilu",
+      "fromProfile_few": "{{names}} jsou zapnuty z vašeho profilu",
+      "fromProfile_many": "{{names}} jsou zapnuty z vašeho profilu",
+      "fromProfile_other": "{{names}} jsou zapnuty z vašeho profilu",
+      "time": "Čas",
+      "anyTime": "Libovolný",
+      "clear": "Vymazat",
+      "show_one": "Zobrazit {{count}} recept",
+      "show_few": "Zobrazit {{count}} recepty",
+      "show_many": "Zobrazit {{count}} receptu",
+      "show_other": "Zobrazit {{count}} receptů",
+      "without": "Bez: {{name}}",
+      "upTo": "Do {{value}} min"
+    },
+    "recipe": {
+      "kcal": "kcal",
+      "min": "min",
+      "note": "Poznámka od vašeho nutričního poradce",
+      "stepsCount_one": "Kroky · {{count}}",
+      "stepsCount_few": "Kroky · {{count}}",
+      "stepsCount_many": "Kroky · {{count}}",
+      "stepsCount_other": "Kroky · {{count}}",
+      "noSteps": "Tento recept zatím nemá žádné kroky."
+    },
+    "cook": {
+      "back": "Zpět"
+    }
+  },
   "coachPending": {
     "title": "Váš trenérský účet je připravený",
-    "body": "Nástroje pro trenéry v aplikaci zatím nejsou. Klienty spravujte ve webovém portálu Form Up."
+    "body": "Nástroje pro trenéry jsou zatím na webu. Otevřete portál Form Up na počítači a spravujte své klienty a plány.",
+    "openPortal": "Otevřít portál",
+    "copyAddress": "Zkopírovat adresu portálu",
+    "copied": "Adresa zkopírována"
   },
   "questionnaireFill": {
     "back": "Zpět",
@@ -1944,6 +2671,7 @@
     "loading": "Načítám otázky",
     "retry": "Zkusit znovu",
     "start": "Začít",
+    "next": "Další",
     "continue": "Pokračovat",
     "reviewAnswers": "Zkontrolovat odpovědi",
     "backToReview": "Zpět ke kontrole",
@@ -1989,6 +2717,7 @@
     "review": {
       "progress": "Kontrola",
       "title": "Zkontrolujte své odpovědi",
+      "answered": "{{answered}} z {{total}} zodpovězeno.",
       "subtitle": "Nic se neodešle, dokud to nepotvrdíte.",
       "note": "Po odeslání uvidí vaše odpovědi {{name}} a nepůjde je změnit."
     },
@@ -2126,9 +2855,10 @@
       "empty": "Přidejte fotky, o které {{name}} žádá. Ke každé můžete napsat poznámku.",
       "addMore": "Přidat další fotky",
       "alreadySent": "Již odesláno",
+      "private": "Uvidíte je jen vy a {{name}}.",
       "noteLabel": "Poznámka",
       "optional": "(nepovinná)",
-      "notePlaceholder": "Na co upozornit?",
+      "notePlaceholder": "Poznámka pro {{name}}",
       "photoLabel": "Fotka {{position}}",
       "removeLabel": "Odebrat fotku {{position}}",
       "uploaded": "Fotka {{position}} odeslána",
@@ -2161,6 +2891,7 @@
     },
     "daily": {
       "title": "Fotky pokroku",
+      "dayLabel": "Den",
       "dayOf": "Den {{day}} z {{total}}",
       "sentDays_one": "{{count}} den odeslán",
       "sentDays_few": "{{count}} dny odeslány",
@@ -2190,6 +2921,56 @@
         "cardMeta_few": "{{count}} nové · den {{day}} z {{total}} · dnes v {{time}}",
         "cardMeta_many": "{{count}} nové · den {{day}} z {{total}} · dnes v {{time}}",
         "cardMeta_other": "{{count}} nových · den {{day}} z {{total}} · dnes v {{time}}"
+      }
+    }
+  },
+  "mixProfile": {
+    "title": "Profil",
+    "toPay": "{{count}} k úhradě",
+    "kg": "kg",
+    "save": "Uložit",
+    "personal": "Osobní údaje",
+    "rows": {
+      "journey": "Moje cesta",
+      "body": "Tělo",
+      "photos": "Fotky",
+      "checkIns": "Check-iny"
+    },
+    "allergies": {
+      "hint": "Klepněte na vše, čemu se vyhýbáte.",
+      "somethingElse": "Něco jiného",
+      "addLabel": "Přidat něco jiného",
+      "placeholder": "Napište a potvrďte"
+    },
+    "journey": {
+      "now": "Teď",
+      "summary": "Souhrn"
+    },
+    "summary": {
+      "title": "Souhrn plánu",
+      "weekByWeek": "Týden po týdnu",
+      "mealsEaten": "Snězená jídla",
+      "weekShort": "T{{number}}",
+      "noMeals": "žádná plánovaná jídla"
+    },
+    "log": {
+      "title": "Záznam",
+      "weight": "Váha",
+      "photo": "Fotka",
+      "food": "Jídlo"
+    },
+    "answers": {
+      "title": "Check-in",
+      "submitted": "Odesláno {{date}}",
+      "noAnswer": "Bez odpovědi",
+      "noAnswers": "Bez odpovědí",
+      "notFound": {
+        "title": "Check-in nenalezen",
+        "body": "Tento check-in neexistuje nebo vám nepatří."
+      },
+      "error": {
+        "title": "Check-in se nepodařilo načíst",
+        "body": "Zkontrolujte připojení a zkuste to znovu."
       }
     }
   }

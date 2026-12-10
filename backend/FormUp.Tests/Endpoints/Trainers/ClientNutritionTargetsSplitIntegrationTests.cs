@@ -119,7 +119,7 @@ public class ClientNutritionTargetsSplitIntegrationTests(FitnessApiFactory facto
         PreferredActivities = "strength,cardio",
         Injuries = "none",
         MealsPerDay = MealsPerDay.FourToFive,
-        DietaryStyle = DietaryStyle.Standard,
+        DietaryPreferences = [],
         Allergies = "none",
         DietRating = 4,
         PlanExperience = PlanExperience.TriedFailed,

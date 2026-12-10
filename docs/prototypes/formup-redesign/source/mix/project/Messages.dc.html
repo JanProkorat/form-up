@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Messages tab</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr" style="gap:12px">
+  <div class="top" style="margin-bottom:14px"><div class="h1">Messages</div><a class="ib" href="FindCoach.dc.html" aria-label="Find a coach"><i class="i i-plus"></i></a></div>
+  <a class="dr" href="Chat.dc.html"><span class="av o">MK</span><span style="flex:1;min-width:0"><span class="dl" style="font-size:26px;display:block">Martin</span><span class="s" style="display:block;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">How did the deadlifts feel?</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="unit">9:41</span><span class="bd" style="position:static">1</span></span></a>
+  <a class="dr" href="Chat.dc.html"><span class="av g">JK</span><span style="flex:1;min-width:0"><span class="dl" style="font-size:26px;display:block">Jana</span><span class="s" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">You: The soup was great</span></span><span class="unit">Tue</span></a>
+  <a class="slot" href="#" style="opacity:.8"><i class="i i-clock"></i><span class="dl" style="font-size:22px">Past coaches</span><span class="unit" style="margin-left:auto">1</span></a>
+</div>
+<nav class="tabbar" aria-label="Tabs"><a class="tab" href="Main.dc.html" aria-label="Today"><i class="i i-home"></i></a><a class="tab" href="Training.dc.html" aria-label="Training"><i class="i i-dumb"></i></a><a class="tab" href="Nutrition.dc.html" aria-label="Nutrition"><i class="i i-bowl"></i></a><a class="tab on" href="Messages.dc.html" aria-label="Messages" aria-current="page"><i class="i i-chat"></i></a><a class="tab" href="Profile.dc.html" aria-label="Profile"><i class="i i-user"></i></a></nav>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

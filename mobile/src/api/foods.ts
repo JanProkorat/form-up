@@ -2,7 +2,9 @@ import { api } from '@/api/client';
 import type { FoodSummary, SearchFoodsResponse } from '@/api/generated';
 
 export const foodQueryKey = (foodId: string) => ['nutrition', 'food', foodId] as const;
-export const foodSearchQueryKey = (term: string) => ['nutrition', 'foodSearch', term] as const;
+/** Prefix of every food search, so one invalidation covers all terms. */
+export const FOOD_SEARCH_KEY = ['nutrition', 'foodSearch'] as const;
+export const foodSearchQueryKey = (term: string) => [...FOOD_SEARCH_KEY, term] as const;
 
 /** Most results the off-plan search shows. */
 export const FOOD_SEARCH_PAGE_SIZE = 20;

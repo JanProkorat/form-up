@@ -1,4 +1,5 @@
 using FormUp.Application.Domain.Entities;
+using FormUp.Application.Domain.Enums;
 
 namespace FormUp.Application.Features.Client.OnboardingAnswers.Shared;
 
@@ -16,14 +17,14 @@ public class ClientOnboardingAnswersResponse
     /// <summary>Desired training frequency (enum name).</summary>
     public string DesiredTrainingFrequency { get; set; } = string.Empty;
 
-    /// <summary>Gym access (enum name).</summary>
-    public string GymAccess { get; set; } = string.Empty;
+    /// <summary>Gym access (enum name); null when the client did not answer.</summary>
+    public string? GymAccess { get; set; }
 
     /// <summary>Injuries or limitations.</summary>
     public List<string> Injuries { get; set; } = [];
 
-    /// <summary>Dietary style (enum name).</summary>
-    public string DietaryStyle { get; set; } = string.Empty;
+    /// <summary>Dietary preferences the client picked; empty = none.</summary>
+    public List<DietaryPreference> DietaryPreferences { get; set; } = [];
 
     /// <summary>Food allergies and intolerances.</summary>
     public List<string> Allergies { get; set; } = [];
@@ -67,9 +68,9 @@ public class ClientOnboardingAnswersResponse
         PrimaryGoal = data.PrimaryGoal.ToString(),
         TargetWeightKg = data.TargetWeightKg,
         DesiredTrainingFrequency = data.DesiredTrainingFrequency.ToString(),
-        GymAccess = data.GymAccess.ToString(),
+        GymAccess = data.GymAccess?.ToString(),
         Injuries = SplitList(data.Injuries),
-        DietaryStyle = data.DietaryStyle.ToString(),
+        DietaryPreferences = [.. data.DietaryPreferences],
         Allergies = SplitList(data.Allergies),
         Dislikes = [.. data.Dislikes],
         DateOfBirth = DateOnly.FromDateTime(data.DateOfBirth),

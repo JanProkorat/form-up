@@ -28,6 +28,10 @@ public class AddOffPlanFoodValidator : Validator<AddOffPlanFoodRequest>
             .NotEqual(Guid.Empty)
             .When(x => x.EntryId.HasValue);
 
+        RuleFor(x => x.MealId)
+            .NotEqual(Guid.Empty)
+            .When(x => x.MealId.HasValue);
+
         this.AddOfflineSyncRules(x => x.OccurredAt, x => x.ClientRequestId);
     }
 }

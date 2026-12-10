@@ -1,19 +1,17 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { Button } from '@/components/Button';
+import { PICK_QUALITY } from '@/api/photos';
 import { AddMeasurementSheet } from '@/components/measurements/AddMeasurementSheet';
 import {
   isDecrease,
   joinNames,
   metricValueLabel,
   trendLabel,
-  updatedLabel,
 } from '@/components/measurements/format';
 import { MeasurementRow } from '@/components/measurements/MeasurementRow';
 import {
@@ -25,35 +23,31 @@ import {
   valueOf,
 } from '@/components/measurements/metrics';
 import type { Range } from '@/components/measurements/metrics';
-import { Segmented } from '@/components/onboarding/Segmented';
-import type { SegmentOption } from '@/components/onboarding/Segmented';
 import { EMPTY_VALUE } from '@/components/profile/format';
-import { ListCard } from '@/components/profile/ListCard';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
+import { Button, Card, RoundButton, SegmentedControl } from '@/components/ui';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import { useMeasurementHistory, usePlanStart } from '@/hooks/useMeasurementHistory';
-import { usePendingKeys } from '@/stores/outbox';
+import { useUploadPhoto } from '@/hooks/useUploadPhoto';
 import { showsError } from '@/lib/queryState';
+import { usePendingKeys } from '@/stores/outbox';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-const FADE_ID = 'measurementsAddFade';
-const FADE_SOLID_AT = 0.55;
-
-/** The client's body measurements: latest values and trends per metric, plus the add sheet. */
+/** The client's body measurements: latest values and trends per metric, plus the Log sheet (weight, photo, food). */
 export default function MeasurementsScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const styles = makeStyles(theme, insets.bottom);
+  const styles = makeStyles(theme);
   const router = useRouter();
   const language = i18n.language;
   const historyQuery = useMeasurementHistory();
   const pendingKeys = usePendingKeys();
   const planStartQuery = usePlanStart();
   const collaborationsQuery = useCollaborations();
+  const upload = useUploadPhoto();
   const [chosenRange, setChosenRange] = useState<Range | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [now] = useState(() => Date.now());
@@ -66,7 +60,7 @@ export default function MeasurementsScreen() {
     chosenRange === null || (chosenRange === 'plan' && !planAvailable) ? defaultRange : chosenRange;
   const since = rangeStart(range, now, planStart);
 
-  const rangeOptions: SegmentOption<Range>[] = [
+  const rangeOptions: { value: Range; label: string }[] = [
     { value: 'month', label: t('measurements.ranges.month') },
     ...(planAvailable ? [{ value: 'plan' as const, label: t('measurements.ranges.plan') }] : []),
     { value: 'all', label: t('measurements.ranges.all') },
@@ -87,9 +81,23 @@ export default function MeasurementsScreen() {
       ? t('measurements.shared.line', { names })
       : null;
 
+  const pickPhoto = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: PICK_QUALITY,
+      allowsMultipleSelection: false,
+    });
+    const asset = result.canceled ? undefined : result.assets[0];
+    if (!asset) return;
+    upload.mutate(
+      { uri: asset.uri, mimeType: asset.mimeType, fileSize: asset.fileSize },
+      { onError: () => Alert.alert(t('photos.errors.upload')) },
+    );
+  };
+
   const rows = METRICS.filter(
     (metric) => metric.key !== 'biceps' || latestValue(entries, metric) !== undefined,
-  ).map((metric) => {
+  ).map((metric, index) => {
     const latest = latestValue(entries, metric);
     const values = seriesSince(entries, metric, since);
     const change = seriesChange(values);
@@ -99,21 +107,22 @@ export default function MeasurementsScreen() {
     const pending =
       latestEntry !== undefined && [...pendingKeys.measurementAdded].some((key) => Date.parse(key) === latestEntry.at);
     return (
-      <MeasurementRow
-        key={metric.key}
-        label={t(`measurements.metrics.${metric.key}`)}
-        caption={
-          isEstimate
-            ? t('measurements.trend.estimate')
-            : change === null
-              ? undefined
-              : trendLabel(t, language, range, change)
-        }
-        pending={pending}
-        captionPositive={!isEstimate && change !== null && isDecrease(change)}
-        values={values}
-        value={latest === undefined ? EMPTY_VALUE : metricValueLabel(t, language, metric.unit, latest)}
-      />
+      <View key={metric.key} style={index > 0 ? styles.divider : undefined}>
+        <MeasurementRow
+          label={t(`measurements.metrics.${metric.key}`)}
+          caption={
+            isEstimate
+              ? t('measurements.trend.estimate')
+              : change === null
+                ? undefined
+                : trendLabel(t, language, range, change)
+          }
+          pending={pending}
+          captionPositive={!isEstimate && change !== null && isDecrease(change)}
+          values={values}
+          value={latest === undefined ? EMPTY_VALUE : metricValueLabel(t, language, metric.unit, latest)}
+        />
+      </View>
     );
   });
 
@@ -123,117 +132,93 @@ export default function MeasurementsScreen() {
         scroll
         gutter={theme.spacing.xl}
         topGap={theme.spacing.safeAreaGap}
-        bottomInset={theme.sizes.measureAddFade}
+        bottomInset={theme.spacing.huge}
         contentStyle={styles.content}
       >
-        <ScreenHeader
+        <MixHeader
           title={t('measurements.title')}
-          subtitle={entries.length > 0 ? updatedLabel(t, entries[0].at, now) : undefined}
           backLabel={t('onboarding.back')}
           onBack={() => router.back()}
-          offlineShort
+          trailing={
+            <RoundButton icon="plus" label={t('measurements.add')} onPress={() => setSheetOpen(true)} />
+          }
         />
 
         {historyQuery.isPending ? (
           <View style={styles.state}>
-            <ActivityIndicator color={theme.colors.accent} />
+            <ActivityIndicator color={theme.colors.mu} />
           </View>
         ) : showsError(historyQuery) ? (
-          <View style={styles.error}>
-            <Text variant="body" color="muted" style={styles.centered}>
+          <View style={styles.state}>
+            <Text variant="mixBody" color="mu" style={styles.centered}>
               {t('measurements.error.history')}
             </Text>
-            <Button label={t('measurements.error.retry')} onPress={() => void historyQuery.refetch()} />
+            <Button label={t('measurements.error.retry')} variant="soft" size="small" onPress={() => void historyQuery.refetch()} />
           </View>
         ) : entries.length === 0 ? (
-          <ListCard>
+          <Card padded>
             <View style={styles.empty}>
-              <Text variant="bodyStrong" style={styles.centered}>
+              <Text variant="mixRowTitle" style={styles.centered}>
                 {t('measurements.empty.title')}
               </Text>
-              <Text variant="body" color="muted" style={styles.centered}>
+              <Text variant="mixBody" color="mu" style={styles.centered}>
                 {t('measurements.empty.body')}
               </Text>
             </View>
-          </ListCard>
+          </Card>
         ) : (
           <>
-            <Segmented
-              options={rangeOptions}
-              value={range}
-              onChange={setChosenRange}
-              accessibilityLabel={t('measurements.ranges.label')}
-            />
-            <ListCard>{rows}</ListCard>
+            <SegmentedControl options={rangeOptions} value={range} onChange={setChosenRange} />
+            <Card>{rows}</Card>
           </>
         )}
 
         {sharedLine !== null ? (
           <View style={styles.shared}>
-            <SymbolView
-              name="info.circle"
-              tintColor={theme.colors.muted}
-              size={theme.sizes.measureInfoGlyph}
-            />
-            <Text variant="label" color="muted" style={styles.sharedText}>
+            <SymbolView name="info.circle" tintColor={theme.colors.mu} size={theme.sizes.measureInfoGlyph} />
+            <Text variant="mixSub" color="mu" style={styles.sharedText}>
               {sharedLine}
             </Text>
           </View>
         ) : null}
       </Screen>
 
-      <View pointerEvents="box-none" style={styles.addBar}>
-        <Svg pointerEvents="none" width="100%" height="100%" style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient id={FADE_ID} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={theme.colors.ground} stopOpacity={0} />
-              <Stop offset={FADE_SOLID_AT} stopColor={theme.colors.ground} stopOpacity={1} />
-              <Stop offset="1" stopColor={theme.colors.ground} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill={`url(#${FADE_ID})`} />
-        </Svg>
-        <Button
-          label={t('measurements.add')}
-          onPress={() => setSheetOpen(true)}
-          icon={
-            <SymbolView name="plus" weight="semibold" tintColor={theme.colors.onPrimary} size={theme.sizes.fieldIcon} />
-          }
-        />
-      </View>
-
       <AddMeasurementSheet
         visible={sheetOpen}
         entries={entries}
         onClose={() => setSheetOpen(false)}
+        onPhoto={() => void pickPhoto()}
+        // The add-food flow lives on the Nutrition tab (off-plan sheet); there is no standalone route.
+        onFood={() => router.push('/(tabs)/nutrition')}
       />
     </View>
   );
 }
 
-const makeStyles = (theme: Theme, bottomInset: number) =>
+const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
       flex: 1,
-      backgroundColor: theme.colors.ground,
+      backgroundColor: theme.colors.bg,
     },
     content: {
-      gap: theme.spacing.lg,
+      gap: theme.spacing.md,
     },
     state: {
       alignItems: 'center',
-      paddingVertical: theme.spacing.xxl,
-    },
-    error: {
       gap: theme.spacing.md,
-      paddingVertical: theme.spacing.xl,
+      paddingVertical: theme.spacing.xxl,
     },
     empty: {
       gap: theme.spacing.xxs,
-      paddingVertical: theme.spacing.xl,
+      paddingVertical: theme.spacing.lg,
     },
     centered: {
       textAlign: 'center',
+    },
+    divider: {
+      borderTopWidth: theme.sizes.border,
+      borderTopColor: theme.colors.line,
     },
     shared: {
       flexDirection: 'row',
@@ -243,15 +228,5 @@ const makeStyles = (theme: Theme, bottomInset: number) =>
     },
     sharedText: {
       flex: 1,
-    },
-    addBar: {
-      position: 'absolute',
-      left: 0,
-      right: 0,
-      bottom: 0,
-      height: theme.sizes.measureAddFade,
-      justifyContent: 'flex-end',
-      paddingHorizontal: theme.spacing.xxl,
-      paddingBottom: Math.max(bottomInset, theme.sizes.measureAddBottom),
     },
   });

@@ -1,3 +1,5 @@
+using FormUp.Application.Domain.Enums;
+
 namespace FormUp.Application.Features.Client.SubmitOnboarding;
 
 /// <summary>
@@ -41,8 +43,8 @@ public class SubmitOnboardingRequest
     public List<string> Injuries { get; set; } = [];
     /// <summary>Meals per day.</summary>
     public string MealsPerDay { get; set; } = string.Empty;
-    /// <summary>Dietary style.</summary>
-    public string DietaryStyle { get; set; } = string.Empty;
+    /// <summary>Dietary preferences (optional; at most 8 distinct values, empty = none).</summary>
+    public List<DietaryPreference>? DietaryPreferences { get; set; }
     /// <summary>Food allergies/intolerances.</summary>
     public List<string> Allergies { get; set; } = [];
     /// <summary>Foods the client dislikes. At most 20 items of 1-60 characters.</summary>

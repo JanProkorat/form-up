@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.Foods.Shared;
 
 namespace FormUp.Application.Features.Foods.UpdateFood;
@@ -54,8 +55,8 @@ public class UpdateFoodValidator : Validator<UpdateFoodRequest>
         });
 
         RuleFor(x => x.Visibility)
-            .Must(v => !v.HasValue || Enum.IsDefined(v.Value))
-            .WithMessage("Visibility must be a valid enum value.");
+            .Must(v => v is null or FoodVisibility.Public or FoodVisibility.Private)
+            .WithMessage("Visibility must be Public or Private.");
 
         RuleForEach(x => x.Allergens).IsInEnum();
 

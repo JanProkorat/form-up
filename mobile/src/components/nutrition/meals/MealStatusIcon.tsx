@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 
+import { StepDot } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -18,7 +19,7 @@ type MealStatusIconProps = {
   size?: 'meal' | 'item';
 };
 
-/** Status of a meal or one of its items at the right of its row: green check, dash, empty ring or red X. */
+/** Status of a meal or one of its items at the right of its row: red check, half ring, empty ring or red X. */
 export function MealStatusIcon({ status, label, onPress, hidden = false, size = 'meal' }: MealStatusIconProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -28,23 +29,14 @@ export function MealStatusIcon({ status, label, onPress, hidden = false, size = 
     return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.slot} />;
   }
 
-  const glyphSize = small ? theme.sizes.mealItemStatusGlyph : theme.sizes.mealStatusGlyph;
-  const circle = small ? styles.circleItem : styles.circle;
+  const diameter = small ? theme.sizes.mealItemStatus : theme.sizes.mixStatusDot;
   const glyph =
-    status === 'eaten' ? (
-      <View style={[circle, styles.eaten]}>
-        <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.onNutrition} size={glyphSize} />
-      </View>
-    ) : status === 'partial' ? (
-      <View style={[circle, styles.partial]}>
-        <SymbolView name="minus" weight="heavy" tintColor={theme.colors.nutritionInk} size={glyphSize} />
-      </View>
-    ) : status === 'missed' ? (
-      <View style={[circle, styles.missed]}>
-        <SymbolView name="xmark" weight="heavy" tintColor={theme.colors.error} size={theme.sizes.mealMissedGlyph} />
+    status === 'missed' ? (
+      <View style={[styles.missed, { width: diameter, height: diameter }]}>
+        <SymbolView name="xmark" weight="heavy" tintColor={theme.colors.redI} size={theme.sizes.mealMissedGlyph} />
       </View>
     ) : (
-      <View style={[circle, styles.pending]} />
+      <StepDot state={status === 'eaten' ? 'done' : status === 'partial' ? 'part' : 'todo'} size={diameter} />
     );
 
   if (onPress) {
@@ -77,36 +69,11 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'flex-end',
       justifyContent: 'center',
     },
-    circle: {
-      width: theme.sizes.mealStatus,
-      height: theme.sizes.mealStatus,
-      // Both sizes sit right-aligned in the slot; pull the larger one out by half the difference so its centre
-      // lines up with the item ticks below it.
-      marginRight: -(theme.sizes.mealStatus - theme.sizes.mealItemStatus) / 2,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    circleItem: {
-      width: theme.sizes.mealItemStatus,
-      height: theme.sizes.mealItemStatus,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    eaten: {
-      backgroundColor: theme.colors.nutrition,
-    },
-    partial: {
-      borderWidth: theme.sizes.borderStrong,
-      borderColor: theme.colors.nutrition,
-      backgroundColor: theme.colors.nutritionSoft,
-    },
     missed: {
-      backgroundColor: theme.colors.errorSoft,
-    },
-    pending: {
-      borderWidth: theme.sizes.borderStrong,
-      borderColor: theme.colors.muted,
+      borderRadius: theme.radii.pill,
+      borderWidth: theme.sizes.mixStatusRing,
+      borderColor: theme.colors.redI,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
   });

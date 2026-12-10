@@ -1,20 +1,19 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Switch, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { firstName } from '@/api/collaborations';
 import { PROFILE_QUERY_KEY } from '@/api/profile';
-import { ListCard } from '@/components/profile/ListCard';
-import { SectionHeader } from '@/components/profile/SectionHeader';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { OptionSheet } from '@/components/settings/OptionSheet';
 import type { SheetOption } from '@/components/settings/OptionSheet';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { ShareHistorySheet } from '@/components/settings/ShareHistorySheet';
 import { Text } from '@/components/Text';
+import { Button, Card, Dialog, SectionLabel } from '@/components/ui';
 import { useCollaborations } from '@/hooks/useCollaborations';
 import { useDeleteAccount } from '@/hooks/useDeleteAccount';
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
@@ -27,7 +26,7 @@ import type { Theme } from '@/theme';
 
 type OpenSheet = 'language' | 'appearance' | 'shareHistory' | null;
 
-/** Account, language, appearance, message notifications, sign-out and account deletion. */
+/** Account, preferences, message notifications, privacy, sign-out and account deletion. */
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
@@ -41,6 +40,7 @@ export default function SettingsScreen() {
   const setAppearance = usePreferencesStore((state) => state.setAppearance);
   const setLanguage = usePreferencesStore((state) => state.setLanguage);
   const [sheet, setSheet] = useState<OpenSheet>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const collaborations = useCollaborations();
   const activeCollaborations = collaborations.data ?? [];
   const hasCollaborations = activeCollaborations.length > 0;
@@ -76,12 +76,14 @@ export default function SettingsScreen() {
     setAppearance(value);
   };
 
-  const confirmDelete = () => {
+  const askDelete = () => {
     deletion.reset();
-    Alert.alert(t('settings.delete.title'), t('settings.delete.message'), [
-      { text: t('settings.delete.cancel'), style: 'cancel' },
-      { text: t('settings.delete.confirm'), style: 'destructive', onPress: () => deletion.submit() },
-    ]);
+    setConfirmingDelete(true);
+  };
+
+  const confirmDelete = () => {
+    setConfirmingDelete(false);
+    deletion.submit();
   };
 
   return (
@@ -92,65 +94,67 @@ export default function SettingsScreen() {
       bottomInset={theme.spacing.huge}
       contentStyle={styles.content}
     >
-      <ScreenHeader
-        title={t('settings.title')}
-        backLabel={t('settings.back')}
-        onBack={() => router.back()}
-      />
+      <MixHeader title={t('settings.title')} backLabel={t('settings.back')} onBack={() => router.back()} />
 
       <View style={styles.section}>
-        <SectionHeader title={t('settings.account.title')} />
-        <ListCard>
-          <SettingsRow label={t('settings.account.email')} value={profile?.email ?? ''} />
+        <SectionLabel>{t('settings.account.title')}</SectionLabel>
+        <Card>
+          <SettingsRow icon="envelope" label={t('settings.account.email')} value={profile?.email ?? ''} />
           {profile?.hasPassword ? (
             <SettingsRow
+              divider
+              icon="lock"
               label={t('settings.account.password')}
               onPress={() => router.push('/profile/change-password')}
             />
           ) : null}
-        </ListCard>
+        </Card>
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title={t('settings.preferences.title')} />
-        <ListCard>
+        <SectionLabel>{t('settings.preferences.title')}</SectionLabel>
+        <Card>
           <SettingsRow
+            icon="flag"
             label={t('settings.preferences.language')}
             value={t(`settings.language.${language}`)}
             onPress={() => setSheet('language')}
           />
           <SettingsRow
+            divider
+            icon="star"
             label={t('settings.preferences.appearance')}
             value={t(`settings.appearance.${appearance}`)}
             onPress={() => setSheet('appearance')}
           />
-        </ListCard>
+        </Card>
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title={t('settings.notifications.title')} />
-        <ListCard>
+        <SectionLabel>{t('settings.notifications.title')}</SectionLabel>
+        <Card>
           <SettingsRow
+            icon="bell"
             label={t('settings.notifications.messages')}
             trailing={
               notifications.isPending ? (
-                <ActivityIndicator color={theme.colors.accent} />
+                <ActivityIndicator color={theme.colors.mu} />
               ) : (
                 <Switch
                   accessibilityLabel={t('settings.notifications.messages')}
                   value={notifications.messagesEnabled}
                   disabled={notifications.isError || notifications.isSaving}
                   onValueChange={notifications.setMessagesEnabled}
-                  trackColor={{ false: theme.colors.fieldBorder, true: theme.colors.nutrition }}
+                  trackColor={{ false: theme.colors.soft, true: theme.colors.act }}
                 />
               )
             }
           />
-        </ListCard>
+        </Card>
         {notifications.isError ? (
           <Text
-            variant="label"
-            color="error"
+            variant="mixSub"
+            color="redI"
             accessibilityRole="alert"
             onPress={() => void notifications.refetch()}
           >
@@ -158,7 +162,7 @@ export default function SettingsScreen() {
           </Text>
         ) : null}
         {notifications.saveFailed ? (
-          <Text variant="label" color="error" accessibilityRole="alert">
+          <Text variant="mixSub" color="redI" accessibilityRole="alert">
             {t('settings.notifications.saveError')}
           </Text>
         ) : null}
@@ -166,33 +170,35 @@ export default function SettingsScreen() {
 
       {hasCollaborations ? (
         <View style={styles.section}>
-          <SectionHeader title={t('settings.privacy.title')} />
-          <ListCard>
+          <SectionLabel>{t('settings.privacy.title')}</SectionLabel>
+          <Card>
             <SettingsRow
+              icon="square.and.arrow.up"
               label={t('settings.privacy.historyShared')}
-              value={sharedWith}
+              subtitle={sharedWith}
               onPress={() => setSheet('shareHistory')}
             />
-          </ListCard>
+          </Card>
         </View>
       ) : null}
       {collaborationsLoading ? (
         <View style={styles.section}>
-          <SectionHeader title={t('settings.privacy.title')} />
-          <ListCard>
+          <SectionLabel>{t('settings.privacy.title')}</SectionLabel>
+          <Card>
             <SettingsRow
+              icon="square.and.arrow.up"
               label={t('settings.privacy.historyShared')}
-              trailing={<ActivityIndicator color={theme.colors.accent} />}
+              trailing={<ActivityIndicator color={theme.colors.mu} />}
             />
-          </ListCard>
+          </Card>
         </View>
       ) : null}
       {collaborations.isError && !collaborations.data ? (
         <View style={styles.section}>
-          <SectionHeader title={t('settings.privacy.title')} />
+          <SectionLabel>{t('settings.privacy.title')}</SectionLabel>
           <Text
-            variant="label"
-            color="error"
+            variant="mixSub"
+            color="redI"
             accessibilityRole="alert"
             onPress={() => void collaborations.refetch()}
           >
@@ -202,20 +208,23 @@ export default function SettingsScreen() {
       ) : null}
 
       <View style={styles.section}>
-        <ListCard>
+        <Card>
           <SettingsRow
+            icon="rectangle.portrait.and.arrow.right"
             label={t('settings.logout')}
-            destructive
+            noChevron
             onPress={() => void useAuthStore.getState().logout()}
           />
           <SettingsRow
+            divider
+            icon="trash"
             label={t('settings.delete.row')}
             destructive
-            onPress={deletion.isPending ? undefined : confirmDelete}
+            onPress={deletion.isPending ? undefined : askDelete}
           />
-        </ListCard>
+        </Card>
         {deletion.failed ? (
-          <Text variant="label" color="error" accessibilityRole="alert">
+          <Text variant="mixSub" color="redI" accessibilityRole="alert">
             {t('settings.delete.error')}
           </Text>
         ) : null}
@@ -242,6 +251,27 @@ export default function SettingsScreen() {
         onSelect={chooseAppearance}
         onClose={() => setSheet(null)}
       />
+      <Dialog
+        visible={confirmingDelete}
+        title={t('settings.delete.title')}
+        message={t('settings.delete.message')}
+        onClose={() => setConfirmingDelete(false)}
+      >
+        <View style={styles.dialogActions}>
+          <Button
+            variant="soft"
+            label={t('settings.delete.cancel')}
+            onPress={() => setConfirmingDelete(false)}
+            style={styles.dialogButton}
+          />
+          <Button
+            variant="destructive"
+            label={t('settings.delete.confirm')}
+            onPress={confirmDelete}
+            style={[styles.dialogButton, styles.destructiveFill]}
+          />
+        </View>
+      </Dialog>
     </Screen>
   );
 }
@@ -249,9 +279,19 @@ export default function SettingsScreen() {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     content: {
-      gap: theme.spacing.lg,
+      gap: theme.spacing.xl,
     },
     section: {
       gap: theme.spacing.snug,
+    },
+    dialogActions: {
+      flexDirection: 'row',
+      gap: theme.spacing.md,
+    },
+    dialogButton: {
+      flex: 1,
+    },
+    destructiveFill: {
+      backgroundColor: theme.colors.soft,
     },
   });

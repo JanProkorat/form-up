@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tag colours</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="ptop"><span class="dl">Tag colours</span></div>
+  <p class="dk2" style="margin:0 4px">One colour per diet type and allergen, the same on every screen. Difficulty tags stay neutral.</p>
+  <div class="blk-tl" style="padding:10px 4px 0">Diet · 8</div>
+  <div class="tags" style="padding:0 4px"><span class="tg k d-vegan">Vegan</span><span class="tg k d-vegetarian">Vegetarian</span><span class="tg k d-pescatarian">Pescatarian</span><span class="tg k d-glutenfree">Gluten-free</span><span class="tg k d-lactosefree">Lactose-free</span><span class="tg k d-dairyfree">Dairy-free</span><span class="tg k d-keto">Keto</span><span class="tg k d-lowcarb">Low carb</span></div>
+  <div class="blk-tl" style="padding:10px 4px 0">Allergens · 14</div>
+  <div class="tags" style="padding:0 4px"><span class="tg k a-gluten">Gluten</span><span class="tg k a-crustaceans">Crustaceans</span><span class="tg k a-eggs">Eggs</span><span class="tg k a-fish">Fish</span><span class="tg k a-peanuts">Peanuts</span><span class="tg k a-soy">Soy</span><span class="tg k a-milk">Milk</span><span class="tg k a-treenuts">Tree nuts</span><span class="tg k a-celery">Celery</span><span class="tg k a-mustard">Mustard</span><span class="tg k a-sesame">Sesame</span><span class="tg k a-sulphites">Sulphites</span><span class="tg k a-lupin">Lupin</span><span class="tg k a-molluscs">Molluscs</span></div>
+  <div class="blk-tl" style="padding:10px 4px 0">Neutral</div>
+  <div class="tags" style="padding:0 4px"><span class="tg">Easy</span><span class="tg">Medium</span><span class="tg">Hard</span></div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

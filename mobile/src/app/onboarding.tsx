@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import { TOTAL_STEPS } from '@/api/onboarding';
 import type { ChipListKey } from '@/api/onboarding';
-import { Button } from '@/components/Button';
 import { BasicsStep } from '@/components/onboarding/BasicsStep';
 import { ChipSheet } from '@/components/onboarding/ChipSheet';
 import { EatingStep } from '@/components/onboarding/EatingStep';
 import { GoalStep } from '@/components/onboarding/GoalStep';
 import { LifestyleStep } from '@/components/onboarding/LifestyleStep';
 import { MotivationStep } from '@/components/onboarding/MotivationStep';
-import { StepHeader } from '@/components/onboarding/StepHeader';
+import { OnboardingHeader } from '@/components/onboarding/OnboardingHeader';
 import { TrainingStep } from '@/components/onboarding/TrainingStep';
 import { Text } from '@/components/Text';
+import { Button, GhostNumber } from '@/components/ui';
 import { useOnboardingForm } from '@/hooks/useOnboardingForm';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -24,8 +25,6 @@ const STEPS = [GoalStep, BasicsStep, LifestyleStep, TrainingStep, EatingStep, Mo
 
 const STEP_KEYS = ['goal', 'basics', 'lifestyle', 'training', 'eating', 'motivation'] as const;
 
-const ALLERGY_SUGGESTIONS = ['Lactose', 'Eggs', 'Shellfish', 'TreeNuts', 'Soy', 'Sesame'] as const;
-
 /** The client's six-step questionnaire; the step is screen state, not a route. */
 export default function OnboardingScreen() {
   const { t } = useTranslation();
@@ -33,7 +32,7 @@ export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const styles = makeStyles(theme, insets);
   const form = useOnboardingForm();
-  const [sheetKey, setSheetKey] = useState<ChipListKey>('allergies');
+  const [sheetKey, setSheetKey] = useState<ChipListKey>('activities');
   const [sheetOpen, setSheetOpen] = useState(false);
   const { step, goBack } = form;
 
@@ -55,10 +54,21 @@ export default function OnboardingScreen() {
     setSheetOpen(true);
   };
 
+  // One line above Continue: why it is disabled, or why the last save failed.
+  const status = form.failure
+    ? { text: t(`onboarding.errors.${form.failure}`), error: true }
+    : form.missing
+      ? { text: t(`onboarding.hint.${form.missing}`), error: false }
+      : null;
+
   return (
     <View style={styles.root}>
+      <View style={styles.ghost} pointerEvents="none">
+        <GhostNumber>{String(step).padStart(2, '0')}</GhostNumber>
+      </View>
       <View style={styles.header}>
-        <StepHeader
+        <OnboardingHeader
+          title={t(`onboarding.header.${stepKey}`)}
           step={step}
           total={TOTAL_STEPS}
           onBack={step > 1 ? () => goBack() : undefined}
@@ -69,36 +79,45 @@ export default function OnboardingScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="never"
+        keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.heading}>
-          <Text variant="title" accessibilityRole="header">
-            {t(`onboarding.${stepKey}.title`)}
-          </Text>
-          <Text variant="bodyLarge" color="muted">
+        {step > 1 ? (
+          <Text variant="mixBody" color="mu">
             {t(`onboarding.${stepKey}.subtitle`)}
           </Text>
-        </View>
+        ) : null}
         <StepComponent form={form} openSheet={openSheet} />
       </ScrollView>
       <View style={styles.footer}>
+        <View style={styles.status} accessibilityRole={status?.error ? 'alert' : undefined}>
+          {status ? (
+            <>
+              {status.error ? null : (
+                <SymbolView
+                  name="flag"
+                  weight="medium"
+                  tintColor={theme.colors.mu}
+                  size={theme.sizes.noteGlyph}
+                  style={styles.statusIcon}
+                />
+              )}
+              <Text variant="mixBody" color={status.error ? 'redI' : 'mu'} style={styles.statusText}>
+                {status.text}
+              </Text>
+            </>
+          ) : null}
+        </View>
         <Button
+          size="full"
           label={form.isLastStep ? t('onboarding.finish') : t('onboarding.continue')}
           onPress={form.advance}
           disabled={!form.valid || form.isPending}
         />
-        <Text variant="label" color="error" accessibilityRole="alert" style={styles.error}>
-          {form.failure ? t(`onboarding.errors.${form.failure}`) : ' '}
-        </Text>
       </View>
       <ChipSheet
         visible={sheetOpen}
         title={t(`onboarding.chips.${sheetKey}.label`)}
         items={form.answers.lists[sheetKey]}
-        suggestions={
-          sheetKey === 'allergies'
-            ? ALLERGY_SUGGESTIONS.map((suggestion) => t(`onboarding.sheet.suggestions.${suggestion}`))
-            : undefined
-        }
         onChange={(items) => form.setList(sheetKey, items)}
         onClose={() => setSheetOpen(false)}
       />
@@ -110,7 +129,15 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
   StyleSheet.create({
     root: {
       flex: 1,
-      backgroundColor: theme.colors.ground,
+      backgroundColor: theme.colors.bg,
+    },
+    ghost: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: insets.bottom + theme.sizes.mixButtonFull,
+      height: theme.typography.mixGhost.lineHeight + theme.sizes.mixGhostOffsetTop,
+      overflow: 'hidden',
     },
     header: {
       paddingTop: insets.top + theme.spacing.safeAreaGap,
@@ -122,23 +149,32 @@ const makeStyles = (theme: Theme, insets: EdgeInsets) =>
       flex: 1,
     },
     content: {
-      gap: theme.spacing.xxl,
+      gap: theme.spacing.xl,
       paddingTop: theme.spacing.xs,
       paddingBottom: theme.spacing.xxl,
       paddingLeft: insets.left + theme.spacing.xxl,
       paddingRight: insets.right + theme.spacing.xxl,
     },
-    heading: {
-      gap: theme.spacing.xxs,
-    },
     footer: {
-      gap: theme.spacing.xs,
+      gap: theme.spacing.md,
       paddingTop: theme.spacing.md,
       paddingBottom: Math.max(insets.bottom, theme.spacing.xl),
       paddingLeft: insets.left + theme.spacing.xxl,
       paddingRight: insets.right + theme.spacing.xxl,
     },
-    error: {
-      textAlign: 'center',
+    status: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+      gap: theme.spacing.xs,
+      minHeight: theme.typography.mixBody.lineHeight * 2,
+    },
+    statusIcon: {
+      marginTop: Math.max(0, (theme.typography.mixBody.lineHeight - theme.sizes.noteGlyph) / 2),
+    },
+    statusText: {
+      flexShrink: 1,
+      // Left, not centre: a wrapped hint fills the row, and centred lines drift away from the flag.
+      textAlign: 'left',
     },
   });

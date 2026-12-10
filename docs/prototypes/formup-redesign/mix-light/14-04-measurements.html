@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="mix.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client app (Mix) — light · Measurements + add sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+<style>.wrap{width:454px}</style>
+</head>
+<body>
+<div class="wrap">
+<div class="col"><div class="tag">Light</div>
+<div class="ph lt">
+<div class="scr full" style="gap:12px">
+  <div class="ptop"><a class="ib" href="14-01-profile.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Body</span><span class="ib"><i class="i i-plus"></i></span></div>
+  <div class="dr" style="justify-content:space-between;padding:0 20px"><span class="dl" style="font-size:24px">Weight</span><span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:36px">72.4</span><span class="unit">kg</span></span></div>
+  <div class="dr" style="justify-content:space-between;padding:0 20px"><span class="dl" style="font-size:24px">Waist</span><span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:36px">81</span><span class="unit">cm</span></span></div>
+</div>
+<div class="scrim"></div>
+<div class="sheet">
+  <div class="grab"></div>
+  <div class="bar"><span class="dl" style="font-size:30px">Log</span><a class="ib" href="14-01-profile.html" aria-label="Close"><i class="i i-x"></i></a></div>
+  <div class="sc"><span class="on">Weight</span><span>Photo</span><span>Food</span></div>
+  <div class="stp"><button class="pm" type="button" aria-label="Less">−</button><div class="val"><b>72.4</b><span>KG · TODAY</span></div><button class="pm" type="button" aria-label="More">+</button></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <div class="in"><input aria-label="Waist in cm" placeholder="Waist"></div>
+    <div class="in"><input aria-label="Hips in cm" placeholder="Hips"></div>
+    <div class="in"><input aria-label="Body fat in percent" placeholder="Fat %"></div>
+  </div>
+  <a class="pb full" href="14-04-measurements.html">Save</a>
+</div>
+</div></div>
+</div>
+</body>
+</html>

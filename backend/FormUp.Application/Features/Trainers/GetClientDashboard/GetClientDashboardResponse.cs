@@ -231,8 +231,8 @@ public class OnboardingDataDto
     public string? Injuries { get; set; }
     /// <summary>Meals per day.</summary>
     public string? MealsPerDay { get; set; }
-    /// <summary>Dietary style.</summary>
-    public string? DietaryStyle { get; set; }
+    /// <summary>Dietary preferences; null when the caller may not view nutrition plans.</summary>
+    public List<DietaryPreference>? DietaryPreferences { get; set; }
     /// <summary>Allergies (comma-separated).</summary>
     public string? Allergies { get; set; }
     /// <summary>Plan experience.</summary>

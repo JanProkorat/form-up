@@ -344,7 +344,7 @@ public class GetClientDashboardEndpoint(
                 PreferredActivities = od.PreferredActivities,
                 Injuries = od.Injuries,
                 MealsPerDay = effective.CanViewNutritionPlans ? od.MealsPerDay.ToString() : null,
-                DietaryStyle = effective.CanViewNutritionPlans ? od.DietaryStyle.ToString() : null,
+                DietaryPreferences = effective.CanViewNutritionPlans ? [.. od.DietaryPreferences] : null,
                 Allergies = od.Allergies,
                 PlanExperience = od.PlanExperience.ToString(),
                 PastBlockers = od.PastBlockers,

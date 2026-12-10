@@ -208,6 +208,47 @@ public class SessionLockServiceTests(SessionLockServiceContainerFixture containe
     }
 
     /// <summary>
+    /// RefreshOwnLiveAsync slides the TTL only for the caller's own Client/Live lock; a coach Editing
+    /// lock, another client's Live lock and an expired own lock must all be declined and left untouched.
+    /// </summary>
+    [Fact]
+    public async Task RefreshOwnLiveAsync_OnlyOwnLiveLockIsRefreshed()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ttl = TimeSpan.FromHours(6);
+
+        // Own live lock — refreshed.
+        var (ownSession, planId, clientId, trainerId) = NewIds();
+        var own = await _sut.AcquireAsync(ownSession, planId, clientId, trainerId,
+            LockHolder.Client, LockType.Live, TimeSpan.FromMinutes(30), ct);
+        var originalExpiry = ((AcquireResult.Acquired)own).Lock.ExpiresAt;
+        (await _sut.RefreshOwnLiveAsync(ownSession, clientId, ttl, ct)).Should().BeTrue();
+        var updated = await _mongoCtx.SessionLocks
+            .Find(Builders<Application.Domain.Documents.SessionLock>.Filter.Eq(l => l.SessionId, ownSession))
+            .FirstAsync(ct);
+        updated.ExpiresAt.Should().BeAfter(originalExpiry);
+
+        // Same session, different client — declined.
+        (await _sut.RefreshOwnLiveAsync(ownSession, Guid.NewGuid(), ttl, ct)).Should().BeFalse();
+
+        // Coach Editing lock — declined even for the session's own client id.
+        var (editSession, editPlan, editClient, editTrainer) = NewIds();
+        await _sut.AcquireAsync(editSession, editPlan, editClient, editTrainer,
+            LockHolder.Coach, LockType.Editing, ttl, ct);
+        (await _sut.RefreshOwnLiveAsync(editSession, editClient, ttl, ct)).Should().BeFalse();
+
+        // Expired own live lock — declined.
+        var (oldSession, oldPlan, oldClient, oldTrainer) = NewIds();
+        await _sut.AcquireAsync(oldSession, oldPlan, oldClient, oldTrainer,
+            LockHolder.Client, LockType.Live, ttl, ct);
+        await _mongoCtx.SessionLocks.UpdateOneAsync(
+            Builders<Application.Domain.Documents.SessionLock>.Filter.Eq(l => l.SessionId, oldSession),
+            Builders<Application.Domain.Documents.SessionLock>.Update.Set(l => l.ExpiresAt, DateTime.UtcNow.AddHours(-1)),
+            cancellationToken: ct);
+        (await _sut.RefreshOwnLiveAsync(oldSession, oldClient, ttl, ct)).Should().BeFalse();
+    }
+
+    /// <summary>
     /// GetStateAsync returns only the live (non-expired) locks for the requested sessions
     /// in a batch containing a mix of locked and unlocked sessions.
     /// </summary>

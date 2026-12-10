@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -5,11 +6,13 @@ import { useTranslation } from 'react-i18next';
 
 import type { Conversation } from '@/api/conversations';
 import { ConversationRow } from '@/components/messages/ConversationRow';
+import { hasPendingInvite } from '@/components/messages/format';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
-import { OfflineBanner } from '@/components/OfflineBanner';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
 import { TabFade } from '@/components/TabFade';
 import { Text } from '@/components/Text';
+import { RoundButton } from '@/components/ui';
 import { useConversations } from '@/hooks/useConversations';
 import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { useTheme } from '@/theme';
@@ -33,25 +36,27 @@ function MessagesContent() {
   const router = useRouter();
   const conversations = useConversations();
   const { data, isPending, refetch } = conversations;
+  const [showFormer, setShowFormer] = useState(false);
   const barClearance = theme.sizes.tabBar + theme.sizes.tabBarBottom + theme.spacing.xxl;
 
   const rows = (data ?? []).filter((conversation) => conversation.id);
-  const active = rows.filter((conversation) => !conversation.isFormer).sort(byRecency);
-  const former = rows.filter((conversation) => conversation.isFormer).sort(byRecency);
+  // Open invites go first, including one from a past coach, which would otherwise be folded away.
+  const invites = rows.filter((conversation) => hasPendingInvite(conversation.cooperation)).sort(byRecency);
+  const isInvite = (conversation: Conversation) => hasPendingInvite(conversation.cooperation);
+  const active = [
+    ...invites,
+    ...rows.filter((conversation) => !conversation.isFormer && !isInvite(conversation)).sort(byRecency),
+  ];
+  const former = rows.filter((conversation) => conversation.isFormer && !isInvite(conversation)).sort(byRecency);
 
   const open = (conversation: Conversation) => {
     if (conversation.id) router.push({ pathname: '/chat/[id]', params: { id: conversation.id } });
   };
 
-  const renderGroup = (group: Conversation[]) => (
-    <View style={styles.card}>
-      {group.map((conversation, index) => (
-        <View key={conversation.id} style={index > 0 && styles.divider}>
-          <ConversationRow conversation={conversation} onPress={() => open(conversation)} />
-        </View>
-      ))}
-    </View>
-  );
+  const renderGroup = (group: Conversation[]) =>
+    group.map((conversation) => (
+      <ConversationRow key={conversation.id} conversation={conversation} onPress={() => open(conversation)} />
+    ));
 
   if (isOfflineEmpty(conversations)) {
     return <PlanState kind="offline" />;
@@ -61,52 +66,53 @@ function MessagesContent() {
     <Screen
       scroll
       collapseTabBar
+      gutter={theme.spacing.xl}
       topGap={theme.spacing.safeAreaGap}
       bottomInset={barClearance}
       contentStyle={styles.content}
     >
-      <View style={styles.header}>
-        <View style={styles.copy}>
-          <Text variant="title" accessibilityRole="header">
-            {t('tabs.messages')}
-          </Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('messages.compose')}
-          onPress={() => router.push('/coach-search')}
-          style={styles.compose}
-        >
-          <SymbolView name="square.and.pencil" tintColor={theme.colors.ink} size={theme.sizes.bellGlyph} />
-        </Pressable>
-      </View>
-
-      <OfflineBanner />
+      <MixHeader
+        title={t('tabs.messages')}
+        trailing={
+          <RoundButton icon="plus" label={t('messages.compose')} onPress={() => router.push('/coach-search')} />
+        }
+      />
 
       {isPending ? (
-        <ActivityIndicator color={theme.colors.accent} style={styles.status} />
+        <ActivityIndicator color={theme.colors.mu} style={styles.status} />
       ) : showsError(conversations) ? (
         <Pressable accessibilityRole="button" onPress={() => void refetch()} style={styles.status}>
-          <Text variant="bodyLarge" color="muted">
+          <Text variant="mixBody" color="mu">
             {t('messages.error')}
           </Text>
         </Pressable>
       ) : rows.length === 0 ? (
         <View style={styles.status}>
-          <Text variant="subtitle">{t('messages.empty.title')}</Text>
-          <Text variant="bodyLarge" color="muted">
+          <Text variant="mixRowTitle">{t('messages.empty.title')}</Text>
+          <Text variant="mixBody" color="mu" style={styles.centered}>
             {t('messages.empty.body')}
           </Text>
         </View>
       ) : (
         <>
-          {active.length > 0 ? renderGroup(active) : null}
+          {renderGroup(active)}
           {former.length > 0 ? (
             <>
-              <Text variant="overline" color="muted" style={styles.overline}>
-                {t('messages.pastCoaches').toUpperCase()}
-              </Text>
-              {renderGroup(former)}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showFormer }}
+                onPress={() => setShowFormer(!showFormer)}
+                style={({ pressed }) => [styles.past, pressed && styles.pressed]}
+              >
+                <SymbolView name="clock" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.paymentGlyph} />
+                <Text variant="mixRowTitle" color="mu" style={styles.pastTitle}>
+                  {t('messages.pastCoaches')}
+                </Text>
+                <Text variant="mixSectionLabel" color="mu">
+                  {String(former.length)}
+                </Text>
+              </Pressable>
+              {showFormer ? renderGroup(former) : null}
             </>
           ) : null}
         </>
@@ -118,47 +124,31 @@ function MessagesContent() {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     content: {
-      gap: theme.spacing.xl,
-    },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: theme.spacing.xl,
-    },
-    copy: {
-      flex: 1,
-      minWidth: 0,
-    },
-    compose: {
-      width: theme.sizes.bellButton,
-      height: theme.sizes.bellButton,
-      borderRadius: theme.radii.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
-    },
-    card: {
-      padding: theme.spacing.xs,
-      borderRadius: theme.radii.xxl,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.line,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
-    },
-    divider: {
-      borderTopWidth: theme.sizes.border,
-      borderTopColor: theme.colors.line,
-    },
-    overline: {
-      letterSpacing: theme.typography.overline.letterSpacing,
+      gap: theme.spacing.md,
     },
     status: {
       gap: theme.spacing.xs,
       paddingVertical: theme.spacing.huge,
       alignItems: 'center',
+    },
+    centered: {
+      textAlign: 'center',
+    },
+    past: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.lg,
+      minHeight: theme.sizes.mixButtonFull + theme.spacing.xxxl,
+      paddingHorizontal: theme.spacing.xl,
+      borderRadius: theme.radii.mixCard,
+      borderWidth: theme.sizes.borderStrong,
+      borderStyle: 'dashed',
+      borderColor: theme.colors.line,
+    },
+    pastTitle: {
+      flex: 1,
+    },
+    pressed: {
+      opacity: theme.opacity.pressedRow,
     },
   });

@@ -27,7 +27,7 @@ type PhotoNoteRowProps = {
   editable?: boolean;
 };
 
-/** A picked photo with its optional note, a remove button, and the state of its upload. */
+/** A picked photo as a tile with its optional note below, a remove button, and the state of its upload. */
 export function PhotoNoteRow({
   uri,
   position,
@@ -42,10 +42,9 @@ export function PhotoNoteRow({
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const label = t('photoRequest.once.noteLabel');
 
   return (
-    <View style={styles.row}>
+    <View style={styles.tile}>
       <View style={styles.thumb}>
         <Image
           source={{ uri }}
@@ -55,12 +54,12 @@ export function PhotoNoteRow({
         />
         {status === 'uploading' ? (
           <View style={styles.overlay}>
-            <ActivityIndicator color={theme.colors.onPrimary} />
+            <ActivityIndicator color={theme.colors.onAct} />
           </View>
         ) : null}
         {status === 'done' ? (
-          <View style={styles.overlay} accessible accessibilityLabel={t('photoRequest.once.uploaded', { position })}>
-            <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
+          <View style={styles.badge} accessible accessibilityLabel={t('photoRequest.once.uploaded', { position })}>
+            <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.onAccent} size={theme.sizes.mixStatusDotGlyph} />
           </View>
         ) : null}
         {onRemove ? (
@@ -72,53 +71,43 @@ export function PhotoNoteRow({
             onPress={onRemove}
             style={styles.remove}
           >
-            <SymbolView name="xmark" weight="semibold" tintColor={theme.colors.onPrimary} size={theme.sizes.chipRemoveGlyph} />
+            <SymbolView name="xmark" weight="semibold" tintColor={theme.colors.ink} size={theme.sizes.mixCloseGlyph} />
           </Pressable>
         ) : null}
       </View>
-      <View style={styles.body}>
-        <Text variant="captionStrong" color="muted">
-          {label}{' '}
-          <Text variant="caption" color="muted">
-            {t('photoRequest.once.optional')}
-          </Text>
+      <TextInput
+        accessibilityLabel={`${t('photoRequest.once.noteLabel')} ${position}`}
+        multiline
+        editable={editable && status !== 'done'}
+        value={note}
+        onChangeText={onChangeNote}
+        maxLength={PHOTO_NOTE_MAX_LENGTH}
+        placeholder={t('photoRequest.once.notePlaceholder', { name })}
+        placeholderTextColor={theme.colors.mu}
+        selectionColor={theme.colors.ink}
+        textAlignVertical="top"
+        style={[styles.field, error ? styles.fieldInvalid : null]}
+      />
+      {error ? (
+        <Text variant="mixSub" color="redI" accessibilityRole="alert">
+          {error}
         </Text>
-        <TextInput
-          accessibilityLabel={`${label} ${position}`}
-          multiline
-          editable={editable && status !== 'done'}
-          value={note}
-          onChangeText={onChangeNote}
-          maxLength={PHOTO_NOTE_MAX_LENGTH}
-          placeholder={t('photoRequest.once.notePlaceholder', { name })}
-          placeholderTextColor={theme.colors.muted}
-          selectionColor={theme.colors.accent}
-          textAlignVertical="top"
-          style={[styles.field, error ? styles.fieldInvalid : null]}
-        />
-        {error ? (
-          <Text variant="caption" color="error" accessibilityRole="alert">
-            {error}
-          </Text>
-        ) : null}
-      </View>
+      ) : null}
     </View>
   );
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    row: {
-      flexDirection: 'row',
-      gap: theme.spacing.md,
-      paddingVertical: theme.spacing.md,
+    tile: {
+      width: '48%',
+      gap: theme.spacing.xs,
     },
     thumb: {
-      width: theme.sizes.noteRowThumbWidth,
-      height: theme.sizes.noteRowThumbHeight,
-      borderRadius: theme.radii.md,
+      aspectRatio: 3 / 4,
+      borderRadius: theme.radii.mixHero,
       overflow: 'hidden',
-      backgroundColor: theme.colors.field,
+      backgroundColor: theme.colors.soft,
     },
     image: {
       flex: 1,
@@ -131,37 +120,43 @@ const makeStyles = (theme: Theme) =>
       left: 0,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.primary,
+      backgroundColor: theme.colors.act,
       opacity: theme.opacity.dimmed,
     },
-    remove: {
+    badge: {
       position: 'absolute',
-      top: theme.spacing.xxs,
-      right: theme.spacing.xxs,
-      width: theme.sizes.noteRowRemove,
-      height: theme.sizes.noteRowRemove,
+      left: theme.spacing.md,
+      bottom: theme.spacing.md,
+      width: theme.sizes.mixIconTile,
+      height: theme.sizes.mixIconTile,
       borderRadius: theme.radii.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.primary,
+      backgroundColor: theme.colors.done,
     },
-    body: {
-      flex: 1,
-      minWidth: 0,
-      gap: theme.spacing.snug,
+    remove: {
+      position: 'absolute',
+      top: theme.spacing.md,
+      right: theme.spacing.md,
+      width: theme.sizes.mixIconTile,
+      height: theme.sizes.mixIconTile,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.sf,
     },
     field: {
-      ...theme.typography.bodySmall,
-      minHeight: theme.sizes.metricNoteField,
-      paddingVertical: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.sm,
-      borderRadius: theme.radii.md,
+      ...theme.typography.mixBody,
+      minHeight: theme.sizes.mixInput,
+      paddingVertical: theme.spacing.md,
+      paddingHorizontal: theme.spacing.lg,
+      borderRadius: theme.radii.mixOption,
       borderWidth: theme.sizes.border,
-      borderColor: theme.colors.fieldBorder,
-      backgroundColor: theme.colors.field,
+      borderColor: 'transparent',
+      backgroundColor: theme.colors.soft,
       color: theme.colors.ink,
     },
     fieldInvalid: {
-      borderColor: theme.colors.error,
+      borderColor: theme.colors.redI,
     },
   });

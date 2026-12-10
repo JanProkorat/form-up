@@ -23,7 +23,7 @@ public class SubmitOnboardingEndpoint(IApplicationDbContext dbContext, IAuditSer
     public override void Configure()
     {
         Post("/client/onboarding");
-        Roles("Client");
+        Roles(AppRoles.Client);
         Summary(s =>
         {
             s.Summary = "Submit client onboarding questionnaire";
@@ -66,11 +66,11 @@ public class SubmitOnboardingEndpoint(IApplicationDbContext dbContext, IAuditSer
         data.CurrentTrainingFrequency = Enum.Parse<CurrentTrainingFrequency>(req.CurrentTrainingFrequency, true);
         data.DesiredTrainingFrequency = Enum.Parse<DesiredTrainingFrequency>(req.DesiredTrainingFrequency, true);
         data.FitnessRating = req.FitnessRating;
-        data.GymAccess = !string.IsNullOrEmpty(req.GymAccess) ? Enum.Parse<GymAccess>(req.GymAccess, true) : GymAccess.No;
+        data.GymAccess = !string.IsNullOrEmpty(req.GymAccess) ? Enum.Parse<GymAccess>(req.GymAccess, true) : null;
         data.PreferredActivities = string.Join(",", req.PreferredActivities);
         data.Injuries = string.Join(",", req.Injuries);
         data.MealsPerDay = Enum.Parse<MealsPerDay>(req.MealsPerDay, true);
-        data.DietaryStyle = Enum.TryParse<DietaryStyle>(req.DietaryStyle, true, out var ds) ? ds : DietaryStyle.Standard;
+        data.DietaryPreferences = req.DietaryPreferences?.Distinct().ToList() ?? [];
         data.Allergies = string.Join(",", req.Allergies);
         data.Dislikes = req.Dislikes.Select(item => item.Trim()).ToList();
         data.Habits = req.Habits.Select(item => item.Trim()).ToList();

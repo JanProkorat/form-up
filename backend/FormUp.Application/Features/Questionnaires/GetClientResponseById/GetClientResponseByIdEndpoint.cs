@@ -13,7 +13,7 @@ namespace FormUp.Application.Features.Questionnaires.GetClientResponseById;
 /// Used by the mobile nutrition plan detail to show the linked questionnaire.
 /// </summary>
 public class GetClientResponseByIdEndpoint(IApplicationDbContext db)
-    : EndpointWithoutRequest
+    : EndpointWithoutRequest<GetClientResponseByIdResponse>
 {
     public override void Configure()
     {
@@ -23,6 +23,8 @@ public class GetClientResponseByIdEndpoint(IApplicationDbContext db)
         {
             s.Summary = "Get a specific submitted questionnaire response";
             s.Description = "Returns a submitted questionnaire response by its public ID, including all answers.";
+            s.Response<GetClientResponseByIdResponse>(StatusCodes.Status200OK, "Submitted response with answers");
+            s.Response(StatusCodes.Status404NotFound, "Response not found, not submitted, or not the caller's");
         });
     }
 
@@ -48,14 +50,14 @@ public class GetClientResponseByIdEndpoint(IApplicationDbContext db)
             return;
         }
 
-        await Send.OkAsync(new
+        await Send.OkAsync(new GetClientResponseByIdResponse
         {
             QuestionnaireTitle = response.Questionnaire.Title,
             SubmittedAt = response.SubmittedAt,
             Answers = response.Answers
                 .OrderBy(a => a.Question.OrderIndex)
                 .Where(a => a.Question.Type != QuestionTypes.Section)
-                .Select(a => new
+                .Select(a => new GetClientResponseByIdAnswer
                 {
                     Label = a.Question.Label,
                     Type = a.Question.Type,

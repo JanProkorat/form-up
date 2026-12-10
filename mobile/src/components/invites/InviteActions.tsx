@@ -1,8 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -16,7 +15,7 @@ type InviteActionsProps = {
   declineLabel?: string;
 };
 
-/** Decline (outlined) and Accept (filled) for the invite on its detail screen. */
+/** Decline (soft) and Accept (ink) for the invite and the package proposal. */
 export function InviteActions({ busy, onAccept, onDecline, acceptLabel, declineLabel }: InviteActionsProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -24,18 +23,21 @@ export function InviteActions({ busy, onAccept, onDecline, acceptLabel, declineL
 
   return (
     <View style={styles.row}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
+      <Button
+        label={declineLabel ?? t('invites.decline')}
+        variant="soft"
+        size="full"
         disabled={busy}
         onPress={onDecline}
-        style={({ pressed }) => [styles.decline, pressed && styles.pressed, busy && styles.disabled]}
-      >
-        <Text variant="button" style={styles.declineLabel}>
-          {declineLabel ?? t('invites.decline')}
-        </Text>
-      </Pressable>
-      <Button label={acceptLabel ?? t('invites.acceptInvite')} size="large" disabled={busy} onPress={onAccept} style={styles.accept} />
+        style={styles.decline}
+      />
+      <Button
+        label={acceptLabel ?? t('invites.acceptInvite')}
+        size="full"
+        disabled={busy}
+        onPress={onAccept}
+        style={styles.accept}
+      />
     </View>
   );
 }
@@ -51,22 +53,5 @@ const makeStyles = (theme: Theme) =>
     },
     decline: {
       flex: 1,
-      height: theme.sizes.buttonLarge,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.lineStrong,
-      backgroundColor: theme.colors.surface,
-      boxShadow: theme.shadows.card,
-    },
-    declineLabel: {
-      color: theme.colors.ink,
-    },
-    pressed: {
-      opacity: theme.opacity.pressed,
-    },
-    disabled: {
-      opacity: theme.opacity.disabled,
     },
   });

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Photo request · intro (once)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}"><div class="scr full" style="gap:14px;padding-bottom:100px">
+  <div class="bar"><a class="ib" href="Requests.dc.html" aria-label="Back"><i class="i i-back"></i></a></div>
+  <div style="padding:0 4px"><span class="row8" style="gap:12px"><span class="av o">MK</span><span class="dk2">Martin · Trainer</span></span><div class="dl" style="font-size:42px;margin-top:12px">Martin asks for progress photos</div><p class="p" style="margin-top:8px">One set of photos, sent together whenever you're ready. Only you and Martin see them.</p></div>
+  <div style="display:flex;gap:10px"><div style="flex:1;height:96px;border-radius:22px;background:var(--rT);color:var(--rI);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><i class="i i-user" style="width:26px;height:26px"></i><span class="dk2" style="color:var(--rI)">Front</span></div><div style="flex:1;height:96px;border-radius:22px;background:var(--rT);color:var(--rI);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><i class="i i-user" style="width:26px;height:26px"></i><span class="dk2" style="color:var(--rI)">Side</span></div></div>
+  <div class="dr" style="flex-direction:column;align-items:stretch;gap:6px;padding:14px 16px"><span class="dk2">Martin's note</span><span class="t" style="font-weight:500">Front and side, same light as last time. Relaxed, not flexed.</span></div>
+  <div class="dr" style="flex-direction:column;align-items:stretch;gap:0;padding:4px 16px"><div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;"><span class="unit">How often</span><span class="dk2" style="text-align:right">Once</span></div><div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)"><span class="unit">Deadline</span><span class="dk2" style="text-align:right">None, send when ready</span></div><div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)"><span class="unit">Shows with</span><span class="dk2" style="text-align:right"><span class="row8" style="gap:6px"><i class="i i-dumb" style="width:14px;height:14px"></i>Strength block 2</span></span></div></div>
+</div>
+<div class="foot"><a class="pb full soft" href="PhotoRequestDecline.dc.html" style="flex:1;width:auto">Not now</a><a class="pb full" href="PhotoRequestOnce.dc.html" style="flex:2;width:auto"><i class="i i-photo"></i>Add photos</a></div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

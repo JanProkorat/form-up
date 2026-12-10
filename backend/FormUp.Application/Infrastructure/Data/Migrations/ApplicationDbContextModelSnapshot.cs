@@ -1021,9 +1021,10 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("diet_rating");
 
-                    b.Property<int>("DietaryStyle")
-                        .HasColumnType("integer")
-                        .HasColumnName("dietary_style");
+                    b.PrimitiveCollection<int[]>("DietaryPreferences")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("dietary_preferences");
 
                     b.PrimitiveCollection<List<string>>("Dislikes")
                         .IsRequired()
@@ -1036,7 +1037,7 @@ namespace FormUp.Application.Infrastructure.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("fitness_rating");
 
-                    b.Property<int>("GymAccess")
+                    b.Property<int?>("GymAccess")
                         .HasColumnType("integer")
                         .HasColumnName("gym_access");
 

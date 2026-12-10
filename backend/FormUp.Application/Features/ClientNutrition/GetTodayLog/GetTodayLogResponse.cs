@@ -114,6 +114,9 @@ public class TodayOffPlanFoodDto
     /// <summary>UTC time the entry was added.</summary>
     public DateTime LoggedAt { get; set; }
 
+    /// <summary>The plan meal the food is linked to, or null when unlinked (including older entries).</summary>
+    public Guid? MealId { get; set; }
+
     /// <summary>Maps the stored entry to the DTO.</summary>
     public static TodayOffPlanFoodDto FromDocument(OffPlanFoodEntry entry) => new()
     {
@@ -127,6 +130,7 @@ public class TodayOffPlanFoodDto
         Fat = entry.Fat,
         Fiber = entry.Fiber,
         LoggedAt = entry.LoggedAt,
+        MealId = entry.MealId,
     };
 }
 

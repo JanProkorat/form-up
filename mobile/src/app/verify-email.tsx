@@ -2,10 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import { PROFILE_QUERY_KEY, ROLE_CLIENT, fetchProfile } from '@/api/profile';
 import type { Profile } from '@/api/profile';
@@ -18,14 +17,13 @@ import {
   verifyEmail,
 } from '@/api/register';
 import type { VerifiedAccount, VerifyFailure } from '@/api/register';
-import { BackButton } from '@/components/BackButton';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { HeroIcon } from '@/components/HeroIcon';
-import { Input } from '@/components/Input';
+import { AuthField } from '@/components/AuthField';
+import { MixHeader } from '@/components/MixHeader';
 import { Screen } from '@/components/Screen';
+import { StatusHero } from '@/components/StatusHero';
 import { Text } from '@/components/Text';
 import { VerifiedNextSteps } from '@/components/VerifiedNextSteps';
+import { Button, Card } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -120,8 +118,7 @@ async function settle(outcome: VerifyOutcome, queryClient: QueryClient): Promise
 export default function VerifyEmailScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const styles = makeStyles(theme, insets);
+  const styles = makeStyles(theme);
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ token?: string }>();
   const token = typeof params.token === 'string' ? params.token : '';
@@ -165,16 +162,20 @@ export default function VerifyEmailScreen() {
     }
   };
 
+  const screenProps = {
+    gutter: theme.spacing.xl,
+    topGap: theme.spacing.safeAreaGap,
+    bottomInset: theme.spacing.xxxl,
+  };
+
   if (view.step === 'verifying') {
     return (
-      <Screen contentStyle={styles.content}>
+      <Screen {...screenProps}>
         <View style={styles.main}>
-          <View style={styles.hero}>
-            <ActivityIndicator color={theme.colors.ink2} size="large" />
-            <Text variant="title" accessibilityRole="header" style={styles.centered}>
-              {t('verifyLink.verifying')}
-            </Text>
-          </View>
+          <ActivityIndicator color={theme.colors.ink} size="large" />
+          <Text variant="mixH1" accessibilityRole="header" style={styles.centered}>
+            {t('verifyLink.verifying')}
+          </Text>
         </View>
       </Screen>
     );
@@ -189,42 +190,39 @@ export default function VerifyEmailScreen() {
     };
 
     return (
-      <Screen contentStyle={styles.content}>
+      <Screen {...screenProps}>
         <View style={styles.main}>
-          <View style={styles.hero}>
-            <HeroIcon symbol="checkmark" tone="success" />
-            <Text variant="title" accessibilityRole="header" style={styles.centered}>
-              {t('verified.title')}
-            </Text>
-            <Text variant="body" color="ink2" style={styles.centered}>
-              {name ? t('verified.welcome', { name }) : t('verified.welcomeAnonymous')}
-            </Text>
-          </View>
+          <StatusHero
+            symbol="checkmark"
+            tone="done"
+            title={t('verified.title')}
+            body={name ? t('verified.welcome', { name }) : t('verified.welcomeAnonymous')}
+          />
           {account.roles.includes(ROLE_CLIENT) ? <VerifiedNextSteps /> : null}
         </View>
-        <Button label={t('verifyLink.signIn')} onPress={() => void goToSignIn()} />
+        <Button label={t('verifyLink.signIn')} size="full" onPress={() => void goToSignIn()} />
       </Screen>
     );
   }
 
   if (view.step === 'profileError') {
     return (
-      <Screen scroll contentStyle={styles.scrollContent}>
-        <View style={styles.topBar}>
-          <BackButton label={t('checkEmail.backSignOut')} onPress={leave} />
-        </View>
+      <Screen scroll contentStyle={styles.scrollContent} {...screenProps}>
+        <MixHeader
+          title={t('verifyLink.header')}
+          backLabel={t('checkEmail.backSignOut')}
+          onBack={leave}
+          offlineBanner={false}
+        />
         <View style={styles.main}>
-          <View style={styles.hero}>
-            <HeroIcon symbol="checkmark" tone="success" />
-            <Text variant="title" accessibilityRole="header" style={styles.centered}>
-              {t('verifyLink.profileError.title')}
-            </Text>
-            <Text variant="body" color="ink2" style={styles.centered}>
-              {t('verifyLink.profileError.body')}
-            </Text>
-          </View>
+          <StatusHero
+            symbol="checkmark"
+            tone="done"
+            title={t('verifyLink.profileError.title')}
+            body={t('verifyLink.profileError.body')}
+          />
         </View>
-        <Button label={t('verifyLink.profileError.retry')} onPress={retryProfile} />
+        <Button label={t('verifyLink.profileError.retry')} size="full" onPress={retryProfile} />
       </Screen>
     );
   }
@@ -233,36 +231,17 @@ export default function VerifyEmailScreen() {
   const backLabel = signedIn ? t('checkEmail.backSignOut') : t('verifyLink.backToSignIn');
 
   return (
-    <Screen scroll contentStyle={styles.scrollContent}>
-      <View style={styles.topBar}>
-        <BackButton label={backLabel} onPress={leave} />
-      </View>
+    <Screen scroll contentStyle={styles.scrollContent} {...screenProps}>
+      <MixHeader title={t('verifyLink.header')} backLabel={backLabel} onBack={leave} offlineBanner={false} />
       <View style={styles.main}>
-        <View style={styles.hero}>
-          <HeroIcon symbol="xmark" tone="error" />
-          {failure === 'invalid' || failure === 'expired' ? (
-            <>
-              <Text variant="title" accessibilityRole="header" style={styles.centered}>
-                {t(`verifyLink.${failure}.title`)}
-              </Text>
-              <Text variant="body" color="ink2" style={styles.centered}>
-                {t(`verifyLink.${failure}.body`)}
-              </Text>
-            </>
-          ) : (
-            <>
-              <Text variant="title" accessibilityRole="header" style={styles.centered}>
-                {t('verifyLink.failed.title')}
-              </Text>
-              <Text variant="body" color="ink2" style={styles.centered}>
-                {t(`verifyLink.failed.${failure}`)}
-              </Text>
-            </>
-          )}
-        </View>
+        <StatusHero
+          symbol="xmark"
+          title={t(failure === 'invalid' || failure === 'expired' ? `verifyLink.${failure}.title` : 'verifyLink.failed.title')}
+          body={t(failure === 'invalid' || failure === 'expired' ? `verifyLink.${failure}.body` : `verifyLink.failed.${failure}`)}
+        />
         {isRetryable(failure) ? null : <ResendPanel signedIn={signedIn} />}
       </View>
-      {isRetryable(failure) ? <Button label={t('verifyLink.retry')} onPress={retry} /> : null}
+      {isRetryable(failure) ? <Button label={t('verifyLink.retry')} size="full" onPress={retry} /> : null}
     </Screen>
   );
 }
@@ -271,7 +250,7 @@ export default function VerifyEmailScreen() {
 function ResendPanel({ signedIn }: { signedIn: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const styles = makeStyles(theme, null);
+  const styles = makeStyles(theme);
   const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -311,9 +290,9 @@ function ResendPanel({ signedIn }: { signedIn: boolean }) {
   const resendBlocked = limitReached || resend.isPending || secondsLeft > 0 || emailMissing;
 
   return (
-    <Card style={styles.help}>
+    <Card padded style={styles.help}>
       {signedIn ? null : (
-        <Input
+        <AuthField
           label={t('verifyLink.emailLabel')}
           placeholder={t('verifyLink.emailPlaceholder')}
           value={email}
@@ -332,76 +311,56 @@ function ResendPanel({ signedIn }: { signedIn: boolean }) {
           }}
         />
       )}
-      <View style={styles.resendRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: resendBlocked }}
-          disabled={resendBlocked}
-          hitSlop={theme.spacing.xs}
-          onPress={() => resend.mutate()}
-        >
-          <Text variant="labelStrong" color="muted" style={resendBlocked && styles.dimmed}>
-            {t('verifyLink.resend')}
-          </Text>
-        </Pressable>
-        {secondsLeft > 0 && !limitReached ? (
-          <Text variant="label" color="muted">
-            {t('verifyLink.resendIn', { time: formatCountdown(secondsLeft) })}
-          </Text>
-        ) : null}
-      </View>
+      <Button
+        label={
+          secondsLeft > 0 && !limitReached
+            ? t('verifyLink.resendCountdown', { time: formatCountdown(secondsLeft) })
+            : t('verifyLink.resend')
+        }
+        size="full"
+        disabled={resendBlocked}
+        onPress={() => resend.mutate()}
+      />
       {errorKey ? (
-        <Text variant="label" color="error" accessibilityRole="alert">
+        <Text variant="mixSub" color="redI" accessibilityRole="alert">
           {t(`verifyLink.errors.${errorKey}`)}
         </Text>
       ) : resent && secondsLeft > 0 ? (
-        <Text variant="label" color="success" accessibilityRole="alert">
-          {signedIn ? t('verifyLink.resent') : t('verifyLink.resentAnonymous')}
-        </Text>
+        <View style={styles.status} accessibilityRole="alert">
+          <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.mu} size={theme.sizes.mixStatusDotGlyph} />
+          <Text variant="mixSub" color="mu" style={styles.statusText}>
+            {signedIn ? t('verifyLink.resent') : t('verifyLink.resentAnonymous')}
+          </Text>
+        </View>
       ) : null}
     </Card>
   );
 }
 
-const makeStyles = (theme: Theme, insets: EdgeInsets | null) =>
+const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    content: {
-      flex: 1,
-      paddingTop: (insets?.top ?? 0) + theme.spacing.safeAreaGap,
-      paddingBottom: theme.sizes.authBottom,
-    },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: (insets?.top ?? 0) + theme.spacing.safeAreaGap,
-      paddingBottom: theme.sizes.authBottom,
-    },
-    topBar: {
-      paddingTop: theme.spacing.xs,
-      paddingBottom: theme.spacing.xs,
     },
     main: {
       flex: 1,
       justifyContent: 'center',
-      gap: theme.spacing.huge,
-    },
-    hero: {
-      alignItems: 'center',
-      gap: theme.spacing.lg,
+      alignItems: 'stretch',
+      gap: theme.spacing.xxxl,
     },
     centered: {
       textAlign: 'center',
     },
     help: {
       gap: theme.spacing.md,
-      paddingVertical: theme.spacing.lg,
-      paddingHorizontal: theme.spacing.xl,
+      borderRadius: theme.radii.mixHero,
     },
-    resendRow: {
+    status: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.xs,
     },
-    dimmed: {
-      opacity: theme.opacity.dimmed,
+    statusText: {
+      flex: 1,
     },
   });

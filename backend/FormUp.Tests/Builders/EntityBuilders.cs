@@ -852,7 +852,7 @@ public class ClientOnboardingDataBuilder
         PreferredActivities = "strength,cardio",
         Injuries = "none",
         MealsPerDay = MealsPerDay.FourToFive,
-        DietaryStyle = DietaryStyle.Standard,
+        DietaryPreferences = [],
         Allergies = "none",
         DietRating = 3,
         PlanExperience = PlanExperience.TriedFailed,

@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import type { ClientOwnPlanItem, GetClientPlanSummaryResponse } from '@/api/generated';
@@ -25,7 +26,7 @@ type PlanRowProps = {
   onPress?: () => void;
 };
 
-/** One plan in the Plans card: kind bar, name, status pill, coach and period, and progress. */
+/** One plan in the Journey list (board `.tli`): round area icon, plan name, a status word and a chevron when it opens. */
 export function PlanRow({ plan, now, summary, onPress }: PlanRowProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -33,10 +34,7 @@ export function PlanRow({ plan, now, summary, onPress }: PlanRowProps) {
   const styles = makeStyles(theme);
   const kind = planKind(plan);
   const active = isActivePlan(plan);
-  const tone =
-    kind === 'training'
-      ? { bar: theme.colors.training, soft: theme.colors.trainingSoft, ink: theme.colors.trainingInk }
-      : { bar: theme.colors.nutrition, soft: theme.colors.nutritionSoft, ink: theme.colors.nutritionInk };
+  const fill = kind === 'training' ? theme.colors.training : theme.colors.nutrition;
 
   const window = planWindow(plan, now, active);
   const coachFirstName = plan.professionalName?.trim().split(/\s+/)[0];
@@ -62,44 +60,37 @@ export function PlanRow({ plan, now, summary, onPress }: PlanRowProps) {
     : changeLabel(t, language, summary?.weightStartKg, summary?.weightEndKg, 'kg');
   if (weightChange !== EMPTY_VALUE) progress.push(weightChange);
 
-  const fill =
-    active && plan.currentWeek !== undefined && plan.totalWeeks
-      ? Math.min(1, Math.max(0, plan.currentWeek / plan.totalWeeks))
-      : null;
-
-  const statusLabel = active ? t('journey.status.active') : t('journey.status.completed');
+  const statusLabel = active ? t('mixProfile.journey.now') : t('mixProfile.journey.summary');
+  const detail = [meta, progress.join(' · ')].filter(Boolean).join(' · ');
   const content = (
     <>
-      <View style={[styles.bar, { backgroundColor: tone.bar }]} />
-      <View style={styles.body}>
-        <View style={styles.head}>
-          <View style={styles.titles}>
-            <Text variant="subtitle" numberOfLines={2}>
-              {plan.planName}
-            </Text>
-            {meta ? (
-              <Text variant="bodySmall" color="muted" numberOfLines={1}>
-                {meta}
-              </Text>
-            ) : null}
-          </View>
-          <View style={[styles.pill, { backgroundColor: active ? tone.soft : theme.colors.tabSelected }]}>
-            <Text variant="chipSmall" style={{ color: active ? tone.ink : theme.colors.ink2 }}>
-              {statusLabel}
-            </Text>
-          </View>
-        </View>
-        {progress.length > 0 ? <Text variant="body">{progress.join(' · ')}</Text> : null}
-        {fill !== null ? (
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${fill * 100}%`, backgroundColor: tone.bar }]} />
-          </View>
+      <View style={[styles.disc, { backgroundColor: fill }]}>
+        <SymbolView
+          name={kind === 'training' ? 'dumbbell.fill' : 'fork.knife'}
+          tintColor={kind === 'training' ? theme.colors.onTraining : theme.colors.onNutrition}
+          size={theme.sizes.mixIconTileGlyph + theme.spacing.xxs}
+        />
+      </View>
+      <View style={styles.titles}>
+        <Text variant="mixDlSmall" numberOfLines={2}>
+          {plan.planName}
+        </Text>
+        {detail ? (
+          <Text variant="mixSub" color="mu" numberOfLines={2}>
+            {detail}
+          </Text>
         ) : null}
       </View>
+      <Text variant="mixSectionLabel" color="mu" style={styles.status}>
+        {statusLabel}
+      </Text>
+      {onPress ? (
+        <SymbolView name="chevron.right" weight="medium" tintColor={theme.colors.mu} size={theme.sizes.mixChevron} />
+      ) : null}
     </>
   );
 
-  const label = [plan.planName, statusLabel, meta, progress.join(', ')].filter(Boolean).join(', ');
+  const label = [plan.planName, statusLabel, detail].filter(Boolean).join(', ');
 
   if (!onPress) {
     return (
@@ -109,7 +100,12 @@ export function PlanRow({ plan, now, summary, onPress }: PlanRowProps) {
     );
   }
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.row}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       {content}
     </Pressable>
   );
@@ -119,42 +115,27 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     row: {
       flexDirection: 'row',
-      alignItems: 'stretch',
-      gap: theme.spacing.md,
-      paddingVertical: theme.spacing.lg,
+      alignItems: 'center',
+      gap: theme.spacing.lg,
+      minHeight: theme.sizes.mixRow,
+      paddingVertical: theme.spacing.xs,
     },
-    bar: {
-      width: theme.sizes.progressBar,
+    pressed: {
+      opacity: theme.opacity.pressedRow,
+    },
+    disc: {
+      width: theme.sizes.mixButton,
+      height: theme.sizes.mixButton,
       borderRadius: theme.radii.pill,
-    },
-    body: {
-      flex: 1,
-      minWidth: 0,
-      gap: theme.spacing.xs,
-    },
-    head: {
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      gap: theme.spacing.md,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     titles: {
       flex: 1,
       minWidth: 0,
-      gap: theme.spacing.xxs,
+      gap: theme.spacing.hair,
     },
-    pill: {
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.xxs,
-      borderRadius: theme.radii.pill,
-    },
-    track: {
-      height: theme.sizes.progressBar,
-      borderRadius: theme.radii.pill,
-      backgroundColor: theme.colors.lineStrong,
-      overflow: 'hidden',
-    },
-    fill: {
-      height: theme.sizes.progressBar,
-      borderRadius: theme.radii.pill,
+    status: {
+      textTransform: 'uppercase',
     },
   });

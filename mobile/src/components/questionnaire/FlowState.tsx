@@ -1,9 +1,9 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -23,26 +23,23 @@ export function FlowState(props: FlowStateProps) {
 
   return (
     <FlowFrame
-      header={{ onClose: props.onClose }}
+      header={{ onClose: props.onClose, title: props.kind === 'loading' ? t('questionnaireFill.loading') : props.title }}
       contentStyle={styles.content}
       footer={
         props.kind === 'retry' ? (
-          <Button label={t('questionnaireFill.retry')} onPress={props.onRetry} />
+          <Button size="full" label={t('questionnaireFill.retry')} onPress={props.onRetry} />
         ) : props.kind === 'message' ? (
-          <Button label={t('questionnaireFill.close')} onPress={props.onClose} />
+          <Button size="full" label={t('questionnaireFill.close')} onPress={props.onClose} />
         ) : null
       }
     >
       {props.kind === 'loading' ? (
         <View accessibilityRole="progressbar" accessibilityLabel={t('questionnaireFill.loading')}>
-          <ActivityIndicator color={theme.colors.accent} />
+          <ActivityIndicator color={theme.colors.mu} />
         </View>
       ) : (
         <View style={styles.message}>
-          <Text variant="heading" style={styles.centered}>
-            {props.title}
-          </Text>
-          <Text variant="body" color="muted" style={styles.centered}>
+          <Text variant="mixBody" color="mu" style={styles.centered}>
             {props.body}
           </Text>
         </View>

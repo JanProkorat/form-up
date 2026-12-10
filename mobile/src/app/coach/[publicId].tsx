@@ -2,24 +2,24 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getErrorStatus } from '@/api/errors';
-import { coachFullName, coachInitials, primaryRole } from '@/api/professionals';
+import { coachFullName, primaryRole } from '@/api/professionals';
+import { ROLE_NUTRITIONIST } from '@/api/profile';
 import type { CoachRole } from '@/api/professionals';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
+import { MixHeader } from '@/components/MixHeader';
 import { OfflineBanner } from '@/components/OfflineBanner';
-import { BackButton } from '@/components/BackButton';
-import { Button } from '@/components/Button';
-import { CoachAvailability } from '@/components/coach/CoachAvailability';
-import { CoachRoleChip } from '@/components/coach/CoachRoleChip';
 import { PackageCarousel } from '@/components/coach/PackageCarousel';
 import { ProfileCard, ProfileRow, ProfileSection } from '@/components/coach/ProfileSection';
 import { RequestSheet } from '@/components/coach/RequestSheet';
 import { instagramUrl, linkLabel, linkedinUrl, websiteUrl } from '@/components/coach/links';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
+import { Button, Chip, RoundButton } from '@/components/ui';
 import { useCoachProfile } from '@/hooks/useCoachProfile';
 import { useInvites } from '@/hooks/useInvites';
 import { usePaymentsEnabled } from '@/hooks/usePaymentsEnabled';
@@ -65,28 +65,22 @@ export default function CoachProfileScreen() {
   }
 
   if (query.isPending || query.data === undefined) {
+    const notFound = getErrorStatus(query.error) === 404;
     return (
       <Screen>
-        <View style={styles.stateBack}>
-          <BackButton label={t('onboarding.back')} onPress={back} />
-        </View>
-        <OfflineBanner />
+        <MixHeader title={t('coachProfile.title')} backLabel={t('onboarding.back')} onBack={back} />
         <View style={styles.state}>
           {query.isPending ? (
-            <ActivityIndicator color={theme.colors.accent} />
+            <ActivityIndicator color={theme.colors.mu} />
           ) : (
             <>
-              <Text variant="heading" accessibilityRole="header" style={styles.centered}>
-                {getErrorStatus(query.error) === 404
-                  ? t('coachProfile.notFound.title')
-                  : t('coachProfile.error.title')}
+              <Text variant="mixRowTitle" accessibilityRole="header" style={styles.centered}>
+                {notFound ? t('coachProfile.notFound.title') : t('coachProfile.error.title')}
               </Text>
-              <Text variant="body" color="muted" style={styles.centered}>
-                {getErrorStatus(query.error) === 404
-                  ? t('coachProfile.notFound.body')
-                  : t('coachProfile.error.body')}
+              <Text variant="mixBody" color="mu" style={styles.centered}>
+                {notFound ? t('coachProfile.notFound.body') : t('coachProfile.error.body')}
               </Text>
-              {getErrorStatus(query.error) === 404 ? null : (
+              {notFound ? null : (
                 <Button label={t('coachProfile.retry')} onPress={() => void query.refetch()} />
               )}
             </>
@@ -98,11 +92,17 @@ export default function CoachProfileScreen() {
 
   const coach = query.data;
   const role: CoachRole | undefined = primaryRole(coach.roles);
+  const nutritionOnly = role === ROLE_NUTRITIONIST;
   const firstName = coach.firstName ?? '';
-  const where = [coach.city, coach.online ? t('coachProfile.alsoOnline') : undefined]
+  const accepting = coach.acceptNewClients ?? false;
+  const meta = [
+    role ? t(`coachSearch.roles.${role}`) : undefined,
+    coach.city,
+    coach.online ? t('coachProfile.alsoOnline') : undefined,
+    accepting ? t('coachSearch.open') : t('coachSearch.waitlist'),
+  ]
     .filter(Boolean)
     .join(' · ');
-  const accepting = coach.acceptNewClients ?? false;
   // The invite this coach sent, while it is still open: the profile then leads back to it.
   const openInvite = invites.data?.find(
     (invite) => invite.coachPublicId?.toLowerCase() === publicId.toLowerCase(),
@@ -132,6 +132,7 @@ export default function CoachProfileScreen() {
   const email = coach.contactEmail?.trim();
   const phone = coach.contactPhone?.trim();
   const showFooter = !coach.isLinked;
+  const specializations = coach.specializations ?? [];
 
   return (
     <View style={styles.root}>
@@ -140,41 +141,44 @@ export default function CoachProfileScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        <View style={styles.hero}>
+        <View style={[styles.hero, { backgroundColor: nutritionOnly ? theme.colors.gT : theme.colors.oT }]}>
           {coach.avatarBlobUrl ? (
             <Image source={{ uri: coach.avatarBlobUrl }} style={styles.heroImage} contentFit="cover" />
           ) : (
-            <Text variant="display" style={styles.heroInitials}>
-              {coachInitials(coach)}
-            </Text>
+            <SymbolView
+              name="person"
+              weight="medium"
+              tintColor={nutritionOnly ? theme.colors.nutrition : theme.colors.training}
+              size={theme.sizes.heroIcon}
+            />
           )}
-          <View style={[styles.back, { top: insets.top + theme.spacing.safeAreaGap, left: insets.left + theme.spacing.xxl }]}>
-            <BackButton label={t('onboarding.back')} onPress={back} />
+          <View style={[styles.back, { top: insets.top + theme.spacing.headerTop, left: insets.left + theme.spacing.xxl }]}>
+            <RoundButton icon="chevron.left" label={t('onboarding.back')} onPress={back} />
           </View>
         </View>
         <View style={styles.sheet}>
-          <View style={styles.nameRow}>
-            <Text variant="title" accessibilityRole="header" style={styles.name}>
-              {coachFullName(coach)}
+          <View style={styles.roleRow}>
+            <View style={[styles.disc, { backgroundColor: nutritionOnly ? theme.colors.nutrition : theme.colors.training }]}>
+              <SymbolView
+                name={nutritionOnly ? 'fork.knife' : 'dumbbell'}
+                weight="medium"
+                tintColor={nutritionOnly ? theme.colors.onNutrition : theme.colors.onTraining}
+                size={theme.sizes.coachGlyph}
+              />
+            </View>
+            <Text variant="mixSectionLabel" color="mu" numberOfLines={2} style={styles.meta}>
+              {meta}
             </Text>
-            {role ? <CoachRoleChip role={role} /> : null}
           </View>
+          <Text variant="mixH1" accessibilityRole="header">
+            {coachFullName(coach)}
+          </Text>
           <OfflineBanner />
-          <View style={styles.meta}>
-            {where ? (
-              <Text variant="body" color="muted">
-                {where}
-              </Text>
-            ) : null}
-            <CoachAvailability acceptsNewClients={accepting} />
-          </View>
-          {coach.bio ? <Text variant="bodyLarge">{coach.bio}</Text> : null}
-          {(coach.specializations ?? []).length > 0 ? (
+          {coach.bio ? <Text variant="mixBody">{coach.bio}</Text> : null}
+          {specializations.length > 0 ? (
             <View style={styles.pills}>
-              {(coach.specializations ?? []).map((value) => (
-                <View key={value} style={styles.pill}>
-                  <Text variant="body">{value}</Text>
-                </View>
+              {specializations.map((value) => (
+                <Chip key={value} label={value} size="small" />
               ))}
             </View>
           ) : null}
@@ -210,9 +214,7 @@ export default function CoachProfileScreen() {
             <ProfileSection label={t('coachProfile.languages')}>
               <View style={styles.pills}>
                 {languages.map((language) => (
-                  <View key={language} style={styles.pill}>
-                    <Text variant="body">{language}</Text>
-                  </View>
+                  <Chip key={language} label={language} size="small" />
                 ))}
               </View>
             </ProfileSection>
@@ -227,7 +229,6 @@ export default function CoachProfileScreen() {
                     symbol={link.symbol}
                     title={t(`coachProfile.link.${link.kind}`)}
                     subtitle={link.url ? linkLabel(link.url, link.kind) : undefined}
-                    chevron
                     onPress={() => (link.url ? open(link.url) : undefined)}
                   />
                 ))}
@@ -263,9 +264,9 @@ export default function CoachProfileScreen() {
       {showFooter ? (
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, theme.spacing.xl) }]}>
           {openInvite ? (
-            <Button label={t('coachProfile.backToInvite')} onPress={backToInvite} />
+            <Button label={t('coachProfile.backToInvite')} size="full" onPress={backToInvite} />
           ) : (
-            <Button label={requestLabel} disabled={requestDisabled} onPress={() => setSheetOpen(true)} />
+            <Button label={requestLabel} size="full" disabled={requestDisabled} onPress={() => setSheetOpen(true)} />
           )}
         </View>
       ) : null}
@@ -290,7 +291,7 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
       flex: 1,
-      backgroundColor: theme.colors.ground,
+      backgroundColor: theme.colors.bg,
     },
     scroll: {
       flexGrow: 1,
@@ -299,7 +300,6 @@ const makeStyles = (theme: Theme) =>
       height: theme.sizes.coachHero,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.avatar,
     },
     heroImage: {
       position: 'absolute',
@@ -308,58 +308,42 @@ const makeStyles = (theme: Theme) =>
       bottom: 0,
       left: 0,
     },
-    heroInitials: {
-      color: theme.colors.onAvatar,
-    },
     back: {
       position: 'absolute',
     },
     sheet: {
       gap: theme.spacing.xl,
-      marginTop: -theme.radii.xxl,
+      marginTop: -theme.radii.mixSheet,
       padding: theme.spacing.xxl,
       paddingBottom: theme.spacing.huge,
-      borderTopLeftRadius: theme.radii.xxl,
-      borderTopRightRadius: theme.radii.xxl,
-      backgroundColor: theme.colors.ground,
+      borderTopLeftRadius: theme.radii.mixSheet,
+      borderTopRightRadius: theme.radii.mixSheet,
+      backgroundColor: theme.colors.bg,
     },
-    nameRow: {
+    roleRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,
     },
-    name: {
-      flexShrink: 1,
+    disc: {
+      width: theme.sizes.backButton + theme.spacing.xxs,
+      height: theme.sizes.backButton + theme.spacing.xxs,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     meta: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      columnGap: theme.spacing.lg,
-      rowGap: theme.spacing.xxs,
-      marginTop: -theme.spacing.md,
+      flex: 1,
     },
     pills: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: theme.spacing.sm,
     },
-    pill: {
-      height: theme.sizes.chip,
-      justifyContent: 'center',
-      paddingHorizontal: theme.spacing.lg,
-      borderRadius: theme.radii.pill,
-      borderWidth: theme.sizes.border,
-      borderColor: theme.colors.lineStrong,
-    },
     footer: {
       paddingHorizontal: theme.spacing.xxl,
       paddingTop: theme.spacing.md,
-      backgroundColor: theme.colors.ground,
-    },
-    stateBack: {
-      alignItems: 'flex-start',
-      paddingTop: theme.spacing.safeAreaGap,
+      backgroundColor: theme.colors.bg,
     },
     state: {
       flex: 1,

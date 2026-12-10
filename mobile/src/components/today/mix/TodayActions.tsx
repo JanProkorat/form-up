@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { useTranslation } from 'react-i18next';
+
+import { AddMeasurementSheet } from '@/components/measurements/AddMeasurementSheet';
+import { Card, ListRow, Sheet } from '@/components/ui';
+import { useMeasurementHistory } from '@/hooks/useMeasurementHistory';
+import { useUnreadCount } from '@/hooks/useNotifications';
+import { useTheme } from '@/theme';
+import type { Theme } from '@/theme';
+
+/** Wait for the quick-add sheet to slide out before the next sheet opens. */
+const SHEET_HANDOVER_MS = 300;
+
+/** The quick-add and bell buttons at the right of the Today title, and the sheets they open. */
+export function TodayActions() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const styles = makeStyles(theme);
+  const router = useRouter();
+  const unread = useUnreadCount();
+  const { data: entries } = useMeasurementHistory();
+  const [addOpen, setAddOpen] = useState(false);
+  const [weightOpen, setWeightOpen] = useState(false);
+
+  const openWeight = () => {
+    setAddOpen(false);
+    setTimeout(() => setWeightOpen(true), SHEET_HANDOVER_MS);
+  };
+  const openPhotos = () => {
+    setAddOpen(false);
+    router.push('/profile/photos');
+  };
+
+  return (
+    <View style={styles.actions}>
+      <RoundButton label={t('todayMix.add.open')} onPress={() => setAddOpen(true)}>
+        <SymbolView name="plus" weight="medium" tintColor={theme.colors.ink} size={theme.sizes.bellGlyph} />
+      </RoundButton>
+      <RoundButton
+        label={unread > 0 ? t('today.notificationsUnread', { count: unread }) : t('today.notifications')}
+        onPress={() => router.push('/notifications')}
+      >
+        <SymbolView name="bell" weight="medium" tintColor={theme.colors.ink} size={theme.sizes.bellGlyph} />
+        {unread > 0 ? <View style={styles.dot} /> : null}
+      </RoundButton>
+      <Sheet visible={addOpen} title={t('todayMix.add.title')} onClose={() => setAddOpen(false)}>
+        <Card>
+          <ListRow title={t('today.own.logWeight')} icon="scalemass" iconTone="brand" onPress={openWeight} />
+          <ListRow title={t('today.own.addPhoto')} icon="camera" iconTone="brand" divider onPress={openPhotos} />
+        </Card>
+      </Sheet>
+      <AddMeasurementSheet visible={weightOpen} entries={entries ?? []} onClose={() => setWeightOpen(false)} />
+    </View>
+  );
+}
+
+type RoundButtonProps = { label: string; onPress: () => void; children: ReactNode };
+
+function RoundButton({ label, onPress, children }: RoundButtonProps) {
+  const theme = useTheme();
+  const styles = makeStyles(theme);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.round, pressed && styles.pressed]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+const makeStyles = (theme: Theme) =>
+  StyleSheet.create({
+    actions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+    },
+    round: {
+      width: theme.sizes.bellButton,
+      height: theme.sizes.bellButton,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: theme.sizes.border,
+      borderColor: theme.colors.line,
+      backgroundColor: theme.colors.sf,
+    },
+    pressed: {
+      opacity: theme.opacity.pressed,
+    },
+    dot: {
+      position: 'absolute',
+      top: theme.spacing.xs,
+      right: theme.spacing.xs,
+      width: theme.sizes.bellDot,
+      height: theme.sizes.bellDot,
+      borderRadius: theme.radii.pill,
+      backgroundColor: theme.colors.red,
+    },
+  });

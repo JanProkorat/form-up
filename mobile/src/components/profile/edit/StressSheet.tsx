@@ -3,11 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { LIMITS } from '@/api/onboarding';
-import { Button } from '@/components/Button';
 import { FieldLabel } from '@/components/onboarding/FieldLabel';
 import { RatingEnds } from '@/components/onboarding/RatingEnds';
 import { RatingScale } from '@/components/onboarding/RatingScale';
 import { SheetCancel, SheetFrame } from '@/components/profile/edit/SheetFrame';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -35,7 +35,7 @@ function OpenSheet({ title, value, onSave, onClose }: Omit<StressSheetProps, 'vi
   const [draft, setDraft] = useState(value);
 
   return (
-    <SheetFrame visible title={title} onClose={onClose} action={<SheetCancel onPress={onClose} />}>
+    <SheetFrame visible title={title} dismissOnBackdrop onClose={onClose} action={<SheetCancel onPress={onClose} />}>
       <View>
         <FieldLabel
           label={t('onboarding.lifestyle.stress')}
@@ -56,6 +56,7 @@ function OpenSheet({ title, value, onSave, onClose }: Omit<StressSheetProps, 'vi
         />
       </View>
       <Button
+        size="full"
         label={t('onboarding.sheet.done')}
         disabled={draft === null}
         onPress={() => {

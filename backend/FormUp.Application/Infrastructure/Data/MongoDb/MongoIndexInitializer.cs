@@ -92,6 +92,11 @@ public class MongoIndexInitializer : IHostedService
             Builders<Food>.IndexKeys.Ascending(f => f.NutritionistId),
             new CreateIndexOptions { Name = "idx_food_nutritionistId", Sparse = true });
 
+        // Index on clientId for a client's own foods
+        var clientIndex = new CreateIndexModel<Food>(
+            Builders<Food>.IndexKeys.Ascending(f => f.ClientId),
+            new CreateIndexOptions { Name = "idx_food_clientId", Sparse = true });
+
         // One-time cleanup after the barcode feature was removed: drop the
         // legacy unique sparse index and strip any `barcode` field still
         // lingering on existing documents. Safe to run on every startup —
@@ -111,7 +116,7 @@ public class MongoIndexInitializer : IHostedService
         }
 
         await indexes.CreateManyAsync(
-            [textIndex, externalIdIndex, nutritionistIndex],
+            [textIndex, externalIdIndex, nutritionistIndex, clientIndex],
             ct);
     }
 

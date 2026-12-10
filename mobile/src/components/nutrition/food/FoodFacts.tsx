@@ -2,82 +2,66 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FoodSummary } from '@/api/generated';
-import { Chip } from '@/components/Chip';
-import { DetailCard } from '@/components/nutrition/meal/DetailCard';
-import { formatWhole } from '@/components/nutrition/meal/format';
 import { Text } from '@/components/Text';
-import { servingUnitLabel } from '@/components/nutrition/food/servingUnit';
+import { AllergenTag, DietTag } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 type FoodFactsProps = { food: FoodSummary };
 
-/** Diets the food suits, its allergens and its usual serving. */
+/** Diets the food suits as tags, then its allergens on one line. */
 export function FoodFacts({ food }: FoodFactsProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const diets = food.dietaryPreferences ?? [];
   const allergens = food.allergens ?? [];
-  const [serving] = food.commonServings ?? [];
-  const servingGrams = serving?.weightGrams;
 
   return (
-    <DetailCard>
-      <View style={styles.content}>
-        {diets.length > 0 ? (
-          <View style={styles.block}>
-            <Text variant="body" color="muted">
-              {t('nutritionFood.suits')}
-            </Text>
-            <View style={styles.chips}>
-              {diets.map((diet) => (
-                <Chip key={diet} variant="nutrition" label={t(`nutritionFood.diets.${diet}`)} />
-              ))}
-            </View>
-          </View>
-        ) : null}
-        <View style={styles.block}>
-          <Text variant="body" color="muted">
-            {t('nutritionFood.allergens')}
-          </Text>
-          <Text variant="bodyLarge">
-            {allergens.length > 0
-              ? allergens.map((allergen) => t(`nutritionFood.allergenNames.${allergen}`)).join(', ')
-              : t('nutritionFood.noAllergens')}
-          </Text>
+    <View style={styles.root}>
+      {diets.length > 0 ? (
+        <View style={styles.tags}>
+          {diets.map((diet) => (
+            <DietTag key={diet} value={diet} />
+          ))}
         </View>
-        {servingGrams ? (
-          <View style={styles.block}>
-            <Text variant="body" color="muted">
-              {t('nutritionFood.serving')}
-            </Text>
-            <Text variant="bodyLarge">
-              {t('nutritionFood.servingValue', {
-                label: serving?.label
-                  ? servingUnitLabel(t, serving.label)
-                  : t('nutritionFood.portion'),
-                value: formatWhole(i18n.language, servingGrams),
-              })}
-            </Text>
+      ) : null}
+      <View style={styles.allergens}>
+        <Text variant="mixSectionLabel" color="mu">
+          {t('nutritionFood.allergens')}
+        </Text>
+        {allergens.length > 0 ? (
+          <View style={[styles.tags, styles.grow]}>
+            {allergens.map((allergen) => (
+              <AllergenTag key={allergen} value={allergen} />
+            ))}
           </View>
-        ) : null}
+        ) : (
+          <Text variant="mixBody">{t('nutritionFood.noAllergens')}</Text>
+        )}
       </View>
-    </DetailCard>
+    </View>
   );
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    content: {
-      gap: theme.spacing.xl,
+    root: {
+      gap: theme.spacing.md,
     },
-    block: {
-      gap: theme.spacing.xs,
-    },
-    chips: {
+    tags: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: theme.spacing.xs,
+    },
+    allergens: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+      paddingHorizontal: theme.spacing.xxs,
+    },
+    grow: {
+      flex: 1,
     },
   });

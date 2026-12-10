@@ -79,6 +79,8 @@ public class StatusCodeContractTests(FitnessApiFactory factory)
     [InlineData("get", "/admin/overview/attention", "200,401,403", true, Absent)]
     [InlineData("post", "/client/questionnaire/response/{responsePublicId}/file-upload-url", "200,400,401,403,404,409", true, Body)]
     [InlineData("post", "/client/photos", "201,400,401,403,404,409", true, Body)]
+    [InlineData("post", "/client/nutrition/foods", "200,400,401,403", true, Body)]
+    [InlineData("post", "/client/training/logs", "201,401,403,404", true, Absent)]
     [InlineData("get", "/trainer/training-tags", "200,401,403", true, Absent)]
     [InlineData("post", "/trainer/training-tags", "201,400,401,403,409", true, Body)]
     [InlineData("put", "/trainer/training-tags/{tagId}", "200,400,401,403,404,409", true, Body)]

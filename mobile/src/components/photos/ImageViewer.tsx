@@ -144,7 +144,7 @@ function ViewerBody({
         importantForAccessibility={immersive ? 'no-hide-descendants' : 'auto'}
         style={[StyleSheet.absoluteFill, { opacity: chrome }]}
       >
-        <View pointerEvents="box-none" style={[styles.topBar, { top: insets.top + theme.spacing.xs }]}>
+        <View pointerEvents="box-none" style={[styles.topBar, { top: insets.top + theme.spacing.headerTop }]}>
           <GlassButton label={closeLabel} onPress={onClose}>
             <SymbolView name="xmark" tintColor={theme.colors.ink} size={theme.sizes.backIcon} />
           </GlassButton>

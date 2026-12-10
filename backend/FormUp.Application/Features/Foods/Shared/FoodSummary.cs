@@ -145,7 +145,7 @@ public class FoodSummary
         IsOwnedByCurrentUser = currentUserId.HasValue
             && food.NutritionistId.HasValue
             && food.NutritionistId.Value == currentUserId.Value,
-        IsSystem = food.NutritionistId is null,
+        IsSystem = food.NutritionistId is null && food.Visibility != FoodVisibility.ClientOwned,
         IsHiddenByCurrentUser = currentUserId.HasValue && food.HiddenByNutritionistIds.Contains(currentUserId.Value),
         Allergens = FoodEnumListMapping.ParseStoredNames<Allergen>(food.Allergens),
         DietaryPreferences = FoodEnumListMapping.ParseStoredNames<DietaryPreference>(food.DietaryPreferences),

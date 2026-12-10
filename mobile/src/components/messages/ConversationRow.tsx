@@ -1,165 +1,137 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 
 import type { Conversation } from '@/api/conversations';
+import { ChatEventType } from '@/api/generated';
 import { Text } from '@/components/Text';
+import { Card } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
 import { MessageAvatar } from './MessageAvatar';
-import { RolePill } from './RolePill';
-import { cooperationLabel, listTime, readOnlyLine } from './format';
+import { cooperationLabel, hasPendingInvite, listTime, readOnlyLine } from './format';
 
 type ConversationRowProps = {
   conversation: Conversation;
   onPress: () => void;
 };
 
+/** Event types that have a `messages.eventPreview.*` key; others (e.g. ProposalSent) show the server text. */
+const EVENT_PREVIEW_TYPES: ReadonlySet<ChatEventType> = new Set([
+  ChatEventType.Invited,
+  ChatEventType.Requested,
+  ChatEventType.Accepted,
+  ChatEventType.Declined,
+  ChatEventType.Withdrawn,
+]);
+
 function previewText(t: ReturnType<typeof useTranslation>['t'], conversation: Conversation): string {
-  const text = conversation.lastMessage?.trim() ?? '';
+  const eventType = conversation.lastMessageEventType;
+  // Server event text is written for the coach, so a known event type uses the localized client wording.
+  const eventPreview =
+    eventType && EVENT_PREVIEW_TYPES.has(eventType) ? t(`messages.eventPreview.${eventType}`) : '';
+  const text = eventPreview || (conversation.lastMessage?.trim() ?? '');
   const body =
     text ||
-    (conversation.lastMessageHasImage
-      ? t('messages.photo')
-      : conversation.lastMessageEventType
-        ? t(`messages.eventPreview.${conversation.lastMessageEventType}`)
-        : '');
+    (conversation.lastMessageHasImage ? t('messages.photo') : '');
   return conversation.lastMessageIsOwn && body ? t('messages.you', { text: body }) : body;
 }
 
-/** One conversation in the Messages list; an active coach shows the unread style, a past coach is read only. */
+/** One conversation card of the Messages list; an active coach shows the unread style, a past coach is read only. */
 export function ConversationRow({ conversation, onPress }: ConversationRowProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const name = conversation.participant?.name ?? '';
+  const roles = conversation.participant?.roles;
   const unread = conversation.unreadCount ?? 0;
   const isUnread = unread > 0;
+  // A past coach's open invite is a live thing to answer, so it is drawn like an active conversation.
+  const former = conversation.isFormer === true && !hasPendingInvite(conversation.cooperation);
 
-  if (conversation.isFormer) {
-    const subtitle = readOnlyLine(t, i18n.language, conversation.endedAt);
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${name}. ${subtitle}`}
-        onPress={onPress}
-        style={styles.row}
-      >
-        <MessageAvatar name={name} size={theme.sizes.coachAvatar} muted />
-        <View style={styles.copy}>
-          <Text variant="subtitle" color="ink2" numberOfLines={1}>
-            {name}
-          </Text>
-          <Text variant="body" color="muted" numberOfLines={1}>
-            {subtitle}
-          </Text>
-        </View>
-        <SymbolView name="chevron.right" tintColor={theme.colors.muted} size={theme.sizes.coachChevron} />
-      </Pressable>
-    );
-  }
-
-  const label = cooperationLabel(t, conversation.cooperation);
-  const time = listTime(t, i18n.language, conversation.lastMessageAt);
-  const preview = previewText(t, conversation);
+  const label = former ? null : cooperationLabel(t, conversation.cooperation);
+  const time = former ? '' : listTime(t, i18n.language, conversation.lastMessageAt);
+  const sub = former
+    ? readOnlyLine(t, i18n.language, conversation.endedAt)
+    : (label ?? previewText(t, conversation));
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${isUnread ? `${t('messages.unreadCount', { count: unread })}. ` : ''}${t('messages.openChat', { name })}`}
+      accessibilityLabel={
+        former
+          ? `${name}. ${sub}`
+          : `${isUnread ? `${t('messages.unreadCount', { count: unread })}. ` : ''}${t('messages.openChat', { name })}`
+      }
       onPress={onPress}
-      style={[styles.row, isUnread && styles.rowUnread]}
+      style={({ pressed }) => pressed && styles.pressed}
     >
-      <MessageAvatar name={name} size={theme.sizes.coachAvatar} />
-      <View style={styles.copy}>
-        <View style={styles.top}>
-          <View style={styles.identity}>
-            <Text variant={isUnread ? 'subtitle' : 'bodyStrong'} numberOfLines={1} style={styles.name}>
+      <Card style={styles.card}>
+        <View style={styles.row}>
+          <MessageAvatar name={name} roles={roles} size={theme.sizes.coachCardAvatar} muted={former} />
+          <View style={styles.copy}>
+            <Text variant="mixRowTitle" color={former ? 'mu' : 'ink'} numberOfLines={1}>
               {name}
             </Text>
-            <RolePill roles={conversation.participant?.roles} />
-            {label ? (
-              <Text variant="caption" color="muted">
-                {label}
+            {sub ? (
+              <Text
+                variant={isUnread || label ? 'mixBodyStrong' : 'mixSub'}
+                color={isUnread || label ? 'ink' : 'mu'}
+                numberOfLines={1}
+              >
+                {sub}
               </Text>
             ) : null}
           </View>
-          <Text variant={isUnread ? 'captionStrong' : 'caption'} color={isUnread ? 'accent' : 'muted'}>
-            {time}
-          </Text>
-        </View>
-        <View style={styles.bottom}>
-          <Text
-            variant="body"
-            color={isUnread ? 'ink' : 'muted'}
-            numberOfLines={1}
-            style={styles.preview}
-          >
-            {preview}
-          </Text>
-          {isUnread ? (
-            <View style={styles.badge}>
-              <Text variant="captionStrong" style={{ color: theme.colors.onAccent }}>
-                {unread > 99 ? '99+' : String(unread)}
+          <View style={styles.meta}>
+            {time ? (
+              <Text variant="mixSectionLabel" color="mu">
+                {time}
               </Text>
-            </View>
-          ) : null}
+            ) : null}
+            {isUnread ? (
+              <View style={styles.badge}>
+                <Text variant="mixPill" color="onAccent">
+                  {unread > 99 ? '99+' : String(unread)}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </View>
-      </View>
+      </Card>
     </Pressable>
   );
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
+    pressed: {
+      opacity: theme.opacity.pressedRow,
+    },
+    card: {
+      paddingVertical: theme.spacing.xl,
+    },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.lg,
-      padding: theme.spacing.lg,
-      borderRadius: theme.radii.xl,
-    },
-    rowUnread: {
-      backgroundColor: theme.colors.accentSoft,
     },
     copy: {
       flex: 1,
       minWidth: 0,
-      gap: theme.spacing.xxs,
+      gap: theme.spacing.hair,
     },
-    top: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+    meta: {
+      alignItems: 'flex-end',
       gap: theme.spacing.xs,
-    },
-    identity: {
-      flex: 1,
-      minWidth: 0,
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      columnGap: theme.spacing.xs,
-    },
-    name: {
-      flexShrink: 1,
-    },
-    bottom: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.xs,
-    },
-    preview: {
-      flex: 1,
     },
     badge: {
       minWidth: theme.sizes.countBadge,
       height: theme.sizes.countBadge,
-      paddingHorizontal: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.snug,
       borderRadius: theme.radii.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.red,
     },
   });

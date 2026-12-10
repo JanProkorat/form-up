@@ -1,11 +1,12 @@
-import { DietaryStyle, PrimaryGoal, type NutritionPlanTemplateSummaryDto, type OnboardingDataDto } from '@/api/generated';
+import { DietaryPreference, DietaryStyle, PrimaryGoal, type NutritionPlanTemplateSummaryDto, type OnboardingDataDto } from '@/api/generated';
 
 export type MealsBucket = 'TwoToThree' | 'FourToFive' | 'SixPlus';
 
 /** What the client's onboarding says about the plan they want; every part may be missing. */
 export interface ClientCriteria {
   goal?: PrimaryGoal;
-  dietaryStyle?: DietaryStyle;
+  /** Diets the client picked; empty when none. */
+  dietaryPreferences: DietaryPreference[];
   mealsBucket?: MealsBucket;
   /** The plan's daily kcal target. */
   kcal?: number;
@@ -41,7 +42,7 @@ function parseEnum<T extends string>(values: Record<string, T>, value: string | 
 export function criteriaFromOnboarding(onboarding: OnboardingDataDto | undefined, kcal: number | undefined): ClientCriteria {
   return {
     goal: parseEnum(PrimaryGoal, onboarding?.primaryGoal),
-    dietaryStyle: parseEnum(DietaryStyle, onboarding?.dietaryStyle),
+    dietaryPreferences: (onboarding?.dietaryPreferences ?? []).filter((diet) => Object.values(DietaryPreference).includes(diet)),
     mealsBucket: MEALS_BUCKETS.find((bucket) => bucket === onboarding?.mealsPerDay),
     kcal,
   };
@@ -70,11 +71,25 @@ export function kcalMatch(avgKcal: number | undefined, targetKcal: number | unde
   return distance <= NEAR_PERCENT ? { kind: 'near', percent: Math.round(percent) } : null;
 }
 
+/** Diets a Standard template does not suit. */
+const STRICT_DIETS: readonly DietaryPreference[] = [DietaryPreference.Vegan, DietaryPreference.Vegetarian, DietaryPreference.GlutenFree];
+
+/** A template fits when its diet is one the client picked; Standard fits a client who picked none of the strict diets. */
+export function dietMatches(style: DietaryStyle | undefined, picked: readonly DietaryPreference[]): boolean {
+  if (style === undefined || style === null) {
+    return false;
+  }
+  if (style === DietaryStyle.Standard) {
+    return !picked.some((diet) => STRICT_DIETS.includes(diet));
+  }
+  return picked.some((diet) => (diet as string) === (style as string));
+}
+
 function rank(template: NutritionPlanTemplateSummaryDto, criteria: ClientCriteria): RankedTemplate {
   return {
     template,
     goalMatch: criteria.goal !== undefined && template.goal === criteria.goal,
-    dietMatch: criteria.dietaryStyle !== undefined && template.dietaryStyle === criteria.dietaryStyle,
+    dietMatch: dietMatches(template.dietaryStyle, criteria.dietaryPreferences),
     mealsMatch: inBucket(template.mealsPerDay, criteria.mealsBucket),
     kcal: kcalMatch(template.avgKcalPerDay, criteria.kcal),
   };

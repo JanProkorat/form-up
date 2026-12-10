@@ -4,12 +4,20 @@ import { useState } from 'react';
 import {
   INITIAL_ANSWERS,
   TOTAL_STEPS,
+  DIETS,
   buildOnboardingRequest,
   classifyOnboardingError,
-  isStepComplete,
+  firstMissingAnswer,
   submitOnboarding,
+  toggleItem,
 } from '@/api/onboarding';
-import type { ChipListKey, OnboardingAnswers, OnboardingFailure } from '@/api/onboarding';
+import type { DietaryPreference } from '@/api/generated';
+import type {
+  ChipListKey,
+  MissingAnswer,
+  OnboardingAnswers,
+  OnboardingFailure,
+} from '@/api/onboarding';
 import { PROFILE_QUERY_KEY } from '@/api/profile';
 
 /** State of the six-step onboarding: answers, current step and the final submit. */
@@ -41,7 +49,26 @@ export function useOnboardingForm() {
     setAnswers((current) => ({ ...current, lists: { ...current.lists, [key]: items } }));
   };
 
-  const valid = isStepComplete(step, answers);
+  /** Picks or drops one diet; the list keeps the picker's order. */
+  const toggleDiet = (diet: DietaryPreference) => {
+    setAnswers((current) => {
+      const next = toggleItem(current.diets, diet);
+      return { ...current, diets: DIETS.filter((candidate) => next.includes(candidate)) };
+    });
+    clearError();
+  };
+
+  /** Picks or drops one allergen of the allergies list. */
+  const toggleAllergen = (allergen: string) => {
+    setAnswers((current) => ({
+      ...current,
+      lists: { ...current.lists, allergies: toggleItem(current.lists.allergies, allergen) },
+    }));
+    clearError();
+  };
+
+  const missing: MissingAnswer | null = firstMissingAnswer(step, answers);
+  const valid = missing === null;
   const isLastStep = step === TOTAL_STEPS;
 
   const goBack = (): boolean => {
@@ -70,6 +97,9 @@ export function useOnboardingForm() {
     answers,
     set,
     setList,
+    toggleDiet,
+    toggleAllergen,
+    missing,
     valid,
     isLastStep,
     isPending: mutation.isPending,

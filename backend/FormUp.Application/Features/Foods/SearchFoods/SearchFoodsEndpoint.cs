@@ -62,6 +62,16 @@ public class SearchFoodsEndpoint(
         var scope = LibraryCallerScope.From(User, currentUserId);
         var filter = FoodVisibilityFilter.BuildOwnOrPublic(currentUserId) & scope.FoodFilter();
 
+        // A client also sees the foods they created themselves — never another client's.
+        if (User.IsInRole(AppRoles.Client) && currentUserId != Guid.Empty)
+        {
+            filter = filterBuilder.Or(
+                filter,
+                filterBuilder.Eq(f => f.IsDeleted, false)
+                & filterBuilder.Eq(f => f.Visibility, FoodVisibility.ClientOwned)
+                & filterBuilder.Eq(f => f.ClientId, currentUserId));
+        }
+
         // Typed Guid filters only: GUIDs are stored as binary UUIDs, so a string filter would match nothing.
         // Not(AnyEq) also matches legacy documents that have no hiddenByNutritionistIds field.
         var hiddenByCaller = filterBuilder.AnyEq(f => f.HiddenByNutritionistIds, currentUserId);
@@ -173,7 +183,9 @@ public class SearchFoodsEndpoint(
 
         if (owners.Contains(FoodOwnerFilter.System))
         {
-            ownerFilters.Add(filterBuilder.Eq(f => f.NutritionistId, null));
+            ownerFilters.Add(
+                filterBuilder.Eq(f => f.NutritionistId, null)
+                & filterBuilder.Ne(f => f.Visibility, FoodVisibility.ClientOwned));
         }
 
         if (owners.Contains(FoodOwnerFilter.OtherCoaches))

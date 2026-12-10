@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Find a coach</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="ptop"><a class="ib" href="TodayFresh.dc.html" aria-label="Back"><i class="i i-back"></i></a><a class="rsw" href="FindCoachNutri.dc.html" aria-label="Showing trainers. Switch to nutritionists"><span class="dc o sm"><i class="i i-dumb"></i></span><span class="dl">Trainers</span><i class="i i-swap mu"></i></a></div>
+  <a class="dr" href="CoachProfile.dc.html"><span class="av o">MK</span><span style="flex:1;min-width:0"><span class="dl" style="font-size:26px;display:block">Martin Král</span><span class="dk2">Strength · Brno · open</span></span><i class="i i-chev mu"></i></a>
+  <a class="dr" href="CoachProfile.dc.html"><span class="av o">TB</span><span style="flex:1;min-width:0"><span class="dl" style="font-size:26px;display:block">Tomáš Beneš</span><span class="dk2">Mobility · Praha · open</span></span><i class="i i-chev mu"></i></a>
+  <a class="dr" href="CoachProfile.dc.html"><span class="av o">PN</span><span style="flex:1;min-width:0"><span class="dl" style="font-size:26px;display:block">Petra Nová</span><span class="dk2">Running · waitlist</span></span><i class="i i-chev mu"></i></a>
+</div>
+<div class="fpanel">
+  <div class="fchips" role="group" aria-label="Filter coaches"><button class="chip on" type="button">Online</button><button class="chip" type="button">Strength</button><button class="chip" type="button">Weight loss</button><button class="chip" type="button">Running</button><button class="chip" type="button">Open now</button></div>
+  <label class="fsearch"><input type="search" aria-label="Search trainers by name" placeholder="Search trainers"><i class="i i-search"></i></label>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

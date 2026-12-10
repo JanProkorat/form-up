@@ -5,6 +5,7 @@
   },
   "auth": {
     "login": {
+      "title": "Sign in",
       "heading": "Training & nutrition\nin one place.",
       "email": "Email",
       "emailPlaceholder": "jan@example.com",
@@ -110,6 +111,7 @@
       "none": "No one",
       "sheetTitle": "Share my history",
       "explanation": "Your coach sees your measurements, logs, records and photos from before you started working together. Plans from other coaches are never shared.",
+      "rowTitle": "Share history with {{name}}",
       "switchLabel": "Share my history with {{name}}",
       "roles": { "Trainer": "Trainer", "Nutritionist": "Nutritionist" },
       "loadError": "Couldn't load your coaches. Tap to try again.",
@@ -559,6 +561,7 @@
     "expiresIn_other": "Expires in {{count}} days",
     "expiresToday": "Expires today",
     "detail": {
+      "eyebrow": "Invites you",
       "back": "Back",
       "alsoOnline": "also online",
       "invitedYouAt": "{{name}} invited you · {{time}}",
@@ -594,7 +597,7 @@
   },
   "journey": {
     "title": "My journey",
-    "now": "now",
+    "since": "since {{date}}",
     "fromTo": "{{from}} → {{to}}",
     "units": {
       "kg": "{{value}} kg",
@@ -639,8 +642,8 @@
       "sessions": "Sessions",
       "sessionsValue": "{{done}} / {{total}}",
       "completedShare": "{{value}} completed",
-      "mealsLogged": "Meals logged",
-      "ofPlanned": "of planned meals",
+      "mealsLogged": "Meals",
+      "ofPlanned": "of planned",
       "weight": "Weight",
       "waist": "Waist",
       "beforeAfter": "Before and after",
@@ -694,6 +697,12 @@
     "copied": "Copied",
     "paid": "Paid",
     "paidOn": "Paid {{date}}",
+    "toPayCount": "To pay · {{count}}",
+    "paidCount": "Paid · {{count}}",
+    "dueLabel": "Due",
+    "paidLabel": "Paid",
+    "symbol": "Symbol",
+    "markedBy": "marked by {{name}}",
     "collaborationEnded": "Collaboration ended",
     "earlierCollaboration": "Earlier collaboration",
     "empty": "No payments yet. When your coach asks you to pay, it shows up here.",
@@ -812,6 +821,70 @@
     }
   },
   "chat": {
+    "line": {
+      "you": "You",
+      "invite": {
+        "Accepted": "{{actor}} accepted the invite",
+        "Declined": "{{actor}} declined the invite",
+        "Withdrawn": "{{actor}} withdrew the invite"
+      },
+      "request": {
+        "Accepted": "{{actor}} accepted the request",
+        "Declined": "{{actor}} declined the request",
+        "Withdrawn": "{{actor}} withdrew the request"
+      },
+      "proposal": {
+        "Accepted": "{{actor}} accepted the package",
+        "Declined": "{{actor}} declined the package",
+        "Withdrawn": "{{actor}} withdrew the package"
+      }
+    },
+    "image": {
+      "add": "Add a photo",
+      "attached": "Photo in the chat",
+      "remove": "Remove photo",
+      "camera": "Take a photo",
+      "library": "Choose from library",
+      "cancel": "Cancel",
+      "denied": {
+        "title": "Camera is off",
+        "body": "Allow camera access in Settings to take a photo."
+      },
+      "errors": {
+        "tooLarge": {
+          "title": "Photo too large",
+          "body": "Choose a smaller photo. Nothing was sent."
+        },
+        "unsupportedType": {
+          "title": "Format not supported",
+          "body": "Use a JPEG, PNG or WebP photo."
+        },
+        "unreadable": {
+          "title": "Couldn't read the photo",
+          "body": "Pick it again."
+        },
+        "upload": {
+          "title": "Couldn't upload the photo",
+          "body": "The photo is still here. Try again."
+        },
+        "rejected": {
+          "title": "Photo not accepted",
+          "body": "Pick another photo, or try again."
+        },
+        "gone": {
+          "title": "Chat not available",
+          "body": "This conversation no longer exists."
+        },
+        "network": {
+          "title": "No connection",
+          "body": "Check your connection. The photo is still here."
+        },
+        "generic": {
+          "title": "Couldn't send the photo",
+          "body": "The photo is still here. Try again."
+        }
+      }
+    },
     "back": "Back",
     "composerPlaceholder": "Message",
     "send": "Send message",
@@ -828,6 +901,34 @@
     "dayToday": "Today {{time}}",
     "dayYesterday": "Yesterday {{time}}",
     "card": {
+      "heading": {
+        "invite": "Invite",
+        "proposal": "Package",
+        "request": "Request",
+        "requestSent": "Request sent"
+      },
+      "outcome": {
+        "Accepted": "Accepted",
+        "Declined": "Declined",
+        "Cancelled": "Withdrawn",
+        "Expired": "Expired"
+      },
+      "requestTo": "To {{name}}",
+      "withdraw": "Withdraw",
+      "withdrawErrors": {
+        "gone": {
+          "title": "Request already answered",
+          "body": "It can't be withdrawn any more. The card shows the result."
+        },
+        "network": {
+          "title": "No connection",
+          "body": "Check your connection and try again."
+        },
+        "generic": {
+          "title": "Couldn't withdraw the request",
+          "body": "Try again in a moment."
+        }
+      },
       "invite": {
         "title": "Work with {{name}}",
         "labels": {
@@ -838,6 +939,7 @@
           "Expired": "Invitation expired"
         },
         "details": {
+          "Pending": "{{name}} invites you to work together",
           "Accepted": "You started working together",
           "Declined": "You declined",
           "Cancelled": "{{name}} withdrew the invite",
@@ -889,10 +991,19 @@
     }
   },
   "coachSearch": {
+    "open": "Open",
+    "filterOpen": "Open now",
+    "filterTitle": "Search & filters",
+    "filtersLabel": "Filters",
+    "reset": "Clear",
+    "show_one": "Show {{count}} coach",
+    "show_other": "Show {{count}} coaches",
+    "switchHint": "Switches between trainers and nutritionists",
+    "switchLabel": "Switch trainers and nutritionists",
     "title": {
       "All": "Find a coach",
-      "Trainer": "Find a trainer",
-      "Nutritionist": "Find a nutritionist"
+      "Trainer": "Trainers",
+      "Nutritionist": "Nutritionists"
     },
     "segmentsLabel": "Coach type",
     "segments": {
@@ -927,6 +1038,13 @@
     }
   },
   "packages": {
+    "billingLabel": "Billing",
+    "runsFor": {
+      "label": "Runs for",
+      "payments_one": "{{count}} payment",
+      "payments_other": "{{count}} payments",
+      "untilCancelled": "Until cancelled"
+    },
     "chip": {
       "monthly": "Every month",
       "everyNWeeks_one": "Every week",
@@ -941,6 +1059,7 @@
     }
   },
   "coachProfile": {
+    "title": "Coach profile",
     "alsoOnline": "also online",
     "packages": "Packages",
     "how": {
@@ -962,7 +1081,7 @@
     "email": "Email",
     "phone": "Phone",
     "backToInvite": "Back to invite",
-    "invite": "Invite",
+    "invite": "Send request",
     "pending": "Request pending",
     "retry": "Try again",
     "error": {
@@ -974,12 +1093,56 @@
       "body": "This profile isn't available any more."
     }
   },
+  "requests": {
+    "title": "To do",
+    "back": "Back",
+    "count_one": "{{count}} to do",
+    "count_other": "{{count}} to do",
+    "loading": "Loading",
+    "error": "Couldn't load your to-do list. Tap to try again.",
+    "empty": "Nothing to do right now.",
+    "doneLately": "Done lately",
+    "doneLatelyCount_one": "{{count}} done lately",
+    "doneLatelyCount_other": "{{count}} done lately",
+    "kind": {
+      "checkIn": "Check-in",
+      "form": "Form",
+      "photos": "Photos",
+      "payment": "Payment",
+      "invite": "Invite",
+      "proposal": "New package",
+      "weight": "Weight"
+    },
+    "by": "by {{when}}",
+    "byDate": "by {{date}}",
+    "progress": "{{done}} / {{total}}",
+    "questions_one": "{{count}} question",
+    "questions_other": "{{count}} questions",
+    "dayOf": "Day {{day}} / {{total}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "everyDay": "Every day",
+    "once": "Once",
+    "overdue": "Overdue",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "weightSub": "Not logged this week",
+    "actions": {
+      "fillIn": "Fill in",
+      "start": "Start",
+      "goOn": "Go on",
+      "add": "Add",
+      "view": "View",
+      "pay": "Pay",
+      "log": "Log"
+    }
+  },
   "requestSheet": {
     "title": "Request {{name}}",
     "subtitle": "Introduce yourself in a line or two.",
     "cancel": "Cancel",
     "messageLabel": "Message (optional)",
-    "messagePlaceholder": "Tell them what you want to work on",
+    "messagePlaceholder": "Say hi, tell {{name}} your goal…",
     "historyLabel": "Share my history",
     "historyHint": {
       "Trainer": "Measurements, logs, records and photos from before working with this trainer.",
@@ -1001,6 +1164,8 @@
     }
   },
   "requestProposal": {
+    "title": "Package proposal",
+    "eyebrow": "Proposes a package · {{time}}",
     "back": "Back",
     "closed": {
       "title": "No package to answer",
@@ -1015,6 +1180,7 @@
     "barNote": "Accepting starts the package. Declining ends your request to {{name}}, and the chat stays open.",
     "accept": "Accept package",
     "decline": "Decline",
+    "declineConfirm": { "title": "Decline the package?", "body": "Your request to {{name}} ends. The chat stays open.", "confirm": "Decline", "keep": "Keep" },
     "errors": {
       "ok": "OK",
       "notFound": { "title": "This proposal is no longer open", "body": "It was withdrawn or already answered." },
@@ -1026,7 +1192,170 @@
     }
   },
   "common": {
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "close": "Close",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "progress": "{{done}} of {{total}}",
+    "stepDone": "Done",
+    "stepPartial": "Partly done",
+    "stepTodo": "Not started",
+    "stepCurrent": "Current step"
+  },
+  "todayMix": {
+    "running": {
+      "today": "Today",
+      "sessionsLabel": "Today's sessions",
+      "sessionOf": "{{index}} of {{total}}",
+      "nextMeal": "Next meal · {{kcal}} kcal",
+      "next": "Next · {{meal}}",
+      "nutritionToday": "Nutrition today",
+      "mealsDone": "All eaten",
+      "mealsLabel": "Today's meals",
+      "kcalLeft": "kcal left",
+      "lastWeek": "Last week · next plan ready",
+      "planEnds": "Plan ends {{date}}",
+      "weeks_one": "week",
+      "weeks_other": "weeks",
+      "weeksLeft_one": "week left",
+      "weeksLeft_other": "weeks left",
+      "shopping": "Shopping",
+      "items_one": "item",
+      "items_other": "items",
+      "building": {
+        "training": "Building training",
+        "nutrition": "Building nutrition"
+      },
+      "allDone": "All done",
+      "tomorrow": "Tomorrow"
+    },
+    "title": "Today",
+    "now": "Now",
+    "add": {
+      "open": "Add",
+      "title": "Add"
+    },
+    "offline": {
+      "title": "Offline",
+      "retry": "Try again"
+    },
+    "fresh": {
+      "title": "Find your coach"
+    },
+    "how": {
+      "title": "How it works",
+      "pick": "Pick a coach",
+      "pickMeta": "Request",
+      "plan": "Get your plan",
+      "planMeta": "Few days",
+      "train": "Train · eat · check in",
+      "trainMeta": "Weekly"
+    },
+    "next": {
+      "title": "What happens next"
+    },
+    "invite": {
+      "label": "Invite",
+      "accept": "Accept invite"
+    },
+    "request": {
+      "eyebrow": "Request sent · waiting",
+      "cancel": "Cancel",
+      "keep": "Keep it",
+      "cancelTitle": "Cancel request?",
+      "cancelBody": "{{name}} will no longer see your request.",
+      "cancelFailed": "Couldn't cancel the request. Try again.",
+      "sent": "Request sent",
+      "replies": "{{name}} replies",
+      "waiting": "Waiting"
+    },
+    "steps": {
+      "aboutYou": "About you",
+      "payment": "Payment",
+      "qr": "QR",
+      "yourPlan": "Your plan",
+      "startPhotos": "Start photos",
+      "photos": "Photos",
+      "firstWeek": "First week",
+      "checkInDay": "Check-in {{day}}",
+      "planInProgress": "Plan in progress",
+      "startWeight": "Start weight"
+    },
+    "progress": {
+      "accepted": "Invite accepted",
+      "step": "Step {{step}} of {{total}} · for {{name}}",
+      "building": "{{name}} is building it",
+      "gettingStarted": "Getting started"
+    },
+    "making": {
+      "title": "In the making",
+      "training": "Training",
+      "nutrition": "Nutrition",
+      "setup": "Setup",
+      "building": "Building plan"
+    },
+    "starts": {
+      "title": "Starts {{weekday}}",
+      "days_one": "day",
+      "days_other": "days",
+      "getReady": "Get ready",
+      "published": "Plan published",
+      "firstSession": "First session",
+      "firstDay": "First plan day"
+    },
+    "tasks": {
+      "count_one": "{{count}} to do",
+      "count_other": "{{count}} to do",
+      "toDo": "To do",
+      "more": "+ {{rest}}",
+      "actions": {
+        "fillIn": "Fill in",
+        "start": "Start",
+        "add": "Add",
+        "pay": "Pay",
+        "view": "View",
+        "log": "Log"
+      },
+      "checkIn": {
+        "title": "Check-in",
+        "by": "by {{when}}"
+      },
+      "form": {
+        "title": "Form from {{name}}",
+        "titleNoName": "Form from your coach",
+        "questions_one": "{{count}} question",
+        "questions_other": "{{count}} questions"
+      },
+      "photos": {
+        "day": "Photos · day {{day}}",
+        "dayOpen": "of {{total}} · none yet today",
+        "dayDone": "of {{total}} · sent today",
+        "everyDay": "Photos every day",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "once": "Start photos"
+      },
+      "payment": {
+        "title": "Pay {{name}}",
+        "titleNoName": "Payment due",
+        "by": "by {{date}}",
+        "late_one": "{{count}} day late",
+        "late_other": "{{count}} days late",
+        "overdue": "Overdue"
+      },
+      "invite": {
+        "title": "Invite",
+        "daysLeft_one": "{{count}} day left",
+        "daysLeft_other": "{{count}} days left"
+      },
+      "proposal": {
+        "title": "New package"
+      },
+      "weight": {
+        "title": "Weight",
+        "sub": "not logged this week"
+      }
+    }
   },
   "offline": {
     "banner": "You're offline",
@@ -1099,6 +1428,8 @@
     "resent": "Email sent.",
     "openEmailApp": "Open email app",
     "backSignOut": "Back, sign out",
+    "header": "Sign up",
+    "resendCountdown": "Resend in {{time}}",
     "wrongAddress": "Wrong address?",
     "changeEmail": "Change email",
     "errors": {
@@ -1159,6 +1490,8 @@
     "newEmail": "New email address",
     "password": "Your password",
     "submit": "Send new link",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
     "errors": {
       "wrongPassword": "That password isn't correct.",
       "alreadyInUse": "This email address is already in use.",
@@ -1174,6 +1507,8 @@
     "verifying": "Verifying your email",
     "signIn": "Sign in",
     "backToSignIn": "Back to sign in",
+    "header": "Email link",
+    "resendCountdown": "Send again in {{time}}",
     "retry": "Try again",
     "invalid": {
       "title": "This link isn't valid",
@@ -1233,6 +1568,28 @@
     "decrease": "Decrease {{field}}",
     "increase": "Increase {{field}}",
     "removeItem": "Remove {{item}}",
+    "header": {
+      "goal": "Your goal",
+      "basics": "About you",
+      "lifestyle": "Everyday life",
+      "training": "Training",
+      "eating": "Eating",
+      "motivation": "What drives you"
+    },
+    "hint": {
+      "goal": "Pick a goal to continue",
+      "horizon": "Pick a time frame to continue",
+      "sex": "Pick your sex to continue",
+      "bodyType": "Pick a body type to continue",
+      "jobType": "Pick what your work is like to continue",
+      "stress": "Rate your stress to continue",
+      "currentFrequency": "Say how often you train to continue",
+      "desiredDays": "Pick your training days to continue",
+      "fitness": "Rate your fitness to continue",
+      "mealsPerDay": "Pick your meals a day to continue",
+      "motivation": "Pick what motivates you to continue",
+      "planExperience": "Say if you followed a plan before to continue"
+    },
     "errors": {
       "network": "Can't reach the server. Check your connection and try again.",
       "generic": "Couldn't save your answers. Please try again."
@@ -1324,6 +1681,8 @@
         "Vegan": "Vegan",
         "GlutenFree": "Gluten-free"
       },
+      "pickAnyOrNone": "Pick any, or none",
+      "allergiesNote": "Your coach and recipes see these",
       "ratingLabel": "Rate your diet today",
       "ratingLow": "Poor",
       "ratingHigh": "Great"
@@ -1366,6 +1725,137 @@
         "Soy": "Soy",
         "Sesame": "Sesame"
       }
+    }
+  },
+  "training": {
+    "back": "Back",
+    "retry": "Try again",
+    "more": "Full plan and history",
+    "error": {
+      "title": "Couldn't load your training",
+      "body": "Check your connection and try again."
+    },
+    "empty": {
+      "title": "No training plan yet",
+      "body": "When your trainer publishes a plan, your sessions show up here."
+    },
+    "notFound": {
+      "title": "Not found",
+      "body": "This session or workout isn't available any more."
+    },
+    "errors": {
+      "title": "Couldn't continue",
+      "notFound": "This session isn't in your plan any more.",
+      "forbidden": "You can't start this session. The plan may have ended.",
+      "locked": "Your trainer is editing this session. Try again in a moment.",
+      "alreadyCompleted": "This workout is already finished.",
+      "other": "Something went wrong. Check your connection and try again."
+    },
+    "today": {
+      "label": "Today · {{kind}}",
+      "restTitle": "Rest day",
+      "restBody": "Nothing planned for today."
+    },
+    "kind": {
+      "strength": "strength",
+      "mixed": "mixed",
+      "forTime": "for time",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata"
+    },
+    "format": {
+      "standard": "Sets & reps",
+      "forTime": "For time",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "tabata": "Tabata",
+      "withMinutes": "{{name}} · {{minutes}} min"
+    },
+    "units": {
+      "min": "min",
+      "exercises_one": "exercise",
+      "exercises_other": "exercises",
+      "sets_one": "set",
+      "sets_other": "sets",
+      "tonnes": "tonnes"
+    },
+    "weekdays": {
+      "letter": { "1": "M", "2": "T", "3": "W", "4": "T", "5": "F", "6": "S", "7": "S" },
+      "short": { "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" }
+    },
+    "week": {
+      "stripLabel": "This week, Monday to Sunday",
+      "thisWeek": "This week",
+      "of": "Week {{week}} of {{total}}",
+      "done": "done"
+    },
+    "session": {
+      "exercises": "Exercises",
+      "locked": "Your trainer is editing this session. You can start once they're done.",
+      "readOnly": "This plan has ended, so you can look but not start.",
+      "start": "Start workout"
+    },
+    "live": {
+      "measure": { "reps": "reps", "seconds": "seconds", "meters": "meters" },
+      "position": "{{current}} of {{total}}",
+      "set": "set",
+      "kg": "kg",
+      "next": "Next · {{name}}",
+      "lastExercise": "Last exercise",
+      "logSet": "Log set",
+      "left": "left",
+      "round": "Round {{current}} / {{total}}",
+      "work": "Work",
+      "rest": "Rest",
+      "done": "Done",
+      "elapsed": "elapsed",
+      "cap": "Cap {{time}}",
+      "rounds": "rounds",
+      "eachRound": "Each round",
+      "finish": "Finish",
+      "end": "End workout",
+      "pause": "Pause",
+      "resume": "Resume",
+      "endTitle": "End workout?",
+      "endLogged": "What you've logged so far is kept and you'll see your summary.",
+      "endNothing": "You haven't logged anything yet, so this workout won't be saved.",
+      "endConfirm": "End workout",
+      "keepGoing": "Keep going",
+      "emptyTitle": "Nothing to do here",
+      "emptyBody": "This session has no exercises yet."
+    },
+    "summary": {
+      "title": "Workout",
+      "done": "Done",
+      "week": "Week {{week}}",
+      "records": "Personal record",
+      "noteFor": "Note for {{name}}",
+      "note": "Note for your trainer",
+      "noteFailed": "Your note wasn't saved. Try again, or clear the note to finish without it.",
+      "finish": "Done"
+    },
+    "plan": {
+      "title": "Full plan",
+      "notFoundTitle": "Plan not found",
+      "notFoundBody": "This plan isn't available any more.",
+      "tabPlan": "Plan",
+      "tabHistory": "History",
+      "ends": "ends {{date}}",
+      "ofWeeks": "/ {{total}}\nweeks",
+      "week": "Week {{week}}",
+      "weeks": "Weeks {{from}}–{{to}}",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "preparing": "preparing"
+    },
+    "history": {
+      "empty": "No finished workouts yet.",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "sets_one": "{{count}} set",
+      "sets_other": "{{count}} sets",
+      "record": "personal record"
     }
   },
   "nutritionUpcoming": {
@@ -1475,6 +1965,117 @@
         "title": "Your eating preferences",
         "body": "{{name}} plans around them. Update anytime.",
         "bodyGeneric": "Your nutritionist plans around them. Update anytime."
+      }
+    }
+  },
+  "nutritionDay": {
+    "macroLetter": {
+      "protein": "P",
+      "carbs": "C",
+      "fat": "F",
+      "fiber": "Fb"
+    },
+    "menu": {
+      "open": "More",
+      "plans": "Plans",
+      "recipes": "Recipes",
+      "shopping": "Shopping list"
+    },
+    "strip": {
+      "done": "{{day}}, all meals eaten",
+      "today": "{{day}}, today"
+    },
+    "tab": {
+      "kcalLeft": "kcal left",
+      "kcalEaten": "kcal eaten",
+      "kcalPlanned": "kcal planned",
+      "headToday": "Today · {{done}} of {{total}} eaten",
+      "headDay": "{{day}} · {{done}} of {{total}} eaten",
+      "headFuture": "{{day}} · {{count}} meals",
+      "headFuture_one": "{{day}} · {{count}} meal",
+      "now": "Now",
+      "half": "Half",
+      "missed": "Missed",
+      "addFood": "Add food"
+    },
+    "note": {
+      "from": "{{name}}'s note",
+      "generic": "Note from your nutritionist"
+    },
+    "errors": {
+      "locked": "This meal can no longer be changed.",
+      "remove": "Could not remove the food. Please try again."
+    },
+    "meal": {
+      "metaTime": "{{day}} · {{time}} · {{done}} of {{total}} eaten",
+      "meta": "{{day}} · {{done}} of {{total}} eaten",
+      "items": "Foods",
+      "outside": "Outside the plan",
+      "ateAll": "Ate it all",
+      "addFood": "Add food to {{meal}}",
+      "photos": "Photos",
+      "removeFood": "Remove {{name}}",
+      "tick": "Mark {{name}} as eaten",
+      "untick": "{{name}} eaten, tap to undo",
+      "notFoundTitle": "Meal not found",
+      "notFoundBody": "This meal is no longer in your plan."
+    },
+    "addFood": {
+      "title": "Add food",
+      "meal": "Meal",
+      "recent": "Recent",
+      "searchOpen": "Search foods",
+      "searchClose": "Close search",
+      "eyebrowMeal": "For {{meal}} · {{kcal}} kcal / 100 g",
+      "eyebrowOutside": "Outside the plan · {{kcal}} kcal / 100 g",
+      "add": "Add",
+      "error": "Could not add the food. Please try again.",
+      "noMeal": "Outside the plan",
+      "ownFood": "Your own food"
+    },
+    "ownFood": {
+      "title": "Own food",
+      "name": "Name",
+      "amount": "Amount (g)",
+      "amountHint": "e.g. 350",
+      "nutrition": "Nutrition",
+      "optional": "Optional",
+      "gramsOf": "{{name}} (g)",
+      "nutritionHint": "Enter the values for {{grams}} g, as written on the package or in your recipe.",
+      "errors": {
+        "number": "Enter a number, 0 or more.",
+        "create": "Could not save the food. Please try again.",
+        "offline": "Saving your own food needs a connection. Please try again when you are online.",
+        "log": "The food was saved, but could not be added to your day. Tap Add to try again."
+      }
+    },
+    "food": {
+      "inPlan": "In your plan",
+      "title": "Food",
+      "inRecipe_one": "In {{recipe}} · {{count}} portion",
+      "inRecipe_other": "In {{recipe}} · {{count}} portions"
+    },
+    "noCoach": {
+      "steps": {
+        "find": "Choose one",
+        "request": "They reply",
+        "plan": "Your plan"
+      },
+      "eyebrow": {
+        "none": "No nutritionist yet",
+        "pending": "Request sent",
+        "linked": "Nutritionist linked"
+      },
+      "none": {
+        "title": "Meals made for you"
+      },
+      "pending": {
+        "title": "Waiting for a reply"
+      },
+      "linked": {
+        "title": "Your plan is being prepared",
+        "body": "{{name}} is putting your nutrition plan together. It shows up here as soon as it is published.",
+        "bodyGeneric": "Your nutritionist is putting your nutrition plan together. It shows up here as soon as it is published."
       }
     }
   },
@@ -1773,11 +2374,13 @@
     },
     "macros": {
       "perPortion": "Per portion",
-      "allPortions": "All {{value}} portions"
+      "allPortions_one": "The whole {{value}} portion",
+      "allPortions_other": "All {{value}} portions"
     },
     "ingredients": {
       "title": "Ingredients",
-      "forPortions": "for {{value}} portions",
+      "forPortions_one": "for {{value}} portion",
+      "forPortions_other": "for {{value}} portions",
       "kcal": "{{value}} kcal",
       "grams": "{{value}} g"
     },
@@ -1789,7 +2392,8 @@
       "cookMode": "Cook mode"
     },
     "cook": {
-      "forPortions": "For {{value}} portions",
+      "forPortions_one": "For {{value}} portion",
+      "forPortions_other": "For {{value}} portions",
       "progress": "Step {{current}} of {{total}}",
       "awake": "Screen stays on",
       "back": "Back to recipe",
@@ -1863,9 +2467,74 @@
       "body": "Check your connection and try again."
     }
   },
+  "nutritionLibrary": {
+    "macroLetters": {
+      "protein": "P",
+      "carbs": "C",
+      "fat": "F",
+      "fiber": "Fb"
+    },
+    "plans": {
+      "title": "Plans",
+      "now": "Now",
+      "preparing": "Being prepared",
+      "other": "Other plans",
+      "from": "From {{date}}",
+      "running": "Running",
+      "finished": "Finished",
+      "kcalADay": "{{value}} kcal a day",
+      "weeksOf": "of {{total}} weeks",
+      "weeks": "weeks"
+    },
+    "week": {
+      "finishedRange": "Finished · {{range}}",
+      "percentEaten": "% eaten",
+      "kcalADay": "kcal a day",
+      "target": "target",
+      "dayToday": "{{day}} · today",
+      "eatenOf": "{{done}} of {{total}} eaten",
+      "ofKcal": "/ {{target}} kcal",
+      "skipped": "Skipped",
+      "today": "today",
+      "noteFor": "Note · {{day}}"
+    },
+    "filters": {
+      "title": "Filters",
+      "button": "Filters",
+      "buttonCount": "Filters · {{count}}",
+      "onlyInPlan": "Only in my plan",
+      "onlyInPlanHint": "Turn off to see recipes from all your plans.",
+      "meal": "Meal",
+      "diet": "Diet",
+      "leaveOut": "Leave out allergens",
+      "fromProfile_one": "{{names}} is on from your profile",
+      "fromProfile_other": "{{names}} are on from your profile",
+      "time": "Time",
+      "anyTime": "Any",
+      "clear": "Clear",
+      "show_one": "Show {{count}} recipe",
+      "show_other": "Show {{count}} recipes",
+      "without": "Without {{name}}",
+      "upTo": "Up to {{value}} min"
+    },
+    "recipe": {
+      "kcal": "kcal",
+      "min": "min",
+      "note": "Note from your nutritionist",
+      "stepsCount_one": "Steps · {{count}}",
+      "stepsCount_other": "Steps · {{count}}",
+      "noSteps": "This recipe has no steps yet."
+    },
+    "cook": {
+      "back": "Back"
+    }
+  },
   "coachPending": {
     "title": "Your coach account is ready",
-    "body": "Coach tools aren't in the app yet. Use the Form Up web portal to manage your clients."
+    "body": "Coach tools are on the web for now. Open the Form Up portal on a computer to manage your clients and plans.",
+    "openPortal": "Open the portal",
+    "copyAddress": "Copy portal address",
+    "copied": "Address copied"
   },
   "questionnaireFill": {
     "back": "Back",
@@ -1873,6 +2542,7 @@
     "loading": "Loading questions",
     "retry": "Try again",
     "start": "Start",
+    "next": "Next",
     "continue": "Continue",
     "reviewAnswers": "Review answers",
     "backToReview": "Back to review",
@@ -1916,6 +2586,7 @@
     "review": {
       "progress": "Review",
       "title": "Check your answers",
+      "answered": "{{answered}} of {{total}} answered.",
       "subtitle": "Nothing is sent until you confirm.",
       "note": "Once sent, {{name}} sees your answers and you can't change them."
     },
@@ -2047,9 +2718,10 @@
       "empty": "Add the photos {{name}} asked for. You can write a note on each one.",
       "addMore": "Add more photos",
       "alreadySent": "Already sent",
+      "private": "Only you and {{name}} see these.",
       "noteLabel": "Note",
       "optional": "(optional)",
-      "notePlaceholder": "What should {{name}} notice?",
+      "notePlaceholder": "Note for {{name}}",
       "photoLabel": "Photo {{position}}",
       "removeLabel": "Remove photo {{position}}",
       "uploaded": "Photo {{position}} sent",
@@ -2078,6 +2750,7 @@
     },
     "daily": {
       "title": "Progress photos",
+      "dayLabel": "Day",
       "dayOf": "Day {{day}} of {{total}}",
       "sentDays_one": "{{count}} day sent",
       "sentDays_other": "{{count}} days sent",
@@ -2101,6 +2774,56 @@
         "cardTitle": "Progress photos",
         "cardMeta_one": "{{count}} new · day {{day}} of {{total}} · today at {{time}}",
         "cardMeta_other": "{{count}} new · day {{day}} of {{total}} · today at {{time}}"
+      }
+    }
+  },
+  "mixProfile": {
+    "title": "Profile",
+    "toPay": "{{count}} to pay",
+    "kg": "kg",
+    "save": "Save",
+    "personal": "Personal",
+    "rows": {
+      "journey": "Journey",
+      "body": "Body",
+      "photos": "Photos",
+      "checkIns": "Check-ins"
+    },
+    "allergies": {
+      "hint": "Tap everything you avoid.",
+      "somethingElse": "Something else",
+      "addLabel": "Add something else",
+      "placeholder": "Type and press return"
+    },
+    "journey": {
+      "now": "Now",
+      "summary": "Summary"
+    },
+    "summary": {
+      "title": "Plan summary",
+      "weekByWeek": "Week by week",
+      "mealsEaten": "Meals eaten",
+      "weekShort": "W{{number}}",
+      "noMeals": "no planned meals"
+    },
+    "log": {
+      "title": "Log",
+      "weight": "Weight",
+      "photo": "Photo",
+      "food": "Food"
+    },
+    "answers": {
+      "title": "Check-in",
+      "submitted": "Submitted {{date}}",
+      "noAnswer": "No answer",
+      "noAnswers": "No answers",
+      "notFound": {
+        "title": "Check-in not found",
+        "body": "This check-in does not exist or is not yours."
+      },
+      "error": {
+        "title": "Could not load the check-in",
+        "body": "Check your connection and try again."
       }
     }
   }

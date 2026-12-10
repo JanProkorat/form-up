@@ -49,6 +49,7 @@ export async function sendEntry(
         foodExternalId: entry.payload.foodExternalId,
         amountGrams: entry.payload.amountGrams,
         entryId: entry.payload.entryId,
+        mealId: entry.payload.mealId,
         occurredAt: entry.occurredAt,
         clientRequestId: entry.id,
         basedOnPlanVersion,

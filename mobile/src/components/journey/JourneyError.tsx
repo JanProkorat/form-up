@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
@@ -13,10 +13,10 @@ export function JourneyError({ message, retryLabel, onRetry }: JourneyErrorProps
   const styles = makeStyles(theme);
   return (
     <View style={styles.error}>
-      <Text variant="body" color="muted" style={styles.centered}>
+      <Text variant="mixBody" color="mu" style={styles.centered}>
         {message}
       </Text>
-      <Button label={retryLabel} size="small" onPress={onRetry} />
+      <Button label={retryLabel} variant="soft" size="small" onPress={onRetry} />
     </View>
   );
 }

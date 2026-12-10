@@ -1,37 +1,16 @@
-import { Segmented } from '@/components/onboarding/Segmented';
-import type { SegmentOption } from '@/components/onboarding/Segmented';
-import { SheetCancel, SheetFrame } from '@/components/profile/edit/SheetFrame';
+import { ChoiceSheet } from '@/components/profile/edit/ChoiceSheet';
 
 type SegmentedSheetProps<T extends string | number> = {
   visible: boolean;
   title: string;
-  options: readonly SegmentOption<T>[];
+  options: readonly { value: T; label: string }[];
   value: T | null;
   /** Called with the picked value; the sheet closes itself afterwards. */
   onSelect: (value: T) => void;
   onClose: () => void;
 };
 
-/** Bottom sheet with the onboarding segmented control, for answers with a few short options. */
-export function SegmentedSheet<T extends string | number>({
-  visible,
-  title,
-  options,
-  value,
-  onSelect,
-  onClose,
-}: SegmentedSheetProps<T>) {
-  return (
-    <SheetFrame visible={visible} title={title} onClose={onClose} action={<SheetCancel onPress={onClose} />}>
-      <Segmented
-        accessibilityLabel={title}
-        options={options}
-        value={value}
-        onChange={(picked) => {
-          onSelect(picked);
-          onClose();
-        }}
-      />
-    </SheetFrame>
-  );
+/** Pick-one sheet for answers with a few short options; same look as `ChoiceSheet`. */
+export function SegmentedSheet<T extends string | number>({ options, ...rest }: SegmentedSheetProps<T>) {
+  return <ChoiceSheet {...rest} options={options.map((option) => ({ value: option.value, title: option.label }))} />;
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Reanimated from 'react-native-reanimated';
@@ -7,26 +7,18 @@ import { useTranslation } from 'react-i18next';
 
 import type { FullPlanWeek, GetFullPlanResponse } from '@/api/generated';
 import { getErrorStatus } from '@/api/errors';
-import {
-  MEAL_LOG_DATE_IN_FUTURE,
-  getTopLevelErrorCode,
-  isMealPartlyEaten,
-  storedWeekMealPhotos,
-} from '@/api/nutrition';
+import { isMealPartlyEaten } from '@/api/nutrition';
 import type { NutritionMeal } from '@/api/nutrition';
-import { PhotoUploadError } from '@/api/photos';
-import type { PickedPhoto } from '@/api/photos';
-import { Card } from '@/components/Card';
-import { MealPhotoViewer } from '@/components/nutrition/meals/MealPhotoViewer';
-import type { ViewerPhoto } from '@/components/nutrition/meals/MealPhotoViewer';
-import { MealRow } from '@/components/nutrition/meals/MealRow';
-import { pickMealPhoto } from '@/components/nutrition/meal/pickMealPhoto';
-import type { PhotoSource } from '@/components/nutrition/meal/pickMealPhoto';
-import { DayStrip } from '@/components/nutrition/plan/DayStrip';
-import { DaySummary } from '@/components/nutrition/plan/DaySummary';
+import { DayCard } from '@/components/nutrition/plan/DayCard';
+import { DayNote } from '@/components/nutrition/plan/DayNote';
+import { PlanMealRow } from '@/components/nutrition/plan/PlanMealRow';
+import type { PlanMealStatus } from '@/components/nutrition/plan/PlanMealRow';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
+import { MixHeader } from '@/components/MixHeader';
+import { RoundIconButton } from '@/components/nutrition/plan/RoundIconButton';
+import { WeekCard } from '@/components/nutrition/plan/WeekCard';
+import type { DayProgress } from '@/components/nutrition/plan/WeekCard';
 import {
-  canAddPhotos,
   dayMeals,
   eatenMacros,
   dayPlannedTargets,
@@ -36,37 +28,31 @@ import {
   isReadOnlyPlan,
   isoDay,
   localToday,
+  mealMacros,
   mealStatus,
   parsePlanIdParam,
   weekDays,
-  weekMealCount,
+  weekPhase,
 } from '@/components/nutrition/plan/model';
-import { dayPhase } from '@/components/nutrition/tab/model';
-import { RecipesToday } from '@/components/nutrition/week/RecipesToday';
-import { WeekGlance } from '@/components/nutrition/week/WeekGlance';
-import { dayRecipes, dayWithinWeek } from '@/components/nutrition/week/model';
+import { dayWithinWeek } from '@/components/nutrition/week/model';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
-import { useAddDayMealPhoto } from '@/hooks/useAddDayMealPhoto';
-import { useClientRecipes } from '@/hooks/useClientRecipes';
 import { useFullNutritionPlan } from '@/hooks/useFullNutritionPlan';
-import { useHorizontalSwipe, useSlideTransition } from '@/hooks/useHorizontalSwipe';
+import { useHorizontalSwipe } from '@/hooks/useHorizontalSwipe';
 import type { SwipeDirection } from '@/hooks/useHorizontalSwipe';
 import { useNutritionDayLog } from '@/hooks/useNutritionDayLog';
 import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
 
-type PhotoFailure = 'tooLarge' | 'unsupportedType' | 'upload' | 'future';
+/** Weekday name without the date, in the app language. */
+const weekdayLong = (language: string, iso: string): string =>
+  new Intl.DateTimeFormat(language, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 
-const photoFailure = (error: unknown): PhotoFailure => {
-  if (getTopLevelErrorCode(error) === MEAL_LOG_DATE_IN_FUTURE) return 'future';
-  const failure = error instanceof PhotoUploadError ? error.failure : 'upload';
-  return failure === 'tooLarge' || failure === 'unsupportedType' ? failure : 'upload';
-};
+const toPlanStatus = (status: ReturnType<typeof mealStatus>): PlanMealStatus =>
+  status === 'eaten' || status === 'partial' || status === 'missed' ? status : 'pending';
 
-/** One published week of the plan: browse its days, see what was eaten, add photos to today's and past meals. */
+/** One published week of the plan, read-only: browse its days and see what was eaten. */
 export default function NutritionPlanWeekScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -85,6 +71,7 @@ export default function NutritionPlanWeekScreen() {
         kind="empty"
         title={t('nutritionPlan.empty.title')}
         body={t('nutritionPlan.empty.body')}
+        screenTitle={t('nutritionPlan.title')}
         onBack={goBack}
       />
     );
@@ -109,12 +96,13 @@ type WeekLoaderProps = {
 function WeekLoader({ planId, weekNumber, initialDay, onBack: goBack }: WeekLoaderProps) {
   const { t } = useTranslation();
   const plan = useFullNutritionPlan(planId);
+  const screenTitle = Number.isFinite(weekNumber) ? t('nutritionPlan.plan.week', { week: weekNumber }) : t('nutritionPlan.title');
 
   if (plan.isPending) {
-    return <PlanState kind="pending" onBack={goBack} />;
+    return <PlanState kind="pending" screenTitle={screenTitle} onBack={goBack} />;
   }
   if (isOfflineEmpty(plan)) {
-    return <PlanState kind="offline" onBack={goBack} />;
+    return <PlanState kind="offline" screenTitle={screenTitle} onBack={goBack} />;
   }
   if (showsError(plan) || !plan.data) {
     const missing = getErrorStatus(plan.error) === 404;
@@ -123,6 +111,7 @@ function WeekLoader({ planId, weekNumber, initialDay, onBack: goBack }: WeekLoad
         kind={missing ? 'empty' : 'error'}
         title={missing ? t('nutritionPlan.empty.title') : t('nutritionPlan.error.title')}
         body={missing ? t('nutritionPlan.empty.body') : t('nutritionPlan.error.body')}
+        screenTitle={screenTitle}
         onBack={goBack}
         onRetry={() => void plan.refetch()}
       />
@@ -135,6 +124,7 @@ function WeekLoader({ planId, weekNumber, initialDay, onBack: goBack }: WeekLoad
         kind="empty"
         title={t('nutritionPlan.week.notFound.title')}
         body={t('nutritionPlan.week.notFound.body')}
+        screenTitle={screenTitle}
         onBack={goBack}
       />
     );
@@ -168,9 +158,6 @@ function WeekContent({ plan, planId, week, initialDay, onBack }: WeekContentProp
   const log = useNutritionDayLog(readOnly ? undefined : weekStart);
   const eatenIds = useMemo(() => new Set(plan.eatenMealIds ?? []), [plan.eatenMealIds]);
   const eatenItemIdsByMeal = plan.eatenItemIdsByMeal;
-  const photoUpload = useAddDayMealPhoto();
-  const [picking, setPicking] = useState(false);
-  const [viewer, setViewer] = useState<{ mealId: string; index: number } | null>(null);
 
   // The server knows the client's local today; the device date only stands in until the log is loaded.
   const today = isoDay(log.data?.today) || localToday();
@@ -189,12 +176,17 @@ function WeekContent({ plan, planId, week, initialDay, onBack }: WeekContentProp
   const eatenItemIdsOf = (date: string, mealId: string): string[] =>
     (readOnly ? eatenItemIdsByMeal?.[mealId] : findLoggedMeal(log.data, date, mealId)?.eatenItemIds) ?? [];
 
-  const totalMeals = weekMealCount(week);
-  const eatenMeals = days.reduce(
-    (sum, { date, day }) => sum + dayMeals(day).filter((meal) => isEaten(date, meal.mealId)).length,
-    0,
-  );
-  const dayEaten = meals.filter((meal) => isEaten(selected, meal.mealId)).length;
+  const progress: Record<string, DayProgress> = {};
+  let totalMeals = 0;
+  let eatenMeals = 0;
+  for (const { date, day } of days) {
+    const planned = dayMeals(day);
+    const eaten = planned.filter((meal) => isEaten(date, meal.mealId)).length;
+    progress[date] = { eaten, total: planned.length };
+    totalMeals += planned.length;
+    eatenMeals += eaten;
+  }
+  const dayProgress = progress[selected] ?? { eaten: 0, total: 0 };
 
   const weeks = plan.weeks ?? [];
   const neighbour = (offset: number) => weeks.find((candidate) => candidate.weekNumber === weekNumber + offset);
@@ -208,11 +200,6 @@ function WeekContent({ plan, planId, week, initialDay, onBack }: WeekContentProp
   };
   const previous = neighbour(-1);
   const next = neighbour(1);
-
-  const swipeWeek = (direction: SwipeDirection) => {
-    const target = direction === 'next' ? next : previous;
-    if (target) goToWeek(target);
-  };
 
   // Past the first or last day of the week the swipe continues into the neighbouring week, when there is one.
   const swipeDay = (direction: SwipeDirection) => {
@@ -236,268 +223,156 @@ function WeekContent({ plan, planId, week, initialDay, onBack }: WeekContentProp
     canGoNext: (dayIndex >= 0 && dayIndex < days.length - 1) || next !== undefined,
     contentKey: `${weekNumber}-${selected}`,
   });
-  // The part below the day content only changes with the week, so it slides only then.
-  const belowSlide = useSlideTransition(String(weekNumber));
-  // A week change (strip swipe or arrows) slides the day content and everything under it with the strip's days.
-  const alsoSlide = useMemo(() => [daySwipe.transition, belowSlide], [daySwipe.transition, belowSlide]);
-  const weekSwipe = useHorizontalSwipe({
-    onSwipe: swipeWeek,
-    canGoPrevious: previous !== undefined,
-    canGoNext: next !== undefined,
-    contentKey: String(weekNumber),
-    alsoSlide,
-  });
 
-  const recipesQuery = useClientRecipes(plan.planId, Boolean(plan.planId));
-  const recipeImages = useMemo(() => {
-    const images = new Map<string, string>();
-    for (const recipe of recipesQuery.data?.items ?? []) {
-      if (recipe.recipeId && recipe.imageUrl) images.set(recipe.recipeId, recipe.imageUrl);
+  const hideEatenState = selected > today;
+  const finished =
+    logAvailable && weekPhase(week, today) === 'past'
+      ? {
+          range: formatRange(language, weekStart, weekEnd),
+          percent: totalMeals > 0 ? Math.round((eatenMeals / totalMeals) * 100) : 0,
+        }
+      : undefined;
+
+  const mealTitle = (meal: NutritionMeal): string =>
+    meal.name || (meal.kind ? t(`nutritionMeal.kind.${meal.kind}`) : t('nutritionMeal.title'));
+
+  /** A meal opens its first recipe, or else its first food; one with neither stays a plain row. */
+  const openerOf = (meal: NutritionMeal): (() => void) | undefined => {
+    const recipe = (meal.recipes ?? []).find((candidate) => candidate.recipeId);
+    if (recipe?.recipeId) {
+      const recipeId = recipe.recipeId;
+      return () =>
+        router.push({
+          pathname: '/nutrition/recipe/[recipeId]',
+          params: { recipeId, servings: String(recipe.servings ?? 1), ...(meal.kind ? { meal: meal.kind } : {}) },
+        });
     }
-    return images;
-  }, [recipesQuery.data]);
-  const recipes = dayRecipes(meals);
-
-  const upload = (meal: NutritionMeal, photo: PickedPhoto) => {
-    photoUpload.mutate(
-      {
-        mealId: meal.mealId,
-        date: selected,
-        photo,
-        existing: storedWeekMealPhotos(findLoggedMeal(log.data, selected, meal.mealId)),
-      },
-      {
-        onError: (error) =>
-          Alert.alert(t('nutritionPlan.photo.errors.title'), t(`nutritionPlan.photo.errors.${photoFailure(error)}`)),
-      },
-    );
-  };
-
-  const addPhoto = async (meal: NutritionMeal, source: PhotoSource) => {
-    setPicking(true);
-    try {
-      const result = await pickMealPhoto(source);
-      if (result.kind === 'denied') {
-        Alert.alert(t('nutritionPlan.photo.permission.title'), t('nutritionPlan.photo.permission.body'), [
-          { text: t('nutritionPlan.photo.cancel'), style: 'cancel' },
-          { text: t('nutritionPlan.photo.permission.openSettings'), onPress: () => void Linking.openSettings() },
-        ]);
-      } else if (result.kind === 'picked') {
-        upload(meal, result.photo);
-      }
-    } finally {
-      setPicking(false);
+    const food = (meal.foods ?? []).find((candidate) => candidate.foodExternalId);
+    if (food?.foodExternalId) {
+      const foodId = food.foodExternalId;
+      return () =>
+        router.push({
+          pathname: '/nutrition/food/[foodId]',
+          params: { foodId, grams: String(food.amountGrams ?? 0), ...(meal.kind ? { meal: meal.kind } : {}) },
+        });
     }
+    return undefined;
   };
 
-  const askSource = (meal: NutritionMeal) => {
-    Alert.alert(t('nutritionPlan.photo.title'), undefined, [
-      { text: t('nutritionPlan.photo.camera'), onPress: () => void addPhoto(meal, 'camera') },
-      { text: t('nutritionPlan.photo.library'), onPress: () => void addPhoto(meal, 'library') },
-      { text: t('nutritionPlan.photo.cancel'), style: 'cancel' },
-    ]);
-  };
-
-  const photosOf = (meal: NutritionMeal): ViewerPhoto[] =>
-    (findLoggedMeal(log.data, selected, meal.mealId)?.photos ?? [])
-      .filter((photo) => Boolean(photo.blobUrl) && Boolean(photo.displayUrl))
-      .sort((first, second) => (first.uploadedAt ?? '').localeCompare(second.uploadedAt ?? ''))
-      .map((photo) => ({
-        key: photo.blobUrl ?? '',
-        uri: photo.displayUrl ?? '',
-        note: photo.note,
-        uploadedAt: photo.uploadedAt,
-      }));
-
-  const viewerMeal = viewer ? meals.find((meal) => meal.mealId === viewer.mealId) : undefined;
-  const viewerPhotos = viewerMeal ? photosOf(viewerMeal) : [];
-  const hideEatenState = dayPhase(selected, today) === 'future';
-  const showAddPhoto =!readOnly && logAvailable && canAddPhotos(log.data, selected);
-
-  const subtitle = [
-    formatRange(language, weekStart, weekEnd),
-    logAvailable ? t('nutritionPlan.week.mealsOf', { done: eatenMeals, total: totalMeals }) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const note = selectedDay?.day?.note?.trim();
+  const dayName = weekdayLong(language, selected);
+  const isToday = selected === today;
+  const eatenTotals = eatenMacros(meals, (meal) => ({
+    eaten: isEaten(selected, meal.mealId),
+    itemIds: eatenItemIdsOf(selected, meal.mealId),
+  }));
+  const targetKcal = dayPlannedTargets(meals).dailyKcal;
 
   return (
-    <>
-      <Screen scroll gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} bottomInset={theme.spacing.huge} contentStyle={styles.content}>
-        <ScreenHeader
-          title={t('nutritionPlan.week.title', { week: weekNumber, total: plan.totalWeeks ?? weeks.length })}
-          subtitle={subtitle}
-          backLabel={t('onboarding.back')}
-          onBack={onBack}
-        />
-
-        <GestureDetector gesture={weekSwipe.gesture}>
-          <View>
-            <DayStrip
-              days={days}
-              selected={selected}
-              today={today}
-              onPreviousWeek={previous ? () => weekSwipe.slide('previous') : undefined}
-              onNextWeek={next ? () => weekSwipe.slide('next') : undefined}
-              onSelect={(date) => setPicked({ weekNumber, date })}
-              daysStyle={weekSwipe.style}
+    <Screen
+      scroll
+      gutter={theme.spacing.xl}
+      topGap={theme.spacing.safeAreaGap}
+      bottomInset={theme.spacing.huge}
+      contentStyle={styles.content}
+    >
+      <MixHeader
+        title={t('nutritionPlan.plan.week', { week: weekNumber })}
+        backLabel={t('onboarding.back')}
+        onBack={onBack}
+        trailing={
+          <>
+            <RoundIconButton
+              symbol="chevron.left"
+              label={t('nutritionPlan.week.previous')}
+              disabled={!previous}
+              onPress={() => goToWeek(previous)}
             />
-          </View>
-        </GestureDetector>
+            <RoundIconButton
+              symbol="chevron.right"
+              label={t('nutritionPlan.week.next')}
+              disabled={!next}
+              onPress={() => goToWeek(next)}
+            />
+          </>
+        }
+      />
 
-        <GestureDetector gesture={daySwipe.gesture}>
-          <Reanimated.View style={[styles.day, daySwipe.style]}>
-        <DaySummary
-          eaten={eatenMacros(meals, (meal) => ({
-            eaten: isEaten(selected, meal.mealId),
-            itemIds: eatenItemIdsOf(selected, meal.mealId),
-          }))}
-          targets={dayPlannedTargets(meals)}
-        />
+      <WeekCard
+        days={days}
+        selected={selected}
+        today={today}
+        progress={progress}
+        target={plan.globalSettings?.dailyKcal}
+        finished={finished}
+        onSelect={(date) => setPicked({ weekNumber, date })}
+      />
 
-        <Card style={styles.meals}>
-          <View style={styles.mealsHead}>
-            <Text variant="barTitle" accessibilityRole="header">
-              {t('nutritionPlan.week.meals')}
-            </Text>
-            {logAvailable && meals.length > 0 ? (
-              <Text variant="caption" color="muted">
-                {t('nutritionPlan.week.logged', { done: dayEaten, total: meals.length })}
+      <GestureDetector gesture={daySwipe.gesture}>
+        <Reanimated.View style={[styles.day, daySwipe.style]}>
+          <DayCard
+            title={isToday ? t('nutritionLibrary.week.dayToday', { day: dayName }) : dayName}
+            eatenMeals={dayProgress.eaten}
+            totalMeals={logAvailable ? dayProgress.total : 0}
+            eaten={eatenTotals}
+            targetKcal={targetKcal}
+          >
+            {showsError(log) ? (
+              <Text variant="mixSub" color="mu" accessibilityRole="button" onPress={() => void log.refetch()}>
+                {`${t('nutritionPlan.week.logError')} ${t('nutritionPlan.retry')}`}
               </Text>
             ) : null}
-          </View>
-
-          {showsError(log) ? (
-            <View style={styles.logError}>
-              <Text variant="bodySmall" color="muted" style={styles.logErrorText}>
-                {t('nutritionPlan.week.logError')}
+            {meals.length === 0 ? (
+              <Text variant="mixSub" color="mu" style={styles.empty}>
+                {t('nutritionPlan.week.noMeals')}
               </Text>
-              <Text variant="link" color="nutritionInk" accessibilityRole="button" onPress={() => void log.refetch()}>
-                {t('nutritionPlan.retry')}
-              </Text>
-            </View>
-          ) : null}
-
-          {meals.length === 0 ? (
-            <Text variant="bodySmall" color="muted" style={styles.empty}>
-              {t('nutritionPlan.week.noMeals')}
-            </Text>
-          ) : (
-            meals.map((meal, index) => {
-              const photos = photosOf(meal);
-              const busy = photoUpload.isPending && photoUpload.variables?.mealId === meal.mealId;
-              return (
-                <MealRow
-                  // A new day or week remounts the rows so each starts collapsed.
+            ) : (
+              meals.map((meal, index) => (
+                <PlanMealRow
                   key={`${weekNumber}-${selected}-${meal.mealId}`}
-                  meal={meal}
-                  first={index === 0}
-                  status={mealStatus({
-                    eaten: isEaten(selected, meal.mealId),
-                    partial: isMealPartlyEaten(
-                      readOnly
-                        ? { eatenItemIds: eatenItemIdsOf(selected, meal.mealId) }
-                        : findLoggedMeal(log.data, selected, meal.mealId),
-                      isEaten(selected, meal.mealId),
-                    ),
-                    logAvailable,
-                    date: selected,
-                    today,
-                    planFinished,
-                  })}
-                  photos={photos.map((photo) => ({ key: photo.key, uri: photo.uri }))}
-                  eatenItemIds={eatenItemIdsOf(selected, meal.mealId)}
-                  onOpenRecipe={(recipeId, servings) =>
-                    router.push({
-                      pathname: '/nutrition/recipe/[recipeId]',
-                      params: { recipeId, servings: String(servings) },
-                    })
-                  }
-                  onOpenFood={(food) => {
-                    if (!food.foodExternalId) return;
-                    router.push({
-                      pathname: '/nutrition/food/[foodId]',
-                      params: {
-                        foodId: food.foodExternalId,
-                        grams: String(food.amountGrams ?? 0),
-                        ...(meal.kind ? { meal: meal.kind } : {}),
-                      },
-                    });
-                  }}
-                  onAddPhoto={showAddPhoto ? () => askSource(meal) : undefined}
-                  addPhotoBusy={busy || picking}
-                  hideEatenState={hideEatenState}
-                  onOpenPhoto={(photoIndex) => setViewer({ mealId: meal.mealId, index: photoIndex })}
+                  title={mealTitle(meal)}
+                  kcal={mealMacros(meal).kcal}
+                  status={toPlanStatus(
+                    mealStatus({
+                      eaten: isEaten(selected, meal.mealId),
+                      partial: isMealPartlyEaten(
+                        readOnly
+                          ? { eatenItemIds: eatenItemIdsOf(selected, meal.mealId) }
+                          : findLoggedMeal(log.data, selected, meal.mealId),
+                        isEaten(selected, meal.mealId),
+                      ),
+                      logAvailable,
+                      date: selected,
+                      today,
+                      planFinished,
+                    }),
+                  )}
+                  hideStatus={hideEatenState}
+                  divider={index > 0}
+                  onPress={openerOf(meal)}
                 />
-              );
-            })
-          )}
-        </Card>
-          </Reanimated.View>
-        </GestureDetector>
-
-        <Reanimated.View style={[styles.day, belowSlide.style]}>
-        <WeekGlance
-          days={days}
-          selected={selected}
-          today={today}
-          target={plan.globalSettings?.dailyKcal}
-          onSelect={(date) => setPicked({ weekNumber, date })}
-        />
-
-        <RecipesToday
-          recipes={recipes}
-          images={recipeImages}
-          gutter={theme.spacing.xl}
-          onOpenRecipe={(recipe) =>
-            router.push({
-              pathname: '/nutrition/recipe/[recipeId]',
-              params: { recipeId: recipe.recipeId, servings: String(recipe.servings) },
-            })
-          }
-          onOpenAll={() => router.push('/nutrition/recipes')}
-        />
+              ))
+            )}
+          </DayCard>
+          {note ? (
+            <DayNote
+              label={t('nutritionLibrary.week.noteFor', { day: isToday ? t('nutritionLibrary.week.today') : dayName })}
+              note={note}
+            />
+          ) : null}
         </Reanimated.View>
-      </Screen>
-
-      <MealPhotoViewer
-        title={viewerMeal?.kind ? t(`nutritionMeal.kind.${viewerMeal.kind}`) : t('nutritionMeal.title')}
-        photos={viewerPhotos}
-        index={viewer && viewerPhotos.length > 0 ? Math.min(viewer.index, viewerPhotos.length - 1) : null}
-        onIndexChange={(index) => setViewer((current) => (current ? { ...current, index } : current))}
-        onClose={() => setViewer(null)}
-      />
-    </>
+      </GestureDetector>
+    </Screen>
   );
 }
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     content: {
-      gap: theme.spacing.xl,
+      gap: theme.spacing.lg,
     },
     day: {
-      gap: theme.spacing.xl,
-    },
-    meals: {
-      paddingHorizontal: theme.spacing.cardInset,
-      paddingTop: theme.spacing.md,
-      paddingBottom: theme.spacing.xxs,
-    },
-    mealsHead: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingBottom: theme.spacing.snug,
-    },
-    logError: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.md,
-      paddingVertical: theme.spacing.xs,
-    },
-    logErrorText: {
-      flex: 1,
+      gap: theme.spacing.lg,
     },
     empty: {
       paddingVertical: theme.spacing.xl,

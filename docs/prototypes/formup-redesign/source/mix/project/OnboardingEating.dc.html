@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding · 5 Eating</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}"><span class="ghost" aria-hidden="true" style="color:var(--done);opacity:.12;top:auto;bottom:118px">05</span><div class="scr full" style="gap:10px;padding-bottom:110px">
+  <div class="ptop"><a class="ib" href="OnboardingTraining.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Eating</span><span class="row8" style="gap:4px;align-items:baseline"><span class="bignum" style="font-size:28px;color:var(--done)">5</span><span class="unit">/ 6</span></span></div>
+  <div class="seg" role="img" aria-label="Step 5 of 6"><i style="background:var(--done)"></i><i style="background:var(--done)"></i><i style="background:var(--done)"></i><i style="background:var(--done)"></i><i style="background:var(--done)"></i><i></i></div>
+  <span class="s" style="padding:0 4px">Your nutritionist plans meals around this.</span>
+  <div class="bar" style="padding:4px 4px 0"><span class="blk-tl" style="padding:0">Meals a day</span></div><div class="sc" role="radiogroup"><span role="radio" aria-checked="false">2–3</span><span class="on" role="radio" aria-checked="true">4–5</span><span role="radio" aria-checked="false">6+</span></div>
+  <div class="bar" style="padding:4px 4px 0"><span class="blk-tl" style="padding:0">How do you eat?</span><span class="s">Pick any, or none</span></div><div class="tags"><span class="tg k d-vegan off" role="checkbox" aria-checked="false">Vegan</span><span class="tg k d-vegetarian on" role="checkbox" aria-checked="true">Vegetarian</span><span class="tg k d-pescatarian off" role="checkbox" aria-checked="false">Pescatarian</span><span class="tg k d-glutenfree off" role="checkbox" aria-checked="false">Gluten-free</span><span class="tg k d-lactosefree off" role="checkbox" aria-checked="false">Lactose-free</span><span class="tg k d-dairyfree off" role="checkbox" aria-checked="false">Dairy-free</span><span class="tg k d-keto off" role="checkbox" aria-checked="false">Keto</span><span class="tg k d-lowcarb off" role="checkbox" aria-checked="false">Low carb</span></div>
+  <div class="bar" style="padding:4px 4px 0"><span class="blk-tl" style="padding:0">Allergies</span><span class="s">Your coach and recipes see these</span></div><div class="tags"><span class="tg k a-gluten off" role="checkbox" aria-checked="false">Gluten</span><span class="tg k a-crustaceans off" role="checkbox" aria-checked="false">Crustaceans</span><span class="tg k a-eggs off" role="checkbox" aria-checked="false">Eggs</span><span class="tg k a-fish off" role="checkbox" aria-checked="false">Fish</span><span class="tg k a-peanuts on" role="checkbox" aria-checked="true">Peanuts</span><span class="tg k a-soy off" role="checkbox" aria-checked="false">Soy</span><span class="tg k a-milk on" role="checkbox" aria-checked="true">Milk</span><span class="tg k a-treenuts off" role="checkbox" aria-checked="false">Tree nuts</span><span class="tg k a-celery off" role="checkbox" aria-checked="false">Celery</span><span class="tg k a-mustard off" role="checkbox" aria-checked="false">Mustard</span><span class="tg k a-sesame off" role="checkbox" aria-checked="false">Sesame</span><span class="tg k a-sulphites off" role="checkbox" aria-checked="false">Sulphites</span><span class="tg k a-lupin off" role="checkbox" aria-checked="false">Lupin</span><span class="tg k a-molluscs off" role="checkbox" aria-checked="false">Molluscs</span></div>
+  <div class="bar" style="padding:4px 4px 0"><span class="blk-tl" style="padding:0">Foods you don't like</span></div><div class="chips"><span class="chip sm on">Mushrooms<i class="i i-x" style="width:12px;height:12px"></i></span><span class="chip sm" role="button"><i class="i i-plus" style="width:14px;height:14px"></i>Add food</span></div>
+</div>
+<div class="foot" style="flex-direction:column;align-items:stretch;gap:8px"><a class="pb full" href="OnboardingDrives.dc.html">Continue</a></div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

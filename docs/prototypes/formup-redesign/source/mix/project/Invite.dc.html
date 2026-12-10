@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invite from a coach</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<a class="img" href="CoachProfile.dc.html" aria-label="Martin's profile photo, opens his profile" style="position:absolute;left:0;right:0;top:0;height:300px;border-radius:0;background:var(--oT)"><i class="i i-user" style="width:56px;height:56px;color:var(--orange)"></i></a>
+<div style="position:absolute;left:16px;right:16px;top:60px" class="bar"><a class="ib" href="TodayNoCoach.dc.html" aria-label="Back"><i class="i i-back"></i></a></div>
+<div class="scr full" style="top:272px;padding-top:0;background:var(--bg);border-radius:28px 28px 0 0;gap:12px">
+  <div style="padding:22px 4px 0">
+    <span class="row8" style="gap:10px"><span class="dc o sm"><i class="i i-mail"></i></span><span class="dk2">Invites you · 5 days left</span></span>
+    <a href="CoachProfile.dc.html" class="bar" style="margin-top:12px"><span class="dl" style="font-size:42px">Martin Král</span><i class="i i-chev mu"></i></a>
+  </div>
+  <div class="bub in" style="max-width:100%">Happy to help you get strong for the spring race.</div>
+  <div class="tl list" aria-label="Offered package">
+    <div class="tlh"><span class="dl" style="font-size:24px">Online coaching</span><span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:28px">[PRICE]</span><span class="unit">/ mo</span></span></div>
+    <p class="s" style="margin:0;padding:4px 0 10px">Training plan 3× a week, weekly check-in and chat with me any time.</p>
+    <div class="tli"><span class="ico"><i class="i i-refresh"></i></span><span class="dl">Billing</span><span class="unit">monthly</span></div>
+    <div class="tli"><span class="ico"><i class="i i-flag"></i></span><span class="dl">Runs for</span><span class="unit">6 payments</span></div>
+  </div>
+</div>
+<div class="foot"><button class="pb soft" type="button" style="height:54px;border-radius:27px;flex:1">Decline</button><a class="pb full" href="TodayCoachLinked.dc.html" style="flex:2;width:auto">Accept</a></div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

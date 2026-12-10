@@ -28,4 +28,9 @@ public class AddOffPlanFoodRequest
 
     /// <summary>The <c>NutritionPlan.Version</c> the client saw when it queued the request.</summary>
     public int? BasedOnPlanVersion { get; set; }
+
+    /// <summary>
+    /// The plan meal (<c>PlanMeal.MealId</c>) to link the food to. An id not in today's plan day is saved as unlinked.
+    /// </summary>
+    public Guid? MealId { get; set; }
 }

@@ -53,6 +53,32 @@ public class OffPlanFoodEndpointTests(FitnessApiFactory factory)
         return await mongo.DayLogs.Find(l => l.ClientId == clientId).ToListAsync(TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Inserts an active plan whose every day holds one shared lunch meal; returns that meal's id.</summary>
+    private async Task<Guid> InsertPlanWithLunchEveryDayAsync(Actor client)
+    {
+        var lunch = ClientNutritionFixtures.MealWithFoods(MealKind.Lunch);
+        var week = ClientNutritionFixtures.Week(1, WeekStatus.Published, lunch);
+        week.Days = Enumerable.Range(1, 7).Select(day => new PlanDay { DayOfWeek = day, Meals = [lunch] }).ToList();
+        await ClientNutritionFixtures.InsertPlanAsync(factory, client.UserId, NutritionPlanStatus.Active, Start, null, null, week);
+        return lunch.MealId;
+    }
+
+    private static async Task<AddOffPlanFoodResponse> AddWithMealAsync(
+        Actor client, Guid foodId, Guid? mealId, Guid? entryId = null, Guid? clientRequestId = null)
+    {
+        var response = await client.Http.PostAsJsonAsync("/client/nutrition/log/off-plan-foods",
+            new AddOffPlanFoodRequest
+            {
+                FoodExternalId = foodId,
+                AmountGrams = 100,
+                MealId = mealId,
+                EntryId = entryId,
+                ClientRequestId = clientRequestId,
+            }, TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return (await response.Content.ReadFromJsonAsync<AddOffPlanFoodResponse>(Json, TestContext.Current.CancellationToken))!;
+    }
+
     [Fact]
     public async Task Add_ValidFood_ReturnsComputedMacros_AndCountsInTodayLogTotals()
     {
@@ -74,6 +100,53 @@ public class OffPlanFoodEndpointTests(FitnessApiFactory factory)
         log.OffPlanFoods.Should().ContainSingle(e => e.EntryId == entry.EntryId && e.FoodExternalId == food.ExternalId);
         log.TotalConsumed.Kcal.Should().Be(300);
         log.TotalConsumed.Protein.Should().Be(15);
+    }
+
+    [Fact]
+    public async Task Add_WithPlanMealId_LinksFoodAndReturnsItInTodayLog()
+    {
+        var client = await TestActors.Client(factory).CreateAsync(TestContext.Current.CancellationToken);
+        var mealId = await InsertPlanWithLunchEveryDayAsync(client);
+        var food = await ClientNutritionFixtures.InsertFoodAsync(factory);
+
+        var entry = await AddWithMealAsync(client, food.ExternalId, mealId);
+
+        entry.MealId.Should().Be(mealId);
+        var log = await GetTodayLogAsync(client);
+        log.OffPlanFoods.Should().ContainSingle(e => e.EntryId == entry.EntryId).Which.MealId.Should().Be(mealId);
+    }
+
+    [Fact]
+    public async Task Add_WithUnknownMealId_SavesFoodUnlinked()
+    {
+        var client = await TestActors.Client(factory).CreateAsync(TestContext.Current.CancellationToken);
+        await InsertPlanWithLunchEveryDayAsync(client);
+        var food = await ClientNutritionFixtures.InsertFoodAsync(factory);
+
+        var entry = await AddWithMealAsync(client, food.ExternalId, Guid.NewGuid());
+
+        entry.MealId.Should().BeNull();
+        (await GetTodayLogAsync(client)).OffPlanFoods.Should().ContainSingle(e => e.EntryId == entry.EntryId)
+            .Which.MealId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Add_ReplayWithDifferentMealId_ReturnsOriginalEntryUnchanged()
+    {
+        var client = await TestActors.Client(factory).CreateAsync(TestContext.Current.CancellationToken);
+        var mealId = await InsertPlanWithLunchEveryDayAsync(client);
+        var food = await ClientNutritionFixtures.InsertFoodAsync(factory);
+        var entryId = Guid.NewGuid();
+        var requestId = Guid.NewGuid();
+
+        var original = await AddWithMealAsync(client, food.ExternalId, mealId, entryId, requestId);
+        var replay = await AddWithMealAsync(client, food.ExternalId, Guid.NewGuid(), entryId, requestId);
+
+        original.MealId.Should().Be(mealId);
+        replay.EntryId.Should().Be(entryId);
+        replay.MealId.Should().Be(mealId);
+        var dayLog = (await LoadDayLogsAsync(client.UserId)).Should().ContainSingle().Subject;
+        dayLog.OffPlanFoods.Should().ContainSingle().Which.MealId.Should().Be(mealId);
     }
 
     [Fact]

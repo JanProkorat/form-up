@@ -2382,7 +2382,10 @@
         "mobile/src/components/LogoMark.tsx",
         "mobile/src/components/Screen.tsx",
         "mobile/src/components/Text.tsx",
-        "mobile/src/components/Wordmark.tsx"
+        "mobile/src/components/Wordmark.tsx",
+        "mobile/src/components/AuthField.tsx",
+        "mobile/src/components/PasswordField.tsx",
+        "mobile/src/components/TextLink.tsx"
       ],
       "endpoints": [
         "POST /auth/login"
@@ -2414,7 +2417,10 @@
         "mobile/src/components/PasswordRules.tsx",
         "mobile/src/components/RoleCard.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/Text.tsx"
+        "mobile/src/components/Text.tsx",
+        "mobile/src/components/AuthField.tsx",
+        "mobile/src/components/PasswordField.tsx",
+        "mobile/src/components/TextLink.tsx"
       ],
       "endpoints": [
         "POST /auth/register",
@@ -2448,7 +2454,10 @@
         "mobile/src/components/Input.tsx",
         "mobile/src/components/Screen.tsx",
         "mobile/src/components/Text.tsx",
-        "mobile/src/hooks/useProfile.ts"
+        "mobile/src/hooks/useProfile.ts",
+        "mobile/src/components/AuthField.tsx",
+        "mobile/src/components/PasswordField.tsx",
+        "mobile/src/components/TextLink.tsx"
       ],
       "endpoints": [
         "GET /users/me",
@@ -2482,7 +2491,10 @@
         "mobile/src/components/Input.tsx",
         "mobile/src/components/Screen.tsx",
         "mobile/src/components/Text.tsx",
-        "mobile/src/components/VerifiedNextSteps.tsx"
+        "mobile/src/components/VerifiedNextSteps.tsx",
+        "mobile/src/components/AuthField.tsx",
+        "mobile/src/components/PasswordField.tsx",
+        "mobile/src/components/TextLink.tsx"
       ],
       "endpoints": [
         "POST /auth/verify-email",
@@ -2604,7 +2616,6 @@
         "mobile/src/components/today/RoleInviteCard.tsx",
         "mobile/src/components/today/RoleRow.tsx",
         "mobile/src/components/today/RoleSlots.tsx",
-        "mobile/src/components/today/StartOnYourOwn.tsx",
         "mobile/src/components/today/TimelineStep.tsx",
         "mobile/src/components/today/collaborationRoles.ts",
         "mobile/src/components/today/roleLook.ts",
@@ -2668,24 +2679,15 @@
         "mobile/src/components/nutrition/upcoming/format.ts",
         "mobile/src/components/photos/ImageViewer.tsx",
         "mobile/src/components/profile/edit/SheetFrame.tsx",
-        "mobile/src/components/today/AreaBlocks.tsx",
-        "mobile/src/components/today/CoachBuildingRow.tsx",
-        "mobile/src/components/today/GetReadyList.tsx",
-        "mobile/src/components/today/GetReadyRow.tsx",
-        "mobile/src/components/today/NextPlanStrip.tsx",
-        "mobile/src/components/today/RunningNutritionCard.tsx",
-        "mobile/src/components/today/StatTile.tsx",
-        "mobile/src/components/today/StatTiles.tsx",
-        "mobile/src/components/today/UpcomingPlanRow.tsx",
         "mobile/src/components/today/coachSteps.ts",
         "mobile/src/components/today/getReady.ts",
-        "mobile/src/components/today/statTileData.ts",
         "mobile/src/components/today/todayBlocks.ts",
-        "mobile/src/components/today/AddCoachRows.tsx",
         "mobile/src/components/today/AreaPaymentDue.tsx",
         "mobile/src/hooks/useAddDayMealPhoto.ts",
         "mobile/src/hooks/useCheckInHistory.ts",
         "mobile/src/hooks/useFoodSearch.ts",
+        "mobile/src/hooks/useLocalizedFoodNames.ts",
+        "mobile/src/hooks/useCoachSearch.ts",
         "mobile/src/hooks/useLocalDayChange.ts",
         "mobile/src/hooks/useMealEaten.ts",
         "mobile/src/hooks/useNutritionDayLog.ts",
@@ -2726,7 +2728,18 @@
         "mobile/src/components/photoRequest/hooks.ts",
         "mobile/src/components/photoRequest/model.ts",
         "mobile/src/components/today/PhotoRequestBanner.tsx",
-        "mobile/src/components/today/PlanRunsUntilCard.tsx"
+        "mobile/src/components/today/mix/**",
+        "mobile/src/components/today/tasks/**",
+        "mobile/src/components/training/AreaDisc.tsx",
+        "mobile/src/components/training/HeroCard.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/WeekStrip.tsx",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/nutrition/shopping/model.ts",
+        "mobile/src/hooks/useFullTrainingPlan.ts",
+        "mobile/src/hooks/useShoppingList.ts",
+        "mobile/src/hooks/useTodayTrainingSession.ts",
+        "mobile/src/api/training.ts"
       ],
       "endpoints": [
         "GET /users/me",
@@ -2755,13 +2768,18 @@
         "GET /client/profile/summary",
         "GET /client/weekly-check-ins/history",
         "GET /foods/search",
+        "GET /foods/{foodId}",
+        "GET /professionals/search",
         "POST /client/notifications/read-all",
         "POST /client/notifications/{id}/read",
         "POST /client/nutrition/log/meals/{mealId}/eaten",
         "POST /client/nutrition/log/meals/{mealId}/photo-upload-url",
         "POST /client/nutrition/log/meals/{mealId}/photos",
         "POST /client/nutrition/log/off-plan-foods",
-        "GET /client/photo-diary-requests"
+        "GET /client/photo-diary-requests",
+        "GET /client/training/plan/today",
+        "GET /client/training/plans/{planId}",
+        "GET /client/nutrition/plan/shopping-list"
       ],
       "board": "GlassTodayNoCoach",
       "shots": [
@@ -2817,9 +2835,10 @@
       "roles": ["Client"],
       "files": [
         "mobile/src/app/(tabs)/messages.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/ui/RoundButton.tsx",
         "mobile/src/components/messages/ConversationRow.tsx",
         "mobile/src/components/messages/MessageAvatar.tsx",
-        "mobile/src/components/messages/RolePill.tsx",
         "mobile/src/components/messages/format.ts",
         "mobile/src/components/invites/format.ts",
         "mobile/src/components/Screen.tsx",
@@ -2848,6 +2867,11 @@
       "roles": ["Client"],
       "files": [
         "mobile/src/app/chat/*.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/ui/RoundButton.tsx",
+        "mobile/src/components/messages/ChatEventLine.tsx",
+        "mobile/src/components/messages/pickChatImage.ts",
+        "mobile/src/hooks/useSendChatImage.ts",
         "mobile/src/components/messages/ChatEventCard.tsx",
         "mobile/src/components/messages/ChatHeader.tsx",
         "mobile/src/components/messages/Composer.tsx",
@@ -2885,6 +2909,8 @@
         "GET /conversations",
         "GET /conversations/{conversationId}/messages",
         "POST /conversations/{conversationId}/messages",
+        "POST /conversations/{conversationId}/messages/image-upload-url",
+        "DELETE /client/requests/{publicId}",
         "POST /conversations/{conversationId}/read",
         "GET /client/invites",
         "POST /client/invites/{id}/accept",
@@ -2908,13 +2934,13 @@
       "roles": ["Client"],
       "files": [
         "mobile/src/app/coach-search.tsx",
-        "mobile/src/components/coach/CoachAvailability.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/ui/RoundButton.tsx",
+        "mobile/src/components/coach/CoachFilterSheet.tsx",
         "mobile/src/components/coach/CoachAvatar.tsx",
         "mobile/src/components/coach/CoachRoleChip.tsx",
         "mobile/src/components/coach/CoachCard.tsx",
         "mobile/src/components/coach/CoachSearchField.tsx",
-        "mobile/src/components/coach/FilterChip.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
         "mobile/src/components/onboarding/Segmented.tsx",
         "mobile/src/components/BackButton.tsx",
         "mobile/src/components/Button.tsx",
@@ -2946,7 +2972,8 @@
       "roles": ["Client"],
       "files": [
         "mobile/src/app/coach/*.tsx",
-        "mobile/src/components/coach/CoachAvailability.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/ui/RoundButton.tsx",
         "mobile/src/components/coach/CoachAvatar.tsx",
         "mobile/src/components/coach/CoachRoleChip.tsx",
         "mobile/src/components/coach/RequestSheet.tsx",
@@ -2994,6 +3021,7 @@
       "roles": ["Client"],
       "files": [
         "mobile/src/app/invite/*.tsx",
+        "mobile/src/components/messages/OfferScreen.tsx",
         "mobile/src/components/invites/InviteActions.tsx",
         "mobile/src/components/invites/InvitePackageCard.tsx",
         "mobile/src/components/payments/format.ts",
@@ -3036,6 +3064,8 @@
       "roles": ["Client"],
       "files": [
         "mobile/src/app/request/*.tsx",
+        "mobile/src/components/messages/OfferScreen.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/requests/ProposalPackageCard.tsx",
         "mobile/src/components/coach/PackageCard.tsx",
         "mobile/src/components/invites/InviteActions.tsx",
@@ -3073,25 +3103,195 @@
       "notionPageId": null
     },
     {
-      "id": "client.training.placeholder",
+      "id": "client.training.tab",
       "app": "client",
       "area": "Training",
-      "title": "Training tab placeholder",
+      "title": "Training",
       "route": "/training",
-      "roles": ["Client"],
+      "roles": [
+        "Client"
+      ],
       "files": [
         "mobile/src/app/(tabs)/training.tsx",
-        "mobile/src/components/today/TabPlaceholder.tsx",
-        "mobile/src/components/Button.tsx",
-        "mobile/src/components/Screen.tsx",
-        "mobile/src/components/TabFade.tsx",
-        "mobile/src/components/Text.tsx",
-        "mobile/src/components/OfflineBanner.tsx"
+        "mobile/src/components/training/WeekStrip.tsx",
+        "mobile/src/components/training/TodayCard.tsx",
+        "mobile/src/components/training/TimelineRow.tsx",
+        "mobile/src/components/training/HeroCard.tsx",
+        "mobile/src/components/training/FormatChip.tsx",
+        "mobile/src/hooks/useTodayTrainingSession.ts",
+        "mobile/src/hooks/useFullTrainingPlan.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
       ],
-      "endpoints": [],
-      "board": null,
+      "endpoints": [
+        "GET /client/training/plan/today",
+        "GET /client/training/plans/{planId}"
+      ],
+      "board": "Training",
       "shots": [
-        { "name": "default", "steps": "tap the Training tab" }
+        {
+          "name": "default",
+          "steps": "client with a published training plan; tap the Training tab"
+        }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.training.session",
+      "app": "client",
+      "area": "Training",
+      "title": "Session detail",
+      "route": "/training/session/[sessionId]",
+      "roles": [
+        "Client"
+      ],
+      "files": [
+        "mobile/src/app/training/_layout.tsx",
+        "mobile/src/app/training/session/*.tsx",
+        "mobile/src/components/training/SessionRows.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/training/FooterBar.tsx",
+        "mobile/src/components/training/sessionGate.tsx",
+        "mobile/src/components/training/useSessionTarget.ts",
+        "mobile/src/components/training/useTrainerName.ts",
+        "mobile/src/hooks/useWorkoutLogActions.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
+      ],
+      "endpoints": [
+        "GET /client/training/plan/today",
+        "GET /client/training/plans/{planId}",
+        "POST /client/training/logs",
+        "POST /client/training/logs/{logId}/go-live",
+        "GET /client/collaborations"
+      ],
+      "board": "SessionDetail",
+      "shots": [
+        {
+          "name": "default",
+          "steps": "Training tab; tap today's session card"
+        }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.training.workout",
+      "app": "client",
+      "area": "Training",
+      "title": "Live workout",
+      "route": "/training/workout/[sessionId]",
+      "roles": [
+        "Client"
+      ],
+      "files": [
+        "mobile/src/app/training/workout/*.tsx",
+        "mobile/src/components/training/LiveWorkout.tsx",
+        "mobile/src/components/training/StrengthStep.tsx",
+        "mobile/src/components/training/TimedStep.tsx",
+        "mobile/src/components/training/useClock.ts",
+        "mobile/src/components/training/live.ts",
+        "mobile/src/hooks/useWorkoutLogActions.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
+      ],
+      "endpoints": [
+        "GET /client/training/plans/{planId}",
+        "PUT /client/training/logs/{logId}",
+        "POST /client/training/logs/{logId}/abandon"
+      ],
+      "board": "Workout",
+      "shots": [
+        {
+          "name": "default",
+          "steps": "session detail; tap Start workout (strength session); an AMRAP session shows the WorkoutAmrap layout"
+        }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.training.summary",
+      "app": "client",
+      "area": "Training",
+      "title": "Workout summary",
+      "route": "/training/summary/[logId]",
+      "roles": [
+        "Client"
+      ],
+      "files": [
+        "mobile/src/app/training/summary/*.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/training/live.ts",
+        "mobile/src/components/training/useTrainerName.ts",
+        "mobile/src/hooks/useWorkoutLog.ts",
+        "mobile/src/hooks/useWorkoutLogActions.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
+      ],
+      "endpoints": [
+        "GET /client/training/logs/{logId}",
+        "PUT /client/training/logs/{logId}",
+        "POST /client/training/logs/{logId}/complete",
+        "GET /client/collaborations"
+      ],
+      "board": "SessionSummary",
+      "shots": [
+        {
+          "name": "default",
+          "steps": "finish the last set of a live workout"
+        }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.training.plan",
+      "app": "client",
+      "area": "Training",
+      "title": "Full training plan",
+      "route": "/training/plan/[planId]",
+      "roles": [
+        "Client"
+      ],
+      "files": [
+        "mobile/src/app/training/plan/*.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/training/TimelineRow.tsx",
+        "mobile/src/hooks/useFullTrainingPlan.ts",
+        "mobile/src/hooks/useWorkoutLogs.ts",
+        "mobile/src/components/training/useTrainerName.ts",
+        "mobile/src/api/training.ts",
+        "mobile/src/api/queryKeys.ts",
+        "mobile/src/components/training/model.ts",
+        "mobile/src/components/training/TrainingState.tsx",
+        "mobile/src/components/training/Num.tsx",
+        "mobile/src/components/training/IconButton.tsx"
+      ],
+      "endpoints": [
+        "GET /client/training/plans/{planId}",
+        "GET /client/training/logs",
+        "GET /client/collaborations"
+      ],
+      "board": "TrainingPlan",
+      "shots": [
+        {
+          "name": "default",
+          "steps": "Training tab; tap the more button top right"
+        }
       ],
       "notionPageId": null
     },
@@ -3133,10 +3333,17 @@
         "mobile/src/components/nutrition/plan/DayStrip.tsx",
         "mobile/src/components/nutrition/plan/DaySummary.tsx",
         "mobile/src/components/nutrition/plan/model.ts",
-        "mobile/src/components/nutrition/tab/NutritionEmpty.tsx",
+        "mobile/src/components/nutrition/tab/KcalLeftCard.tsx",
+        "mobile/src/components/nutrition/tab/NutritionMenu.tsx",
+        "mobile/src/components/nutrition/tab/NutritionNoCoach.tsx",
         "mobile/src/components/nutrition/tab/NutritionPlanView.tsx",
         "mobile/src/components/nutrition/tab/NutritionUpcoming.tsx",
-        "mobile/src/components/nutrition/tab/NutritionWaiting.tsx",
+        "mobile/src/components/nutrition/tab/WeekStrip.tsx",
+        "mobile/src/components/nutrition/day/BowlBadge.tsx",
+        "mobile/src/components/nutrition/day/RoundButton.tsx",
+        "mobile/src/components/nutrition/day/Timeline.tsx",
+        "mobile/src/components/nutrition/day/useMealDay.ts",
+        "mobile/src/components/ui/MacroBadge.tsx",
         "mobile/src/components/nutrition/tab/OffPlanGroup.tsx",
         "mobile/src/components/nutrition/tab/OffPlanSheet.tsx",
         "mobile/src/components/nutrition/tab/TabHeader.tsx",
@@ -3198,7 +3405,8 @@
         "mobile/src/components/photoRequest/format.ts",
         "mobile/src/components/photoRequest/hooks.ts",
         "mobile/src/components/photoRequest/model.ts",
-        "mobile/src/hooks/usePhotos.ts"
+        "mobile/src/hooks/usePhotos.ts",
+        "mobile/src/hooks/useLocalizedFoodNames.ts"
       ],
       "endpoints": [
         "DELETE /client/nutrition/log/meals/{mealId}/eaten",
@@ -3223,13 +3431,15 @@
         "POST /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
         "DELETE /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
         "GET /client/me/photos",
-        "GET /client/photo-diary-requests"
+        "GET /client/photo-diary-requests",
+        "GET /foods/{foodId}"
       ],
-      "board": "GlassNutrition",
+      "board": "Nutrition",
       "shots": [
         { "name": "default", "steps": "client with an active published nutrition plan; tap the Nutrition tab" },
-        { "name": "empty", "steps": "client without a nutritionist; tap the Nutrition tab (board GlassNutritionEmpty)" },
-        { "name": "waiting", "steps": "client whose nutritionist has not published a plan yet; tap the Nutrition tab (board GlassNutritionWaiting)" },
+        { "name": "menu", "steps": "on the Nutrition tab, tap the round ... button (board NutritionMenu)" },
+        { "name": "empty", "steps": "client without a nutritionist; tap the Nutrition tab (board NutritionNoCoach)" },
+        { "name": "waiting", "steps": "client whose nutritionist has not published a plan yet; tap the Nutrition tab (board NutritionNoCoach, step 2 done)" },
         { "name": "upcoming", "steps": "client whose published plan starts later; tap the Nutrition tab" }
       ],
       "notionPageId": null
@@ -3251,14 +3461,17 @@
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Card.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/meal/format.ts",
         "mobile/src/components/nutrition/meals/MealStatusIcon.tsx",
         "mobile/src/components/nutrition/meals/model.ts",
         "mobile/src/components/nutrition/plan/PlanState.tsx",
-        "mobile/src/components/nutrition/plan/WeekRow.tsx",
+        "mobile/src/components/nutrition/plans/PlanHero.tsx",
+        "mobile/src/components/nutrition/plans/PlanTimeline.tsx",
+        "mobile/src/components/nutrition/plans/TimelineRow.tsx",
+        "mobile/src/components/nutrition/plans/OtherPlans.tsx",
         "mobile/src/components/nutrition/plan/model.ts",
         "mobile/src/hooks/useCollaborations.ts",
         "mobile/src/hooks/useFullNutritionPlan.ts",
@@ -3309,7 +3522,7 @@
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Card.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/meal/format.ts",
@@ -3323,8 +3536,12 @@
         "mobile/src/components/nutrition/plan/DaySummary.tsx",
         "mobile/src/components/nutrition/plan/PlanState.tsx",
         "mobile/src/components/nutrition/plan/model.ts",
-        "mobile/src/components/nutrition/week/RecipesToday.tsx",
-        "mobile/src/components/nutrition/week/WeekGlance.tsx",
+        "mobile/src/components/nutrition/plan/WeekCard.tsx",
+        "mobile/src/components/nutrition/plan/DayCard.tsx",
+        "mobile/src/components/nutrition/plan/PlanMealRow.tsx",
+        "mobile/src/components/nutrition/plan/DayNote.tsx",
+        "mobile/src/components/nutrition/day/MacroRow.tsx",
+        "mobile/src/components/nutrition/plan/RoundIconButton.tsx",
         "mobile/src/components/nutrition/week/model.ts",
         "mobile/src/components/photos/ImageViewer.tsx",
         "mobile/src/components/profile/GlassButton.tsx",
@@ -3384,16 +3601,18 @@
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Card.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/meal/format.ts",
         "mobile/src/components/nutrition/meals/MealStatusIcon.tsx",
         "mobile/src/components/nutrition/meals/model.ts",
         "mobile/src/components/nutrition/plan/PlanState.tsx",
-        "mobile/src/components/nutrition/plan/WeekRow.tsx",
         "mobile/src/components/nutrition/plan/model.ts",
-        "mobile/src/components/nutrition/plans/PlansSection.tsx",
+        "mobile/src/components/nutrition/plans/PlanHero.tsx",
+        "mobile/src/components/nutrition/plans/PlanTimeline.tsx",
+        "mobile/src/components/nutrition/plans/TimelineRow.tsx",
+        "mobile/src/components/nutrition/plans/OtherPlans.tsx",
         "mobile/src/components/nutrition/plans/model.ts",
         "mobile/src/components/nutrition/upcoming/format.ts",
         "mobile/src/components/today/collaborationRoles.ts",
@@ -3425,7 +3644,7 @@
         "mobile/src/components/BackButton.tsx",
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/meal/format.ts",
@@ -3433,9 +3652,9 @@
         "mobile/src/components/nutrition/meals/model.ts",
         "mobile/src/components/nutrition/plan/model.ts",
         "mobile/src/components/nutrition/recipes/RecipeCard.tsx",
-        "mobile/src/components/nutrition/recipes/RecipeChips.tsx",
+        "mobile/src/components/nutrition/recipes/RecipeFiltersSheet.tsx",
         "mobile/src/components/nutrition/recipes/RecipeGroupHeader.tsx",
-        "mobile/src/components/nutrition/recipes/RecipeSearchField.tsx",
+        "mobile/src/components/nutrition/recipes/RecipeSearchButton.tsx",
         "mobile/src/components/nutrition/recipes/RecipesState.tsx",
         "mobile/src/components/nutrition/recipes/model.ts",
         "mobile/src/components/onboarding/Segmented.tsx",
@@ -3469,7 +3688,7 @@
         "mobile/src/components/BackButton.tsx",
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/meal/DetailCard.tsx",
@@ -3480,7 +3699,7 @@
         "mobile/src/components/nutrition/meal/format.ts",
         "mobile/src/components/nutrition/recipe/PortionStepper.tsx",
         "mobile/src/components/nutrition/recipe/RecipeIngredients.tsx",
-        "mobile/src/components/nutrition/recipe/RecipeMacros.tsx",
+        "mobile/src/components/nutrition/day/MacroRow.tsx",
         "mobile/src/components/nutrition/recipe/RecipeSteps.tsx",
         "mobile/src/components/nutrition/recipe/steps.ts",
         "mobile/src/hooks/useRecipeDetail.ts",
@@ -3504,6 +3723,37 @@
       "notionPageId": null
     },
     {
+      "id": "client.nutrition.recipe-steps",
+      "app": "client",
+      "area": "Nutrition",
+      "title": "Recipe steps",
+      "route": "/nutrition/recipe-steps/:recipeId",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/nutrition/recipe-steps/*.tsx",
+        "mobile/src/api/errors.ts",
+        "mobile/src/api/nutrition.ts",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/BackButton.tsx",
+        "mobile/src/components/OfflineBanner.tsx",
+        "mobile/src/components/Text.tsx",
+        "mobile/src/components/nutrition/meal/DetailState.tsx",
+        "mobile/src/components/Screen.tsx",
+        "mobile/src/components/nutrition/meal/format.ts",
+        "mobile/src/components/nutrition/recipe/steps.ts",
+        "mobile/src/hooks/useRecipeDetail.ts",
+        "mobile/src/lib/queryState.ts"
+      ],
+      "endpoints": [
+        "GET /client/recipes/{recipeId}"
+      ],
+      "board": "RecipeSteps",
+      "shots": [
+        { "name": "default", "steps": "on the recipes screen, tap a recipe with steps, then open its steps" }
+      ],
+      "notionPageId": null
+    },
+    {
       "id": "client.nutrition.cook-mode",
       "app": "client",
       "area": "Nutrition",
@@ -3518,12 +3768,11 @@
         "mobile/src/components/Button.tsx",
         "mobile/src/components/OfflineBanner.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/meal/DetailState.tsx",
         "mobile/src/components/nutrition/meal/format.ts",
         "mobile/src/components/nutrition/plan/PlanState.tsx",
-        "mobile/src/components/nutrition/recipe/cook/CookStepCard.tsx",
         "mobile/src/components/nutrition/recipe/cook/StepTimerPill.tsx",
         "mobile/src/components/nutrition/recipe/steps.ts",
         "mobile/src/hooks/useRecipeDetail.ts",
@@ -3556,12 +3805,13 @@
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Chip.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/food/FoodFacts.tsx",
-        "mobile/src/components/nutrition/food/FoodMacros.tsx",
         "mobile/src/components/nutrition/food/servingUnit.ts",
+        "mobile/src/components/nutrition/day/BowlBadge.tsx",
+        "mobile/src/components/ui/MacroBadge.tsx",
         "mobile/src/components/nutrition/meal/DetailCard.tsx",
         "mobile/src/components/nutrition/meal/DetailLayout.tsx",
         "mobile/src/components/nutrition/meal/DetailState.tsx",
@@ -3580,9 +3830,133 @@
         "POST /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
         "DELETE /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten"
       ],
-      "board": "GlassIngredientDetail",
+      "board": "MealFood",
       "shots": [
-        { "name": "default", "steps": "on the Nutrition tab, expand a meal and tap one of its foods" }
+        { "name": "default", "steps": "on the Nutrition tab, open a meal and tap one of its foods" },
+        { "name": "ingredient", "steps": "open a recipe and tap one of its ingredients (board IngredientFood)" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.nutrition.meal",
+      "app": "client",
+      "area": "Nutrition",
+      "title": "Meal",
+      "route": "/nutrition/day/meal/:mealId",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/nutrition/day/_layout.tsx",
+        "mobile/src/app/nutrition/day/meal/*.tsx",
+        "mobile/src/api/nutrition.ts",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/nutrition/day/BowlBadge.tsx",
+        "mobile/src/components/nutrition/day/MacroRow.tsx",
+        "mobile/src/components/nutrition/day/RoundButton.tsx",
+        "mobile/src/components/nutrition/day/mealTitle.ts",
+        "mobile/src/components/nutrition/day/toggleError.ts",
+        "mobile/src/components/nutrition/day/useMealDay.ts",
+        "mobile/src/components/nutrition/day/useNoteLabel.ts",
+        "mobile/src/components/nutrition/meal/DetailState.tsx",
+        "mobile/src/components/nutrition/meals/MealPhotoViewer.tsx",
+        "mobile/src/components/nutrition/meals/NoteBox.tsx",
+        "mobile/src/components/ui/MacroBadge.tsx",
+        "mobile/src/hooks/useAddDayMealPhoto.ts",
+        "mobile/src/hooks/useMealEaten.ts",
+        "mobile/src/hooks/useMealItemEaten.ts",
+        "mobile/src/hooks/useOffPlanFood.ts",
+        "mobile/src/hooks/useTodayMealLog.ts",
+        "mobile/src/hooks/useLocalizedFoodNames.ts"
+      ],
+      "endpoints": [
+        "GET /client/nutrition/log/today",
+        "GET /client/nutrition/plan/week",
+        "POST /client/nutrition/log/meals/{mealId}/eaten",
+        "DELETE /client/nutrition/log/meals/{mealId}/eaten",
+        "POST /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
+        "DELETE /client/nutrition/log/meals/{mealId}/items/{itemId}/eaten",
+        "DELETE /client/nutrition/log/off-plan-foods/{entryId}",
+        "POST /client/nutrition/log/meals/{mealId}/photo-upload-url",
+        "POST /client/nutrition/log/meals/{mealId}/photos",
+        "GET /foods/{foodId}"
+      ],
+      "board": "Meal",
+      "shots": [
+        { "name": "default", "steps": "on the Nutrition tab, tap a meal row" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.nutrition.add-food",
+      "app": "client",
+      "area": "Nutrition",
+      "title": "Add food",
+      "route": "/nutrition/day/add-food",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/nutrition/day/add-food/index.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/nutrition/day/FoodSearchField.tsx",
+        "mobile/src/components/nutrition/day/useMealDay.ts",
+        "mobile/src/hooks/useFoodSearch.ts",
+        "mobile/src/hooks/useTodayMealLog.ts",
+        "mobile/src/hooks/useLocalizedFoodNames.ts"
+      ],
+      "endpoints": [
+        "GET /foods/search",
+        "GET /client/nutrition/log/today",
+        "GET /foods/{foodId}"
+      ],
+      "board": "AddFoodSearch",
+      "shots": [
+        { "name": "default", "steps": "on the Nutrition tab, tap Add food, then tap the round search button and type a food name" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.nutrition.add-food-amount",
+      "app": "client",
+      "area": "Nutrition",
+      "title": "Add food: amount",
+      "route": "/nutrition/day/add-food/:foodId",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/nutrition/day/add-food/*.tsx",
+        "mobile/src/components/ui/MacroBadge.tsx",
+        "mobile/src/hooks/useFoodDetail.ts",
+        "mobile/src/hooks/useOffPlanFood.ts",
+        "mobile/src/lib/outbox/send.ts",
+        "mobile/src/lib/outbox/types.ts"
+      ],
+      "endpoints": [
+        "GET /foods/{foodId}",
+        "POST /client/nutrition/log/off-plan-foods"
+      ],
+      "board": "AddFoodAmount",
+      "shots": [
+        { "name": "default", "steps": "on the Add food page, search for a food and tap it" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.nutrition.add-food-own",
+      "app": "client",
+      "area": "Nutrition",
+      "title": "Add food: your own food",
+      "route": "/nutrition/day/add-food/own",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/nutrition/day/add-food/own.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/hooks/useCreateOwnFood.ts",
+        "mobile/src/hooks/useOffPlanFood.ts"
+      ],
+      "endpoints": [
+        "POST /client/nutrition/foods",
+        "POST /client/nutrition/log/off-plan-foods"
+      ],
+      "board": "OwnFood",
+      "shots": [
+        { "name": "default", "steps": "on the Add food page, tap \"Your own food\"" }
       ],
       "notionPageId": null
     },
@@ -3602,7 +3976,7 @@
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Card.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/nutrition/meal/GlassIconButton.tsx",
@@ -3654,8 +4028,13 @@
       "route": "/profile",
       "roles": ["Client"],
       "files": [
-        "mobile/src/app/profile/index.tsx",
+        "mobile/src/app/(tabs)/profile.tsx",
+        "mobile/src/app/(tabs)/_layout.tsx",
         "mobile/src/app/profile/_layout.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/TabFade.tsx",
+        "mobile/src/components/ui/**",
+        "mobile/src/components/today/tasks/todoItems.ts",
         "mobile/src/api/collaborations.ts",
         "mobile/src/api/errors.ts",
         "mobile/src/api/measurements.ts",
@@ -3671,15 +4050,12 @@
         "mobile/src/components/coach/CoachAvatar.tsx",
         "mobile/src/components/coach/CoachRoleChip.tsx",
         "mobile/src/components/photos/ImageViewer.tsx",
-        "mobile/src/components/profile/AboutMeCard.tsx",
         "mobile/src/components/profile/GlassButton.tsx",
         "mobile/src/components/profile/ListCard.tsx",
-        "mobile/src/components/profile/ListRow.tsx",
         "mobile/src/components/profile/ProfileHeader.tsx",
         "mobile/src/components/profile/SectionHeader.tsx",
         "mobile/src/components/profile/Sparkline.tsx",
         "mobile/src/components/profile/StatsStrip.tsx",
-        "mobile/src/components/profile/aboutMe.ts",
         "mobile/src/components/profile/format.ts",
         "mobile/src/hooks/useCollaborations.ts",
         "mobile/src/hooks/useOnboardingAnswers.ts",
@@ -3688,7 +4064,9 @@
         "mobile/src/hooks/useProfileSummary.ts",
         "mobile/src/hooks/useWeightSeries.ts",
         "mobile/src/api/appConfig.ts",
-        "mobile/src/components/OfflineBanner.tsx"
+        "mobile/src/components/OfflineBanner.tsx",
+        "mobile/src/hooks/usePayments.ts",
+        "mobile/src/api/payments.ts"
       ],
       "endpoints": [
         "GET /users/me",
@@ -3696,7 +4074,8 @@
         "GET /client/collaborations",
         "GET /client/onboarding/answers",
         "GET /client/measurements",
-        "GET /client/app-config"
+        "GET /client/app-config",
+        "GET /client/payments"
       ],
       "board": "GlassProfile",
       "shots": [
@@ -3723,7 +4102,8 @@
         "mobile/src/hooks/usePaymentsEnabled.ts",
         "mobile/src/api/appConfig.ts",
         "mobile/src/api/payments.ts",
-        "mobile/src/components/OfflineBanner.tsx"
+        "mobile/src/components/OfflineBanner.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/payments",
@@ -3755,7 +4135,7 @@
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Input.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/coach/CoachAvatar.tsx",
         "mobile/src/components/onboarding/ChipSheet.tsx",
@@ -3786,7 +4166,8 @@
         "mobile/src/hooks/useEditProfile.ts",
         "mobile/src/hooks/useOnboardingAnswers.ts",
         "mobile/src/hooks/useProfile.ts",
-        "mobile/src/components/OfflineBanner.tsx"
+        "mobile/src/components/OfflineBanner.tsx",
+        "mobile/src/components/profile/edit/**"
       ],
       "endpoints": [
         "GET /users/me",
@@ -3821,7 +4202,7 @@
         "mobile/src/components/BackButton.tsx",
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/measurements/AddMeasurementSheet.tsx",
         "mobile/src/components/measurements/MeasuredAtRow.tsx",
@@ -3883,7 +4264,7 @@
         "mobile/src/components/Button.tsx",
         "mobile/src/components/OfflineBanner.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/TabBarCollapse.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/photos/ImageViewer.tsx",
@@ -3929,7 +4310,7 @@
         "mobile/src/components/BackButton.tsx",
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/journey/JourneyChart.tsx",
         "mobile/src/components/journey/JourneyError.tsx",
@@ -3970,14 +4351,14 @@
         "mobile/src/components/BackButton.tsx",
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/coach/CoachAvatar.tsx",
         "mobile/src/components/journey/BeforeAfter.tsx",
         "mobile/src/components/journey/SummaryTile.tsx",
         "mobile/src/components/journey/format.ts",
         "mobile/src/components/profile/ListCard.tsx",
-        "mobile/src/components/profile/ListRow.tsx",
+        "mobile/src/components/journey/WeekBars.tsx",
         "mobile/src/hooks/useClientPlans.ts",
         "mobile/src/hooks/usePlanSummary.ts",
         "mobile/src/components/OfflineBanner.tsx"
@@ -4008,7 +4389,7 @@
         "mobile/src/components/BackButton.tsx",
         "mobile/src/components/Button.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/checkIns/CheckInRow.tsx",
         "mobile/src/components/checkIns/CheckInScheduleCard.tsx",
@@ -4038,6 +4419,65 @@
       "notionPageId": null
     },
     {
+      "id": "client.profile.requests",
+      "app": "client",
+      "area": "Profile",
+      "title": "To do",
+      "route": "/requests",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/requests.tsx",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/Screen.tsx",
+        "mobile/src/components/Text.tsx",
+        "mobile/src/components/requests/RequestRow.tsx",
+        "mobile/src/components/requests/doneLately.ts",
+        "mobile/src/components/today/tasks/todoItems.ts",
+        "mobile/src/components/measurements/AddMeasurementSheet.tsx",
+        "mobile/src/hooks/useMeasurementHistory.ts",
+        "mobile/src/hooks/usePendingQuestionnaires.ts",
+        "mobile/src/components/CoachInitials.tsx"
+      ],
+      "endpoints": [
+        "GET /client/questionnaires/pending",
+        "GET /client/questionnaires/submitted",
+        "GET /client/photo-diary-requests",
+        "GET /client/payments",
+        "GET /client/invites"
+      ],
+      "board": "Requests",
+      "shots": [
+        { "name": "default", "steps": "tap the task counter on Today; client with an open form, photo request and a due payment" }
+      ],
+      "notionPageId": null
+    },
+    {
+      "id": "client.profile.check-in-answers",
+      "app": "client",
+      "area": "Profile",
+      "title": "Check-in answers",
+      "route": "/profile/check-ins/:responseId",
+      "roles": ["Client"],
+      "files": [
+        "mobile/src/app/profile/check-ins/*.tsx",
+        "mobile/src/api/checkIns.ts",
+        "mobile/src/api/errors.ts",
+        "mobile/src/components/MixHeader.tsx",
+        "mobile/src/components/Screen.tsx",
+        "mobile/src/components/Text.tsx",
+        "mobile/src/components/ui/**",
+        "mobile/src/hooks/useCheckInAnswers.ts"
+      ],
+      "endpoints": [
+        "GET /client/questionnaire/response/{responseId}"
+      ],
+      "board": "CheckInAnswers",
+      "shots": [
+        { "name": "default", "steps": "tap a sent check-in on Check-ins" }
+      ],
+      "notionPageId": null
+    },
+    {
       "id": "client.profile.settings",
       "app": "client",
       "area": "Profile",
@@ -4051,7 +4491,7 @@
         "mobile/src/api/settings.ts",
         "mobile/src/components/BackButton.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/components/profile/ListCard.tsx",
         "mobile/src/components/profile/SectionHeader.tsx",
@@ -4064,7 +4504,11 @@
         "mobile/src/hooks/useDeleteAccount.ts",
         "mobile/src/hooks/useNotificationPreferences.ts",
         "mobile/src/hooks/useProfile.ts",
-        "mobile/src/components/OfflineBanner.tsx"
+        "mobile/src/components/OfflineBanner.tsx",
+        "mobile/src/components/AuthField.tsx",
+        "mobile/src/components/PasswordField.tsx",
+        "mobile/src/components/TextLink.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /users/me",
@@ -4098,7 +4542,7 @@
         "mobile/src/components/Input.tsx",
         "mobile/src/components/PasswordRules.tsx",
         "mobile/src/components/Screen.tsx",
-        "mobile/src/components/ScreenHeader.tsx",
+        "mobile/src/components/MixHeader.tsx",
         "mobile/src/components/Text.tsx",
         "mobile/src/hooks/useChangePassword.ts",
         "mobile/src/components/OfflineBanner.tsx"
@@ -4139,7 +4583,9 @@
         "mobile/src/components/questionnaire/FlowState.tsx",
         "mobile/src/components/questionnaire/fillModel.ts",
         "mobile/src/hooks/useQuestionnaireFill.ts",
-        "mobile/src/hooks/useSendQuestionnaire.ts"
+        "mobile/src/hooks/useSendQuestionnaire.ts",
+        "mobile/src/components/questionnaire/**",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/questionnaire"
@@ -4185,7 +4631,9 @@
         "mobile/src/components/questionnaire/fieldProps.ts",
         "mobile/src/components/questionnaire/fillModel.ts",
         "mobile/src/hooks/useQuestionnaireFill.ts",
-        "mobile/src/hooks/useSendQuestionnaire.ts"
+        "mobile/src/hooks/useSendQuestionnaire.ts",
+        "mobile/src/components/questionnaire/**",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/questionnaire"
@@ -4224,7 +4672,9 @@
         "mobile/src/components/questionnaire/fieldProps.ts",
         "mobile/src/components/questionnaire/fillModel.ts",
         "mobile/src/hooks/useQuestionnaireFill.ts",
-        "mobile/src/hooks/useSendQuestionnaire.ts"
+        "mobile/src/hooks/useSendQuestionnaire.ts",
+        "mobile/src/components/questionnaire/**",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/questionnaire",
@@ -4262,7 +4712,9 @@
         "mobile/src/components/questionnaire/FlowState.tsx",
         "mobile/src/components/questionnaire/fillModel.ts",
         "mobile/src/hooks/useQuestionnaireFill.ts",
-        "mobile/src/hooks/useSendQuestionnaire.ts"
+        "mobile/src/hooks/useSendQuestionnaire.ts",
+        "mobile/src/components/questionnaire/**",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/questionnaire"
@@ -4312,7 +4764,10 @@
         "mobile/src/hooks/useClientPlans.ts",
         "mobile/src/hooks/useCollaborations.ts",
         "mobile/src/hooks/usePendingQuestionnaires.ts",
-        "mobile/src/hooks/usePhotos.ts"
+        "mobile/src/hooks/usePhotos.ts",
+        "mobile/src/components/photoRequest/**",
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4367,7 +4822,10 @@
         "mobile/src/components/today/pendingForms.ts",
         "mobile/src/hooks/useCollaborations.ts",
         "mobile/src/hooks/usePendingQuestionnaires.ts",
-        "mobile/src/hooks/usePhotos.ts"
+        "mobile/src/hooks/usePhotos.ts",
+        "mobile/src/components/photoRequest/**",
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4426,7 +4884,10 @@
         "mobile/src/hooks/useHorizontalSwipe.ts",
         "mobile/src/hooks/usePendingQuestionnaires.ts",
         "mobile/src/hooks/usePhotos.ts",
-        "mobile/src/hooks/useProfile.ts"
+        "mobile/src/hooks/useProfile.ts",
+        "mobile/src/components/photoRequest/**",
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4468,7 +4929,8 @@
         "mobile/src/components/Text.tsx",
         "mobile/src/components/checkIns/model.ts",
         "mobile/src/components/invites/format.ts",
-        "mobile/src/components/photoRequest/SentCard.tsx",
+        "mobile/src/components/StatusHero.tsx",
+        "mobile/src/components/questionnaire/SentSummary.tsx",
         "mobile/src/components/photoRequest/format.ts",
         "mobile/src/components/photoRequest/hooks.ts",
         "mobile/src/components/photoRequest/model.ts",
@@ -4478,7 +4940,10 @@
         "mobile/src/components/today/pendingForms.ts",
         "mobile/src/hooks/useCollaborations.ts",
         "mobile/src/hooks/usePendingQuestionnaires.ts",
-        "mobile/src/hooks/usePhotos.ts"
+        "mobile/src/hooks/usePhotos.ts",
+        "mobile/src/components/photoRequest/**",
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4537,7 +5002,10 @@
         "mobile/src/hooks/useHorizontalSwipe.ts",
         "mobile/src/hooks/usePendingQuestionnaires.ts",
         "mobile/src/hooks/usePhotos.ts",
-        "mobile/src/hooks/useProfile.ts"
+        "mobile/src/hooks/useProfile.ts",
+        "mobile/src/components/photoRequest/**",
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",
@@ -4580,7 +5048,8 @@
         "mobile/src/components/Text.tsx",
         "mobile/src/components/checkIns/model.ts",
         "mobile/src/components/invites/format.ts",
-        "mobile/src/components/photoRequest/SentCard.tsx",
+        "mobile/src/components/StatusHero.tsx",
+        "mobile/src/components/questionnaire/SentSummary.tsx",
         "mobile/src/components/photoRequest/format.ts",
         "mobile/src/components/photoRequest/hooks.ts",
         "mobile/src/components/photoRequest/model.ts",
@@ -4590,7 +5059,10 @@
         "mobile/src/components/today/pendingForms.ts",
         "mobile/src/hooks/useCollaborations.ts",
         "mobile/src/hooks/usePendingQuestionnaires.ts",
-        "mobile/src/hooks/usePhotos.ts"
+        "mobile/src/hooks/usePhotos.ts",
+        "mobile/src/components/photoRequest/**",
+        "mobile/src/components/questionnaire/CoachTag.tsx",
+        "mobile/src/components/CoachInitials.tsx"
       ],
       "endpoints": [
         "GET /client/photo-diary-requests/{id}",

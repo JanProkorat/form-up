@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live workout · AMRAP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="bar">
+    <a class="ib" href="SessionDetail.dc.html" aria-label="End workout"><i class="i i-x"></i></a>
+    <span class="row8" style="gap:10px"><span class="dc o sm"><i class="i i-dumb"></i></span><span class="dk2">AMRAP · 12 min</span></span>
+    <button class="ib" type="button" aria-label="Pause"><i class="i i-pause"></i></button>
+  </div>
+  <div style="text-align:center;padding:26px 0 8px"><div class="bignum" style="font-size:120px">07:42</div><div class="unit" style="margin-top:10px">left</div></div>
+  <div class="stp"><button class="pm" type="button" aria-label="One round less">−</button><div class="val"><b>4</b><span>ROUNDS</span></div><button class="pm" type="button" aria-label="One round more">+</button></div>
+  <div class="tl list" aria-label="Each round">
+    <div class="tli"><span class="bignum" style="font-size:28px;width:40px">10</span><span class="dl">Kettlebell swings</span></div>
+    <div class="tli"><span class="bignum" style="font-size:28px;width:40px">10</span><span class="dl">Push-ups</span></div>
+    <div class="tli"><span class="bignum" style="font-size:28px;width:40px">15</span><span class="dl">Air squats</span></div>
+  </div>
+</div>
+<div class="foot"><a class="pb full" href="SessionSummary.dc.html">Finish</a></div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

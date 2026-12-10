@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import type { SFSymbol } from 'expo-symbols';
@@ -9,15 +9,13 @@ import { classifyPhotoRequestError } from '@/api/photoRequests';
 import { PhotoDiaryStatus } from '@/api/generated';
 import { planKind } from '@/api/plans';
 import { getErrorStatus } from '@/api/errors';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import { Text } from '@/components/Text';
 import { CoachHeader } from '@/components/photoRequest/CoachHeader';
 import { DeclineSheet } from '@/components/photoRequest/DeclineSheet';
 import { DetailRows } from '@/components/photoRequest/DetailRows';
 import type { DetailRow } from '@/components/photoRequest/DetailRows';
 import { RequestMessage } from '@/components/photoRequest/RequestMessage';
-import { coachLabel, daysLabel, formatRequestDay } from '@/components/photoRequest/format';
+import { coachLabel, daysLabel, formatShortDay } from '@/components/photoRequest/format';
 import {
   useAcceptPhotoRequest,
   useDismissPhotoRequest,
@@ -36,6 +34,7 @@ import {
   requestMode,
 } from '@/components/photoRequest/model';
 import { FlowFrame } from '@/components/questionnaire/FlowFrame';
+import { Button, Card } from '@/components/ui';
 import { useClientPlans } from '@/hooks/useClientPlans';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -85,20 +84,17 @@ export default function PhotoRequestScreen() {
   const rows: DetailRow[] = [
     {
       key: 'howOften',
-      symbol: 'arrow.triangle.2.circlepath',
       label: t('photoRequest.rows.howOften'),
       value: t(everyDay ? 'photoRequest.rows.everyDay' : 'photoRequest.rows.once'),
     },
     everyDay
       ? {
           key: 'until',
-          symbol: 'calendar',
           label: t('photoRequest.rows.until'),
-          value: t('photoRequest.rows.untilValue', { date: formatRequestDay(i18n.language, endsAt ?? undefined), days }),
+          value: t('photoRequest.rows.untilValue', { date: formatShortDay(i18n.language, endsAt ?? undefined), days }),
         }
       : {
           key: 'deadline',
-          symbol: 'calendar',
           label: t('photoRequest.rows.deadline'),
           value: t('photoRequest.rows.noDeadline'),
         },
@@ -106,14 +102,13 @@ export default function PhotoRequestScreen() {
   if (everyDay) {
     rows.push({
       key: 'reminder',
-      symbol: 'bell',
       label: t('photoRequest.rows.reminder'),
       value: t('photoRequest.rows.reminderValue'),
     });
   }
   if (plan?.planName) {
     const planSymbol: SFSymbol = planKind(plan) === 'nutrition' ? 'leaf' : 'dumbbell';
-    rows.push({ key: 'plan', symbol: planSymbol, label: t('photoRequest.rows.showsWith'), value: plan.planName });
+    rows.push({ key: 'plan', label: t('photoRequest.rows.showsWith'), value: plan.planName, symbol: planSymbol });
   }
 
   const toClosed = async () => {
@@ -163,60 +158,59 @@ export default function PhotoRequestScreen() {
   return (
     <>
       <FlowFrame
-        header={{ onBack: leave, center: <CoachHeader coach={coach} compact /> }}
-        contentStyle={styles.content}
+        header={{ onBack: leave, title: t('photoRequest.title', { name }) }}
         footer={
           <>
             {startError ? (
-              <Text variant="label" color="error" accessibilityRole="alert" style={styles.centered}>
+              <Text variant="mixSub" color="redI" accessibilityRole="alert" style={styles.centered}>
                 {startError}
               </Text>
             ) : null}
-            {pending ? (
-              <Pressable
-                accessibilityRole="button"
+            <View style={styles.actions}>
+              {pending ? (
+                <Button
+                  size="full"
+                  variant="soft"
+                  label={t('photoRequest.actions.notNow')}
+                  disabled={accept.isPending}
+                  onPress={() => {
+                    setDeclineError(null);
+                    setDeclining(true);
+                  }}
+                  style={styles.notNow}
+                />
+              ) : null}
+              <Button
+                size="full"
+                label={t(!pending ? 'photoRequest.actions.continue' : everyDay ? 'photoRequest.actions.start' : 'photoRequest.actions.addPhotos')}
+                onPress={() => void start()}
                 disabled={accept.isPending}
-                onPress={() => {
-                  setDeclineError(null);
-                  setDeclining(true);
-                }}
-                style={styles.notNow}
-              >
-                <Text variant="bodyStrong" color="ink2">
-                  {t('photoRequest.actions.notNow')}
-                </Text>
-              </Pressable>
-            ) : null}
-            <Button
-              label={t(!pending ? 'photoRequest.actions.continue' : everyDay ? 'photoRequest.actions.start' : 'photoRequest.actions.addPhotos')}
-              onPress={() => void start()}
-              disabled={accept.isPending}
-              icon={
-                everyDay && pending ? undefined : (
-                  <SymbolView name="photo.badge.plus" weight="medium" tintColor={theme.colors.onPrimary} size={theme.sizes.rowGlyph} />
-                )
-              }
-            />
+                style={styles.primary}
+                icon={
+                  everyDay && pending ? undefined : (
+                    <SymbolView name="photo.badge.plus" weight="medium" tintColor={theme.colors.onAct} size={theme.sizes.rowGlyph} />
+                  )
+                }
+              />
+            </View>
           </>
         }
       >
         <View style={styles.intro}>
-          <Text variant="title" accessibilityRole="header">
-            {t('photoRequest.title', { name })}
-          </Text>
-          <Text variant="bodyLarge" color="muted">
+          <CoachHeader coach={coach} />
+          <Text variant="mixBody" color="mu">
             {t(everyDay ? 'photoRequest.subtitle.everyDay' : 'photoRequest.subtitle.once', { name, days })}
           </Text>
         </View>
         {message ? (
-          <View style={styles.note}>
-            <Text variant="labelStrong" color="muted">
+          <Card padded style={styles.note}>
+            <Text variant="mixSectionLabel" color="mu">
               {t('photoRequest.note', { name })}
             </Text>
-            <Text variant="bodyLarge">{message}</Text>
-          </View>
+            <Text variant="mixCardTitle">{message}</Text>
+          </Card>
         ) : null}
-        <Card style={styles.card}>
+        <Card padded style={styles.card}>
           <DetailRows rows={rows} />
         </Card>
       </FlowFrame>
@@ -234,28 +228,25 @@ export default function PhotoRequestScreen() {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    content: {
-      gap: theme.spacing.xxl,
-      // Room under the taller coach header; FlowFrame's own top padding is spacing.xs.
-      paddingTop: theme.spacing.xxxl,
-    },
     intro: {
-      gap: theme.spacing.xs,
+      gap: theme.spacing.md,
     },
     note: {
       gap: theme.spacing.xxs,
-      padding: theme.spacing.xl,
-      borderRadius: theme.radii.xl,
-      backgroundColor: theme.colors.subtle,
     },
     card: {
-      paddingVertical: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xl,
+      paddingVertical: theme.spacing.xxs,
+    },
+    actions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
     },
     notNow: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: theme.sizes.buttonMedium,
+      flex: 1,
+    },
+    primary: {
+      flex: 2,
     },
     centered: {
       textAlign: 'center',

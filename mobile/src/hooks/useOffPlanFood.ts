@@ -8,17 +8,21 @@ import { applyOffPlanAdded, applyOffPlanRemoved } from '@/lib/outbox/apply';
 import { submitWrite } from '@/lib/outbox/submit';
 import type { OutboxWrite } from '@/lib/outbox/types';
 
-/** `entryId` is chosen by the client, so the entry can be removed before the add reaches the server. */
-export type AddOffPlanVariables = { entryId: string; food: FoodSummary; amountGrams: number };
+/**
+ * `entryId` is chosen by the client, so the entry can be removed before the add reaches the server.
+ * `mealId` is the plan meal the food belongs to; omitted for food outside every meal.
+ */
+export type AddOffPlanVariables = { entryId: string; food: FoodSummary; amountGrams: number; mealId?: string };
 
 type AddedPayload = Extract<OutboxWrite, { kind: 'offPlanAdded' }>['payload'];
 
-const addedPayload = ({ entryId, food, amountGrams }: AddOffPlanVariables): AddedPayload => ({
+const addedPayload = ({ entryId, food, amountGrams, mealId }: AddOffPlanVariables): AddedPayload => ({
   entryId,
   foodExternalId: food.foodId ?? '',
   foodName: food.name || food.rawName || '',
   amountGrams,
   per100: macrosOf(food.nutrientValue),
+  ...(mealId ? { mealId } : {}),
 });
 
 /** Logs a food eaten outside the plan; the row appears at once and is rolled back if the server rejects it. */

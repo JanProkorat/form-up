@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipe filters</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" aria-hidden="true" style="gap:12px">
+  <div class="ptop"><a class="ib" href="Nutrition.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Recipes</span><a class="pb sm" href="RecipeFilters.dc.html" aria-label="Filters, 3 on">Filters · 3</a></div>
+  <div class="chips" aria-label="Active filters">
+    <span class="tg k d-glutenfree x" role="button" aria-label="Remove Gluten-free">Gluten-free</span>
+    <span class="tg k a-milk x" role="button" aria-label="Remove Without milk">No milk</span>
+    <span class="tg x" role="button" aria-label="Remove Up to 30 min">≤ 30 min</span>
+  </div>
+  <div class="blk-tl" style="padding:2px 4px 0">12 recipes</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    <a href="RecipeDetail.dc.html" style="color:inherit"><div class="img" style="height:132px;border-radius:22px"><i class="i i-bowl" style="width:30px;height:30px"></i></div><div class="dl" style="font-size:20px;margin-top:10px">Chicken rice bowl</div><div class="unit" style="margin-top:4px">524 kcal · 25 min</div><div class="rdots" aria-label="glutenfree, dairyfree"><i class="d-glutenfree"></i><i class="d-dairyfree"></i></div></a>
+    <a href="RecipeDetail.dc.html" style="color:inherit"><div class="img" style="height:132px;border-radius:22px"><i class="i i-bowl" style="width:30px;height:30px"></i></div><div class="dl" style="font-size:20px;margin-top:10px">Lentil curry</div><div class="unit" style="margin-top:4px">480 kcal · 25 min</div><div class="rdots" aria-label="vegan, vegetarian, glutenfree, dairyfree"><i class="d-vegan"></i><i class="d-vegetarian"></i><i class="d-glutenfree"></i><i class="d-dairyfree"></i></div></a>
+    <a href="RecipeDetail.dc.html" style="color:inherit"><div class="img" style="height:132px;border-radius:22px"><i class="i i-bowl" style="width:30px;height:30px"></i></div><div class="dl" style="font-size:20px;margin-top:10px">Baked salmon</div><div class="unit" style="margin-top:4px">610 kcal · 30 min</div><div class="rdots" aria-label="pescatarian, glutenfree, dairyfree"><i class="d-pescatarian"></i><i class="d-glutenfree"></i><i class="d-dairyfree"></i></div></a>
+    <a href="RecipeDetail.dc.html" style="color:inherit"><div class="img" style="height:132px;border-radius:22px"><i class="i i-bowl" style="width:30px;height:30px"></i></div><div class="dl" style="font-size:20px;margin-top:10px">Tuna salad</div><div class="unit" style="margin-top:4px">390 kcal · 10 min</div><div class="rdots" aria-label="pescatarian, glutenfree, dairyfree, lowcarb"><i class="d-pescatarian"></i><i class="d-glutenfree"></i><i class="d-dairyfree"></i><i class="d-lowcarb"></i></div></a>
+  </div>
+</div>
+<div class="scrim"></div>
+<div class="sheet" role="dialog" aria-label="Recipe filters">
+  <div class="grab"></div>
+  <div class="bar"><span class="dl" style="font-size:30px">Filters</span><a class="ib" href="Recipes.dc.html" aria-label="Close"><i class="i i-x"></i></a></div>
+  <div class="bar" style="gap:14px;padding:0 4px">
+    <span style="flex:1;min-width:0"><span class="dl" style="font-size:20px;display:block">Only in my plan</span><span class="s">Recipes Jana put in your plan.</span></span>
+    <span class="sw off" role="switch" aria-checked="false" aria-label="Only recipes in my plan"></span>
+  </div>
+  <div class="blk-tl" style="padding:0 4px">Meal</div>
+  <div class="chips"><span class="chip sm">Breakfast</span><span class="chip sm on">Lunch</span><span class="chip sm on">Dinner</span><span class="chip sm">Snack</span></div>
+  <div class="blk-tl" style="padding:0 4px">Diet</div>
+  <div class="tags"><span class="tg k d-vegan off" role="checkbox" aria-checked="false">Vegan</span><span class="tg k d-vegetarian off" role="checkbox" aria-checked="false">Vegetarian</span><span class="tg k d-pescatarian off" role="checkbox" aria-checked="false">Pescatarian</span><span class="tg k d-glutenfree on" role="checkbox" aria-checked="true">Gluten-free</span><span class="tg k d-lactosefree off" role="checkbox" aria-checked="false">Lactose-free</span><span class="tg k d-dairyfree off" role="checkbox" aria-checked="false">Dairy-free</span><span class="tg k d-keto off" role="checkbox" aria-checked="false">Keto</span><span class="tg k d-lowcarb off" role="checkbox" aria-checked="false">Low carb</span></div>
+  <div class="bar" style="padding:0 4px"><span class="blk-tl" style="padding:0">Leave out</span><span class="s" style="margin:0">Milk is on from your profile</span></div>
+  <div class="tags"><span class="tg k a-gluten off" role="checkbox" aria-checked="false">Gluten</span><span class="tg k a-crustaceans off" role="checkbox" aria-checked="false">Crustaceans</span><span class="tg k a-eggs off" role="checkbox" aria-checked="false">Eggs</span><span class="tg k a-fish off" role="checkbox" aria-checked="false">Fish</span><span class="tg k a-peanuts off" role="checkbox" aria-checked="false">Peanuts</span><span class="tg k a-soy off" role="checkbox" aria-checked="false">Soy</span><span class="tg k a-milk on" role="checkbox" aria-checked="true">Milk</span><span class="tg k a-treenuts off" role="checkbox" aria-checked="false">Tree nuts</span><span class="tg k a-celery off" role="checkbox" aria-checked="false">Celery</span><span class="tg k a-mustard off" role="checkbox" aria-checked="false">Mustard</span><span class="tg k a-sesame off" role="checkbox" aria-checked="false">Sesame</span><span class="tg k a-sulphites off" role="checkbox" aria-checked="false">Sulphites</span><span class="tg k a-lupin off" role="checkbox" aria-checked="false">Lupin</span><span class="tg k a-molluscs off" role="checkbox" aria-checked="false">Molluscs</span></div>
+  <div class="blk-tl" style="padding:0 4px">Time</div>
+  <div class="chips"><span class="chip sm">Any</span><span class="chip sm">15 min</span><span class="chip sm on">30 min</span><span class="chip sm">60 min</span></div>
+  <div class="row8" style="gap:10px;margin-top:4px"><a class="pb soft" href="Recipes.dc.html" style="height:54px;border-radius:27px;flex:1">Clear</a><a class="pb full" href="Recipes.dc.html" style="flex:2;width:auto">Show 12 recipes</a></div>
+</div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

@@ -370,49 +370,19 @@ public class GetClientPlansEndpoint(
             return;
         }
 
-        var earliestStart = windowedPlans.Min(entry => entry.Window!.Value.Start);
-        var latestEnd = windowedPlans.Max(entry => entry.Window!.Value.End);
-        var planIds = windowedPlans.Select(entry => entry.Plan.ExternalId).ToList();
-
-        // Rows are selected by LogDate (EatenAt for legacy rows): a partly eaten row has no EatenAt.
-        var filter = MealLogDayFilter.BuildClientRange(
+        var meals = await PlanMealsEatenCalculator.LoadMergedAsync(
+            mongo,
             clientId,
-            planIds,
-            DateTime.SpecifyKind(earliestStart.Date, DateTimeKind.Utc),
-            DateTime.SpecifyKind(latestEnd.Date, DateTimeKind.Utc),
-            earliestStart,
-            latestEnd.AddDays(1));
-
-        using var cursor = await mongo.MealLogs.FindAsync(filter, cancellationToken: ct);
-        var plansById = windowedPlans.ToDictionary(entry => entry.Plan.ExternalId, entry => entry.Plan);
-        var meals = MealLogMerger.Merge(
-            await cursor.ToListAsync(ct),
-            (planId, day, mealId) => plansById.TryGetValue(planId, out var plan)
-                ? NutritionPlanDayResolver.FindMeal(plan, day, mealId)
-                : null);
+            windowedPlans.Select(entry => (entry.Plan, entry.Window!.Value)).ToList(),
+            ct);
 
         foreach (var (plan, window) in windowedPlans)
         {
-            var planned = 0;
-            for (var day = window!.Value.Start; day <= window.Value.End; day = day.AddDays(1))
+            var percent = PlanMealsEatenCalculator.EatenPercent(plan, window!.Value.Start, window.Value.End, meals);
+            if (percent.HasValue)
             {
-                planned += PlannedMealCounter.GetPlannedMealCountForDate(plan, day);
+                itemsByPlanId[plan.ExternalId].MealsLoggedPercent = percent;
             }
-
-            if (planned == 0)
-            {
-                continue;
-            }
-
-            // A partly eaten meal adds its eaten share instead of a whole meal.
-            var logged = meals
-                .Where(meal => meal.PlanId == plan.ExternalId
-                    && meal.DayUtc >= window.Value.Start.Date
-                    && meal.DayUtc <= window.Value.End.Date)
-                .Sum(meal => meal.Share);
-
-            itemsByPlanId[plan.ExternalId].MealsLoggedPercent =
-                Math.Min(100, (int)Math.Round(logged * 100m / planned, MidpointRounding.AwayFromZero));
         }
     }
 

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session detail</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="ptop"><a class="ib" href="Training.dc.html" aria-label="Back"><i class="i i-back"></i></a><span class="dl">Lower body A</span></div>
+  <div class="dr" style="flex-direction:column;align-items:stretch;gap:14px;padding:18px">
+    <span class="row8" style="gap:12px"><span class="dc o sm"><i class="i i-dumb"></i></span><span class="dk2">Thursday · strength · Martin</span></span>
+    <span class="row8" style="gap:6px;align-items:baseline"><span class="bignum" style="font-size:52px">55</span><span class="unit">min</span><span class="bignum" style="font-size:52px;margin-left:10px">6</span><span class="unit">exercises</span></span>
+  </div>
+  <div class="tl list">
+    <a class="tli" href="#"><span class="step">1</span><span class="dl">Back squat</span><span class="unit">4 × 6</span></a>
+    <a class="tli" href="#"><span class="step">2</span><span class="dl">Romanian deadlift</span><span class="unit">3 × 8–10</span></a>
+    <a class="tli" href="#"><span class="step">3</span><span class="dl">Split squat</span><span class="unit">3 × 10</span></a>
+    <a class="tli" href="#"><span class="step">4</span><span class="dl">Leg curl</span><span class="unit">3 × 12</span></a>
+    <a class="tli" href="WorkoutAmrap.dc.html"><span class="step">5</span><span class="dl">Finisher</span><span class="unit">AMRAP 8</span></a>
+  </div>
+</div>
+<div class="foot"><a class="pb full" href="Workout.dc.html"><i class="i i-play"></i>Start workout</a></div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>
