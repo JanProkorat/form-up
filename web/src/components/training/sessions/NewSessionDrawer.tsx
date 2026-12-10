@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateSession } from '@/hooks/useSessionsQueries';
 import { getApiErrorMessage } from '@/lib/api-errors';
@@ -52,6 +53,8 @@ function buildCreateRequest(values: SessionFormValues): CreateSessionTemplateReq
   };
 }
 
+type TabValue = 'details' | 'level';
+
 interface FormProps {
   create: (request: CreateSessionTemplateRequest) => Promise<SessionTemplateDetailResponse>;
   pending: boolean;
@@ -70,6 +73,7 @@ function NewSessionForm({ create, pending, onCancel, onCreated }: FormProps) {
   const level = useWatch({ control, name: 'level' });
   const visibility = useWatch({ control, name: 'visibility' });
   const [serverError, setServerError] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabValue>('details');
 
   async function onSubmit(values: SessionFormValues) {
     setServerError(null);
@@ -81,7 +85,13 @@ function NewSessionForm({ create, pending, onCancel, onCreated }: FormProps) {
       onCreated(created.templateId);
     } catch (error) {
       setServerError(getApiErrorMessage(error, 'sessionsPage.drawer.errors.saveFailed'));
+      setTab('details');
     }
+  }
+
+  // Inactive tab panels unmount; only name and description can fail, and both live on Details.
+  function onInvalid() {
+    setTab('details');
   }
 
   // Client validation is the only message an invalid form shows; the first failed field names it.
@@ -89,8 +99,18 @@ function NewSessionForm({ create, pending, onCancel, onCreated }: FormProps) {
   const bannerError = clientMessage ? t(clientMessage) : serverError;
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
+    <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} noValidate className="flex min-h-0 flex-1 flex-col">
+      <Tabs value={tab} onValueChange={(value) => setTab(value as TabValue)} className="min-h-0 flex-1 gap-0">
+        <TabsList variant="underline" aria-label={t('sessionsPage.drawer.tabsLabel')} className="mx-6 mt-4">
+          <TabsTrigger variant="underline" value="details">
+            {t('sessionsPage.drawer.tabDetails')}
+          </TabsTrigger>
+          <TabsTrigger variant="underline" value="level">
+            {t('sessionsPage.drawer.tabLevel')}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="details" className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="session-name">
             {t('sessionsPage.drawer.name')} <span className="text-destructive">*</span>
@@ -115,6 +135,15 @@ function NewSessionForm({ create, pending, onCancel, onCreated }: FormProps) {
           />
         </div>
 
+        <WorkoutVisibilityControl
+          value={visibility}
+          onChange={(option) => setValue('visibility', option, { shouldDirty: true })}
+          labelId="session-library-label"
+          copyPrefix="sessionsPage.drawer"
+        />
+        </TabsContent>
+
+        <TabsContent value="level" className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
         <div className="flex flex-col gap-2">
           <span id="session-level-label" className="text-copy font-semibold text-ink">
             {t('sessionsPage.drawer.level')} <span className="text-destructive">*</span>
@@ -142,24 +171,18 @@ function NewSessionForm({ create, pending, onCancel, onCreated }: FormProps) {
           <p className="text-body text-muted-foreground">{t('sessionsPage.drawer.levelHint')}</p>
         </div>
 
-        <WorkoutVisibilityControl
-          value={visibility}
-          onChange={(option) => setValue('visibility', option, { shouldDirty: true })}
-          labelId="session-library-label"
-          copyPrefix="sessionsPage.drawer"
-        />
-
         <div className="flex gap-2.5 rounded-xl bg-sunken px-3.5 py-3 text-body leading-snug text-ink">
           <Info className="mt-0.5 size-4 shrink-0 text-training" aria-hidden="true" />
           <p>{t('sessionsPage.drawer.editorHint')}</p>
         </div>
+        </TabsContent>
+      </Tabs>
 
-        {bannerError && (
-          <p role="alert" className="rounded-field border border-destructive/40 bg-destructive/10 px-3 py-2 text-body text-destructive">
-            {bannerError}
-          </p>
-        )}
-      </div>
+      {bannerError && (
+        <p role="alert" className="mx-6 mb-4 rounded-field border border-destructive/40 bg-destructive/10 px-3 py-2 text-body text-destructive">
+          {bannerError}
+        </p>
+      )}
 
       <SheetFooter className="flex-row justify-end gap-2 border-t border-line p-6">
         <Button type="button" variant="outline" size="lg" className="font-semibold" disabled={pending} onClick={onCancel}>

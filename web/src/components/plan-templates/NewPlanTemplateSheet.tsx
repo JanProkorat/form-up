@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Check, Minus, Plus } from 'lucide-react';
@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { MealKind, PrimaryGoal } from '@/api/nutrition-plan-templates';
 import { useCreatePlanTemplate } from '@/hooks/usePlanTemplatesQueries';
@@ -70,6 +71,8 @@ const CUSTOM_ERROR_KEY: Record<CustomError, string> = {
   full: 'planTemplates.new.customFull',
 };
 
+type TabValue = 'details' | 'structure';
+
 interface FormProps {
   onClose: () => void;
   /** Set while the custom-meal input is open, so Escape closes only that input and not the whole sheet. */
@@ -106,6 +109,7 @@ function NewPlanTemplateForm({ onClose, escapeGuard }: FormProps) {
   const [customName, setCustomName] = useState('');
   const [customKind, setCustomKind] = useState<MealKind>(DEFAULT_CUSTOM_KIND);
   const [customError, setCustomError] = useState<CustomError | null>(null);
+  const [tab, setTab] = useState<TabValue>('details');
   const customSlots = slots.filter((slot) => slot.name !== undefined);
 
   useEffect(() => {
@@ -176,6 +180,27 @@ function NewPlanTemplateForm({ onClose, escapeGuard }: FormProps) {
     }
   }
 
+  // The inactive panel unmounts, so the custom-meal input goes with it: reset its state (no focus call) so the Escape
+  // guard is released and Escape closes the sheet again.
+  function changeTab(next: TabValue) {
+    if (next !== 'structure') {
+      setCustomOpen(false);
+      setCustomName('');
+      setCustomKind(DEFAULT_CUSTOM_KIND);
+      setCustomError(null);
+    }
+    setTab(next);
+  }
+
+  // A failed field is revealed by switching to its tab (details first).
+  function onInvalid(failed: FieldErrors<FormValues>) {
+    if (failed.name || failed.description || failed.goal) {
+      changeTab('details');
+    } else if (failed.dailyKcal || failed.slots || failed.weeks) {
+      changeTab('structure');
+    }
+  }
+
   function onValid(values: FormValues) {
     const description = values.description.trim();
     createMutation.mutate(
@@ -199,9 +224,20 @@ function NewPlanTemplateForm({ onClose, escapeGuard }: FormProps) {
     <>
       <form
         id="new-plan-template-form"
-        onSubmit={handleSubmit(onValid)}
-        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-6"
+        onSubmit={handleSubmit(onValid, onInvalid)}
+        className="flex min-h-0 flex-1 flex-col"
       >
+        <Tabs value={tab} onValueChange={(value) => changeTab(value as TabValue)} className="min-h-0 flex-1 gap-0">
+          <TabsList variant="underline" aria-label={t('planTemplates.new.tabsLabel')} className="mx-6 mt-4">
+            <TabsTrigger variant="underline" value="details">
+              {t('planTemplates.new.tabDetails')}
+            </TabsTrigger>
+            <TabsTrigger variant="underline" value="structure">
+              {t('planTemplates.new.tabStructure')}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="details" className="flex flex-col gap-6 overflow-y-auto px-6 py-6">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="plan-template-name">
             {t('planTemplates.new.name')} <span className="text-destructive">*</span>
@@ -255,7 +291,9 @@ function NewPlanTemplateForm({ onClose, escapeGuard }: FormProps) {
             <p className="text-meta text-muted-foreground">{t('planTemplates.new.goalHint')}</p>
           )}
         </div>
+          </TabsContent>
 
+          <TabsContent value="structure" className="flex flex-col gap-6 overflow-y-auto px-6 py-6">
         <div className="flex flex-col gap-2">
           <span id="plan-template-weeks-label" className="text-body font-medium text-foreground">
             {t('planTemplates.new.weeks')} <span className="text-destructive">*</span>
@@ -417,6 +455,8 @@ function NewPlanTemplateForm({ onClose, escapeGuard }: FormProps) {
           </div>
           {errors.dailyKcal && <p className="text-meta text-destructive">{t('planTemplates.new.kcalInvalid')}</p>}
         </div>
+          </TabsContent>
+        </Tabs>
       </form>
 
       <SheetFooter className="flex-row justify-end gap-2 border-t border-border p-6">

@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateTrainingTemplate } from '@/hooks/useTrainingTemplatesQueries';
 import { getApiErrorMessage } from '@/lib/api-errors';
@@ -58,6 +59,8 @@ function buildCreateRequest(values: TemplateFormValues): CreateTrainingPlanTempl
   };
 }
 
+type TabValue = 'details' | 'structure';
+
 interface FormProps {
   create: (request: CreateTrainingPlanTemplateRequest) => Promise<TrainingPlanTemplateSummaryDto>;
   pending: boolean;
@@ -85,6 +88,7 @@ function NewTrainingTemplateForm({ create, pending, onCancel, onCreated }: FormP
   const trainingDays = useWatch({ control, name: 'trainingDays' });
   const level = useWatch({ control, name: 'level' });
   const [serverError, setServerError] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabValue>('details');
 
   async function onSubmit(values: TemplateFormValues) {
     setServerError(null);
@@ -104,14 +108,29 @@ function NewTrainingTemplateForm({ create, pending, onCancel, onCreated }: FormP
     setValue('trainingDays', next, { shouldDirty: true });
   }
 
+  // Inactive tab panels unmount; name, description and goal (the only fields that can fail) all live on Details.
+  function onInvalid() {
+    setTab('details');
+  }
+
   // The name error shows under the field; the description error (and server failures) go to the banner.
   const nameMessage = errors.name?.message;
   const descriptionMessage = errors.description?.message;
   const bannerError = descriptionMessage ? t(descriptionMessage) : serverError;
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
+    <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} noValidate className="flex min-h-0 flex-1 flex-col">
+      <Tabs value={tab} onValueChange={(value) => setTab(value as TabValue)} className="min-h-0 flex-1 gap-0">
+        <TabsList variant="underline" aria-label={t('trainingTemplates.new.tabsLabel')} className="mx-6 mt-4">
+          <TabsTrigger variant="underline" value="details">
+            {t('trainingTemplates.new.tabDetails')}
+          </TabsTrigger>
+          <TabsTrigger variant="underline" value="structure">
+            {t('trainingTemplates.new.tabStructure')}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="details" className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="training-template-name">
             {t('trainingTemplates.new.name')} <span className="text-destructive">*</span>
@@ -177,6 +196,34 @@ function NewTrainingTemplateForm({ create, pending, onCancel, onCreated }: FormP
         </div>
 
         <div className="flex flex-col gap-2">
+          <span id="training-template-level-label" className="text-copy font-semibold text-ink">
+            {t('trainingTemplates.new.level')}
+          </span>
+          <div role="group" aria-labelledby="training-template-level-label" className="flex flex-wrap gap-2">
+            {Object.values(ExerciseDifficulty).map((option) => {
+              const active = option === level;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setValue('level', option, { shouldDirty: true })}
+                  className={cn(
+                    PICKER_PILL_CLASS,
+                    active ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-background text-ink hover:bg-muted',
+                  )}
+                >
+                  {active && <Check className="size-3.5" aria-hidden="true" />}
+                  {t(`enums.difficulty.${option}`)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        </TabsContent>
+
+        <TabsContent value="structure" className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
+        <div className="flex flex-col gap-2">
           <span id="training-template-weeks-label" className="text-copy font-semibold text-ink">
             {t('trainingTemplates.new.weeks')} <span className="text-destructive">*</span>
           </span>
@@ -236,43 +283,18 @@ function NewTrainingTemplateForm({ create, pending, onCancel, onCreated }: FormP
           <p className="text-body text-muted-foreground">{t('trainingTemplates.new.trainingDaysHint')}</p>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span id="training-template-level-label" className="text-copy font-semibold text-ink">
-            {t('trainingTemplates.new.level')}
-          </span>
-          <div role="group" aria-labelledby="training-template-level-label" className="flex flex-wrap gap-2">
-            {Object.values(ExerciseDifficulty).map((option) => {
-              const active = option === level;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setValue('level', option, { shouldDirty: true })}
-                  className={cn(
-                    PICKER_PILL_CLASS,
-                    active ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-background text-ink hover:bg-muted',
-                  )}
-                >
-                  {active && <Check className="size-3.5" aria-hidden="true" />}
-                  {t(`enums.difficulty.${option}`)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         <div className="flex gap-2.5 rounded-xl bg-sunken px-3.5 py-3 text-body leading-snug text-ink">
           <Info className="mt-0.5 size-4 shrink-0 text-training" aria-hidden="true" />
           <p>{t('trainingTemplates.new.editorHint')}</p>
         </div>
+        </TabsContent>
+      </Tabs>
 
-        {bannerError && (
-          <p role="alert" className="rounded-field border border-destructive/40 bg-destructive/10 px-3 py-2 text-body text-destructive">
-            {bannerError}
-          </p>
-        )}
-      </div>
+      {bannerError && (
+        <p role="alert" className="mx-6 mb-4 rounded-field border border-destructive/40 bg-destructive/10 px-3 py-2 text-body text-destructive">
+          {bannerError}
+        </p>
+      )}
 
       <SheetFooter className="flex-row justify-end gap-2 border-t border-line p-6">
         <Button type="button" variant="outline" size="lg" className="font-semibold" disabled={pending} onClick={onCancel}>

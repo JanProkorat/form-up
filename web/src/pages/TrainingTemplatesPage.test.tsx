@@ -192,11 +192,12 @@ describe('TrainingTemplatesPage', () => {
     await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Hypertrophy');
     await user.type(within(drawer).getByRole('textbox', { name: 'Description' }), 'Upper / lower');
     await user.click(within(drawer).getByRole('radio', { name: 'Lose fat' }));
+    await user.click(within(drawer).getByRole('button', { name: 'Advanced' }));
+    await user.click(within(drawer).getByRole('tab', { name: 'Structure' }));
     await user.click(within(drawer).getByRole('button', { name: 'More weeks' }));
     expect(within(drawer).getByText('weeks · 63 days')).toBeInTheDocument();
     await user.click(within(drawer).getByRole('button', { name: 'Fri' }));
     await user.click(within(drawer).getByRole('button', { name: 'Mon' }));
-    await user.click(within(drawer).getByRole('button', { name: 'Advanced' }));
     await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/training-templates/d0000000-0000-4000-8000-0000000000aa'));

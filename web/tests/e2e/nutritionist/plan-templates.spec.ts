@@ -122,6 +122,7 @@ test.describe('plan templates page', () => {
 
     await sheet.getByLabel(/^Name\b/).fill(name);
     await sheet.getByRole('radio', { name: 'Performance' }).click();
+    await sheet.getByRole('tab', { name: 'Structure' }).click();
     await sheet.getByRole('button', { name: 'More weeks' }).click();
     await expect(sheet.getByTestId('plan-template-weeks-value')).toHaveText('5');
     await sheet.getByRole('button', { name: 'Fewer weeks' }).click();
@@ -170,6 +171,7 @@ test.describe('plan templates page', () => {
     await page.getByRole('button', { name: 'New template' }).first().click();
     const sheet = page.locator('[data-slot="sheet-content"]');
 
+    await sheet.getByRole('tab', { name: 'Structure' }).click();
     for (const label of DEFAULT_CHIPS) {
       await sheet.getByRole('button', { name: label, exact: true }).click();
     }
@@ -189,6 +191,7 @@ test.describe('plan templates page', () => {
     const sheet = page.locator('[data-slot="sheet-content"]');
     await sheet.getByLabel(/^Name\b/).fill(name);
     await sheet.getByRole('radio', { name: 'Maintain' }).click();
+    await sheet.getByRole('tab', { name: 'Structure' }).click();
     for (const label of DEFAULT_CHIPS) {
       await sheet.getByRole('button', { name: label, exact: true }).click();
     }
@@ -221,6 +224,7 @@ test.describe('plan templates page', () => {
     const sheet = page.locator('[data-slot="sheet-content"]');
     await sheet.getByLabel(/^Name\b/).fill(name);
     await sheet.getByRole('radio', { name: 'Performance' }).click();
+    await sheet.getByRole('tab', { name: 'Structure' }).click();
     await sheet.getByRole('button', { name: 'Post-workout', exact: true }).click();
     await sheet.getByRole('button', { name: 'Pre-workout', exact: true }).click();
 
