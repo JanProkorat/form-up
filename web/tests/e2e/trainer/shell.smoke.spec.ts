@@ -24,14 +24,16 @@ test('app shell renders the v1 nav and routes between pages', async ({ page }) =
   await expect(page).toHaveURL(/\/clients$/);
 
   // A trainer-only coach sees the daily-work items and no Recipes, Ingredients
-  // or Plan templates — those are gated on the active Nutritionist role (#1325; the
+  // or Meal plan templates — those are gated on the active Nutritionist role (#1325; the
   // nutritionist side is covered by nutritionist/shell.role-nav.spec.ts).
   const nav = page.getByRole('navigation');
-  await expect(nav.getByText('Clients', { exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Clients', exact: true })).toBeVisible();
   await expect(nav.getByText('Inbox', { exact: true })).toBeVisible();
   await expect(nav.getByText('Ingredients', { exact: true })).toHaveCount(0);
   await expect(nav.getByText('Recipes', { exact: true })).toHaveCount(0);
-  await expect(nav.getByText('Plan templates', { exact: true })).toHaveCount(0);
+  await expect(nav.getByText('Meal plan templates', { exact: true })).toHaveCount(0);
+  await expect(nav.getByText('Nutrition', { exact: true })).toHaveCount(0);
+  await expect(nav.getByText('Training', { exact: true })).toBeVisible();
 
   // The sidebar user card opens the account menu, which holds the sign-out control.
   await page.getByRole('button', { name: 'Account menu' }).click();
