@@ -26,6 +26,7 @@ export function FlowHeader({ onBack, onClose, title, counter, segments }: FlowHe
   const styles = makeStyles(theme);
   const left = onBack ? 'back' : onClose ? 'close' : null;
   const rightClose = Boolean(onBack && onClose);
+  const singleWord = !/\s/.test(title.trim());
 
   const button = (kind: 'back' | 'close') => (
     <Pressable
@@ -47,7 +48,15 @@ export function FlowHeader({ onBack, onClose, title, counter, segments }: FlowHe
     <View style={styles.root}>
       <View style={styles.row}>
         {left ? button(left) : null}
-        <Text variant="mixDl" accessibilityRole="header" numberOfLines={3} style={styles.title}>
+        {/* A single word shrinks to one line instead of splitting mid-word; multi-word titles wrap. */}
+        <Text
+          variant="mixDl"
+          accessibilityRole="header"
+          numberOfLines={singleWord ? 1 : 3}
+          adjustsFontSizeToFit={singleWord}
+          minimumFontScale={singleWord ? 0.6 : undefined}
+          style={styles.title}
+        >
           {title}
         </Text>
         {rightClose ? button('close') : null}

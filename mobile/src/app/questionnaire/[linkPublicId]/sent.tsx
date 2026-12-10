@@ -39,7 +39,7 @@ export default function QuestionnaireSentScreen() {
       />
       <SentSummary
         symbol="list.clipboard"
-        tone="nutrition"
+        tone={fill.coachRole === 'Trainer' ? 'training' : fill.coachRole === 'Nutritionist' ? 'nutrition' : 'neutral'}
         title={fill.title}
         meta={t('questionnaireFill.sent.summary', { count: fill.sent.count, time })}
       />

@@ -9,8 +9,8 @@ import type { Theme } from '@/theme';
 
 type SentSummaryProps = {
   symbol: SFSymbol;
-  /** Green for a form (nutrition area), neutral for photos. */
-  tone: 'nutrition' | 'neutral';
+  /** Orange when a trainer asked, green when a nutritionist asked, neutral for photos or an unknown coach. */
+  tone: 'training' | 'nutrition' | 'neutral';
   title: string;
   meta: string;
   /** A link on the right, such as "View"; omit for a plain card. */
@@ -21,16 +21,22 @@ type SentSummaryProps = {
 export function SentSummary({ symbol, tone, title, meta, action }: SentSummaryProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const nutrition = tone === 'nutrition';
+  const { colors } = theme;
+  const palette =
+    tone === 'training'
+      ? { tile: colors.oT, ink: colors.oI }
+      : tone === 'nutrition'
+        ? { tile: colors.gT, ink: colors.gI }
+        : { tile: colors.soft, ink: colors.ink };
 
   const body = (
     <Card padded style={styles.card}>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.icon, { backgroundColor: nutrition ? theme.colors.gT : theme.colors.soft }]}
+        style={[styles.icon, { backgroundColor: palette.tile }]}
       >
-        <SymbolView name={symbol} tintColor={nutrition ? theme.colors.gI : theme.colors.ink} size={theme.sizes.mixIconTileGlyph} />
+        <SymbolView name={symbol} tintColor={palette.ink} size={theme.sizes.mixIconTileGlyph} />
       </View>
       <View style={styles.copy}>
         <Text variant="mixRowTitle" numberOfLines={2}>
