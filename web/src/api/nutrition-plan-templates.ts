@@ -9,11 +9,12 @@ import type {
   InstantiateNutritionPlanTemplateResponse,
   NutritionPlanTemplateDetailDto,
   NutritionPlanTemplateSummaryDto,
+  NutritionTemplateUsage,
   PrimaryGoal,
   UpdateNutritionPlanTemplateRequest,
 } from '@/api/generated';
 
-export { PrimaryGoal, MealKind, LibraryVisibility } from '@/api/generated';
+export { PrimaryGoal, MealKind, LibraryVisibility, NutritionTemplateUsage } from '@/api/generated';
 export type {
   CreateNutritionPlanTemplateRequest,
   CreateNutritionPlanTemplateFromPlanRequest,
@@ -29,10 +30,12 @@ export type {
 
 export interface SearchPlanTemplatesParams {
   search?: string;
-  goal?: PrimaryGoal;
-  weekCount?: number;
-  mealsPerDay?: number;
-  inUse?: boolean;
+  /** Any-of lists, sent as repeated parameters; an absent or empty list is no filter. */
+  goal?: PrimaryGoal[];
+  weekCount?: number[];
+  mealsPerDay?: number[];
+  /** Both values or none is no filter. */
+  usage?: NutritionTemplateUsage[];
   page: number;
   pageSize: number;
 }
@@ -46,15 +49,16 @@ export interface SearchPlanTemplatesResult {
 
 /** Search the caller's own and shared nutrition plan templates. */
 export async function searchPlanTemplates(params: SearchPlanTemplatesParams): Promise<SearchPlanTemplatesResult> {
+  // Argument order follows the generated `searchTemplatesEndpoint` signature (list params first, then page and search).
   const response = await apiClient.searchTemplatesEndpoint(
+    params.goal ?? [],
+    params.weekCount ?? [],
+    params.mealsPerDay ?? [],
+    params.usage ?? [],
     params.page,
     params.pageSize,
     params.search,
-    params.goal,
     undefined, // dietaryStyle: not filtered on by any caller
-    params.weekCount,
-    params.mealsPerDay,
-    params.inUse,
   );
   return {
     templates: response.templates ?? [],

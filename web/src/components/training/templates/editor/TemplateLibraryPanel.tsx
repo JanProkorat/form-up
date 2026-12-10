@@ -235,9 +235,9 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
   const [page, setPage] = useState(1);
   const search = useDebouncedValue(searchInput, 300);
 
-  const sessions = useSessions({ search, owner: SessionOwnerTab.All, bodyPart: null, format: null, level: null, time: null, page, pageSize: PAGE_SIZE });
-  const workouts = useWorkouts({ search, owner: WorkoutOwnerTab.All, bodyPart: null, format: null, equipment: null, tags: [], page, pageSize: PAGE_SIZE });
-  const templates = useTrainingTemplates({ search, goal: null, length: null, daysPerWeek: null, inUse: null, page, pageSize: PAGE_SIZE });
+  const sessions = useSessions({ search, owner: SessionOwnerTab.All, bodyPart: [], format: [], level: [], time: [], page, pageSize: PAGE_SIZE });
+  const workouts = useWorkouts({ search, owner: WorkoutOwnerTab.All, bodyPart: [], format: [], equipment: [], tags: [], page, pageSize: PAGE_SIZE });
+  const templates = useTrainingTemplates({ search, goal: [], length: [], daysPerWeek: [], inUse: [], page, pageSize: PAGE_SIZE });
 
   function switchTab(next: TemplateLibraryTab) {
     setSearchInput('');

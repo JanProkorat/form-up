@@ -18,10 +18,10 @@ function listParams(filters: SessionListFilters): ListSessionsParams {
   return {
     owner: filters.owner,
     search: filters.search || undefined,
-    difficulty: filters.level ?? undefined,
-    bodyPart: filters.bodyPart ?? undefined,
-    format: filters.format ?? undefined,
-    duration: filters.time ? SESSION_TIME_DURATION[filters.time] : undefined,
+    difficulty: [...filters.level].sort(),
+    bodyPart: [...filters.bodyPart].sort(),
+    format: [...filters.format].sort(),
+    duration: filters.time.map((time) => SESSION_TIME_DURATION[time]).sort(),
     page: filters.page,
     pageSize: filters.pageSize,
   };

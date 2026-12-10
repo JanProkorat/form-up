@@ -58,10 +58,10 @@ export default function TrainingTemplatesPage() {
 
   const hasActiveFilter =
     filters.search !== '' ||
-    filters.goal !== null ||
-    filters.length !== null ||
-    filters.daysPerWeek !== null ||
-    filters.inUse !== null;
+    filters.goal.length > 0 ||
+    filters.length.length > 0 ||
+    filters.daysPerWeek.length > 0 ||
+    filters.inUse.length > 0;
   const isPending = templatesQuery.isPending;
   const isError = templatesQuery.isError;
   const isEmpty = !isPending && !isError && rows.length === 0;

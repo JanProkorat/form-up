@@ -24,11 +24,10 @@ import { TRAINING_TEMPLATE_LENGTH_RANGE, type TrainingTemplateListFilters } from
 function listParams(filters: TrainingTemplateListFilters): ListTrainingTemplatesParams {
   return {
     search: filters.search || undefined,
-    goal: filters.goal ?? undefined,
-    length: filters.length ? TRAINING_TEMPLATE_LENGTH_RANGE[filters.length] : undefined,
-    daysPerWeek: filters.daysPerWeek ?? undefined,
-    usage:
-      filters.inUse === null ? undefined : filters.inUse ? TrainingTemplateUsage.InUse : TrainingTemplateUsage.NotInUse,
+    goal: [...filters.goal].sort(),
+    length: filters.length.map((length) => TRAINING_TEMPLATE_LENGTH_RANGE[length]).sort(),
+    daysPerWeek: [...filters.daysPerWeek].sort((a, b) => a - b),
+    usage: filters.inUse.map((value) => (value === 'yes' ? TrainingTemplateUsage.InUse : TrainingTemplateUsage.NotInUse)).sort(),
     page: filters.page,
     pageSize: filters.pageSize,
   };

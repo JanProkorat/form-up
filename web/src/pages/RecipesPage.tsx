@@ -14,8 +14,8 @@ import { useRecipes } from '@/hooks/useRecipesQueries';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { DietaryPreference, RecipeMealType, type RecipeSummaryDto } from '@/api/recipe-types';
 import FilterChip from '@/components/library/FilterChip';
-import OptionFilterPopover from '@/components/library/OptionFilterPopover';
-import OwnerFilterPopover from '@/components/library/OwnerFilterPopover';
+import FilterDropdown from '@/components/library/FilterDropdown';
+import { OWNER_FILTER_ORDER } from '@/components/library/foodFilterValues';
 import LibraryTagFilterPopover from '@/components/library/LibraryTagFilterPopover';
 import PageHeader from '@/components/library/PageHeader';
 import Pagination from '@/components/library/Pagination';
@@ -161,13 +161,13 @@ export default function RecipesPage() {
         {/* The design's empty state has no filters; with nothing to narrow they only add noise. */}
         {!showEmptyState && (
           <>
-            <OptionFilterPopover
+            <FilterDropdown
               label={t('recipes.filters.mealType')}
               options={MEAL_TYPE_VALUES.map((value) => ({ value, label: t(`recipes.mealType.${value}`) }))}
               selected={filters.mealTypes}
               onChange={setMealTypes}
             />
-            <OptionFilterPopover
+            <FilterDropdown
               label={t('recipes.filters.dietaryPreference')}
               options={DIETARY_PREFERENCE_VALUES.map((value) => ({
                 value,
@@ -178,7 +178,15 @@ export default function RecipesPage() {
             />
             {!isAdminOnly && (
               <>
-                <OwnerFilterPopover selectedOwners={filters.owners} onChange={setOwners} />
+                <FilterDropdown
+                  label={t('library.filters.owner')}
+                  options={OWNER_FILTER_ORDER.map((value) => ({
+                    value,
+                    label: t(`library.filters.ownerOptions.${value}`),
+                  }))}
+                  selected={filters.owners}
+                  onChange={setOwners}
+                />
                 <LibraryTagFilterPopover selectedTagIds={filters.tags} onChange={setTags} />
               </>
             )}

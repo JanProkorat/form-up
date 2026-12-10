@@ -20,10 +20,11 @@ import type {
 export interface ListWorkoutsParams {
   owner: WorkoutOwnerTab;
   q?: string;
-  format?: WorkoutFormat;
-  /** Matches a workout with an exercise whose main muscles include it. */
-  bodyPart?: MuscleGroup;
-  equipment?: ExerciseEquipment;
+  /** Any-of lists, sent as repeated parameters; an empty list is no filter. */
+  format: WorkoutFormat[];
+  /** Matches a workout with an exercise whose main muscles include any of them. */
+  bodyPart: MuscleGroup[];
+  equipment: ExerciseEquipment[];
   /** The caller's own training-tag ids, any-of. Sent as repeated `tagIds=` parameters. */
   tagIds: string[];
   page: number;
@@ -44,9 +45,9 @@ export async function listWorkouts(params: ListWorkoutsParams): Promise<ListWork
     params.page,
     params.pageSize,
     params.owner,
-    params.format === undefined ? [] : [params.format],
-    params.bodyPart === undefined ? [] : [params.bodyPart],
-    params.equipment === undefined ? [] : [params.equipment],
+    params.format,
+    params.bodyPart,
+    params.equipment,
     params.tagIds,
     params.q,
   );

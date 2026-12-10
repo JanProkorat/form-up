@@ -24,9 +24,9 @@ function listParams(filters: WorkoutListFilters, owner: WorkoutOwnerTab, pageSiz
   return {
     owner,
     q: filters.search || undefined,
-    format: filters.format ?? undefined,
-    bodyPart: filters.bodyPart ?? undefined,
-    equipment: filters.equipment ?? undefined,
+    format: [...filters.format].sort(),
+    bodyPart: [...filters.bodyPart].sort(),
+    equipment: [...filters.equipment].sort(),
     tagIds: [...filters.tags].sort(),
     page,
     pageSize,

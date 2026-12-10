@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { TrainingTemplateGoal, TrainingTemplateLengthRange } from '@/api/generated';
+import { IN_USE_VALUES, parseEnumList, parseIntList, serializeList, type InUseValue } from '@/lib/list-param-values';
 
 export const TRAINING_TEMPLATES_PAGE_SIZE = 25;
 
@@ -21,11 +22,11 @@ export const MAX_DAYS_PER_WEEK = 7;
 
 export interface TrainingTemplateListFilters {
   search: string;
-  goal: TrainingTemplateGoal | null;
-  length: TrainingTemplateLength | null;
-  /** Training days per week, 1-7. */
-  daysPerWeek: number | null;
-  inUse: boolean | null;
+  goal: TrainingTemplateGoal[];
+  length: TrainingTemplateLength[];
+  /** Training days per week, each 1-7. */
+  daysPerWeek: number[];
+  inUse: InUseValue[];
   page: number;
   pageSize: number;
 }
@@ -34,34 +35,13 @@ export interface UseTrainingTemplateListParamsResult {
   filters: TrainingTemplateListFilters;
   /** Sets the search text (replaces the history entry); resets the page to 1. */
   setSearch: (value: string) => void;
-  setGoal: (value: TrainingTemplateGoal | null) => void;
-  setLength: (value: TrainingTemplateLength | null) => void;
-  setDaysPerWeek: (value: number | null) => void;
-  setInUse: (value: boolean | null) => void;
+  setGoal: (value: TrainingTemplateGoal[]) => void;
+  setLength: (value: TrainingTemplateLength[]) => void;
+  setDaysPerWeek: (value: number[]) => void;
+  setInUse: (value: InUseValue[]) => void;
   setPage: (page: number) => void;
   /** Clears search and every filter. */
   clearFilters: () => void;
-}
-
-function parseGoal(value: string | null): TrainingTemplateGoal | null {
-  const valid: readonly string[] = Object.values(TrainingTemplateGoal);
-  return value !== null && valid.includes(value) ? (value as TrainingTemplateGoal) : null;
-}
-
-function parseLength(value: string | null): TrainingTemplateLength | null {
-  return TRAINING_TEMPLATE_LENGTHS.find((length) => length === value) ?? null;
-}
-
-function parseDays(value: string | null): number | null {
-  const parsed = Number(value);
-  return value !== null && Number.isInteger(parsed) && parsed >= 1 && parsed <= MAX_DAYS_PER_WEEK ? parsed : null;
-}
-
-function parseInUse(value: string | null): boolean | null {
-  if (value === 'yes') {
-    return true;
-  }
-  return value === 'no' ? false : null;
 }
 
 function parsePage(value: string | null): number {
@@ -81,10 +61,10 @@ export function useTrainingTemplateListParams(): UseTrainingTemplateListParamsRe
   const filters = useMemo<TrainingTemplateListFilters>(
     () => ({
       search: searchParams.get('q') ?? '',
-      goal: parseGoal(searchParams.get('goal')),
-      length: parseLength(searchParams.get('length')),
-      daysPerWeek: parseDays(searchParams.get('days')),
-      inUse: parseInUse(searchParams.get('inUse')),
+      goal: parseEnumList<TrainingTemplateGoal>(searchParams.get('goal'), Object.values(TrainingTemplateGoal)),
+      length: parseEnumList<TrainingTemplateLength>(searchParams.get('length'), TRAINING_TEMPLATE_LENGTHS),
+      daysPerWeek: parseIntList(searchParams.get('days'), 1, MAX_DAYS_PER_WEEK),
+      inUse: parseEnumList<InUseValue>(searchParams.get('inUse'), IN_USE_VALUES),
       page: parsePage(searchParams.get('page')),
       pageSize: TRAINING_TEMPLATES_PAGE_SIZE,
     }),
@@ -112,16 +92,19 @@ export function useTrainingTemplateListParams(): UseTrainingTemplateListParamsRe
   );
 
   const setSearch = useCallback((value: string) => update({ q: value || null, page: null }, { replace: true }), [update]);
-  const setGoal = useCallback((value: TrainingTemplateGoal | null) => update({ goal: value, page: null }), [update]);
-  const setLength = useCallback((value: TrainingTemplateLength | null) => update({ length: value, page: null }), [update]);
+  const setGoal = useCallback(
+    (value: TrainingTemplateGoal[]) => update({ goal: serializeList(value), page: null }),
+    [update],
+  );
+  const setLength = useCallback(
+    (value: TrainingTemplateLength[]) => update({ length: serializeList(value), page: null }),
+    [update],
+  );
   const setDaysPerWeek = useCallback(
-    (value: number | null) => update({ days: value === null ? null : String(value), page: null }),
+    (value: number[]) => update({ days: serializeList(value), page: null }),
     [update],
   );
-  const setInUse = useCallback(
-    (value: boolean | null) => update({ inUse: value === null ? null : value ? 'yes' : 'no', page: null }),
-    [update],
-  );
+  const setInUse = useCallback((value: InUseValue[]) => update({ inUse: serializeList(value), page: null }), [update]);
   const setPage = useCallback((page: number) => update({ page: page > 1 ? String(page) : null }), [update]);
   const clearFilters = useCallback(
     () => update({ q: null, goal: null, length: null, days: null, inUse: null, page: null }),

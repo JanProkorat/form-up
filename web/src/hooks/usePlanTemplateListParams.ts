@@ -1,17 +1,19 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PrimaryGoal } from '@/api/nutrition-plan-templates';
+import { IN_USE_VALUES, parseEnumList, parseIntList, serializeList, type InUseValue } from '@/lib/list-param-values';
 
 export const PLAN_TEMPLATES_PAGE_SIZE = 25;
 
-const VALID_GOALS: readonly string[] = Object.values(PrimaryGoal);
+/** The backend rejects a week or meals value of 0 or less; anything above this is not offered by the filters. */
+const MAX_FILTER_NUMBER = 99;
 
 export interface PlanTemplateListFilters {
   search: string;
-  goal: PrimaryGoal | null;
-  weekCount: number | null;
-  mealsPerDay: number | null;
-  inUse: boolean | null;
+  goal: PrimaryGoal[];
+  weekCount: number[];
+  mealsPerDay: number[];
+  inUse: InUseValue[];
   page: number;
   pageSize: number;
 }
@@ -20,49 +22,42 @@ export interface UsePlanTemplateListParamsResult {
   filters: PlanTemplateListFilters;
   /** Uses `replace` so Back doesn't walk one step per keystroke; resets page to 1. */
   setSearch: (value: string) => void;
-  setGoal: (goal: PrimaryGoal | null) => void;
-  setWeekCount: (weeks: number | null) => void;
-  setMealsPerDay: (meals: number | null) => void;
-  setInUse: (inUse: boolean | null) => void;
+  setGoal: (goal: PrimaryGoal[]) => void;
+  setWeekCount: (weeks: number[]) => void;
+  setMealsPerDay: (meals: number[]) => void;
+  setInUse: (inUse: InUseValue[]) => void;
   setPage: (page: number) => void;
   /** Clears search and every filter. */
   clearFilters: () => void;
 }
 
-function parsePositiveInt(value: string | null): number | null {
+function parsePage(value: string | null): number {
   const parsed = Number(value);
-  return value !== null && Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}
-
-function parseGoal(value: string | null): PrimaryGoal | null {
-  return value !== null && VALID_GOALS.includes(value) ? (value as PrimaryGoal) : null;
-}
-
-function parseInUse(value: string | null): boolean | null {
-  if (value === 'yes') {
-    return true;
-  }
-  return value === 'no' ? false : null;
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
 type UrlPatch = Partial<Record<'q' | 'goal' | 'weeks' | 'meals' | 'inUse' | 'page', string | null>>;
 
-/** Owns the plan-templates list's filter state in the URL: `q`, `goal`, `weeks`, `meals`, `inUse`, `page`. */
+/**
+ * Owns the plan-templates list's filter state in the URL: `q`, `goal`, `weeks`, `meals`, `inUse`, `page`. The filters
+ * are comma-joined lists (`?goal=LoseFat,Health&weeks=4,8`); a legacy single value (`?weeks=4`, `?inUse=yes`) is a
+ * list of one, and an unknown item is dropped on its own.
+ */
 export function usePlanTemplateListParams(): UsePlanTemplateListParamsResult {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const filters = useMemo<PlanTemplateListFilters>(() => {
-    const page = parsePositiveInt(searchParams.get('page')) ?? 1;
-    return {
+  const filters = useMemo<PlanTemplateListFilters>(
+    () => ({
       search: searchParams.get('q') ?? '',
-      goal: parseGoal(searchParams.get('goal')),
-      weekCount: parsePositiveInt(searchParams.get('weeks')),
-      mealsPerDay: parsePositiveInt(searchParams.get('meals')),
-      inUse: parseInUse(searchParams.get('inUse')),
-      page,
+      goal: parseEnumList<PrimaryGoal>(searchParams.get('goal'), Object.values(PrimaryGoal)),
+      weekCount: parseIntList(searchParams.get('weeks'), 1, MAX_FILTER_NUMBER),
+      mealsPerDay: parseIntList(searchParams.get('meals'), 1, MAX_FILTER_NUMBER),
+      inUse: parseEnumList<InUseValue>(searchParams.get('inUse'), IN_USE_VALUES),
+      page: parsePage(searchParams.get('page')),
       pageSize: PLAN_TEMPLATES_PAGE_SIZE,
-    };
-  }, [searchParams]);
+    }),
+    [searchParams],
+  );
 
   const update = useCallback(
     (patch: UrlPatch, options: { replace?: boolean } = {}) => {
@@ -85,19 +80,10 @@ export function usePlanTemplateListParams(): UsePlanTemplateListParamsResult {
   );
 
   const setSearch = useCallback((value: string) => update({ q: value || null, page: null }, { replace: true }), [update]);
-  const setGoal = useCallback((goal: PrimaryGoal | null) => update({ goal, page: null }), [update]);
-  const setWeekCount = useCallback(
-    (weeks: number | null) => update({ weeks: weeks === null ? null : String(weeks), page: null }),
-    [update],
-  );
-  const setMealsPerDay = useCallback(
-    (meals: number | null) => update({ meals: meals === null ? null : String(meals), page: null }),
-    [update],
-  );
-  const setInUse = useCallback(
-    (inUse: boolean | null) => update({ inUse: inUse === null ? null : inUse ? 'yes' : 'no', page: null }),
-    [update],
-  );
+  const setGoal = useCallback((goal: PrimaryGoal[]) => update({ goal: serializeList(goal), page: null }), [update]);
+  const setWeekCount = useCallback((weeks: number[]) => update({ weeks: serializeList(weeks), page: null }), [update]);
+  const setMealsPerDay = useCallback((meals: number[]) => update({ meals: serializeList(meals), page: null }), [update]);
+  const setInUse = useCallback((inUse: InUseValue[]) => update({ inUse: serializeList(inUse), page: null }), [update]);
   const setPage = useCallback((page: number) => update({ page: page > 1 ? String(page) : null }), [update]);
   const clearFilters = useCallback(
     () => update({ q: null, goal: null, weeks: null, meals: null, inUse: null, page: null }),

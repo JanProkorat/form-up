@@ -6,7 +6,8 @@
       "nameLabel": "Název",
       "namePlaceholder": "Zadejte název štítku",
       "submit": "Vytvořit štítek",
-      "nameRequired": "Název štítku je povinný."
+      "nameRequired": "Název štítku je povinný.",
+      "failed": "Štítek se nepodařilo vytvořit. Zkuste to prosím znovu."
     }
   },
   "common": {

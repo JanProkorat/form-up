@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { QuestionnaireType } from '@/api/questionnaires';
+import { parseEnumList, serializeList } from '@/lib/list-param-values';
 
 export const FORMS_PAGE_SIZE = 25;
 
@@ -8,8 +9,8 @@ const VALID_TYPES: readonly string[] = Object.values(QuestionnaireType);
 
 export interface FormListFilters {
   search: string;
-  /** `null` means every type. */
-  type: QuestionnaireType | null;
+  /** Empty means every type. */
+  type: QuestionnaireType[];
   page: number;
   pageSize: number;
 }
@@ -18,17 +19,13 @@ export interface UseFormListParamsResult {
   filters: FormListFilters;
   /** Sets the search text. Uses `replace` so Back doesn't walk one step per keystroke; resets page to 1. */
   setSearch: (value: string) => void;
-  setType: (type: QuestionnaireType | null) => void;
+  setType: (type: QuestionnaireType[]) => void;
   setPage: (page: number) => void;
   /** Clears the search and the type filter. */
   clearFilters: () => void;
 }
 
 type UrlPatch = Partial<Record<'q' | 'type' | 'page', string | null>>;
-
-function parseType(value: string | null): QuestionnaireType | null {
-  return value !== null && VALID_TYPES.includes(value) ? (value as QuestionnaireType) : null;
-}
 
 function parsePage(value: string | null): number {
   const parsed = Number(value);
@@ -42,7 +39,7 @@ export function useFormListParams(): UseFormListParamsResult {
   const filters = useMemo<FormListFilters>(
     () => ({
       search: searchParams.get('q') ?? '',
-      type: parseType(searchParams.get('type')),
+      type: parseEnumList<QuestionnaireType>(searchParams.get('type'), VALID_TYPES),
       page: parsePage(searchParams.get('page')),
       pageSize: FORMS_PAGE_SIZE,
     }),
@@ -77,8 +74,8 @@ export function useFormListParams(): UseFormListParamsResult {
   );
 
   const setType = useCallback(
-    (type: QuestionnaireType | null) => {
-      update({ type, page: null });
+    (type: QuestionnaireType[]) => {
+      update({ type: serializeList(type), page: null });
     },
     [update],
   );
