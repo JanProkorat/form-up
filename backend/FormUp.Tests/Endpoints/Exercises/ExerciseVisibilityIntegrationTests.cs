@@ -157,8 +157,21 @@ public class ExerciseVisibilityIntegrationTests(FitnessApiFactory factory)
         delete.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await delete.Content.ReadAsStringAsync(Ct)).Should().Contain(ErrorCodes.ExerciseNotOwned);
 
-        var upload = await other.Http.PostAsJsonAsync($"/exercises/{sharedId}/upload-url", new { ContentType = "video/mp4" }, Ct);
+        var upload = await other.Http.PostAsJsonAsync($"/exercises/{sharedId}/upload-url", new { ContentType = "image/jpeg" }, Ct);
         upload.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await upload.Content.ReadAsStringAsync(Ct)).Should().Contain(ErrorCodes.ExerciseNotOwned);
+    }
+
+    [Fact]
+    public async Task UploadUrl_VideoContentType_Returns400InvalidContentType()
+    {
+        var owner = await TestActors.Trainer(factory).CreateAsync(Ct);
+        var created = await ReadAsync(await owner.Http.PostAsJsonAsync("/exercises", Body($"Upload {Guid.NewGuid():N}", "Mine"), Ct));
+        var exerciseId = created.GetProperty("exerciseId").GetGuid();
+
+        var upload = await owner.Http.PostAsJsonAsync($"/exercises/{exerciseId}/upload-url", new { ContentType = "video/mp4" }, Ct);
+
+        upload.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await upload.Content.ReadAsStringAsync(Ct)).Should().Contain(ErrorCodes.InvalidExerciseUploadContentType);
     }
 }

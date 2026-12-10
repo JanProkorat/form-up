@@ -16,8 +16,8 @@ public class GenerateUploadUrlValidator : Validator<GenerateUploadUrlRequest>
     public GenerateUploadUrlValidator()
     {
         RuleFor(x => x.ContentType)
-            .Must(ExerciseMedia.IsSupportedContentType)
+            .Must(ExerciseMedia.IsImageContentType)
             .WithErrorCode(ErrorCodes.InvalidExerciseUploadContentType)
-            .WithMessage("Content type must be video/mp4, video/webm, video/quicktime, image/jpeg, image/png or image/webp.");
+            .WithMessage("Content type must be image/jpeg, image/png or image/webp.");
     }
 }
