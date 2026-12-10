@@ -20,7 +20,7 @@ export class ApiClient {
 
         this.instance = instance || axios.create();
 
-        this.baseUrl = baseUrl ?? "https://localhost:5001";
+        this.baseUrl = baseUrl ?? "https://localhost:55619";
 
     }
 
@@ -2194,153 +2194,6 @@ export class ApiClient {
     }
 
     /**
-     * Rename a training tag
-     * @param tagId Public identifier of the tag, from the route.
-     * @return Tag renamed
-     */
-    updateTrainingTagEndpoint(tagId: string, updateTrainingTagRequest: UpdateTrainingTagRequest, signal?: AbortSignal): Promise<TrainingTagDto> {
-        let url_ = this.baseUrl + "/trainer/training-tags/{tagId}";
-        if (tagId === undefined || tagId === null)
-            throw new globalThis.Error("The parameter 'tagId' must be defined.");
-        url_ = url_.replace("{tagId}", encodeURIComponent("" + tagId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(updateTrainingTagRequest);
-
-        let options_: AxiosRequestConfig = {
-            data: content_,
-            method: "PUT",
-            url: url_,
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processUpdateTrainingTagEndpoint(_response);
-        });
-    }
-
-    protected processUpdateTrainingTagEndpoint(response: AxiosResponse): Promise<TrainingTagDto> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 200) {
-            const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<TrainingTagDto>(result200);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = JSON.parse(resultData400);
-            return throwException("Invalid request body", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or invalid credentials", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status === 404) {
-            const _responseText = response.data;
-            return throwException("Tag not found, or owned by a different trainer", status, _responseText, _headers);
-
-        } else if (status === 409) {
-            const _responseText = response.data;
-            return throwException("A different tag with this name already exists for the caller", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<TrainingTagDto>(null as any);
-    }
-
-    /**
-     * Delete a training tag
-     * @param tagId Public identifier of the tag to delete, from the route.
-     * @return Tag deleted
-     */
-    deleteTrainingTagEndpoint(tagId: string, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/trainer/training-tags/{tagId}";
-        if (tagId === undefined || tagId === null)
-            throw new globalThis.Error("The parameter 'tagId' must be defined.");
-        url_ = url_.replace("{tagId}", encodeURIComponent("" + tagId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "DELETE",
-            url: url_,
-            headers: {
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processDeleteTrainingTagEndpoint(_response);
-        });
-    }
-
-    protected processDeleteTrainingTagEndpoint(response: AxiosResponse): Promise<void> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 204) {
-            const _responseText = response.data;
-            return Promise.resolve<void>(null as any);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or invalid credentials", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status === 404) {
-            const _responseText = response.data;
-            return throwException("Tag not found, or owned by a different trainer", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
      * Replace a workout's training tags
      * @param workoutId Public identifier of the workout template, from the route.
      * @return The resulting tag set
@@ -2499,141 +2352,6 @@ export class ApiClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<ReplaceExerciseTrainingTagsResponse>(null as any);
-    }
-
-    /**
-     * List training tags
-     * @return The caller's training tags
-     */
-    getTrainingTagsEndpoint(signal?: AbortSignal): Promise<GetTrainingTagsResponse> {
-        let url_ = this.baseUrl + "/trainer/training-tags";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "GET",
-            url: url_,
-            headers: {
-                "Accept": "application/json"
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processGetTrainingTagsEndpoint(_response);
-        });
-    }
-
-    protected processGetTrainingTagsEndpoint(response: AxiosResponse): Promise<GetTrainingTagsResponse> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 200) {
-            const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = JSON.parse(resultData200);
-            return Promise.resolve<GetTrainingTagsResponse>(result200);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or invalid credentials", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<GetTrainingTagsResponse>(null as any);
-    }
-
-    /**
-     * Create a training tag
-     * @return Tag created
-     */
-    createTrainingTagEndpoint(createTrainingTagRequest: CreateTrainingTagRequest, signal?: AbortSignal): Promise<TrainingTagDto> {
-        let url_ = this.baseUrl + "/trainer/training-tags";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(createTrainingTagRequest);
-
-        let options_: AxiosRequestConfig = {
-            data: content_,
-            method: "POST",
-            url: url_,
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processCreateTrainingTagEndpoint(_response);
-        });
-    }
-
-    protected processCreateTrainingTagEndpoint(response: AxiosResponse): Promise<TrainingTagDto> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 201) {
-            const _responseText = response.data;
-            let result201: any = null;
-            let resultData201  = _responseText;
-            result201 = JSON.parse(resultData201);
-            return Promise.resolve<TrainingTagDto>(result201);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = JSON.parse(resultData400);
-            return throwException("Invalid request body", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or invalid credentials", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status === 409) {
-            const _responseText = response.data;
-            return throwException("A tag with this name already exists for the caller", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<TrainingTagDto>(null as any);
     }
 
     /**
@@ -14524,6 +14242,14 @@ export class ApiClient {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
 
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Tag not found, or owned by a different coach", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("A different tag with this Name already exists for the caller", status, _responseText, _headers);
+
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -14583,6 +14309,10 @@ export class ApiClient {
         } else if (status === 403) {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Tag not found, or owned by a different coach", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -15379,6 +15109,10 @@ export class ApiClient {
         } else if (status === 403) {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("A tag with this Name already exists for the caller", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -27124,7 +26858,7 @@ export interface WorkoutTemplateResponse {
     /** True when the calling trainer owns this template. */
     isOwn?: boolean;
     /** The caller's own tags on this template. Empty when none are assigned. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
     /** Exercise snapshots this workout holds. Sent to the owner only; empty for other readers. */
     exerciseCopies?: WorkoutExerciseCopyDto[];
     /** Flags that need the owner's attention. Sent to the owner only; empty for other readers. */
@@ -27238,12 +26972,16 @@ export enum LibraryVisibility {
     Public = "Public",
 }
 
-/** A single coach training tag, as returned by the training-tags slice and embedded as a chip on exercise summaries and details. */
-export interface TrainingTagDto {
+/** A single coach tag, as returned by the food-tags slice and embedded as a chip on food and recipe summaries. */
+export interface FoodTagDto {
     /** Public identifier of the tag. */
-    id?: string;
+    tagId?: string;
     /** Tag label. */
     name?: string;
+    /** Optional free-text description. */
+    description?: string | undefined;
+    /** Display color as a lowercase 6-digit hex string, e.g. "#3b82f6". */
+    colorHex?: string;
 }
 
 /** An exercise snapshot a workout keeps after its owner made the exercise private. A workout row whose exerciseExternalId equals CopyId uses it. */
@@ -27421,27 +27159,20 @@ export enum PublicSessionResolution {
     RemoveFromSessions = "RemoveFromSessions",
 }
 
-/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
-    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
-/** the error details object */
 export interface ProblemDetails_Error {
-    /** the name of the error or property of the dto that caused the error */
     name?: string;
-    /** the reason for the error */
     reason?: string;
-    /** the code of the error */
     code?: string | undefined;
-    /** the severity of the error */
     severity?: string | undefined;
 }
 
@@ -27476,7 +27207,7 @@ export interface WorkoutTemplateListItem {
     /** Distinct equipment of the workout's exercises, in workout order. */
     equipment?: ExerciseEquipment[];
     /** The calling trainer's own tags on this workout, ordered by name. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
     /** Who may read this template: Private or Public. */
     visibility?: LibraryVisibility;
     /** True when the calling trainer owns this template. */
@@ -28195,18 +27926,12 @@ export interface AddRoleRequest {
     role: string;
 }
 
-/** Request for renaming a training tag. TagId is bound from the route. */
-export interface UpdateTrainingTagRequest {
-    /** New tag label. Unique (case-insensitive, trimmed) per owning trainer. */
-    name: string;
-}
-
 /** The resulting tag set the caller has on the workout. */
 export interface ReplaceWorkoutTrainingTagsResponse {
     /** Public identifier of the workout template the tags were assigned to. */
     workoutId?: string;
     /** The tags now assigned, ordered by name. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
 }
 
 /** Request body for replacing the full set of training tags on a workout. WorkoutId is bound from the route. */
@@ -28221,7 +27946,7 @@ export interface ReplaceExerciseTrainingTagsResponse {
     /** Public identifier of the exercise the tags were assigned to. */
     exerciseId?: string;
     /** The tags now assigned, ordered by name. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
 }
 
 /** Request body for replacing the full set of training tags on an exercise. ExerciseId is bound from the route. */
@@ -28229,22 +27954,6 @@ export interface ReplaceExerciseTrainingTagsRequest {
     /** Public identifiers of the tags to assign (max 20). An empty list clears the caller's tags
 on this exercise. */
     tagIds: string[];
-}
-
-/** The training tags owned by the calling trainer. */
-export interface GetTrainingTagsResponse {
-    /** The caller's training tags, ordered by name. */
-    tags?: TrainingTagDto[];
-}
-
-/** Request for deleting a training tag. Bodyless — TagId is bound from the route. */
-export interface DeleteTrainingTagRequest {
-}
-
-/** Request body for creating a training tag owned by the calling trainer. */
-export interface CreateTrainingTagRequest {
-    /** Tag label. Unique (case-insensitive, trimmed) per owning trainer. */
-    name: string;
 }
 
 /** Full training-plan-template detail including all weeks, days, sessions, workouts, and exercises. Used by the detail GET and by PUT's response. */
@@ -31533,18 +31242,6 @@ export enum Allergen {
     Molluscs = "Molluscs",
 }
 
-/** A single coach tag, as returned by the food-tags slice and embedded as a chip on food and recipe summaries. */
-export interface FoodTagDto {
-    /** Public identifier of the tag. */
-    tagId?: string;
-    /** Tag label. */
-    name?: string;
-    /** Optional free-text description. */
-    description?: string | undefined;
-    /** Display color as a lowercase 6-digit hex string, e.g. "#3b82f6". */
-    colorHex?: string;
-}
-
 /** Request model for updating an existing recipe. */
 export interface UpdateRecipeRequest {
     /** Optimistic concurrency version. Must match the current document version. */
@@ -34172,7 +33869,7 @@ export interface ExerciseSummary {
     /** Optimistic concurrency version. Clients must echo this back on update/delete. */
     version?: number;
     /** The caller's own training tags on this exercise, ordered by name. Never another coach's tags. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
 }
 
 /** Controls who can see an exercise. */
@@ -34308,7 +34005,7 @@ export interface ExerciseDetail {
     /** Optimistic concurrency version. Clients must echo this back on update/delete. */
     version?: number;
     /** The caller's own training tags on this exercise, ordered by name. Never another coach's tags. */
-    tags?: TrainingTagDto[];
+    tags?: FoodTagDto[];
 }
 
 /** Request model for retrieving a single exercise. */
