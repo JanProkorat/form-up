@@ -26,7 +26,8 @@ describe('ExercisesPage', () => {
     const bench = within(row as HTMLElement);
     expect(bench.getByText('Chest')).toBeInTheDocument();
     expect(bench.getByText('Triceps')).toBeInTheDocument();
-    expect(bench.getByText('Barbell, Bench')).toBeInTheDocument();
+    expect(bench.getByText('Barbell')).toBeInTheDocument();
+    expect(bench.getByText('Bench')).toBeInTheDocument();
     expect(bench.getByText('Strength')).toBeInTheDocument();
     expect(bench.getByText('Compound')).toBeInTheDocument();
     expect(bench.getByText('Mine')).toBeInTheDocument();

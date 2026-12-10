@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { FoodSummary } from '@/api/food-types';
 import { CardLibraryPill, CardNutritionLine } from '@/components/library/CardParts';
 import { Badge } from '@/components/ui/badge';
+import ListChip from '@/components/library/ListChip';
 import MacroBar from '@/components/library/MacroBar';
 import Thumbnail from '@/components/library/Thumbnail';
 import TagPill from '@/components/tags/TagPill';
@@ -57,7 +58,7 @@ export default function IngredientCard({ food, onClick, onViewPicture }: Props) 
         </div>
         <MacroBar protein={nutrients?.protein ?? 0} carbs={nutrients?.carbs ?? 0} fat={nutrients?.fat ?? 0} />
         {food.category && (
-          <span className="text-body text-ink-2">{t(`ingredients.category.${food.category}`)}</span>
+          <ListChip>{t(`ingredients.category.${food.category}`)}</ListChip>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-line pt-2">
           {tags.length > 0 ? (

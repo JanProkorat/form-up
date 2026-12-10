@@ -2,9 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { CalendarRange, MoreHorizontal, Users } from 'lucide-react';
 import { LibraryVisibility, type TrainingPlanTemplateSummaryDto } from '@/api/generated';
-import GoalDot from '@/components/plan-templates/GoalDot';
+import ListChip from '@/components/library/ListChip';
 import { LibraryBadge } from '@/components/training/workouts/WorkoutParts';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -100,10 +99,7 @@ export default function TrainingTemplatesTable({ templates, onCopy, onDelete }: 
               </TableCell>
               <TableCell className={CELL_CLASS}>
                 {template.goal ? (
-                  <Badge variant="outline" className="gap-1.5 px-2.5 py-1 text-meta font-semibold">
-                    <GoalDot goal={template.goal} />
-                    {t(`trainingTemplates.goals.goal_${template.goal}`)}
-                  </Badge>
+                  <ListChip>{t(`trainingTemplates.goals.goal_${template.goal}`)}</ListChip>
                 ) : isOwned ? (
                   <Button
                     type="button"
@@ -125,7 +121,11 @@ export default function TrainingTemplatesTable({ templates, onCopy, onDelete }: 
                 {t('trainingTemplates.table.weeks', { count: template.weekCount ?? 0 })}
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-body whitespace-nowrap text-ink`}>
-                {template.daysPerWeek ? t('trainingTemplates.table.days', { count: template.daysPerWeek }) : EMPTY_VALUE}
+                {template.daysPerWeek ? (
+                  <ListChip>{t('trainingTemplates.table.days', { count: template.daysPerWeek })}</ListChip>
+                ) : (
+                  EMPTY_VALUE
+                )}
               </TableCell>
               <TableCell className={`${CELL_CLASS} text-body whitespace-nowrap text-ink`}>
                 {template.avgSessionMinutes ? t('trainingTemplates.table.minutes', { count: template.avgSessionMinutes }) : EMPTY_VALUE}

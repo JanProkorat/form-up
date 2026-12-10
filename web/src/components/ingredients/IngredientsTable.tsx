@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { FoodSummary } from '@/api/food-types';
 import { FoodSortDirection, FoodSortField } from '@/api/food-types';
 import LibraryBadge from '@/components/library/LibraryBadge';
+import ListChip from '@/components/library/ListChip';
 import Thumbnail from '@/components/library/Thumbnail';
 import SortableColumnHeader from '@/components/library/SortableColumnHeader';
 import { sortAriaValue } from '@/components/library/sortAria';
@@ -176,8 +177,8 @@ export default function IngredientsTable({
                   fibre={food.nutrientValue?.fiber ?? 0}
                 />
               </TableCell>
-              <TableCell className={`${CELL_CLASS} text-copy text-ink-2`}>
-                {food.category && t(`ingredients.category.${food.category}`)}
+              <TableCell className={CELL_CLASS}>
+                {food.category && <ListChip>{t(`ingredients.category.${food.category}`)}</ListChip>}
               </TableCell>
               <TableCell className={CELL_CLASS}>
                 <div className="flex flex-wrap items-center gap-1">
