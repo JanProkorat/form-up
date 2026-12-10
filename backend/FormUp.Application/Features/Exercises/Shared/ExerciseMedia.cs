@@ -4,8 +4,8 @@ using FormUp.Application.Domain.Interfaces;
 namespace FormUp.Application.Features.Exercises.Shared;
 
 /// <summary>
-/// Media rules shared by the exercise create, update and upload-url slices: accepted upload content
-/// types, blob key layout and URL checks.
+/// Media rules shared by the exercise create, update and upload-url slices: accepted image upload
+/// content types, blob key layout and URL checks.
 /// </summary>
 public static partial class ExerciseMedia
 {
@@ -20,13 +20,6 @@ public static partial class ExerciseMedia
         "youtu.be",
     };
 
-    private static readonly Dictionary<string, string> VideoTypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["video/mp4"] = "mp4",
-        ["video/webm"] = "webm",
-        ["video/quicktime"] = "mov",
-    };
-
     private static readonly Dictionary<string, string> ImageTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         ["image/jpeg"] = "jpg",
@@ -34,18 +27,13 @@ public static partial class ExerciseMedia
         ["image/webp"] = "webp",
     };
 
-    /// <summary>True when the content type is an accepted exercise video or image type.</summary>
-    public static bool IsSupportedContentType(string? contentType) =>
-        contentType is not null && (VideoTypes.ContainsKey(contentType) || ImageTypes.ContainsKey(contentType));
-
     /// <summary>True when the content type is an accepted image type (stored as the thumbnail).</summary>
-    public static bool IsImageContentType(string contentType) => ImageTypes.ContainsKey(contentType);
+    public static bool IsImageContentType(string? contentType) =>
+        contentType is not null && ImageTypes.ContainsKey(contentType);
 
-    /// <summary>Builds a fresh blob key for one upload; every call returns a new key.</summary>
+    /// <summary>Builds a fresh thumbnail blob key for one upload; every call returns a new key.</summary>
     public static string NewBlobKey(Guid exerciseId, string contentType) =>
-        ImageTypes.TryGetValue(contentType, out var imageExtension)
-            ? $"exercises/thumbnails/{exerciseId:N}-{Guid.NewGuid():N}.{imageExtension}"
-            : $"exercises/videos/{exerciseId:N}-{Guid.NewGuid():N}.{VideoTypes[contentType]}";
+        $"exercises/thumbnails/{exerciseId:N}-{Guid.NewGuid():N}.{ImageTypes[contentType]}";
 
     /// <summary>True for an absolute https URL on a YouTube host.</summary>
     public static bool IsYouTubeUrl(string? url) =>
@@ -53,10 +41,6 @@ public static partial class ExerciseMedia
         && uri.Scheme == Uri.UriSchemeHttps
         && string.IsNullOrEmpty(uri.UserInfo)
         && YouTubeHosts.Contains(uri.Host);
-
-    /// <summary>Returns the canonical URL when <paramref name="url"/> is this exercise's own video blob, else null.</summary>
-    public static string? ResolveOwnVideoBlob(IBlobStorageService blobStorage, Guid exerciseId, string url) =>
-        ResolveOwnBlob(blobStorage, $"exercises/videos/{exerciseId:N}-", VideoFileName(), url);
 
     /// <summary>Returns the canonical URL when <paramref name="url"/> is this exercise's own image blob, else null.</summary>
     public static string? ResolveOwnImageBlob(IBlobStorageService blobStorage, Guid exerciseId, string url) =>
@@ -80,9 +64,6 @@ public static partial class ExerciseMedia
 
         return fileName.IsMatch(canonical[prefixUrl.Length..]) ? canonical : null;
     }
-
-    [GeneratedRegex(@"^[0-9a-f]{32}\.(mp4|webm|mov)$")]
-    private static partial Regex VideoFileName();
 
     [GeneratedRegex(@"^[0-9a-f]{32}\.(jpg|png|webp)$")]
     private static partial Regex ImageFileName();

@@ -384,11 +384,10 @@ public class ExerciseMadePrivateIntegrationTests(FitnessApiFactory factory)
             e => e.ExternalId == withYouTube,
             Builders<Exercise>.Update.Set(e => e.VideoUrl, "https://www.youtube.com/watch?v=abcdefghijk"),
             cancellationToken: Ct);
+        // Video files can no longer be uploaded (#2617), so the uploaded media is the thumbnail only.
         await Mongo.Exercises.UpdateOneAsync(
             e => e.ExternalId == withUpload,
-            Builders<Exercise>.Update
-                .Set(e => e.VideoUrl, "https://blob.example/exercises/video.mp4")
-                .Set(e => e.ThumbnailUrl, "https://blob.example/exercises/thumb.jpg"),
+            Builders<Exercise>.Update.Set(e => e.ThumbnailUrl, "https://blob.example/exercises/thumb.jpg"),
             cancellationToken: Ct);
 
         foreach (var id in new[] { withYouTube, withUpload })

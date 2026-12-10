@@ -97,7 +97,6 @@ public class UpdateExerciseEndpoint(
             return;
         }
 
-        var videoUrl = ResolveVideoUrl(req, exercise);
         var thumbnailUrl = ResolveThumbnailUrl(req, exercise);
 
         // Early optimistic concurrency check (in-memory, before the DB write)
@@ -163,7 +162,7 @@ public class UpdateExerciseEndpoint(
             .Set(e => e.Difficulty, req.Difficulty)
             .Set(e => e.InstructionSteps, req.InstructionSteps.Select(step => step.Trim()).ToList())
             .Set(e => e.Visibility, scope.SystemOnly ? ExerciseVisibility.System : req.Visibility)
-            .Set(e => e.VideoUrl, videoUrl)
+            .Set(e => e.VideoUrl, req.VideoUrl)
             .Set(e => e.ThumbnailUrl, thumbnailUrl)
             .Set(e => e.DateUpdated, DateTime.UtcNow)
             .Set(e => e.Version, newVersion);
@@ -259,26 +258,6 @@ public class UpdateExerciseEndpoint(
         }
 
         return true;
-    }
-
-    // A value equal to the stored one is an echo of an earlier save and stays valid (older documents
-    // carry blob keys in the previous layout).
-    private string? ResolveVideoUrl(UpdateExerciseRequest req, Exercise exercise)
-    {
-        if (req.VideoUrl is null || req.VideoUrl == exercise.VideoUrl || ExerciseMedia.IsYouTubeUrl(req.VideoUrl))
-        {
-            return req.VideoUrl;
-        }
-
-        var canonical = ExerciseMedia.ResolveOwnVideoBlob(blobStorage, req.ExerciseId, req.VideoUrl);
-
-        if (canonical is null)
-        {
-            this.ThrowErrorWithCode(ErrorCodes.InvalidExerciseVideoUrl,
-                "VideoUrl must be an https YouTube link or this exercise's own uploaded video.");
-        }
-
-        return canonical;
     }
 
     private string? ResolveThumbnailUrl(UpdateExerciseRequest req, Exercise exercise)
