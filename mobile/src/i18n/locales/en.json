@@ -938,6 +938,7 @@
           "Expired": "Invitation expired"
         },
         "details": {
+          "Pending": "{{name}} invites you to work together",
           "Accepted": "You started working together",
           "Declined": "You declined",
           "Cancelled": "{{name}} withdrew the invite",
@@ -1000,8 +1001,8 @@
     "switchLabel": "Switch trainers and nutritionists",
     "title": {
       "All": "Find a coach",
-      "Trainer": "Find a trainer",
-      "Nutritionist": "Find a nutritionist"
+      "Trainer": "Trainers",
+      "Nutritionist": "Nutritionists"
     },
     "segmentsLabel": "Coach type",
     "segments": {
@@ -1079,7 +1080,7 @@
     "email": "Email",
     "phone": "Phone",
     "backToInvite": "Back to invite",
-    "invite": "Invite",
+    "invite": "Send request",
     "pending": "Request pending",
     "retry": "Try again",
     "error": {

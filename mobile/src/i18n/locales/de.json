@@ -938,6 +938,7 @@
           "Expired": "Einladung abgelaufen"
         },
         "details": {
+          "Pending": "{{name}} lädt Sie zur Zusammenarbeit ein",
           "Accepted": "Sie arbeiten jetzt zusammen",
           "Declined": "Sie haben abgelehnt",
           "Cancelled": "{{name}} hat die Einladung zurückgezogen",
@@ -1000,8 +1001,8 @@
     "switchLabel": "Zwischen Trainern und Ernährungsberatern wechseln",
     "title": {
       "All": "Finden Sie einen Coach",
-      "Trainer": "Finden Sie einen Trainer",
-      "Nutritionist": "Finden Sie einen Ernährungsberater"
+      "Trainer": "Trainer",
+      "Nutritionist": "Ernährungsberater"
     },
     "segmentsLabel": "Art des Coaches",
     "segments": {
@@ -1079,7 +1080,7 @@
     "email": "E-Mail",
     "phone": "Telefon",
     "backToInvite": "Zurück zur Einladung",
-    "invite": "Einladen",
+    "invite": "Anfrage senden",
     "pending": "Anfrage ausstehend",
     "retry": "Erneut versuchen",
     "error": {

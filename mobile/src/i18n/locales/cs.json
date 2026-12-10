@@ -965,6 +965,7 @@
           "Expired": "Pozvánka vypršela"
         },
         "details": {
+          "Pending": "{{name}} vás zve ke spolupráci",
           "Accepted": "Začali jste spolupracovat",
           "Declined": "Odmítli jste",
           "Cancelled": "{{name}} pozvánku stáhl(a)",
@@ -1031,8 +1032,8 @@
     "switchLabel": "Přepnout trenéry a výživové poradce",
     "title": {
       "All": "Najděte si poradce",
-      "Trainer": "Najděte si trenéra",
-      "Nutritionist": "Najděte si nutričního poradce"
+      "Trainer": "Trenéři",
+      "Nutritionist": "Nutriční poradci"
     },
     "segmentsLabel": "Typ poradce",
     "segments": {
@@ -1120,7 +1121,7 @@
     "email": "E-mail",
     "phone": "Telefon",
     "backToInvite": "Zpět na pozvánku",
-    "invite": "Pozvat",
+    "invite": "Odeslat žádost",
     "pending": "Žádost čeká na vyřízení",
     "retry": "Zkusit znovu",
     "error": {
