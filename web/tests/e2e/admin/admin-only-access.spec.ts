@@ -44,8 +44,14 @@ trainerTest.describe('admin-only access', () => {
     for (const name of ['Recipes', 'Ingredients', 'Overview', 'Plans', 'Promotions', 'Coaches', 'Reports']) {
       await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
     }
-    for (const name of [/^Clients/, /^Inbox/, /^Forms/, /^Packages/, /^Plan templates/]) {
+    for (const name of [/^Clients/, /^Inbox/, /^Forms/, /^Packages/, /^Meal plan templates/]) {
       await expect(page.getByRole('link', { name })).toHaveCount(0);
+    }
+    // The Clients and Training section headers are coach-only; the Nutrition one stays for the libraries.
+    const nav = page.getByRole('navigation');
+    await expect(nav.getByText('Nutrition', { exact: true })).toBeVisible();
+    for (const header of ['Clients', 'Training', 'Business']) {
+      await expect(nav.getByText(header, { exact: true })).toHaveCount(0);
     }
 
     await page.getByRole('button', { name: 'Account menu' }).click();

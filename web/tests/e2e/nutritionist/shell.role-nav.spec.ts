@@ -1,5 +1,5 @@
 /**
- * #1325 — the nutrition Library items of the shell belong to the active
+ * #1325 — the Nutrition section items of the shell belong to the active
  * Nutritionist role. The trainer-only side (no such items, /recipes redirects)
  * lives in trainer/shell.smoke.spec.ts and trainer/shell.responsive.spec.ts;
  * this spec holds the nutritionist side, including the nutrition routes'
@@ -10,20 +10,22 @@ import { nutritionistTest as test, expect } from '../fixtures/auth';
 const NUTRITION_ROUTES = [
   { path: '/recipes', heading: 'Recipes' },
   { path: '/ingredients', heading: 'Ingredients' },
-  { path: '/plan-templates', heading: 'Plan templates' },
+  { path: '/plan-templates', heading: 'Meal plan templates' },
 ];
 
 test.describe('nutritionist shell', () => {
-  test('sidebar shows the client items and the nutrition Library items', async ({ page }) => {
+  test('sidebar shows the client items and the Nutrition section items', async ({ page }) => {
     await page.goto('/clients');
     await page.waitForLoadState('networkidle');
 
     const nav = page.getByRole('navigation');
-    await expect(nav.getByText('Clients', { exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Clients', exact: true })).toBeVisible();
     await expect(nav.getByText('Inbox', { exact: true })).toBeVisible();
     await expect(nav.getByText('Ingredients', { exact: true })).toBeVisible();
     await expect(nav.getByText('Recipes', { exact: true })).toBeVisible();
-    await expect(nav.getByText('Plan templates', { exact: true })).toBeVisible();
+    await expect(nav.getByText('Meal plan templates', { exact: true })).toBeVisible();
+    await expect(nav.getByText('Nutrition', { exact: true })).toBeVisible();
+    await expect(nav.getByText('Training', { exact: true })).toHaveCount(0);
   });
 
   for (const { path, heading } of NUTRITION_ROUTES) {
