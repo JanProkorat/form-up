@@ -3388,6 +3388,9 @@
       "confirm": "Delete"
     },
     "new": {
+      "tabsLabel": "Plan template sections",
+      "tabDetails": "Details",
+      "tabStructure": "Structure",
       "title": "New template",
       "subtitle": "Set the frame — you'll fill the meals in the editor",
       "name": "Name",
@@ -3719,6 +3722,9 @@
       "trainingPlan": "Training plan"
     },
     "new": {
+      "tabsLabel": "Training template sections",
+      "tabDetails": "Details",
+      "tabStructure": "Structure",
       "title": "New template",
       "subtitle": "Set the frame — you'll fill the sessions in the editor",
       "name": "Name",
@@ -4986,6 +4992,9 @@
       "failed": "Couldn't delete the session."
     },
     "drawer": {
+      "tabsLabel": "Session sections",
+      "tabDetails": "Details",
+      "tabLevel": "Level",
       "title": "New session",
       "subtitle": "Set the basics — you'll add workouts and exercises in the editor",
       "name": "Name",
