@@ -11,7 +11,7 @@ public class GenerateUploadUrlResponse
     public string UploadUrl { get; set; } = string.Empty;
 
     /// <summary>
-    /// The URL the file will have after upload; send it as VideoUrl or ThumbnailUrl on the exercise update.
+    /// The URL the file will have after upload; send it as ThumbnailUrl on the exercise update.
     /// </summary>
     public string BlobUrl { get; set; } = string.Empty;
 }

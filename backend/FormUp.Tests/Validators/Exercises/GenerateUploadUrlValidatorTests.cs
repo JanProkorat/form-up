@@ -13,9 +13,6 @@ public class GenerateUploadUrlValidatorTests
     private static readonly GenerateUploadUrlValidator Validator = new();
 
     [Theory]
-    [InlineData("video/mp4")]
-    [InlineData("video/webm")]
-    [InlineData("video/quicktime")]
     [InlineData("image/jpeg")]
     [InlineData("image/png")]
     [InlineData("image/webp")]
@@ -26,9 +23,11 @@ public class GenerateUploadUrlValidatorTests
     }
 
     [Theory]
+    [InlineData("video/mp4")]
+    [InlineData("video/webm")]
+    [InlineData("video/quicktime")]
     [InlineData("application/pdf")]
     [InlineData("image/gif")]
-    [InlineData("video/x-msvideo")]
     [InlineData("")]
     public void Validate_UnsupportedContentType_FailsWithCode(string contentType)
     {

@@ -74,7 +74,7 @@ public class Exercise
     public ExerciseDifficulty Difficulty { get; set; }
 
     /// <summary>
-    /// URL to the exercise demonstration video in blob storage.
+    /// URL to the exercise demonstration video (an https YouTube link).
     /// </summary>
     [BsonElement("videoUrl")]
     [BsonIgnoreIfNull]
