@@ -34077,7 +34077,7 @@ export interface UpdateExerciseRequest {
     instructionSteps: string[];
     /** Mine or Shared. System is reserved for the admin-only caller, who is always stored as System. */
     visibility?: ExerciseVisibility;
-    /** Full replace; null removes the video. An https YouTube link, or this exercise's own uploaded video blob. */
+    /** Full replace; null removes the video. An https YouTube link. */
     videoUrl?: string | undefined;
     /** Full replace; null removes the picture. Must be this exercise's own uploaded image blob. */
     thumbnailUrl?: string | undefined;
@@ -34202,13 +34202,13 @@ export interface GetCustomExercisesRequest {
 export interface GenerateUploadUrlResponse {
     /** The pre-signed URL the client should PUT the file to. */
     uploadUrl?: string;
-    /** The URL the file will have after upload; send it as VideoUrl or ThumbnailUrl on the exercise update. */
+    /** The URL the file will have after upload; send it as ThumbnailUrl on the exercise update. */
     blobUrl?: string;
 }
 
-/** Request model for generating a video upload URL. */
+/** Request model for generating a picture upload URL. */
 export interface GenerateUploadUrlRequest {
-    /** Content type of the file: video/mp4, video/webm, video/quicktime, image/jpeg, image/png or image/webp. */
+    /** Content type of the picture: image/jpeg, image/png or image/webp. */
     contentType?: string;
 }
 
