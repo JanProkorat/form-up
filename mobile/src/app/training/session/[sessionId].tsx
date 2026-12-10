@@ -16,7 +16,7 @@ import { exerciseCount, isPlanReadOnly, sessionKind } from '@/components/trainin
 import { sessionGate } from '@/components/training/sessionGate';
 import { useSessionTarget } from '@/components/training/useSessionTarget';
 import { useTrainerName } from '@/components/training/useTrainerName';
-import { trainingFailure } from '@/api/training';
+import { fetchWorkoutLog, trainingFailure } from '@/api/training';
 import { useWorkoutLogActions } from '@/hooks/useWorkoutLogActions';
 import { useTheme } from '@/theme';
 import type { Theme } from '@/theme';
@@ -44,17 +44,24 @@ export default function SessionDetailScreen() {
   const caption = [weekday, kind, trainer].filter(Boolean).join(' · ');
 
   const start = async () => {
-    let logId: string | undefined;
+    let draftLogId: string | undefined;
     try {
       const started = await actions.start.mutateAsync({ planId, sessionId });
-      logId = started.logId;
+      const logId = started.logId;
       if (!logId) throw new Error('The server returned no log id.');
+      // Starting is idempotent: a session already finished today answers with its finished log, which has no lock to take.
+      const existing = await fetchWorkoutLog(logId);
+      if (existing.isCompleted) {
+        router.push({ pathname: '/training/summary/[logId]', params: { logId, planId, sessionId } });
+        return;
+      }
+      draftLogId = logId;
       await actions.live.mutateAsync(logId);
       router.push({ pathname: '/training/workout/[sessionId]', params: { sessionId, planId, logId } });
     } catch (error) {
-      if (logId) {
+      if (draftLogId) {
         // The draft was created but the lock was refused: drop the draft so it does not linger.
-        await actions.abandon.mutateAsync(logId).catch(() => undefined);
+        await actions.abandon.mutateAsync(draftLogId).catch(() => undefined);
       }
       Alert.alert(t('training.errors.title'), t(`training.errors.${trainingFailure(error)}`));
     }

@@ -10,6 +10,7 @@ import {
   buildHistory,
   coachOptions,
   monthLabel,
+  sinceLabel,
   parseCalendarDate,
 } from '@/components/checkIns/model';
 import type { MonthGroup } from '@/components/checkIns/model';
@@ -84,7 +85,7 @@ export default function CheckInHistoryScreen() {
           .map((item) => parseCalendarDate(item.weekStartDate))
           .reduce<Date | null>((min, date) => (date && (!min || date < min) ? date : min), null);
     return oldest
-      ? t('checkInHistory.countSince', { count, since: monthLabel(language, oldest, now) })
+      ? t('checkInHistory.countSince', { count, since: sinceLabel(language, oldest, now) })
       : t('checkInHistory.count', { count });
   })();
 

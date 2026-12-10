@@ -36,7 +36,7 @@ export function RecipeIngredients({ foods, portions, baseServings, recipeName, m
           {t('nutritionRecipe.ingredients.title')}
         </Text>
         <Text variant="mixSectionLabel" color="mu">
-          {t('nutritionRecipe.ingredients.forPortions', { value: formatAmount(language, portions) })}
+          {t('nutritionRecipe.ingredients.forPortions', { count: portions, value: formatAmount(language, portions) })}
         </Text>
       </View>
       {foods.map((food, index) => {

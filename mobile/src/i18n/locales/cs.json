@@ -2482,11 +2482,17 @@
     },
     "macros": {
       "perPortion": "Na porci",
-      "allPortions": "Všech {{value}} porcí"
+      "allPortions_one": "Celá {{value}} porce",
+      "allPortions_few": "Všechny {{value}} porce",
+      "allPortions_many": "Všech {{value}} porce",
+      "allPortions_other": "Všech {{value}} porcí"
     },
     "ingredients": {
       "title": "Suroviny",
-      "forPortions": "na {{value}} porcí",
+      "forPortions_one": "na {{value}} porci",
+      "forPortions_few": "na {{value}} porce",
+      "forPortions_many": "na {{value}} porce",
+      "forPortions_other": "na {{value}} porcí",
       "kcal": "{{value}} kcal",
       "grams": "{{value}} g"
     },
@@ -2500,7 +2506,10 @@
       "cookMode": "Režim vaření"
     },
     "cook": {
-      "forPortions": "Na {{value}} porcí",
+      "forPortions_one": "Na {{value}} porci",
+      "forPortions_few": "Na {{value}} porce",
+      "forPortions_many": "Na {{value}} porce",
+      "forPortions_other": "Na {{value}} porcí",
       "progress": "Krok {{current}} z {{total}}",
       "awake": "Displej zůstane svítit",
       "back": "Zpět na recept",
