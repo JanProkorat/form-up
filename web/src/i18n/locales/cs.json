@@ -1394,7 +1394,6 @@
     },
     "tagPicker": {
       "open": "Přiřadit štítky",
-      "placeholder": "Vyberte štítky",
       "createTag": "Vytvořit štítek",
       "createTitle": "Vytvořit nový štítek",
       "createDescription": "Štítky vám pomohou třídit a filtrovat klienty.",
@@ -2059,6 +2058,7 @@
       "filter": "Štítky",
       "empty": "Zatím žádné štítky.",
       "open": "Přiřadit štítky",
+      "placeholder": "Vyberte štítky",
       "createTag": "Vytvořit štítek",
       "createTitle": "Vytvořit nový štítek",
       "createDescription": "Štítky vám pomohou třídit a filtrovat suroviny a recepty.",

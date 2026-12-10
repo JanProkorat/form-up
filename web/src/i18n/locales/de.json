@@ -1314,7 +1314,6 @@
     },
     "tagPicker": {
       "open": "Tags zuweisen",
-      "placeholder": "Tags wählen",
       "createTag": "Tag erstellen",
       "createTitle": "Neuen Tag erstellen",
       "createDescription": "Tags helfen Ihnen, Ihre Klienten zu gruppieren und zu filtern.",
@@ -1969,6 +1968,7 @@
       "filter": "Tags",
       "empty": "Noch keine Tags.",
       "open": "Tags zuweisen",
+      "placeholder": "Tags wählen",
       "createTag": "Tag erstellen",
       "createTitle": "Neuen Tag erstellen",
       "createDescription": "Tags helfen Ihnen, Ihre Zutaten und Rezepte zu gruppieren und zu filtern.",

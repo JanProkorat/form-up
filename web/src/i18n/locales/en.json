@@ -1315,7 +1315,6 @@
     },
     "tagPicker": {
       "open": "Assign tags",
-      "placeholder": "Select tags",
       "createTag": "Create tag",
       "createTitle": "Create a new tag",
       "createDescription": "Tags help you group and filter your clients.",
@@ -1970,6 +1969,7 @@
       "filter": "Tags",
       "empty": "No tags yet.",
       "open": "Assign tags",
+      "placeholder": "Select tags",
       "createTag": "Create tag",
       "createTitle": "Create a new tag",
       "createDescription": "Tags help you group and filter your ingredients and recipes.",
