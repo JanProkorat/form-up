@@ -3387,6 +3387,9 @@
       "confirm": "Löschen"
     },
     "new": {
+      "tabsLabel": "Abschnitte der Ernährungsplanvorlage",
+      "tabDetails": "Details",
+      "tabStructure": "Struktur",
       "title": "Neue Vorlage",
       "subtitle": "Legen Sie den Rahmen fest — die Mahlzeiten ergänzen Sie im Editor",
       "name": "Name",
@@ -3718,6 +3721,9 @@
       "trainingPlan": "Trainingsplan"
     },
     "new": {
+      "tabsLabel": "Abschnitte der Trainingsvorlage",
+      "tabDetails": "Details",
+      "tabStructure": "Struktur",
       "title": "Neue Vorlage",
       "subtitle": "Legen Sie den Rahmen fest — die Einheiten ergänzen Sie im Editor",
       "name": "Name",
@@ -4985,6 +4991,9 @@
       "failed": "Die Einheit konnte nicht gelöscht werden."
     },
     "drawer": {
+      "tabsLabel": "Abschnitte der Einheit",
+      "tabDetails": "Details",
+      "tabLevel": "Niveau",
       "title": "Neue Einheit",
       "subtitle": "Legen Sie die Grundlagen fest — Workouts und Übungen fügen Sie im Editor hinzu",
       "name": "Name",

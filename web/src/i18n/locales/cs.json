@@ -3530,6 +3530,9 @@
       "confirm": "Smazat"
     },
     "new": {
+      "tabsLabel": "Sekce šablony jídelníčku",
+      "tabDetails": "Detaily",
+      "tabStructure": "Struktura",
       "title": "Nová šablona",
       "subtitle": "Nastavte rámec — jídla doplníte v editoru",
       "name": "Název",
@@ -3875,6 +3878,9 @@
       "trainingPlan": "Tréninkový plán"
     },
     "new": {
+      "tabsLabel": "Sekce šablony tréninku",
+      "tabDetails": "Detaily",
+      "tabStructure": "Struktura",
       "title": "Nová šablona",
       "subtitle": "Nastavte rámec — tréninky doplníte v editoru",
       "name": "Název",
@@ -5166,6 +5172,9 @@
       "failed": "Jednotku se nepodařilo smazat."
     },
     "drawer": {
+      "tabsLabel": "Sekce tréninkové jednotky",
+      "tabDetails": "Detaily",
+      "tabLevel": "Úroveň",
       "title": "Nová jednotka",
       "subtitle": "Nastavte základ — workouty a cviky přidáte v editoru",
       "name": "Název",

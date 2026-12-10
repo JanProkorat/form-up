@@ -169,13 +169,30 @@ describe('SessionsPage', () => {
     await user.click(await screen.findByRole('button', { name: 'New session' }));
     const drawer = await screen.findByRole('dialog');
     await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Full body D');
-    await user.click(within(drawer).getByRole('button', { name: 'Advanced' }));
     await user.click(within(drawer).getByRole('button', { name: /^Public/ }));
+    await user.click(within(drawer).getByRole('tab', { name: 'Level' }));
+    await user.click(within(drawer).getByRole('button', { name: 'Advanced' }));
     await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
 
     expect(await screen.findByRole('heading', { name: 'Full body D' })).toBeInTheDocument();
     expect(api.bodies).toEqual([{ name: 'Full body D', difficulty: 'Advanced', visibility: 'Public' }]);
     expect(router.state.location.pathname).toBe('/sessions/c0000000-0000-4000-8000-0000000000aa');
+  });
+
+  it('sends nothing for an empty name submitted from Level and returns to Details', async () => {
+    serveSessionsApi();
+    const api = serveCreateSession(sessionDetail());
+    const { user } = renderWithProviders(<SessionsPage />, { ...trainer, initialEntries: ['/sessions'] });
+
+    await user.click(await screen.findByRole('button', { name: 'New session' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.click(within(drawer).getByRole('tab', { name: 'Level' }));
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    expect(await within(drawer).findByRole('alert')).toHaveTextContent('Enter a name');
+    expect(within(drawer).getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(drawer).getByRole('textbox', { name: /^Name/ })).toBeInTheDocument();
+    expect(api.bodies).toEqual([]);
   });
 
   it('keeps the drawer open and shows the error when the server rejects the create', async () => {
