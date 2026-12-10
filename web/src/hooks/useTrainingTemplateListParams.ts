@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { TrainingTemplateGoal } from '@/api/generated';
+import { TrainingTemplateGoal, TrainingTemplateLengthRange } from '@/api/generated';
 
 export const TRAINING_TEMPLATES_PAGE_SIZE = 25;
 
@@ -9,12 +9,12 @@ export type TrainingTemplateLength = 'upTo4' | 'from5to8' | 'from9to12' | 'over1
 
 export const TRAINING_TEMPLATE_LENGTHS: readonly TrainingTemplateLength[] = ['upTo4', 'from5to8', 'from9to12', 'over12'];
 
-/** The inclusive week bounds each bucket sends to the list endpoint. */
-export const TRAINING_TEMPLATE_LENGTH_BOUNDS: Record<TrainingTemplateLength, { minWeeks?: number; maxWeeks?: number }> = {
-  upTo4: { maxWeeks: 4 },
-  from5to8: { minWeeks: 5, maxWeeks: 8 },
-  from9to12: { minWeeks: 9, maxWeeks: 12 },
-  over12: { minWeeks: 13 },
+/** The length bucket each Length filter value sends to the list endpoint. */
+export const TRAINING_TEMPLATE_LENGTH_RANGE: Record<TrainingTemplateLength, TrainingTemplateLengthRange> = {
+  upTo4: TrainingTemplateLengthRange.UpTo4,
+  from5to8: TrainingTemplateLengthRange.From5To8,
+  from9to12: TrainingTemplateLengthRange.From9To12,
+  over12: TrainingTemplateLengthRange.Over12,
 };
 
 export const MAX_DAYS_PER_WEEK = 7;

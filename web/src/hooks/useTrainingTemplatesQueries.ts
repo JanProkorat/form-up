@@ -10,25 +10,25 @@ import {
   updateTrainingTemplate,
   type ListTrainingTemplatesParams,
 } from '@/api/training-plan-templates';
-import type {
-  CreateTrainingPlanTemplateRequest,
-  SessionTemplateDetailResponse,
-  TrainingPlanTemplateDetailDto,
-  UpdateTrainingPlanTemplateRequest,
-  WorkoutTemplateResponse,
+import {
+  TrainingTemplateUsage,
+  type CreateTrainingPlanTemplateRequest,
+  type SessionTemplateDetailResponse,
+  type TrainingPlanTemplateDetailDto,
+  type UpdateTrainingPlanTemplateRequest,
+  type WorkoutTemplateResponse,
 } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
-import { TRAINING_TEMPLATE_LENGTH_BOUNDS, type TrainingTemplateListFilters } from '@/hooks/useTrainingTemplateListParams';
+import { TRAINING_TEMPLATE_LENGTH_RANGE, type TrainingTemplateListFilters } from '@/hooks/useTrainingTemplateListParams';
 
 function listParams(filters: TrainingTemplateListFilters): ListTrainingTemplatesParams {
-  const bounds = filters.length ? TRAINING_TEMPLATE_LENGTH_BOUNDS[filters.length] : {};
   return {
     search: filters.search || undefined,
     goal: filters.goal ?? undefined,
-    minWeeks: bounds.minWeeks,
-    maxWeeks: bounds.maxWeeks,
+    length: filters.length ? TRAINING_TEMPLATE_LENGTH_RANGE[filters.length] : undefined,
     daysPerWeek: filters.daysPerWeek ?? undefined,
-    inUse: filters.inUse ?? undefined,
+    usage:
+      filters.inUse === null ? undefined : filters.inUse ? TrainingTemplateUsage.InUse : TrainingTemplateUsage.NotInUse,
     page: filters.page,
     pageSize: filters.pageSize,
   };
