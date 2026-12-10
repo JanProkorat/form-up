@@ -45,7 +45,7 @@ export function WeekCard({ days, selected, today, progress, target, finished, on
         {finished ? (
           <>
             <StepDot state="done" />
-            <Text variant="mixSectionLabel" color="mu" numberOfLines={1} style={styles.headLabel}>
+            <Text variant="mixSectionLabel" color="mu" style={styles.headLabel}>
               {t('nutritionLibrary.week.finishedRange', { range: finished.range })}
             </Text>
             <View style={styles.headValue}>

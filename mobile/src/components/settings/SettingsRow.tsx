@@ -15,6 +15,8 @@ type SettingsRowProps = {
   trailing?: ReactNode;
   /** Red label for actions that end the session or the account. */
   destructive?: boolean;
+  /** Hides the chevron on a tappable row that performs an action. */
+  noChevron?: boolean;
   /** Draws the top hairline; every row after the first in a card sets it. */
   divider?: boolean;
   /** Shows a chevron when the row has a handler; a row without one is read-only. */
@@ -29,6 +31,7 @@ export function SettingsRow({
   value,
   trailing,
   destructive,
+  noChevron,
   divider,
   onPress,
 }: SettingsRowProps) {
@@ -40,6 +43,7 @@ export function SettingsRow({
       value={value || undefined}
       trailing={trailing}
       destructive={destructive}
+      noChevron={noChevron}
       divider={divider}
       onPress={onPress}
     />

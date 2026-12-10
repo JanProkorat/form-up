@@ -50,7 +50,7 @@ export default function RecipeStepsScreen() {
     <Screen scroll gutter={theme.spacing.xl} topGap={theme.spacing.safeAreaGap} bottomInset={theme.spacing.huge} contentStyle={styles.content}>
       <MixHeader title={recipe.name ?? ''} backLabel={t('onboarding.back')} onBack={goBack} />
       <View style={styles.head}>
-        <Text variant="mixH2" accessibilityRole="header">
+        <Text variant="mixSectionLabel" color="mu" accessibilityRole="header">
           {t('nutritionLibrary.recipe.stepsCount', { count: steps.length })}
         </Text>
         {canCook(steps) && recipe.recipeId ? (

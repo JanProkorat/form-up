@@ -21,6 +21,8 @@ export type ListRowProps = {
   trailing?: ReactNode;
   /** Title in destructive red text. */
   destructive?: boolean;
+  /** Hides the chevron on a tappable row that is an action, not a drill-down. */
+  noChevron?: boolean;
   /** Draws the top hairline; the first row of a card leaves it off. */
   divider?: boolean;
   /** Shows a chevron when the row has a handler. */
@@ -42,6 +44,7 @@ export function ListRow({
   value,
   trailing,
   destructive = false,
+  noChevron = false,
   divider = false,
   onPress,
 }: ListRowProps) {
@@ -62,7 +65,7 @@ export function ListRow({
           />
         </View>
       ) : null}
-      <View style={styles.text}>
+      <View style={[styles.text, value ? styles.textFixed : null]}>
         <Text variant="mixRowTitle" color={destructive ? 'redI' : 'ink'} numberOfLines={subtitle ? 2 : 1}>
           {title}
         </Text>
@@ -73,12 +76,12 @@ export function ListRow({
         ) : null}
       </View>
       {value ? (
-        <Text variant="mixSectionLabel" color="mu" numberOfLines={1} style={styles.value}>
+        <Text variant="mixSectionLabel" color="mu" numberOfLines={1} ellipsizeMode="tail" style={styles.value}>
           {value}
         </Text>
       ) : null}
       {trailing}
-      {onPress && !destructive ? (
+      {onPress && !destructive && !noChevron ? (
         <SymbolView
           name="chevron.right"
           weight="medium"
@@ -143,7 +146,14 @@ const makeStyles = (theme: Theme) =>
       minWidth: 0,
       gap: theme.spacing.hair / 2,
     },
+    // With a value, the title keeps its width and the value truncates instead.
+    textFixed: {
+      flex: 0,
+      flexGrow: 1,
+      flexShrink: 0,
+    },
     value: {
       flexShrink: 1,
+      textAlign: 'right',
     },
   });
