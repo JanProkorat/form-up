@@ -153,8 +153,8 @@ test.describe('clients list page', () => {
     expect(searchHeight).toBeGreaterThan(35);
     expect(searchHeight).toBeLessThan(37);
 
-    // Scope to the sidebar nav; a trainer sees the Library header (Forms).
-    const navSectionHeader = page.locator('nav').getByText('Library', { exact: true });
+    // Scope to the sidebar nav; a trainer sees the Training header ("Clients" would also match the link).
+    const navSectionHeader = page.locator('nav').getByText('Training', { exact: true });
     await expect(navSectionHeader).toBeVisible();
     const navHeaderHeight = (await navSectionHeader.boundingBox())?.height ?? 0;
     expect(navHeaderHeight).toBeGreaterThan(10);

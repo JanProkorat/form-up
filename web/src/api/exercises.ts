@@ -23,12 +23,13 @@ import type {
 
 export interface SearchExercisesParams {
   q?: string;
+  /** Any-of lists, sent as repeated parameters; an empty or absent list is no filter. */
   /** Matches a muscle among the main or the also-worked ones. */
-  bodyPart?: MuscleGroup;
-  equipment?: ExerciseEquipment;
-  category?: ExerciseCategory;
-  difficulty?: ExerciseDifficulty;
-  owner?: ExerciseVisibility;
+  bodyPart?: MuscleGroup[];
+  equipment?: ExerciseEquipment[];
+  category?: ExerciseCategory[];
+  difficulty?: ExerciseDifficulty[];
+  owner?: ExerciseVisibility[];
   /** The caller's own training-tag ids, any-of, at most 20. Sent as repeated `tagIds=` parameters. */
   tagIds: string[];
   /** Sorted on the server before paging. */
@@ -47,19 +48,19 @@ export interface SearchExercisesResult {
 
 /** Search exercises by text, body part, equipment, category, owner and training tags, with pagination. */
 export async function searchExercises(params: SearchExercisesParams): Promise<SearchExercisesResult> {
-  // Argument order follows the generated `searchExercisesEndpoint` signature (arrays and required params first).
+  // Argument order follows the generated `searchExercisesEndpoint` signature (list params first, then the required scalars).
   const response = await apiClient.searchExercisesEndpoint(
+    params.bodyPart ?? [],
+    params.equipment ?? [],
+    params.category ?? [],
+    params.difficulty ?? [],
+    params.owner ?? [],
     params.tagIds,
     params.sortBy,
     params.sortDirection,
     params.page,
     params.pageSize,
     params.q,
-    params.bodyPart,
-    params.equipment,
-    params.category,
-    params.difficulty,
-    params.owner,
   );
   return {
     exercises: response.exercises ?? [],

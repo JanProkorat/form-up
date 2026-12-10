@@ -181,31 +181,31 @@ public class SearchExercisesEndpoint(IMongoContext mongo) : Endpoint<SearchExerc
             filter &= filterBuilder.Or(nameFilters);
         }
 
-        if (req.BodyPart.HasValue)
+        if (req.BodyParts.Count > 0)
         {
             filter &= filterBuilder.Or(
-                filterBuilder.AnyEq(e => e.MainMuscles, req.BodyPart.Value),
-                filterBuilder.AnyEq(e => e.AlsoWorkedMuscles, req.BodyPart.Value));
+                filterBuilder.AnyIn(e => e.MainMuscles, req.BodyParts),
+                filterBuilder.AnyIn(e => e.AlsoWorkedMuscles, req.BodyParts));
         }
 
-        if (req.Equipment.HasValue)
+        if (req.Equipment.Count > 0)
         {
-            filter &= filterBuilder.AnyEq(e => e.Equipment, req.Equipment.Value);
+            filter &= filterBuilder.AnyIn(e => e.Equipment, req.Equipment);
         }
 
-        if (req.Category.HasValue)
+        if (req.Categories.Count > 0)
         {
-            filter &= filterBuilder.Eq(e => e.Category, req.Category.Value);
+            filter &= filterBuilder.In(e => e.Category, req.Categories);
         }
 
-        if (req.Difficulty.HasValue)
+        if (req.Difficulties.Count > 0)
         {
-            filter &= filterBuilder.Eq(e => e.Difficulty, req.Difficulty.Value);
+            filter &= filterBuilder.In(e => e.Difficulty, req.Difficulties);
         }
 
-        if (req.Owner.HasValue)
+        if (req.Owners.Count > 0)
         {
-            filter &= OwnerFilter(req.Owner.Value, scope.UserId);
+            filter &= filterBuilder.Or(req.Owners.Distinct().Select(owner => OwnerFilter(owner, scope.UserId)));
         }
 
         return filter;

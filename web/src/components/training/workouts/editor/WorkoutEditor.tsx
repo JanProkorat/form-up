@@ -233,6 +233,12 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
           changeTags([...selectedTagIds, tag.id]);
         }
       } catch (error) {
+        if (getErrorCode(error) === 'TRAINING_TAG_NAME_ALREADY_EXISTS') {
+          const existing = (allTags.data ?? []).find((tag) => tag.name?.trim().toLowerCase() === name.toLowerCase());
+          if (existing?.id && !selectedTagIds.includes(existing.id)) {
+            changeTags([...selectedTagIds, existing.id]);
+          }
+        }
         showApiError(error, 'workoutsPage.editor.tags.createFailed');
       }
     },

@@ -32,6 +32,11 @@ const SORT_FIELD: Record<ExerciseSortField, ApiSortField> = {
  */
 export function useExercises(filters: ExerciseListFilters) {
   const tagsKey = [...filters.tags].sort().join(',');
+  // Sorted copies, so picking the same values in a different order hits one cache entry.
+  const bodyPart = [...filters.bodyPart].sort();
+  const equipment = [...filters.equipment].sort();
+  const category = [...filters.category].sort();
+  const owner = [...filters.owner].sort();
 
   return useQuery({
     queryKey: [
@@ -39,10 +44,10 @@ export function useExercises(filters: ExerciseListFilters) {
       'list',
       {
         search: filters.search,
-        bodyPart: filters.bodyPart,
-        equipment: filters.equipment,
-        category: filters.category,
-        owner: filters.owner,
+        bodyPart,
+        equipment,
+        category,
+        owner,
         tagsKey,
         sortBy: filters.sortBy,
         sortDir: filters.sortDir,
@@ -53,10 +58,10 @@ export function useExercises(filters: ExerciseListFilters) {
     queryFn: () =>
       searchExercises({
         q: filters.search || undefined,
-        bodyPart: filters.bodyPart ?? undefined,
-        equipment: filters.equipment ?? undefined,
-        category: filters.category ?? undefined,
-        owner: filters.owner ?? undefined,
+        bodyPart,
+        equipment,
+        category,
+        owner,
         tagIds: filters.tags,
         sortBy: SORT_FIELD[filters.sortBy],
         sortDirection:

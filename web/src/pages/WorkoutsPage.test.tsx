@@ -95,11 +95,25 @@ describe('WorkoutsPage', () => {
 
     await screen.findByRole('link', { name: 'Upper push A' });
     await user.click(screen.getByRole('button', { name: 'Format' }));
-    await user.click(await screen.findByRole('radio', { name: 'AMRAP' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'AMRAP' }));
 
-    await waitFor(() => expect(lastList(api).searchParams.get('format')).toBe('AMRAP'));
+    await waitFor(() => expect(lastList(api).searchParams.getAll('format')).toEqual(['AMRAP']));
     expect(lastList(api).searchParams.get('page')).toBe('1');
     expect(screen.getByRole('button', { name: 'Format1' })).toBeInTheDocument();
+  });
+
+  it('sends several picked values of one filter as repeated parameters, and reads a legacy single value', async () => {
+    const api = serveWorkoutsApi();
+    const { user } = renderWithProviders(<WorkoutsPage />, { ...trainer, initialEntries: ['/workouts?body=Chest'] });
+
+    await screen.findByRole('link', { name: 'Upper push A' });
+    expect(lastList(api).searchParams.getAll('bodyPart')).toEqual(['Chest']);
+
+    await user.click(screen.getByRole('button', { name: 'Body part1' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Back' }));
+
+    await waitFor(() => expect(lastList(api).searchParams.getAll('bodyPart')).toEqual(['Back', 'Chest']));
+    expect(screen.getByRole('button', { name: 'Body part2' })).toBeInTheDocument();
   });
 
   it('moves to the next page', async () => {
@@ -281,6 +295,7 @@ describe('WorkoutsPage', () => {
     await user.click(await screen.findByRole('button', { name: 'New workout' }));
     const drawer = await screen.findByRole('dialog');
     await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Finisher AMRAP');
+    await user.click(within(drawer).getByRole('tab', { name: 'Format' }));
     await user.click(within(drawer).getByRole('button', { name: 'AMRAP' }));
     const timeCap = within(drawer).getByRole('textbox', { name: /^Time cap/ });
     expect(timeCap).toHaveValue('12');
@@ -307,9 +322,31 @@ describe('WorkoutsPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'New workout' }));
     const drawer = await screen.findByRole('dialog');
+    await user.click(within(drawer).getByRole('tab', { name: 'Format' }));
     await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
 
     expect(await within(drawer).findByRole('alert')).toHaveTextContent('Enter a name for the workout.');
+    expect(within(drawer).getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+    expect(api.bodies).toHaveLength(0);
+  });
+
+  it('switches to the Format tab when a format number is invalid and sends nothing', async () => {
+    serveWorkoutsApi();
+    const api = serveCreateWorkout();
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'New workout' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Finisher AMRAP');
+    await user.click(within(drawer).getByRole('tab', { name: 'Format' }));
+    await user.click(within(drawer).getByRole('button', { name: 'AMRAP' }));
+    await user.clear(within(drawer).getByRole('textbox', { name: /^Time cap/ }));
+    await user.click(within(drawer).getByRole('tab', { name: 'Details' }));
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    expect(await within(drawer).findByRole('alert')).toBeInTheDocument();
+    expect(within(drawer).getByRole('tab', { name: 'Format' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(drawer).getByRole('textbox', { name: /^Time cap/ })).toBeInTheDocument();
     expect(api.bodies).toHaveLength(0);
   });
 

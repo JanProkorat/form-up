@@ -14,7 +14,7 @@ using MongoDB.Driver;
 namespace FormUp.Application.Features.Exercises.GenerateUploadUrl;
 
 /// <summary>
-/// Generates a pre-signed URL for uploading an exercise video directly to blob storage.
+/// Generates a pre-signed URL for uploading an exercise picture directly to blob storage.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
 /// <param name="blobStorage">Blob storage service.</param>
@@ -31,7 +31,7 @@ public class GenerateUploadUrlEndpoint(
         Summary(s =>
         {
             s.Summary = "Generate exercise media upload URL";
-            s.Description = "Generates a pre-signed URL for direct video or picture upload to blob storage, with a fresh key per call. " +
+            s.Description = "Generates a pre-signed URL for direct picture upload to blob storage, with a fresh key per call. " +
                             "Saves nothing on the exercise; send the returned blobUrl with an exercise update. Only the exercise owner can upload.";
             s.Response<GenerateUploadUrlResponse>(StatusCodes.Status200OK, "Upload URL and the blob URL the file will have");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest,
@@ -76,13 +76,13 @@ public class GenerateUploadUrlEndpoint(
 
         if (!scope.SystemOnly && exercise.Visibility == ExerciseVisibility.System)
         {
-            this.ThrowErrorWithCode(ErrorCodes.SystemExercise, "Cannot upload videos for system exercises.");
+            this.ThrowErrorWithCode(ErrorCodes.SystemExercise, "Cannot upload pictures for system exercises.");
             return;
         }
 
         if (!scope.SystemOnly && exercise.TrainerId != trainerId)
         {
-            this.ThrowErrorWithCode(ErrorCodes.ExerciseNotOwned, "You can only upload videos for your own exercises.");
+            this.ThrowErrorWithCode(ErrorCodes.ExerciseNotOwned, "You can only upload pictures for your own exercises.");
             return;
         }
 

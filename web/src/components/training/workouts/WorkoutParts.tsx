@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Globe, Lock, TriangleAlert } from 'lucide-react';
 import type { WorkoutTemplateListItem } from '@/api/generated';
-import MuscleChip from '@/components/training/exercises/MuscleChip';
+import ListChip from '@/components/library/ListChip';
 import { cn } from '@/lib/utils';
 
 interface BodyPartChipsProps {
@@ -10,15 +10,16 @@ interface BodyPartChipsProps {
   limit?: number;
 }
 
-/** The workout's main muscles as training-tinted chips. */
+/** The workout's main muscles as neutral chips. */
 export function BodyPartChips({ workout, limit = 4 }: BodyPartChipsProps) {
+  const { t } = useTranslation();
   const bodyParts = workout.bodyParts ?? [];
   const shown = bodyParts.slice(0, limit);
   const hidden = bodyParts.length - shown.length;
   return (
     <div className="flex flex-wrap items-center gap-1">
       {shown.map((muscle) => (
-        <MuscleChip key={muscle} muscle={muscle} main />
+        <ListChip key={muscle}>{t(`enums.muscleGroup.${muscle}`)}</ListChip>
       ))}
       {hidden > 0 && <span className="text-meta font-semibold text-muted-foreground">+{hidden}</span>}
     </div>
@@ -30,12 +31,7 @@ export function TagChips({ workout }: { workout: WorkoutTemplateListItem }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
       {(workout.tags ?? []).map((tag) => (
-        <span
-          key={tag.id}
-          className="inline-block max-w-full truncate rounded-md bg-tag-chip px-2 py-1 text-meta font-semibold text-tag-chip-foreground"
-        >
-          {tag.name}
-        </span>
+        <ListChip key={tag.id}>{tag.name}</ListChip>
       ))}
     </div>
   );

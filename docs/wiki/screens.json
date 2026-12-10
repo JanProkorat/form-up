@@ -797,11 +797,10 @@
       "files": [
         "web/src/pages/IngredientsPage.tsx",
         "web/src/components/ingredients/IngredientsTable.tsx",
-        "web/src/components/ingredients/IngredientCategoryFilterPopover.tsx",
+        "web/src/components/library/FilterDropdown.tsx",
         "web/src/components/library/PageHeader.tsx",
         "web/src/components/library/FilterChip.tsx",
         "web/src/components/library/LibraryTagFilterPopover.tsx",
-        "web/src/components/library/OwnerFilterPopover.tsx",
         "web/src/components/library/Pagination.tsx",
         "web/src/components/library/LibraryBadge.tsx",
         "web/src/components/library/Thumbnail.tsx",
@@ -824,7 +823,9 @@
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/PaywallPanel.tsx",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/components/library/foodFilterValues.ts"
       ],
       "endpoints": [
         "GET /foods/search",
@@ -867,7 +868,9 @@
         "web/src/api/foods.ts",
         "web/src/api/food-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/tags/TagMultiSelect.tsx",
+        "web/src/components/tags/FoodTagCreateDialog.tsx"
       ],
       "endpoints": [
         "GET /foods/{foodId}",
@@ -904,11 +907,11 @@
         "web/src/pages/ExercisesPage.tsx",
         "web/src/components/training/exercises/ExercisesTable.tsx",
         "web/src/components/training/exercises/ExerciseFilterBar.tsx",
-        "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/components/library/FilterDropdown.tsx",
         "web/src/components/training/exercises/MuscleChip.tsx",
         "web/src/components/training/exercises/ExerciseDrawerSlot.tsx",
         "web/src/components/library/FilterChip.tsx",
-        "web/src/components/library/TrainingTagFilterPopover.tsx",
+        "web/src/components/library/TrainingTagFilter.tsx",
         "web/src/components/library/Pagination.tsx",
         "web/src/components/library/SortableColumnHeader.tsx",
         "web/src/components/library/sortAria.ts",
@@ -918,7 +921,10 @@
         "web/src/api/exercises.ts",
         "web/src/api/training-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/components/tags/TrainingTagCreateDialog.tsx",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /exercises/search",
@@ -954,7 +960,9 @@
         "web/src/api/exercises.ts",
         "web/src/api/training-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/tags/TagMultiSelect.tsx",
+        "web/src/components/tags/TrainingTagCreateDialog.tsx"
       ],
       "endpoints": [
         "GET /exercises/{exerciseId}",
@@ -992,10 +1000,10 @@
         "web/src/components/training/UsageLinkList.tsx",
         "web/src/components/training/workouts/workoutFormatModel.ts",
         "web/src/components/training/exercises/MuscleChip.tsx",
-        "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/components/library/FilterDropdown.tsx",
         "web/src/components/library/LibraryOwnerTabs.tsx",
         "web/src/components/library/Pagination.tsx",
-        "web/src/components/library/TrainingTagFilterPopover.tsx",
+        "web/src/components/library/TrainingTagFilter.tsx",
         "web/src/components/library/ViewModeToggle.tsx",
         "web/src/hooks/useWorkoutsQueries.ts",
         "web/src/hooks/useWorkoutListParams.ts",
@@ -1007,7 +1015,10 @@
         "web/src/api/training-tags.ts",
         "web/src/constants/training.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/components/tags/TrainingTagCreateDialog.tsx",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /training/workout-templates",
@@ -1076,7 +1087,9 @@
         "web/src/api/exercises.ts",
         "web/src/api/training-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/tags/TagMultiSelect.tsx",
+        "web/src/components/tags/TrainingTagCreateDialog.tsx"
       ],
       "endpoints": [
         "GET /training/workout-templates/{templateId}",
@@ -1111,14 +1124,16 @@
         "web/src/components/training/workouts/WorkoutParts.tsx",
         "web/src/components/training/workouts/workoutFormatModel.ts",
         "web/src/components/training/exercises/MuscleChip.tsx",
-        "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/components/library/FilterDropdown.tsx",
         "web/src/constants/training.ts",
         "web/src/hooks/useSessionsQueries.ts",
         "web/src/hooks/useSessionListParams.ts",
         "web/src/hooks/useDebouncedValue.ts",
         "web/src/api/sessions.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /training/session-templates",
@@ -1167,7 +1182,7 @@
         "web/src/components/training/templates/TrainingTemplatesTable.tsx",
         "web/src/components/training/templates/TrainingTemplateFilterBar.tsx",
         "web/src/components/library/Pagination.tsx",
-        "web/src/components/training/exercises/SingleSelectFilterPopover.tsx",
+        "web/src/components/library/FilterDropdown.tsx",
         "web/src/hooks/useTrainingTemplatesQueries.ts",
         "web/src/hooks/useTrainingTemplateListParams.ts",
         "web/src/components/plan-templates/GoalDot.tsx",
@@ -1177,7 +1192,9 @@
         "web/src/lib/api-errors.ts",
         "web/src/api/training-plan-templates.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /training/plan-templates",
@@ -1322,9 +1339,8 @@
         "web/src/components/recipes/RecipeCard.tsx",
         "web/src/components/library/PageHeader.tsx",
         "web/src/components/library/FilterChip.tsx",
-        "web/src/components/library/OptionFilterPopover.tsx",
+        "web/src/components/library/FilterDropdown.tsx",
         "web/src/components/library/LibraryTagFilterPopover.tsx",
-        "web/src/components/library/OwnerFilterPopover.tsx",
         "web/src/components/library/Pagination.tsx",
         "web/src/components/library/LibraryBadge.tsx",
         "web/src/components/library/Thumbnail.tsx",
@@ -1352,7 +1368,9 @@
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/PaywallPanel.tsx",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/ListChip.tsx",
+        "web/src/components/library/foodFilterValues.ts"
       ],
       "endpoints": [
         "GET /recipes",
@@ -1403,7 +1421,9 @@
         "web/src/api/foods.ts",
         "web/src/api/food-tags.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/tags/TagMultiSelect.tsx",
+        "web/src/components/tags/FoodTagCreateDialog.tsx"
       ],
       "endpoints": [
         "GET /recipes/{recipeId}",
@@ -1439,6 +1459,7 @@
       "roles": ["Nutritionist"],
       "files": [
         "web/src/pages/PlanTemplatesPage.tsx",
+        "web/src/components/library/FilterDropdown.tsx",
         "web/src/components/plan-templates/**",
         "web/src/components/library/PageHeader.tsx",
         "web/src/components/library/Pagination.tsx",
@@ -1450,7 +1471,8 @@
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/PaywallPanel.tsx",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /nutrition/plan-templates",
@@ -1630,6 +1652,7 @@
       "roles": ["Trainer", "Nutritionist"],
       "files": [
         "web/src/pages/FormsPage.tsx",
+        "web/src/components/library/FilterDropdown.tsx",
         "web/src/components/forms/*.tsx",
         "web/src/hooks/useFormListParams.ts",
         "web/src/hooks/useQuestionnaireQueries.ts",
@@ -1637,7 +1660,8 @@
         "web/src/components/subscription/PaywallCard.tsx",
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/lib/list-param-values.ts"
       ],
       "endpoints": [
         "GET /trainer/questionnaires",

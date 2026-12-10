@@ -174,6 +174,16 @@ public class WorkoutTemplateVisibilityIntegrationTests(FitnessApiFactory factory
         (await ListNamesAsync(me.Http, $"q={token}&bodyPart=Chest&equipment=Dumbbells")).Should().BeEmpty();
         (await ListNamesAsync(me.Http, $"q={token}&format=EMOM")).Should().Equal($"{token} legs");
         (await ListNamesAsync(me.Http, $"q={token}&format=Standard")).Should().Equal($"{token} chest", $"{token} empty");
+
+        // Several values: OR within a filter, AND across filters, Standard also matches no format.
+        (await ListNamesAsync(me.Http, $"q={token}&bodyPart=Chest&bodyPart=Quadriceps")).Should()
+            .Equal($"{token} chest", $"{token} legs");
+        (await ListNamesAsync(me.Http, $"q={token}&equipment=Barbell&equipment=Dumbbells")).Should()
+            .Equal($"{token} chest", $"{token} legs");
+        (await ListNamesAsync(me.Http, $"q={token}&format=EMOM&format=Standard")).Should()
+            .Equal($"{token} chest", $"{token} empty", $"{token} legs");
+        (await ListNamesAsync(me.Http, $"q={token}&bodyPart=Chest&bodyPart=Quadriceps&format=EMOM")).Should()
+            .Equal($"{token} legs");
         (await ListNamesAsync(me.Http, $"q={token}&tagIds={tag}")).Should().Equal($"{token} chest");
         (await ListNamesAsync(me.Http, $"q={token}&tagIds={Guid.NewGuid()}")).Should().BeEmpty();
 
@@ -189,6 +199,7 @@ public class WorkoutTemplateVisibilityIntegrationTests(FitnessApiFactory factory
     [InlineData("format=Nope")]
     [InlineData("bodyPart=Nope")]
     [InlineData("equipment=Nope")]
+    [InlineData("format=Standard&format=AMRAP&format=EMOM&format=Tabata&format=ForTime&format=Standard")]
     public async Task List_InvalidParameter_Returns400(string query)
     {
         var me = await TestActors.Trainer(factory).CreateAsync(Ct);

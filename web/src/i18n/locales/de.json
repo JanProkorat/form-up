@@ -1,4 +1,15 @@
 {
+  "trainingTags": {
+    "create": {
+      "title": "Neuen Tag erstellen",
+      "description": "Tags helfen Ihnen, Ihre Übungen und Trainings zu gruppieren und zu filtern.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Tag-Namen eingeben",
+      "submit": "Tag erstellen",
+      "nameRequired": "Der Tag-Name ist erforderlich.",
+      "failed": "Der Tag konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+    }
+  },
   "common": {
     "appName": "Form Up",
     "loading": "Laden...",
@@ -214,13 +225,14 @@
     "plans": "Pläne",
     "settings": "Einstellungen",
     "recipes": "Rezepte",
-    "planTemplates": "Planvorlagen",
+    "planTemplates": "Ernährungsplanvorlagen",
     "workouts": "Workouts",
     "sessions": "Einheiten",
     "messages": "Nachrichten",
-    "clientsSection": "KLIENTEN",
+    "clientsSection": "Klienten",
     "searchClients": "Klient suchen...",
-    "librarySection": "Bibliothek",
+    "nutritionSection": "Ernährung",
+    "trainingSection": "Training",
     "businessSection": "Business",
     "packages": "Pakete",
     "forms": "Formulare",
@@ -1958,6 +1970,7 @@
       "filter": "Tags",
       "empty": "Noch keine Tags.",
       "open": "Tags zuweisen",
+      "placeholder": "Tags wählen",
       "createTag": "Tag erstellen",
       "createTitle": "Neuen Tag erstellen",
       "createDescription": "Tags helfen Ihnen, Ihre Zutaten und Rezepte zu gruppieren und zu filtern.",
@@ -3319,7 +3332,7 @@
     }
   },
   "planTemplates": {
-    "title":"Planvorlagen",
+    "title": "Ernährungsplanvorlagen",
     "subtitle": "Wiederverwendbare Ernährungspläne — einmal erstellen, jedem Klienten zuweisen",
     "newTemplate": "Neue Vorlage",
     "searchPlaceholder": "Vorlagen suchen…",
@@ -3374,6 +3387,9 @@
       "confirm": "Löschen"
     },
     "new": {
+      "tabsLabel": "Abschnitte der Ernährungsplanvorlage",
+      "tabDetails": "Details",
+      "tabStructure": "Struktur",
       "title": "Neue Vorlage",
       "subtitle": "Legen Sie den Rahmen fest — die Mahlzeiten ergänzen Sie im Editor",
       "name": "Name",
@@ -3705,6 +3721,9 @@
       "trainingPlan": "Trainingsplan"
     },
     "new": {
+      "tabsLabel": "Abschnitte der Trainingsvorlage",
+      "tabDetails": "Details",
+      "tabStructure": "Struktur",
       "title": "Neue Vorlage",
       "subtitle": "Legen Sie den Rahmen fest — die Einheiten ergänzen Sie im Editor",
       "name": "Name",
@@ -4783,6 +4802,13 @@
       "save": "Übung speichern",
       "delete": "Löschen",
       "loadError": "Die Übung konnte nicht geladen werden.",
+      "tabsLabel": "Abschnitte der Übung",
+      "tabs": {
+        "details": "Details",
+        "body": "Körperpartien",
+        "steps": "Schritte",
+        "media": "Medien"
+      },
       "deleteDialog": {
         "title": "Diese Übung löschen?",
         "description": "„{{name}}“ wird aus Ihrer Bibliothek entfernt. Dies kann nicht rückgängig gemacht werden.",
@@ -4826,15 +4852,14 @@
         "section": "Video & Bild",
         "video": {
           "label": "Video",
-          "upload": "Video hochladen",
-          "hint": "Video als MP4, WebM oder MOV",
+          "hint": "Fügen Sie unten einen YouTube-Link ein",
           "none": "Kein Video",
-          "replace": "Video ersetzen",
           "remove": "Video entfernen",
-          "fileInput": "Videodatei",
           "youtubeLabel": "YouTube-Link",
-          "youtubePlaceholder": "Oder einen YouTube-Link einfügen",
-          "wrongType": "Laden Sie ein Video als MP4, WebM oder MOV hoch."
+          "youtubePlaceholder": "YouTube-Link einfügen",
+          "legacyHint": "Das hochgeladene Video kann nicht mehr angezeigt werden. Fügen Sie stattdessen einen YouTube-Link ein; beim Speichern wird das alte Video entfernt.",
+          "invalid": "Dieser Link ist kein gültiges YouTube-Video",
+          "thumbnailAlt": "Videovorschau"
         },
         "cover": {
           "label": "Titelbild",
@@ -4860,8 +4885,7 @@
         "label": "Meine Tags",
         "placeholder": "Tags wählen",
         "empty": "Noch keine Tags. Legen Sie unten den ersten an.",
-        "newName": "Name des neuen Tags",
-        "create": "Erstellen"
+        "create": "Tag erstellen"
       },
       "body": {
         "section": "Körperpartien",
@@ -4967,6 +4991,9 @@
       "failed": "Die Einheit konnte nicht gelöscht werden."
     },
     "drawer": {
+      "tabsLabel": "Abschnitte der Einheit",
+      "tabDetails": "Details",
+      "tabLevel": "Niveau",
       "title": "Neue Einheit",
       "subtitle": "Legen Sie die Grundlagen fest — Workouts und Übungen fügen Sie im Editor hinzu",
       "name": "Name",
@@ -5177,6 +5204,9 @@
     "drawer": {
       "title": "Neues Workout",
       "subtitle": "Legen Sie die Grundlagen fest — die Übungen fügen Sie im Editor hinzu",
+      "tabsLabel": "Workout-Bereiche",
+      "tabDetails": "Details",
+      "tabFormat": "Format",
       "name": "Name",
       "namePlaceholder": "z. B. Oberkörper Drücken A",
       "notes": "Hinweis für den Klienten",

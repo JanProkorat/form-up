@@ -1,17 +1,19 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm, useWatch, type FieldErrors, type FieldPath, type FieldPathValue } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ChevronDown, Info, ListOrdered, Loader2, PersonStanding, Trash2, Video } from 'lucide-react';
+import { ChevronDown, Loader2, Trash2 } from 'lucide-react';
 import { ExerciseEquipment, MuscleGroup, ExerciseCategory, type PublicWorkoutResolution } from '@/api/generated';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { putFileToBlobStorage } from '@/components/library/pictureUpload';
 import VisibilityToggle from '@/components/library/VisibilityToggle';
 import {
+  EMPTY_COVER,
   EMPTY_VALUES,
   NEW_EXERCISE_META,
   buildCreateRequest,
@@ -23,6 +25,7 @@ import {
   publicWorkoutsOf,
   sameIds,
   valuesFromDetail,
+  type CoverValue,
   type ExerciseFormValues,
   type MediaSlot,
   type ExerciseUsage,
@@ -58,16 +61,19 @@ const MUSCLE_VALUES = Object.values(MuscleGroup);
 const EQUIPMENT_VALUES = Object.values(ExerciseEquipment);
 const CATEGORY_VALUES = Object.values(ExerciseCategory);
 
-const FIELD_ORDER: (keyof ExerciseFormValues)[] = [
-  'name',
-  'category',
-  'mainMuscles',
-  'alsoWorkedMuscles',
-  'equipment',
-  'steps',
-  'video',
-  'cover',
-  'tagIds',
+type TabValue = 'details' | 'body' | 'steps' | 'media';
+
+/** The tab holding each field, in the order a failed validation looks for the first message. */
+const FIELD_TABS: [keyof ExerciseFormValues, TabValue][] = [
+  ['name', 'details'],
+  ['category', 'details'],
+  ['mainMuscles', 'body'],
+  ['alsoWorkedMuscles', 'body'],
+  ['equipment', 'details'],
+  ['steps', 'steps'],
+  ['video', 'media'],
+  ['cover', 'media'],
+  ['tagIds', 'details'],
 ];
 
 /** The first message anywhere inside a react-hook-form error node (a field, or an array of step errors). */
@@ -88,18 +94,6 @@ function findMessage(node: unknown): string | null {
     }
   }
   return null;
-}
-
-function SectionHeading({ icon, children, aside }: { icon: ReactNode; children: ReactNode; aside?: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <h3 className="flex items-center gap-2 text-copy font-semibold text-foreground">
-        {icon}
-        {children}
-      </h3>
-      {aside && <span className="text-body text-muted-foreground">{aside}</span>}
-    </div>
-  );
 }
 
 export interface ExerciseDrawerProps {
@@ -155,6 +149,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   });
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState<TabValue>('details');
   const [deleteOpen, setDeleteOpen] = useState(false);
   // The own Public workouts and sessions that block the private switch; set means the choice prompt is open.
   const [prompt, setPrompt] = useState<ExerciseUsage<PublicWorkoutRef, PublicSessionRef> | null>(null);
@@ -188,14 +183,26 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
     clearErrors(name);
   }
 
+  /**
+   * RHF's setValue skips a value it deems unchanged and compares objects by own keys, which a File has none of, so a
+   * second picked file looks equal to the first. Clearing first makes the new file differ, so preview and save follow it.
+   */
+  function setCover(next: CoverValue) {
+    if (next.file !== null && cover.file !== null && next.file !== cover.file) {
+      setValue('cover', EMPTY_COVER, { shouldDirty: true });
+    }
+    setField('cover', next);
+  }
+
   function toast(message: string) {
     useToastStore.getState().addToast(message, 'error');
   }
 
   function onInvalid(failed: FieldErrors<ExerciseFormValues>) {
-    for (const field of FIELD_ORDER) {
+    for (const [field, fieldTab] of FIELD_TABS) {
       const message = findMessage(failed[field]);
       if (message) {
+        setTab(fieldTab);
         toast(t(message));
         return;
       }
@@ -213,7 +220,6 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
   ): Promise<'saved' | 'failed' | 'needs-choice'> {
     const state = session.current;
     // The values this save sends; an upload swaps its file for the blob URL here and in the form.
-    let video = submitted.video;
     let cover = submitted.cover;
     let justCreated = false;
     let uploadedAny = false;
@@ -231,7 +237,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
       }
       const id = state.id;
 
-      /** Uploads one picked file; returns its blob URL, or null after showing a failed PUT. */
+      /** Uploads the picked cover file; returns its blob URL, or null after showing a failed PUT. */
       async function upload(slot: MediaSlot, file: File): Promise<string | null> {
         uploading = slot;
         const target = await uploadUrlMutation.mutateAsync({ exerciseId: id, contentType: file.type });
@@ -243,6 +249,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
         } catch {
           toast(t('exercisesPage.drawer.errors.uploadFailed'));
           setError(slot, { type: 'server', message: t('exercisesPage.drawer.errors.uploadFailed') });
+          setTab('media');
           return null;
         }
         uploading = null;
@@ -250,15 +257,6 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
         return target.blobUrl;
       }
 
-      if (video.file) {
-        const blobUrl = await upload('video', video.file);
-        if (blobUrl === null) {
-          return 'failed';
-        }
-        // The file is stored; a retry must not upload it again, even if a later step fails.
-        video = { youtubeUrl: '', blobUrl, file: null };
-        setValue('video', video);
-      }
       if (cover.file) {
         const blobUrl = await upload('cover', cover.file);
         if (blobUrl === null) {
@@ -271,7 +269,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
       if (!justCreated || uploadedAny) {
         const updated = await updateMutation.mutateAsync({
           exerciseId: id,
-          request: buildUpdateRequest({ ...submitted, video, cover }, meta, state.version, resolution),
+          request: buildUpdateRequest({ ...submitted, cover }, meta, state.version, resolution),
         });
         state.version = updated.version;
       }
@@ -287,6 +285,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
       toast(failure.message);
       if (failure.field) {
         setError(failure.field, { type: 'server', message: failure.message });
+        setTab('media');
       }
       return 'failed';
     }
@@ -305,6 +304,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
     } catch (error) {
       showApiError(error, 'exercisesPage.drawer.errors.tagsFailed');
       setError('tagIds', { type: 'server', message: t('exercisesPage.drawer.errors.tagsFailed') });
+      setTab('details');
       return false;
     }
   }
@@ -426,7 +426,7 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
 
           <form
             onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-            className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pb-4"
+            className="flex min-h-0 flex-1 flex-col px-6"
           >
             {loadingDetail ? (
               <p className="text-body text-muted-foreground">{t('common.loading')}</p>
@@ -438,27 +438,23 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                 </Button>
               </div>
             ) : (
-              <>
-                <section className="flex flex-col gap-3">
-                  <SectionHeading icon={<Video className="size-4.25 text-training" aria-hidden="true" />}>
-                    {t('exercisesPage.drawer.media.section')}
-                  </SectionHeading>
-                  <ExerciseMediaField
-                    video={video}
-                    cover={cover}
-                    readOnly={readOnly}
-                    videoInvalid={Boolean(errors.video)}
-                    coverInvalid={Boolean(errors.cover)}
-                    onVideoChange={(next) => setField('video', next)}
-                    onCoverChange={(next) => setField('cover', next)}
-                    onFileRejected={(slot) => setError(slot, { type: 'client' })}
-                  />
-                </section>
+              <Tabs value={tab} onValueChange={(value) => setTab(value as TabValue)} className="min-h-0 flex-1 gap-4">
+                <TabsList variant="underline" aria-label={t('exercisesPage.drawer.tabsLabel')}>
+                  <TabsTrigger variant="underline" value="details">
+                    {t('exercisesPage.drawer.tabs.details')}
+                  </TabsTrigger>
+                  <TabsTrigger variant="underline" value="body">
+                    {t('exercisesPage.drawer.tabs.body')}
+                  </TabsTrigger>
+                  <TabsTrigger variant="underline" value="steps">
+                    {t('exercisesPage.drawer.tabs.steps')}
+                  </TabsTrigger>
+                  <TabsTrigger variant="underline" value="media">
+                    {t('exercisesPage.drawer.tabs.media')}
+                  </TabsTrigger>
+                </TabsList>
 
-                <section className="flex flex-col gap-3">
-                  <SectionHeading icon={<Info className="size-4.25 text-training" aria-hidden="true" />}>
-                    {t('exercisesPage.drawer.basic.section')}
-                  </SectionHeading>
+                <TabsContent value="details" className="flex flex-col gap-6 overflow-y-auto pb-4">
                   <div className={cn('grid gap-4', tagsEnabled ? 'grid-cols-2' : 'grid-cols-1')}>
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="exercise-name">
@@ -534,16 +530,11 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                       onChange={(next) => setField('visibility', next)}
                     />
                   )}
-                </section>
+                </TabsContent>
 
-                <section className="flex flex-col gap-3">
-                  <SectionHeading
-                    icon={<PersonStanding className="size-4.25 text-training" aria-hidden="true" />}
-                    aside={t('exercisesPage.drawer.body.caption')}
-                  >
-                    {t('exercisesPage.drawer.body.section')}
-                  </SectionHeading>
-                  <div className="grid grid-cols-2 gap-4">
+                <TabsContent value="body" className="flex flex-col gap-3 overflow-y-auto pb-4">
+                  <p className="text-body text-muted-foreground">{t('exercisesPage.drawer.body.caption')}</p>
+<div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="exercise-main-muscles">{t('exercisesPage.drawer.body.main')}</Label>
                       <MuscleMultiSelect
@@ -573,12 +564,9 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                       />
                     </div>
                   </div>
-                </section>
+                </TabsContent>
 
-                <section className="flex flex-col gap-3">
-                  <SectionHeading icon={<ListOrdered className="size-4.25 text-training" aria-hidden="true" />}>
-                    {t('exercisesPage.drawer.steps.section')}
-                  </SectionHeading>
+                <TabsContent value="steps" className="flex flex-col gap-3 overflow-y-auto pb-4">
                   <InstructionStepsEditor
                     steps={steps}
                     disabled={readOnly}
@@ -586,8 +574,21 @@ export default function ExerciseDrawer({ open, exerciseId, onClose, showTags = t
                     listInvalid={stepsListInvalid}
                     onChange={(next) => setField('steps', next)}
                   />
-                </section>
-              </>
+                </TabsContent>
+
+                <TabsContent value="media" className="flex flex-col gap-3 overflow-y-auto pb-4">
+                  <ExerciseMediaField
+                    video={video}
+                    cover={cover}
+                    readOnly={readOnly}
+                    videoInvalid={Boolean(errors.video)}
+                    coverInvalid={Boolean(errors.cover)}
+                    onVideoChange={(next) => setField('video', next)}
+                    onCoverChange={setCover}
+                    onFileRejected={(slot) => setError(slot, { type: 'client' })}
+                  />
+                </TabsContent>
+              </Tabs>
             )}
           </form>
 

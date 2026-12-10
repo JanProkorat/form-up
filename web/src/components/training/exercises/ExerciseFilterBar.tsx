@@ -8,16 +8,16 @@ import {
   MuscleGroup,
   type TrainingTagDto,
 } from '@/api/generated';
-import TrainingTagFilterPopover from '@/components/library/TrainingTagFilterPopover';
-import MuscleChip from '@/components/training/exercises/MuscleChip';
-import SingleSelectFilterPopover from '@/components/training/exercises/SingleSelectFilterPopover';
+import FilterDropdown from '@/components/library/FilterDropdown';
+import ListChip from '@/components/library/ListChip';
+import TrainingTagFilter from '@/components/library/TrainingTagFilter';
 import { Input } from '@/components/ui/input';
 
 export interface ExerciseFilterValues {
-  bodyPart: MuscleGroup | null;
-  equipment: ExerciseEquipment | null;
-  category: ExerciseCategory | null;
-  owner: ExerciseVisibility | null;
+  bodyPart: MuscleGroup[];
+  equipment: ExerciseEquipment[];
+  category: ExerciseCategory[];
+  owner: ExerciseVisibility[];
   tagIds: string[];
 }
 
@@ -25,10 +25,10 @@ interface Props {
   searchInput: string;
   onSearchInputChange: (value: string) => void;
   values: ExerciseFilterValues;
-  onBodyPartChange: (value: MuscleGroup | null) => void;
-  onEquipmentChange: (value: ExerciseEquipment | null) => void;
-  onCategoryChange: (value: ExerciseCategory | null) => void;
-  onOwnerChange: (value: ExerciseVisibility | null) => void;
+  onBodyPartChange: (value: MuscleGroup[]) => void;
+  onEquipmentChange: (value: ExerciseEquipment[]) => void;
+  onCategoryChange: (value: ExerciseCategory[]) => void;
+  onOwnerChange: (value: ExerciseVisibility[]) => void;
   onTagIdsChange: (tagIds: string[]) => void;
   /** Which optional filters this caller can use; the owner and tag filters are coach-only. */
   showOwner: boolean;
@@ -94,26 +94,30 @@ export default function ExerciseFilterBar({
             aria-label={t('exercisesPage.searchPlaceholder')}
           />
         </div>
-        <SingleSelectFilterPopover
+        <FilterDropdown
+          tone="training"
           label={t('exercisesPage.filters.bodyPart')}
           options={bodyPartOptions}
           selected={values.bodyPart}
           onChange={onBodyPartChange}
         />
-        <SingleSelectFilterPopover
+        <FilterDropdown
+          tone="training"
           label={t('exercisesPage.filters.equipment')}
           options={equipmentOptions}
           selected={values.equipment}
           onChange={onEquipmentChange}
         />
-        <SingleSelectFilterPopover
+        <FilterDropdown
+          tone="training"
           label={t('exercisesPage.filters.category')}
           options={categoryOptions}
           selected={values.category}
           onChange={onCategoryChange}
         />
         {showOwner && (
-          <SingleSelectFilterPopover
+          <FilterDropdown
+            tone="training"
             label={t('exercisesPage.filters.owner')}
             options={ownerOptions}
             selected={values.owner}
@@ -121,7 +125,7 @@ export default function ExerciseFilterBar({
           />
         )}
         {showTags && (
-          <TrainingTagFilterPopover
+          <TrainingTagFilter
             tags={tags}
             isPending={tagsPending}
             selectedTagIds={values.tagIds}
@@ -134,11 +138,11 @@ export default function ExerciseFilterBar({
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-body text-muted-foreground">
         <span className="inline-flex items-center gap-2">
-          <MuscleChip muscle={MuscleGroup.Quadriceps} main />
+          <ListChip emphasis="filled">{t(`enums.muscleGroup.${MuscleGroup.Quadriceps}`)}</ListChip>
           {t('exercisesPage.legend.main')}
         </span>
         <span className="inline-flex items-center gap-2">
-          <MuscleChip muscle={MuscleGroup.Abs} main={false} />
+          <ListChip emphasis="outline">{t(`enums.muscleGroup.${MuscleGroup.Abs}`)}</ListChip>
           {t('exercisesPage.legend.alsoWorked')}
         </span>
       </div>

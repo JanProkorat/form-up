@@ -802,7 +802,7 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
             ],
             cancellationToken: ct);
 
-        var endpoint = await SearchAsCoachAsync(coachB, new SearchExercisesRequest { Owner = owner });
+        var endpoint = await SearchAsCoachAsync(coachB, new SearchExercisesRequest { Owners = [owner] });
 
         endpoint.Response.Exercises.Select(e => e.RawName).Should().BeEquivalentTo(expected);
     }
@@ -820,8 +820,8 @@ public class OwnerScopedVisibilityFilterTests : IAsyncLifetime
             ],
             cancellationToken: ct);
 
-        var byBodyPart = await SearchAsCoachAsync(coach, new SearchExercisesRequest { BodyPart = MuscleGroup.Chest });
-        var byEquipment = await SearchAsCoachAsync(coach, new SearchExercisesRequest { Equipment = ExerciseEquipment.Bench });
+        var byBodyPart = await SearchAsCoachAsync(coach, new SearchExercisesRequest { BodyParts = [MuscleGroup.Chest] });
+        var byEquipment = await SearchAsCoachAsync(coach, new SearchExercisesRequest { Equipment = [ExerciseEquipment.Bench] });
 
         byBodyPart.Response.Exercises.Select(e => e.RawName).Should().BeEquivalentTo(["Main Chest", "Also Chest"]);
         byEquipment.Response.Exercises.Select(e => e.RawName).Should().Equal("Main Chest");

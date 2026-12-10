@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import FilterChip from '@/components/library/FilterChip';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import FilterDropdown from '@/components/library/FilterDropdown';
 import { useCreateFoodTag, useDeleteFoodTag, useFoodTags, useUpdateFoodTag } from '@/hooks/useIngredientsQueries';
 import TagFormDialog, { DEFAULT_TAG_COLOR, type TagFormValues } from '@/components/tags/TagFormDialog';
 import type { FoodTagDto } from '@/api/food-types';
@@ -53,12 +51,6 @@ export default function LibraryTagFilterPopover({ selectedTagIds, onChange }: Pr
     // re-render (`onChange`/`selectedTagIds` are recreated each render).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tagsQuery.isSuccess, tags]);
-
-  function toggleTag(tagId: string) {
-    onChange(
-      selectedTagIds.includes(tagId) ? selectedTagIds.filter((id) => id !== tagId) : [...selectedTagIds, tagId],
-    );
-  }
 
   function handleCreateClick() {
     setOpen(false);
@@ -119,53 +111,49 @@ export default function LibraryTagFilterPopover({ selectedTagIds, onChange }: Pr
 
   return (
     <>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <FilterChip ref={triggerRef} label={t('library.tags.filter')} count={selectedTagIds.length} />
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-64">
-          {tagsQuery.isPending ? (
-            <p className="text-body text-muted-foreground">{t('common.loading')}</p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {tags.length === 0 ? (
-                <p className="text-body text-muted-foreground">{t('library.tags.empty')}</p>
-              ) : (
-                <ul className="flex max-h-64 flex-col gap-2.5 overflow-y-auto">
-                  {tags.map((tag) => (
-                    <li key={tag.tagId} className="flex items-center gap-2">
-                      <label className="flex flex-1 cursor-pointer items-center gap-2 text-body text-foreground">
-                        <Checkbox
-                          checked={Boolean(tag.tagId) && selectedTagIds.includes(tag.tagId ?? '')}
-                          onCheckedChange={() => tag.tagId && toggleTag(tag.tagId)}
-                        />
-                        <span
-                          className="size-2.5 shrink-0 rounded-full"
-                          style={tag.colorHex ? { backgroundColor: tag.colorHex } : undefined}
-                          aria-hidden="true"
-                        />
-                        {tag.name}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => handleEditClick(tag)}
-                        aria-label={t('library.tags.editTag', { name: tag.name })}
-                        className="shrink-0 rounded p-1 text-muted-foreground hover:text-foreground"
-                      >
-                        <Pencil className="size-3.5" aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Button type="button" variant="outline" size="sm" onClick={handleCreateClick}>
-                <Plus className="size-3.5" aria-hidden="true" />
-                {t('library.tags.createTag')}
-              </Button>
-            </div>
-          )}
-        </PopoverContent>
-      </Popover>
+      <FilterDropdown
+        label={t('library.tags.filter')}
+        options={tags.flatMap((tag) =>
+          tag.tagId
+            ? [
+                {
+                  value: tag.tagId,
+                  label: tag.name ?? '',
+                  leading: (
+                    <span
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={tag.colorHex ? { backgroundColor: tag.colorHex } : undefined}
+                      aria-hidden="true"
+                    />
+                  ),
+                  trailing: (
+                    <button
+                      type="button"
+                      onClick={() => handleEditClick(tag)}
+                      aria-label={t('library.tags.editTag', { name: tag.name })}
+                      className="shrink-0 rounded p-1 text-muted-foreground hover:text-foreground"
+                    >
+                      <Pencil className="size-3.5" aria-hidden="true" />
+                    </button>
+                  ),
+                },
+              ]
+            : [],
+        )}
+        selected={selectedTagIds}
+        onChange={onChange}
+        isPending={tagsQuery.isPending}
+        emptyLabel={t('library.tags.empty')}
+        open={open}
+        onOpenChange={setOpen}
+        triggerRef={triggerRef}
+        footer={
+          <Button type="button" variant="outline" size="sm" onClick={handleCreateClick}>
+            <Plus className="size-3.5" aria-hidden="true" />
+            {t('library.tags.createTag')}
+          </Button>
+        }
+      />
       <TagFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}

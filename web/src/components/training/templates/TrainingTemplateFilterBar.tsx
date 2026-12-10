@@ -1,32 +1,31 @@
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import { TrainingTemplateGoal } from '@/api/generated';
+import type { TrainingTemplateGoal } from '@/api/generated';
+import FilterDropdown from '@/components/library/FilterDropdown';
 import { TRAINING_GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
-import SingleSelectFilterPopover from '@/components/training/exercises/SingleSelectFilterPopover';
 import { Input } from '@/components/ui/input';
 import {
   MAX_DAYS_PER_WEEK,
   TRAINING_TEMPLATE_LENGTHS,
   type TrainingTemplateLength,
 } from '@/hooks/useTrainingTemplateListParams';
+import type { InUseValue } from '@/lib/list-param-values';
 
 export interface TrainingTemplateFilterValues {
-  goal: TrainingTemplateGoal | null;
-  length: TrainingTemplateLength | null;
-  daysPerWeek: number | null;
-  inUse: boolean | null;
+  goal: TrainingTemplateGoal[];
+  length: TrainingTemplateLength[];
+  daysPerWeek: number[];
+  inUse: InUseValue[];
 }
-
-type InUseValue = 'yes' | 'no';
 
 interface Props {
   searchInput: string;
   onSearchInputChange: (value: string) => void;
   values: TrainingTemplateFilterValues;
-  onGoalChange: (value: TrainingTemplateGoal | null) => void;
-  onLengthChange: (value: TrainingTemplateLength | null) => void;
-  onDaysPerWeekChange: (value: number | null) => void;
-  onInUseChange: (value: boolean | null) => void;
+  onGoalChange: (value: TrainingTemplateGoal[]) => void;
+  onLengthChange: (value: TrainingTemplateLength[]) => void;
+  onDaysPerWeekChange: (value: number[]) => void;
+  onInUseChange: (value: InUseValue[]) => void;
 }
 
 const DAY_COUNTS = Array.from({ length: MAX_DAYS_PER_WEEK }, (_, index) => index + 1);
@@ -59,32 +58,36 @@ export default function TrainingTemplateFilterBar({
           aria-label={t('trainingTemplates.searchPlaceholder')}
         />
       </div>
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('trainingTemplates.filters.goal')}
         options={TRAINING_GOAL_ORDER.map((value) => ({ value, label: t(`trainingTemplates.goals.goal_${value}`) }))}
         selected={values.goal}
         onChange={onGoalChange}
       />
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('trainingTemplates.filters.length')}
         options={TRAINING_TEMPLATE_LENGTHS.map((value) => ({ value, label: t(`trainingTemplates.filters.lengthRange.${value}`) }))}
         selected={values.length}
         onChange={onLengthChange}
       />
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('trainingTemplates.filters.daysPerWeek')}
-        options={DAY_COUNTS.map((count) => ({ value: String(count), label: t('trainingTemplates.table.days', { count }) }))}
-        selected={values.daysPerWeek === null ? null : String(values.daysPerWeek)}
-        onChange={(value) => onDaysPerWeekChange(value === null ? null : Number(value))}
+        options={DAY_COUNTS.map((count) => ({ value: count, label: t('trainingTemplates.table.days', { count }) }))}
+        selected={values.daysPerWeek}
+        onChange={onDaysPerWeekChange}
       />
-      <SingleSelectFilterPopover<InUseValue>
+      <FilterDropdown<InUseValue>
+        tone="training"
         label={t('trainingTemplates.filters.inUse')}
         options={[
           { value: 'yes', label: t('trainingTemplates.filters.inUseYes') },
           { value: 'no', label: t('trainingTemplates.filters.inUseNo') },
         ]}
-        selected={values.inUse === null ? null : values.inUse ? 'yes' : 'no'}
-        onChange={(value) => onInUseChange(value === null ? null : value === 'yes')}
+        selected={values.inUse}
+        onChange={onInUseChange}
       />
     </div>
   );

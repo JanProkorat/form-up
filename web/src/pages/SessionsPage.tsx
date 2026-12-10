@@ -60,10 +60,10 @@ export default function SessionsPage() {
 
   const hasActiveFilter =
     filters.search !== '' ||
-    filters.bodyPart !== null ||
-    filters.format !== null ||
-    filters.level !== null ||
-    filters.time !== null;
+    filters.bodyPart.length > 0 ||
+    filters.format.length > 0 ||
+    filters.level.length > 0 ||
+    filters.time.length > 0;
   const isPending = sessionsQuery.isPending;
   const isError = sessionsQuery.isError;
   const isEmpty = !isPending && !isError && rows.length === 0;

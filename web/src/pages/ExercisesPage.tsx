@@ -67,10 +67,10 @@ export default function ExercisesPage() {
 
   const hasActiveFilter =
     filters.search !== '' ||
-    filters.bodyPart !== null ||
-    filters.equipment !== null ||
-    filters.category !== null ||
-    filters.owner !== null ||
+    filters.bodyPart.length > 0 ||
+    filters.equipment.length > 0 ||
+    filters.category.length > 0 ||
+    filters.owner.length > 0 ||
     effectiveTags.length > 0;
   const showEmptyFooter = !exercisesQuery.isPending && !exercisesQuery.isError && rows.length === 0;
 

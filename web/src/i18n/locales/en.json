@@ -1,4 +1,15 @@
 {
+  "trainingTags": {
+    "create": {
+      "title": "Create a new tag",
+      "description": "Tags help you group and filter your exercises and workouts.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter tag name",
+      "submit": "Create tag",
+      "nameRequired": "Tag name is required.",
+      "failed": "Couldn't create the tag. Please try again."
+    }
+  },
   "common": {
     "appName": "Form Up",
     "loading": "Loading...",
@@ -214,13 +225,14 @@
     "plans": "Plans",
     "settings": "Settings",
     "recipes": "Recipes",
-    "planTemplates": "Plan templates",
+    "planTemplates": "Meal plan templates",
     "workouts": "Workouts",
     "sessions": "Sessions",
     "messages": "Messages",
-    "clientsSection": "CLIENTS",
+    "clientsSection": "Clients",
     "searchClients": "Search client...",
-    "librarySection": "Library",
+    "nutritionSection": "Nutrition",
+    "trainingSection": "Training",
     "businessSection": "Business",
     "packages": "Packages",
     "forms": "Forms",
@@ -1959,6 +1971,7 @@
       "filter": "Tags",
       "empty": "No tags yet.",
       "open": "Assign tags",
+      "placeholder": "Select tags",
       "createTag": "Create tag",
       "createTitle": "Create a new tag",
       "createDescription": "Tags help you group and filter your ingredients and recipes.",
@@ -3320,7 +3333,7 @@
     }
   },
   "planTemplates": {
-    "title": "Plan templates",
+    "title": "Meal plan templates",
     "subtitle": "Reusable nutrition plans — build once, assign to any client",
     "newTemplate": "New template",
     "searchPlaceholder": "Search templates…",
@@ -3375,6 +3388,9 @@
       "confirm": "Delete"
     },
     "new": {
+      "tabsLabel": "Plan template sections",
+      "tabDetails": "Details",
+      "tabStructure": "Structure",
       "title": "New template",
       "subtitle": "Set the frame — you'll fill the meals in the editor",
       "name": "Name",
@@ -3706,6 +3722,9 @@
       "trainingPlan": "Training plan"
     },
     "new": {
+      "tabsLabel": "Training template sections",
+      "tabDetails": "Details",
+      "tabStructure": "Structure",
       "title": "New template",
       "subtitle": "Set the frame — you'll fill the sessions in the editor",
       "name": "Name",
@@ -4784,6 +4803,13 @@
       "save": "Save Exercise",
       "delete": "Delete",
       "loadError": "Couldn't load this exercise.",
+      "tabsLabel": "Exercise sections",
+      "tabs": {
+        "details": "Details",
+        "body": "Body parts",
+        "steps": "Steps",
+        "media": "Media"
+      },
       "deleteDialog": {
         "title": "Delete this exercise?",
         "description": "\"{{name}}\" will be removed from your library. This cannot be undone.",
@@ -4827,15 +4853,14 @@
         "section": "Video & picture",
         "video": {
           "label": "Video",
-          "upload": "Upload video",
-          "hint": "MP4, WebM or MOV video",
+          "hint": "Paste a YouTube link below",
           "none": "No video",
-          "replace": "Replace video",
           "remove": "Remove video",
-          "fileInput": "Video file",
           "youtubeLabel": "YouTube link",
-          "youtubePlaceholder": "Or paste a YouTube link",
-          "wrongType": "Upload an MP4, WebM or MOV video."
+          "youtubePlaceholder": "Paste a YouTube link",
+          "legacyHint": "The uploaded video can no longer be shown. Paste a YouTube link instead; saving removes the old video.",
+          "invalid": "This link is not a valid YouTube video",
+          "thumbnailAlt": "Video thumbnail"
         },
         "cover": {
           "label": "Cover picture",
@@ -4861,8 +4886,7 @@
         "label": "My tags",
         "placeholder": "Select tags",
         "empty": "No tags yet. Create your first one below.",
-        "newName": "New tag name",
-        "create": "Create"
+        "create": "Create tag"
       },
       "body": {
         "section": "Body parts",
@@ -4968,6 +4992,9 @@
       "failed": "Couldn't delete the session."
     },
     "drawer": {
+      "tabsLabel": "Session sections",
+      "tabDetails": "Details",
+      "tabLevel": "Level",
       "title": "New session",
       "subtitle": "Set the basics — you'll add workouts and exercises in the editor",
       "name": "Name",
@@ -5178,6 +5205,9 @@
     "drawer": {
       "title": "New workout",
       "subtitle": "Set the basics — you'll add exercises in the editor",
+      "tabsLabel": "Workout sections",
+      "tabDetails": "Details",
+      "tabFormat": "Format",
       "name": "Name",
       "namePlaceholder": "e.g. Upper push A",
       "notes": "Note for the client",

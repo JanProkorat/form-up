@@ -23,10 +23,10 @@ type Chip = (typeof CHIPS)[number];
 function filtersFor(chip: Chip, search: string, page: number): ExerciseListFilters {
   return {
     search,
-    bodyPart: null,
-    equipment: null,
-    category: chip === 'all' || chip === 'mine' ? null : chip,
-    owner: chip === 'mine' ? ExerciseVisibility.Mine : null,
+    bodyPart: [],
+    equipment: [],
+    category: chip === 'all' || chip === 'mine' ? [] : [chip],
+    owner: chip === 'mine' ? [ExerciseVisibility.Mine] : [],
     tags: [],
     sortBy: 'name',
     sortDir: FoodSortDirection.Ascending,

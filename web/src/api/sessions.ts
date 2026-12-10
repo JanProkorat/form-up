@@ -8,6 +8,7 @@ import type {
   ExerciseDifficulty,
   MuscleGroup,
   SearchSessionTemplatesTabCounts,
+  SessionDurationRange,
   SessionOwnerTab,
   SessionTemplateDetailResponse,
   SessionTemplateSummaryDto,
@@ -18,13 +19,11 @@ import type {
 export interface ListSessionsParams {
   owner: SessionOwnerTab;
   search?: string;
-  difficulty?: ExerciseDifficulty;
-  bodyPart?: MuscleGroup;
-  format?: WorkoutFormat;
-  /** Inclusive lower bound of the shown duration, in minutes. */
-  minMinutes?: number;
-  /** Inclusive upper bound of the shown duration, in minutes. */
-  maxMinutes?: number;
+  /** Any-of lists, sent as repeated parameters; an empty list is no filter. The tab counts follow the same lists. */
+  difficulty: ExerciseDifficulty[];
+  bodyPart: MuscleGroup[];
+  format: WorkoutFormat[];
+  duration: SessionDurationRange[];
   page: number;
   pageSize: number;
 }
@@ -43,14 +42,13 @@ export async function listSessions(params: ListSessionsParams): Promise<ListSess
   // Argument order follows the generated `searchSessionTemplatesEndpoint` signature (required params first).
   const response = await apiClient.searchSessionTemplatesEndpoint(
     params.owner,
-    params.page,
-    params.pageSize,
-    params.search,
     params.difficulty,
     params.bodyPart,
     params.format,
-    params.minMinutes,
-    params.maxMinutes,
+    params.duration,
+    params.page,
+    params.pageSize,
+    params.search,
   );
   return {
     items: response.templates ?? [],

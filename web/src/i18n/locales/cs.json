@@ -1,4 +1,15 @@
 {
+  "trainingTags": {
+    "create": {
+      "title": "Vytvořit nový štítek",
+      "description": "Štítky vám pomohou třídit a filtrovat cviky a tréninky.",
+      "nameLabel": "Název",
+      "namePlaceholder": "Zadejte název štítku",
+      "submit": "Vytvořit štítek",
+      "nameRequired": "Název štítku je povinný.",
+      "failed": "Štítek se nepodařilo vytvořit. Zkuste to prosím znovu."
+    }
+  },
   "common": {
     "appName": "Form Up",
     "loading": "Načítání...",
@@ -214,13 +225,14 @@
     "plans": "Plány",
     "settings": "Nastavení",
     "recipes": "Recepty",
-    "planTemplates": "Šablony plánů",
+    "planTemplates": "Šablony jídelníčků",
     "workouts": "Workouty",
     "sessions": "Tréninkové jednotky",
     "messages": "Zprávy",
-    "clientsSection": "KLIENTI",
+    "clientsSection": "Klienti",
     "searchClients": "Hledat klienta...",
-    "librarySection": "Knihovna",
+    "nutritionSection": "Výživa",
+    "trainingSection": "Trénink",
     "businessSection": "Podnikání",
     "packages": "Balíčky",
     "forms": "Formuláře",
@@ -2048,6 +2060,7 @@
       "filter": "Štítky",
       "empty": "Zatím žádné štítky.",
       "open": "Přiřadit štítky",
+      "placeholder": "Vyberte štítky",
       "createTag": "Vytvořit štítek",
       "createTitle": "Vytvořit nový štítek",
       "createDescription": "Štítky vám pomohou třídit a filtrovat suroviny a recepty.",
@@ -3460,7 +3473,7 @@
     }
   },
   "planTemplates": {
-    "title":"Šablony plánů",
+    "title": "Šablony jídelníčků",
     "subtitle": "Znovupoužitelné jídelníčky — vytvořte jednou, přiřaďte kterémukoli klientovi",
     "newTemplate": "Nová šablona",
     "searchPlaceholder": "Hledat šablony…",
@@ -3517,6 +3530,9 @@
       "confirm": "Smazat"
     },
     "new": {
+      "tabsLabel": "Sekce šablony jídelníčku",
+      "tabDetails": "Detaily",
+      "tabStructure": "Struktura",
       "title": "Nová šablona",
       "subtitle": "Nastavte rámec — jídla doplníte v editoru",
       "name": "Název",
@@ -3862,6 +3878,9 @@
       "trainingPlan": "Tréninkový plán"
     },
     "new": {
+      "tabsLabel": "Sekce šablony tréninku",
+      "tabDetails": "Detaily",
+      "tabStructure": "Struktura",
       "title": "Nová šablona",
       "subtitle": "Nastavte rámec — tréninky doplníte v editoru",
       "name": "Název",
@@ -4958,6 +4977,13 @@
       "save": "Uložit cvik",
       "delete": "Smazat",
       "loadError": "Cvik se nepodařilo načíst.",
+      "tabsLabel": "Sekce cviku",
+      "tabs": {
+        "details": "Podrobnosti",
+        "body": "Části těla",
+        "steps": "Kroky",
+        "media": "Média"
+      },
       "deleteDialog": {
         "title": "Smazat tento cvik?",
         "description": "Cvik „{{name}}“ bude odstraněn z vaší knihovny. Tuto akci nelze vrátit.",
@@ -5001,15 +5027,14 @@
         "section": "Video a obrázek",
         "video": {
           "label": "Video",
-          "upload": "Nahrát video",
-          "hint": "Video MP4, WebM nebo MOV",
+          "hint": "Vložte níže odkaz na YouTube",
           "none": "Žádné video",
-          "replace": "Nahradit video",
           "remove": "Odebrat video",
-          "fileInput": "Soubor s videem",
           "youtubeLabel": "Odkaz na YouTube",
-          "youtubePlaceholder": "Nebo vložte odkaz na YouTube",
-          "wrongType": "Nahrajte video ve formátu MP4, WebM nebo MOV."
+          "youtubePlaceholder": "Vložte odkaz na YouTube",
+          "legacyHint": "Nahrané video už nelze zobrazit. Vložte místo něj odkaz na YouTube; po uložení se staré video odebere.",
+          "invalid": "Tento odkaz není platné video na YouTube",
+          "thumbnailAlt": "Náhled videa"
         },
         "cover": {
           "label": "Úvodní obrázek",
@@ -5035,8 +5060,7 @@
         "label": "Moje štítky",
         "placeholder": "Vyberte štítky",
         "empty": "Zatím žádné štítky. Níže vytvořte první.",
-        "newName": "Název nového štítku",
-        "create": "Vytvořit"
+        "create": "Vytvořit štítek"
       },
       "body": {
         "section": "Partie",
@@ -5148,6 +5172,9 @@
       "failed": "Jednotku se nepodařilo smazat."
     },
     "drawer": {
+      "tabsLabel": "Sekce tréninkové jednotky",
+      "tabDetails": "Detaily",
+      "tabLevel": "Úroveň",
       "title": "Nová jednotka",
       "subtitle": "Nastavte základ — workouty a cviky přidáte v editoru",
       "name": "Název",
@@ -5362,6 +5389,9 @@
     "drawer": {
       "title": "Nový workout",
       "subtitle": "Nastavte základ — cviky přidáte v editoru",
+      "tabsLabel": "Sekce workoutu",
+      "tabDetails": "Detaily",
+      "tabFormat": "Formát",
       "name": "Název",
       "namePlaceholder": "např. Horní tlaky A",
       "notes": "Poznámka pro klienta",

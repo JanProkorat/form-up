@@ -35,7 +35,7 @@ internal sealed class SearchSessionTemplatesEndpoint(IMongoContext mongo, IAppli
         {
             s.Summary = "Search session templates";
             s.Description = "Returns one page of the caller's own sessions (any visibility) and other trainers' Public ones, "
-                + "narrowed by owner tab, name, level, body part, format (any block) and a minute range. "
+                + "narrowed by owner tab, name, levels, body parts, formats (any block) and duration buckets; each filter takes repeated values, OR-ed within a filter. "
                 + "The response carries per-tab counts for the same filters; the selected tab's total is also sent in the X-Total-Count header.";
             s.Response<SearchSessionTemplatesResponse>(StatusCodes.Status200OK, "One page of session templates with per-tab counts");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid paging or filter value");
@@ -115,15 +115,15 @@ internal sealed class SearchSessionTemplatesEndpoint(IMongoContext mongo, IAppli
             filter &= builder.Regex(t => t.Name, new BsonRegularExpression(Regex.Escape(req.Search), "i"));
         }
 
-        if (req.Difficulty.HasValue)
+        if (req.Difficulties.Count > 0)
         {
-            filter &= builder.Eq(t => t.Difficulty, req.Difficulty.Value);
+            filter &= builder.In(t => t.Difficulty, req.Difficulties);
         }
 
-        if (req.BodyPart.HasValue)
+        if (req.BodyParts.Count > 0)
         {
             var exerciseIds = await mongo.Exercises
-                .Find(Builders<Exercise>.Filter.AnyEq(e => e.MainMuscles, req.BodyPart.Value))
+                .Find(Builders<Exercise>.Filter.AnyIn(e => e.MainMuscles, req.BodyParts))
                 .Project(e => e.ExternalId)
                 .ToListAsync(ct);
 
@@ -138,17 +138,17 @@ internal sealed class SearchSessionTemplatesEndpoint(IMongoContext mongo, IAppli
                         Builders<SessionExercise>.Filter.In(e => e.ExerciseExternalId, exerciseIds))),
                 builder.ElemMatch(
                     t => t.ExerciseCopies,
-                    Builders<WorkoutExerciseCopy>.Filter.AnyEq(c => c.MainMuscles, req.BodyPart.Value)));
+                    Builders<WorkoutExerciseCopy>.Filter.AnyIn(c => c.MainMuscles, req.BodyParts)));
         }
 
-        if (req.Format.HasValue)
+        if (req.Formats.Count > 0)
         {
-            filter &= BuildFormatFilter(req.Format.Value);
+            filter &= builder.Or(req.Formats.Distinct().Select(BuildFormatFilter));
         }
 
-        if (req.MinMinutes.HasValue || req.MaxMinutes.HasValue)
+        if (req.Durations.Count > 0)
         {
-            filter &= BuildMinutesFilter(req.MinMinutes, req.MaxMinutes);
+            filter &= builder.Or(req.Durations.Distinct().Select(BuildDurationFilter));
         }
 
         return filter;
@@ -175,6 +175,17 @@ internal sealed class SearchSessionTemplatesEndpoint(IMongoContext mongo, IAppli
                 & builder.ElemMatch(t => t.Workouts, workoutBuilder.Eq(w => w.Format, null)),
             builder.ElemMatch(t => t.StandaloneExercises, standaloneMatch));
     }
+
+    /// <summary>
+    /// Minute bounds of a bucket (inclusive), the same buckets the web Time filter shows.
+    /// </summary>
+    private static FilterDefinition<SessionTemplate> BuildDurationFilter(SessionDurationRange range) => range switch
+    {
+        SessionDurationRange.UpTo30 => BuildMinutesFilter(null, 30),
+        SessionDurationRange.From31To45 => BuildMinutesFilter(31, 45),
+        SessionDurationRange.From46To60 => BuildMinutesFilter(46, 60),
+        _ => BuildMinutesFilter(61, null)
+    };
 
     /// <summary>
     /// Range on the minutes the card shows: the coach override when set, otherwise the computed

@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ImagePlus, Link as LinkIcon, Pencil, Trash2, Video, type LucideIcon } from 'lucide-react';
+import { ImagePlus, Link as LinkIcon, Pencil, Trash2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FILE_PICKER_ACCEPT, imageFileErrorKey } from '@/components/library/pictureUpload';
 import {
   EMPTY_COVER,
   EMPTY_VIDEO,
-  VIDEO_CONTENT_TYPES,
-  VIDEO_PICKER_ACCEPT,
-  isYoutubeUrl,
   type CoverValue,
   type MediaSlot,
   type VideoValue,
 } from '@/components/training/exercises/ExerciseDrawerModel';
 import { showError } from '@/lib/api-errors';
+import { extractYouTubeVideoId, youtubeThumbnailUrl } from '@/lib/youtube';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -44,78 +42,34 @@ function useObjectUrl(file: File | null): string | null {
   return file !== null && preview?.file === file ? preview.url : null;
 }
 
-function formatDuration(seconds: number): string {
-  const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-}
-
-interface VideoPreviewProps {
-  src: string | null;
-  poster: string | null;
-  youtubeUrl: string | null;
-  caption: string | null;
-}
-
-/** The video player or the YouTube tile. A caption gets the duration when the browser reads it. */
-function VideoPreview({ src, poster, youtubeUrl, caption }: VideoPreviewProps) {
-  const [duration, setDuration] = useState<number | null>(null);
-
-  return (
-    <>
-      {src ? (
-        <video
-          src={src}
-          poster={poster ?? undefined}
-          preload="metadata"
-          controls
-          className="size-full object-cover"
-          onLoadedMetadata={(event) => {
-            const seconds = event.currentTarget.duration;
-            setDuration(Number.isFinite(seconds) ? seconds : null);
-          }}
-        />
-      ) : (
-        <div className="flex size-full items-center justify-center gap-2 px-4 text-body text-muted-foreground">
-          <Video className="size-5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{youtubeUrl}</span>
-        </div>
-      )}
-      {caption && (
-        <span className="pointer-events-none absolute bottom-2 left-2 max-w-[70%] truncate rounded-full bg-surface px-2.5 py-1 text-meta font-semibold text-ink shadow-popover">
-          {duration === null ? caption : `${caption} · ${formatDuration(duration)}`}
-        </span>
-      )}
-    </>
-  );
-}
-
 interface AreaProps {
   label: string;
   filled: boolean;
   invalid: boolean;
   readOnly: boolean;
-  uploadLabel: string;
-  replaceLabel: string;
   removeLabel: string;
   noneLabel: string;
   hint: string;
-  uploadIcon: LucideIcon;
-  onPick: () => void;
+  /** Without these the area has no upload button and no replace button (the video is a link only). */
+  uploadLabel?: string;
+  replaceLabel?: string;
+  uploadIcon?: LucideIcon;
+  onPick?: () => void;
   onRemove: () => void;
   children: ReactNode;
 }
 
-/** One slot: the preview with replace/remove on it, or the dashed empty state with the upload button. */
+/** One slot: the preview with remove (and replace) on it, or the dashed empty state with the hint or upload button. */
 function MediaArea({
   label,
   filled,
   invalid,
   readOnly,
-  uploadLabel,
-  replaceLabel,
   removeLabel,
   noneLabel,
   hint,
+  uploadLabel,
+  replaceLabel,
   uploadIcon: UploadIcon,
   onPick,
   onRemove,
@@ -132,22 +86,24 @@ function MediaArea({
           {children}
           {!readOnly && (
             <div className="absolute top-2 right-2 flex gap-1.5">
+              {onPick && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="size-8.5 rounded-lg bg-surface text-ink shadow-popover hover:bg-muted hover:text-ink"
+                  aria-label={replaceLabel}
+                  title={replaceLabel}
+                  onClick={onPick}
+                >
+                  <Pencil aria-hidden="true" />
+                </Button>
+              )}
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 size="icon"
-                className="size-8.5 rounded-lg bg-surface text-ink shadow-popover"
-                aria-label={replaceLabel}
-                title={replaceLabel}
-                onClick={onPick}
-              >
-                <Pencil aria-hidden="true" />
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                className="size-8.5 rounded-lg bg-surface text-error shadow-popover"
+                className="size-8.5 rounded-lg bg-surface text-error shadow-popover hover:bg-muted hover:text-error"
                 aria-label={removeLabel}
                 title={removeLabel}
                 onClick={onRemove}
@@ -160,12 +116,12 @@ function MediaArea({
       ) : (
         <div
           className={cn(
-            'flex h-28 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted text-center',
+            'flex h-28 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted px-4 text-center',
             invalid && 'border-error',
           )}
           data-invalid={invalid ? 'true' : 'false'}
         >
-          {!readOnly && (
+          {!readOnly && onPick && UploadIcon && (
             <Button type="button" size="lg" className="font-semibold" onClick={onPick}>
               <UploadIcon aria-hidden="true" />
               {uploadLabel}
@@ -179,8 +135,8 @@ function MediaArea({
 }
 
 /**
- * The "Video & picture" section body: a video area (an uploaded video or a YouTube link) and a separate cover
- * picture area. Each is set, replaced and removed on its own, and nothing is sent until the exercise is saved.
+ * The "Media" tab body: a video area (a YouTube link, shown as its thumbnail) and a separate cover picture area.
+ * Each is set and removed on its own, and nothing is sent until the exercise is saved.
  */
 export default function ExerciseMediaField({
   video,
@@ -193,34 +149,27 @@ export default function ExerciseMediaField({
   readOnly = false,
 }: Props) {
   const { t } = useTranslation();
-  const videoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
-  const videoFileUrl = useObjectUrl(video.file);
   const coverFileUrl = useObjectUrl(cover.file);
 
   const youtube = video.youtubeUrl.trim();
-  const hasYoutube = isYoutubeUrl(youtube);
-  const hasVideo = video.file !== null || video.blobUrl !== null || hasYoutube;
+  const videoId = extractYouTubeVideoId(youtube);
   const coverSrc = cover.file ? coverFileUrl : cover.url;
   const hasCover = cover.file !== null || cover.url !== null;
 
-  function handleVideoFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    // Reset so picking the same file again after a refusal fires onChange again.
-    event.target.value = '';
-    if (!file) {
-      return;
-    }
-    if (!VIDEO_CONTENT_TYPES.includes(file.type)) {
-      showError('exercisesPage.drawer.media.video.wrongType');
-      onFileRejected?.('video');
-      return;
-    }
-    onVideoChange({ youtubeUrl: '', blobUrl: null, file });
-  }
+  // What the empty video card says: the link is unusable, an old upload was dropped, or nothing is set.
+  const videoHint =
+    youtube !== ''
+      ? t('exercisesPage.drawer.media.video.invalid')
+      : video.legacyUpload
+        ? t('exercisesPage.drawer.media.video.legacyHint')
+        : readOnly
+          ? t('exercisesPage.drawer.media.video.none')
+          : t('exercisesPage.drawer.media.video.hint');
 
   function handleCoverFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    // Reset so picking the same file again after a refusal fires onChange again.
     event.target.value = '';
     if (!file) {
       return;
@@ -237,57 +186,33 @@ export default function ExerciseMediaField({
   return (
     <div className="flex flex-col gap-4">
       {!readOnly && (
-        <>
-          <input
-            ref={videoInputRef}
-            type="file"
-            accept={VIDEO_PICKER_ACCEPT}
-            aria-label={t('exercisesPage.drawer.media.video.fileInput')}
-            className="sr-only"
-            tabIndex={-1}
-            onChange={handleVideoFile}
-          />
-          <input
-            ref={coverInputRef}
-            type="file"
-            accept={FILE_PICKER_ACCEPT}
-            aria-label={t('exercisesPage.drawer.media.cover.fileInput')}
-            className="sr-only"
-            tabIndex={-1}
-            onChange={handleCoverFile}
-          />
-        </>
+        <input
+          ref={coverInputRef}
+          type="file"
+          accept={FILE_PICKER_ACCEPT}
+          aria-label={t('exercisesPage.drawer.media.cover.fileInput')}
+          className="sr-only"
+          tabIndex={-1}
+          onChange={handleCoverFile}
+        />
       )}
 
       <div className="flex flex-col gap-3">
         <MediaArea
           label={t('exercisesPage.drawer.media.video.label')}
-          filled={hasVideo}
+          filled={videoId !== null}
           invalid={videoInvalid}
           readOnly={readOnly}
-          uploadLabel={t('exercisesPage.drawer.media.video.upload')}
-          replaceLabel={t('exercisesPage.drawer.media.video.replace')}
           removeLabel={t('exercisesPage.drawer.media.video.remove')}
-          noneLabel={t('exercisesPage.drawer.media.video.none')}
-          hint={t('exercisesPage.drawer.media.video.hint')}
-          uploadIcon={Video}
-          onPick={() => videoInputRef.current?.click()}
+          noneLabel={videoHint}
+          hint={videoHint}
           onRemove={() => onVideoChange(EMPTY_VIDEO)}
         >
-          {video.file ? (
-            <VideoPreview
-              key={videoFileUrl ?? 'pending'}
-              src={videoFileUrl}
-              poster={coverSrc}
-              youtubeUrl={null}
-              caption={video.file.name}
-            />
-          ) : (
-            <VideoPreview
-              src={video.blobUrl}
-              poster={coverSrc}
-              youtubeUrl={hasYoutube ? youtube : null}
-              caption={null}
+          {videoId !== null && (
+            <img
+              src={youtubeThumbnailUrl(videoId)}
+              alt={t('exercisesPage.drawer.media.video.thumbnailAlt')}
+              className="size-full object-cover"
             />
           )}
         </MediaArea>
@@ -306,13 +231,7 @@ export default function ExerciseMediaField({
               aria-invalid={videoInvalid}
               placeholder={t('exercisesPage.drawer.media.video.youtubePlaceholder')}
               className="h-10 pl-9 text-copy"
-              onChange={(event) => {
-                const next = event.target.value;
-                // Typing a link replaces an uploaded or picked video; the cover is not touched.
-                onVideoChange(
-                  next.trim() === '' ? { ...video, youtubeUrl: '' } : { youtubeUrl: next, blobUrl: null, file: null },
-                );
-              }}
+              onChange={(event) => onVideoChange({ ...video, youtubeUrl: event.target.value })}
             />
           </div>
         )}

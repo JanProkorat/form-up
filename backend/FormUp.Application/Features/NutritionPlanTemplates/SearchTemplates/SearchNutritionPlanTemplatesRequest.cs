@@ -1,3 +1,4 @@
+using FastEndpoints;
 using FormUp.Application.Domain.Enums;
 
 namespace FormUp.Application.Features.NutritionPlanTemplates.SearchTemplates;
@@ -13,9 +14,11 @@ public class SearchNutritionPlanTemplatesRequest
     public string? Search { get; set; }
 
     /// <summary>
-    /// Optional filter by primary fitness goal.
+    /// Optional filter by primary fitness goal: matches ANY of these. Bound from the repeated
+    /// <c>goal</c> query param. Empty applies no filter.
     /// </summary>
-    public PrimaryGoal? Goal { get; set; }
+    [BindFrom("goal")]
+    public List<PrimaryGoal> Goals { get; set; } = [];
 
     /// <summary>
     /// Optional filter by dietary style.
@@ -23,19 +26,25 @@ public class SearchNutritionPlanTemplatesRequest
     public DietaryStyle? DietaryStyle { get; set; }
 
     /// <summary>
-    /// Optional filter by exact week count.
+    /// Optional filter by exact week count: matches ANY of these. Bound from the repeated
+    /// <c>weekCount</c> query param. Empty applies no filter.
     /// </summary>
-    public int? WeekCount { get; set; }
+    [BindFrom("weekCount")]
+    public List<int> WeekCounts { get; set; } = [];
 
     /// <summary>
-    /// Optional filter by exact meals-per-day (most common meal count over non-empty days).
+    /// Optional filter by exact meals-per-day (most common meal count over non-empty days): matches
+    /// ANY of these. Bound from the repeated <c>mealsPerDay</c> query param. Empty applies no filter.
     /// </summary>
-    public int? MealsPerDay { get; set; }
+    [BindFrom("mealsPerDay")]
+    public List<int> MealsPerDay { get; set; } = [];
 
     /// <summary>
-    /// Optional filter on whether the caller has at least one Active plan instantiated from the template.
+    /// Optional usage filter: InUse keeps templates the caller has an Active plan on, NotInUse keeps
+    /// the rest; both together (or none) apply no filter. Bound from the repeated <c>usage</c> query param.
     /// </summary>
-    public bool? InUse { get; set; }
+    [BindFrom("usage")]
+    public List<NutritionTemplateUsage> Usages { get; set; } = [];
 
     /// <summary>
     /// Page number (1-based).

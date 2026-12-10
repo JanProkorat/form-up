@@ -653,6 +653,24 @@ describe('WorkoutEditorPage', () => {
       expect(api.updates.bodies).toHaveLength(0);
     });
 
+    it('on a duplicate tag name from the create dialog selects the tag that already exists', async () => {
+      const api = serveWorkoutEditorApi(detail({ tags: [TAG_HYPERTROPHY] }));
+      server.use(http.post(apiUrl('/trainer/training-tags'), () => problem(409, 'TRAINING_TAG_NAME_ALREADY_EXISTS')));
+      const { user } = renderEditor();
+
+      const tags = await screen.findByRole('button', { name: 'My tags' });
+      await waitFor(() => expect(tags).toBeEnabled());
+      await user.click(tags);
+      await user.click(await screen.findByRole('button', { name: 'Create tag' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Create a new tag' });
+      await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'finisher');
+      await user.click(within(dialog).getByRole('button', { name: 'Create tag' }));
+
+      await waitFor(() => expect(api.tagRequests).toEqual([[TAG_HYPERTROPHY.id, TAG_FINISHER.id]]));
+      expect(api.updates.bodies).toHaveLength(0);
+      expect(useToastStore.getState().toasts.length).toBeGreaterThan(0);
+    });
+
     it('asks before leaving with unsaved edits and leaves silently once saved', async () => {
       serveWorkoutEditorApi(detail());
       const { user, router } = renderEditor();

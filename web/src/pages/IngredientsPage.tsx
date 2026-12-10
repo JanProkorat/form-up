@@ -12,10 +12,10 @@ import { useIngredientListParams } from '@/hooks/useIngredientListParams';
 import { useIngredients } from '@/hooks/useIngredientsQueries';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import type { FoodSummary } from '@/api/food-types';
-import IngredientCategoryFilterPopover from '@/components/ingredients/IngredientCategoryFilterPopover';
 import FilterChip from '@/components/library/FilterChip';
+import FilterDropdown from '@/components/library/FilterDropdown';
+import { CATEGORY_FILTER_ORDER, OWNER_FILTER_ORDER } from '@/components/library/foodFilterValues';
 import LibraryTagFilterPopover from '@/components/library/LibraryTagFilterPopover';
-import OwnerFilterPopover from '@/components/library/OwnerFilterPopover';
 import ViewModeToggle from '@/components/library/ViewModeToggle';
 import { INGREDIENTS_VIEW_MODE_KEY, useViewMode } from '@/hooks/useViewMode';
 import IngredientsGrid from '@/components/ingredients/IngredientsGrid';
@@ -146,11 +146,23 @@ function IngredientsLibrary() {
             aria-label={t('ingredients.searchPlaceholder')}
           />
         </div>
-        <IngredientCategoryFilterPopover selectedCategories={filters.categories} onChange={setCategories} />
+        <FilterDropdown
+          label={t('ingredients.filters.category')}
+          options={CATEGORY_FILTER_ORDER.map((value) => ({ value, label: t(`ingredients.category.${value}`) }))}
+          selected={filters.categories}
+          onChange={setCategories}
+        />
         {/* Only nutritionists can own foods (#1139) — a trainer-only coach
             gets no Owner filter UI at all, not even the empty pill, same
             reasoning as the Tags pill below. */}
-        {isNutritionist && <OwnerFilterPopover selectedOwners={filters.owners} onChange={setOwners} />}
+        {isNutritionist && (
+          <FilterDropdown
+            label={t('library.filters.owner')}
+            options={OWNER_FILTER_ORDER.map((value) => ({ value, label: t(`library.filters.ownerOptions.${value}`) }))}
+            selected={filters.owners}
+            onChange={setOwners}
+          />
+        )}
         {isNutritionist && (
           <FilterChip
             label={t('library.showHidden')}

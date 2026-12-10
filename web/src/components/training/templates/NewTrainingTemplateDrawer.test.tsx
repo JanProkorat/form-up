@@ -18,7 +18,11 @@ describe('NewTrainingTemplateDrawer', () => {
     const { user, onCreated } = renderDrawer();
     const drawer = await screen.findByRole('dialog');
 
+    // Submitting from Structure sends the coach back to Details, where the failed field lives.
+    await user.click(within(drawer).getByRole('tab', { name: 'Structure' }));
+    expect(within(drawer).queryByRole('textbox', { name: /^Name/ })).not.toBeInTheDocument();
     await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+    expect(within(drawer).getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
     const nameField = within(drawer).getByRole('textbox', { name: /^Name/ });
     expect(await within(drawer).findByText('Enter a name for the template.')).toHaveAttribute('id', nameField.getAttribute('aria-describedby'));
     expect(within(drawer).queryByRole('alert')).not.toBeInTheDocument();
@@ -48,6 +52,7 @@ describe('NewTrainingTemplateDrawer', () => {
     const { user } = renderDrawer();
     const drawer = await screen.findByRole('dialog');
 
+    await user.click(within(drawer).getByRole('tab', { name: 'Structure' }));
     expect(within(drawer).getByText('weeks · 56 days')).toBeInTheDocument();
     const fewer = within(drawer).getByRole('button', { name: 'Fewer weeks' });
     for (let step = 0; step < 7; step += 1) {

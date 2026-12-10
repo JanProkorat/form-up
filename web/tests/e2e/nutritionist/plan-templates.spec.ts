@@ -1,5 +1,5 @@
 /**
- * Plan templates list (epic #1237, task #1239): list columns, the New template
+ * Meal plan templates list (epic #1237, task #1239): list columns, the New template
  * drawer (full weeks tree, chronological meal order, no weekCount), validation,
  * search + filters, copy, owner-only delete behind a confirm, the empty state and
  * the not-owned row (both stubbed — the QA seed has neither), and the trainer-only
@@ -94,7 +94,7 @@ test.describe('plan templates page', () => {
     const templateId = await createTemplateViaApi(origin, name);
     try {
       await page.goto('/plan-templates');
-      await expect(page.getByRole('heading', { name: 'Plan templates', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Meal plan templates', exact: true })).toBeVisible();
       await page.getByPlaceholder('Search templates…').fill(name);
 
       for (const column of ['Template', 'Goal', 'Length', 'Avg per day', 'Meals / day', 'Used by', 'Edited']) {
@@ -122,6 +122,7 @@ test.describe('plan templates page', () => {
 
     await sheet.getByLabel(/^Name\b/).fill(name);
     await sheet.getByRole('radio', { name: 'Performance' }).click();
+    await sheet.getByRole('tab', { name: 'Structure' }).click();
     await sheet.getByRole('button', { name: 'More weeks' }).click();
     await expect(sheet.getByTestId('plan-template-weeks-value')).toHaveText('5');
     await sheet.getByRole('button', { name: 'Fewer weeks' }).click();
@@ -170,6 +171,7 @@ test.describe('plan templates page', () => {
     await page.getByRole('button', { name: 'New template' }).first().click();
     const sheet = page.locator('[data-slot="sheet-content"]');
 
+    await sheet.getByRole('tab', { name: 'Structure' }).click();
     for (const label of DEFAULT_CHIPS) {
       await sheet.getByRole('button', { name: label, exact: true }).click();
     }
@@ -189,6 +191,7 @@ test.describe('plan templates page', () => {
     const sheet = page.locator('[data-slot="sheet-content"]');
     await sheet.getByLabel(/^Name\b/).fill(name);
     await sheet.getByRole('radio', { name: 'Maintain' }).click();
+    await sheet.getByRole('tab', { name: 'Structure' }).click();
     for (const label of DEFAULT_CHIPS) {
       await sheet.getByRole('button', { name: label, exact: true }).click();
     }
@@ -221,6 +224,7 @@ test.describe('plan templates page', () => {
     const sheet = page.locator('[data-slot="sheet-content"]');
     await sheet.getByLabel(/^Name\b/).fill(name);
     await sheet.getByRole('radio', { name: 'Performance' }).click();
+    await sheet.getByRole('tab', { name: 'Structure' }).click();
     await sheet.getByRole('button', { name: 'Post-workout', exact: true }).click();
     await sheet.getByRole('button', { name: 'Pre-workout', exact: true }).click();
 
@@ -261,7 +265,7 @@ test.describe('plan templates page', () => {
       await expect(page.getByRole('row').filter({ hasText: `QA Filter ${stamp}` })).toHaveCount(2);
 
       await page.getByRole('button', { name: 'Goal', exact: true }).click();
-      await page.getByRole('option', { name: 'Performance' }).click();
+      await page.getByRole('checkbox', { name: 'Performance' }).click();
       await expect(page).toHaveURL(/goal=Performance/);
       await expect(page.getByRole('row').filter({ hasText: `QA Filter ${stamp}` })).toHaveCount(1);
       await expect(page.getByRole('row').filter({ hasText: `QA Filter ${stamp} B` })).toHaveCount(1);

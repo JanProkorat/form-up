@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ExerciseEquipment, MuscleGroup, WorkoutFormat, WorkoutOwnerTab } from '@/api/generated';
 import { MAX_TAG_FILTER } from '@/hooks/useExerciseListParams';
+import { parseEnumList, serializeList } from '@/lib/list-param-values';
 
 export const WORKOUTS_PAGE_SIZE = 12;
 
@@ -17,9 +18,9 @@ const TAB_PARAM: Record<WorkoutOwnerTab, string | null> = {
 export interface WorkoutListFilters {
   search: string;
   owner: WorkoutOwnerTab;
-  bodyPart: MuscleGroup | null;
-  format: WorkoutFormat | null;
-  equipment: ExerciseEquipment | null;
+  bodyPart: MuscleGroup[];
+  format: WorkoutFormat[];
+  equipment: ExerciseEquipment[];
   tags: string[];
   page: number;
   pageSize: number;
@@ -30,19 +31,14 @@ export interface UseWorkoutListParamsResult {
   /** Sets the search text (replaces the history entry); resets the page to 1. */
   setSearch: (value: string) => void;
   setOwner: (value: WorkoutOwnerTab) => void;
-  setBodyPart: (value: MuscleGroup | null) => void;
-  setFormat: (value: WorkoutFormat | null) => void;
-  setEquipment: (value: ExerciseEquipment | null) => void;
+  setBodyPart: (value: MuscleGroup[]) => void;
+  setFormat: (value: WorkoutFormat[]) => void;
+  setEquipment: (value: ExerciseEquipment[]) => void;
   /** Replaces the selected tag ids, capped at `MAX_TAG_FILTER`. */
   setTags: (tags: string[]) => void;
   setPage: (page: number) => void;
   /** Clears search and every filter; leaves the tab alone. */
   clearFilters: () => void;
-}
-
-function parseEnum<T extends string>(value: string | null, allowed: Record<string, T>): T | null {
-  const valid: readonly string[] = Object.values(allowed);
-  return value && valid.includes(value) ? (value as T) : null;
 }
 
 function parseOwner(value: string | null): WorkoutOwnerTab {
@@ -79,9 +75,9 @@ export function useWorkoutListParams(): UseWorkoutListParamsResult {
     () => ({
       search: searchParams.get('q') ?? '',
       owner: parseOwner(searchParams.get('tab')),
-      bodyPart: parseEnum(searchParams.get('body'), MuscleGroup),
-      format: parseEnum(searchParams.get('format'), WorkoutFormat),
-      equipment: parseEnum(searchParams.get('equipment'), ExerciseEquipment),
+      bodyPart: parseEnumList<MuscleGroup>(searchParams.get('body'), Object.values(MuscleGroup)),
+      format: parseEnumList<WorkoutFormat>(searchParams.get('format'), Object.values(WorkoutFormat)),
+      equipment: parseEnumList<ExerciseEquipment>(searchParams.get('equipment'), Object.values(ExerciseEquipment)),
       tags: parseTags(searchParams.get('tags')),
       page: parsePage(searchParams.get('page')),
       pageSize: WORKOUTS_PAGE_SIZE,
@@ -111,9 +107,12 @@ export function useWorkoutListParams(): UseWorkoutListParamsResult {
 
   const setSearch = useCallback((value: string) => update({ q: value || null, page: null }, { replace: true }), [update]);
   const setOwner = useCallback((value: WorkoutOwnerTab) => update({ tab: TAB_PARAM[value], page: null }), [update]);
-  const setBodyPart = useCallback((value: MuscleGroup | null) => update({ body: value, page: null }), [update]);
-  const setFormat = useCallback((value: WorkoutFormat | null) => update({ format: value, page: null }), [update]);
-  const setEquipment = useCallback((value: ExerciseEquipment | null) => update({ equipment: value, page: null }), [update]);
+  const setBodyPart = useCallback((value: MuscleGroup[]) => update({ body: serializeList(value), page: null }), [update]);
+  const setFormat = useCallback((value: WorkoutFormat[]) => update({ format: serializeList(value), page: null }), [update]);
+  const setEquipment = useCallback(
+    (value: ExerciseEquipment[]) => update({ equipment: serializeList(value), page: null }),
+    [update],
+  );
 
   const setTags = useCallback(
     (tags: string[]) => {

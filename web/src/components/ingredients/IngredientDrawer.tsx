@@ -45,7 +45,6 @@ import VisibilityToggle from '@/components/library/VisibilityToggle';
 import IngredientPicturesTab from '@/components/ingredients/IngredientPicturesTab';
 import StagedPicturesField from '@/components/library/StagedPicturesField';
 import { showPartialUploadError, uploadStagedPictures, useStagedPictures } from '@/components/library/pictureUpload';
-import TagPill from '@/components/tags/TagPill';
 
 const SELECT_CLASS =
   'flex h-10 w-full min-w-0 appearance-none rounded-field border border-input bg-background py-1 pr-9 pl-3 text-copy text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive';
@@ -741,22 +740,17 @@ export default function IngredientDrawer({
                   <Tag className="size-4.25 text-nutrition" aria-hidden="true" />
                   {t('ingredients.drawer.myTags')}
                 </h3>
-                <div className="flex flex-wrap items-center gap-2">
-                  {assignedTags.map((tag) => (
-                    <TagPill key={tag.tagId} name={tag.name ?? ''} colorHex={tag.colorHex} />
-                  ))}
-                  <LibraryTagPickerPopover
-                    assignedTags={assignedTags}
-                    isReplacing={replaceTagsMutation.isPending}
-                    onReplace={(tagIds) =>
-                      food.foodId &&
-                      replaceTagsMutation.mutate(
-                        { foodId: food.foodId, tagIds },
-                        { onSuccess: (response) => setAssignedTags(response.tags ?? []) },
-                      )
-                    }
-                  />
-                </div>
+                <LibraryTagPickerPopover
+                  assignedTags={assignedTags}
+                  isReplacing={replaceTagsMutation.isPending}
+                  onReplace={(tagIds) =>
+                    food.foodId &&
+                    replaceTagsMutation.mutate(
+                      { foodId: food.foodId, tagIds },
+                      { onSuccess: (response) => setAssignedTags(response.tags ?? []) },
+                    )
+                  }
+                />
               </div>
             )}
               </TabsContent>

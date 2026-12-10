@@ -101,7 +101,9 @@ public class TemplateListFieldsTests(FitnessApiFactory factory)
         string name,
         LibraryVisibility visibility = LibraryVisibility.Private,
         List<PlanDay>? days = null,
-        int? mealsPerDay = null)
+        int? mealsPerDay = null,
+        PrimaryGoal? goal = null,
+        int weekCount = 1)
     {
         var template = new NutritionPlanTemplate
         {
@@ -112,8 +114,9 @@ public class TemplateListFieldsTests(FitnessApiFactory factory)
             Version = 1,
             DateCreated = DateTime.UtcNow,
             Weeks = [new TemplateWeek { WeekNumber = 1, Days = days ?? BuildDays() }],
-            WeekCount = 1,
-            MealsPerDay = mealsPerDay
+            WeekCount = weekCount,
+            MealsPerDay = mealsPerDay,
+            Goal = goal
         };
 
         using var scope = factory.Services.CreateScope();
@@ -281,6 +284,84 @@ public class TemplateListFieldsTests(FitnessApiFactory factory)
         unfiltered.Templates.Select(t => t.TemplateId).Should().BeEquivalentTo([threeMeals.ExternalId, twoMeals.ExternalId]);
     }
 
+    // ── multi-value filters ──────────────────────────────────────────────────
+
+    private async Task<(HttpClient Client, string Name, NutritionPlanTemplate[] Templates)> SeedMultiValueSetAsync(string label)
+    {
+        var (nutritionist, nutritionistId) = await RegisterNutritionistAsync(label);
+        var name = UniqueName();
+        var loseFat3Meals = await SeedTemplateAsync(
+            nutritionistId, name, mealsPerDay: 3, goal: PrimaryGoal.LoseFat, weekCount: 2);
+        var gainMuscle4Meals = await SeedTemplateAsync(
+            nutritionistId, name, mealsPerDay: 4, goal: PrimaryGoal.GainMuscle, weekCount: 4);
+        var performance3Meals = await SeedTemplateAsync(
+            nutritionistId, name, mealsPerDay: 3, goal: PrimaryGoal.Performance, weekCount: 4);
+
+        return (nutritionist, name, [loseFat3Meals, gainMuscle4Meals, performance3Meals]);
+    }
+
+    [Fact]
+    public async Task Search_MultipleGoals_MatchesAnyOfThem()
+    {
+        var (nutritionist, name, templates) = await SeedMultiValueSetAsync("multi-goal");
+
+        var result = await SearchAsync(nutritionist, name, "&goal=LoseFat&goal=Performance");
+
+        result.Templates.Select(t => t.TemplateId).Should()
+            .BeEquivalentTo([templates[0].ExternalId, templates[2].ExternalId]);
+    }
+
+    [Fact]
+    public async Task Search_MultipleWeekCountsAndMealsPerDay_EachMatchesAnyOfThem()
+    {
+        var (nutritionist, name, templates) = await SeedMultiValueSetAsync("multi-week-meals");
+
+        var byWeeks = await SearchAsync(nutritionist, name, "&weekCount=2&weekCount=4");
+        byWeeks.TotalCount.Should().Be(3);
+
+        var byMeals = await SearchAsync(nutritionist, name, "&mealsPerDay=3&mealsPerDay=4");
+        byMeals.TotalCount.Should().Be(3);
+
+        var oneWeekValue = await SearchAsync(nutritionist, name, "&weekCount=2");
+        oneWeekValue.Templates.Should().ContainSingle().Which.TemplateId.Should().Be(templates[0].ExternalId);
+    }
+
+    [Fact]
+    public async Task Search_FiltersAcrossFields_CombineWithAnd()
+    {
+        var (nutritionist, name, templates) = await SeedMultiValueSetAsync("and-across");
+
+        var result = await SearchAsync(
+            nutritionist, name, "&goal=LoseFat&goal=Performance&mealsPerDay=3&weekCount=4");
+
+        result.Templates.Should().ContainSingle().Which.TemplateId.Should().Be(templates[2].ExternalId);
+    }
+
+    [Fact]
+    public async Task Search_NoFilters_ReturnsEveryOwnTemplate()
+    {
+        var (nutritionist, name, _) = await SeedMultiValueSetAsync("no-filter");
+
+        var result = await SearchAsync(nutritionist, name);
+
+        result.TotalCount.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task Search_BothUsages_AppliesNoUsageFilter()
+    {
+        var (nutritionist, nutritionistId) = await RegisterNutritionistAsync("both-usages");
+        var name = UniqueName();
+        var used = await SeedTemplateAsync(nutritionistId, name);
+        var unused = await SeedTemplateAsync(nutritionistId, name);
+        await SeedPlanAsync(nutritionistId, used.ExternalId, NutritionPlanStatus.Active);
+
+        var result = await SearchAsync(nutritionist, name, "&usage=InUse&usage=NotInUse");
+
+        result.Templates.Select(t => t.TemplateId).Should()
+            .BeEquivalentTo([used.ExternalId, unused.ExternalId]);
+    }
+
     [Fact]
     public async Task Search_TemplateWithNoNonEmptyDay_HasNullStatsAndMatchesNoMealsPerDayFilter()
     {
@@ -396,7 +477,7 @@ public class TemplateListFieldsTests(FitnessApiFactory factory)
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
-    // ── usedBy + inUse ───────────────────────────────────────────────────────
+    // ── usedBy + usage ───────────────────────────────────────────────────────
 
     [Fact]
     public async Task Search_UsedByAndInUse_CountOnlyCallersActivePlans()
@@ -414,11 +495,11 @@ public class TemplateListFieldsTests(FitnessApiFactory factory)
         all.Templates.Single(t => t.TemplateId == used.ExternalId).UsedBy.Should().Be(2);
         all.Templates.Single(t => t.TemplateId == unused.ExternalId).UsedBy.Should().Be(0);
 
-        var inUse = await SearchAsync(nutritionist, name, "&inUse=true");
+        var inUse = await SearchAsync(nutritionist, name, "&usage=InUse");
         inUse.TotalCount.Should().Be(1);
         inUse.Templates.Should().ContainSingle().Which.TemplateId.Should().Be(used.ExternalId);
 
-        var notInUse = await SearchAsync(nutritionist, name, "&inUse=false");
+        var notInUse = await SearchAsync(nutritionist, name, "&usage=NotInUse");
         notInUse.TotalCount.Should().Be(1);
         notInUse.Templates.Should().ContainSingle().Which.TemplateId.Should().Be(unused.ExternalId);
     }
@@ -438,10 +519,10 @@ public class TemplateListFieldsTests(FitnessApiFactory factory)
         all.TotalCount.Should().Be(1);
         all.Templates.Should().ContainSingle().Which.UsedBy.Should().Be(0, "the owner's client count must not leak");
 
-        var inUse = await SearchAsync(caller, name, "&inUse=true");
+        var inUse = await SearchAsync(caller, name, "&usage=InUse");
         inUse.TotalCount.Should().Be(0);
 
-        var notInUse = await SearchAsync(caller, name, "&inUse=false");
+        var notInUse = await SearchAsync(caller, name, "&usage=NotInUse");
         notInUse.TotalCount.Should().Be(1);
     }
 
@@ -460,10 +541,10 @@ public class TemplateListFieldsTests(FitnessApiFactory factory)
         var all = await SearchAsync(nutritionist, name);
         all.Templates.Should().ContainSingle().Which.UsedBy.Should().Be(0);
 
-        var inUse = await SearchAsync(nutritionist, name, "&inUse=true");
+        var inUse = await SearchAsync(nutritionist, name, "&usage=InUse");
         inUse.TotalCount.Should().Be(0);
 
-        var notInUse = await SearchAsync(nutritionist, name, "&inUse=false");
+        var notInUse = await SearchAsync(nutritionist, name, "&usage=NotInUse");
         notInUse.TotalCount.Should().Be(1);
     }
 

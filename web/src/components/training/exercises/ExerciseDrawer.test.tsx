@@ -45,9 +45,12 @@ function renderDrawer(exerciseId: string | null) {
 
 const toasts = () => useToastStore.getState().toasts.map((toast) => toast.message);
 
-const FILE_INPUT_VIDEO = 'Video file';
 const FILE_INPUT_COVER = 'Cover picture file';
 const mp4 = () => new File(['video'], 'rdl-demo.mp4', { type: 'video/mp4' });
+const VIDEO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+const SHORT_LINK = 'https://youtu.be/abcdefghijk';
+const SHORT_LINK_CANONICAL = 'https://www.youtube.com/watch?v=abcdefghijk';
+const LEGACY_BLOB = 'https://storage.test/blob/exercises/videos/old.mp4';
 const png = () => new File(['png'], 'cover.png', { type: 'image/png' });
 
 /** Answers each upload-url call with its own upload and blob URL, so a test can tell the two files apart. */
@@ -67,6 +70,10 @@ const COVER_URL = `https://storage.test/blob/${OWN_EXERCISE_ID}/cover`;
 /** The outlined wrapper of a media area, found through one of its buttons. */
 const areaOf = (buttonName: string) => screen.getByRole('button', { name: buttonName }).closest('[data-invalid]');
 
+const youtubeField = () => screen.getByRole('textbox', { name: 'YouTube link' });
+const openTab = (user: UserEvent, name: string) => user.click(screen.getByRole('tab', { name }));
+const expectTab = (name: string) => expect(screen.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+
 const nameField = () => screen.getByRole('textbox', { name: /^Name/ });
 const saveButton = () => screen.getByRole('button', { name: 'Save Exercise' });
 
@@ -79,11 +86,21 @@ async function pick(user: UserEvent, field: string, names: string[]) {
   await user.keyboard('{Escape}');
 }
 
-/** The minimum a create needs: a name, a category and one main muscle. */
+/** The minimum a create needs: a name, a category and one main muscle. Leaves the Body parts tab open. */
 async function fillRequired(user: UserEvent, name = 'Romanian deadlift') {
   await user.type(await screen.findByRole('textbox', { name: /^Name/ }), name);
   await user.selectOptions(screen.getByRole('combobox', { name: /^Category/ }), 'Strength');
+  await openTab(user, 'Body parts');
   await pick(user, 'Main muscles', ['Hamstrings']);
+}
+
+/** Opens the tag picker, then the name-only create dialog, and submits the given name. */
+async function createTagFromPicker(user: UserEvent, name: string) {
+  await user.click(screen.getByRole('button', { name: 'My tags' }));
+  await user.click(await screen.findByRole('button', { name: 'Create tag' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Create a new tag' });
+  await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), name);
+  await user.click(within(dialog).getByRole('button', { name: 'Create tag' }));
 }
 
 async function openOwnExercise() {
@@ -105,6 +122,7 @@ describe('ExerciseDrawer', () => {
     expect(await screen.findByRole('heading', { name: 'New Exercise' })).toBeInTheDocument();
     await fillRequired(user);
     await pick(user, 'Also worked', ['Lower Back']);
+    await openTab(user, 'Steps');
     await user.click(screen.getByRole('button', { name: 'Add step' }));
     await user.type(screen.getByRole('textbox', { name: 'Step 1' }), 'Stand tall.');
     await user.click(saveButton());
@@ -131,6 +149,7 @@ describe('ExerciseDrawer', () => {
     const { user, onClose } = renderDrawer(null);
 
     await fillRequired(user);
+    await openTab(user, 'Details');
     expect(await screen.findByRole('radio', { name: 'Mine' })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: 'Shared' }));
     await user.click(saveButton());
@@ -175,7 +194,7 @@ describe('ExerciseDrawer', () => {
           difficulty: ExerciseDifficulty.Intermediate,
           instructionSteps: ['Lie back on the bench.', 'Press the bar up.'],
           visibility: ExerciseVisibility.Mine,
-          videoUrl: 'https://www.youtube.com/watch?v=abc123',
+          videoUrl: VIDEO_URL,
         },
       },
     ]);
@@ -214,17 +233,18 @@ describe('ExerciseDrawer', () => {
     expect(screen.getByRole('button', { name: 'My tags' })).toHaveAttribute('data-invalid', 'true');
   });
 
-  it('after a create whose upload failed, the retry sends an update with the created id and version, never a second create', async () => {
+  it('after a create whose cover upload failed, the retry sends an update with the created id and version, never a second create', async () => {
     const api = serveExerciseDrawerApi({ uploadUrlResponder: numberedUploads([1]) });
     const { user, onClose } = renderDrawer(null);
 
     await fillRequired(user);
-    await user.upload(screen.getByLabelText(FILE_INPUT_VIDEO), mp4());
+    await openTab(user, 'Media');
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
     await user.click(saveButton());
 
     await waitFor(() => expect(toasts()).toHaveLength(1));
     expect(api.creates).toHaveLength(1);
-    expect(api.creates[0].videoUrl).toBeUndefined();
+    expect(api.creates[0].thumbnailUrl).toBeUndefined();
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('heading', { name: 'Edit Exercise' })).toBeInTheDocument();
 
@@ -235,27 +255,25 @@ describe('ExerciseDrawer', () => {
     expect(api.updates).toHaveLength(1);
     expect(api.updates[0].exerciseId).toBe(NEW_EXERCISE_ID);
     expect(api.updates[0].body.version).toBe(1);
-    expect(api.updates[0].body.videoUrl).toBe(blobUrl(2));
+    expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(2));
   });
 
-  it('uploads a picked video and a picked cover separately, then sends one update with both URLs', async () => {
+  it('uploads a picked cover after the create, then sends one update with its URL', async () => {
     const api = serveExerciseDrawerApi({ uploadUrlResponder: numberedUploads() });
     const { user, onClose } = renderDrawer(null);
 
     await fillRequired(user);
-    await user.upload(screen.getByLabelText(FILE_INPUT_VIDEO), mp4());
+    await openTab(user, 'Media');
     await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.calls).toEqual(['create', 'upload-url', 'blob-put', 'upload-url', 'blob-put', 'update']);
-    expect(api.uploadUrls.map((call) => call.body.contentType)).toEqual(['video/mp4', 'image/png']);
-    expect(api.blobPuts.map((put) => put.contentType)).toEqual(['video/mp4', 'image/png']);
-    expect(api.creates[0].videoUrl).toBeUndefined();
+    expect(api.calls).toEqual(['create', 'upload-url', 'blob-put', 'update']);
+    expect(api.uploadUrls.map((call) => call.body.contentType)).toEqual(['image/png']);
+    expect(api.blobPuts.map((put) => put.contentType)).toEqual(['image/png']);
     expect(api.creates[0].thumbnailUrl).toBeUndefined();
     expect(api.updates).toHaveLength(1);
-    expect(api.updates[0].body.videoUrl).toBe(blobUrl(1));
-    expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(2));
+    expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(1));
   });
 
   it('sends a YouTube link with the create and attaches a picked cover in the update, keeping the link', async () => {
@@ -263,55 +281,32 @@ describe('ExerciseDrawer', () => {
     const { user, onClose } = renderDrawer(null);
 
     await fillRequired(user);
-    await user.type(screen.getByRole('textbox', { name: 'YouTube link' }), 'https://youtu.be/xyz789');
+    await openTab(user, 'Media');
+    await user.type(youtubeField(), SHORT_LINK);
     await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
-    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveValue('https://youtu.be/xyz789');
+    expect(youtubeField()).toHaveValue(SHORT_LINK);
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.creates[0].videoUrl).toBe('https://youtu.be/xyz789');
+    expect(api.creates[0].videoUrl).toBe(SHORT_LINK_CANONICAL);
     expect(api.creates[0].thumbnailUrl).toBeUndefined();
     expect(api.uploadUrls).toHaveLength(1);
-    expect(api.updates[0].body.videoUrl).toBe('https://youtu.be/xyz789');
+    expect(api.updates[0].body.videoUrl).toBe(SHORT_LINK_CANONICAL);
     expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(1));
-  });
-
-  it('keeps the first upload when the second fails, so the retry uploads only the failed file and sends both URLs', async () => {
-    const api = serveExerciseDrawerApi({ uploadUrlResponder: numberedUploads([2]) });
-    const { user, onClose } = renderDrawer(null);
-
-    await fillRequired(user);
-    await user.upload(screen.getByLabelText(FILE_INPUT_VIDEO), mp4());
-    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
-    await user.click(saveButton());
-
-    await waitFor(() => expect(toasts()).toHaveLength(1));
-    expect(api.uploadUrls).toHaveLength(2);
-    expect(api.blobPuts).toHaveLength(1);
-    expect(api.updates).toEqual([]);
-
-    await user.click(saveButton());
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.uploadUrls).toHaveLength(3);
-    expect(api.blobPuts).toHaveLength(2);
-    expect(api.creates).toHaveLength(1);
-    expect(api.updates).toHaveLength(1);
-    expect(api.updates[0].body.videoUrl).toBe(blobUrl(1));
-    expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(3));
   });
 
   it('removing the cover keeps the video, and removing the video keeps the cover', async () => {
     const api = serveExerciseDrawerApi({ detail: exerciseDetail({ thumbnailUrl: COVER_URL }) });
     const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
 
     await user.click(screen.getByRole('button', { name: 'Remove cover picture' }));
-    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveValue('https://www.youtube.com/watch?v=abc123');
+    expect(youtubeField()).toHaveValue(VIDEO_URL);
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.updates[0].body.videoUrl).toBe('https://www.youtube.com/watch?v=abc123');
+    expect(api.updates[0].body.videoUrl).toBe(VIDEO_URL);
     expect(api.updates[0].body).not.toHaveProperty('thumbnailUrl');
 
     onClose.mockClear();
@@ -328,74 +323,149 @@ describe('ExerciseDrawer', () => {
     const api = serveExerciseDrawerApi({ detail: exerciseDetail({ thumbnailUrl: COVER_URL }) });
     const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
 
     await user.click(screen.getByRole('button', { name: 'Remove video' }));
-    await user.type(screen.getByRole('textbox', { name: 'YouTube link' }), 'https://youtu.be/new111');
+    await user.type(youtubeField(), SHORT_LINK);
     expect(screen.getByRole('button', { name: 'Remove cover picture' })).toBeInTheDocument();
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.updates[0].body.videoUrl).toBe('https://youtu.be/new111');
+    expect(api.updates[0].body.videoUrl).toBe(SHORT_LINK_CANONICAL);
     expect(api.updates[0].body.thumbnailUrl).toBe(COVER_URL);
   });
 
-  it('refuses an image in the video picker, a video in the cover picker and an oversized cover, and keeps both areas empty', async () => {
+  it('shows the video thumbnail for a YouTube link, never the link as text, and offers no video upload', async () => {
+    serveExerciseDrawerApi({ detail: exerciseDetail() });
+    const { user } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
+
+    const thumbnail = screen.getByRole('img', { name: 'Video thumbnail' });
+    expect(thumbnail).toHaveAttribute('src', 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+    expect(thumbnail.closest('[data-invalid]')).not.toHaveTextContent('youtube.com');
+    expect(screen.queryByText(VIDEO_URL)).not.toBeInTheDocument();
+    expect(youtubeField()).toHaveValue(VIDEO_URL);
+    expect(screen.queryByRole('button', { name: 'Upload video' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Replace video' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Video file')).not.toBeInTheDocument();
+  });
+
+  it('shows a legacy uploaded video as an empty slot with a hint and clears it on save', async () => {
+    const api = serveExerciseDrawerApi({ detail: exerciseDetail({ videoUrl: LEGACY_BLOB }) });
+    const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
+
+    expect(screen.getByText(/uploaded video can no longer be shown/)).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Video thumbnail' })).not.toBeInTheDocument();
+    expect(screen.queryByText(LEGACY_BLOB)).not.toBeInTheDocument();
+    expect(youtubeField()).toHaveValue('');
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.updates[0].body).not.toHaveProperty('videoUrl');
+  });
+
+  it('refuses a video file and an oversized cover in the cover picker, and keeps the area empty', async () => {
     serveExerciseDrawerApi();
-    renderDrawer(null);
+    const { user } = renderDrawer(null);
     await screen.findByRole('heading', { name: 'New Exercise' });
+    await openTab(user, 'Media');
 
     // fireEvent skips the picker's accept filter, which is what a drag or a renamed file would do.
-    fireEvent.change(screen.getByLabelText(FILE_INPUT_VIDEO), { target: { files: [png()] } });
-    await waitFor(() => expect(toasts()).toHaveLength(1));
-    expect(toasts()[0]).toBe('Upload an MP4, WebM or MOV video.');
-    expect(areaOf('Upload video')).toHaveAttribute('data-invalid', 'true');
-    expect(areaOf('Upload cover picture')).toHaveAttribute('data-invalid', 'false');
-
     fireEvent.change(screen.getByLabelText(FILE_INPUT_COVER), { target: { files: [mp4()] } });
-    await waitFor(() => expect(toasts()).toHaveLength(2));
+    await waitFor(() => expect(toasts()).toHaveLength(1));
     expect(areaOf('Upload cover picture')).toHaveAttribute('data-invalid', 'true');
 
     const huge = new File(['x'], 'huge.png', { type: 'image/png' });
     Object.defineProperty(huge, 'size', { value: 5 * 1024 * 1024 + 1 });
     fireEvent.change(screen.getByLabelText(FILE_INPUT_COVER), { target: { files: [huge] } });
-    await waitFor(() => expect(toasts()).toHaveLength(3));
+    await waitFor(() => expect(toasts()).toHaveLength(2));
 
-    expect(screen.getByRole('button', { name: 'Upload video' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Upload cover picture' })).toBeInTheDocument();
   });
 
-  it('outlines only the cover when the server refuses the cover URL, and only the video when it refuses the video URL', async () => {
+  it('replaces a stored cover picture with a new upload', async () => {
+    const api = serveExerciseDrawerApi({
+      detail: exerciseDetail({ thumbnailUrl: COVER_URL }),
+      uploadUrlResponder: numberedUploads(),
+    });
+    const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
+
+    expect(screen.getByRole('img', { name: 'Exercise cover picture' })).toHaveAttribute('src', COVER_URL);
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.uploadUrls).toHaveLength(1);
+    expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(1));
+  });
+
+  it('shows and saves the second picture when a picked cover is replaced again before saving', async () => {
+    // RHF compares form values by own keys, so two different File objects look equal to it.
+    vi.mocked(URL.createObjectURL).mockImplementation((file) => `blob:${(file as File).name}`);
+    const api = serveExerciseDrawerApi({
+      detail: exerciseDetail({ thumbnailUrl: COVER_URL }),
+      uploadUrlResponder: numberedUploads(),
+    });
+    const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
+
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), new File(['a'], 'first.png', { type: 'image/png' }));
+    await waitFor(() =>
+      expect(screen.getByRole('img', { name: 'Exercise cover picture' })).toHaveAttribute('src', 'blob:first.png'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Replace cover picture' }));
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), new File(['b'], 'second.jpg', { type: 'image/jpeg' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('img', { name: 'Exercise cover picture' })).toHaveAttribute('src', 'blob:second.jpg'),
+    );
+    await user.click(saveButton());
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.uploadUrls).toHaveLength(1);
+    expect(api.uploadUrls[0].body.contentType).toBe('image/jpeg');
+  });
+
+  it('switches to the Media tab and outlines the cover or the video when the server refuses its URL', async () => {
     const api = serveExerciseDrawerApi({
       detail: exerciseDetail({ thumbnailUrl: COVER_URL }),
       updateResponder: (call) => problem(400, call === 1 ? 'INVALID_EXERCISE_THUMBNAIL_URL' : 'INVALID_EXERCISE_VIDEO_URL'),
     });
     const { user } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
+    expectTab('Details');
 
     await user.click(saveButton());
     await waitFor(() => expect(api.updates).toHaveLength(1));
     await waitFor(() => expect(areaOf('Remove cover picture')).toHaveAttribute('data-invalid', 'true'));
-    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveAttribute('aria-invalid', 'false');
+    expectTab('Media');
+    expect(youtubeField()).toHaveAttribute('aria-invalid', 'false');
 
     await user.click(saveButton());
     await waitFor(() => expect(api.updates).toHaveLength(2));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveAttribute('aria-invalid', 'true'));
+    await waitFor(() => expect(youtubeField()).toHaveAttribute('aria-invalid', 'true'));
   });
 
-  it('outlines the area whose upload the server refused for its content type', async () => {
+  it('switches to the Media tab and outlines the cover when the server refuses the upload content type', async () => {
     const api = serveExerciseDrawerApi({
-      uploadUrlResponder: (call) => (call === 2 ? problem(400, 'INVALID_EXERCISE_UPLOAD_CONTENT_TYPE') : undefined),
+      uploadUrlResponder: () => problem(400, 'INVALID_EXERCISE_UPLOAD_CONTENT_TYPE'),
     });
     const { user } = renderDrawer(null);
 
     await fillRequired(user);
-    await user.upload(screen.getByLabelText(FILE_INPUT_VIDEO), mp4());
+    await openTab(user, 'Media');
     await user.upload(screen.getByLabelText(FILE_INPUT_COVER), png());
+    await openTab(user, 'Details');
     await user.click(saveButton());
 
-    await waitFor(() => expect(api.uploadUrls).toHaveLength(2));
-    await waitFor(() => expect(areaOf('Replace cover picture')).toHaveAttribute('data-invalid', 'true'));
-    expect(areaOf('Replace video')).toHaveAttribute('data-invalid', 'false');
+    await waitFor(() => expect(api.uploadUrls).toHaveLength(1));
+    await waitFor(() => expectTab('Media'));
+    expect(areaOf('Replace cover picture')).toHaveAttribute('data-invalid', 'true');
   });
 
   it('locks every field of a System exercise except the tags, saves only the tags and offers no Delete', async () => {
@@ -408,15 +478,19 @@ describe('ExerciseDrawer', () => {
     expect(screen.getByRole('heading', { name: 'Exercise' })).toBeInTheDocument();
     expect(nameField()).toBeDisabled();
     expect(screen.getByRole('combobox', { name: /^Category/ })).toBeDisabled();
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
+    await openTab(user, 'Body parts');
     expect(screen.getByRole('button', { name: 'Main muscles' })).toBeDisabled();
-    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toBeDisabled();
+    await openTab(user, 'Steps');
+    expect(screen.queryByRole('button', { name: 'Add step' })).not.toBeInTheDocument();
+    await openTab(user, 'Media');
+    expect(youtubeField()).toBeDisabled();
     expect(screen.getByText('No cover picture')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Upload cover picture' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Remove video' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Add step' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
+    await openTab(user, 'Details');
 
     await pick(user, 'My tags', ['Rehab']);
     await user.click(saveButton());
@@ -429,6 +503,27 @@ describe('ExerciseDrawer', () => {
     expect(api.creates).toEqual([]);
   });
 
+  it('saves only the tags of a read-only exercise whose stored video link is malformed', async () => {
+    const api = serveExerciseDrawerApi({
+      detail: exerciseDetail({
+        exerciseId: SYSTEM_EXERCISE_ID,
+        visibility: ExerciseVisibility.System,
+        isOwner: false,
+        videoUrl: 'https://www.youtube.com/channel/UC1234567890',
+      }),
+    });
+    const { user, onClose } = renderDrawer(SYSTEM_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+
+    await pick(user, 'My tags', ['Rehab']);
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(toasts()).toEqual([]);
+    expect(api.tagPuts).toHaveLength(1);
+    expect(api.updates).toEqual([]);
+  });
+
   it('hides the YouTube field of a read-only exercise that has no link', async () => {
     serveExerciseDrawerApi({
       detail: exerciseDetail({
@@ -438,8 +533,9 @@ describe('ExerciseDrawer', () => {
         videoUrl: undefined,
       }),
     });
-    renderDrawer(SYSTEM_EXERCISE_ID);
+    const { user } = renderDrawer(SYSTEM_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
 
     expect(screen.getByText('No video')).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'YouTube link' })).not.toBeInTheDocument();
@@ -477,14 +573,15 @@ describe('ExerciseDrawer', () => {
     serveExerciseDrawerApi({
       detail: exerciseDetail({ exerciseId: SHARED_EXERCISE_ID, visibility: ExerciseVisibility.Shared, isOwner: false }),
     });
-    renderDrawer(SHARED_EXERCISE_ID);
+    const { user } = renderDrawer(SHARED_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
     expect(nameField()).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Also worked' })).toBeDisabled();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'My tags' })).toBeEnabled();
+    await openTab(user, 'Body parts');
+    expect(screen.getByRole('button', { name: 'Also worked' })).toBeDisabled();
   });
 
   it('on a duplicate tag name shows a toast, highlights the tags field and selects the tag that already exists', async () => {
@@ -495,12 +592,12 @@ describe('ExerciseDrawer', () => {
     const { user } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
-    await user.click(screen.getByRole('button', { name: 'My tags' }));
-    await user.type(await screen.findByRole('textbox', { name: 'New tag name' }), 'rehab');
-    await user.click(screen.getByRole('button', { name: 'Create' }));
+    await createTagFromPicker(user, 'rehab');
 
     await waitFor(() => expect(toasts()).toContain('You already have a tag with that name.'));
     expect(api.tagCreates).toEqual([{ name: 'rehab' }]);
+    expect(api.updates).toEqual([]);
+    expect(api.creates).toEqual([]);
     const trigger = screen.getByRole('button', { name: 'My tags' });
     expect(trigger).toHaveAttribute('data-invalid', 'true');
     expect(within(trigger).getByText('Rehab')).toBeInTheDocument();
@@ -511,13 +608,15 @@ describe('ExerciseDrawer', () => {
     const { user } = renderDrawer(OWN_EXERCISE_ID);
     await screen.findByDisplayValue('Bench press');
 
-    await user.click(screen.getByRole('button', { name: 'My tags' }));
-    await user.type(await screen.findByRole('textbox', { name: 'New tag name' }), 'Mobility');
-    await user.click(screen.getByRole('button', { name: 'Create' }));
+    await createTagFromPicker(user, 'Mobility');
 
     expect(await within(screen.getByRole('button', { name: 'My tags' })).findByText('Mobility')).toBeInTheDocument();
     expect(api.tagCreates).toEqual([{ name: 'Mobility' }]);
+    // The create dialog's submit must not leak into the drawer's own form.
+    expect(api.updates).toEqual([]);
+    expect(api.creates).toEqual([]);
     expect(api.tagPuts).toEqual([]);
+    expect(screen.queryByRole('dialog', { name: 'Create a new tag' })).not.toBeInTheDocument();
     expect(toasts()).toEqual([]);
   });
 
@@ -544,6 +643,7 @@ describe('ExerciseDrawer', () => {
     serveExerciseDrawerApi();
     const { user } = renderDrawer(null);
     await screen.findByRole('heading', { name: 'New Exercise' });
+    await openTab(user, 'Steps');
 
     for (const text of ['A', 'B', 'C']) {
       await user.click(screen.getByRole('button', { name: 'Add step' }));
@@ -562,6 +662,7 @@ describe('ExerciseDrawer', () => {
     serveExerciseDrawerApi();
     const { user } = renderDrawer(null);
     await screen.findByRole('heading', { name: 'New Exercise' });
+    await openTab(user, 'Steps');
 
     for (let count = 0; count < 20; count += 1) {
       await user.click(screen.getByRole('button', { name: 'Add step' }));
@@ -576,6 +677,7 @@ describe('ExerciseDrawer', () => {
     serveExerciseDrawerApi();
     const { user } = renderDrawer(null);
     await screen.findByRole('heading', { name: 'New Exercise' });
+    await openTab(user, 'Body parts');
 
     await pick(user, 'Main muscles', ['Chest']);
     await user.click(screen.getByRole('button', { name: 'Also worked' }));
@@ -593,27 +695,73 @@ describe('ExerciseDrawer', () => {
     const { user, onClose } = renderDrawer(null);
 
     await fillRequired(user);
-    await user.type(screen.getByRole('textbox', { name: 'YouTube link' }), 'https://youtu.be/xyz789');
+    await openTab(user, 'Media');
+    await user.type(youtubeField(), SHORT_LINK);
     await user.click(saveButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.creates[0].videoUrl).toBe('https://youtu.be/xyz789');
+    expect(api.creates[0].videoUrl).toBe(SHORT_LINK_CANONICAL);
     expect(api.creates[0].thumbnailUrl).toBeUndefined();
     expect(api.updates).toEqual([]);
   });
 
-  it('refuses a link that is not YouTube with a toast and an outlined field, and sends nothing', async () => {
+  it('sends a link typed as http as the https watch link', async () => {
     const api = serveExerciseDrawerApi();
     const { user, onClose } = renderDrawer(null);
 
     await fillRequired(user);
-    await user.type(screen.getByRole('textbox', { name: 'YouTube link' }), 'https://example.com/video');
+    await openTab(user, 'Media');
+    await user.type(youtubeField(), 'http://youtu.be/abcdefghijk');
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.creates[0].videoUrl).toBe(SHORT_LINK_CANONICAL);
+  });
+
+  it('sends a www.youtu.be link, which the backend refuses as typed, as the watch link', async () => {
+    const api = serveExerciseDrawerApi();
+    const { user, onClose } = renderDrawer(null);
+
+    await fillRequired(user);
+    await openTab(user, 'Media');
+    await user.type(youtubeField(), 'https://www.youtu.be/abcdefghijk');
+    await user.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.creates[0].videoUrl).toBe(SHORT_LINK_CANONICAL);
+  });
+
+  it('shows a neutral state for a link that is not YouTube, never the link, and refuses the save on the Media tab', async () => {
+    const api = serveExerciseDrawerApi();
+    const { user, onClose } = renderDrawer(null);
+
+    await fillRequired(user);
+    await openTab(user, 'Media');
+    await user.type(youtubeField(), 'https://example.com/video');
+    expect(screen.queryByRole('img', { name: 'Video thumbnail' })).not.toBeInTheDocument();
+    expect(screen.queryByText('https://example.com/video')).not.toBeInTheDocument();
+    expect(screen.getByText('This link is not a valid YouTube video')).toBeInTheDocument();
+    await openTab(user, 'Details');
     await user.click(saveButton());
 
     await waitFor(() => expect(toasts()).toContain('Paste a valid YouTube link (youtube.com or youtu.be).'));
-    expect(screen.getByRole('textbox', { name: 'YouTube link' })).toHaveAttribute('aria-invalid', 'true');
+    expectTab('Media');
+    expect(youtubeField()).toHaveAttribute('aria-invalid', 'true');
     expect(api.creates).toEqual([]);
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('refuses a YouTube link that has no video id, such as a channel link', async () => {
+    const api = serveExerciseDrawerApi();
+    const { user } = renderDrawer(null);
+
+    await fillRequired(user);
+    await openTab(user, 'Media');
+    await user.type(youtubeField(), 'https://www.youtube.com/channel/UC1234567890');
+    await user.click(saveButton());
+
+    await waitFor(() => expect(toasts()).toContain('Paste a valid YouTube link (youtube.com or youtu.be).'));
+    expect(api.creates).toEqual([]);
   });
 
   it('asks for a name, category and main muscle with a toast and an outlined field, and sends nothing', async () => {
@@ -625,6 +773,26 @@ describe('ExerciseDrawer', () => {
 
     await waitFor(() => expect(toasts()).toEqual(['Enter a name for the exercise.']));
     expect(nameField()).toHaveAttribute('aria-invalid', 'true');
+    expect(api.creates).toEqual([]);
+  });
+
+  it('switches to the tab that holds the first invalid field', async () => {
+    const api = serveExerciseDrawerApi();
+    const { user } = renderDrawer(null);
+
+    await user.type(await screen.findByRole('textbox', { name: /^Name/ }), 'Romanian deadlift');
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Category/ }), 'Strength');
+    await openTab(user, 'Media');
+    await user.click(saveButton());
+    await waitFor(() => expectTab('Body parts'));
+    expect(screen.getByRole('button', { name: 'Main muscles' })).toHaveAttribute('data-invalid', 'true');
+
+    await pick(user, 'Main muscles', ['Hamstrings']);
+    await user.click(screen.getByRole('tab', { name: 'Steps' }));
+    await user.click(screen.getByRole('button', { name: 'Add step' }));
+    await openTab(user, 'Details');
+    await user.click(saveButton());
+    await waitFor(() => expectTab('Steps'));
     expect(api.creates).toEqual([]);
   });
 
