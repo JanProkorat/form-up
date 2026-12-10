@@ -69,9 +69,9 @@ export default function WorkoutsPage() {
 
   const hasActiveFilter =
     filters.search !== '' ||
-    filters.bodyPart !== null ||
-    filters.format !== null ||
-    filters.equipment !== null ||
+    filters.bodyPart.length > 0 ||
+    filters.format.length > 0 ||
+    filters.equipment.length > 0 ||
     filters.tags.length > 0;
   const isPending = workoutsQuery.isPending;
   const isError = workoutsQuery.isError;

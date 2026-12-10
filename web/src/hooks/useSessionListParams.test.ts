@@ -18,20 +18,27 @@ describe('useSessionListParams', () => {
     expect(result.current.params.filters).toEqual({
       search: 'push',
       owner: SessionOwnerTab.Mine,
-      bodyPart: MuscleGroup.Chest,
-      format: null,
-      level: ExerciseDifficulty.Advanced,
-      time: 'from31to45',
+      bodyPart: [MuscleGroup.Chest],
+      format: [],
+      level: [ExerciseDifficulty.Advanced],
+      time: ['from31to45'],
       page: 3,
       pageSize: SESSIONS_PAGE_SIZE,
     });
   });
 
+  it('reads comma-joined lists and drops unknown items one by one', () => {
+    const { result } = setup('/sessions?body=Chest,Nope,Back,Chest&level=Beginner,Advanced');
+
+    expect(result.current.params.filters.bodyPart).toEqual([MuscleGroup.Chest, MuscleGroup.Back]);
+    expect(result.current.params.filters.level).toEqual([ExerciseDifficulty.Beginner, ExerciseDifficulty.Advanced]);
+  });
+
   it('drops the page when a filter or the tab changes, and clears every filter but the tab', () => {
     const { result } = setup('/sessions?tab=public&page=4&level=Beginner&time=over60');
 
-    act(() => result.current.params.setLevel(ExerciseDifficulty.Advanced));
-    expect(result.current.location.search).toBe('?tab=public&level=Advanced&time=over60');
+    act(() => result.current.params.setLevel([ExerciseDifficulty.Beginner, ExerciseDifficulty.Advanced]));
+    expect(result.current.location.search).toBe('?tab=public&level=Beginner%2CAdvanced&time=over60');
 
     act(() => result.current.params.setPage(2));
     expect(result.current.location.search).toContain('page=2');

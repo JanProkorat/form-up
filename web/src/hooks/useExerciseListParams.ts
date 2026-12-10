@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ExerciseCategory, ExerciseEquipment, ExerciseVisibility, MuscleGroup } from '@/api/generated';
 import { FoodSortDirection as SortDirection } from '@/api/food-types';
+import { parseEnumList, serializeList } from '@/lib/list-param-values';
 
 export const EXERCISES_PAGE_SIZE = 20;
 /** The backend rejects a search with more tag ids than this. */
@@ -22,10 +23,10 @@ const DEFAULT_SORT: ExerciseSortState = { sortBy: 'name', sortDir: SortDirection
 
 export interface ExerciseListFilters {
   search: string;
-  bodyPart: MuscleGroup | null;
-  equipment: ExerciseEquipment | null;
-  category: ExerciseCategory | null;
-  owner: ExerciseVisibility | null;
+  bodyPart: MuscleGroup[];
+  equipment: ExerciseEquipment[];
+  category: ExerciseCategory[];
+  owner: ExerciseVisibility[];
   tags: string[];
   sortBy: ExerciseSortField;
   sortDir: SortDirection;
@@ -37,10 +38,10 @@ export interface UseExerciseListParamsResult {
   filters: ExerciseListFilters;
   /** Sets the search text (replaces the history entry); resets the page to 1. */
   setSearch: (value: string) => void;
-  setBodyPart: (value: MuscleGroup | null) => void;
-  setEquipment: (value: ExerciseEquipment | null) => void;
-  setCategory: (value: ExerciseCategory | null) => void;
-  setOwner: (value: ExerciseVisibility | null) => void;
+  setBodyPart: (value: MuscleGroup[]) => void;
+  setEquipment: (value: ExerciseEquipment[]) => void;
+  setCategory: (value: ExerciseCategory[]) => void;
+  setOwner: (value: ExerciseVisibility[]) => void;
   /** Replaces the selected tag ids, capped at `MAX_TAG_FILTER`. */
   setTags: (tags: string[]) => void;
   /** Sorts by the column (ascending first, direction toggles on repeat clicks); resets the page to 1. */
@@ -48,11 +49,6 @@ export interface UseExerciseListParamsResult {
   setPage: (page: number) => void;
   /** Clears search and every filter; leaves the sort alone. */
   clearFilters: () => void;
-}
-
-function parseEnum<T extends string>(value: string | null, allowed: Record<string, T>): T | null {
-  const valid: readonly string[] = Object.values(allowed);
-  return value && valid.includes(value) ? (value as T) : null;
 }
 
 function parseTags(value: string | null): string[] {
@@ -113,10 +109,10 @@ export function useExerciseListParams(): UseExerciseListParamsResult {
     const sort = parseSort(searchParams.get('sort'));
     return {
       search: searchParams.get('q') ?? '',
-      bodyPart: parseEnum(searchParams.get('body'), MuscleGroup),
-      equipment: parseEnum(searchParams.get('equipment'), ExerciseEquipment),
-      category: parseEnum(searchParams.get('category'), ExerciseCategory),
-      owner: parseEnum(searchParams.get('owner'), ExerciseVisibility),
+      bodyPart: parseEnumList<MuscleGroup>(searchParams.get('body'), Object.values(MuscleGroup)),
+      equipment: parseEnumList<ExerciseEquipment>(searchParams.get('equipment'), Object.values(ExerciseEquipment)),
+      category: parseEnumList<ExerciseCategory>(searchParams.get('category'), Object.values(ExerciseCategory)),
+      owner: parseEnumList<ExerciseVisibility>(searchParams.get('owner'), Object.values(ExerciseVisibility)),
       tags: parseTags(searchParams.get('tags')),
       sortBy: sort.sortBy,
       sortDir: sort.sortDir,
@@ -146,10 +142,19 @@ export function useExerciseListParams(): UseExerciseListParamsResult {
   );
 
   const setSearch = useCallback((value: string) => update({ q: value || null, page: null }, { replace: true }), [update]);
-  const setBodyPart = useCallback((value: MuscleGroup | null) => update({ body: value, page: null }), [update]);
-  const setEquipment = useCallback((value: ExerciseEquipment | null) => update({ equipment: value, page: null }), [update]);
-  const setCategory = useCallback((value: ExerciseCategory | null) => update({ category: value, page: null }), [update]);
-  const setOwner = useCallback((value: ExerciseVisibility | null) => update({ owner: value, page: null }), [update]);
+  const setBodyPart = useCallback((value: MuscleGroup[]) => update({ body: serializeList(value), page: null }), [update]);
+  const setEquipment = useCallback(
+    (value: ExerciseEquipment[]) => update({ equipment: serializeList(value), page: null }),
+    [update],
+  );
+  const setCategory = useCallback(
+    (value: ExerciseCategory[]) => update({ category: serializeList(value), page: null }),
+    [update],
+  );
+  const setOwner = useCallback(
+    (value: ExerciseVisibility[]) => update({ owner: serializeList(value), page: null }),
+    [update],
+  );
 
   const setTags = useCallback(
     (tags: string[]) => {

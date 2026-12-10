@@ -86,10 +86,20 @@ describe('SessionsPage', () => {
     await screen.findByRole('link', { name: 'Full body C' });
     expect(lastList(api).searchParams.get('page')).toBe('2');
     await user.click(screen.getByRole('button', { name: 'Time' }));
-    await user.click(await screen.findByRole('radio', { name: '31–45 min' }));
+    await user.click(await screen.findByRole('checkbox', { name: '31–45 min' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Up to 30 min' }));
 
-    await waitFor(() => expect(lastList(api).searchParams.getAll('duration')).toEqual(['From31To45']));
+    await waitFor(() => expect(lastList(api).searchParams.getAll('duration')).toEqual(['From31To45', 'UpTo30']));
     expect(lastList(api).searchParams.get('page')).toBe('1');
+  });
+
+  it('reads a legacy single-value URL and drops unknown items one by one', async () => {
+    const api = serveSessionsApi();
+    renderWithProviders(<SessionsPage />, { ...trainer, initialEntries: ['/sessions?level=Beginner&body=Chest,Nope,Back'] });
+
+    await screen.findByRole('link', { name: 'Full body C' });
+    expect(lastList(api).searchParams.getAll('difficulty')).toEqual(['Beginner']);
+    expect(lastList(api).searchParams.getAll('bodyPart')).toEqual(['Back', 'Chest']);
   });
 
   it('deletes after confirming and sends the version as a query parameter', async () => {

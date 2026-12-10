@@ -9,9 +9,9 @@ import {
   type TrainingTagDto,
 } from '@/api/generated';
 import LibraryOwnerTabs from '@/components/library/LibraryOwnerTabs';
-import TrainingTagFilterPopover from '@/components/library/TrainingTagFilterPopover';
+import FilterDropdown from '@/components/library/FilterDropdown';
+import TrainingTagFilter from '@/components/library/TrainingTagFilter';
 import ViewModeToggle from '@/components/library/ViewModeToggle';
-import SingleSelectFilterPopover from '@/components/training/exercises/SingleSelectFilterPopover';
 import { FORMAT_NAME_KEYS, WORKOUT_FORMATS } from '@/components/training/workouts/workoutFormatModel';
 import { Input } from '@/components/ui/input';
 import type { ViewMode } from '@/hooks/useViewMode';
@@ -19,9 +19,9 @@ import type { WorkoutTabCounts } from '@/hooks/useWorkoutsQueries';
 
 export interface WorkoutFilterValues {
   owner: WorkoutOwnerTab;
-  bodyPart: MuscleGroup | null;
-  format: WorkoutFormat | null;
-  equipment: ExerciseEquipment | null;
+  bodyPart: MuscleGroup[];
+  format: WorkoutFormat[];
+  equipment: ExerciseEquipment[];
   tagIds: string[];
 }
 
@@ -31,9 +31,9 @@ interface Props {
   values: WorkoutFilterValues;
   counts: WorkoutTabCounts;
   onOwnerChange: (value: WorkoutOwnerTab) => void;
-  onBodyPartChange: (value: MuscleGroup | null) => void;
-  onFormatChange: (value: WorkoutFormat | null) => void;
-  onEquipmentChange: (value: ExerciseEquipment | null) => void;
+  onBodyPartChange: (value: MuscleGroup[]) => void;
+  onFormatChange: (value: WorkoutFormat[]) => void;
+  onEquipmentChange: (value: ExerciseEquipment[]) => void;
   onTagIdsChange: (tagIds: string[]) => void;
   tags: TrainingTagDto[];
   tagsPending: boolean;
@@ -96,25 +96,28 @@ export default function WorkoutFilterBar({
           aria-label={t('workoutsPage.searchPlaceholder')}
         />
       </div>
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('workoutsPage.filters.bodyPart')}
         options={bodyPartOptions}
         selected={values.bodyPart}
         onChange={onBodyPartChange}
       />
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('workoutsPage.filters.format')}
         options={formatOptions}
         selected={values.format}
         onChange={onFormatChange}
       />
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('workoutsPage.filters.equipment')}
         options={equipmentOptions}
         selected={values.equipment}
         onChange={onEquipmentChange}
       />
-      <TrainingTagFilterPopover
+      <TrainingTagFilter
         tags={tags}
         isPending={tagsPending}
         selectedTagIds={values.tagIds}

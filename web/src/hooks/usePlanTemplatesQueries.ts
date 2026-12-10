@@ -4,6 +4,7 @@ import {
   createPlanTemplate,
   deletePlanTemplate,
   getPlanTemplate,
+  NutritionTemplateUsage,
   searchPlanTemplates,
   updatePlanTemplate,
   type CreateNutritionPlanTemplateRequest,
@@ -20,27 +21,26 @@ function retryUnlessForbidden(failureCount: number, error: unknown): boolean {
 
 /** The plan-templates list, filtered and paginated per `filters`. */
 export function usePlanTemplates(filters: PlanTemplateListFilters, enabled: boolean) {
+  // Sorted copies, so picking the same values in a different order hits one cache entry.
+  const goal = [...filters.goal].sort();
+  const weekCount = [...filters.weekCount].sort((a, b) => a - b);
+  const mealsPerDay = [...filters.mealsPerDay].sort((a, b) => a - b);
+  const usage = filters.inUse
+    .map((value) => (value === 'yes' ? NutritionTemplateUsage.InUse : NutritionTemplateUsage.NotInUse))
+    .sort();
   return useQuery({
     queryKey: [
       'plan-templates',
       'list',
-      {
-        search: filters.search,
-        goal: filters.goal,
-        weekCount: filters.weekCount,
-        mealsPerDay: filters.mealsPerDay,
-        inUse: filters.inUse,
-        page: filters.page,
-        pageSize: filters.pageSize,
-      },
+      { search: filters.search, goal, weekCount, mealsPerDay, usage, page: filters.page, pageSize: filters.pageSize },
     ],
     queryFn: () =>
       searchPlanTemplates({
         search: filters.search || undefined,
-        goal: filters.goal ?? undefined,
-        weekCount: filters.weekCount ?? undefined,
-        mealsPerDay: filters.mealsPerDay ?? undefined,
-        inUse: filters.inUse ?? undefined,
+        goal,
+        weekCount,
+        mealsPerDay,
+        usage,
         page: filters.page,
         pageSize: filters.pageSize,
       }),
@@ -84,7 +84,7 @@ const MATCH_PAGE_SIZE = 100;
 export function useClientMatchedTemplates(goal: PrimaryGoal | undefined, enabled: boolean) {
   const goalQuery = useQuery({
     queryKey: ['plan-templates', 'client-match', 'goal', goal],
-    queryFn: () => searchPlanTemplates({ goal, page: 1, pageSize: MATCH_PAGE_SIZE }),
+    queryFn: () => searchPlanTemplates({ goal: goal === undefined ? [] : [goal], page: 1, pageSize: MATCH_PAGE_SIZE }),
     enabled: enabled && goal !== undefined,
     retry: retryUnlessForbidden,
   });

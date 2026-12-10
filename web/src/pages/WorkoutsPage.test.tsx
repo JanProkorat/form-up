@@ -95,11 +95,25 @@ describe('WorkoutsPage', () => {
 
     await screen.findByRole('link', { name: 'Upper push A' });
     await user.click(screen.getByRole('button', { name: 'Format' }));
-    await user.click(await screen.findByRole('radio', { name: 'AMRAP' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'AMRAP' }));
 
-    await waitFor(() => expect(lastList(api).searchParams.get('format')).toBe('AMRAP'));
+    await waitFor(() => expect(lastList(api).searchParams.getAll('format')).toEqual(['AMRAP']));
     expect(lastList(api).searchParams.get('page')).toBe('1');
     expect(screen.getByRole('button', { name: 'Format1' })).toBeInTheDocument();
+  });
+
+  it('sends several picked values of one filter as repeated parameters, and reads a legacy single value', async () => {
+    const api = serveWorkoutsApi();
+    const { user } = renderWithProviders(<WorkoutsPage />, { ...trainer, initialEntries: ['/workouts?body=Chest'] });
+
+    await screen.findByRole('link', { name: 'Upper push A' });
+    expect(lastList(api).searchParams.getAll('bodyPart')).toEqual(['Chest']);
+
+    await user.click(screen.getByRole('button', { name: 'Body part1' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Back' }));
+
+    await waitFor(() => expect(lastList(api).searchParams.getAll('bodyPart')).toEqual(['Back', 'Chest']));
+    expect(screen.getByRole('button', { name: 'Body part2' })).toBeInTheDocument();
   });
 
   it('moves to the next page', async () => {

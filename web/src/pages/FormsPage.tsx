@@ -8,7 +8,7 @@ import { useFormListParams } from '@/hooks/useFormListParams';
 import { useTrainerQuestionnaires } from '@/hooks/useQuestionnaireQueries';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import Pagination from '@/components/library/Pagination';
-import SingleOptionFilterPopover from '@/components/plan-templates/SingleOptionFilterPopover';
+import FilterDropdown from '@/components/library/FilterDropdown';
 import FormsTable from '@/components/forms/FormsTable';
 import CreateFormDialog from '@/components/forms/CreateFormDialog';
 import PaywallCard from '@/components/subscription/PaywallCard';
@@ -43,10 +43,13 @@ export default function FormsPage() {
     }
   });
 
-  const formsQuery = useTrainerQuestionnaires({ type: filters.type ?? undefined, search: filters.search });
+  // The endpoint takes one type at most, so the Type filter is applied here, on the unpaged list.
+  const formsQuery = useTrainerQuestionnaires({ search: filters.search });
 
   // Delete is a soft delete: the server still returns the row with isActive=false.
-  const activeForms = (formsQuery.data ?? []).filter((form) => form.isActive);
+  const activeForms = (formsQuery.data ?? []).filter(
+    (form) => form.isActive && (filters.type.length === 0 || filters.type.includes(form.type)),
+  );
   const totalCount = activeForms.length;
   const lastPage = Math.max(1, Math.ceil(totalCount / filters.pageSize));
   const page = Math.min(filters.page, lastPage);
@@ -55,7 +58,7 @@ export default function FormsPage() {
   // Unknown or failed plan lookups never lock the page; only a loaded plan without the feature does.
   const locked = !isEntitled('canSendQuestionnaires');
 
-  const hasActiveFilter = filters.search !== '' || filters.type !== null;
+  const hasActiveFilter = filters.search !== '' || filters.type.length > 0;
   const showEmptyState = !formsQuery.isPending && !formsQuery.isError && totalCount === 0 && !hasActiveFilter;
 
   return (
@@ -99,7 +102,7 @@ export default function FormsPage() {
           />
         </div>
         {!showEmptyState && (
-          <SingleOptionFilterPopover<QuestionnaireType>
+          <FilterDropdown<QuestionnaireType>
             label={t('forms.filters.type')}
             options={TYPE_VALUES.map((value) => ({ value, label: t(`forms.type.${value}`) }))}
             selected={filters.type}

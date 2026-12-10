@@ -19,10 +19,11 @@ import type {
 export interface ListSessionsParams {
   owner: SessionOwnerTab;
   search?: string;
-  difficulty?: ExerciseDifficulty;
-  bodyPart?: MuscleGroup;
-  format?: WorkoutFormat;
-  duration?: SessionDurationRange;
+  /** Any-of lists, sent as repeated parameters; an empty list is no filter. The tab counts follow the same lists. */
+  difficulty: ExerciseDifficulty[];
+  bodyPart: MuscleGroup[];
+  format: WorkoutFormat[];
+  duration: SessionDurationRange[];
   page: number;
   pageSize: number;
 }
@@ -41,10 +42,10 @@ export async function listSessions(params: ListSessionsParams): Promise<ListSess
   // Argument order follows the generated `searchSessionTemplatesEndpoint` signature (required params first).
   const response = await apiClient.searchSessionTemplatesEndpoint(
     params.owner,
-    params.difficulty === undefined ? [] : [params.difficulty],
-    params.bodyPart === undefined ? [] : [params.bodyPart],
-    params.format === undefined ? [] : [params.format],
-    params.duration === undefined ? [] : [params.duration],
+    params.difficulty,
+    params.bodyPart,
+    params.format,
+    params.duration,
     params.page,
     params.pageSize,
     params.search,

@@ -3,17 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
 import { ExerciseDifficulty, MuscleGroup, SessionOwnerTab, WorkoutFormat } from '@/api/generated';
 import LibraryOwnerTabs, { type LibraryOwnerTab } from '@/components/library/LibraryOwnerTabs';
-import SingleSelectFilterPopover from '@/components/training/exercises/SingleSelectFilterPopover';
+import FilterDropdown from '@/components/library/FilterDropdown';
 import { FORMAT_NAME_KEYS, WORKOUT_FORMATS } from '@/components/training/workouts/workoutFormatModel';
 import { Input } from '@/components/ui/input';
 import { SESSION_TIME_RANGES, type SessionTimeRange } from '@/hooks/useSessionListParams';
 
 export interface SessionFilterValues {
   owner: SessionOwnerTab;
-  bodyPart: MuscleGroup | null;
-  format: WorkoutFormat | null;
-  level: ExerciseDifficulty | null;
-  time: SessionTimeRange | null;
+  bodyPart: MuscleGroup[];
+  format: WorkoutFormat[];
+  level: ExerciseDifficulty[];
+  time: SessionTimeRange[];
 }
 
 export type SessionTabCounts = Record<SessionOwnerTab, number | undefined>;
@@ -24,10 +24,10 @@ interface Props {
   values: SessionFilterValues;
   counts: SessionTabCounts;
   onOwnerChange: (value: SessionOwnerTab) => void;
-  onBodyPartChange: (value: MuscleGroup | null) => void;
-  onFormatChange: (value: WorkoutFormat | null) => void;
-  onLevelChange: (value: ExerciseDifficulty | null) => void;
-  onTimeChange: (value: SessionTimeRange | null) => void;
+  onBodyPartChange: (value: MuscleGroup[]) => void;
+  onFormatChange: (value: WorkoutFormat[]) => void;
+  onLevelChange: (value: ExerciseDifficulty[]) => void;
+  onTimeChange: (value: SessionTimeRange[]) => void;
   /** Rendered at the end of the row, e.g. the New session button. */
   action?: ReactNode;
 }
@@ -80,25 +80,29 @@ export default function SessionFilterBar({
           aria-label={t('sessionsPage.searchPlaceholder')}
         />
       </div>
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('sessionsPage.filters.bodyPart')}
         options={bodyPartOptions}
         selected={values.bodyPart}
         onChange={onBodyPartChange}
       />
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('sessionsPage.filters.format')}
         options={formatOptions}
         selected={values.format}
         onChange={onFormatChange}
       />
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('sessionsPage.filters.level')}
         options={levelOptions}
         selected={values.level}
         onChange={onLevelChange}
       />
-      <SingleSelectFilterPopover
+      <FilterDropdown
+        tone="training"
         label={t('sessionsPage.filters.time')}
         options={timeOptions}
         selected={values.time}

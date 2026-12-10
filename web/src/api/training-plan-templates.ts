@@ -17,11 +17,12 @@ import api from '@/lib/api';
 
 export interface ListTrainingTemplatesParams {
   search?: string;
-  goal?: TrainingTemplateGoal;
-  difficulty?: ExerciseDifficulty;
-  length?: TrainingTemplateLengthRange;
-  daysPerWeek?: number;
-  usage?: TrainingTemplateUsage;
+  /** Any-of lists, sent as repeated parameters; an absent or empty list is no filter. */
+  goal?: TrainingTemplateGoal[];
+  difficulty?: ExerciseDifficulty[];
+  length?: TrainingTemplateLengthRange[];
+  daysPerWeek?: number[];
+  usage?: TrainingTemplateUsage[];
   page: number;
   pageSize: number;
 }
@@ -37,11 +38,11 @@ export interface ListTrainingTemplatesResult {
 export async function listTrainingTemplates(params: ListTrainingTemplatesParams): Promise<ListTrainingTemplatesResult> {
   // Argument order follows the generated `searchTrainingPlanTemplatesEndpoint` signature (required params first).
   const response = await apiClient.searchTrainingPlanTemplatesEndpoint(
-    params.goal === undefined ? [] : [params.goal],
-    params.difficulty === undefined ? [] : [params.difficulty],
-    params.length === undefined ? [] : [params.length],
-    params.daysPerWeek === undefined ? [] : [params.daysPerWeek],
-    params.usage === undefined ? [] : [params.usage],
+    params.goal ?? [],
+    params.difficulty ?? [],
+    params.length ?? [],
+    params.daysPerWeek ?? [],
+    params.usage ?? [],
     params.page,
     params.pageSize,
     params.search,

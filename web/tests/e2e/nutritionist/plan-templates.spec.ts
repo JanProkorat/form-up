@@ -261,7 +261,7 @@ test.describe('plan templates page', () => {
       await expect(page.getByRole('row').filter({ hasText: `QA Filter ${stamp}` })).toHaveCount(2);
 
       await page.getByRole('button', { name: 'Goal', exact: true }).click();
-      await page.getByRole('option', { name: 'Performance' }).click();
+      await page.getByRole('checkbox', { name: 'Performance' }).click();
       await expect(page).toHaveURL(/goal=Performance/);
       await expect(page.getByRole('row').filter({ hasText: `QA Filter ${stamp}` })).toHaveCount(1);
       await expect(page.getByRole('row').filter({ hasText: `QA Filter ${stamp} B` })).toHaveCount(1);

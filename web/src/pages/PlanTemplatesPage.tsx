@@ -15,12 +15,12 @@ import PageHeader from '@/components/library/PageHeader';
 import Pagination from '@/components/library/Pagination';
 import PlanTemplatesTable from '@/components/plan-templates/PlanTemplatesTable';
 import NewPlanTemplateSheet from '@/components/plan-templates/NewPlanTemplateSheet';
-import SingleOptionFilterPopover from '@/components/plan-templates/SingleOptionFilterPopover';
+import FilterDropdown from '@/components/library/FilterDropdown';
 import { GOAL_ORDER } from '@/components/plan-templates/plan-template-tree';
+import type { InUseValue } from '@/lib/list-param-values';
 
 const WEEK_FILTER_VALUES = [1, 2, 4, 6, 8, 12];
 const MEALS_FILTER_VALUES = [2, 3, 4, 5, 6];
-type InUseValue = 'yes' | 'no';
 
 /**
  * The Plan templates list — search, Goal / Length / Meals per day / In use
@@ -64,10 +64,10 @@ export default function PlanTemplatesPage() {
   const totalCount = templatesQuery.data?.totalCount ?? 0;
   const hasActiveFilter =
     filters.search !== '' ||
-    filters.goal !== null ||
-    filters.weekCount !== null ||
-    filters.mealsPerDay !== null ||
-    filters.inUse !== null;
+    filters.goal.length > 0 ||
+    filters.weekCount.length > 0 ||
+    filters.mealsPerDay.length > 0 ||
+    filters.inUse.length > 0;
   const showEmptyState =
     !templatesQuery.isPending && !templatesQuery.isError && totalCount === 0 && !hasActiveFilter;
 
@@ -127,13 +127,13 @@ export default function PlanTemplatesPage() {
         </div>
         {!showEmptyState && (
           <>
-            <SingleOptionFilterPopover
+            <FilterDropdown
               label={t('planTemplates.filters.goal')}
               options={GOAL_ORDER.map((value) => ({ value, label: t(`nutritionGoals.goal_${value}`) }))}
               selected={filters.goal}
               onChange={setGoal}
             />
-            <SingleOptionFilterPopover
+            <FilterDropdown
               label={t('planTemplates.filters.length')}
               options={WEEK_FILTER_VALUES.map((value) => ({
                 value,
@@ -142,20 +142,20 @@ export default function PlanTemplatesPage() {
               selected={filters.weekCount}
               onChange={setWeekCount}
             />
-            <SingleOptionFilterPopover
+            <FilterDropdown
               label={t('planTemplates.filters.mealsPerDay')}
               options={MEALS_FILTER_VALUES.map((value) => ({ value, label: String(value) }))}
               selected={filters.mealsPerDay}
               onChange={setMealsPerDay}
             />
-            <SingleOptionFilterPopover<InUseValue>
+            <FilterDropdown<InUseValue>
               label={t('planTemplates.filters.inUse')}
               options={[
                 { value: 'yes', label: t('planTemplates.filters.inUseYes') },
                 { value: 'no', label: t('planTemplates.filters.inUseNo') },
               ]}
-              selected={filters.inUse === null ? null : filters.inUse ? 'yes' : 'no'}
-              onChange={(value) => setInUse(value === null ? null : value === 'yes')}
+              selected={filters.inUse}
+              onChange={setInUse}
             />
           </>
         )}

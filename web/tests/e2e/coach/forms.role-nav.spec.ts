@@ -58,7 +58,7 @@ trainerTest.describe('trainer forms', () => {
     await expect(checkInRow).toBeVisible();
 
     await page.getByRole('button', { name: 'Type' }).click();
-    await page.getByRole('option', { name: 'Check-in' }).click();
+    await page.getByRole('checkbox', { name: 'Check-in' }).click();
     await expect(page).toHaveURL(/type=CheckIn/);
     await expect(onboardingRow).toHaveCount(0);
     await expect(checkInRow).toBeVisible();

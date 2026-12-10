@@ -28,7 +28,7 @@ public class SearchTemplatesEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Search nutrition plan templates";
-            s.Description = "Returns the caller's own templates at any visibility plus every Public template, filtered by goal/dietary style/week count/meals per day/in use. In-use counts only the caller's own Active plans.";
+            s.Description = "Returns the caller's own templates at any visibility plus every Public template, filtered by goals/dietary style/week counts/meals per day/usage (each list matches any value; filters combine with AND). In-use counts only the caller's own Active plans.";
         });
     }
 
@@ -53,40 +53,39 @@ public class SearchTemplatesEndpoint(IMongoContext mongo)
         }
 
         var filterBuilder = Builders<NutritionPlanTemplate>.Filter;
-        FilterDefinition<NutritionPlanTemplate>? extraFilter = null;
+        var extraFilter = FilterDefinition<NutritionPlanTemplate>.Empty;
 
-        if (req.Goal.HasValue)
+        if (req.Goals.Count > 0)
         {
-            extraFilter = filterBuilder.Eq(t => t.Goal, req.Goal.Value);
+            extraFilter &= filterBuilder.In(t => t.Goal, req.Goals.Select(goal => (PrimaryGoal?)goal));
         }
 
         if (req.DietaryStyle.HasValue)
         {
-            var dietaryStyleFilter = filterBuilder.Eq(t => t.DietaryStyle, req.DietaryStyle.Value);
-            extraFilter = extraFilter is null ? dietaryStyleFilter : extraFilter & dietaryStyleFilter;
+            extraFilter &= filterBuilder.Eq(t => t.DietaryStyle, req.DietaryStyle.Value);
         }
 
-        if (req.WeekCount.HasValue)
+        if (req.WeekCounts.Count > 0)
         {
-            var weekCountFilter = filterBuilder.Eq(t => t.WeekCount, req.WeekCount.Value);
-            extraFilter = extraFilter is null ? weekCountFilter : extraFilter & weekCountFilter;
+            extraFilter &= filterBuilder.In(t => t.WeekCount, req.WeekCounts);
         }
 
-        if (req.MealsPerDay.HasValue)
+        if (req.MealsPerDay.Count > 0)
         {
-            var mealsPerDayFilter = filterBuilder.Eq(t => t.MealsPerDay, req.MealsPerDay.Value);
-            extraFilter = extraFilter is null ? mealsPerDayFilter : extraFilter & mealsPerDayFilter;
+            extraFilter &= filterBuilder.In(t => t.MealsPerDay, req.MealsPerDay.Select(meals => (int?)meals));
         }
 
         var usageByTemplate = await NutritionPlanTemplateUsage.LoadCallerUsageAsync(mongo, callerId, null, ct);
 
-        if (req.InUse.HasValue)
+        // Both values together keep everything, so only a single distinct value narrows.
+        var usages = req.Usages.Distinct().ToList();
+
+        if (usages.Count == 1)
         {
             var usedTemplateIds = usageByTemplate.Keys.ToList();
-            var inUseFilter = req.InUse.Value
+            extraFilter &= usages[0] == NutritionTemplateUsage.InUse
                 ? filterBuilder.In(t => t.ExternalId, usedTemplateIds)
                 : filterBuilder.Nin(t => t.ExternalId, usedTemplateIds);
-            extraFilter = extraFilter is null ? inUseFilter : extraFilter & inUseFilter;
         }
 
         var (templates, totalCount) = await this.SearchAsync(

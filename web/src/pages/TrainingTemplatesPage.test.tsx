@@ -81,32 +81,49 @@ describe('TrainingTemplatesPage', () => {
     expect(lastList(api).searchParams.get('page')).toBe('2');
 
     await user.click(screen.getByRole('button', { name: 'Length' }));
-    await user.click(await screen.findByRole('radio', { name: '5–8 weeks' }));
+    await user.click(await screen.findByRole('checkbox', { name: '5–8 weeks' }));
     await waitFor(() => expect(lastList(api).searchParams.getAll('length')).toEqual(['From5To8']));
     expect(lastList(api).searchParams.get('page')).toBe('1');
+    await user.keyboard('{Escape}');
 
     await user.click(screen.getByRole('button', { name: 'Goal' }));
-    await user.click(await screen.findByRole('radio', { name: 'Performance' }));
-    await waitFor(() => expect(lastList(api).searchParams.get('goal')).toBe('Performance'));
+    await user.click(await screen.findByRole('checkbox', { name: 'Performance' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Mobility' }));
+    await waitFor(() => expect(lastList(api).searchParams.getAll('goal')).toEqual(['Mobility', 'Performance']));
+    await user.keyboard('{Escape}');
 
     await user.click(screen.getByRole('button', { name: 'Days per week' }));
-    await user.click(await screen.findByRole('radio', { name: '3 days' }));
-    await waitFor(() => expect(lastList(api).searchParams.get('daysPerWeek')).toBe('3'));
+    await user.click(await screen.findByRole('checkbox', { name: '3 days' }));
+    await waitFor(() => expect(lastList(api).searchParams.getAll('daysPerWeek')).toEqual(['3']));
+    await user.keyboard('{Escape}');
 
     await user.click(screen.getByRole('button', { name: 'In use' }));
-    await user.click(await screen.findByRole('radio', { name: 'Not in use' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Not in use' }));
     await waitFor(() => expect(lastList(api).searchParams.getAll('usage')).toEqual(['NotInUse']));
   });
 
-  it('offers the ten training goals and sends a goal from the URL as the search parameter', async () => {
+  it('offers the ten training goals and sends goals from the URL as repeated search parameters', async () => {
     const api = serveTrainingTemplatesApi();
-    const { user } = renderWithProviders(<TrainingTemplatesPage />, { ...trainer, initialEntries: ['/training-templates?goal=Mobility'] });
+    const { user } = renderWithProviders(<TrainingTemplatesPage />, {
+      ...trainer,
+      initialEntries: ['/training-templates?goal=Mobility,Nope,Health&days=2,9,4'],
+    });
 
     await rowOf('Strength base — 8 weeks');
-    expect(lastList(api).searchParams.get('goal')).toBe('Mobility');
+    expect(lastList(api).searchParams.getAll('goal')).toEqual(['Health', 'Mobility']);
+    expect(lastList(api).searchParams.getAll('daysPerWeek')).toEqual(['2', '4']);
 
     await user.click(screen.getByRole('button', { name: /^Goal/ }));
-    expect(await screen.findAllByRole('radio', { name: /^(Lose fat|Gain muscle|Maintain|Performance|Recomposition|Fitness|Health|Strength|Endurance|Mobility)$/ })).toHaveLength(10);
+    expect(await screen.findAllByRole('checkbox', { name: /^(Lose fat|Gain muscle|Maintain|Performance|Recomposition|Fitness|Health|Strength|Endurance|Mobility)$/ })).toHaveLength(10);
+  });
+
+  it('reads a legacy single-value URL as a one-item list', async () => {
+    const api = serveTrainingTemplatesApi();
+    renderWithProviders(<TrainingTemplatesPage />, { ...trainer, initialEntries: ['/training-templates?inUse=yes&days=3'] });
+
+    await rowOf('Strength base — 8 weeks');
+    expect(lastList(api).searchParams.getAll('usage')).toEqual(['InUse']);
+    expect(lastList(api).searchParams.getAll('daysPerWeek')).toEqual(['3']);
   });
 
   it('deletes an own template after confirming', async () => {

@@ -11827,18 +11827,38 @@ export class ApiClient {
 
     /**
      * Search nutrition plan templates
+     * @param goal Optional filter by primary fitness goal: matches ANY of these. Bound from the repeated
+    goal query param. Empty applies no filter.
+     * @param weekCount Optional filter by exact week count: matches ANY of these. Bound from the repeated
+    weekCount query param. Empty applies no filter.
+     * @param mealsPerDay Optional filter by exact meals-per-day (most common meal count over non-empty days): matches
+    ANY of these. Bound from the repeated mealsPerDay query param. Empty applies no filter.
+     * @param usage Optional usage filter: InUse keeps templates the caller has an Active plan on, NotInUse keeps
+    the rest; both together (or none) apply no filter. Bound from the repeated usage query param.
      * @param page Page number (1-based).
      * @param pageSize Number of items per page.
      * @param search (optional) Optional case-insensitive substring match against the template name.
-     * @param goal (optional) Optional filter by primary fitness goal.
      * @param dietaryStyle (optional) Optional filter by dietary style.
-     * @param weekCount (optional) Optional filter by exact week count.
-     * @param mealsPerDay (optional) Optional filter by exact meals-per-day (most common meal count over non-empty days).
-     * @param inUse (optional) Optional filter on whether the caller has at least one Active plan instantiated from the template.
      * @return Success
      */
-    searchTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, goal?: PrimaryGoal | null | undefined, dietaryStyle?: DietaryStyle | null | undefined, weekCount?: number | null | undefined, mealsPerDay?: number | null | undefined, inUse?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchNutritionPlanTemplatesResponse> {
+    searchTemplatesEndpoint(goal: PrimaryGoal[], weekCount: number[], mealsPerDay: number[], usage: NutritionTemplateUsage[], page: number, pageSize: number, search?: string | null | undefined, dietaryStyle?: DietaryStyle | null | undefined, signal?: AbortSignal): Promise<SearchNutritionPlanTemplatesResponse> {
         let url_ = this.baseUrl + "/nutrition/plan-templates?";
+        if (goal === undefined || goal === null)
+            throw new globalThis.Error("The parameter 'goal' must be defined and cannot be null.");
+        else
+            goal && goal.forEach(item => { url_ += "goal=" + encodeURIComponent("" + item) + "&"; });
+        if (weekCount === undefined || weekCount === null)
+            throw new globalThis.Error("The parameter 'weekCount' must be defined and cannot be null.");
+        else
+            weekCount && weekCount.forEach(item => { url_ += "weekCount=" + encodeURIComponent("" + item) + "&"; });
+        if (mealsPerDay === undefined || mealsPerDay === null)
+            throw new globalThis.Error("The parameter 'mealsPerDay' must be defined and cannot be null.");
+        else
+            mealsPerDay && mealsPerDay.forEach(item => { url_ += "mealsPerDay=" + encodeURIComponent("" + item) + "&"; });
+        if (usage === undefined || usage === null)
+            throw new globalThis.Error("The parameter 'usage' must be defined and cannot be null.");
+        else
+            usage && usage.forEach(item => { url_ += "usage=" + encodeURIComponent("" + item) + "&"; });
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -11849,16 +11869,8 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (search !== undefined && search !== null)
             url_ += "search=" + encodeURIComponent("" + search) + "&";
-        if (goal !== undefined && goal !== null)
-            url_ += "goal=" + encodeURIComponent("" + goal) + "&";
         if (dietaryStyle !== undefined && dietaryStyle !== null)
             url_ += "dietaryStyle=" + encodeURIComponent("" + dietaryStyle) + "&";
-        if (weekCount !== undefined && weekCount !== null)
-            url_ += "weekCount=" + encodeURIComponent("" + weekCount) + "&";
-        if (mealsPerDay !== undefined && mealsPerDay !== null)
-            url_ += "mealsPerDay=" + encodeURIComponent("" + mealsPerDay) + "&";
-        if (inUse !== undefined && inUse !== null)
-            url_ += "inUse=" + encodeURIComponent("" + inUse) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -32754,6 +32766,12 @@ nutritionists' usage is never counted. */
 
 /** Request to search nutrition plan templates with optional filters and pagination. */
 export interface SearchNutritionPlanTemplatesRequest {
+}
+
+/** Whether a nutrition plan template is in use, for the plan template library's Usage filter. */
+export enum NutritionTemplateUsage {
+    InUse = "InUse",
+    NotInUse = "NotInUse",
 }
 
 /** Response describing the new client plan created by instantiating a template. */

@@ -6,7 +6,8 @@
       "nameLabel": "Name",
       "namePlaceholder": "Tag-Namen eingeben",
       "submit": "Tag erstellen",
-      "nameRequired": "Der Tag-Name ist erforderlich."
+      "nameRequired": "Der Tag-Name ist erforderlich.",
+      "failed": "Der Tag konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
     }
   },
   "common": {
