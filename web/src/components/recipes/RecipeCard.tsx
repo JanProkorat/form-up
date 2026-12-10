@@ -3,6 +3,7 @@ import { Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { RecipeSummaryDto } from '@/api/recipe-types';
 import { CardLibraryPill, CardNutritionLine } from '@/components/library/CardParts';
+import ListChip from '@/components/library/ListChip';
 import MacroBar from '@/components/library/MacroBar';
 import Thumbnail from '@/components/library/Thumbnail';
 import TagPill from '@/components/tags/TagPill';
@@ -68,9 +69,7 @@ export default function RecipeCard({ recipe, onClick, onViewPicture }: Props) {
         <MacroBar protein={macros.protein} carbs={macros.carbs} fat={macros.fat} />
         <div className="flex flex-wrap items-center gap-1">
           {mealTypes.map((mealType) => (
-            <Badge key={mealType} variant="outline" className="px-2.5 py-1 text-meta font-semibold">
-              {t(`recipes.mealType.${mealType}`)}
-            </Badge>
+            <ListChip key={mealType}>{t(`recipes.mealType.${mealType}`)}</ListChip>
           ))}
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-line pt-2">

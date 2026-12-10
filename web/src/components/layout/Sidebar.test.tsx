@@ -19,7 +19,7 @@ function navLinkNames(): string[] {
 }
 
 describe('Sidebar entries per role', () => {
-  it("groups a nutritionist's entries as daily work, Library and Business, in order", async () => {
+  it("groups a nutritionist's entries as Clients, Nutrition and Business, in order", async () => {
     serveCoachShell(['Nutritionist']);
     const { container } = renderWithProviders(<Sidebar />, { auth: { roles: ['Nutritionist'] } });
 
@@ -31,13 +31,14 @@ describe('Sidebar entries per role', () => {
       'Inbox',
       'Check-ins',
       'Forms',
-      'Recipes',
       'Ingredients',
-      'Plan templates',
+      'Recipes',
+      'Meal plan templates',
       'Packages',
       'Automations',
     ]);
-    expect(screen.getByText('Library')).toBeInTheDocument();
+    expect(screen.getByText('Nutrition')).toBeInTheDocument();
+    expect(screen.queryByText('Training')).not.toBeInTheDocument();
     expect(screen.getByText('Business')).toBeInTheDocument();
     expect(container.querySelector('svg.lucide-chevron-down')).toBeNull();
   });
@@ -56,12 +57,12 @@ describe('Sidebar entries per role', () => {
 
     const names = navLinkNames();
     expect(names).toEqual(expect.arrayContaining(['Recipes', 'Ingredients', ...ADMIN_ENTRIES]));
-    for (const hidden of [...COACH_ONLY_ENTRIES, 'Plan templates', 'Exercises']) {
+    for (const hidden of [...COACH_ONLY_ENTRIES, 'Meal plan templates', 'Exercises']) {
       expect(names).not.toContain(hidden);
     }
     // Only the admin Overview: the coach Overview is a coach entry.
     expect(names.filter((name) => name === 'Overview')).toHaveLength(1);
-    expect(screen.getByText('Library')).toBeInTheDocument();
+    expect(screen.getByText('Nutrition')).toBeInTheDocument();
     expect(screen.queryByText('Business')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
     // Nothing is fetched: an unregistered request would also fail the test as unhandled.
@@ -69,15 +70,17 @@ describe('Sidebar entries per role', () => {
     recorder.stop();
   });
 
-  it('shows a trainer only Forms under Library and no nutrition or Admin entries', async () => {
+  it('shows a trainer a Training section and no nutrition or Admin entries', async () => {
     serveCoachShell(['Trainer']);
     renderWithProviders(<Sidebar />, { auth: { roles: ['Trainer'] } });
 
-    expect(await screen.findByRole('link', { name: 'Clients' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Exercises' })).toBeInTheDocument();
     const names = navLinkNames();
     expect(names).toEqual(expect.arrayContaining(COACH_ONLY_ENTRIES));
     expect(names[0]).toBe('Overview');
-    for (const hidden of ['Recipes', 'Ingredients', 'Plan templates', ...ADMIN_ONLY_ENTRIES]) {
+    expect(screen.getByText('Training')).toBeInTheDocument();
+    expect(screen.queryByText('Nutrition')).not.toBeInTheDocument();
+    for (const hidden of ['Recipes', 'Ingredients', 'Meal plan templates', ...ADMIN_ONLY_ENTRIES]) {
       expect(names).not.toContain(hidden);
     }
   });
@@ -97,13 +100,13 @@ describe('Sidebar entries per role', () => {
     expect(navLinkNames()).not.toContain('Training templates');
   });
 
-  it('shows a nutritionist the coach entries and all four Library entries', async () => {
+  it('shows a nutritionist the coach entries and all three Nutrition entries', async () => {
     serveCoachShell(['Nutritionist']);
     renderWithProviders(<Sidebar />, { auth: { roles: ['Nutritionist'] } });
 
     expect(await screen.findByRole('link', { name: 'Recipes' })).toBeInTheDocument();
     const names = navLinkNames();
-    expect(names).toEqual(expect.arrayContaining([...COACH_ONLY_ENTRIES, 'Recipes', 'Ingredients', 'Plan templates']));
+    expect(names).toEqual(expect.arrayContaining([...COACH_ONLY_ENTRIES, 'Recipes', 'Ingredients', 'Meal plan templates']));
     for (const hidden of ADMIN_ONLY_ENTRIES) {
       expect(names).not.toContain(hidden);
     }
@@ -115,8 +118,44 @@ describe('Sidebar entries per role', () => {
 
     expect(await screen.findByRole('link', { name: 'Plans' })).toBeInTheDocument();
     expect(navLinkNames()).toEqual(
-      expect.arrayContaining([...COACH_ONLY_ENTRIES, 'Recipes', 'Ingredients', 'Plan templates', ...ADMIN_ENTRIES]),
+      expect.arrayContaining([...COACH_ONLY_ENTRIES, 'Recipes', 'Ingredients', 'Meal plan templates', ...ADMIN_ENTRIES]),
     );
+  });
+});
+
+describe('Sidebar sections', () => {
+  const DIVIDER = 'div[aria-hidden="true"].border-t';
+
+  it('shows a dual-role coach Clients, Nutrition and Training sections, with Forms under Clients', async () => {
+    serveCoachShell(['Trainer', 'Nutritionist']);
+    renderWithProviders(<Sidebar />, { auth: { roles: ['Trainer', 'Nutritionist'] } });
+
+    expect(await screen.findByRole('link', { name: 'Recipes' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Exercises' })).toBeInTheDocument();
+    const names = navLinkNames();
+    expect(names.slice(0, 5)).toEqual(['Overview', 'Clients', 'Inbox', 'Check-ins', 'Forms']);
+    expect(names.indexOf('Ingredients')).toBeGreaterThan(names.indexOf('Forms'));
+    expect(names.indexOf('Exercises')).toBeGreaterThan(names.indexOf('Meal plan templates'));
+    // "Clients" also names a link, so the headers are matched as plain text outside links.
+    for (const header of ['Nutrition', 'Training', 'Business']) {
+      expect(screen.getByText(header)).toBeInTheDocument();
+    }
+    expect(screen.getAllByText('Clients').some((el) => el.closest('a') === null)).toBe(true);
+    expect(screen.queryByText('Library')).not.toBeInTheDocument();
+  });
+
+  it('renders dividers between groups in the collapsed rail only', async () => {
+    serveCoachShell(['Trainer', 'Nutritionist']);
+    const collapsed = renderWithProviders(<Sidebar collapsed />, { auth: { roles: ['Trainer', 'Nutritionist'] } });
+
+    expect(await screen.findByRole('link', { name: 'Recipes' })).toBeInTheDocument();
+    // Four groups (Clients, Nutrition, Training, Business) have three rules between them.
+    expect(collapsed.container.querySelectorAll(DIVIDER)).toHaveLength(3);
+    collapsed.unmount();
+
+    const expanded = renderWithProviders(<Sidebar />, { auth: { roles: ['Trainer', 'Nutritionist'] } });
+    expect(await screen.findByRole('link', { name: 'Recipes' })).toBeInTheDocument();
+    expect(expanded.container.querySelectorAll(DIVIDER)).toHaveLength(0);
   });
 });
 

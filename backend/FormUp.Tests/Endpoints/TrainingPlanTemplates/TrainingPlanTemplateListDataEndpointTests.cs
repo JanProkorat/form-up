@@ -326,7 +326,7 @@ public class TrainingPlanTemplateListDataEndpointTests(FitnessApiFactory factory
     // ── search filters ───────────────────────────────────────────────────────
 
     [Fact]
-    public async Task Search_DaysPerWeekFilter_ReturnsOnlyMatchingTemplates()
+    public async Task Search_DaysPerWeekFilter_MatchesAnyOfTheValues()
     {
         var (trainer, trainerId) = await RegisterTrainerAsync("filter-days");
         var prefix = Prefix();
@@ -334,21 +334,26 @@ public class TrainingPlanTemplateListDataEndpointTests(FitnessApiFactory factory
             .WithOwnerId(trainerId).WithName($"{prefix}-2").WithTrainingDays(1, 4).Build();
         var threeDays = new TrainingPlanTemplateBuilder()
             .WithOwnerId(trainerId).WithName($"{prefix}-3").WithTrainingDays(1, 3, 5).Build();
+        var fourDays = new TrainingPlanTemplateBuilder()
+            .WithOwnerId(trainerId).WithName($"{prefix}-4").WithTrainingDays(1, 2, 3, 5).Build();
         await SeedTemplateAsync(twoDays);
         await SeedTemplateAsync(threeDays);
+        await SeedTemplateAsync(fourDays);
 
-        var templates = await SearchAsync(trainer, prefix, "&daysPerWeek=3");
-
-        templates.Select(t => t.TemplateId).Should().Equal(threeDays.ExternalId);
+        (await SearchAsync(trainer, prefix, "&daysPerWeek=3")).Select(t => t.TemplateId)
+            .Should().Equal(threeDays.ExternalId);
+        (await SearchAsync(trainer, prefix, "&daysPerWeek=2&daysPerWeek=4")).Select(t => t.TemplateId)
+            .Should().BeEquivalentTo([twoDays.ExternalId, fourDays.ExternalId]);
+        (await SearchAsync(trainer, prefix)).Should().HaveCount(3);
     }
 
     [Fact]
-    public async Task Search_WeekRangeFilters_BoundBothEndsInclusive()
+    public async Task Search_LengthBuckets_MatchBoundsAndNonContiguousBucketsSkipTheGap()
     {
         var (trainer, trainerId) = await RegisterTrainerAsync("filter-weeks");
         var prefix = Prefix();
         var ids = new Dictionary<int, Guid>();
-        foreach (var weeks in new[] { 2, 4, 8 })
+        foreach (var weeks in new[] { 4, 5, 8, 9, 12, 13 })
         {
             var template = new TrainingPlanTemplateBuilder()
                 .WithOwnerId(trainerId).WithName($"{prefix}-{weeks}").WithWeekCount(weeks).Build();
@@ -356,17 +361,20 @@ public class TrainingPlanTemplateListDataEndpointTests(FitnessApiFactory factory
             ids[weeks] = template.ExternalId;
         }
 
-        var minOnly = await SearchAsync(trainer, prefix, "&minWeeks=4");
-        var maxOnly = await SearchAsync(trainer, prefix, "&maxWeeks=4");
-        var both = await SearchAsync(trainer, prefix, "&minWeeks=3&maxWeeks=5");
+        async Task<List<Guid>> LengthsAsync(string query) =>
+            (await SearchAsync(trainer, prefix, query)).Select(t => t.TemplateId).ToList();
 
-        minOnly.Select(t => t.TemplateId).Should().BeEquivalentTo([ids[4], ids[8]]);
-        maxOnly.Select(t => t.TemplateId).Should().BeEquivalentTo([ids[2], ids[4]]);
-        both.Select(t => t.TemplateId).Should().Equal(ids[4]);
+        (await LengthsAsync("&length=UpTo4")).Should().BeEquivalentTo([ids[4]]);
+        (await LengthsAsync("&length=From5To8")).Should().BeEquivalentTo([ids[5], ids[8]]);
+        (await LengthsAsync("&length=From9To12")).Should().BeEquivalentTo([ids[9], ids[12]]);
+        (await LengthsAsync("&length=Over12")).Should().BeEquivalentTo([ids[13]]);
+
+        // Two buckets with a gap: the 8-week template in between stays out.
+        (await LengthsAsync("&length=UpTo4&length=Over12")).Should().BeEquivalentTo([ids[4], ids[13]]);
     }
 
     [Fact]
-    public async Task Search_InUseFilter_SplitsUsedFromUnusedTemplates()
+    public async Task Search_UsageFilter_SplitsUsedFromUnusedAndBothValuesKeepEverything()
     {
         var (trainer, trainerId) = await RegisterTrainerAsync("filter-inuse");
         var prefix = Prefix();
@@ -379,20 +387,52 @@ public class TrainingPlanTemplateListDataEndpointTests(FitnessApiFactory factory
         await SeedPlanAsync(trainerId, Guid.NewGuid(), used.ExternalId, TrainingPlanStatus.Active);
         await SeedPlanAsync(trainerId, Guid.NewGuid(), endedOnly.ExternalId, TrainingPlanStatus.Completed);
 
-        var inUse = await SearchAsync(trainer, prefix, "&inUse=true");
-        var notInUse = await SearchAsync(trainer, prefix, "&inUse=false");
+        var inUse = await SearchAsync(trainer, prefix, "&usage=InUse");
+        var notInUse = await SearchAsync(trainer, prefix, "&usage=NotInUse");
+        var both = await SearchAsync(trainer, prefix, "&usage=InUse&usage=NotInUse");
 
         inUse.Select(t => t.TemplateId).Should().Equal(used.ExternalId);
         notInUse.Select(t => t.TemplateId).Should().BeEquivalentTo([unused.ExternalId, endedOnly.ExternalId]);
+        both.Select(t => t.TemplateId).Should().BeEquivalentTo([used.ExternalId, unused.ExternalId, endedOnly.ExternalId]);
     }
 
     [Fact]
-    public async Task Search_InvalidFilter_Returns400()
+    public async Task Search_GoalAndDifficultyLists_OrWithinAFilterAndAcrossFilters()
+    {
+        var (trainer, trainerId) = await RegisterTrainerAsync("filter-goal");
+        var prefix = Prefix();
+        var loseFatBeginner = new TrainingPlanTemplateBuilder().WithOwnerId(trainerId).WithName($"{prefix}-a")
+            .WithGoal(TrainingTemplateGoal.LoseFat).WithDifficulty(ExerciseDifficulty.Beginner).Build();
+        var gainMuscleAdvanced = new TrainingPlanTemplateBuilder().WithOwnerId(trainerId).WithName($"{prefix}-b")
+            .WithGoal(TrainingTemplateGoal.GainMuscle).WithDifficulty(ExerciseDifficulty.Advanced).Build();
+        var strengthBeginner = new TrainingPlanTemplateBuilder().WithOwnerId(trainerId).WithName($"{prefix}-c")
+            .WithGoal(TrainingTemplateGoal.Strength).WithDifficulty(ExerciseDifficulty.Beginner).Build();
+        await SeedTemplateAsync(loseFatBeginner);
+        await SeedTemplateAsync(gainMuscleAdvanced);
+        await SeedTemplateAsync(strengthBeginner);
+
+        (await SearchAsync(trainer, prefix, "&goal=LoseFat&goal=GainMuscle")).Select(t => t.TemplateId)
+            .Should().BeEquivalentTo([loseFatBeginner.ExternalId, gainMuscleAdvanced.ExternalId]);
+        (await SearchAsync(trainer, prefix, "&difficulty=Beginner")).Select(t => t.TemplateId)
+            .Should().BeEquivalentTo([loseFatBeginner.ExternalId, strengthBeginner.ExternalId]);
+        (await SearchAsync(trainer, prefix, "&goal=LoseFat&goal=GainMuscle&difficulty=Beginner")).Select(t => t.TemplateId)
+            .Should().Equal(loseFatBeginner.ExternalId);
+    }
+
+    [Theory]
+    [InlineData("length=Huge")]
+    [InlineData("goal=Nope")]
+    [InlineData("daysPerWeek=0")]
+    [InlineData("daysPerWeek=8")]
+    [InlineData("length=UpTo4&length=From5To8&length=From9To12&length=Over12&length=UpTo4")]
+    [InlineData("usage=Nope")]
+    [InlineData("usage=InUse&usage=NotInUse&usage=InUse")]
+    public async Task Search_InvalidFilter_Returns400(string query)
     {
         var (trainer, _) = await RegisterTrainerAsync("filter-invalid");
 
         var response = await trainer.GetAsync(
-            "/training/plan-templates?minWeeks=6&maxWeeks=4", TestContext.Current.CancellationToken);
+            $"/training/plan-templates?{query}", TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }

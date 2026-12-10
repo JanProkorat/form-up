@@ -72,12 +72,13 @@ test.describe('app shell responsive behaviour', () => {
         await expect(page.getByRole('heading', { name: heading })).toBeVisible();
 
         const nav = page.getByRole('navigation');
-        await expect(nav.getByText('Clients', { exact: true })).toBeVisible();
+        await expect(nav.getByRole('link', { name: 'Clients', exact: true })).toBeVisible();
         await expect(nav.getByText('Inbox', { exact: true })).toBeVisible();
         // The nutrition library items belong to the Nutritionist role (#1325).
         await expect(nav.getByText('Recipes', { exact: true })).toHaveCount(0);
         await expect(nav.getByText('Ingredients', { exact: true })).toHaveCount(0);
-        await expect(nav.getByText('Plan templates', { exact: true })).toHaveCount(0);
+        await expect(nav.getByText('Meal plan templates', { exact: true })).toHaveCount(0);
+        await expect(nav.getByText('Nutrition', { exact: true })).toHaveCount(0);
       });
     }
   });
@@ -146,11 +147,12 @@ test.describe('app shell responsive behaviour', () => {
 
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByText('Clients', { exact: true })).toBeVisible();
+      await expect(dialog.getByRole('link', { name: 'Clients', exact: true })).toBeVisible();
       await expect(dialog.getByText('Inbox', { exact: true })).toBeVisible();
       await expect(dialog.getByText('Recipes', { exact: true })).toHaveCount(0);
       await expect(dialog.getByText('Ingredients', { exact: true })).toHaveCount(0);
-      await expect(dialog.getByText('Plan templates', { exact: true })).toHaveCount(0);
+      await expect(dialog.getByText('Meal plan templates', { exact: true })).toHaveCount(0);
+      await expect(dialog.getByText('Nutrition', { exact: true })).toHaveCount(0);
       await expect(dialog.getByRole('button', { name: 'Notifications' })).toBeVisible();
       // The drawer is always full width: no collapse toggle.
       await expect(dialog.getByRole('button', { name: 'Collapse navigation' })).toHaveCount(0);

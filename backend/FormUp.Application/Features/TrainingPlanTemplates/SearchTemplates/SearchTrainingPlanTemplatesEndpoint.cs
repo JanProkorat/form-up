@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FastEndpoints;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.TrainingPlanTemplates.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
@@ -26,7 +27,7 @@ public class SearchTrainingPlanTemplatesEndpoint(IMongoContext mongo)
         Summary(s =>
         {
             s.Summary = "Search training plan templates";
-            s.Description = "Returns the caller's own templates at any visibility plus every Public template, filtered by goal/difficulty/week count/week range/days per week/in use. In-use counts only the caller's own Draft or Active plans.";
+            s.Description = "Returns the caller's own templates at any visibility plus every Public template, filtered by goals, difficulties, length buckets, days per week and usage; each filter takes repeated values, OR-ed within a filter. In-use counts only the caller's own Draft or Active plans.";
             s.Response<SearchTrainingPlanTemplatesResponse>(StatusCodes.Status200OK, "Page of templates");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid filter or paging value");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
@@ -47,52 +48,39 @@ public class SearchTrainingPlanTemplatesEndpoint(IMongoContext mongo)
         var callerId = Guid.Parse(userId);
 
         var filterBuilder = Builders<TrainingPlanTemplate>.Filter;
-        FilterDefinition<TrainingPlanTemplate>? extraFilter = null;
+        var extraFilter = FilterDefinition<TrainingPlanTemplate>.Empty;
 
-        if (req.Goal.HasValue)
+        if (req.Goals.Count > 0)
         {
-            extraFilter = filterBuilder.Eq(t => t.Goal, req.Goal.Value);
+            extraFilter &= filterBuilder.In(t => t.Goal, req.Goals.Select(goal => (TrainingTemplateGoal?)goal));
         }
 
-        if (req.Difficulty.HasValue)
+        if (req.Difficulties.Count > 0)
         {
-            var difficultyFilter = filterBuilder.Eq(t => t.Difficulty, req.Difficulty.Value);
-            extraFilter = extraFilter is null ? difficultyFilter : extraFilter & difficultyFilter;
+            extraFilter &= filterBuilder.In(t => t.Difficulty, req.Difficulties.Select(level => (ExerciseDifficulty?)level));
         }
 
-        if (req.WeekCount.HasValue)
+        if (req.Lengths.Count > 0)
         {
-            var weekCountFilter = filterBuilder.Eq(t => t.WeekCount, req.WeekCount.Value);
-            extraFilter = extraFilter is null ? weekCountFilter : extraFilter & weekCountFilter;
+            extraFilter &= filterBuilder.Or(req.Lengths.Distinct().Select(BuildLengthFilter));
         }
 
-        if (req.MinWeeks.HasValue)
+        if (req.DaysPerWeek.Count > 0)
         {
-            var minWeeksFilter = filterBuilder.Gte(t => t.WeekCount, req.MinWeeks.Value);
-            extraFilter = extraFilter is null ? minWeeksFilter : extraFilter & minWeeksFilter;
-        }
-
-        if (req.MaxWeeks.HasValue)
-        {
-            var maxWeeksFilter = filterBuilder.Lte(t => t.WeekCount, req.MaxWeeks.Value);
-            extraFilter = extraFilter is null ? maxWeeksFilter : extraFilter & maxWeeksFilter;
-        }
-
-        if (req.DaysPerWeek.HasValue)
-        {
-            var daysPerWeekFilter = filterBuilder.Eq(t => t.DaysPerWeek, req.DaysPerWeek.Value);
-            extraFilter = extraFilter is null ? daysPerWeekFilter : extraFilter & daysPerWeekFilter;
+            extraFilter &= filterBuilder.In(t => t.DaysPerWeek, req.DaysPerWeek);
         }
 
         var usageByTemplate = await TrainingPlanTemplateUsage.LoadCallerUsageAsync(mongo, callerId, null, ct);
 
-        if (req.InUse.HasValue)
+        // Both values together keep everything, so only a single distinct value narrows.
+        var usages = req.Usages.Distinct().ToList();
+
+        if (usages.Count == 1)
         {
             var usedTemplateIds = usageByTemplate.Keys.ToList();
-            var inUseFilter = req.InUse.Value
+            extraFilter &= usages[0] == TrainingTemplateUsage.InUse
                 ? filterBuilder.In(t => t.ExternalId, usedTemplateIds)
                 : filterBuilder.Nin(t => t.ExternalId, usedTemplateIds);
-            extraFilter = extraFilter is null ? inUseFilter : extraFilter & inUseFilter;
         }
 
         var (templates, totalCount) = await this.SearchAsync(
@@ -108,5 +96,18 @@ public class SearchTrainingPlanTemplatesEndpoint(IMongoContext mongo)
             Page = req.Page,
             PageSize = req.PageSize
         }, ct);
+    }
+
+    private static FilterDefinition<TrainingPlanTemplate> BuildLengthFilter(TrainingTemplateLengthRange range)
+    {
+        var filterBuilder = Builders<TrainingPlanTemplate>.Filter;
+
+        return range switch
+        {
+            TrainingTemplateLengthRange.UpTo4 => filterBuilder.Lte(t => t.WeekCount, 4),
+            TrainingTemplateLengthRange.From5To8 => filterBuilder.Gte(t => t.WeekCount, 5) & filterBuilder.Lte(t => t.WeekCount, 8),
+            TrainingTemplateLengthRange.From9To12 => filterBuilder.Gte(t => t.WeekCount, 9) & filterBuilder.Lte(t => t.WeekCount, 12),
+            _ => filterBuilder.Gte(t => t.WeekCount, 13)
+        };
     }
 }

@@ -12,18 +12,16 @@ import {
 import { getWorkout } from '@/api/workouts';
 import type { CreateSessionTemplateRequest, UpdateSessionTemplateRequest, WorkoutTemplateResponse } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
-import { SESSION_TIME_BOUNDS, type SessionListFilters } from '@/hooks/useSessionListParams';
+import { SESSION_TIME_DURATION, type SessionListFilters } from '@/hooks/useSessionListParams';
 
 function listParams(filters: SessionListFilters): ListSessionsParams {
-  const bounds = filters.time ? SESSION_TIME_BOUNDS[filters.time] : {};
   return {
     owner: filters.owner,
     search: filters.search || undefined,
     difficulty: filters.level ?? undefined,
     bodyPart: filters.bodyPart ?? undefined,
     format: filters.format ?? undefined,
-    minMinutes: bounds.minMinutes,
-    maxMinutes: bounds.maxMinutes,
+    duration: filters.time ? SESSION_TIME_DURATION[filters.time] : undefined,
     page: filters.page,
     pageSize: filters.pageSize,
   };

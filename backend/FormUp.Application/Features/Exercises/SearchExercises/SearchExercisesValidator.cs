@@ -1,5 +1,6 @@
 using FastEndpoints;
 using FluentValidation;
+using FormUp.Application.Domain.Enums;
 
 namespace FormUp.Application.Features.Exercises.SearchExercises;
 
@@ -13,20 +14,35 @@ public class SearchExercisesValidator : Validator<SearchExercisesRequest>
     /// </summary>
     public SearchExercisesValidator()
     {
-        RuleFor(x => x.BodyPart)
-            .IsInEnum();
+        RuleFor(x => x.BodyParts)
+            .Must(values => values.Count <= Enum.GetValues<MuscleGroup>().Length)
+            .WithMessage("Too many BodyParts values supplied.");
+
+        RuleForEach(x => x.BodyParts).IsInEnum();
 
         RuleFor(x => x.Equipment)
-            .IsInEnum();
+            .Must(values => values.Count <= Enum.GetValues<ExerciseEquipment>().Length)
+            .WithMessage("Too many Equipment values supplied.");
 
-        RuleFor(x => x.Category)
-            .IsInEnum();
+        RuleForEach(x => x.Equipment).IsInEnum();
 
-        RuleFor(x => x.Difficulty)
-            .IsInEnum();
+        RuleFor(x => x.Categories)
+            .Must(values => values.Count <= Enum.GetValues<ExerciseCategory>().Length)
+            .WithMessage("Too many Categories values supplied.");
 
-        RuleFor(x => x.Owner)
-            .IsInEnum();
+        RuleForEach(x => x.Categories).IsInEnum();
+
+        RuleFor(x => x.Difficulties)
+            .Must(values => values.Count <= Enum.GetValues<ExerciseDifficulty>().Length)
+            .WithMessage("Too many Difficulties values supplied.");
+
+        RuleForEach(x => x.Difficulties).IsInEnum();
+
+        RuleFor(x => x.Owners)
+            .Must(values => values.Count <= Enum.GetValues<ExerciseVisibility>().Length)
+            .WithMessage("Too many Owners values supplied.");
+
+        RuleForEach(x => x.Owners).IsInEnum();
 
         RuleFor(x => x.TagIds)
             .Must(ids => ids.Count <= 20)

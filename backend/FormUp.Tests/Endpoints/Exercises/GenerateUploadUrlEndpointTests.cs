@@ -37,7 +37,7 @@ public class GenerateUploadUrlEndpointTests
                 Arg.Any<string>(),
                 Arg.Any<TimeSpan>(),
                 Arg.Any<CancellationToken>())
-            .Returns(new BlobUploadUrl("https://minio/upload?token=abc", "https://minio/form-up/exercises/videos/test.mp4"));
+            .Returns(new BlobUploadUrl("https://minio/upload?token=abc", "https://minio/form-up/exercises/thumbnails/test.jpg"));
 
         var ep = Factory.Create<GenerateUploadUrlEndpoint>(
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
@@ -48,16 +48,13 @@ public class GenerateUploadUrlEndpointTests
         await ep.HandleAsync(new GenerateUploadUrlRequest
         {
             ExerciseId = exerciseId,
-            ContentType = "video/mp4"
+            ContentType = "image/jpeg"
         }, TestContext.Current.CancellationToken);
 
         ep.HttpContext.Response.StatusCode.Should().Be(200);
     }
 
     [Theory]
-    [InlineData("video/mp4", "exercises/videos/", ".mp4")]
-    [InlineData("video/webm", "exercises/videos/", ".webm")]
-    [InlineData("video/quicktime", "exercises/videos/", ".mov")]
     [InlineData("image/jpeg", "exercises/thumbnails/", ".jpg")]
     [InlineData("image/png", "exercises/thumbnails/", ".png")]
     [InlineData("image/webp", "exercises/thumbnails/", ".webp")]
@@ -84,7 +81,7 @@ public class GenerateUploadUrlEndpointTests
         exercise.VideoUrl = "https://youtu.be/abc123";
         var mongo = ExerciseTestHelpers.CreateMockMongo(exercise);
         var blobStorage = ExerciseTestHelpers.CreateBlobStorage();
-        var request = new GenerateUploadUrlRequest { ExerciseId = exercise.ExternalId, ContentType = "video/mp4" };
+        var request = new GenerateUploadUrlRequest { ExerciseId = exercise.ExternalId, ContentType = "image/png" };
 
         var first = CreateEndpoint(mongo, blobStorage);
         await first.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -129,7 +126,7 @@ public class GenerateUploadUrlEndpointTests
         var act = () => ep.HandleAsync(new GenerateUploadUrlRequest
         {
             ExerciseId = exerciseId,
-            ContentType = "video/mp4"
+            ContentType = "image/jpeg"
         }, TestContext.Current.CancellationToken);
 
         await act.Should().ThrowAsync<ValidationFailureException>();
@@ -146,7 +143,7 @@ public class GenerateUploadUrlEndpointTests
             ExerciseTestHelpers.CreateMockMongo(exercise), Substitute.For<IBlobStorageService>());
 
         var act = () => ep.HandleAsync(
-            new GenerateUploadUrlRequest { ExerciseId = exercise.ExternalId, ContentType = "video/mp4" },
+            new GenerateUploadUrlRequest { ExerciseId = exercise.ExternalId, ContentType = "image/jpeg" },
             TestContext.Current.CancellationToken);
 
         (await act.Should().ThrowAsync<ValidationFailureException>())
@@ -164,7 +161,7 @@ public class GenerateUploadUrlEndpointTests
             ExerciseTestHelpers.CreateMockMongo(exercise), Substitute.For<IBlobStorageService>());
 
         await ep.HandleAsync(
-            new GenerateUploadUrlRequest { ExerciseId = exercise.ExternalId, ContentType = "video/mp4" },
+            new GenerateUploadUrlRequest { ExerciseId = exercise.ExternalId, ContentType = "image/jpeg" },
             TestContext.Current.CancellationToken);
 
         ep.HttpContext.Response.StatusCode.Should().Be(404);

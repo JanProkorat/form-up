@@ -88,8 +88,7 @@ describe('SessionsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Time' }));
     await user.click(await screen.findByRole('radio', { name: '31–45 min' }));
 
-    await waitFor(() => expect(lastList(api).searchParams.get('minMinutes')).toBe('31'));
-    expect(lastList(api).searchParams.get('maxMinutes')).toBe('45');
+    await waitFor(() => expect(lastList(api).searchParams.getAll('duration')).toEqual(['From31To45']));
     expect(lastList(api).searchParams.get('page')).toBe('1');
   });
 

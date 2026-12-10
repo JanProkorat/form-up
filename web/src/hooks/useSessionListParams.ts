@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ExerciseDifficulty, MuscleGroup, SessionOwnerTab, WorkoutFormat } from '@/api/generated';
+import { ExerciseDifficulty, MuscleGroup, SessionDurationRange, SessionOwnerTab, WorkoutFormat } from '@/api/generated';
 
 export const SESSIONS_PAGE_SIZE = 12;
 
@@ -9,12 +9,12 @@ export type SessionTimeRange = 'upTo30' | 'from31to45' | 'from46to60' | 'over60'
 
 export const SESSION_TIME_RANGES: readonly SessionTimeRange[] = ['upTo30', 'from31to45', 'from46to60', 'over60'];
 
-/** The inclusive minute bounds each bucket sends to the list endpoint. */
-export const SESSION_TIME_BOUNDS: Record<SessionTimeRange, { minMinutes?: number; maxMinutes?: number }> = {
-  upTo30: { maxMinutes: 30 },
-  from31to45: { minMinutes: 31, maxMinutes: 45 },
-  from46to60: { minMinutes: 46, maxMinutes: 60 },
-  over60: { minMinutes: 61 },
+/** The duration bucket each Time filter value sends to the list endpoint. */
+export const SESSION_TIME_DURATION: Record<SessionTimeRange, SessionDurationRange> = {
+  upTo30: SessionDurationRange.UpTo30,
+  from31to45: SessionDurationRange.From31To45,
+  from46to60: SessionDurationRange.From46To60,
+  over60: SessionDurationRange.Over60,
 };
 
 /** The library tab as it reads in the URL; All is the absence of the param. */
