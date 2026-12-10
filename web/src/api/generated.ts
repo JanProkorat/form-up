@@ -283,15 +283,18 @@ export class ApiClient {
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Page size. Defaults to 50.
      * @param owner Which workouts to show. Defaults to All.
+     * @param format Filter by workout format: matches ANY of these. Standard also matches workouts with no format
+    set. Bound from the repeated format query param. Empty applies no filter.
+     * @param bodyPart Filter by body part: matches workouts with an exercise whose main muscles include ANY of
+    these. Bound from the repeated bodyPart query param. Empty applies no filter.
+     * @param equipment Filter by equipment: matches workouts with an exercise that needs ANY of these. Bound from
+    the repeated equipment query param. Empty applies no filter.
      * @param tagIds Filter by the caller's own training tags: matches workouts carrying ANY of them (max 20).
     Ids the caller does not own match nothing.
      * @param q (optional) Free-text search on the workout name.
-     * @param format (optional) Filter by workout format. Standard also matches workouts with no format set.
-     * @param bodyPart (optional) Filter by body part: matches workouts with an exercise whose main muscles include it.
-     * @param equipment (optional) Filter by equipment: matches workouts with an exercise that needs it.
      * @return One page of workout templates
      */
-    listWorkoutTemplatesEndpoint(page: number, pageSize: number, owner: WorkoutOwnerTab, tagIds: string[], q?: string | null | undefined, format?: WorkoutFormat | null | undefined, bodyPart?: MuscleGroup | null | undefined, equipment?: ExerciseEquipment | null | undefined, signal?: AbortSignal): Promise<ListWorkoutTemplatesResponse> {
+    listWorkoutTemplatesEndpoint(page: number, pageSize: number, owner: WorkoutOwnerTab, format: WorkoutFormat[], bodyPart: MuscleGroup[], equipment: ExerciseEquipment[], tagIds: string[], q?: string | null | undefined, signal?: AbortSignal): Promise<ListWorkoutTemplatesResponse> {
         let url_ = this.baseUrl + "/training/workout-templates?";
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
@@ -305,18 +308,24 @@ export class ApiClient {
             throw new globalThis.Error("The parameter 'owner' must be defined and cannot be null.");
         else
             url_ += "owner=" + encodeURIComponent("" + owner) + "&";
+        if (format === undefined || format === null)
+            throw new globalThis.Error("The parameter 'format' must be defined and cannot be null.");
+        else
+            format && format.forEach(item => { url_ += "format=" + encodeURIComponent("" + item) + "&"; });
+        if (bodyPart === undefined || bodyPart === null)
+            throw new globalThis.Error("The parameter 'bodyPart' must be defined and cannot be null.");
+        else
+            bodyPart && bodyPart.forEach(item => { url_ += "bodyPart=" + encodeURIComponent("" + item) + "&"; });
+        if (equipment === undefined || equipment === null)
+            throw new globalThis.Error("The parameter 'equipment' must be defined and cannot be null.");
+        else
+            equipment && equipment.forEach(item => { url_ += "equipment=" + encodeURIComponent("" + item) + "&"; });
         if (tagIds === undefined || tagIds === null)
             throw new globalThis.Error("The parameter 'tagIds' must be defined and cannot be null.");
         else
             tagIds && tagIds.forEach(item => { url_ += "tagIds=" + encodeURIComponent("" + item) + "&"; });
         if (q !== undefined && q !== null)
             url_ += "q=" + encodeURIComponent("" + q) + "&";
-        if (format !== undefined && format !== null)
-            url_ += "format=" + encodeURIComponent("" + format) + "&";
-        if (bodyPart !== undefined && bodyPart !== null)
-            url_ += "bodyPart=" + encodeURIComponent("" + bodyPart) + "&";
-        if (equipment !== undefined && equipment !== null)
-            url_ += "equipment=" + encodeURIComponent("" + equipment) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -2827,20 +2836,43 @@ export class ApiClient {
 
     /**
      * Search training plan templates
+     * @param goal Optional filter by primary fitness goal: matches ANY of these. Bound from the repeated
+    goal query param. Empty applies no filter.
+     * @param difficulty Optional filter by difficulty level: matches ANY of these. Bound from the repeated
+    difficulty query param. Empty applies no filter.
+     * @param length Optional filter by length bucket: matches templates whose week count is in ANY of these.
+    Bound from the repeated length query param. Empty applies no filter.
+     * @param daysPerWeek Optional filter by training days per week, each 1-7: matches ANY of these. Bound from the
+    repeated daysPerWeek query param. Empty applies no filter.
+     * @param usage Optional usage filter: InUse keeps templates the caller has clients on, NotInUse keeps the
+    rest; both together (or none) apply no filter. Bound from the repeated usage query param.
      * @param page Page number (1-based).
      * @param pageSize Number of items per page.
      * @param search (optional) Optional case-insensitive substring match against the template name.
-     * @param goal (optional) Optional filter by primary fitness goal.
-     * @param difficulty (optional) Optional filter by difficulty level.
-     * @param weekCount (optional) Optional filter by exact week count.
-     * @param minWeeks (optional) Optional filter by minimum week count (inclusive, at least 1).
-     * @param maxWeeks (optional) Optional filter by maximum week count (inclusive, at least 1, not below MinWeeks).
-     * @param daysPerWeek (optional) Optional filter by training days per week (1-7).
-     * @param inUse (optional) Optional filter: true keeps templates the caller has clients on, false keeps the rest.
      * @return Page of templates
      */
-    searchTrainingPlanTemplatesEndpoint(page: number, pageSize: number, search?: string | null | undefined, goal?: TrainingTemplateGoal | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, weekCount?: number | null | undefined, minWeeks?: number | null | undefined, maxWeeks?: number | null | undefined, daysPerWeek?: number | null | undefined, inUse?: boolean | null | undefined, signal?: AbortSignal): Promise<SearchTrainingPlanTemplatesResponse> {
+    searchTrainingPlanTemplatesEndpoint(goal: TrainingTemplateGoal[], difficulty: ExerciseDifficulty[], length: TrainingTemplateLengthRange[], daysPerWeek: number[], usage: TrainingTemplateUsage[], page: number, pageSize: number, search?: string | null | undefined, signal?: AbortSignal): Promise<SearchTrainingPlanTemplatesResponse> {
         let url_ = this.baseUrl + "/training/plan-templates?";
+        if (goal === undefined || goal === null)
+            throw new globalThis.Error("The parameter 'goal' must be defined and cannot be null.");
+        else
+            goal && goal.forEach(item => { url_ += "goal=" + encodeURIComponent("" + item) + "&"; });
+        if (difficulty === undefined || difficulty === null)
+            throw new globalThis.Error("The parameter 'difficulty' must be defined and cannot be null.");
+        else
+            difficulty && difficulty.forEach(item => { url_ += "difficulty=" + encodeURIComponent("" + item) + "&"; });
+        if (length === undefined || length === null)
+            throw new globalThis.Error("The parameter 'length' must be defined and cannot be null.");
+        else
+            length && length.forEach(item => { url_ += "length=" + encodeURIComponent("" + item) + "&"; });
+        if (daysPerWeek === undefined || daysPerWeek === null)
+            throw new globalThis.Error("The parameter 'daysPerWeek' must be defined and cannot be null.");
+        else
+            daysPerWeek && daysPerWeek.forEach(item => { url_ += "daysPerWeek=" + encodeURIComponent("" + item) + "&"; });
+        if (usage === undefined || usage === null)
+            throw new globalThis.Error("The parameter 'usage' must be defined and cannot be null.");
+        else
+            usage && usage.forEach(item => { url_ += "usage=" + encodeURIComponent("" + item) + "&"; });
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -2851,20 +2883,6 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (search !== undefined && search !== null)
             url_ += "search=" + encodeURIComponent("" + search) + "&";
-        if (goal !== undefined && goal !== null)
-            url_ += "goal=" + encodeURIComponent("" + goal) + "&";
-        if (difficulty !== undefined && difficulty !== null)
-            url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
-        if (weekCount !== undefined && weekCount !== null)
-            url_ += "weekCount=" + encodeURIComponent("" + weekCount) + "&";
-        if (minWeeks !== undefined && minWeeks !== null)
-            url_ += "minWeeks=" + encodeURIComponent("" + minWeeks) + "&";
-        if (maxWeeks !== undefined && maxWeeks !== null)
-            url_ += "maxWeeks=" + encodeURIComponent("" + maxWeeks) + "&";
-        if (daysPerWeek !== undefined && daysPerWeek !== null)
-            url_ += "daysPerWeek=" + encodeURIComponent("" + daysPerWeek) + "&";
-        if (inUse !== undefined && inUse !== null)
-            url_ += "inUse=" + encodeURIComponent("" + inUse) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -6938,23 +6956,42 @@ export class ApiClient {
     /**
      * Search session templates
      * @param owner Which sessions to show. Defaults to All.
+     * @param difficulty Optional level filter: matches ANY of these. Bound from the repeated difficulty query
+    param. Empty applies no filter.
+     * @param bodyPart Optional body part filter: sessions with an exercise whose main muscles include ANY of these.
+    Bound from the repeated bodyPart query param. Empty applies no filter.
+     * @param format Optional format filter: sessions where any block has ANY of these formats. Standard also
+    matches blocks with no format of their own when the session itself is Standard. Bound from
+    the repeated format query param. Empty applies no filter.
+     * @param duration Optional duration filter: sessions whose shown minutes fall in ANY of these buckets. Bound
+    from the repeated duration query param. Empty applies no filter.
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Number of items per page. Defaults to 20.
      * @param search (optional) Optional search term to filter templates by name.
-     * @param difficulty (optional) Optional level filter.
-     * @param bodyPart (optional) Optional body part filter: sessions with an exercise whose main muscles include it.
-     * @param format (optional) Optional format filter: sessions where any block has this format. Standard also matches
-    blocks with no format of their own when the session itself is Standard.
-     * @param minMinutes (optional) Optional minimum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
-     * @param maxMinutes (optional) Optional maximum duration in minutes (inclusive). Uses the override when set, else the computed minutes.
      * @return One page of session templates with per-tab counts
      */
-    searchSessionTemplatesEndpoint(owner: SessionOwnerTab, page: number, pageSize: number, search?: string | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, bodyPart?: MuscleGroup | null | undefined, format?: WorkoutFormat | null | undefined, minMinutes?: number | null | undefined, maxMinutes?: number | null | undefined, signal?: AbortSignal): Promise<SearchSessionTemplatesResponse> {
+    searchSessionTemplatesEndpoint(owner: SessionOwnerTab, difficulty: ExerciseDifficulty[], bodyPart: MuscleGroup[], format: WorkoutFormat[], duration: SessionDurationRange[], page: number, pageSize: number, search?: string | null | undefined, signal?: AbortSignal): Promise<SearchSessionTemplatesResponse> {
         let url_ = this.baseUrl + "/training/session-templates?";
         if (owner === undefined || owner === null)
             throw new globalThis.Error("The parameter 'owner' must be defined and cannot be null.");
         else
             url_ += "owner=" + encodeURIComponent("" + owner) + "&";
+        if (difficulty === undefined || difficulty === null)
+            throw new globalThis.Error("The parameter 'difficulty' must be defined and cannot be null.");
+        else
+            difficulty && difficulty.forEach(item => { url_ += "difficulty=" + encodeURIComponent("" + item) + "&"; });
+        if (bodyPart === undefined || bodyPart === null)
+            throw new globalThis.Error("The parameter 'bodyPart' must be defined and cannot be null.");
+        else
+            bodyPart && bodyPart.forEach(item => { url_ += "bodyPart=" + encodeURIComponent("" + item) + "&"; });
+        if (format === undefined || format === null)
+            throw new globalThis.Error("The parameter 'format' must be defined and cannot be null.");
+        else
+            format && format.forEach(item => { url_ += "format=" + encodeURIComponent("" + item) + "&"; });
+        if (duration === undefined || duration === null)
+            throw new globalThis.Error("The parameter 'duration' must be defined and cannot be null.");
+        else
+            duration && duration.forEach(item => { url_ += "duration=" + encodeURIComponent("" + item) + "&"; });
         if (page === undefined || page === null)
             throw new globalThis.Error("The parameter 'page' must be defined and cannot be null.");
         else
@@ -6965,16 +7002,6 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (search !== undefined && search !== null)
             url_ += "search=" + encodeURIComponent("" + search) + "&";
-        if (difficulty !== undefined && difficulty !== null)
-            url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
-        if (bodyPart !== undefined && bodyPart !== null)
-            url_ += "bodyPart=" + encodeURIComponent("" + bodyPart) + "&";
-        if (format !== undefined && format !== null)
-            url_ += "format=" + encodeURIComponent("" + format) + "&";
-        if (minMinutes !== undefined && minMinutes !== null)
-            url_ += "minMinutes=" + encodeURIComponent("" + minMinutes) + "&";
-        if (maxMinutes !== undefined && maxMinutes !== null)
-            url_ += "maxMinutes=" + encodeURIComponent("" + maxMinutes) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -15921,6 +15948,17 @@ export class ApiClient {
 
     /**
      * Search exercises
+     * @param bodyPart Filter by body part: matches exercises with ANY of these muscles among the main or the
+    also-worked muscles. Bound from the repeated bodyPart query param. Empty applies no filter.
+     * @param equipment Filter by required equipment: matches exercises whose equipment list contains ANY of these.
+    Bound from the repeated equipment query param. Empty applies no filter.
+     * @param category Filter by exercise category: matches ANY of these. Bound from the repeated category
+    query param. Empty applies no filter.
+     * @param difficulty Filter by difficulty level: matches ANY of these. Bound from the repeated difficulty
+    query param. Empty applies no filter.
+     * @param owner Filter by owner, unioned: System is built-in exercises, Mine the caller's own (private or
+    shared), Shared what other coaches shared. Bound from the repeated owner query param.
+    Empty applies no filter.
      * @param tagIds Filter by the caller's own training tags: matches exercises carrying ANY of them (max 20).
     Ids the caller does not own match nothing.
      * @param sortBy Column to sort by. Defaults to Name.
@@ -15928,16 +15966,30 @@ export class ApiClient {
      * @param page Page number (1-based). Defaults to 1.
      * @param pageSize Number of items per page. Defaults to 20.
      * @param q (optional) Free-text search query.
-     * @param bodyPart (optional) Filter by body part: matches exercises with this muscle among the main or the also-worked muscles.
-     * @param equipment (optional) Filter by required equipment: matches exercises whose equipment list contains it.
-     * @param category (optional) Filter by exercise category.
-     * @param difficulty (optional) Filter by difficulty level.
-     * @param owner (optional) Filter by owner. System: built-in exercises. Mine: the caller's own, private or shared.
-    Shared: exercises other coaches shared.
      * @return Success
      */
-    searchExercisesEndpoint(tagIds: string[], sortBy: ExerciseSortField, sortDirection: ExerciseSortDirection, page: number, pageSize: number, q?: string | null | undefined, bodyPart?: MuscleGroup | null | undefined, equipment?: ExerciseEquipment | null | undefined, category?: ExerciseCategory | null | undefined, difficulty?: ExerciseDifficulty | null | undefined, owner?: ExerciseVisibility | null | undefined, signal?: AbortSignal): Promise<SearchExercisesResponse> {
+    searchExercisesEndpoint(bodyPart: MuscleGroup[], equipment: ExerciseEquipment[], category: ExerciseCategory[], difficulty: ExerciseDifficulty[], owner: ExerciseVisibility[], tagIds: string[], sortBy: ExerciseSortField, sortDirection: ExerciseSortDirection, page: number, pageSize: number, q?: string | null | undefined, signal?: AbortSignal): Promise<SearchExercisesResponse> {
         let url_ = this.baseUrl + "/exercises/search?";
+        if (bodyPart === undefined || bodyPart === null)
+            throw new globalThis.Error("The parameter 'bodyPart' must be defined and cannot be null.");
+        else
+            bodyPart && bodyPart.forEach(item => { url_ += "bodyPart=" + encodeURIComponent("" + item) + "&"; });
+        if (equipment === undefined || equipment === null)
+            throw new globalThis.Error("The parameter 'equipment' must be defined and cannot be null.");
+        else
+            equipment && equipment.forEach(item => { url_ += "equipment=" + encodeURIComponent("" + item) + "&"; });
+        if (category === undefined || category === null)
+            throw new globalThis.Error("The parameter 'category' must be defined and cannot be null.");
+        else
+            category && category.forEach(item => { url_ += "category=" + encodeURIComponent("" + item) + "&"; });
+        if (difficulty === undefined || difficulty === null)
+            throw new globalThis.Error("The parameter 'difficulty' must be defined and cannot be null.");
+        else
+            difficulty && difficulty.forEach(item => { url_ += "difficulty=" + encodeURIComponent("" + item) + "&"; });
+        if (owner === undefined || owner === null)
+            throw new globalThis.Error("The parameter 'owner' must be defined and cannot be null.");
+        else
+            owner && owner.forEach(item => { url_ += "owner=" + encodeURIComponent("" + item) + "&"; });
         if (tagIds === undefined || tagIds === null)
             throw new globalThis.Error("The parameter 'tagIds' must be defined and cannot be null.");
         else
@@ -15960,16 +16012,6 @@ export class ApiClient {
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         if (q !== undefined && q !== null)
             url_ += "q=" + encodeURIComponent("" + q) + "&";
-        if (bodyPart !== undefined && bodyPart !== null)
-            url_ += "bodyPart=" + encodeURIComponent("" + bodyPart) + "&";
-        if (equipment !== undefined && equipment !== null)
-            url_ += "equipment=" + encodeURIComponent("" + equipment) + "&";
-        if (category !== undefined && category !== null)
-            url_ += "category=" + encodeURIComponent("" + category) + "&";
-        if (difficulty !== undefined && difficulty !== null)
-            url_ += "difficulty=" + encodeURIComponent("" + difficulty) + "&";
-        if (owner !== undefined && owner !== null)
-            url_ += "owner=" + encodeURIComponent("" + owner) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -28410,6 +28452,20 @@ export interface TrainingPlanTemplateSummaryDto {
 export interface SearchTrainingPlanTemplatesRequest {
 }
 
+/** Fixed length buckets (in weeks) of the plan template library's Length filter. They do not overlap. */
+export enum TrainingTemplateLengthRange {
+    UpTo4 = "UpTo4",
+    From5To8 = "From5To8",
+    From9To12 = "From9To12",
+    Over12 = "Over12",
+}
+
+/** Whether a plan template is in use, for the plan template library's Usage filter. */
+export enum TrainingTemplateUsage {
+    InUse = "InUse",
+    NotInUse = "NotInUse",
+}
+
 /** Response describing the new client plan created by instantiating a template. */
 export interface InstantiateTrainingPlanTemplateResponse {
     /** The newly created plan's public identifier. */
@@ -30867,6 +30923,14 @@ export enum SessionOwnerTab {
     All = "All",
     Mine = "Mine",
     Public = "Public",
+}
+
+/** Fixed duration buckets of the session library's Time filter. They do not overlap. */
+export enum SessionDurationRange {
+    UpTo30 = "UpTo30",
+    From31To45 = "From31To45",
+    From46To60 = "From46To60",
+    Over60 = "Over60",
 }
 
 /** Request model for saving a session template from an existing training plan session. */
