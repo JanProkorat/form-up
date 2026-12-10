@@ -14,35 +14,20 @@ import {
   type ExerciseDetail,
   type UpdateExerciseRequest,
 } from '@/api/generated';
+import { extractYouTubeVideoId, youtubeWatchUrl } from '@/lib/youtube';
 import { getApiErrorMessage, getErrorCode, getProblemBody } from '@/lib/api-errors';
 
 export const MAX_STEPS = 20;
 export const MAX_STEP_LENGTH = 500;
 export const MAX_TAGS_PER_EXERCISE = 20;
 
-export const VIDEO_CONTENT_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
-export const VIDEO_PICKER_ACCEPT = VIDEO_CONTENT_TYPES.join(',');
-
-const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be']);
-
-/** Mirrors the backend rule: an https link on one of the YouTube hosts. */
-export function isYoutubeUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && YOUTUBE_HOSTS.has(url.hostname.toLowerCase());
-  } catch {
-    return false;
-  }
-}
-
 /**
- * The video area: a typed YouTube link, an uploaded video blob, or a file the coach just picked and that has not
- * been uploaded yet. Setting one clears the others; the cover picture is a separate area.
+ * The video area is a YouTube link only. `legacyUpload` marks a stored video that is not a usable YouTube link (an
+ * old uploaded file); the slot shows empty with a hint and a save clears it.
  */
 export interface VideoValue {
   youtubeUrl: string;
-  blobUrl: string | null;
-  file: File | null;
+  legacyUpload: boolean;
 }
 
 /** The cover picture area: the stored picture URL, or a file picked and not uploaded yet. */
@@ -51,10 +36,10 @@ export interface CoverValue {
   file: File | null;
 }
 
-export const EMPTY_VIDEO: VideoValue = { youtubeUrl: '', blobUrl: null, file: null };
+export const EMPTY_VIDEO: VideoValue = { youtubeUrl: '', legacyUpload: false };
 export const EMPTY_COVER: CoverValue = { url: null, file: null };
 
-/** Which of the two media areas an upload or a server error belongs to. */
+/** Which of the two media areas a server error belongs to; only the cover is uploaded. */
 export type MediaSlot = 'video' | 'cover';
 
 const message = (name: string) => ({ message: `exercisesPage.drawer.validation.${name}` });
@@ -64,10 +49,25 @@ const CATEGORY_VALUES: string[] = Object.values(ExerciseCategory);
 const videoSchema = z
   .object({
     youtubeUrl: z.string(),
-    blobUrl: z.string().nullable(),
-    file: z.custom<File | null>(),
+    legacyUpload: z.boolean(),
   })
-  .refine((video) => video.youtubeUrl.trim() === '' || isYoutubeUrl(video.youtubeUrl.trim()), message('youtubeInvalid'));
+  .refine(
+    (video) => video.youtubeUrl.trim() === '' || extractYouTubeVideoId(video.youtubeUrl.trim()) !== null,
+    message('youtubeInvalid'),
+  );
+
+/**
+ * The link to send: the trimmed https link as typed, or the canonical watch link when it was typed as http. Null for
+ * an empty or unusable link, which the backend reads as "no video".
+ */
+export function videoUrlToSend(video: VideoValue): string | undefined {
+  const trimmed = video.youtubeUrl.trim();
+  const id = extractYouTubeVideoId(trimmed);
+  if (id === null) {
+    return undefined;
+  }
+  return trimmed.toLowerCase().startsWith('https://') ? trimmed : youtubeWatchUrl(id);
+}
 
 const coverSchema = z.object({
   url: z.string().nullable(),
@@ -154,7 +154,7 @@ export function isReadOnlyExercise(meta: ExerciseMeta): boolean {
 
 export function valuesFromDetail(detail: ExerciseDetail): ExerciseFormValues {
   const videoUrl = detail.videoUrl ?? '';
-  const youtube = videoUrl !== '' && isYoutubeUrl(videoUrl);
+  const youtube = videoUrl !== '' && extractYouTubeVideoId(videoUrl) !== null;
   return {
     // An editable exercise shows `rawName`, the stored name: the localised `name` would overwrite it on an untouched save.
     // A read-only one never saves its name, so it shows what the table shows.
@@ -166,11 +166,8 @@ export function valuesFromDetail(detail: ExerciseDetail): ExerciseFormValues {
     steps: detail.instructionSteps ?? [],
     tagIds: (detail.tags ?? []).map((tag) => tag.id).filter((id): id is string => Boolean(id)),
     visibility: detail.visibility === ExerciseVisibility.Shared ? 'Public' : 'Private',
-    video: {
-      youtubeUrl: youtube ? videoUrl : '',
-      blobUrl: videoUrl !== '' && !youtube ? videoUrl : null,
-      file: null,
-    },
+    // A stored value that is not a usable YouTube link seeds an empty slot, so it never blocks a save.
+    video: { youtubeUrl: youtube ? videoUrl : '', legacyUpload: videoUrl !== '' && !youtube },
     cover: { url: detail.thumbnailUrl ?? null, file: null },
   };
 }
@@ -179,7 +176,7 @@ function categoryOf(value: string): ExerciseCategory | undefined {
   return Object.values(ExerciseCategory).find((category) => category === value);
 }
 
-/** A create carries no cover and no uploaded video: those are attached by the follow-up update. A YouTube link may go along. */
+/** A create carries no cover: it is attached by the follow-up update. A YouTube link may go along. */
 export function buildCreateRequest(values: ExerciseFormValues, meta: ExerciseMeta): CreateExerciseRequest {
   return {
     name: values.name,
@@ -194,7 +191,7 @@ export function buildCreateRequest(values: ExerciseFormValues, meta: ExerciseMet
     difficulty: meta.difficulty,
     instructionSteps: values.steps,
     visibility: visibilityOf(values),
-    videoUrl: values.video.youtubeUrl.trim() || undefined,
+    videoUrl: videoUrlToSend(values.video),
   };
 }
 
@@ -220,7 +217,7 @@ export function buildUpdateRequest(
     difficulty: meta.difficulty,
     instructionSteps: values.steps,
     visibility: visibilityOf(values),
-    videoUrl: values.video.youtubeUrl.trim() || values.video.blobUrl || undefined,
+    videoUrl: videoUrlToSend(values.video),
     thumbnailUrl: values.cover.url ?? undefined,
   };
 }
