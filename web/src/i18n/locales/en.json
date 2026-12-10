@@ -5178,6 +5178,9 @@
     "drawer": {
       "title": "New workout",
       "subtitle": "Set the basics — you'll add exercises in the editor",
+      "tabsLabel": "Workout sections",
+      "tabDetails": "Details",
+      "tabFormat": "Format",
       "name": "Name",
       "namePlaceholder": "e.g. Upper push A",
       "notes": "Note for the client",
