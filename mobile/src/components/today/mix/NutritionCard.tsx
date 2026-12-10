@@ -68,7 +68,8 @@ export function NutritionCard({ variant, meals, kcalLeft, notice, onPress }: Nut
       <View style={styles.top}>
         <View style={styles.head}>
           <MixAvatar role="Nutritionist" size={theme.sizes.mixButton} />
-          <Text variant="mixSectionLabel" color="mu" numberOfLines={2} style={styles.label}>
+          {/* A plan notice is longer than the meal label and sits beside the kcal figure: give it a third line. */}
+          <Text variant="mixSectionLabel" color="mu" numberOfLines={notice ? 3 : 2} style={styles.label}>
             {label}
           </Text>
         </View>
