@@ -4958,6 +4958,13 @@
       "save": "Uložit cvik",
       "delete": "Smazat",
       "loadError": "Cvik se nepodařilo načíst.",
+      "tabsLabel": "Sekce cviku",
+      "tabs": {
+        "details": "Podrobnosti",
+        "body": "Části těla",
+        "steps": "Kroky",
+        "media": "Média"
+      },
       "deleteDialog": {
         "title": "Smazat tento cvik?",
         "description": "Cvik „{{name}}“ bude odstraněn z vaší knihovny. Tuto akci nelze vrátit.",
@@ -5001,15 +5008,14 @@
         "section": "Video a obrázek",
         "video": {
           "label": "Video",
-          "upload": "Nahrát video",
-          "hint": "Video MP4, WebM nebo MOV",
+          "hint": "Vložte níže odkaz na YouTube",
           "none": "Žádné video",
-          "replace": "Nahradit video",
           "remove": "Odebrat video",
-          "fileInput": "Soubor s videem",
           "youtubeLabel": "Odkaz na YouTube",
-          "youtubePlaceholder": "Nebo vložte odkaz na YouTube",
-          "wrongType": "Nahrajte video ve formátu MP4, WebM nebo MOV."
+          "youtubePlaceholder": "Vložte odkaz na YouTube",
+          "legacyHint": "Nahrané video už nelze zobrazit. Vložte místo něj odkaz na YouTube; po uložení se staré video odebere.",
+          "invalid": "Tento odkaz není platné video na YouTube",
+          "thumbnailAlt": "Náhled videa"
         },
         "cover": {
           "label": "Úvodní obrázek",

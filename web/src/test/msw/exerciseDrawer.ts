@@ -42,7 +42,7 @@ export function exerciseDetail(overrides: Partial<ExerciseDetail> = {}): Exercis
     equipment: [ExerciseEquipment.Barbell, ExerciseEquipment.Bench],
     category: ExerciseCategory.Strength,
     difficulty: ExerciseDifficulty.Intermediate,
-    videoUrl: 'https://www.youtube.com/watch?v=abc123',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     instructionSteps: ['Lie back on the bench.', 'Press the bar up.'],
     visibility: ExerciseVisibility.Mine,
     isOwner: true,
