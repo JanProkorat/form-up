@@ -404,6 +404,33 @@ describe('ExerciseDrawer', () => {
     expect(api.updates[0].body.thumbnailUrl).toBe(blobUrl(1));
   });
 
+  it('shows and saves the second picture when a picked cover is replaced again before saving', async () => {
+    // RHF compares form values by own keys, so two different File objects look equal to it.
+    vi.mocked(URL.createObjectURL).mockImplementation((file) => `blob:${(file as File).name}`);
+    const api = serveExerciseDrawerApi({
+      detail: exerciseDetail({ thumbnailUrl: COVER_URL }),
+      uploadUrlResponder: numberedUploads(),
+    });
+    const { user, onClose } = renderDrawer(OWN_EXERCISE_ID);
+    await screen.findByDisplayValue('Bench press');
+    await openTab(user, 'Media');
+
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), new File(['a'], 'first.png', { type: 'image/png' }));
+    await waitFor(() =>
+      expect(screen.getByRole('img', { name: 'Exercise cover picture' })).toHaveAttribute('src', 'blob:first.png'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Replace cover picture' }));
+    await user.upload(screen.getByLabelText(FILE_INPUT_COVER), new File(['b'], 'second.jpg', { type: 'image/jpeg' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('img', { name: 'Exercise cover picture' })).toHaveAttribute('src', 'blob:second.jpg'),
+    );
+    await user.click(saveButton());
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(api.uploadUrls).toHaveLength(1);
+    expect(api.uploadUrls[0].body.contentType).toBe('image/jpeg');
+  });
+
   it('switches to the Media tab and outlines the cover or the video when the server refuses its URL', async () => {
     const api = serveExerciseDrawerApi({
       detail: exerciseDetail({ thumbnailUrl: COVER_URL }),

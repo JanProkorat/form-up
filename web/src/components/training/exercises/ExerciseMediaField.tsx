@@ -89,9 +89,9 @@ function MediaArea({
               {onPick && (
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="outline"
                   size="icon"
-                  className="size-8.5 rounded-lg bg-surface text-ink shadow-popover"
+                  className="size-8.5 rounded-lg bg-surface text-ink shadow-popover hover:bg-muted hover:text-ink"
                   aria-label={replaceLabel}
                   title={replaceLabel}
                   onClick={onPick}
@@ -101,9 +101,9 @@ function MediaArea({
               )}
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 size="icon"
-                className="size-8.5 rounded-lg bg-surface text-error shadow-popover"
+                className="size-8.5 rounded-lg bg-surface text-error shadow-popover hover:bg-muted hover:text-error"
                 aria-label={removeLabel}
                 title={removeLabel}
                 onClick={onRemove}
