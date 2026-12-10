@@ -4795,6 +4795,13 @@
       "save": "Save Exercise",
       "delete": "Delete",
       "loadError": "Couldn't load this exercise.",
+      "tabsLabel": "Exercise sections",
+      "tabs": {
+        "details": "Details",
+        "body": "Body parts",
+        "steps": "Steps",
+        "media": "Media"
+      },
       "deleteDialog": {
         "title": "Delete this exercise?",
         "description": "\"{{name}}\" will be removed from your library. This cannot be undone.",
@@ -4838,15 +4845,14 @@
         "section": "Video & picture",
         "video": {
           "label": "Video",
-          "upload": "Upload video",
-          "hint": "MP4, WebM or MOV video",
+          "hint": "Paste a YouTube link below",
           "none": "No video",
-          "replace": "Replace video",
           "remove": "Remove video",
-          "fileInput": "Video file",
           "youtubeLabel": "YouTube link",
-          "youtubePlaceholder": "Or paste a YouTube link",
-          "wrongType": "Upload an MP4, WebM or MOV video."
+          "youtubePlaceholder": "Paste a YouTube link",
+          "legacyHint": "The uploaded video can no longer be shown. Paste a YouTube link instead; saving removes the old video.",
+          "invalid": "This link is not a valid YouTube video",
+          "thumbnailAlt": "Video thumbnail"
         },
         "cover": {
           "label": "Cover picture",
@@ -5188,6 +5194,9 @@
     "drawer": {
       "title": "New workout",
       "subtitle": "Set the basics — you'll add exercises in the editor",
+      "tabsLabel": "Workout sections",
+      "tabDetails": "Details",
+      "tabFormat": "Format",
       "name": "Name",
       "namePlaceholder": "e.g. Upper push A",
       "notes": "Note for the client",
