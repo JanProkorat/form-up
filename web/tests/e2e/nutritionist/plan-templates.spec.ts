@@ -347,7 +347,7 @@ test.describe('plan templates stubbed states', () => {
       });
     });
     await page.goto('/plan-templates');
-    await expect(page.getByText('No plan templates yet')).toBeVisible();
+    await expect(page.getByText('No meal plan templates yet')).toBeVisible();
     await expect(page.getByRole('searchbox')).toBeVisible();
     for (const filter of ['Goal', 'Length', 'Meals per day', 'In use']) {
       await expect(page.getByRole('button', { name: filter, exact: true })).toHaveCount(0);

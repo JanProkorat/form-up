@@ -490,9 +490,9 @@
         "benefit2": "Use them in recipes and meal plans"
       },
       "planTemplates": {
-        "title": "Plan templates come with a higher plan",
+        "title": "Meal plan templates come with a higher plan",
         "body": "Save a nutrition plan once and assign it to many clients.",
-        "benefit1": "Reusable plan templates",
+        "benefit1": "Reusable meal plan templates",
         "benefit2": "Assign a template to a client in a few clicks"
       },
       "automations": {
@@ -3346,13 +3346,13 @@
     "deleteSuccess": "Template deleted.",
     "deleteError": "Couldn't delete the template. Please try again.",
     "empty": {
-      "title": "No plan templates yet",
+      "title": "No meal plan templates yet",
       "hint": "Create your first template to reuse it across clients",
       "create": "New template"
     },
     "nutritionistsOnly": {
-      "title": "Plan templates are available to nutritionists",
-      "body": "Your account is a trainer account, so plan templates are not available to you."
+      "title": "Meal plan templates are available to nutritionists",
+      "body": "Your account is a trainer account, so meal plan templates are not available to you."
     },
     "filters": {
       "goal": "Goal",
@@ -3388,7 +3388,7 @@
       "confirm": "Delete"
     },
     "new": {
-      "tabsLabel": "Plan template sections",
+      "tabsLabel": "Meal plan template sections",
       "tabDetails": "Details",
       "tabStructure": "Structure",
       "title": "New template",
@@ -4301,9 +4301,9 @@
     "NO_ACTIVE_COACH_ROLE": "You have no active coach role, so there is nothing to disable. Your roles have been refreshed.",
     "COACH_ACCOUNT_NOT_DISABLING": "Your coach account is not being disabled. Your roles have been refreshed.",
     "COACH_ACCOUNT_DISABLE_ENDED": "Disabling has already ended, so it can’t be undone. Add a role to reactivate your account.",
-    "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "This plan template no longer exists.",
-    "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "You can only change your own plan templates.",
-    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "This plan template was changed elsewhere. Reload it to see the latest version.",
+    "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "This meal plan template no longer exists.",
+    "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "You can only change your own meal plan templates.",
+    "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "This meal plan template was changed elsewhere. Reload it to see the latest version.",
     "WORKOUT_USED_IN_PUBLIC_SESSION": "Your public sessions use this workout. Save again and choose what happens to them.",
     "WORKOUT_USED_IN_SESSIONS": "Your sessions use this workout. Delete again and choose what happens to them."
   },
@@ -6234,7 +6234,7 @@
       },
       "saveTemplate": {
         "title": "Save as template",
-        "description": "The template goes to your plan templates and stays private to you.",
+        "description": "The template goes to your meal plan templates and stays private to you.",
         "name": "Template name",
         "nameInvalid": "Enter a name of up to {{max}} characters.",
         "submit": "Save template",
@@ -6301,7 +6301,7 @@
         "matchKcal": "{{kcal}} kcal",
         "templatesLabel": "Matching templates",
         "templatesError": "Couldn't load your templates.",
-        "noTemplates": "You have no plan templates yet. Create one under Plan templates, then come back.",
+        "noTemplates": "You have no meal plan templates yet. Create one under Meal plan templates, then come back.",
         "recommended": "Recommended",
         "scrollPrevious": "Previous templates",
         "scrollNext": "Next templates",
@@ -8292,7 +8292,7 @@
       "features": {
         "chat": { "label": "Chat", "hint": "Inbox and messages with clients" },
         "nutritionPlans": { "label": "Nutrition plans", "hint": "Client plan editor and the Nutrition tab" },
-        "planTemplates": { "label": "Plan templates", "hint": "Reusable plans to assign to clients" },
+        "planTemplates": { "label": "Meal plan templates", "hint": "Reusable plans to assign to clients" },
         "recipes": { "label": "Recipes", "hint": "Recipe library" },
         "ingredients": { "label": "Ingredients", "hint": "Own ingredients and foods" },
         "progressPhotos": { "label": "Progress photos", "hint": "Photos tab and photo requests" },
@@ -8767,7 +8767,7 @@
     "features": {
       "chat": { "label": "Chat", "hint": "Message your clients in the app" },
       "nutritionPlans": { "label": "Nutrition plans", "hint": "Weekly meal plans for each client" },
-      "planTemplates": { "label": "Plan templates", "hint": "Reuse your plans as templates" },
+      "planTemplates": { "label": "Meal plan templates", "hint": "Reuse your plans as templates" },
       "recipes": { "label": "Recipes", "hint": "Your own recipe library" },
       "ingredients": { "label": "Ingredients", "hint": "Your own ingredients and foods" },
       "progressPhotos": { "label": "Progress photos", "hint": "Photo diary and photo requests" },
