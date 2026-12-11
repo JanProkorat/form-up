@@ -24,6 +24,27 @@ namespace FormUp.Application.Domain.Services;
 /// </summary>
 public static class TrainingContentRuleSet
 {
+    /// <summary>Most rounds a Standard or ForTime workout may run.</summary>
+    private const int MaxRounds = 50;
+
+    /// <summary>Highest accepted rest between rounds in seconds.</summary>
+    private const int MaxRestSeconds = 600;
+
+    private static bool IsStandardOrForTime(WorkoutFormat? format) =>
+        format is null or WorkoutFormat.Standard or WorkoutFormat.ForTime;
+
+    private static bool IsSlotted(WorkoutFormat? format) =>
+        format is WorkoutFormat.EMOM or WorkoutFormat.Tabata;
+
+    /// <summary>Scoring choices a format accepts; a null format counts as Standard.</summary>
+    private static WorkoutScoring[] AllowedScoring(WorkoutFormat? format) => format switch
+    {
+        WorkoutFormat.ForTime => [WorkoutScoring.Time, WorkoutScoring.RoundsAndReps, WorkoutScoring.None],
+        WorkoutFormat.AMRAP => [WorkoutScoring.RoundsAndReps, WorkoutScoring.None],
+        WorkoutFormat.EMOM or WorkoutFormat.Tabata => [WorkoutScoring.RepsPerRound, WorkoutScoring.None],
+        _ => [WorkoutScoring.Sets, WorkoutScoring.Time, WorkoutScoring.None],
+    };
+
     /// <summary>
     /// Validates the inner <see cref="WodConfig"/> fields required by a non-Standard
     /// <see cref="WorkoutFormat"/> (EMOM's <c>IntervalSeconds</c>/<c>TotalRounds</c>, AMRAP/ForTime's
@@ -65,10 +86,84 @@ public static class TrainingContentRuleSet
 
         validator.RuleFor(x => x)
             .Must(x => configSelector(x)?.TimeCapSeconds is > 0)
-            .When(x => (formatSelector(x) == WorkoutFormat.AMRAP || formatSelector(x) == WorkoutFormat.ForTime) && configSelector(x) != null)
+            .When(x => formatSelector(x) == WorkoutFormat.AMRAP && configSelector(x) != null)
             .WithErrorCode(ErrorCodes.OutOfRange)
             .WithName("TimeCapSeconds")
-            .WithMessage($"{prefix} AMRAP and ForTime require TimeCapSeconds > 0.");
+            .WithMessage($"{prefix} AMRAP requires TimeCapSeconds > 0.");
+
+        // A Standard workout may carry rounds, a time cap, scoring and round rest, never interval fields.
+        validator.RuleFor(x => x)
+            .Must(x => configSelector(x)!.IntervalSeconds == null
+                && configSelector(x)!.WorkSeconds == null
+                && configSelector(x)!.RestSeconds == null)
+            .When(x => formatSelector(x) == WorkoutFormat.Standard && configSelector(x) != null)
+            .WithErrorCode(ErrorCodes.OutOfRange)
+            .WithName("FormatConfig")
+            .WithMessage($"{prefix} FormatConfig may only set rounds, time cap, scoring and rest between rounds for Standard format.");
+
+        // Optional on Standard and ForTime, but a value must be positive.
+        validator.RuleFor(x => x)
+            .Must(x => configSelector(x)?.TimeCapSeconds is > 0)
+            .When(x => IsStandardOrForTime(formatSelector(x)) && configSelector(x)?.TimeCapSeconds != null)
+            .WithErrorCode(ErrorCodes.OutOfRange)
+            .WithName("TimeCapSeconds")
+            .WithMessage($"{prefix} TimeCapSeconds must be > 0.");
+
+        validator.RuleFor(x => x)
+            .Must(x => configSelector(x)?.TimeCapSeconds == null)
+            .When(x => IsSlotted(formatSelector(x)) && configSelector(x) != null)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("TimeCapSeconds")
+            .WithMessage($"{prefix} TimeCapSeconds is not allowed for EMOM and Tabata.");
+
+        validator.RuleFor(x => x)
+            .Must(x => configSelector(x)?.TotalRounds is >= 1 and <= MaxRounds)
+            .When(x => IsStandardOrForTime(formatSelector(x)) && configSelector(x)?.TotalRounds != null)
+            .WithErrorCode(ErrorCodes.OutOfRange)
+            .WithName("TotalRounds")
+            .WithMessage($"{prefix} TotalRounds must be between 1 and {MaxRounds}.");
+
+        validator.RuleFor(x => x)
+            .Must(x => configSelector(x)?.TotalRounds == null)
+            .When(x => formatSelector(x) == WorkoutFormat.AMRAP && configSelector(x) != null)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("TotalRounds")
+            .WithMessage($"{prefix} TotalRounds is not allowed for AMRAP.");
+
+        validator.RuleFor(x => x)
+            .Must(x => Enum.IsDefined(configSelector(x)!.Scoring!.Value))
+            .When(x => configSelector(x)?.Scoring != null)
+            .WithErrorCode(ErrorCodes.OutOfRange)
+            .WithName("Scoring")
+            .WithMessage($"{prefix} Scoring is not a known value.");
+
+        validator.RuleFor(x => x)
+            .Must(x => AllowedScoring(formatSelector(x)).Contains(configSelector(x)!.Scoring!.Value))
+            .When(x => configSelector(x)?.Scoring != null && Enum.IsDefined(configSelector(x)!.Scoring!.Value))
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("Scoring")
+            .WithMessage($"{prefix} Scoring is not allowed for this format.");
+
+        validator.RuleFor(x => x)
+            .Must(x => configSelector(x)!.RestBetweenRoundsSeconds is >= 0 and <= MaxRestSeconds)
+            .When(x => configSelector(x)?.RestBetweenRoundsSeconds != null)
+            .WithErrorCode(ErrorCodes.OutOfRange)
+            .WithName("RestBetweenRoundsSeconds")
+            .WithMessage($"{prefix} RestBetweenRoundsSeconds must be between 0 and {MaxRestSeconds}.");
+
+        validator.RuleFor(x => x)
+            .Must(x => IsStandardOrForTime(formatSelector(x)))
+            .When(x => configSelector(x)?.RestBetweenRoundsSeconds != null)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("RestBetweenRoundsSeconds")
+            .WithMessage($"{prefix} RestBetweenRoundsSeconds is only allowed for Standard and ForTime.");
+
+        validator.RuleFor(x => x)
+            .Must(x => configSelector(x)!.TotalRounds is >= 2)
+            .When(x => configSelector(x)?.RestBetweenRoundsSeconds != null)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("RestBetweenRoundsSeconds")
+            .WithMessage($"{prefix} RestBetweenRoundsSeconds needs TotalRounds of 2 or more.");
 
         validator.RuleFor(x => x)
             .Must(x => configSelector(x)?.WorkSeconds is > 0)
@@ -207,16 +302,20 @@ public static class TrainingContentRuleSet
             .WithMessage("A workout may not have more than 30 exercises.");
 
         workout.RuleFor(configSelector)
-            .Null().WithErrorCode(ErrorCodes.OutOfRange)
-            .When(w => formatFunc(w) == WorkoutFormat.Standard)
-            .WithMessage("Workout FormatConfig must be null for Standard format.");
-
-        workout.RuleFor(configSelector)
             .NotNull().WithErrorCode(ErrorCodes.OutOfRange)
             .When(w => formatFunc(w).HasValue && formatFunc(w) != WorkoutFormat.Standard)
             .WithMessage("Workout FormatConfig is required for non-Standard formats.");
 
         ApplyFormatConfigRules(workout, formatFunc, configFunc, "Workout");
+
+        // A Standard workout with two or more rounds is a circuit: one target per exercise per round.
+        workout.RuleFor(w => w)
+            .Must(w => exercisesSelector(w).All(e => exerciseAccessors.Sets(e).Count <= 1))
+            .When(w => IsStandardOrForTime(formatFunc(w)) && formatFunc(w) != WorkoutFormat.ForTime
+                && configFunc(w)?.TotalRounds is >= 2)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("Sets")
+            .WithMessage("A circuit (two or more rounds) allows one set per exercise.");
 
         workout.RuleForEach(w => exercisesSelector(w))
             .ChildRules(exercise => ApplyExerciseChildRules(exercise, exerciseAccessors))
