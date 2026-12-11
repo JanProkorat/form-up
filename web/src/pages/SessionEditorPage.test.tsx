@@ -185,11 +185,11 @@ describe('SessionEditorPage', () => {
 
   describe('the exercise library filters', () => {
     it('opens the filter popup on the Exercises tab and narrows the search', async () => {
-      serveSessionEditorApi(detail());
+      serveSessionEditorApi(detail({ workouts: [], standaloneExercises: [], workoutSources: [], computedDurationMinutes: 0 }));
       const api = serveExercisesApi();
       const { user } = renderEditor();
 
-      await user.click(await screen.findByRole('tab', { name: /^Exercises/ }));
+      await user.click(await screen.findByRole('button', { name: 'Browse exercises' }));
       await user.click(await screen.findByRole('button', { name: 'Filters' }));
       await user.click(within(await screen.findByTestId('library-filters')).getByRole('button', { name: 'Strength' }));
 
