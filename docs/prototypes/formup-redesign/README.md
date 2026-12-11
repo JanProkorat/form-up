@@ -55,6 +55,13 @@ re-export before relying on this copy (see Rebuilding).
 portal 1796287822-600f (canvas v133). Static export, PNGs and prototypes for these four boards only; the
 merged `canvas.json` lists them at the bottom of the web page.
 
+**Partial update, 2026-12-11 (#2664, workout setup):** `PageWorkoutSetup` (C and D: New workout drawer with
+presets, editor for "Rounds, no score" and for a circuit, rules table) added from web portal 1796991580-f5f3;
+`WorkoutRounds`, `WorkoutRoundRest` and `WorkoutScore` (live workout: round counter, rest between rounds,
+time's-up score entry) added to the Mix Training row from Mix 1796991617-2952. Static export, PNGs and
+prototypes for these boards only. Where the older `PageWorkoutEditorFormats` / `PageWorkoutNew` boards
+differ (their "Score" dropdown, "How it runs" text), `PageWorkoutSetup` wins.
+
 **Partial update, 2026-11-11 (#2067):** only `PageHomeC` and `PageHomeD` were
 re-exported, from web portal 1794399291-7102. Every other board is still from the
 versions above.

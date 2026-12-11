@@ -1290,6 +1290,12 @@
   "h": 928
  },
  {
+  "html": "web/53-07-page-workout-setup-c.html",
+  "png": "web/53-07-page-workout-setup-c.png",
+  "w": 5940,
+  "h": 928
+ },
+ {
   "html": "web/54-01-page-workouts-d.html",
   "png": "web/54-01-page-workouts-d.png",
   "w": 1440,
@@ -1323,6 +1329,12 @@
   "html": "web/54-06-page-workout-editor-formats-d.html",
   "png": "web/54-06-page-workout-editor-formats-d.png",
   "w": 7440,
+  "h": 928
+ },
+ {
+  "html": "web/54-07-page-workout-setup-d.html",
+  "png": "web/54-07-page-workout-setup-d.png",
+  "w": 5940,
   "h": 928
  },
  {
@@ -4056,6 +4068,24 @@
   "h": 944
  },
  {
+  "html": "mix-light/07-07-workout-rounds.html",
+  "png": "mix-light/07-07-workout-rounds.png",
+  "w": 454,
+  "h": 944
+ },
+ {
+  "html": "mix-light/07-08-workout-round-rest.html",
+  "png": "mix-light/07-08-workout-round-rest.png",
+  "w": 454,
+  "h": 944
+ },
+ {
+  "html": "mix-light/07-09-workout-score.html",
+  "png": "mix-light/07-09-workout-score.png",
+  "w": 454,
+  "h": 944
+ },
+ {
   "html": "mix-light/08-01-nutrition.html",
   "png": "mix-light/08-01-nutrition.png",
   "w": 454,
@@ -4652,6 +4682,24 @@
  {
   "html": "mix-dark/07-06-training-plan.html",
   "png": "mix-dark/07-06-training-plan.png",
+  "w": 454,
+  "h": 944
+ },
+ {
+  "html": "mix-dark/07-07-workout-rounds.html",
+  "png": "mix-dark/07-07-workout-rounds.png",
+  "w": 454,
+  "h": 944
+ },
+ {
+  "html": "mix-dark/07-08-workout-round-rest.html",
+  "png": "mix-dark/07-08-workout-round-rest.png",
+  "w": 454,
+  "h": 944
+ },
+ {
+  "html": "mix-dark/07-09-workout-score.html",
+  "png": "mix-dark/07-09-workout-score.png",
   "w": 454,
   "h": 944
  },
