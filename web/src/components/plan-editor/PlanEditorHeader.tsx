@@ -108,7 +108,7 @@ export default function PlanEditorHeader({
   const publishOrder = compact ? 'order-2 @min-[52rem]:order-0' : '';
 
   return (
-    <header className="@container border-b border-line">
+    <header className="@container min-h-editor-header border-b border-line">
     <div
       className={cn(
         'flex flex-wrap items-center gap-y-2 py-2.5',
