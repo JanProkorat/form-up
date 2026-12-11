@@ -761,7 +761,10 @@
         "web/src/hooks/useSubscriptionQueries.ts",
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/LibraryFilterPopover.tsx",
+        "web/src/components/library/LibraryLoadMoreSentinel.tsx",
+        "web/src/hooks/useInfiniteLibrary.ts"
       ],
       "endpoints": [
         "GET /trainer/clients/{clientId}",
@@ -1103,7 +1106,10 @@
         "web/src/components/tags/FoodTagCreateDialog.tsx",
         "web/src/components/library/LibraryTagPickerPopover.tsx",
         "web/src/components/tags/TagPill.tsx",
-        "web/src/components/tags/TagFormDialog.tsx"
+        "web/src/components/tags/TagFormDialog.tsx",
+        "web/src/components/library/LibraryFilterPopover.tsx",
+        "web/src/components/library/LibraryLoadMoreSentinel.tsx",
+        "web/src/hooks/useInfiniteLibrary.ts"
       ],
       "endpoints": [
         "GET /training/workout-templates/{templateId}",
@@ -1277,7 +1283,10 @@
         "web/src/hooks/useTrainingTemplatesQueries.ts",
         "web/src/api/training-plan-templates.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/LibraryFilterPopover.tsx",
+        "web/src/components/library/LibraryLoadMoreSentinel.tsx",
+        "web/src/hooks/useInfiniteLibrary.ts"
       ],
       "endpoints": [
         "GET /training/plan-templates/{templateId}",
@@ -1322,7 +1331,10 @@
         "web/src/api/sessions.ts",
         "web/src/api/exercises.ts",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/LibraryFilterPopover.tsx",
+        "web/src/components/library/LibraryLoadMoreSentinel.tsx",
+        "web/src/hooks/useInfiniteLibrary.ts"
       ],
       "endpoints": [
         "GET /training/session-templates/{templateId}",
@@ -1549,7 +1561,10 @@
         "web/src/lib/subscriptionErrors.ts",
         "web/src/components/subscription/PaywallPanel.tsx",
         "web/src/components/layout/**",
-        "web/src/components/brand/**"
+        "web/src/components/brand/**",
+        "web/src/components/library/LibraryFilterPopover.tsx",
+        "web/src/components/library/LibraryLoadMoreSentinel.tsx",
+        "web/src/hooks/useInfiniteLibrary.ts"
       ],
       "endpoints": [
         "GET /nutrition/plan-templates",
