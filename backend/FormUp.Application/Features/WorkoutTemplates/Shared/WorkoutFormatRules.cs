@@ -56,6 +56,22 @@ public static class WorkoutFormatRules
             .WithName("RestBetweenSetsSeconds")
             .WithMessage("Rest defaults are only allowed for Standard workouts.");
 
+        // Standard with two or more rounds is a circuit: rest between rounds replaces rest between
+        // sets, and each exercise has one target per round.
+        validator.RuleFor(x => x)
+            .Must(x => !restBetweenSetsSelector(x).HasValue)
+            .When(x => IsStandard(formatSelector(x)) && configSelector(x)?.TotalRounds is >= 2)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("RestBetweenSetsSeconds")
+            .WithMessage("RestBetweenSetsSeconds is not allowed for a circuit (two or more rounds).");
+
+        validator.RuleFor(x => x)
+            .Must(x => exercisesSelector(x).All(e => e.SetCount <= 1))
+            .When(x => IsStandard(formatSelector(x)) && configSelector(x)?.TotalRounds is >= 2)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("Sets")
+            .WithMessage("A circuit (two or more rounds) allows one set per exercise.");
+
         validator.RuleFor(x => x)
             .Must(x => exercisesSelector(x).All(e => e.Slots is not { Count: > 0 }))
             .When(x => !IsSlotted(formatSelector(x)))
