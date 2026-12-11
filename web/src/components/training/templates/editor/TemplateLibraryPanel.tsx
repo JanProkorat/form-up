@@ -294,7 +294,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           hint={t('trainingTemplates.editor.library.sessionsHint')}
           addDisabledHint={addDisabledHint}
           pending={sessions.isPending}
-          error={sessions.isError}
+          error={sessions.isError && !sessions.isFetchNextPageError}
           onRetry={() => void sessions.refetch()}
           hasNextPage={sessions.hasNextPage}
           isFetchingNextPage={sessions.isFetchingNextPage}
@@ -316,7 +316,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           hint={t('trainingTemplates.editor.library.workoutsHint')}
           addDisabledHint={addDisabledHint}
           pending={workouts.isPending}
-          error={workouts.isError}
+          error={workouts.isError && !workouts.isFetchNextPageError}
           onRetry={() => void workouts.refetch()}
           hasNextPage={workouts.hasNextPage}
           isFetchingNextPage={workouts.isFetchingNextPage}
@@ -337,7 +337,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           placeholder={t('trainingTemplates.editor.library.searchTemplates')}
           hint={t('trainingTemplates.editor.library.templatesHint')}
           pending={templates.isPending}
-          error={templates.isError}
+          error={templates.isError && !templates.isFetchNextPageError}
           onRetry={() => void templates.refetch()}
           hasNextPage={templates.hasNextPage}
           isFetchingNextPage={templates.isFetchingNextPage}

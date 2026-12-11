@@ -170,7 +170,7 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
                 ))}
               </div>
             )}
-            {workouts.isError && (
+            {workouts.isError && !workouts.isFetchNextPageError && (
               <div className="flex flex-col items-start gap-2">
                 <p className="text-body text-muted-foreground">{t('sessionsPage.editor.library.loadError')}</p>
                 <Button type="button" variant="outline" size="sm" onClick={() => void workouts.refetch()}>
@@ -178,7 +178,7 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
                 </Button>
               </div>
             )}
-            {workouts.isSuccess && (
+            {workouts.data && (
               <ul className="flex flex-col gap-2">
                 {items.map((workout) => (
                   <WorkoutRow key={workout.templateId} workout={workout} adding={addingWorkoutId === workout.templateId} onAdd={onAddWorkout} />
@@ -186,7 +186,7 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
                 {items.length === 0 && <li className="text-body text-muted-foreground">{t('sessionsPage.editor.library.emptyWorkouts')}</li>}
               </ul>
             )}
-            {workouts.isSuccess && (
+            {workouts.data && (
               <LibraryLoadMoreSentinel
                 hasNextPage={workouts.hasNextPage}
                 isFetchingNextPage={workouts.isFetchingNextPage}

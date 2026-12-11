@@ -25,7 +25,8 @@ export function useInfiniteLibraryQuery<TPage extends { totalCount: number }>({
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => (allPages.length * pageSize < lastPage.totalCount ? allPages.length + 1 : undefined),
     enabled,
-    retry,
+    // An explicit `retry: undefined` would override the client default and fall back to TanStack's 3 retries.
+    ...(retry === undefined ? {} : { retry }),
   });
 }
 

@@ -343,7 +343,7 @@ export default function LibraryPanel({
             ))}
           </div>
         )}
-        {activeQuery.isError && (
+        {activeQuery.isError && !activeQuery.isFetchNextPageError && (
           <div className="flex flex-col items-start gap-2">
             <p className="text-body text-muted-foreground">{t('planEditor.library.loadError')}</p>
             <Button type="button" variant="outline" size="sm" onClick={() => void activeQuery.refetch()}>
@@ -351,7 +351,7 @@ export default function LibraryPanel({
             </Button>
           </div>
         )}
-        {!activeQuery.isPending && !activeQuery.isError && (
+        {!activeQuery.isPending && (!activeQuery.isError || activeQuery.isFetchNextPageError) && (
           <ul className="flex flex-col gap-2">
             {tab === 'recipes' &&
               recipes.map((recipe) => (
@@ -401,7 +401,7 @@ export default function LibraryPanel({
             )}
           </ul>
         )}
-        {activeQuery.isSuccess && (
+        {activeQuery.data && (
           <LibraryLoadMoreSentinel
             hasNextPage={activeQuery.hasNextPage}
             isFetchingNextPage={activeQuery.isFetchingNextPage}

@@ -31,13 +31,16 @@ async function openPopup(user: ReturnType<typeof renderPanel>['user']) {
 }
 
 /** Serves 20 exercises per page out of `total`, each with its own id and a name carrying its page. */
-function servePagedExercises(total: number) {
+function servePagedExercises(total: number, failing: { page?: number } = {}) {
   const searches: URL[] = [];
   server.use(
     http.get(apiUrl('/exercises/search'), ({ request }) => {
       const url = new URL(request.url);
       searches.push(url);
       const page = Number(url.searchParams.get('page'));
+      if (page === failing.page) {
+        return new HttpResponse(null, { status: 500 });
+      }
       const count = Math.max(0, Math.min(20, total - (page - 1) * 20));
       const exercises = Array.from({ length: count }, (_, index) => {
         const n = (page - 1) * 20 + index + 1;
@@ -73,6 +76,26 @@ describe('ExerciseLibraryPanel infinite loading', () => {
     await waitFor(() => expect(screen.queryByTestId('library-load-more')).not.toBeInTheDocument());
     expect(screen.getAllByTestId('library-exercise')).toHaveLength(45);
     expect(searches).toHaveLength(3);
+  });
+
+  it('keeps the loaded rows when the next page fails, and retries only that page from Load more', async () => {
+    const failing = { page: 2 as number | undefined };
+    const searches = servePagedExercises(45, failing);
+    const { user } = renderPanel();
+
+    await screen.findByText('Exercise 20');
+    act(() => intersectAll());
+
+    const loadMore = await screen.findByRole('button', { name: 'Load more' });
+    expect(screen.getByText('Exercise 1')).toBeInTheDocument();
+    expect(screen.getByText('Exercise 20')).toBeInTheDocument();
+    expect(screen.queryByText("Couldn't load the exercises.")).not.toBeInTheDocument();
+
+    failing.page = undefined;
+    await user.click(loadMore);
+    expect(await screen.findByText('Exercise 40')).toBeInTheDocument();
+    expect(screen.getByText('Exercise 1')).toBeInTheDocument();
+    expect(searches.map((url) => url.searchParams.get('page'))).toEqual(['1', '2', '2']);
   });
 
   it('starts over at page one, scrolled to the top, when the search changes', async () => {

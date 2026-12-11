@@ -185,7 +185,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisable
             ))}
           </div>
         )}
-        {query.isError && (
+        {query.isError && !query.isFetchNextPageError && (
           <div className="flex flex-col items-start gap-2">
             <p className="text-body text-muted-foreground">{t('workoutsPage.editor.library.loadError')}</p>
             <Button type="button" variant="outline" size="sm" onClick={() => void query.refetch()}>
@@ -193,7 +193,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisable
             </Button>
           </div>
         )}
-        {query.isSuccess && (
+        {query.data && (
           <ul className="flex flex-col gap-2">
             {exercises.map((exercise) => (
               <LibraryRow key={exercise.exerciseId} exercise={exercise} disabled={readOnly} addDisabled={addDisabledHint !== undefined} onAdd={onAdd} />
@@ -201,7 +201,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisable
             {exercises.length === 0 && <li className="text-body text-muted-foreground">{t('workoutsPage.editor.library.empty')}</li>}
           </ul>
         )}
-        {query.isSuccess && (
+        {query.data && (
           <LibraryLoadMoreSentinel
             hasNextPage={query.hasNextPage}
             isFetchingNextPage={query.isFetchingNextPage}
