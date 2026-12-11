@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 
 interface InfiniteLibraryOptions<TPage extends { totalCount: number }> {
   /** Starts with the entity's list prefix, then `'infinite'`, so list invalidation matches and a paged key never collides. */
@@ -19,15 +19,20 @@ export function useInfiniteLibraryQuery<TPage extends { totalCount: number }>({
   enabled,
   retry,
 }: InfiniteLibraryOptions<TPage>) {
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam }) => fetchPage(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => (allPages.length * pageSize < lastPage.totalCount ? allPages.length + 1 : undefined),
+    // A new search or filter keeps the current rows on screen until its first page lands, so cards (and a popover
+    // open on one) are not unmounted in between.
+    placeholderData: keepPreviousData,
     enabled,
     // An explicit `retry: undefined` would override the client default and fall back to TanStack's 3 retries.
     ...(retry === undefined ? {} : { retry }),
   });
+  // The kept rows belong to the previous search: their next page must not be asked for under the new one.
+  return { ...query, hasNextPage: query.hasNextPage && !query.isPlaceholderData };
 }
 
 /** The total the first page reports; every page carries the same one. */
