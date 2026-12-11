@@ -18,6 +18,7 @@ import {
   type UpdateExerciseRequest,
 } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { useInfiniteLibraryQuery } from '@/hooks/useInfiniteLibrary';
 import type { ExerciseListFilters, ExerciseSortField } from '@/hooks/useExerciseListParams';
 
 const SORT_FIELD: Record<ExerciseSortField, ApiSortField> = {
@@ -73,6 +74,39 @@ export function useExercises(filters: ExerciseListFilters) {
         pageSize: filters.pageSize,
       }),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The exercises list as one growing list: each page is fetched when the caller asks for more. `filters.page` is ignored. */
+export function useInfiniteExercises(filters: Omit<ExerciseListFilters, 'page'>) {
+  const tagsKey = [...filters.tags].sort().join(',');
+  const bodyPart = [...filters.bodyPart].sort();
+  const equipment = [...filters.equipment].sort();
+  const category = [...filters.category].sort();
+  const owner = [...filters.owner].sort();
+
+  return useInfiniteLibraryQuery({
+    queryKey: [
+      'exercises',
+      'list',
+      'infinite',
+      { search: filters.search, bodyPart, equipment, category, owner, tagsKey, sortBy: filters.sortBy, sortDir: filters.sortDir, pageSize: filters.pageSize },
+    ],
+    pageSize: filters.pageSize,
+    fetchPage: (page) =>
+      searchExercises({
+        q: filters.search || undefined,
+        bodyPart,
+        equipment,
+        category,
+        owner,
+        tagIds: filters.tags,
+        sortBy: SORT_FIELD[filters.sortBy],
+        sortDirection:
+          filters.sortDir === FoodSortDirection.Descending ? ExerciseSortDirection.Descending : ExerciseSortDirection.Ascending,
+        page,
+        pageSize: filters.pageSize,
+      }),
   });
 }
 

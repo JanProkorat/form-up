@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable } from '@dnd-kit/react';
 import { GripVertical, Plus, Search } from 'lucide-react';
 import { FoodSortDirection } from '@/api/food-types';
 import { ExerciseCategory, ExerciseVisibility, type ExerciseSummary } from '@/api/generated';
+import LibraryLoadMoreSentinel from '@/components/library/LibraryLoadMoreSentinel';
 import { ChipGroup, FiltersShell, LibraryFiltersTrigger } from '@/components/library/LibraryFilterPopover';
 import { ExerciseThumb } from '@/components/training/workouts/editor/ExerciseCell';
 import { LIBRARY_DRAG, LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
@@ -13,7 +14,8 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useExercises } from '@/hooks/useExercisesQueries';
+import { useInfiniteExercises } from '@/hooks/useExercisesQueries';
+import { firstPageTotal, useScrollTopOnChange } from '@/hooks/useInfiniteLibrary';
 import type { ExerciseListFilters } from '@/hooks/useExerciseListParams';
 import { cn } from '@/lib/utils';
 
@@ -28,7 +30,7 @@ interface PanelFilters {
 
 const NO_FILTERS: PanelFilters = { categories: [], mine: [] };
 
-function filtersFor(filters: PanelFilters, search: string, page: number): ExerciseListFilters {
+function filtersFor(filters: PanelFilters, search: string): Omit<ExerciseListFilters, 'page'> {
   return {
     search,
     bodyPart: [],
@@ -38,7 +40,6 @@ function filtersFor(filters: PanelFilters, search: string, page: number): Exerci
     tags: [],
     sortBy: 'name',
     sortDir: FoodSortDirection.Ascending,
-    page,
     pageSize: PAGE_SIZE,
   };
 }
@@ -123,16 +124,16 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisable
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
   const [filters, setFilters] = useState<PanelFilters>(NO_FILTERS);
-  const [page, setPage] = useState(1);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const search = useDebouncedValue(searchInput, 300);
-  const query = useExercises(filtersFor(filters, search, page));
-  const exercises = query.data?.exercises ?? [];
+  const query = useInfiniteExercises(filtersFor(filters, search));
+  const exercises = query.data?.pages.flatMap((page) => page.exercises) ?? [];
+  const total = firstPageTotal(query.data);
+  useScrollTopOnChange(scrollRef, JSON.stringify([search, filters]));
   const filterCount = filters.categories.length + filters.mine.length;
   const changeFilters = (next: PanelFilters) => {
     setFilters(next);
-    setPage(1);
   };
-  const totalPages = Math.max(1, Math.ceil((query.data?.totalCount ?? 0) / PAGE_SIZE));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pt-3 pb-4.5">
@@ -147,10 +148,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisable
                 placeholder={t('workoutsPage.editor.library.search')}
                 aria-label={t('workoutsPage.editor.library.search')}
                 className="h-9 pl-9"
-                onChange={(event) => {
-                  setSearchInput(event.target.value);
-                  setPage(1);
-                }}
+                onChange={(event) => setSearchInput(event.target.value)}
               />
             </div>
             <LibraryFiltersTrigger count={filterCount} tone="training" />
@@ -159,7 +157,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisable
         <FiltersShell
           tone="training"
           count={filterCount}
-          matchCount={query.data?.totalCount}
+          matchCount={total}
           matchKey="workoutsPage.editor.library.match"
           onClear={() => changeFilters(NO_FILTERS)}
         >
@@ -179,7 +177,7 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisable
       </Popover>
       {!readOnly && <p className="text-meta text-muted-foreground">{addDisabledHint ?? hint ?? t('workoutsPage.editor.library.hint')}</p>}
 
-      <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
+      <div ref={scrollRef} className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
         {query.isPending && (
           <div className="flex flex-col gap-2">
             {Array.from({ length: 5 }, (_, index) => (
@@ -203,19 +201,16 @@ export default function ExerciseLibraryPanel({ readOnly, onAdd, hint, addDisable
             {exercises.length === 0 && <li className="text-body text-muted-foreground">{t('workoutsPage.editor.library.empty')}</li>}
           </ul>
         )}
+        {query.isSuccess && (
+          <LibraryLoadMoreSentinel
+            hasNextPage={query.hasNextPage}
+            isFetchingNextPage={query.isFetchingNextPage}
+            failed={query.isFetchNextPageError}
+            onLoadMore={() => void query.fetchNextPage()}
+            scrollRef={scrollRef}
+          />
+        )}
       </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between gap-2 text-body text-muted-foreground">
-          <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>
-            {t('workoutsPage.editor.library.previous')}
-          </Button>
-          <span>{t('workoutsPage.editor.library.page', { page, total: totalPages })}</span>
-          <Button type="button" variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)}>
-            {t('workoutsPage.editor.library.next')}
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

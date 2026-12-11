@@ -2,14 +2,16 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable } from '@dnd-kit/react';
 import { GripVertical, Plus, Search } from 'lucide-react';
+import LibraryLoadMoreSentinel from '@/components/library/LibraryLoadMoreSentinel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FoodSortDirection } from '@/api/food-types';
 import type { FoodSummary, RecipeSummaryDto } from '@/api/generated';
-import { useIngredients } from '@/hooks/useIngredientsQueries';
-import { useRecipes } from '@/hooks/useRecipesQueries';
+import { useInfiniteIngredients } from '@/hooks/useIngredientsQueries';
+import { useInfiniteRecipes } from '@/hooks/useRecipesQueries';
+import { firstPageTotal, useScrollTopOnChange } from '@/hooks/useInfiniteLibrary';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useAuthStore } from '@/stores/auth';
 import { perServing } from '@/lib/recipe-nutrition';
@@ -209,19 +211,19 @@ export default function LibraryPanel({
     [templateSearch, templateFilters],
   );
 
-  const recipesQuery = useRecipes(
+  const listRef = useRef<HTMLDivElement>(null);
+  const recipesQuery = useInfiniteRecipes(
     {
       search,
       ...recipeFilters,
       hidden: false,
       sortBy: null,
       sortDir: FoodSortDirection.Ascending,
-      page: 1,
       pageSize: PAGE_SIZE,
     },
     true,
   );
-  const ingredientsQuery = useIngredients({
+  const ingredientsQuery = useInfiniteIngredients({
     search,
     categories: ingredientFilters.categories,
     // Owner and Tags are nutritionist-only, as on the Ingredients page.
@@ -230,13 +232,13 @@ export default function LibraryPanel({
     hidden: false,
     sortBy: null,
     sortDir: FoodSortDirection.Ascending,
-    page: 1,
     pageSize: PAGE_SIZE,
   });
 
   const activeQuery = tab === 'recipes' ? recipesQuery : ingredientsQuery;
-  const recipes: RecipeSummaryDto[] = recipesQuery.data?.recipes ?? [];
-  const foods: FoodSummary[] = ingredientsQuery.data?.foods ?? [];
+  const recipes: RecipeSummaryDto[] = recipesQuery.data?.pages.flatMap((page) => page.recipes) ?? [];
+  const foods: FoodSummary[] = ingredientsQuery.data?.pages.flatMap((page) => page.foods) ?? [];
+  useScrollTopOnChange(listRef, JSON.stringify([tab, search, recipeFilters, ingredientFilters]));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pt-3 pb-4.5">
@@ -265,7 +267,7 @@ export default function LibraryPanel({
             {t(`planEditor.library.${value}`)}
             {!hideTabCounts && (
               <span className="ml-1.5 font-medium opacity-60">
-                {(value === 'recipes' ? recipesQuery : ingredientsQuery).data?.totalCount ?? 0}
+                {firstPageTotal((value === 'recipes' ? recipesQuery : ingredientsQuery).data) ?? 0}
               </span>
             )}
           </button>
@@ -319,13 +321,13 @@ export default function LibraryPanel({
           <RecipeFiltersContent
             filters={recipeFilters}
             onChange={setRecipeFilters}
-            matchCount={recipesQuery.data?.totalCount}
+            matchCount={firstPageTotal(recipesQuery.data)}
           />
         ) : (
           <IngredientFiltersContent
             filters={ingredientFilters}
             onChange={setIngredientFilters}
-            matchCount={ingredientsQuery.data?.totalCount}
+            matchCount={firstPageTotal(ingredientsQuery.data)}
             isNutritionist={isNutritionist}
           />
         )}
@@ -333,7 +335,7 @@ export default function LibraryPanel({
 
       <p className="text-meta text-muted-foreground">{t('planEditor.library.hint')}</p>
 
-      <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
+      <div ref={listRef} className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
         {activeQuery.isPending && (
           <div className="flex flex-col gap-2">
             {Array.from({ length: 5 }, (_, index) => (
@@ -398,6 +400,15 @@ export default function LibraryPanel({
               <li className="text-body text-muted-foreground">{t('planEditor.library.empty')}</li>
             )}
           </ul>
+        )}
+        {activeQuery.isSuccess && (
+          <LibraryLoadMoreSentinel
+            hasNextPage={activeQuery.hasNextPage}
+            isFetchingNextPage={activeQuery.isFetchingNextPage}
+            failed={activeQuery.isFetchNextPageError}
+            onLoadMore={() => void activeQuery.fetchNextPage()}
+            scrollRef={listRef}
+          />
         )}
       </div>
       </>

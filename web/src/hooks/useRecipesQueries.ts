@@ -22,6 +22,7 @@ import { bumpImageVersion } from '@/hooks/useImageVersion';
 import { uploadPictureFile } from '@/components/library/pictureUpload';
 import { FoodSortDirection, FoodSortField } from '@/api/food-types';
 import type { RecipeListFilters } from '@/hooks/useRecipeListParams';
+import { useInfiniteLibraryQuery } from '@/hooks/useInfiniteLibrary';
 
 export function recipeImageCacheKey(recipeId: string): string {
   return `recipe:${recipeId}`;
@@ -70,6 +71,49 @@ export function useRecipes(filters: RecipeListFilters, enabled: boolean) {
         sortDir: filters.sortBy ? filters.sortDir : undefined,
       }),
     placeholderData: keepPreviousData,
+    enabled,
+    retry: retryUnlessForbidden,
+  });
+}
+
+/** The recipes list as one growing list. `filters.page` is ignored. */
+export function useInfiniteRecipes(filters: Omit<RecipeListFilters, 'page'>, enabled: boolean) {
+  const mealTypesKey = [...filters.mealTypes].sort().join(',');
+  const dietKey = [...filters.dietaryPreferences].sort().join(',');
+  const ownersKey = [...filters.owners].sort().join(',');
+  const tagsKey = [...filters.tags].sort().join(',');
+
+  return useInfiniteLibraryQuery({
+    queryKey: [
+      'recipes',
+      'list',
+      'infinite',
+      {
+        search: filters.search,
+        mealTypesKey,
+        dietKey,
+        ownersKey,
+        tagsKey,
+        hidden: filters.hidden,
+        sortBy: filters.sortBy,
+        sortDir: filters.sortDir,
+        pageSize: filters.pageSize,
+      },
+    ],
+    pageSize: filters.pageSize,
+    fetchPage: (page) =>
+      searchRecipes({
+        search: filters.search || undefined,
+        mealTypes: filters.mealTypes,
+        dietaryPreferences: filters.dietaryPreferences,
+        owners: filters.owners,
+        tagIds: filters.tags,
+        hidden: filters.hidden,
+        page,
+        pageSize: filters.pageSize,
+        sortBy: filters.sortBy ?? undefined,
+        sortDir: filters.sortBy ? filters.sortDir : undefined,
+      }),
     enabled,
     retry: retryUnlessForbidden,
   });

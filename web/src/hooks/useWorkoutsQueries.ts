@@ -17,6 +17,7 @@ import {
   type WorkoutTemplateResponse,
 } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { useInfiniteLibraryQuery } from '@/hooks/useInfiniteLibrary';
 import type { WorkoutListFilters } from '@/hooks/useWorkoutListParams';
 
 /** The request for one library tab under the page's filters. `tagsKey` is sorted, so tag order never splits the cache. */
@@ -40,6 +41,16 @@ export function useWorkouts(filters: WorkoutListFilters) {
     queryKey: ['workouts', 'list', { ...params, tagsKey: params.tagIds.join(',') }],
     queryFn: () => listWorkouts(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The workouts of the active tab as one growing list. `filters.page` is ignored. */
+export function useInfiniteWorkouts(filters: Omit<WorkoutListFilters, 'page'>) {
+  const params = listParams({ ...filters, page: 1 }, filters.owner, filters.pageSize, 1);
+  return useInfiniteLibraryQuery({
+    queryKey: ['workouts', 'list', 'infinite', { ...params, page: undefined, tagsKey: params.tagIds.join(',') }],
+    pageSize: filters.pageSize,
+    fetchPage: (page) => listWorkouts({ ...params, page }),
   });
 }
 

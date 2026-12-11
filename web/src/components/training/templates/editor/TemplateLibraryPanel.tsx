@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable } from '@dnd-kit/react';
 import { CalendarRange, GripVertical, Loader2, Plus, Search, Timer } from 'lucide-react';
 import { SessionOwnerTab, WorkoutOwnerTab, type SessionTemplateSummaryDto, type TrainingPlanTemplateSummaryDto } from '@/api/generated';
+import LibraryLoadMoreSentinel from '@/components/library/LibraryLoadMoreSentinel';
 import { WorkoutRow } from '@/components/training/sessions/editor/SessionLibraryPanel';
 import { LIBRARY_SESSION_DRAG, LIBRARY_TEMPLATE_DRAG } from '@/components/training/templates/editor/template-editor-drag';
 import type { ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
@@ -12,9 +13,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useSessions } from '@/hooks/useSessionsQueries';
-import { useTrainingTemplates } from '@/hooks/useTrainingTemplatesQueries';
-import { useWorkouts } from '@/hooks/useWorkoutsQueries';
+import { useScrollTopOnChange } from '@/hooks/useInfiniteLibrary';
+import { useInfiniteSessions } from '@/hooks/useSessionsQueries';
+import { useInfiniteTrainingTemplates } from '@/hooks/useTrainingTemplatesQueries';
+import { useInfiniteWorkouts } from '@/hooks/useWorkoutsQueries';
 import { cn } from '@/lib/utils';
 
 export type TemplateLibraryTab = 'sessions' | 'workouts' | 'exercises' | 'templates';
@@ -149,16 +151,18 @@ interface ListProps {
   pending: boolean;
   error: boolean;
   onRetry: () => void;
-  page: number;
-  totalCount: number;
-  onPage: (page: number) => void;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  nextPageFailed: boolean;
+  onLoadMore: () => void;
   children: ReactNode;
 }
 
-/** The search box, hint, scrolling list and pager every list tab shares. */
-function LibraryList({ search, onSearch, placeholder, hint, addDisabledHint, pending, error, onRetry, page, totalCount, onPage, children }: ListProps) {
+/** The search box, hint and scrolling list (which loads more as it scrolls) every list tab shares. */
+function LibraryList({ search, onSearch, placeholder, hint, addDisabledHint, pending, error, onRetry, hasNextPage, isFetchingNextPage, nextPageFailed, onLoadMore, children }: ListProps) {
   const { t } = useTranslation();
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useScrollTopOnChange(scrollRef, search);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pb-4.5">
       <div className="relative">
@@ -173,7 +177,7 @@ function LibraryList({ search, onSearch, placeholder, hint, addDisabledHint, pen
         />
       </div>
       <p className="text-meta text-muted-foreground">{addDisabledHint ?? hint}</p>
-      <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
+      <div ref={scrollRef} className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
         {pending && (
           <div className="flex flex-col gap-2">
             {Array.from({ length: 5 }, (_, index) => (
@@ -195,18 +199,16 @@ function LibraryList({ search, onSearch, placeholder, hint, addDisabledHint, pen
             <ul className="flex flex-col gap-2">{children}</ul>
           </fieldset>
         )}
+        {!pending && !error && (
+          <LibraryLoadMoreSentinel
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            failed={nextPageFailed}
+            onLoadMore={onLoadMore}
+            scrollRef={scrollRef}
+          />
+        )}
       </div>
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between gap-2 text-body text-muted-foreground">
-          <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-            {t('workoutsPage.editor.library.previous')}
-          </Button>
-          <span>{t('workoutsPage.editor.library.page', { page, total: totalPages })}</span>
-          <Button type="button" variant="outline" size="sm" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>
-            {t('workoutsPage.editor.library.next')}
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
@@ -232,22 +234,19 @@ interface Props {
 export default function TemplateLibraryPanel({ tab, onTabChange, templateId, addingId, onAddSession, onAddWorkout, onAddTemplate, onAddExercise, addDisabledHint }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
-  const [page, setPage] = useState(1);
   const search = useDebouncedValue(searchInput, 300);
 
-  const sessions = useSessions({ search, owner: SessionOwnerTab.All, bodyPart: [], format: [], level: [], time: [], page, pageSize: PAGE_SIZE });
-  const workouts = useWorkouts({ search, owner: WorkoutOwnerTab.All, bodyPart: [], format: [], equipment: [], tags: [], page, pageSize: PAGE_SIZE });
-  const templates = useTrainingTemplates({ search, goal: [], length: [], daysPerWeek: [], inUse: [], page, pageSize: PAGE_SIZE });
+  const sessions = useInfiniteSessions({ search, owner: SessionOwnerTab.All, bodyPart: [], format: [], level: [], time: [], pageSize: PAGE_SIZE });
+  const workouts = useInfiniteWorkouts({ search, owner: WorkoutOwnerTab.All, bodyPart: [], format: [], equipment: [], tags: [], pageSize: PAGE_SIZE });
+  const templates = useInfiniteTrainingTemplates({ search, goal: [], length: [], daysPerWeek: [], inUse: [], pageSize: PAGE_SIZE });
 
   function switchTab(next: TemplateLibraryTab) {
     setSearchInput('');
-    setPage(1);
     onTabChange(next);
   }
 
   function setSearch(value: string) {
     setSearchInput(value);
-    setPage(1);
   }
 
   // The board shows the four sub-tabs on one line, without counts.
@@ -258,9 +257,9 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
     { id: 'templates', label: t('trainingTemplates.editor.library.templates') },
   ];
 
-  const sessionItems = sessions.data?.items ?? [];
-  const workoutItems = workouts.data?.items ?? [];
-  const templateItems = (templates.data?.items ?? []).filter((template) => template.templateId !== templateId);
+  const sessionItems = sessions.data?.pages.flatMap((page) => page.items) ?? [];
+  const workoutItems = workouts.data?.pages.flatMap((page) => page.items) ?? [];
+  const templateItems = (templates.data?.pages.flatMap((page) => page.items) ?? []).filter((template) => template.templateId !== templateId);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pt-3">
@@ -297,9 +296,10 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           pending={sessions.isPending}
           error={sessions.isError}
           onRetry={() => void sessions.refetch()}
-          page={page}
-          totalCount={sessions.data?.totalCount ?? 0}
-          onPage={setPage}
+          hasNextPage={sessions.hasNextPage}
+          isFetchingNextPage={sessions.isFetchingNextPage}
+          nextPageFailed={sessions.isFetchNextPageError}
+          onLoadMore={() => void sessions.fetchNextPage()}
         >
           {sessionItems.map((session) => (
             <SessionRow key={session.templateId} session={session} adding={addingId === session.templateId} onAdd={onAddSession} />
@@ -318,9 +318,10 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           pending={workouts.isPending}
           error={workouts.isError}
           onRetry={() => void workouts.refetch()}
-          page={page}
-          totalCount={workouts.data?.totalCount ?? 0}
-          onPage={setPage}
+          hasNextPage={workouts.hasNextPage}
+          isFetchingNextPage={workouts.isFetchingNextPage}
+          nextPageFailed={workouts.isFetchNextPageError}
+          onLoadMore={() => void workouts.fetchNextPage()}
         >
           {workoutItems.map((workout) => (
             <WorkoutRow key={workout.templateId} workout={workout} adding={addingId === workout.templateId} onAdd={onAddWorkout} />
@@ -338,9 +339,10 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           pending={templates.isPending}
           error={templates.isError}
           onRetry={() => void templates.refetch()}
-          page={page}
-          totalCount={templates.data?.totalCount ?? 0}
-          onPage={setPage}
+          hasNextPage={templates.hasNextPage}
+          isFetchingNextPage={templates.isFetchingNextPage}
+          nextPageFailed={templates.isFetchNextPageError}
+          onLoadMore={() => void templates.fetchNextPage()}
         >
           {templateItems.map((template) => (
             <TemplateRow key={template.templateId} template={template} adding={addingId === template.templateId} onAdd={onAddTemplate} />

@@ -1909,6 +1909,7 @@
     }
   },
   "library": {
+    "loadMore": "Mehr laden",
     "eyebrow": "Ernährung",
     "viewMode": {
       "label": "Ansicht",
@@ -5404,10 +5405,7 @@
         "loadError": "Die Übungen konnten nicht geladen werden.",
         "empty": "Keine Übungen gefunden.",
         "add": "{{name}} hinzufügen",
-        "drag": "{{name}} auf die Liste ziehen",
-        "previous": "Zurück",
-        "next": "Weiter",
-        "page": "{{page}} / {{total}}"
+        "drag": "{{name}} auf die Liste ziehen"
       },
       "validation": {
         "nameRequired": "Geben Sie einen Namen für das Workout ein.",

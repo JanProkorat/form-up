@@ -1999,6 +1999,7 @@
     }
   },
   "library": {
+    "loadMore": "Načíst další",
     "eyebrow": "Výživa",
     "viewMode": {
       "label": "Rozvržení",
@@ -5595,10 +5596,7 @@
         "loadError": "Cviky se nepodařilo načíst.",
         "empty": "Žádné cviky nenalezeny.",
         "add": "Přidat {{name}}",
-        "drag": "Přetáhnout {{name}} na seznam",
-        "previous": "Předchozí",
-        "next": "Další",
-        "page": "{{page}} / {{total}}"
+        "drag": "Přetáhnout {{name}} na seznam"
       },
       "validation": {
         "nameRequired": "Zadejte název workoutu.",

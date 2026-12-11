@@ -1,0 +1,42 @@
+import { useEffect, type RefObject } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+
+interface InfiniteLibraryOptions<TPage extends { totalCount: number }> {
+  /** Starts with the entity's list prefix, then `'infinite'`, so list invalidation matches and a paged key never collides. */
+  queryKey: readonly unknown[];
+  pageSize: number;
+  /** Fetches one 1-based page. */
+  fetchPage: (page: number) => Promise<TPage>;
+  enabled?: boolean;
+  retry?: (failureCount: number, error: unknown) => boolean;
+}
+
+/** A library list that loads one more page each time the caller asks, until `totalCount` is covered. */
+export function useInfiniteLibraryQuery<TPage extends { totalCount: number }>({
+  queryKey,
+  pageSize,
+  fetchPage,
+  enabled,
+  retry,
+}: InfiniteLibraryOptions<TPage>) {
+  return useInfiniteQuery({
+    queryKey,
+    queryFn: ({ pageParam }) => fetchPage(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) => (allPages.length * pageSize < lastPage.totalCount ? allPages.length + 1 : undefined),
+    enabled,
+    retry,
+  });
+}
+
+/** The total the first page reports; every page carries the same one. */
+export function firstPageTotal(data: { pages: { totalCount: number }[] } | undefined): number | undefined {
+  return data?.pages[0]?.totalCount;
+}
+
+/** Scrolls the list back to the top whenever `resetKey` changes (a new search or filter starts at page one). */
+export function useScrollTopOnChange(scrollRef: RefObject<HTMLElement | null>, resetKey: string): void {
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [scrollRef, resetKey]);
+}
