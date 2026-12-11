@@ -5584,9 +5584,11 @@
       },
       "library": {
         "search": "Hledat cviky…",
-        "filters": "Rychlé filtry",
+        "match_one": "cvik odpovídá · použije se hned",
+        "match_few": "cviky odpovídají · použije se hned",
+        "match_many": "cviku odpovídá · použije se hned",
+        "match_other": "cviků odpovídá · použije se hned",
         "chip": {
-          "all": "Vše",
           "mine": "Moje",
           "Strength": "Síla",
           "Cardio": "Kardio",

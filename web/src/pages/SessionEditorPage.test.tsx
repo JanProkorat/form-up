@@ -13,6 +13,7 @@ import {
 import SessionEditorPage from '@/pages/SessionEditorPage';
 import { HttpResponse, apiUrl, http, rfc7807 } from '@/test/msw/handlers';
 import { sessionConflict, sessionDetail, serveCopySession, serveDismissSessionAttention, serveSessionDetail } from '@/test/msw/sessions';
+import { serveExercisesApi } from '@/test/exercises';
 import { server } from '@/test/msw/server';
 import { workoutDetail } from '@/test/msw/workouts';
 import { renderWithProviders } from '@/test/render';
@@ -179,6 +180,20 @@ describe('SessionEditorPage', () => {
 
       await user.click(screen.getByRole('button', { name: 'Browse workouts' }));
       expect(screen.getByRole('tab', { name: /^Workouts/, selected: true })).toBeInTheDocument();
+    });
+  });
+
+  describe('the exercise library filters', () => {
+    it('opens the filter popup on the Exercises tab and narrows the search', async () => {
+      serveSessionEditorApi(detail());
+      const api = serveExercisesApi();
+      const { user } = renderEditor();
+
+      await user.click(await screen.findByRole('tab', { name: /^Exercises/ }));
+      await user.click(await screen.findByRole('button', { name: 'Filters' }));
+      await user.click(within(await screen.findByTestId('library-filters')).getByRole('button', { name: 'Strength' }));
+
+      await waitFor(() => expect(api.searches.at(-1)?.searchParams.getAll('category')).toEqual(['Strength']));
     });
   });
 
