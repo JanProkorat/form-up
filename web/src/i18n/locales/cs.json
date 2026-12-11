@@ -5296,6 +5296,105 @@
   },
   "workoutsPage": {
     "title": "Workouty",
+    "setup": {
+      "title": "Nastavení",
+      "none": "Žádná",
+      "noLimit": "Žádný",
+      "noCap": "bez limitu",
+      "eachRound": "Každé kolo",
+      "roundsFewer": "Méně kol",
+      "roundsMore": "Více kol",
+      "restBetweenRounds": "Pauza mezi koly",
+      "recordsLabel": "Klient zapisuje",
+      "records": {
+        "Sets": "Každou sérii",
+        "Time": "Čas",
+        "RoundsAndReps": "Kola + opakování",
+        "RepsPerRound": "Opakování za kolo",
+        "None": "Nic"
+      },
+      "recordsHint": {
+        "Sets": "Klient zapisuje opakování a váhu u každé série.",
+        "Time": "Klient zapíše čas dokončení.",
+        "RoundsAndReps": "Klient zapíše dokončená kola a opakování navíc.",
+        "RepsPerRound": "Klient zapíše opakování v každém kole.",
+        "None": "Klient jen označí workout jako splněný."
+      },
+      "circuitNote": "Od 2 kol je u každého cviku jeden cíl na kolo. Pauza mezi koly nahrazuje pauzu mezi sériemi.",
+      "presets": {
+        "title": "Začít z předvolby",
+        "hint": "vyplní pole níže, vše lze upravit",
+        "apply": "Použít předvolbu",
+        "roundsNoScore": {
+          "name": "Kola bez zápisu",
+          "description": "Opakujte kroky. Klient jen odškrtne splněno."
+        },
+        "circuit": {
+          "name": "Kruhový trénink",
+          "description": "Každý cvik jednou za kolo. Klient zapisuje každou sérii."
+        },
+        "forTime": {
+          "name": "Na čas",
+          "description": "Všechny kroky co nejrychleji. Zaznamená se čas."
+        },
+        "amrap": {
+          "name": "AMRAP",
+          "description": "Co nejvíc kol za daný čas. Zaznamená kola + opakování."
+        },
+        "emom": {
+          "name": "EMOM",
+          "description": "Úkol na začátku každé minuty."
+        }
+      },
+      "summary": {
+        "rounds_one": "{{count}} kolo",
+        "rounds_few": "{{count}} kola",
+        "rounds_many": "{{count}} kola",
+        "rounds_other": "{{count}} kol",
+        "cap": "limit {{minutes, number}} min"
+      },
+      "howItRuns": {
+        "title": "Jak to probíhá",
+        "live": "Aktualizuje se při úpravách",
+        "empty": "Přidejte cviky a uvidíte, jak workout probíhá."
+      },
+      "whiteboard": {
+        "sets": "{{sets}} × {{target}}",
+        "seconds": "{{value}} s",
+        "meters": "{{value}} m",
+        "weight": "{{value}} kg",
+        "rest": "pauza {{seconds}} s",
+        "amrapTime": "{{minutes, number}} min",
+        "emom": "{{rounds}} × {{seconds}} s",
+        "tabata": "{{rounds}} × {{work}} s práce, {{rest}} s pauza"
+      },
+      "sentence": {
+        "standard": "Série a opakování u každého cviku.",
+        "circuit": "Kruhový trénink: každý cvik jednou za kolo{{rests}}.",
+        "betweenExercises": "{{seconds}} s mezi cviky",
+        "betweenRounds": "{{seconds}} s mezi koly",
+        "forTime": "Splňte všechny kroky popořadě co nejrychleji.",
+        "forTimeRounds": "Projděte kroky {{count}}× za sebou, {{rest}}.",
+        "restBetweenRounds": "{{seconds}} s pauza mezi koly",
+        "noRest": "bez pauzy",
+        "amrap": "Opakujte kolo, dokud neuplyne čas.",
+        "emom": "Nové kolo začíná každých {{seconds}} s.",
+        "tabata": "{{work}} s práce, {{rest}} s pauza, {{rounds}} kol.",
+        "cap": "Skončete po {{minutes, number}} min, i když nemáte hotovo.",
+        "records": {
+          "Sets": "Klient zapisuje každou sérii.",
+          "Time": "Klient zapisuje čas.",
+          "RoundsAndReps": "Klient zapisuje kola a opakování navíc.",
+          "RepsPerRound": "Klient zapisuje opakování v každém kole.",
+          "None": "Není co zapisovat — klient jen označí splněno."
+        }
+      },
+      "validation": {
+        "rounds": "Počet kol musí být celé číslo od 1 do 50.",
+        "timeCap": "Časový limit musí být číslo větší než nula.",
+        "rest": "Pauza musí být mezi 0 a 600 sekundami."
+      }
+    },
     "searchPlaceholder": "Hledat workouty…",
     "newWorkout": "Nový workout",
     "filters": {
@@ -5472,11 +5571,6 @@
         "tabataMeta": "{{rounds}} kol · {{work}} s práce, {{rest}} s pauzy · {{minutes}} min",
         "tapMinutes": "Klepnutím vyberte minuty, ve kterých se cvik cvičí",
         "tapRounds": "Klepnutím vyberte kola, ve kterých se cvik cvičí"
-      },
-      "banner": {
-        "cap": "limit {{time}}",
-        "forTime": "Splňte všechny kroky v pořadí co nejrychleji. Skóre: čas dokončení, nebo opakování do limitu.",
-        "amrap": "Opakujte kolo níže, dokud nevyprší čas. Skóre: kola + opakování navíc."
       },
       "strip": {
         "emom": "Plán minut EMOM",

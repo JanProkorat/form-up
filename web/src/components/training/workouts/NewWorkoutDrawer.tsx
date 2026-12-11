@@ -3,21 +3,25 @@ import { useTranslation } from 'react-i18next';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
-import { WorkoutFormat, type CreateWorkoutTemplateRequest, type WorkoutTemplateResponse } from '@/api/generated';
+import { WorkoutFormat, type CreateWorkoutTemplateRequest, type WorkoutScoring, type WorkoutTemplateResponse } from '@/api/generated';
 import {
   EMPTY_VALUES,
   FIELD_IDS,
-  FORMAT_FIELDS,
   FORMAT_ICONS,
   FORMAT_NAME_KEYS,
   WORKOUT_FORMATS,
   buildCreateRequest,
-  buildFormatConfig,
+  buildWodConfig,
   fieldsForFormat,
+  scoringAfterSwitch,
   totalMinutes,
   workoutFormSchema,
+  type FormatFieldId,
   type WorkoutFormValues,
 } from '@/components/training/workouts/workoutFormatModel';
+import { WorkoutPresetCards } from '@/components/training/workouts/WorkoutPresetCards';
+import { presetSetup, type WorkoutPreset } from '@/components/training/workouts/workoutPresets';
+import WorkoutSetupFields, { type SetupInputKey } from '@/components/training/workouts/WorkoutSetupFields';
 import WorkoutVisibilityControl, { PICKER_PILL_CLASS } from '@/components/training/workouts/WorkoutVisibilityControl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,17 +30,15 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Textarea } from '@/components/ui/textarea';
 import { FORMAT_COLORS } from '@/constants/training';
 import { useCreateWorkout } from '@/hooks/useWorkoutsQueries';
-import { getApiErrorMessage, getProblemBody } from '@/lib/api-errors';
+import { getApiErrorMessage, getProblemBody, showError } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 
-const UNIT_KEYS = { min: 'workoutsPage.drawer.units.min', s: 'workoutsPage.drawer.units.s', none: null } as const;
-
-/** The first message of a failed form field, translated. */
-function firstError(errors: FieldErrors<WorkoutFormValues>, t: (key: string) => string): string | null {
+/** The message key of the first failed form field, in reading order. */
+function firstErrorKey(errors: FieldErrors<WorkoutFormValues>): string | null {
   const fieldErrors = FIELD_IDS.map((id) => errors.fields?.[id]);
-  for (const candidate of [errors.name, errors.notes, ...fieldErrors]) {
+  for (const candidate of [errors.name, errors.notes, ...fieldErrors, errors.restBetweenExercises]) {
     if (candidate?.message) {
-      return t(candidate.message);
+      return candidate.message;
     }
   }
   return null;
@@ -72,13 +74,50 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
   const format = useWatch({ control, name: 'format' });
   const visibility = useWatch({ control, name: 'visibility' });
   const fields = useWatch({ control, name: 'fields' });
+  const scoring = useWatch({ control, name: 'scoring' });
+  const restBetweenExercises = useWatch({ control, name: 'restBetweenExercises' });
   const [serverError, setServerError] = useState<string | null>(null);
 
   function pickFormat(next: WorkoutFormat) {
     setValue('format', next, { shouldDirty: true });
     setValue('fields', fieldsForFormat(next), { shouldDirty: true });
-    clearErrors('fields');
+    setValue('scoring', scoringAfterSwitch(next, scoring), { shouldDirty: true });
+    if (next !== WorkoutFormat.Standard) {
+      setValue('restBetweenExercises', '', { shouldDirty: true });
+    }
+    clearErrors(['fields', 'restBetweenExercises']);
     setServerError(null);
+  }
+
+  /** A preset only fills the setup fields; the name, note and library stay as typed. */
+  function pickPreset(preset: WorkoutPreset) {
+    const setup = presetSetup(preset);
+    setValue('format', setup.format, { shouldDirty: true });
+    setValue('fields', setup.fields, { shouldDirty: true });
+    setValue('scoring', setup.scoring, { shouldDirty: true });
+    setValue('restBetweenExercises', setup.restBetweenExercises, { shouldDirty: true });
+    clearErrors(['fields', 'restBetweenExercises']);
+    setServerError(null);
+  }
+
+  function setField(id: FormatFieldId, value: string) {
+    setValue(`fields.${id}`, value, { shouldDirty: true });
+    clearErrors(`fields.${id}`);
+  }
+
+  function isInvalid(key: SetupInputKey): boolean {
+    if (key === 'restBetweenExercises') {
+      return Boolean(errors.restBetweenExercises);
+    }
+    return key === 'restBetweenSets' ? false : Boolean(errors.fields?.[key]);
+  }
+
+  /** A refused save names the first problem in a toast too; the form stays as typed. */
+  function onInvalid(invalidErrors: FieldErrors<WorkoutFormValues>) {
+    const key = firstErrorKey(invalidErrors);
+    if (key) {
+      showError(key);
+    }
   }
 
   async function onSubmit(values: WorkoutFormValues) {
@@ -98,13 +137,14 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
   }
 
   // Client validation is the only message an invalid form shows; the first failed field names it.
-  const clientError = firstError(errors, t);
+  const clientErrorKey = firstErrorKey(errors);
+  const clientError = clientErrorKey ? t(clientErrorKey) : null;
   const bannerError = clientError ?? serverError;
-  const config = buildFormatConfig(format, fields);
+  const config = buildWodConfig(format, fields, scoring);
   const total = totalMinutes(format, config);
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
+    <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} noValidate className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="workout-name">
@@ -118,6 +158,8 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
             className="h-10 text-copy"
           />
         </div>
+
+        <WorkoutPresetCards setup={{ format, fields, scoring, restBetweenExercises }} onPick={pickPreset} />
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="workout-notes">{t('workoutsPage.drawer.notes')}</Label>
@@ -154,35 +196,19 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
           <p className="text-body text-muted-foreground">{t(`workoutsPage.drawer.formatHint.${format}`)}</p>
         </div>
 
-        {FORMAT_FIELDS[format].length > 0 && (
-          <div className="grid grid-cols-2 gap-3">
-            {FORMAT_FIELDS[format].map((field) => {
-              const unitKey = UNIT_KEYS[field.unit];
-              const id = `workout-field-${field.id}`;
-              return (
-                <div key={field.id} className="flex flex-col gap-1.5">
-                  <Label htmlFor={id}>
-                    {t(`workoutsPage.drawer.fields.${field.id}`)} <span className="text-destructive">*</span>
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id={id}
-                      {...register(`fields.${field.id}`)}
-                      inputMode="numeric"
-                      aria-invalid={Boolean(errors.fields?.[field.id])}
-                      className={cn('h-10 text-copy', unitKey && 'pr-12')}
-                    />
-                    {unitKey && (
-                      <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-body text-muted-foreground">
-                        {t(unitKey)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <WorkoutSetupFields
+          format={format}
+          fields={fields}
+          scoring={scoring}
+          restBetweenExercises={restBetweenExercises}
+          invalid={isInvalid}
+          onField={setField}
+          onScoring={(next: WorkoutScoring) => setValue('scoring', next, { shouldDirty: true })}
+          onRestBetweenExercises={(value) => {
+            setValue('restBetweenExercises', value, { shouldDirty: true });
+            clearErrors('restBetweenExercises');
+          }}
+        />
         {total !== undefined && (
           <p className="-mt-3 text-body text-muted-foreground">{t('workoutsPage.drawer.total', { minutes: total })}</p>
         )}

@@ -5116,6 +5116,103 @@
   },
   "workoutsPage": {
     "title": "Workouts",
+    "setup": {
+      "title": "Setup",
+      "none": "None",
+      "noLimit": "None",
+      "noCap": "no cap",
+      "eachRound": "Each round",
+      "roundsFewer": "Fewer rounds",
+      "roundsMore": "More rounds",
+      "restBetweenRounds": "Rest between rounds",
+      "recordsLabel": "Client records",
+      "records": {
+        "Sets": "Each set",
+        "Time": "Time",
+        "RoundsAndReps": "Rounds + reps",
+        "RepsPerRound": "Reps per round",
+        "None": "Nothing"
+      },
+      "recordsHint": {
+        "Sets": "The client logs reps and weight for every set.",
+        "Time": "The client records the finish time.",
+        "RoundsAndReps": "The client records the rounds and extra reps they got done.",
+        "RepsPerRound": "The client records the reps done in each round.",
+        "None": "The client just marks the workout done."
+      },
+      "circuitNote": "From 2 rounds, each exercise is one target per round. Rest between rounds replaces rest between sets.",
+      "presets": {
+        "title": "Start from a preset",
+        "hint": "fills the fields below, all editable",
+        "apply": "Apply preset",
+        "roundsNoScore": {
+          "name": "Rounds, no score",
+          "description": "Repeat the steps. The client just ticks it done."
+        },
+        "circuit": {
+          "name": "Circuit",
+          "description": "Each exercise once per round. The client logs every set."
+        },
+        "forTime": {
+          "name": "For time",
+          "description": "All steps as fast as possible. Records the time."
+        },
+        "amrap": {
+          "name": "AMRAP",
+          "description": "Most rounds in a set time. Records rounds + reps."
+        },
+        "emom": {
+          "name": "EMOM",
+          "description": "A task at the start of every minute."
+        }
+      },
+      "summary": {
+        "rounds_one": "{{count}} round",
+        "rounds_other": "{{count}} rounds",
+        "cap": "cap {{minutes, number}} min"
+      },
+      "howItRuns": {
+        "title": "How it runs",
+        "live": "Updates as you edit",
+        "empty": "Add exercises to see how the workout runs."
+      },
+      "whiteboard": {
+        "sets": "{{sets}} × {{target}}",
+        "seconds": "{{value}} s",
+        "meters": "{{value}} m",
+        "weight": "{{value}} kg",
+        "rest": "rest {{seconds}} s",
+        "amrapTime": "{{minutes, number}} min",
+        "emom": "{{rounds}} × {{seconds}} s",
+        "tabata": "{{rounds}} × {{work}} s on, {{rest}} s off"
+      },
+      "sentence": {
+        "standard": "Sets and reps for each exercise.",
+        "circuit": "A circuit: each exercise once per round{{rests}}.",
+        "betweenExercises": "{{seconds}} s between exercises",
+        "betweenRounds": "{{seconds}} s between rounds",
+        "forTime": "Do every step in order, as fast as possible.",
+        "forTimeRounds": "Go through the steps {{count}} times, {{rest}}.",
+        "restBetweenRounds": "{{seconds}} s rest between rounds",
+        "noRest": "no rest",
+        "amrap": "Repeat the round until time runs out.",
+        "emom": "A new round starts every {{seconds}} s.",
+        "tabata": "{{work}} s work, {{rest}} s rest, {{rounds}} rounds.",
+        "cap": "Stop at {{minutes, number}} min even if unfinished.",
+        "records": {
+          "Sets": "The client logs every set.",
+          "Time": "The client records the time.",
+          "RoundsAndReps": "The client records rounds and extra reps.",
+          "RepsPerRound": "The client records the reps of each round.",
+          "None": "Nothing to record — the client just marks it done."
+        }
+      },
+      "validation": {
+        "rounds": "Rounds must be a whole number from 1 to 50.",
+        "timeCap": "The time cap must be a number greater than zero.",
+        "rest": "Rest must be between 0 and 600 seconds."
+      }
+    },
     "searchPlaceholder": "Search workouts…",
     "newWorkout": "New workout",
     "filters": {
@@ -5284,11 +5381,6 @@
         "tabataMeta": "{{rounds}} rounds · {{work}} s work, {{rest}} s rest · {{minutes}} min",
         "tapMinutes": "Tap the minutes each exercise runs in",
         "tapRounds": "Tap the rounds each exercise runs in"
-      },
-      "banner": {
-        "cap": "cap {{time}}",
-        "forTime": "Do every step in order, as fast as possible. Score: finish time, or reps done at the cap.",
-        "amrap": "Repeat the round below until time runs out. Score: rounds + extra reps."
       },
       "strip": {
         "emom": "EMOM minute plan",
