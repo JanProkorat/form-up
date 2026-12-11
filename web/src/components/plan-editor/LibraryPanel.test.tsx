@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
 import { DragDropProvider } from '@dnd-kit/react';
-import { RecipeVisibility, type RecipeSummaryDto } from '@/api/generated';
+import { RecipeVisibility, type GetRecipeResponse, type RecipeSummaryDto } from '@/api/generated';
 import LibraryPanel from '@/components/plan-editor/LibraryPanel';
 import { installIntersectionObserver, intersectAll, uninstallIntersectionObserver } from '@/test/intersectionObserver';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
@@ -98,5 +98,45 @@ describe('plan editor LibraryPanel infinite loading', () => {
     expect(searches.at(-1)?.searchParams.get('page')).toBe('1');
     await waitFor(() => expect(screen.queryByText('Recipe 50')).not.toBeInTheDocument());
     expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+  });
+
+  it('keeps the current cards, and an open info popover, on screen while a new search loads', async () => {
+    serveLibrary(60);
+    let release: () => void = () => {};
+    const searchHeld = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const searches: URL[] = [];
+    server.use(
+      http.get(apiUrl('/recipes'), async ({ request }) => {
+        const url = new URL(request.url);
+        if (!url.searchParams.get('search')) {
+          return undefined;
+        }
+        searches.push(url);
+        await searchHeld;
+        return HttpResponse.json({ recipes: [recipe(1)], totalCount: 1, page: 1, pageSize: PAGE_SIZE });
+      }),
+      // The info popover loads the recipe's ingredients.
+      http.get(apiUrl('/recipes/:recipeId'), () => {
+        const detail: GetRecipeResponse = { recipeId: recipe(1).recipeId, name: 'Recipe 1', servings: 1, foods: [] };
+        return HttpResponse.json(detail);
+      }),
+    );
+    const { user } = renderPanel();
+    await screen.findByText('Recipe 25');
+
+    await user.type(screen.getByRole('searchbox'), 'Recipe 1');
+    await waitFor(() => expect(searches).toHaveLength(1));
+    // The old rows stay while the search is on its way, and the end of the list asks for nothing more.
+    expect(screen.getByText('Recipe 25')).toBeInTheDocument();
+    act(() => intersectAll());
+    await user.click(screen.getByRole('button', { name: 'Show details of Recipe 1' }));
+    expect(await screen.findByTestId('library-info')).toBeInTheDocument();
+
+    release();
+    await waitFor(() => expect(screen.queryByText('Recipe 25')).not.toBeInTheDocument());
+    expect(screen.getByTestId('library-info')).toBeInTheDocument();
+    expect(searches.map((url) => url.searchParams.get('page'))).toEqual(['1']);
   });
 });
