@@ -21,6 +21,7 @@ import { useViewMode } from '@/hooks/useViewMode';
 import { useWorkoutListParams } from '@/hooks/useWorkoutListParams';
 import { useDeleteWorkout, useWorkoutTabCounts, useWorkouts } from '@/hooks/useWorkoutsQueries';
 import { showApiError } from '@/lib/api-errors';
+import PageHeader from '@/components/library/PageHeader';
 
 const WORKOUTS_VIEW_MODE_KEY = 'workouts-view-mode';
 const SKELETON_COUNT = 8;
@@ -131,7 +132,7 @@ export default function WorkoutsPage() {
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <h1 className="text-display font-semibold text-ink">{t('workoutsPage.title')}</h1>
+      <PageHeader eyebrow={t('sidebar.trainingSection')} title={t('workoutsPage.title')} tone="training" />
 
       <WorkoutFilterBar
         searchInput={searchInput}
