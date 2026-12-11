@@ -23,7 +23,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { FORMAT_COLORS } from '@/constants/training';
 import { useCreateWorkout } from '@/hooks/useWorkoutsQueries';
@@ -55,8 +54,6 @@ function namesTheNameField(error: unknown): boolean {
   );
 }
 
-type TabValue = 'details' | 'format';
-
 interface FormProps {
   create: (request: CreateWorkoutTemplateRequest) => Promise<WorkoutTemplateResponse>;
   pending: boolean;
@@ -76,7 +73,6 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
   const visibility = useWatch({ control, name: 'visibility' });
   const fields = useWatch({ control, name: 'fields' });
   const [serverError, setServerError] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabValue>('details');
 
   function pickFormat(next: WorkoutFormat) {
     setValue('format', next, { shouldDirty: true });
@@ -97,17 +93,7 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
       setServerError(getApiErrorMessage(error, 'workoutsPage.drawer.errors.saveFailed'));
       if (namesTheNameField(error)) {
         setError('name', { type: 'server' });
-        setTab('details');
       }
-    }
-  }
-
-  // Inactive tab panels unmount, so a failed field is revealed by switching to its tab (details first).
-  function onInvalid(failed: FieldErrors<WorkoutFormValues>) {
-    if (failed.name || failed.notes) {
-      setTab('details');
-    } else if (failed.fields) {
-      setTab('format');
     }
   }
 
@@ -118,18 +104,8 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
   const total = totalMinutes(format, config);
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} noValidate className="flex min-h-0 flex-1 flex-col">
-      <Tabs value={tab} onValueChange={(value) => setTab(value as TabValue)} className="min-h-0 flex-1 gap-0">
-        <TabsList variant="underline" aria-label={t('workoutsPage.drawer.tabsLabel')} className="mx-6 mt-4">
-          <TabsTrigger variant="underline" value="details">
-            {t('workoutsPage.drawer.tabDetails')}
-          </TabsTrigger>
-          <TabsTrigger variant="underline" value="format">
-            {t('workoutsPage.drawer.tabFormat')}
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="details" className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
+    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="workout-name">
             {t('workoutsPage.drawer.name')} <span className="text-destructive">*</span>
@@ -149,9 +125,7 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
         </div>
 
         <WorkoutVisibilityControl value={visibility} onChange={(option) => setValue('visibility', option, { shouldDirty: true })} />
-        </TabsContent>
 
-        <TabsContent value="format" className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
         <div className="flex flex-col gap-2">
           <span id="workout-format-label" className="text-copy font-semibold text-ink">
             {t('workoutsPage.drawer.format')} <span className="text-destructive">*</span>
@@ -212,9 +186,7 @@ function NewWorkoutForm({ create, pending, onCancel, onCreated }: FormProps) {
         {total !== undefined && (
           <p className="-mt-3 text-body text-muted-foreground">{t('workoutsPage.drawer.total', { minutes: total })}</p>
         )}
-
-        </TabsContent>
-      </Tabs>
+      </div>
 
       {bannerError && (
         <p role="alert" className="mx-6 mb-4 rounded-field border border-destructive/40 bg-destructive/10 px-3 py-2 text-body text-destructive">
