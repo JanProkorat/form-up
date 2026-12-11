@@ -5392,9 +5392,9 @@
       },
       "library": {
         "search": "Übungen suchen…",
-        "filters": "Schnellfilter",
+        "match_one": "Übung passt · sofort angewendet",
+        "match_other": "Übungen passen · sofort angewendet",
         "chip": {
-          "all": "Alle",
           "mine": "Meine",
           "Strength": "Kraft",
           "Cardio": "Cardio",

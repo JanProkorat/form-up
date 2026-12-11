@@ -5393,9 +5393,9 @@
       },
       "library": {
         "search": "Search exercises…",
-        "filters": "Quick filters",
+        "match_one": "exercise matches · applied as you pick",
+        "match_other": "exercises match · applied as you pick",
         "chip": {
-          "all": "All",
           "mine": "Mine",
           "Strength": "Strength",
           "Cardio": "Cardio",

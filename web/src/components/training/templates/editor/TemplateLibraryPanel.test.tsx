@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
+import { serveExercisesApi } from '@/test/exercises';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
@@ -175,6 +176,19 @@ describe('library "+" and the selected day', () => {
     expect(screen.getByRole('button', { name: 'Select week 1, Wed' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByText('Select a day in the Program view first.')).not.toBeInTheDocument();
     expect(add).toBeEnabled();
+  });
+
+  it('filters the Exercises tab through the filter popup', async () => {
+    serveTemplateEditorApi(templateDetail());
+    const api = serveExercisesApi();
+    const { user } = renderEditor();
+
+    await openTab(user, 'Exercises');
+    await user.click(await screen.findByRole('button', { name: 'Filters' }));
+    await user.click(within(await screen.findByTestId('library-filters')).getByRole('button', { name: 'Mobility' }));
+
+    await waitFor(() => expect(api.searches.at(-1)?.searchParams.getAll('category')).toEqual(['Mobility']));
+    expect(screen.getByTestId('library-filter-count')).toHaveTextContent('1');
   });
 
   it('is disabled on the Sessions and Workouts tabs too', async () => {
