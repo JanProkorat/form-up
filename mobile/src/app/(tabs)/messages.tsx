@@ -9,6 +9,7 @@ import { ConversationRow } from '@/components/messages/ConversationRow';
 import { hasPendingInvite } from '@/components/messages/format';
 import { PlanState } from '@/components/nutrition/plan/PlanState';
 import { MixHeader } from '@/components/MixHeader';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { Screen } from '@/components/Screen';
 import { TabFade } from '@/components/TabFade';
 import { Text } from '@/components/Text';
@@ -77,6 +78,7 @@ function MessagesContent() {
           <RoundButton icon="plus" label={t('messages.compose')} onPress={() => router.push('/coach-search')} />
         }
       />
+      <OfflineBanner />
 
       {isPending ? (
         <ActivityIndicator color={theme.colors.mu} style={styles.status} />
