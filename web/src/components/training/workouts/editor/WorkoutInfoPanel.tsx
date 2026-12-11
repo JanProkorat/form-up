@@ -1,21 +1,24 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LibraryVisibility, WorkoutFormat, type FoodTagDto } from '@/api/generated';
-import { UnitInput } from '@/components/training/workouts/editor/EditorControls';
 import {
   MAX_NAME_LENGTH,
   MAX_NOTES_LENGTH,
+  applyPreset,
   buildConfig,
+  circuitMinutes,
+  isCircuitDraft,
   setFormatField,
+  setScoring,
   summarize,
   switchFormat,
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
 import LibraryTagPickerPopover from '@/components/library/LibraryTagPickerPopover';
+import { WorkoutPresetMenu } from '@/components/training/workouts/WorkoutPresetCards';
+import WorkoutSetupFields, { type SetupInputKey } from '@/components/training/workouts/WorkoutSetupFields';
 import WorkoutVisibilityControl from '@/components/training/workouts/WorkoutVisibilityControl';
 import {
-  FORMAT_CAPABILITIES,
-  FORMAT_FIELDS,
   FORMAT_ICONS,
   FORMAT_NAME_KEYS,
   WORKOUT_FORMATS,
@@ -28,8 +31,6 @@ import { FORMAT_COLORS } from '@/constants/training';
 import { cn } from '@/lib/utils';
 
 type Edit = (update: (draft: WorkoutDraft) => WorkoutDraft) => void;
-
-const UNIT_KEYS = { min: 'workoutsPage.drawer.units.min', s: 'workoutsPage.drawer.units.s', none: null } as const;
 
 export interface TagsControl {
   /** The caller's tags on this workout. */
@@ -61,16 +62,25 @@ function Stat({ label, value }: { label: string; value: string }) {
 function SummaryCard({ draft }: { draft: WorkoutDraft }) {
   const { t } = useTranslation();
   const summary = useMemo(() => summarize(draft), [draft]);
-  const config = buildConfig(draft.format, draft.fields);
+  const config = buildConfig(draft.format, draft.fields, draft.scoring);
   const totalMin = totalMinutes(draft.format, config);
   const work = (config?.workSeconds ?? 0) * summary.workSlots;
-  const km = summary.distanceMeters / 1000;
 
   let big: string;
   let unit: string;
   let stats: { label: string; value: string }[];
   switch (draft.format) {
     case WorkoutFormat.Standard:
+      if (isCircuitDraft(draft)) {
+        big = `~${circuitMinutes(draft)}`;
+        unit = t('workoutsPage.drawer.units.min');
+        stats = [
+          { label: t('workoutsPage.editor.summary.rounds'), value: String(summary.rounds) },
+          { label: t('workoutsPage.editor.summary.exercises'), value: String(summary.exercises) },
+          { label: t('workoutsPage.editor.summary.sets'), value: String(summary.sets) },
+        ];
+        break;
+      }
       big = String(summary.sets);
       unit = t('workoutsPage.editor.summary.unitSets');
       stats = [
@@ -80,12 +90,12 @@ function SummaryCard({ draft }: { draft: WorkoutDraft }) {
       ];
       break;
     case WorkoutFormat.ForTime:
-      big = String(Math.round(((config?.timeCapSeconds ?? 0) / 60) * 10) / 10);
-      unit = t('workoutsPage.editor.summary.unitCap');
+      big = config?.timeCapSeconds ? String(Math.round((config.timeCapSeconds / 60) * 10) / 10) : '—';
+      unit = t(config?.timeCapSeconds ? 'workoutsPage.editor.summary.unitCap' : 'workoutsPage.setup.noCap');
       stats = [
+        { label: t('workoutsPage.editor.summary.rounds'), value: String(summary.rounds) },
         { label: t('workoutsPage.editor.summary.steps'), value: String(summary.exercises) },
-        { label: t('workoutsPage.editor.summary.totalReps'), value: String(summary.reps) },
-        { label: t('workoutsPage.editor.summary.distance'), value: km >= 1 ? `${Math.round(km * 10) / 10} km` : `${summary.distanceMeters} m` },
+        { label: t('workoutsPage.editor.summary.repsPerRound'), value: String(summary.reps) },
       ];
       break;
     case WorkoutFormat.AMRAP:
@@ -140,8 +150,8 @@ function SummaryCard({ draft }: { draft: WorkoutDraft }) {
 export default function WorkoutInfoPanel({ draft, readOnly, invalid, edit, tags }: Props) {
   const { t } = useTranslation();
   const format = draft.format;
-  const capabilities = FORMAT_CAPABILITIES[format];
-  const total = totalMinutes(format, buildConfig(format, draft.fields));
+  const isInvalid = (key: SetupInputKey) => invalid.has(key === 'restBetweenExercises' || key === 'restBetweenSets' ? key : `field:${key}`);
+  const total = totalMinutes(format, buildConfig(format, draft.fields, draft.scoring));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-3 pb-4.5">
@@ -174,6 +184,11 @@ export default function WorkoutInfoPanel({ draft, readOnly, invalid, edit, tags 
         />
       </div>
 
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-label font-bold tracking-label text-muted-foreground uppercase">{t('workoutsPage.setup.title')}</span>
+        {!readOnly && <WorkoutPresetMenu onPick={(preset) => edit((current) => applyPreset(current, preset))} />}
+      </div>
+
       <div className="flex flex-col gap-2">
         <span id="workout-editor-format-label" className="text-label font-bold tracking-label text-muted-foreground uppercase">
           {t('workoutsPage.drawer.format')}
@@ -202,67 +217,18 @@ export default function WorkoutInfoPanel({ draft, readOnly, invalid, edit, tags 
         </div>
       </div>
 
-      {(FORMAT_FIELDS[format].length > 0 || capabilities.restDefaults) && (
-        <div className="grid grid-cols-2 gap-2">
-          {FORMAT_FIELDS[format].map((field) => {
-            const unitKey = UNIT_KEYS[field.unit];
-            return (
-              <div key={field.id} className="flex flex-col gap-1.5">
-                <span className="text-body font-semibold text-foreground">{t(`workoutsPage.drawer.fields.${field.id}`)}</span>
-                <UnitInput
-                  label={t(`workoutsPage.drawer.fields.${field.id}`)}
-                  value={draft.fields[field.id]}
-                  unit={unitKey ? t(unitKey) : undefined}
-                  inputMode={field.unit === 'min' ? 'decimal' : 'numeric'}
-                  disabled={readOnly}
-                  invalid={invalid.has(`field:${field.id}`)}
-                  className="[&_input]:h-9.5"
-                  onChange={(value) => edit((current) => setFormatField(current, field.id, value))}
-                />
-              </div>
-            );
-          })}
-          {(format === WorkoutFormat.ForTime || format === WorkoutFormat.AMRAP) && (
-            <div className="flex flex-col gap-1.5">
-              <span className="text-body font-semibold text-foreground">{t('workoutsPage.editor.score.label')}</span>
-              <span
-                data-testid="score"
-                className="flex h-9.5 items-center rounded-field border border-input bg-muted px-3 text-body font-semibold text-foreground"
-              >
-                {t(`workoutsPage.editor.score.${format}`)}
-              </span>
-            </div>
-          )}
-          {capabilities.restDefaults && (
-            <>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-body font-semibold text-foreground">{t('workoutsPage.editor.info.restBetweenSets')}</span>
-                <UnitInput
-                  label={t('workoutsPage.editor.info.restBetweenSets')}
-                  value={draft.restBetweenSets}
-                  unit={t('workoutsPage.drawer.units.s')}
-                  disabled={readOnly}
-                  invalid={invalid.has('restBetweenSets')}
-                  className="[&_input]:h-9.5"
-                  onChange={(value) => edit((current) => ({ ...current, restBetweenSets: value }))}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-body font-semibold text-foreground">{t('workoutsPage.editor.info.restBetweenExercises')}</span>
-                <UnitInput
-                  label={t('workoutsPage.editor.info.restBetweenExercises')}
-                  value={draft.restBetweenExercises}
-                  unit={t('workoutsPage.drawer.units.s')}
-                  disabled={readOnly}
-                  invalid={invalid.has('restBetweenExercises')}
-                  className="[&_input]:h-9.5"
-                  onChange={(value) => edit((current) => ({ ...current, restBetweenExercises: value }))}
-                />
-              </div>
-            </>
-          )}
-        </div>
-      )}
+      <WorkoutSetupFields
+        format={format}
+        fields={draft.fields}
+        scoring={draft.scoring}
+        restBetweenExercises={draft.restBetweenExercises}
+        restBetweenSets={{ value: draft.restBetweenSets, onChange: (value) => edit((current) => ({ ...current, restBetweenSets: value })) }}
+        disabled={readOnly}
+        invalid={isInvalid}
+        onField={(id, value) => edit((current) => setFormatField(current, id, value))}
+        onScoring={(scoring) => edit((current) => setScoring(current, scoring))}
+        onRestBetweenExercises={(value) => edit((current) => ({ ...current, restBetweenExercises: value }))}
+      />
       {total !== undefined && (
         <p className="-mt-2 text-body text-muted-foreground">{t('workoutsPage.drawer.total', { minutes: total })}</p>
       )}

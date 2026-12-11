@@ -20,7 +20,7 @@ export class ApiClient {
 
         this.instance = instance || axios.create();
 
-        this.baseUrl = baseUrl ?? "https://localhost:55619";
+        this.baseUrl = baseUrl ?? "https://localhost:5001";
 
     }
 
@@ -26877,6 +26877,19 @@ export interface WodConfig {
     workSeconds?: number | undefined;
     /** Rest interval duration in seconds (used by Tabata). */
     restSeconds?: number | undefined;
+    /** What the client records; null means the format's earlier default. */
+    scoring?: WorkoutScoring | undefined;
+    /** Rest between rounds in seconds; only meaningful with two or more rounds. */
+    restBetweenRoundsSeconds?: number | undefined;
+}
+
+/** What the client records when finishing a workout. A null scoring on WodConfig means whatever the workout's format recorded before this choice existed. */
+export enum WorkoutScoring {
+    Sets = "Sets",
+    Time = "Time",
+    RoundsAndReps = "RoundsAndReps",
+    RepsPerRound = "RepsPerRound",
+    None = "None",
 }
 
 /** An exercise within a training session — denormalized snapshot of exercise data. */
@@ -27159,20 +27172,27 @@ export enum PublicSessionResolution {
     RemoveFromSessions = "RemoveFromSessions",
 }
 
+/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
+    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
+/** the error details object */
 export interface ProblemDetails_Error {
+    /** the name of the error or property of the dto that caused the error */
     name?: string;
+    /** the reason for the error */
     reason?: string;
+    /** the code of the error */
     code?: string | undefined;
+    /** the severity of the error */
     severity?: string | undefined;
 }
 

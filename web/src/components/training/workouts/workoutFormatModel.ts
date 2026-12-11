@@ -11,6 +11,7 @@ import {
   LibraryVisibility,
   MovementType,
   WorkoutFormat,
+  WorkoutScoring,
   type CreateWorkoutTemplateRequest,
   type WodConfig,
   type WorkoutTemplateListItem,
@@ -43,25 +44,30 @@ export const FORMAT_ICONS: Record<WorkoutFormat, LucideIcon> = {
 };
 
 /** The drawer inputs a format can ask for. */
-export type FormatFieldId = 'timeCap' | 'interval' | 'rounds' | 'work' | 'rest';
+export type FormatFieldId = 'timeCap' | 'interval' | 'rounds' | 'work' | 'rest' | 'restBetweenRounds';
 
 /** Every drawer input id, for reading validation errors in order. */
-export const FIELD_IDS: readonly FormatFieldId[] = ['timeCap', 'interval', 'rounds', 'work', 'rest'];
+export const FIELD_IDS: readonly FormatFieldId[] = ['timeCap', 'interval', 'rounds', 'work', 'rest', 'restBetweenRounds'];
 
 interface FormatFieldSpec {
   id: FormatFieldId;
   /** The `WodConfig` member the value is written to. */
-  configKey: keyof WodConfig;
+  configKey: Exclude<keyof WodConfig, 'scoring'>;
   /** What the user types in: minutes are stored as seconds, the rest as typed. */
   unit: 'min' | 's' | 'none';
-  /** The prefilled value, in the user's unit. */
+  /** The prefilled value, in the user's unit; 0 prefills nothing. */
   defaultValue: number;
+  /** May stay empty: an empty value is left out of the config, never replaced by the default. */
+  optional?: boolean;
 }
 
-/** The fields each format asks for, in display order. Standard has none: its sets and reps come with the exercises. */
+/**
+ * The fields each format asks for, in display order. Sets & reps and For time also have rounds and rest between
+ * rounds (see `ROUND_FORMATS`); those are optional and live outside this list.
+ */
 export const FORMAT_FIELDS: Record<WorkoutFormat, readonly FormatFieldSpec[]> = {
-  [WorkoutFormat.Standard]: [],
-  [WorkoutFormat.ForTime]: [{ id: 'timeCap', configKey: 'timeCapSeconds', unit: 'min', defaultValue: 20 }],
+  [WorkoutFormat.Standard]: [{ id: 'timeCap', configKey: 'timeCapSeconds', unit: 'min', defaultValue: 0, optional: true }],
+  [WorkoutFormat.ForTime]: [{ id: 'timeCap', configKey: 'timeCapSeconds', unit: 'min', defaultValue: 20, optional: true }],
   [WorkoutFormat.AMRAP]: [{ id: 'timeCap', configKey: 'timeCapSeconds', unit: 'min', defaultValue: 12 }],
   [WorkoutFormat.EMOM]: [
     { id: 'interval', configKey: 'intervalSeconds', unit: 's', defaultValue: 60 },
@@ -94,6 +100,80 @@ export const FORMAT_CAPABILITIES: Record<WorkoutFormat, FormatCapabilities> = {
   [WorkoutFormat.Tabata]: { restDefaults: false, supersets: false, slots: true, multiSet: false },
 };
 
+/** The formats that repeat their steps: they take a round count, and from 2 rounds a rest between rounds. */
+export const ROUND_FORMATS: readonly WorkoutFormat[] = [WorkoutFormat.Standard, WorkoutFormat.ForTime];
+
+export const MIN_ROUNDS = 1;
+export const MAX_ROUNDS = 50;
+export const MAX_REST_SECONDS = 600;
+
+/** What the client can record per format, in display order; the first entry is the format's earlier default. */
+export const SCORING_OPTIONS: Record<WorkoutFormat, readonly WorkoutScoring[]> = {
+  [WorkoutFormat.Standard]: [WorkoutScoring.Sets, WorkoutScoring.Time, WorkoutScoring.None],
+  [WorkoutFormat.ForTime]: [WorkoutScoring.Time, WorkoutScoring.RoundsAndReps, WorkoutScoring.None],
+  [WorkoutFormat.AMRAP]: [WorkoutScoring.RoundsAndReps, WorkoutScoring.None],
+  [WorkoutFormat.EMOM]: [WorkoutScoring.RepsPerRound, WorkoutScoring.None],
+  [WorkoutFormat.Tabata]: [WorkoutScoring.RepsPerRound, WorkoutScoring.None],
+};
+
+/** What a workout with no stored scoring records: the first option of its format. */
+export function defaultScoring(format: WorkoutFormat): WorkoutScoring {
+  return SCORING_OPTIONS[format][0] ?? WorkoutScoring.None;
+}
+
+/** The scoring to show: the stored one, or the format's default while none is stored. */
+export function effectiveScoring(format: WorkoutFormat, scoring: WorkoutScoring | null): WorkoutScoring {
+  return scoring ?? defaultScoring(format);
+}
+
+/** A switch to `format` keeps the scoring only when that format allows it; otherwise it falls back to the default (null). */
+export function scoringAfterSwitch(format: WorkoutFormat, scoring: WorkoutScoring | null): WorkoutScoring | null {
+  return scoring !== null && SCORING_OPTIONS[format].includes(scoring) ? scoring : null;
+}
+
+/** The stored scoring of a config, or null when it has none or names a value no format knows. */
+export function scoringOf(config: WodConfig | undefined | null): WorkoutScoring | null {
+  const stored = config?.scoring;
+  return Object.values(WorkoutScoring).find((value) => value === stored) ?? null;
+}
+
+function parseNumber(value: string): number | undefined {
+  const trimmed = value.trim().replace(',', '.');
+  if (trimmed === '') {
+    return undefined;
+  }
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function parseInteger(value: string): number | undefined {
+  const trimmed = value.trim();
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : undefined;
+}
+
+export function usesRounds(format: WorkoutFormat): boolean {
+  return ROUND_FORMATS.includes(format);
+}
+
+/** The round count of a Sets & reps or For time workout; 1 while the field is empty or not a number. */
+export function roundsCount(format: WorkoutFormat, fields: Pick<FormatFieldValues, 'rounds'>): number {
+  if (!usesRounds(format)) {
+    return 1;
+  }
+  const rounds = parseInteger(fields.rounds);
+  return rounds !== undefined && rounds >= MIN_ROUNDS ? rounds : 1;
+}
+
+/** Rest between rounds applies from the second round, on Sets & reps and For time only. */
+export function hasRoundRest(format: WorkoutFormat, fields: Pick<FormatFieldValues, 'rounds'>): boolean {
+  return usesRounds(format) && roundsCount(format, fields) >= 2;
+}
+
+/** Sets & reps with 2 or more rounds: each exercise is one target per round, no sets table, no rest between sets. */
+export function isCircuit(format: WorkoutFormat, fields: Pick<FormatFieldValues, 'rounds'>): boolean {
+  return format === WorkoutFormat.Standard && roundsCount(format, fields) >= 2;
+}
+
 /** The `ExerciseSet` member a target of each measure is written to. */
 export const MEASURE_TARGET: Record<MovementType, 'reps' | 'durationSeconds' | 'distanceMeters'> = {
   [MovementType.Reps]: 'reps',
@@ -118,15 +198,42 @@ export interface WorkoutFormValues {
   visibility: LibraryVisibility;
   /** The typed numbers as text, so an empty input stays empty; only the chosen format's fields are read. */
   fields: FormatFieldValues;
+  /** What the client records; null keeps the format's default and is never sent. */
+  scoring: WorkoutScoring | null;
+  /** Rest between exercises in seconds as typed; Sets & reps only. */
+  restBetweenExercises: string;
 }
 
 /** The field values to show after the user picks `format`: its defaults over an otherwise empty set. */
 export function fieldsForFormat(format: WorkoutFormat): FormatFieldValues {
-  const values: FormatFieldValues = { timeCap: '', interval: '', rounds: '', work: '', rest: '' };
+  const values: FormatFieldValues = { timeCap: '', interval: '', rounds: '', work: '', rest: '', restBetweenRounds: '' };
   for (const field of FORMAT_FIELDS[format]) {
-    values[field.id] = String(field.defaultValue);
+    if (field.defaultValue > 0) {
+      values[field.id] = String(field.defaultValue);
+    }
   }
   return values;
+}
+
+/**
+ * The field texts of a saved config: the format's defaults for required numbers, and an empty text for an optional
+ * number the config does not hold, so opening and saving a workout never adds one.
+ */
+export function fieldsFromConfig(format: WorkoutFormat, config: WodConfig | undefined | null): FormatFieldValues {
+  const fields = fieldsForFormat(format);
+  for (const spec of FORMAT_FIELDS[format]) {
+    const stored = config?.[spec.configKey];
+    if (typeof stored === 'number' && stored > 0) {
+      fields[spec.id] = String(spec.unit === 'min' ? minutes(stored) : stored);
+    } else if (spec.optional) {
+      fields[spec.id] = '';
+    }
+  }
+  if (usesRounds(format)) {
+    fields.rounds = typeof config?.totalRounds === 'number' && config.totalRounds > 0 ? String(config.totalRounds) : '';
+    fields.restBetweenRounds = typeof config?.restBetweenRoundsSeconds === 'number' ? String(config.restBetweenRoundsSeconds) : '';
+  }
+  return fields;
 }
 
 export const EMPTY_VALUES: WorkoutFormValues = {
@@ -135,15 +242,69 @@ export const EMPTY_VALUES: WorkoutFormValues = {
   format: WorkoutFormat.Standard,
   visibility: LibraryVisibility.Private,
   fields: fieldsForFormat(WorkoutFormat.Standard),
+  scoring: null,
+  restBetweenExercises: '',
 };
 
-function parsePositiveInt(text: string): number | null {
-  const trimmed = text.trim();
-  if (!/^\d+$/.test(trimmed)) {
-    return null;
+/** What is wrong with one setup input; each screen maps it to its own message. */
+export interface SetupIssue {
+  /** The input: a field id, or `restBetweenExercises`. */
+  field: FormatFieldId | 'restBetweenExercises';
+  kind: 'invalid' | 'rounds' | 'timeCap' | 'rest';
+}
+
+function validInteger(value: string, min: number, max: number): boolean {
+  const parsed = parseInteger(value);
+  return parsed !== undefined && parsed >= min && parsed <= max;
+}
+
+/**
+ * The problems of a format's setup numbers, in reading order: required numbers present and positive, an optional time
+ * cap positive when given, rounds 1-50, rests 0-600 s. A rest between rounds is only checked while it applies.
+ */
+export function setupIssues(format: WorkoutFormat, fields: FormatFieldValues, restBetweenExercises = ''): SetupIssue[] {
+  const issues: SetupIssue[] = [];
+  for (const spec of FORMAT_FIELDS[format]) {
+    const value = fields[spec.id];
+    if (spec.optional && value.trim() === '') {
+      continue;
+    }
+    if (spec.id === 'timeCap' && spec.optional) {
+      const cap = parseNumber(value);
+      if (cap === undefined || cap < 0.1 || cap > MAX_FIELD_VALUE) {
+        issues.push({ field: spec.id, kind: 'timeCap' });
+      }
+      continue;
+    }
+    const valid = spec.unit === 'min' ? (parseNumber(value) ?? 0) >= 0.1 && (parseNumber(value) ?? 0) <= MAX_FIELD_VALUE : validInteger(value, 1, MAX_FIELD_VALUE);
+    if (!valid) {
+      issues.push({ field: spec.id, kind: 'invalid' });
+    }
   }
-  const value = Number(trimmed);
-  return value > 0 && value <= MAX_FIELD_VALUE ? value : null;
+  if (usesRounds(format) && fields.rounds.trim() !== '' && !validInteger(fields.rounds, MIN_ROUNDS, MAX_ROUNDS)) {
+    issues.push({ field: 'rounds', kind: 'rounds' });
+  }
+  if (hasRoundRest(format, fields) && fields.restBetweenRounds.trim() !== '' && !validInteger(fields.restBetweenRounds, 0, MAX_REST_SECONDS)) {
+    issues.push({ field: 'restBetweenRounds', kind: 'rest' });
+  }
+  if (format === WorkoutFormat.Standard && restBetweenExercises.trim() !== '' && !validInteger(restBetweenExercises, 0, MAX_REST_SECONDS)) {
+    issues.push({ field: 'restBetweenExercises', kind: 'rest' });
+  }
+  return issues;
+}
+
+/** The message key of a setup issue for a screen whose own "invalid number" message is `invalidKey`. */
+export function setupIssueMessageKey(issue: SetupIssue, invalidKey: string): string {
+  switch (issue.kind) {
+    case 'rounds':
+      return 'workoutsPage.setup.validation.rounds';
+    case 'timeCap':
+      return 'workoutsPage.setup.validation.timeCap';
+    case 'rest':
+      return 'workoutsPage.setup.validation.rest';
+    default:
+      return invalidKey;
+  }
 }
 
 /** Validates the name and the chosen format's fields; message values are i18n keys. */
@@ -159,42 +320,60 @@ export const workoutFormSchema = z
       rounds: z.string(),
       work: z.string(),
       rest: z.string(),
+      restBetweenRounds: z.string(),
     }),
+    scoring: z.enum(WorkoutScoring).nullable(),
+    restBetweenExercises: z.string(),
   })
   .superRefine((values, context) => {
-    for (const field of FORMAT_FIELDS[values.format]) {
-      if (parsePositiveInt(values.fields[field.id]) === null) {
-        context.addIssue({
-          code: 'custom',
-          path: ['fields', field.id],
-          message: 'workoutsPage.drawer.validation.fieldInvalid',
-        });
-      }
+    for (const issue of setupIssues(values.format, values.fields, values.restBetweenExercises)) {
+      context.addIssue({
+        code: 'custom',
+        path: issue.field === 'restBetweenExercises' ? ['restBetweenExercises'] : ['fields', issue.field],
+        message: setupIssueMessageKey(issue, 'workoutsPage.drawer.validation.fieldInvalid'),
+      });
     }
   });
 
-/** The format's `WodConfig`, or undefined for Standard. Call only on values that passed the schema. */
-export function buildFormatConfig(format: WorkoutFormat, fields: FormatFieldValues): WodConfig | undefined {
-  const specs = FORMAT_FIELDS[format];
-  if (specs.length === 0) {
-    return undefined;
-  }
+/**
+ * The format's `WodConfig`, or undefined when it holds nothing. An empty optional number (time cap, rounds, rest
+ * between rounds) is left out, and a null scoring is never replaced by the format's default. Call only on values that
+ * passed validation.
+ */
+export function buildWodConfig(format: WorkoutFormat, fields: FormatFieldValues, scoring: WorkoutScoring | null): WodConfig | undefined {
   const config: WodConfig = {};
-  for (const spec of specs) {
-    const typed = parsePositiveInt(fields[spec.id]) ?? spec.defaultValue;
-    config[spec.configKey] = spec.unit === 'min' ? typed * 60 : typed;
+  for (const spec of FORMAT_FIELDS[format]) {
+    const typed = parseNumber(fields[spec.id]) ?? (spec.optional ? undefined : spec.defaultValue);
+    if (typed !== undefined) {
+      config[spec.configKey] = spec.unit === 'min' ? Math.round(typed * 60) : typed;
+    }
   }
-  return config;
+  if (usesRounds(format)) {
+    const rounds = parseInteger(fields.rounds);
+    if (rounds !== undefined) {
+      config.totalRounds = rounds;
+    }
+    const rest = parseInteger(fields.restBetweenRounds);
+    if (rest !== undefined && hasRoundRest(format, fields)) {
+      config.restBetweenRoundsSeconds = rest;
+    }
+  }
+  if (scoring !== null && SCORING_OPTIONS[format].includes(scoring)) {
+    config.scoring = scoring;
+  }
+  return Object.keys(config).length === 0 ? undefined : config;
 }
 
-/** The create request for the drawer's values. Standard sends no config, so the backend stores none. */
+/** The create request for the drawer's values. A format with no numbers and no scoring sends no config. */
 export function buildCreateRequest(values: WorkoutFormValues): CreateWorkoutTemplateRequest {
   const notes = values.notes.trim();
+  const betweenExercises = values.format === WorkoutFormat.Standard ? parseInteger(values.restBetweenExercises) : undefined;
   return {
     name: values.name.trim(),
     notes: notes === '' ? undefined : notes,
     defaultFormat: values.format,
-    defaultFormatConfig: buildFormatConfig(values.format, values.fields),
+    defaultFormatConfig: buildWodConfig(values.format, values.fields, values.scoring),
+    restBetweenExercisesSeconds: betweenExercises,
     visibility: values.visibility,
   };
 }
@@ -206,7 +385,7 @@ export function workoutMeta(workout: WorkoutTemplateListItem, t: TFunction): str
   return sets > 0 ? `${exercises} · ${t('workoutsPage.meta.sets', { count: sets })}` : exercises;
 }
 
-function minutes(seconds: number): number {
+export function minutes(seconds: number): number {
   return Math.round((seconds / 60) * 10) / 10;
 }
 
@@ -224,14 +403,26 @@ export function totalMinutes(format: WorkoutFormat, config: WodConfig | undefine
   return undefined;
 }
 
-/** The chip text of a saved workout: the format's name plus its headline number, e.g. "AMRAP · 12 min". */
+/**
+ * The chip text of a saved workout, short form: the format's name plus its headline numbers, e.g. "AMRAP · 12 min" or
+ * "For time · 3 rounds · cap 8 min". One round is not mentioned.
+ */
 export function formatSummary(item: Pick<WorkoutTemplateListItem, 'format' | 'formatConfig'>, t: TFunction): string {
   const format = item.format ?? WorkoutFormat.Standard;
   const name = t(FORMAT_NAME_KEYS[format]);
   const config = item.formatConfig;
-  if ((format === WorkoutFormat.ForTime || format === WorkoutFormat.AMRAP) && config?.timeCapSeconds) {
-    const key = format === WorkoutFormat.ForTime ? 'workoutsPage.summary.cap' : 'workoutsPage.summary.minutes';
-    return t(key, { name, minutes: minutes(config.timeCapSeconds) });
+  if (format === WorkoutFormat.AMRAP && config?.timeCapSeconds) {
+    return t('workoutsPage.summary.minutes', { name, minutes: minutes(config.timeCapSeconds) });
+  }
+  if (usesRounds(format)) {
+    const parts = [name];
+    if ((config?.totalRounds ?? 0) >= 2) {
+      parts.push(t('workoutsPage.setup.summary.rounds', { count: config?.totalRounds }));
+    }
+    if (config?.timeCapSeconds) {
+      parts.push(t('workoutsPage.setup.summary.cap', { minutes: minutes(config.timeCapSeconds) }));
+    }
+    return parts.join(' · ');
   }
   const total = totalMinutes(format, config);
   return total === undefined ? name : t('workoutsPage.summary.minutes', { name, minutes: total });

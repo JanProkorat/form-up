@@ -12,6 +12,7 @@ import {
 } from '@/components/training/workouts/editor/workout-editor-drag';
 import {
   MAX_GOAL_LENGTH,
+  isCircuitDraft,
   linkWithPrevious,
   patchExercise,
   patchTarget,
@@ -125,6 +126,8 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
   const isDropTarget = sortable?.isDropTarget ?? false;
   const format = draft.format;
   const capabilities = FORMAT_CAPABILITIES[format];
+  // Sets & reps with 2+ rounds: one target per round instead of a table of sets.
+  const circuit = isCircuitDraft(draft);
   const name = exercise.exerciseName;
   const first = exercise.sets[0];
   const targetField = MEASURE_TARGET[exercise.movementType];
@@ -232,7 +235,13 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
           {format === WorkoutFormat.Standard && (
             <>
               {measure}
-              {!expanded && <span className="text-copy font-semibold text-ink">{setLine(exercise)}</span>}
+              {circuit && (
+                <>
+                  {targetInput}
+                  {weightInput}
+                </>
+              )}
+              {!circuit && !expanded && <span className="text-copy font-semibold text-ink">{setLine(exercise)}</span>}
               {capabilities.supersets && !sessionRules && !readOnly && index > 0 && !grouped && (
                 <button
                   type="button"
@@ -255,6 +264,7 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
                   <Unlink2 className="size-4" aria-hidden="true" />
                 </button>
               )}
+              {!circuit && (
               <button
                 type="button"
                 aria-expanded={expanded}
@@ -264,6 +274,7 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
               >
                 {expanded ? <ChevronDown className="size-4" aria-hidden="true" /> : <ChevronRight className="size-4" aria-hidden="true" />}
               </button>
+              )}
             </>
           )}
           {format === WorkoutFormat.ForTime && (
@@ -305,7 +316,7 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
           <SlotPicker draft={draft} exercise={exercise} readOnly={readOnly} edit={edit} />
         </div>
       )}
-      {format === WorkoutFormat.Standard && expanded && (
+      {format === WorkoutFormat.Standard && !circuit && expanded && (
         <div className="pl-7">
           <SetTable exercise={exercise} readOnly={readOnly} invalid={invalid} edit={edit} hideRepsMax={sessionRules} />
         </div>

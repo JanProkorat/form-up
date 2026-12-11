@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LibraryVisibility, MovementType, SetType, WorkoutFormat, type TrainingSession, type WorkoutTemplateResponse } from '@/api/generated';
+import { LibraryVisibility, MovementType, SetType, WorkoutFormat, WorkoutScoring, type TrainingSession, type WorkoutTemplateResponse } from '@/api/generated';
 import {
   CHIP_ACCEPTS,
   DAY_ACCEPTS,
@@ -129,6 +129,24 @@ describe('drop outcomes', () => {
     expect(copy.workouts?.map((workout) => workout.order)).toEqual([2]);
     const orders = [...(copy.workouts ?? []), ...(copy.standaloneExercises ?? [])].map((block) => block.order).sort();
     expect(orders).toEqual([1, 2, 3]);
+  });
+
+  it('keeps a Sets & reps circuit config when a library workout is copied in', () => {
+    const config = { totalRounds: 3, restBetweenRoundsSeconds: 60, scoring: WorkoutScoring.Sets };
+    const circuit: WorkoutTemplateResponse = { ...LIBRARY_WORKOUT, defaultFormat: WorkoutFormat.Standard, defaultFormatConfig: config };
+    expect(workoutFromLibrary(circuit)).toMatchObject({ format: WorkoutFormat.Standard, formatConfig: config });
+    expect(sessionFromWorkout(circuit).workouts?.[0]?.formatConfig).toEqual(config);
+    // A Standard workout with no config still carries none.
+    expect(workoutFromLibrary({ ...circuit, defaultFormatConfig: undefined }).formatConfig).toBeUndefined();
+  });
+
+  it('keeps a Standard session config when a library session is copied in, and names its format', () => {
+    const config = { totalRounds: 2 };
+    const copy = sessionFromLibrary({ templateId: 'c0000000-0000-4000-8000-000000000003', name: 'Circuit day', format: WorkoutFormat.Standard, formatConfig: config });
+    expect(copy).toMatchObject({ format: WorkoutFormat.Standard, formatConfig: config });
+    const plain = sessionFromLibrary({ templateId: 'c0000000-0000-4000-8000-000000000004', name: 'Plain day', format: WorkoutFormat.Standard });
+    expect(plain.format).toBeUndefined();
+    expect(plain.formatConfig).toBeUndefined();
   });
 
   it('numbers a block added to an empty session 1', () => {

@@ -4,6 +4,7 @@ import {
   MovementType,
   SetType,
   WorkoutFormat,
+  WorkoutScoring,
   type SessionExercise,
   type WorkoutTemplateResponse,
 } from '@/api/generated';
@@ -94,6 +95,46 @@ describe('copying a workout into a block', () => {
     const request = buildUpdateRequest(addBlock(draftOf(), block), 1);
     expect(request.workouts?.[0]?.formatConfig).toEqual({ intervalSeconds: 60, totalRounds: 10 });
     expect(request.workoutSources).toEqual([{ workoutId: block.workoutId, sourceWorkoutId: 'b0000000-0000-4000-8000-0000000000aa' }]);
+  });
+
+  it('keeps a Sets & reps circuit config through the copy and the save, and sends one set per exercise', () => {
+    const config = { totalRounds: 3, restBetweenRoundsSeconds: 60, scoring: WorkoutScoring.Sets };
+    const block = blockFromWorkout(
+      workoutDetail({
+        name: 'Kettlebell circuit',
+        defaultFormat: WorkoutFormat.Standard,
+        defaultFormatConfig: config,
+        defaultExercises: [exercise('Swing', { order: 1 }), exercise('Squat', { order: 2 })],
+      }),
+    );
+    expect(block.formatConfig).toEqual(config);
+
+    const request = buildUpdateRequest(addBlock(draftOf(), block), 1);
+    expect(request.workouts?.[0]?.formatConfig).toEqual(config);
+    expect(request.workouts?.[0]?.exercises?.map((row) => row.sets?.length)).toEqual([1, 1]);
+  });
+
+  it('sends a plain Standard workout without a config as before', () => {
+    const block = blockFromWorkout(workoutDetail({ defaultFormat: WorkoutFormat.Standard, defaultFormatConfig: undefined }));
+    expect(buildUpdateRequest(addBlock(draftOf(), block), 1).workouts?.[0]?.formatConfig).toBeUndefined();
+  });
+
+  it('shows a saved circuit block as one target per round in the row editor', () => {
+    const detail = sessionDetail({
+      workouts: [
+        {
+          workoutId: 'w1',
+          order: 1,
+          name: 'Circuit',
+          format: WorkoutFormat.Standard,
+          formatConfig: { totalRounds: 4 },
+          exercises: [exercise('Swing', { order: 1 })],
+        },
+      ],
+    });
+    const draft = draftFromDetail(detail);
+    expect(draft.blocks[0]?.formatConfig).toEqual({ totalRounds: 4 });
+    expect(buildUpdateRequest(draft, 1).workouts?.[0]?.formatConfig).toEqual({ totalRounds: 4 });
   });
 
   it('falls back to Sets & reps for a format name it does not know', () => {
