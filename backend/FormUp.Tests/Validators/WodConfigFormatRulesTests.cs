@@ -50,6 +50,7 @@ public class WodConfigFormatRulesTests
         { WorkoutFormat.ForTime, new WodConfig() },
         { WorkoutFormat.ForTime, new WodConfig { TimeCapSeconds = 600, TotalRounds = 5, Scoring = WorkoutScoring.RoundsAndReps } },
         { WorkoutFormat.ForTime, new WodConfig { Scoring = WorkoutScoring.Time } },
+        { WorkoutFormat.ForTime, new WodConfig { TotalRounds = 3, RestBetweenRoundsSeconds = 30 } },
         { WorkoutFormat.AMRAP, new WodConfig { TimeCapSeconds = 600, Scoring = WorkoutScoring.RoundsAndReps } },
         { WorkoutFormat.AMRAP, new WodConfig { TimeCapSeconds = 600, Scoring = WorkoutScoring.None } },
         { WorkoutFormat.EMOM, new WodConfig { IntervalSeconds = 60, TotalRounds = 120, Scoring = WorkoutScoring.RepsPerRound } },
@@ -80,6 +81,9 @@ public class WodConfigFormatRulesTests
         { WorkoutFormat.Standard, new WodConfig { TotalRounds = 1, RestBetweenRoundsSeconds = 30 }, ErrorCodes.WorkoutFormatFieldNotAllowed },
         { WorkoutFormat.Standard, new WodConfig { TotalRounds = 3, RestBetweenRoundsSeconds = 601 }, ErrorCodes.OutOfRange },
         { WorkoutFormat.Standard, new WodConfig { TimeCapSeconds = 0 }, ErrorCodes.OutOfRange },
+        { WorkoutFormat.AMRAP, new WodConfig { TimeCapSeconds = 600, RestBetweenRoundsSeconds = 30 }, ErrorCodes.WorkoutFormatFieldNotAllowed },
+        { WorkoutFormat.EMOM, new WodConfig { IntervalSeconds = 60, TotalRounds = 5, RestBetweenRoundsSeconds = 30 }, ErrorCodes.WorkoutFormatFieldNotAllowed },
+        { WorkoutFormat.Tabata, new WodConfig { WorkSeconds = 20, RestSeconds = 10, TotalRounds = 8, RestBetweenRoundsSeconds = 30 }, ErrorCodes.WorkoutFormatFieldNotAllowed },
     };
 
     [Theory]

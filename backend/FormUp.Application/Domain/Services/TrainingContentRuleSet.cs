@@ -152,6 +152,13 @@ public static class TrainingContentRuleSet
             .WithMessage($"{prefix} RestBetweenRoundsSeconds must be between 0 and {MaxRestSeconds}.");
 
         validator.RuleFor(x => x)
+            .Must(x => IsStandardOrForTime(formatSelector(x)))
+            .When(x => configSelector(x)?.RestBetweenRoundsSeconds != null)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithName("RestBetweenRoundsSeconds")
+            .WithMessage($"{prefix} RestBetweenRoundsSeconds is only allowed for Standard and ForTime.");
+
+        validator.RuleFor(x => x)
             .Must(x => configSelector(x)!.TotalRounds is >= 2)
             .When(x => configSelector(x)?.RestBetweenRoundsSeconds != null)
             .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)

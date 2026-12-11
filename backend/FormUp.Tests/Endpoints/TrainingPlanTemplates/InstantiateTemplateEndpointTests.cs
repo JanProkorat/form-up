@@ -223,6 +223,43 @@ public class InstantiateTemplateEndpointTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task Instantiate_WorkoutWithRoundsScoringAndRest_CopiesSetupIntoClientPlan()
+    {
+        var (trainer, trainerId) = await RegisterTrainerAsync("setup");
+        var (clientPublicId, clientProfileId, _) = await RegisterClientAsync("setup");
+        var professionalProfileId = await GetProfessionalProfileIdAsync(trainerId);
+        await LinkAsync(professionalProfileId, clientProfileId);
+
+        var template = BuildTemplateWithSessionContent(trainerId);
+        var workout = template.Weeks.SelectMany(w => w.Days).SelectMany(d => d.Sessions).First().Workouts[0];
+        workout.Format = WorkoutFormat.Standard;
+        workout.FormatConfig = new WodConfig
+        {
+            TotalRounds = 4,
+            TimeCapSeconds = 900,
+            Scoring = WorkoutScoring.Time,
+            RestBetweenRoundsSeconds = 45
+        };
+        await SeedTemplateAsync(template);
+
+        var response = await trainer.PostAsJsonAsync(
+            $"/training/plan-templates/{template.ExternalId}/instantiate",
+            new { ClientId = clientPublicId, Name = "Circuit Plan" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var body = await response.Content.ReadFromJsonAsync<InstantiateResponseDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+        var plan = await FetchPlanAsync(body!.PlanId);
+
+        var copied = plan.Weeks.SelectMany(w => w.Days).SelectMany(d => d.Sessions).First().Workouts[0];
+        copied.FormatConfig.Should().NotBeNull();
+        copied.FormatConfig!.TotalRounds.Should().Be(4);
+        copied.FormatConfig.TimeCapSeconds.Should().Be(900);
+        copied.FormatConfig.Scoring.Should().Be(WorkoutScoring.Time);
+        copied.FormatConfig.RestBetweenRoundsSeconds.Should().Be(45);
+    }
+
+    [Fact]
     public async Task Instantiate_SameTemplateForDifferentClients_ProducesIndependentPlansWithDisjointIds()
     {
         var (trainer, trainerId) = await RegisterTrainerAsync("independent");
