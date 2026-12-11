@@ -29,7 +29,7 @@ import {
   type ExerciseRef,
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
-import { FORMAT_CAPABILITIES, MEASURE_TARGET, fieldsForFormat } from '@/components/training/workouts/workoutFormatModel';
+import { FORMAT_CAPABILITIES, MEASURE_TARGET, fieldsFromConfig, scoringOf } from '@/components/training/workouts/workoutFormatModel';
 
 export const MAX_NAME_LENGTH = 200;
 export const MAX_DESCRIPTION_LENGTH = 2000;
@@ -222,7 +222,8 @@ export function draftFromDetail(detail: SessionTemplateDetailResponse): SessionD
 
 /** A block copied from a library workout, linked to it. The copy is a snapshot: editing it never touches the source. */
 export function blockFromWorkout(workout: WorkoutTemplateResponse): SessionBlock {
-  const format = toWorkoutFormat(workout.defaultFormat) ?? WorkoutFormat.Standard;
+  const known = toWorkoutFormat(workout.defaultFormat);
+  const format = known ?? WorkoutFormat.Standard;
   const sourceWorkoutId = workout.templateId ?? '';
   return {
     key: newKey('b'),
@@ -231,7 +232,8 @@ export function blockFromWorkout(workout: WorkoutTemplateResponse): SessionBlock
     name: workout.name ?? '',
     notes: workout.notes ?? '',
     format,
-    formatConfig: format === WorkoutFormat.Standard ? undefined : (workout.defaultFormatConfig ?? undefined),
+    // The config of a format name this app does not know is dropped with the name.
+    formatConfig: known ? (workout.defaultFormatConfig ?? undefined) : undefined,
     source: sourceWorkoutId ? { sourceWorkoutId, sourceWorkoutName: workout.name ?? '', isChanged: false } : null,
     exercises: byOrder(workout.defaultExercises).map(draftExerciseFrom),
   };
@@ -314,7 +316,8 @@ export function blockView(block: SessionBlock): WorkoutDraft {
     notes: block.notes,
     format: block.format,
     visibility: LibraryVisibility.Private,
-    fields: fieldsForFormat(block.format),
+    fields: fieldsFromConfig(block.format, block.formatConfig),
+    scoring: scoringOf(block.formatConfig),
     restBetweenSets: '',
     restBetweenExercises: '',
     exercises: block.exercises,
@@ -476,9 +479,11 @@ function buildSet(set: DraftSet, index: number, movementType: MovementType) {
   } satisfies ExerciseSet;
 }
 
-function buildExercise(exercise: DraftExercise, order: number, format: WorkoutFormat): SessionExercise {
+function buildExercise(exercise: DraftExercise, order: number, format: WorkoutFormat, config: WodConfig | undefined): SessionExercise {
   const note = exercise.notes.trim();
-  const sets = FORMAT_CAPABILITIES[format].multiSet ? exercise.sets : exercise.sets.slice(0, 1);
+  // A Sets & reps circuit (2+ rounds) plans one target per exercise, so only its first set goes.
+  const circuit = format === WorkoutFormat.Standard && (config?.totalRounds ?? 0) >= 2;
+  const sets = FORMAT_CAPABILITIES[format].multiSet && !circuit ? exercise.sets : exercise.sets.slice(0, 1);
   return {
     exerciseExternalId: exercise.exerciseExternalId,
     exerciseName: exercise.exerciseName,
@@ -507,7 +512,7 @@ export function buildUpdateRequest(draft: SessionDraft, version: number): Update
     if (block.kind === 'exercise') {
       const [exercise] = block.exercises;
       if (exercise) {
-        standaloneExercises.push(buildExercise(exercise, order, block.format));
+        standaloneExercises.push(buildExercise(exercise, order, block.format, block.formatConfig));
       }
       return;
     }
@@ -517,9 +522,9 @@ export function buildUpdateRequest(draft: SessionDraft, version: number): Update
       order,
       name: block.name,
       format: block.format,
-      formatConfig: block.format === WorkoutFormat.Standard ? undefined : block.formatConfig,
+      formatConfig: block.formatConfig,
       notes: note === '' ? undefined : note,
-      exercises: block.exercises.map((exercise, rowIndex) => buildExercise(exercise, rowIndex + 1, block.format)),
+      exercises: block.exercises.map((exercise, rowIndex) => buildExercise(exercise, rowIndex + 1, block.format, block.formatConfig)),
     });
     if (block.source) {
       workoutSources.push({ workoutId: block.workoutId, sourceWorkoutId: block.source.sourceWorkoutId });
@@ -534,7 +539,7 @@ export function buildUpdateRequest(draft: SessionDraft, version: number): Update
     // Cleared override: left out, which the server reads as "worked out from the blocks" (JSON has no undefined).
     estimatedDurationMinutes: overrideMinutes(draft),
     format: draft.format,
-    formatConfig: draft.format === WorkoutFormat.Standard ? undefined : draft.formatConfig,
+    formatConfig: draft.formatConfig,
     workouts,
     standaloneExercises,
     workoutSources,

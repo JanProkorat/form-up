@@ -8,6 +8,7 @@ import {
   MovementType,
   SetType,
   WorkoutFormat,
+  WorkoutScoring,
   type CreateWorkoutTemplateExerciseRequest,
   type CreateWorkoutTemplateSetRequest,
   type ExerciseSet,
@@ -18,15 +19,24 @@ import {
 } from '@/api/generated';
 import {
   FORMAT_CAPABILITIES,
-  FORMAT_FIELDS,
+  MAX_REST_SECONDS,
   MEASURE_TARGET,
+  buildWodConfig,
   fieldsForFormat,
+  fieldsFromConfig,
+  isCircuit,
+  roundsCount,
+  scoringAfterSwitch,
+  scoringOf,
+  setupIssueMessageKey,
+  setupIssues,
   type FormatFieldValues,
 } from '@/components/training/workouts/workoutFormatModel';
+import { presetSetup, type WorkoutPreset } from '@/components/training/workouts/workoutPresets';
 
 export const MAX_NAME_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 2000;
-export const MAX_REST_SECONDS = 600;
+export { MAX_REST_SECONDS };
 export const MAX_REPS = 1000;
 const MAX_FIELD_VALUE = 9999;
 const MAX_EXERCISE_NOTE_LENGTH = 1000;
@@ -72,6 +82,8 @@ export interface WorkoutDraft {
   format: WorkoutFormat;
   visibility: LibraryVisibility;
   fields: FormatFieldValues;
+  /** What the client records; null keeps the format's default and is never sent. */
+  scoring: WorkoutScoring | null;
   restBetweenSets: string;
   restBetweenExercises: string;
   exercises: DraftExercise[];
@@ -124,18 +136,6 @@ function draftExerciseFrom(exercise: SessionExercise): DraftExercise {
   };
 }
 
-/** The field texts of a saved config: the format's defaults, overlaid with the saved numbers. */
-function fieldsFromConfig(format: WorkoutFormat, config: WodConfig | undefined): FormatFieldValues {
-  const fields = fieldsForFormat(format);
-  for (const spec of FORMAT_FIELDS[format]) {
-    const stored = config?.[spec.configKey];
-    if (typeof stored === 'number' && stored > 0) {
-      fields[spec.id] = String(spec.unit === 'min' ? Math.round((stored / 60) * 10) / 10 : stored);
-    }
-  }
-  return fields;
-}
-
 /** The draft a saved workout opens as; supersets and slots are repaired to what the editor can show. */
 export function draftFromResponse(response: WorkoutTemplateResponse): WorkoutDraft {
   const format = enumValue(WorkoutFormat, response.defaultFormat, WorkoutFormat.Standard);
@@ -146,6 +146,7 @@ export function draftFromResponse(response: WorkoutTemplateResponse): WorkoutDra
     format,
     visibility: response.visibility ?? LibraryVisibility.Private,
     fields: fieldsFromConfig(format, response.defaultFormatConfig),
+    scoring: scoringOf(response.defaultFormatConfig),
     restBetweenSets: text(response.restBetweenSetsSeconds),
     restBetweenExercises: text(response.restBetweenExercisesSeconds),
     exercises: repairSupersets(ordered.map(draftExerciseFrom)),
@@ -275,7 +276,8 @@ export function addExercise(draft: WorkoutDraft, ref: ExerciseRef, at: number = 
     slots: [],
     supersetGroup: null,
     goal: '',
-    sets: defaultSets(draft.format),
+    // A circuit exercise is one target per round, not a table of sets.
+    sets: isCircuitDraft(draft) ? defaultSets(draft.format).slice(0, 1) : defaultSets(draft.format),
   };
   const index = Math.min(Math.max(at, 0), draft.exercises.length);
   const exercises = [...draft.exercises.slice(0, index), exercise, ...draft.exercises.slice(index)];
@@ -390,14 +392,52 @@ export function pruneSlots(draft: WorkoutDraft): WorkoutDraft {
   return { ...draft, exercises: draft.exercises.map((exercise) => ({ ...exercise, slots: exercise.slots.filter((slot) => slot <= total) })) };
 }
 
-/** Edits one of the format's number fields; a shorter EMOM / Tabata drops the slots beyond its end. */
+/** Whether the draft is a Sets & reps circuit: 2 or more rounds, one target per exercise per round. */
+export function isCircuitDraft(draft: Pick<WorkoutDraft, 'format' | 'fields'>): boolean {
+  return isCircuit(draft.format, draft.fields);
+}
+
+/** Whether an exercise plans a table of sets: Sets & reps with a single round. */
+export function plansSets(draft: Pick<WorkoutDraft, 'format' | 'fields'>): boolean {
+  return FORMAT_CAPABILITIES[draft.format].multiSet && !isCircuitDraft(draft);
+}
+
+/**
+ * Makes a circuit valid: each exercise keeps its first set as its target per round, and rest between sets goes (the
+ * rest between rounds replaces it). A draft that is not a circuit is returned unchanged, so going back to one round
+ * invents no sets.
+ */
+export function enforceCircuit(draft: WorkoutDraft): WorkoutDraft {
+  if (!isCircuitDraft(draft)) {
+    return draft;
+  }
+  const collapsed = draft.exercises.some((exercise) => exercise.sets.length > 1);
+  if (!collapsed && draft.restBetweenSets === '') {
+    return draft;
+  }
+  return {
+    ...draft,
+    restBetweenSets: '',
+    exercises: collapsed
+      ? draft.exercises.map((exercise) => (exercise.sets.length > 1 ? { ...exercise, sets: exercise.sets.slice(0, 1) } : exercise))
+      : draft.exercises,
+  };
+}
+
+/** Edits one of the format's number fields; a shorter EMOM / Tabata drops the slots beyond its end, a circuit its extra sets. */
 export function setFormatField(draft: WorkoutDraft, id: keyof FormatFieldValues, value: string): WorkoutDraft {
-  return pruneSlots({ ...draft, fields: { ...draft.fields, [id]: value } });
+  return enforceCircuit(pruneSlots({ ...draft, fields: { ...draft.fields, [id]: value } }));
+}
+
+/** Sets what the client records; null goes back to the format's default. */
+export function setScoring(draft: WorkoutDraft, scoring: WorkoutScoring | null): WorkoutDraft {
+  return { ...draft, scoring };
 }
 
 /**
  * Switches the format: the new format's default numbers, and every field it does not allow is cleared, so a save
- * never sends one (rest defaults and supersets are Sets & reps only, slots EMOM and Tabata only).
+ * never sends one (rest defaults and supersets are Sets & reps only, slots EMOM and Tabata only). What the client
+ * records is kept only where the new format allows it.
  */
 export function switchFormat(draft: WorkoutDraft, format: WorkoutFormat): WorkoutDraft {
   if (format === draft.format) {
@@ -416,10 +456,25 @@ export function switchFormat(draft: WorkoutDraft, format: WorkoutFormat): Workou
     ...draft,
     format,
     fields: fieldsForFormat(format),
+    scoring: scoringAfterSwitch(format, draft.scoring),
     restBetweenSets: capabilities.restDefaults ? draft.restBetweenSets : '',
     restBetweenExercises: capabilities.restDefaults ? draft.restBetweenExercises : '',
     exercises: repairSupersets(exercises),
   });
+}
+
+/** Applies a preset: its format, numbers, rest between exercises and what the client records. Exercises stay. */
+export function applyPreset(draft: WorkoutDraft, preset: WorkoutPreset): WorkoutDraft {
+  const setup = presetSetup(preset);
+  const switched = switchFormat(draft, setup.format);
+  return enforceCircuit(
+    pruneSlots({
+      ...switched,
+      fields: setup.fields,
+      scoring: setup.scoring,
+      restBetweenExercises: FORMAT_CAPABILITIES[setup.format].restDefaults ? setup.restBetweenExercises : '',
+    }),
+  );
 }
 
 // --- Validation --------------------------------------------------------------------------------------------
@@ -481,10 +536,8 @@ export function validateDraft(draft: WorkoutDraft): DraftIssue[] {
   else if (name.length > MAX_NAME_LENGTH) issues.push({ path: 'name', messageKey: `${V}.nameTooLong` });
   if (draft.notes.length > MAX_NOTES_LENGTH) issues.push({ path: 'notes', messageKey: `${V}.notesTooLong` });
   const capabilities = FORMAT_CAPABILITIES[draft.format];
-  for (const spec of FORMAT_FIELDS[draft.format]) {
-    const value = draft.fields[spec.id];
-    const valid = spec.unit === 'min' ? isDecimal(value, 0.1, MAX_FIELD_VALUE) : isInteger(value, 1, MAX_FIELD_VALUE);
-    if (!valid) issues.push({ path: `field:${spec.id}`, messageKey: `${V}.fieldInvalid` });
+  for (const issue of setupIssues(draft.format, draft.fields)) {
+    issues.push({ path: `field:${issue.field}`, messageKey: setupIssueMessageKey(issue, `${V}.fieldInvalid`) });
   }
   if (capabilities.restDefaults) {
     if (draft.restBetweenSets.trim() !== '' && !isInteger(draft.restBetweenSets, 0, MAX_REST_SECONDS)) {
@@ -501,7 +554,7 @@ export function validateDraft(draft: WorkoutDraft): DraftIssue[] {
     if (draft.format === WorkoutFormat.Tabata && exercise.goal.trim().length > MAX_GOAL_LENGTH) {
       issues.push({ path: `goal:${exercise.key}`, messageKey: `${V}.goalTooLong` });
     }
-    const sent = capabilities.multiSet ? exercise.sets : exercise.sets.slice(0, 1);
+    const sent = plansSets(draft) ? exercise.sets : exercise.sets.slice(0, 1);
     for (const set of sent) {
       issues.push(...setIssues(exercise, set));
     }
@@ -511,18 +564,12 @@ export function validateDraft(draft: WorkoutDraft): DraftIssue[] {
 
 // --- Request -----------------------------------------------------------------------------------------------
 
-/** The format's `WodConfig` from the typed fields. Minutes become seconds. */
-export function buildConfig(format: WorkoutFormat, fields: FormatFieldValues): WodConfig | undefined {
-  const specs = FORMAT_FIELDS[format];
-  if (specs.length === 0) {
-    return undefined;
-  }
-  const config: WodConfig = {};
-  for (const spec of specs) {
-    const typed = numberOrUndefined(fields[spec.id]) ?? spec.defaultValue;
-    config[spec.configKey] = spec.unit === 'min' ? Math.round(typed * 60) : typed;
-  }
-  return config;
+/**
+ * The format's `WodConfig` from the typed fields. Minutes become seconds. An empty optional number is left out and a
+ * null scoring stays null, so an old workout saved untouched sends the config it came with.
+ */
+export function buildConfig(format: WorkoutFormat, fields: FormatFieldValues, scoring: WorkoutScoring | null = null): WodConfig | undefined {
+  return buildWodConfig(format, fields, scoring);
 }
 
 /** One set; only the target field of the exercise's measure is sent, never a hidden leftover from another measure. */
@@ -548,6 +595,7 @@ function buildSet(set: DraftSet, index: number, movementType: MovementType): Cre
  */
 export function buildUpdateRequest(draft: WorkoutDraft, version: number): UpdateWorkoutTemplateRequest {
   const capabilities = FORMAT_CAPABILITIES[draft.format];
+  const circuit = isCircuitDraft(draft);
   const total = totalRoundsOf(draft);
   const notes = draft.notes.trim();
   const exercises: CreateWorkoutTemplateExerciseRequest[] = repairSupersets(draft.exercises).map((exercise, index) => {
@@ -561,7 +609,7 @@ export function buildUpdateRequest(draft: WorkoutDraft, version: number): Update
       movementType: exercise.movementType,
       format: exercise.format,
       formatConfig: exercise.formatConfig,
-      sets: (capabilities.multiSet ? exercise.sets : exercise.sets.slice(0, 1)).map((set, setIndex) => buildSet(set, setIndex, exercise.movementType)),
+      sets: (plansSets(draft) ? exercise.sets : exercise.sets.slice(0, 1)).map((set, setIndex) => buildSet(set, setIndex, exercise.movementType)),
     };
     if (capabilities.slots) {
       request.slots = exercise.slots.filter((slot) => slot >= 1 && slot <= total).sort((a, b) => a - b);
@@ -579,8 +627,9 @@ export function buildUpdateRequest(draft: WorkoutDraft, version: number): Update
     name: draft.name.trim(),
     notes: notes === '' ? undefined : notes,
     defaultFormat: draft.format,
-    defaultFormatConfig: buildConfig(draft.format, draft.fields),
-    restBetweenSetsSeconds: capabilities.restDefaults ? numberOrUndefined(draft.restBetweenSets) : undefined,
+    defaultFormatConfig: buildConfig(draft.format, draft.fields, draft.scoring),
+    // A circuit's rest between rounds replaces rest between sets, which the server refuses there.
+    restBetweenSetsSeconds: capabilities.restDefaults && !circuit ? numberOrUndefined(draft.restBetweenSets) : undefined,
     restBetweenExercisesSeconds: capabilities.restDefaults ? numberOrUndefined(draft.restBetweenExercises) : undefined,
     defaultExercises: exercises,
     version,
@@ -592,7 +641,10 @@ export function buildUpdateRequest(draft: WorkoutDraft, version: number): Update
 
 export interface DraftSummary {
   exercises: number;
+  /** Sets & reps: the planned sets, or for a circuit one per exercise per round. */
   sets: number;
+  /** Rounds of a Sets & reps or For time workout; 1 for the other formats. */
+  rounds: number;
   supersets: number;
   /** Reps in one round / across the steps, for the formats that count them. */
   reps: number;
@@ -611,13 +663,14 @@ export function summarize(draft: WorkoutDraft): DraftSummary {
       if (slot >= 1 && slot <= total) owned.add(slot);
     }
   }
-  const multiSet = FORMAT_CAPABILITIES[draft.format].multiSet;
+  const multiSet = plansSets(draft);
+  const rounds = roundsCount(draft.format, draft.fields);
   let reps = 0;
   let distance = 0;
   let sets = 0;
   for (const exercise of draft.exercises) {
     const counted = multiSet ? exercise.sets : exercise.sets.slice(0, 1);
-    sets += counted.length;
+    sets += isCircuitDraft(draft) ? rounds : counted.length;
     const first = exercise.sets[0];
     if (!first) continue;
     if (MEASURE_TARGET[exercise.movementType] === 'reps') reps += Number(first.reps) || 0;
@@ -627,10 +680,36 @@ export function summarize(draft: WorkoutDraft): DraftSummary {
   return {
     exercises: draft.exercises.length,
     sets,
+    rounds,
     supersets: groups.size,
     reps,
     distanceMeters: distance,
     workSlots: owned.size,
     totalSlots: total,
   };
+}
+
+const SECONDS_PER_REP = 3;
+const SECONDS_PER_METER = 0.25;
+
+/**
+ * A rough run time of a circuit in minutes: each round is its exercises' work plus the rest between exercises, with the
+ * rest between rounds after every round but the last. Reps count 3 s, a distance 0.25 s per meter; a timed target is
+ * its own length.
+ */
+export function circuitMinutes(draft: WorkoutDraft): number {
+  const rounds = roundsCount(draft.format, draft.fields);
+  let work = 0;
+  for (const exercise of draft.exercises) {
+    const first = exercise.sets[0];
+    const target = MEASURE_TARGET[exercise.movementType];
+    if (!first) continue;
+    if (target === 'reps') work += (Number(first.reps) || 0) * SECONDS_PER_REP;
+    else if (target === 'durationSeconds') work += Number(first.durationSeconds) || 0;
+    else work += (Number(first.distanceMeters) || 0) * SECONDS_PER_METER;
+  }
+  const betweenExercises = Number(draft.restBetweenExercises) || 0;
+  const betweenRounds = Number(draft.fields.restBetweenRounds) || 0;
+  const perRound = work + betweenExercises * Math.max(draft.exercises.length - 1, 0);
+  return Math.round((perRound * rounds + betweenRounds * (rounds - 1)) / 60);
 }
