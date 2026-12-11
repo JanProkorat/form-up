@@ -15,6 +15,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSessionListParams } from '@/hooks/useSessionListParams';
 import { useCopySession, useDeleteSession, useSessions } from '@/hooks/useSessionsQueries';
 import { showApiError, showSuccess } from '@/lib/api-errors';
+import { PageEyebrow } from '@/components/library/PageHeader';
 
 /**
  * The trainer-portal Sessions library: search, Body part / Format / Level / Time filters, the All / My library /
@@ -123,7 +124,10 @@ export default function SessionsPage() {
     <div className="flex h-full flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-display font-semibold text-ink">{t('sessionsPage.title')}</h1>
+          <div className="flex flex-col gap-1.5">
+            <PageEyebrow label={t('sidebar.trainingSection')} tone="training" />
+            <h1 className="text-display font-semibold text-ink">{t('sessionsPage.title')}</h1>
+          </div>
           <p className="text-body text-muted-foreground">{t('sessionsPage.subtitle')}</p>
         </div>
         <Button type="button" size="lg" className="gap-1.75 px-3.5 font-semibold" onClick={() => setDrawerOpen(true)}>

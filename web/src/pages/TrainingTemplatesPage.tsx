@@ -19,6 +19,7 @@ import {
   useTrainingTemplates,
 } from '@/hooks/useTrainingTemplatesQueries';
 import { showApiError, showSuccess } from '@/lib/api-errors';
+import { PageEyebrow } from '@/components/library/PageHeader';
 
 /**
  * The trainer-portal Training templates library: search, Goal / Length / Days per week / In use filters, a table,
@@ -121,7 +122,10 @@ export default function TrainingTemplatesPage() {
     <div className="flex h-full flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-display font-semibold text-ink">{t('trainingTemplates.title')}</h1>
+          <div className="flex flex-col gap-1.5">
+            <PageEyebrow label={t('sidebar.trainingSection')} tone="training" />
+            <h1 className="text-display font-semibold text-ink">{t('trainingTemplates.title')}</h1>
+          </div>
           <p className="text-body text-muted-foreground">{t('trainingTemplates.subtitle')}</p>
         </div>
         <Button type="button" size="lg" className="gap-1.75 px-3.5 font-semibold" onClick={() => setDrawerOpen(true)}>

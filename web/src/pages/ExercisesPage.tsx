@@ -10,6 +10,7 @@ import { useActiveRoles } from '@/hooks/useActiveRoles';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { MAX_TAG_FILTER, useExerciseListParams } from '@/hooks/useExerciseListParams';
 import { useExercises } from '@/hooks/useExercisesQueries';
+import PageHeader from '@/components/library/PageHeader';
 
 interface DrawerState {
   open: boolean;
@@ -73,7 +74,7 @@ export default function ExercisesPage() {
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <h1 className="text-display font-semibold text-ink">{t('exercisesPage.title')}</h1>
+      <PageHeader eyebrow={t('sidebar.trainingSection')} title={t('exercisesPage.title')} tone="training" />
 
       <ExerciseFilterBar
         searchInput={searchInput}
