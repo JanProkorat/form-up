@@ -30,6 +30,7 @@ import { uploadPictureFile } from '@/components/library/pictureUpload';
 import { getErrorCode, showApiError, showSuccess } from '@/lib/api-errors';
 import type { IngredientListFilters } from '@/hooks/useIngredientListParams';
 import { bumpImageVersion } from '@/hooks/useImageVersion';
+import { useInfiniteLibraryQuery } from '@/hooks/useInfiniteLibrary';
 
 /**
  * The ingredients (foods) list, filtered/paginated per `filters`. Mirrors
@@ -79,6 +80,45 @@ export function useIngredients(filters: IngredientListFilters) {
         sortDir: filters.sortBy ? filters.sortDir : FoodSortDirection.Descending,
       }),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The ingredients list as one growing list. `filters.page` is ignored. */
+export function useInfiniteIngredients(filters: Omit<IngredientListFilters, 'page'>) {
+  const tagsKey = [...filters.tags].sort().join(',');
+  const categoriesKey = [...filters.categories].sort().join(',');
+  const ownersKey = [...filters.owners].sort().join(',');
+
+  return useInfiniteLibraryQuery({
+    queryKey: [
+      'ingredients',
+      'list',
+      'infinite',
+      {
+        search: filters.search,
+        categoriesKey,
+        tagsKey,
+        ownersKey,
+        hidden: filters.hidden,
+        sortBy: filters.sortBy,
+        sortDir: filters.sortDir,
+        pageSize: filters.pageSize,
+      },
+    ],
+    pageSize: filters.pageSize,
+    fetchPage: (page) =>
+      searchFoods({
+        q: filters.search || undefined,
+        categories: filters.categories,
+        tagIds: filters.tags,
+        owners: filters.owners,
+        hidden: filters.hidden,
+        page,
+        pageSize: filters.pageSize,
+        // Same wire mapping as useIngredients: a cleared sort still requests newest first.
+        sortBy: filters.sortBy ?? FoodSortField.DateCreated,
+        sortDir: filters.sortBy ? filters.sortDir : FoodSortDirection.Descending,
+      }),
   });
 }
 

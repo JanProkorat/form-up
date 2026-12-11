@@ -12,6 +12,7 @@ import {
 import { getWorkout } from '@/api/workouts';
 import type { CreateSessionTemplateRequest, UpdateSessionTemplateRequest, WorkoutTemplateResponse } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { useInfiniteLibraryQuery } from '@/hooks/useInfiniteLibrary';
 import { SESSION_TIME_DURATION, type SessionListFilters } from '@/hooks/useSessionListParams';
 
 function listParams(filters: SessionListFilters): ListSessionsParams {
@@ -34,6 +35,16 @@ export function useSessions(filters: SessionListFilters) {
     queryKey: ['sessions', 'list', params],
     queryFn: () => listSessions(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The sessions of the active tab as one growing list. `filters.page` is ignored. */
+export function useInfiniteSessions(filters: Omit<SessionListFilters, 'page'>) {
+  const params = listParams({ ...filters, page: 1 });
+  return useInfiniteLibraryQuery({
+    queryKey: ['sessions', 'list', 'infinite', { ...params, page: undefined }],
+    pageSize: filters.pageSize,
+    fetchPage: (page) => listSessions({ ...params, page }),
   });
 }
 

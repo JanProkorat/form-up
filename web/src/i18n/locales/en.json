@@ -1910,6 +1910,7 @@
     }
   },
   "library": {
+    "loadMore": "Load more",
     "eyebrow": "Nutrition",
     "viewMode": {
       "label": "Layout",
@@ -5405,10 +5406,7 @@
         "loadError": "Couldn't load the exercises.",
         "empty": "No exercises found.",
         "add": "Add {{name}}",
-        "drag": "Drag {{name}} onto the list",
-        "previous": "Previous",
-        "next": "Next",
-        "page": "{{page}} / {{total}}"
+        "drag": "Drag {{name}} onto the list"
       },
       "validation": {
         "nameRequired": "Enter a name for the workout.",

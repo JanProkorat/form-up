@@ -19,6 +19,7 @@ import {
   type WorkoutTemplateResponse,
 } from '@/api/generated';
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { useInfiniteLibraryQuery } from '@/hooks/useInfiniteLibrary';
 import { TRAINING_TEMPLATE_LENGTH_RANGE, type TrainingTemplateListFilters } from '@/hooks/useTrainingTemplateListParams';
 
 function listParams(filters: TrainingTemplateListFilters): ListTrainingTemplatesParams {
@@ -40,6 +41,16 @@ export function useTrainingTemplates(filters: TrainingTemplateListFilters) {
     queryKey: ['training-templates', 'list', params],
     queryFn: () => listTrainingTemplates(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The training templates as one growing list. `filters.page` is ignored. */
+export function useInfiniteTrainingTemplates(filters: Omit<TrainingTemplateListFilters, 'page'>) {
+  const params = listParams({ ...filters, page: 1 });
+  return useInfiniteLibraryQuery({
+    queryKey: ['training-templates', 'list', 'infinite', { ...params, page: undefined }],
+    pageSize: filters.pageSize,
+    fetchPage: (page) => listTrainingTemplates({ ...params, page }),
   });
 }
 

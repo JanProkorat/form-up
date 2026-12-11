@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable } from '@dnd-kit/react';
 import { Dumbbell, GripVertical, Layers, Loader2, Plus, Search } from 'lucide-react';
 import { FoodSortDirection } from '@/api/food-types';
 import { WorkoutOwnerTab, type WorkoutTemplateListItem } from '@/api/generated';
+import LibraryLoadMoreSentinel from '@/components/library/LibraryLoadMoreSentinel';
 import { WORKOUT_DRAG } from '@/components/training/sessions/editor/session-editor-drag';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
 import { LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
@@ -14,7 +15,8 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useExercises } from '@/hooks/useExercisesQueries';
-import { useWorkouts } from '@/hooks/useWorkoutsQueries';
+import { firstPageTotal, useScrollTopOnChange } from '@/hooks/useInfiniteLibrary';
+import { useInfiniteWorkouts } from '@/hooks/useWorkoutsQueries';
 import { cn } from '@/lib/utils';
 
 export type LibraryTab = 'workouts' | 'exercises';
@@ -87,19 +89,19 @@ interface Props {
 export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId, onAddWorkout, onAddExercise }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
-  const [page, setPage] = useState(1);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const search = useDebouncedValue(searchInput, 300);
-  const workouts = useWorkouts({
+  const workouts = useInfiniteWorkouts({
     search,
     owner: WorkoutOwnerTab.All,
     bodyPart: [],
     format: [],
     equipment: [],
     tags: [],
-    page,
     pageSize: PAGE_SIZE,
   });
-  // The exercise count of the unfiltered library; it shares its cache entry with the panel's own first page.
+  // The exercise count of the unfiltered library: a one-row request of its own, since the exercises tab's list is
+  // a growing one under its own search and filters.
   const exerciseCount = useExercises({
     search: '',
     bodyPart: [],
@@ -110,13 +112,13 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
     sortBy: 'name',
     sortDir: FoodSortDirection.Ascending,
     page: 1,
-    pageSize: PAGE_SIZE,
+    pageSize: 1,
   });
-  const items = workouts.data?.items ?? [];
-  const totalPages = Math.max(1, Math.ceil((workouts.data?.totalCount ?? 0) / PAGE_SIZE));
+  const items = workouts.data?.pages.flatMap((page) => page.items) ?? [];
+  useScrollTopOnChange(scrollRef, search);
 
   const tabs: { id: LibraryTab; label: string; count: number | undefined; icon: typeof Layers }[] = [
-    { id: 'workouts', label: t('sessionsPage.editor.library.workouts'), count: workouts.data?.totalCount, icon: Layers },
+    { id: 'workouts', label: t('sessionsPage.editor.library.workouts'), count: firstPageTotal(workouts.data), icon: Layers },
     { id: 'exercises', label: t('sessionsPage.editor.library.exercises'), count: exerciseCount.data?.totalCount, icon: Dumbbell },
   ];
 
@@ -156,14 +158,11 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
               placeholder={t('sessionsPage.editor.library.search')}
               aria-label={t('sessionsPage.editor.library.search')}
               className="h-9 pl-9"
-              onChange={(event) => {
-                setSearchInput(event.target.value);
-                setPage(1);
-              }}
+              onChange={(event) => setSearchInput(event.target.value)}
             />
           </div>
           <p className="text-meta text-muted-foreground">{t('sessionsPage.editor.library.workoutsHint')}</p>
-          <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
+          <div ref={scrollRef} className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
             {workouts.isPending && (
               <div className="flex flex-col gap-2">
                 {Array.from({ length: 5 }, (_, index) => (
@@ -171,7 +170,7 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
                 ))}
               </div>
             )}
-            {workouts.isError && (
+            {workouts.isError && !workouts.isFetchNextPageError && (
               <div className="flex flex-col items-start gap-2">
                 <p className="text-body text-muted-foreground">{t('sessionsPage.editor.library.loadError')}</p>
                 <Button type="button" variant="outline" size="sm" onClick={() => void workouts.refetch()}>
@@ -179,7 +178,7 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
                 </Button>
               </div>
             )}
-            {workouts.isSuccess && (
+            {workouts.data && (
               <ul className="flex flex-col gap-2">
                 {items.map((workout) => (
                   <WorkoutRow key={workout.templateId} workout={workout} adding={addingWorkoutId === workout.templateId} onAdd={onAddWorkout} />
@@ -187,18 +186,16 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
                 {items.length === 0 && <li className="text-body text-muted-foreground">{t('sessionsPage.editor.library.emptyWorkouts')}</li>}
               </ul>
             )}
+            {workouts.data && (
+              <LibraryLoadMoreSentinel
+                hasNextPage={workouts.hasNextPage}
+                isFetchingNextPage={workouts.isFetchingNextPage}
+                failed={workouts.isFetchNextPageError}
+                onLoadMore={() => void workouts.fetchNextPage()}
+                scrollRef={scrollRef}
+              />
+            )}
           </div>
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between gap-2 text-body text-muted-foreground">
-              <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>
-                {t('workoutsPage.editor.library.previous')}
-              </Button>
-              <span>{t('workoutsPage.editor.library.page', { page, total: totalPages })}</span>
-              <Button type="button" variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)}>
-                {t('workoutsPage.editor.library.next')}
-              </Button>
-            </div>
-          )}
         </div>
       )}
     </div>

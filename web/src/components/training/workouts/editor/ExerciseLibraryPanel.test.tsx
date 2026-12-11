@@ -1,8 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { DragDropProvider } from '@dnd-kit/react';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
-import { serveExercisesApi } from '@/test/exercises';
+import { type SearchExercisesResponse } from '@/api/generated';
+import { exerciseSummary, serveExercisesApi } from '@/test/exercises';
+import { installIntersectionObserver, intersectAll, uninstallIntersectionObserver } from '@/test/intersectionObserver';
+import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
+import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 
 function renderPanel() {
@@ -26,6 +30,92 @@ async function openPopup(user: ReturnType<typeof renderPanel>['user']) {
   return screen.findByTestId('library-filters');
 }
 
+/** Serves 20 exercises per page out of `total`, each with its own id and a name carrying its page. */
+function servePagedExercises(total: number, failing: { page?: number } = {}) {
+  const searches: URL[] = [];
+  server.use(
+    http.get(apiUrl('/exercises/search'), ({ request }) => {
+      const url = new URL(request.url);
+      searches.push(url);
+      const page = Number(url.searchParams.get('page'));
+      if (page === failing.page) {
+        return new HttpResponse(null, { status: 500 });
+      }
+      const count = Math.max(0, Math.min(20, total - (page - 1) * 20));
+      const exercises = Array.from({ length: count }, (_, index) => {
+        const n = (page - 1) * 20 + index + 1;
+        return exerciseSummary({ exerciseId: `e0000000-0000-4000-8000-${String(n).padStart(12, '0')}`, name: `Exercise ${n}`, rawName: `Exercise ${n}` });
+      });
+      const body: SearchExercisesResponse = { exercises, totalCount: total, page, pageSize: 20 };
+      return HttpResponse.json(body);
+    }),
+  );
+  return searches;
+}
+
+describe('ExerciseLibraryPanel infinite loading', () => {
+  beforeEach(installIntersectionObserver);
+  afterEach(uninstallIntersectionObserver);
+
+  it('appends the next page when the end of the list scrolls into view, and stops at the last one', async () => {
+    const searches = servePagedExercises(45);
+    renderPanel();
+
+    expect(await screen.findByText('Exercise 20')).toBeInTheDocument();
+    expect(screen.queryByText('Exercise 21')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
+
+    act(() => intersectAll());
+    expect(await screen.findByText('Exercise 40')).toBeInTheDocument();
+    expect(screen.getByText('Exercise 1')).toBeInTheDocument();
+    expect(searches.map((url) => url.searchParams.get('page'))).toEqual(['1', '2']);
+
+    await waitFor(() => expect(screen.getByTestId('library-load-more')).toBeInTheDocument());
+    act(() => intersectAll());
+    expect(await screen.findByText('Exercise 45')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('library-load-more')).not.toBeInTheDocument());
+    expect(screen.getAllByTestId('library-exercise')).toHaveLength(45);
+    expect(searches).toHaveLength(3);
+  });
+
+  it('keeps the loaded rows when the next page fails, and retries only that page from Load more', async () => {
+    const failing = { page: 2 as number | undefined };
+    const searches = servePagedExercises(45, failing);
+    const { user } = renderPanel();
+
+    await screen.findByText('Exercise 20');
+    act(() => intersectAll());
+
+    const loadMore = await screen.findByRole('button', { name: 'Load more' });
+    expect(screen.getByText('Exercise 1')).toBeInTheDocument();
+    expect(screen.getByText('Exercise 20')).toBeInTheDocument();
+    expect(screen.queryByText("Couldn't load the exercises.")).not.toBeInTheDocument();
+
+    failing.page = undefined;
+    await user.click(loadMore);
+    expect(await screen.findByText('Exercise 40')).toBeInTheDocument();
+    expect(screen.getByText('Exercise 1')).toBeInTheDocument();
+    expect(searches.map((url) => url.searchParams.get('page'))).toEqual(['1', '2', '2']);
+  });
+
+  it('starts over at page one, scrolled to the top, when the search changes', async () => {
+    const searches = servePagedExercises(45);
+    const scrollTo = vi.spyOn(Element.prototype, 'scrollTo');
+    const { user } = renderPanel();
+
+    await screen.findByText('Exercise 20');
+    act(() => intersectAll());
+    await screen.findByText('Exercise 40');
+
+    scrollTo.mockClear();
+    await user.type(screen.getByRole('searchbox'), 'squat');
+    await waitFor(() => expect(searches.at(-1)?.searchParams.get('q')).toBe('squat'));
+    expect(searches.at(-1)?.searchParams.get('page')).toBe('1');
+    await waitFor(() => expect(screen.queryByText('Exercise 40')).not.toBeInTheDocument());
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+  });
+});
+
 describe('ExerciseLibraryPanel filter popup', () => {
   it('has one filter button instead of quick chips, and no filters until one is picked', async () => {
     const api = serveExercisesApi({ totalCount: 7 });
@@ -43,12 +133,10 @@ describe('ExerciseLibraryPanel filter popup', () => {
     expect(api.searches[0]?.searchParams.getAll('category')).toEqual([]);
   });
 
-  it('sends the picked category and owner, counts them on the badge, and Clear all resets to page 1', async () => {
+  it('sends the picked category and owner and counts them on the badge', async () => {
     const api = serveExercisesApi({ totalCount: 45 });
     const { user } = renderPanel();
 
-    await user.click(await screen.findByRole('button', { name: 'Next' }));
-    await waitFor(() => expect(api.searches.at(-1)?.searchParams.get('page')).toBe('2'));
     const popup = await openPopup(user);
 
     await user.click(within(popup).getByRole('button', { name: 'Cardio' }));
