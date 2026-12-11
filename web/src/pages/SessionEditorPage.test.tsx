@@ -123,6 +123,15 @@ describe('SessionEditorPage', () => {
       expect(within(blockC).getByText('Exercise')).toBeInTheDocument();
     });
 
+    it('keeps a long session name whole in the heading title for hover', async () => {
+      const longName = 'Full body strength and conditioning circuit with a very long descriptive name '.repeat(3).trim();
+      serveSessionEditorApi(detail({ name: longName }));
+      renderEditor();
+
+      const heading = await screen.findByRole('heading', { name: longName });
+      expect(heading).toHaveAttribute('title', longName);
+    });
+
     it('lists the distinct body parts of the rows, main muscles first, from library exercises and exercise copies', async () => {
       serveSessionEditorApi(
         detail({

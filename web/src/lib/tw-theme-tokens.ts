@@ -71,6 +71,7 @@ export const SPACING_TOKENS = [
   'drawer',
   'drawer-wide',
   'panel',
+  'editor-header',
 ] as const;
 
 /** `--tracking-*` — same unknown-class shape as spacing. */
