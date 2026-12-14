@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { WorkoutFormat } from '@/api/generated';
+import { WorkoutFormat, WorkoutScoring } from '@/api/generated';
 import type { WodResult } from '@/api/generated';
 import { Text } from '@/components/Text';
 import { Button, Stepper } from '@/components/ui';
@@ -11,8 +11,9 @@ import type { Theme } from '@/theme';
 
 import { FooterBar } from './FooterBar';
 import { Num } from './Num';
-import { formatClock } from './model';
-import type { PlannedExercise, PlannedWorkout } from './model';
+import { STEP_SIZE } from './live';
+import { exerciseTarget, formatClock } from './model';
+import type { PlannedWorkout } from './model';
 import { useClock } from './useClock';
 
 type TimedStepProps = {
@@ -69,12 +70,6 @@ function emomRound(workout: PlannedWorkout, elapsed: number): number {
   return Math.min(workout.config?.totalRounds ?? 1, Math.floor(elapsed / interval) + 1);
 }
 
-const targetOf = (exercise: PlannedExercise): string => {
-  const first = exercise.sets[0];
-  const value = exercise.measure === 'seconds' ? first?.durationSeconds : exercise.measure === 'meters' ? first?.distanceMeters : first?.reps;
-  return value === undefined ? '–' : String(value);
-};
-
 /** A timed workout: a clock for its format, a rounds counter where rounds are counted, and Finish (board `WorkoutAmrap`). */
 export function TimedStep({ workout, paused, saving, onFinish }: TimedStepProps) {
   const theme = useTheme();
@@ -82,14 +77,28 @@ export function TimedStep({ workout, paused, saving, onFinish }: TimedStepProps)
   const styles = makeStyles(theme);
   const elapsed = useClock(!paused);
   const [rounds, setRounds] = useState(0);
+  const scoring = workout.config?.scoring ?? undefined;
+  const roundCount = Math.max(1, workout.config?.totalRounds ?? 1);
+  // Reps per round entry has no board; it is built from the same steppers as the rounds counter.
+  const [repsByRound, setRepsByRound] = useState<number[]>(() => Array.from({ length: roundCount }, () => 0));
   const face = faceOf(workout, elapsed, t);
-  const counts = workout.format === WorkoutFormat.AMRAP || workout.format === WorkoutFormat.Tabata;
+  const perRound = scoring === WorkoutScoring.RepsPerRound;
+  const counts =
+    (workout.format === WorkoutFormat.AMRAP || workout.format === WorkoutFormat.Tabata) &&
+    scoring !== WorkoutScoring.None &&
+    !perRound;
 
   const finish = () => {
-    if (workout.format === WorkoutFormat.ForTime) onFinish({ totalTimeSeconds: elapsed });
+    if (scoring === WorkoutScoring.None) onFinish({});
+    else if (scoring === WorkoutScoring.Time) onFinish({ totalTimeSeconds: elapsed });
+    else if (perRound) onFinish({ roundsCompleted: repsByRound.filter((reps) => reps > 0).length, repsByRound });
+    else if (workout.format === WorkoutFormat.ForTime) onFinish({ totalTimeSeconds: elapsed });
     else if (workout.format === WorkoutFormat.EMOM) onFinish({ roundsCompleted: emomRound(workout, elapsed) });
     else onFinish({ roundsCompleted: rounds });
   };
+
+  const setReps = (index: number, reps: number) =>
+    setRepsByRound((current) => current.map((value, at) => (at === index ? Math.max(0, reps) : value)));
 
   return (
     <>
@@ -114,12 +123,24 @@ export function TimedStep({ workout, paused, saving, onFinish }: TimedStepProps)
             onIncrement={() => setRounds(rounds + 1)}
           />
         ) : null}
+        {perRound
+          ? repsByRound.map((reps, index) => (
+              <Stepper
+                key={index}
+                value={reps}
+                unit={t('training.live.repsInRound', { round: index + 1 })}
+                canDecrement={reps > 0}
+                onDecrement={() => setReps(index, reps - STEP_SIZE.reps)}
+                onIncrement={() => setReps(index, reps + STEP_SIZE.reps)}
+              />
+            ))
+          : null}
         {workout.exercises.length > 0 ? (
           <View style={styles.card} accessibilityLabel={t('training.live.eachRound')}>
             {workout.exercises.map((exercise, index) => (
               <View key={exercise.id} style={[styles.row, index > 0 && styles.divider]}>
                 <Num size="rowNumber" style={styles.amount}>
-                  {targetOf(exercise)}
+                  {exerciseTarget(exercise)}
                 </Num>
                 <Text variant="mixDlSmall" numberOfLines={2} style={styles.name}>
                   {exercise.name}
