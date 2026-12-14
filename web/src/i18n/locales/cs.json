@@ -5427,7 +5427,11 @@
       "sets_one": "{{count}} série",
       "sets_few": "{{count}} série",
       "sets_many": "{{count}} série",
-      "sets_other": "{{count}} sérií"
+      "sets_other": "{{count}} sérií",
+      "rounds_one": "{{count}} kolo",
+      "rounds_few": "{{count}} kola",
+      "rounds_many": "{{count}} kola",
+      "rounds_other": "{{count}} kol"
     },
     "card": {
       "by": "od: {{name}}"

@@ -5240,7 +5240,9 @@
       "exercises_one": "{{count}} Übung",
       "exercises_other": "{{count}} Übungen",
       "sets_one": "{{count}} Satz",
-      "sets_other": "{{count}} Sätze"
+      "sets_other": "{{count}} Sätze",
+      "rounds_one": "{{count}} Runde",
+      "rounds_other": "{{count}} Runden"
     },
     "card": {
       "by": "von {{name}}"

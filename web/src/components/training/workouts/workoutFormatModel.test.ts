@@ -189,10 +189,36 @@ describe('workoutMeta', () => {
     expect(workoutMeta(circuit, t)).toBe('3 exercises · 9 sets');
   });
 
-  it('leaves a one-round Standard workout and other formats on the server sum', () => {
+  it('leaves a one-round Standard workout on the server sum', () => {
     expect(workoutMeta({ exerciseCount: 3, totalSetCount: 8, formatConfig: { totalRounds: 1 } }, t)).toBe('3 exercises · 8 sets');
-    expect(workoutMeta({ exerciseCount: 3, totalSetCount: 3, format: WorkoutFormat.ForTime, formatConfig: { totalRounds: 3 } }, t)).toBe(
-      '3 exercises · 3 sets',
+  });
+
+  it('names the rounds of For time, EMOM and Tabata instead of a set count', () => {
+    const forTime = { exerciseCount: 5, totalSetCount: 5, format: WorkoutFormat.ForTime, formatConfig: { totalRounds: 3, timeCapSeconds: 480 } };
+    expect(workoutMeta(forTime, t)).toBe('5 exercises · 3 rounds');
+    expect(workoutMeta({ exerciseCount: 4, totalSetCount: 4, format: WorkoutFormat.EMOM, formatConfig: { totalRounds: 10 } }, t)).toBe(
+      '4 exercises · 10 rounds',
     );
+    expect(workoutMeta({ exerciseCount: 2, totalSetCount: 2, format: WorkoutFormat.Tabata, formatConfig: { totalRounds: 1 } }, t)).toBe(
+      '2 exercises · 1 round',
+    );
+  });
+
+  it('shows only the exercises for one-round For time and for AMRAP', () => {
+    expect(workoutMeta({ exerciseCount: 5, totalSetCount: 5, format: WorkoutFormat.ForTime, formatConfig: { totalRounds: 1 } }, t)).toBe(
+      '5 exercises',
+    );
+    expect(workoutMeta({ exerciseCount: 5, totalSetCount: 5, format: WorkoutFormat.ForTime }, t)).toBe('5 exercises');
+    expect(workoutMeta({ exerciseCount: 6, totalSetCount: 6, format: WorkoutFormat.AMRAP, formatConfig: { timeCapSeconds: 720 } }, t)).toBe(
+      '6 exercises',
+    );
+  });
+
+  it('uses the Czech round plurals', async () => {
+    await i18n.changeLanguage('cs');
+    const forTime = (rounds: number) => ({ exerciseCount: 5, format: WorkoutFormat.ForTime, formatConfig: { totalRounds: rounds } });
+    expect(workoutMeta(forTime(3), t)).toBe('5 cviků · 3 kola');
+    expect(workoutMeta(forTime(5), t)).toBe('5 cviků · 5 kol');
+    await i18n.changeLanguage('en');
   });
 });

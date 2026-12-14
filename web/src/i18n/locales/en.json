@@ -5241,7 +5241,9 @@
       "exercises_one": "{{count}} exercise",
       "exercises_other": "{{count}} exercises",
       "sets_one": "{{count}} set",
-      "sets_other": "{{count}} sets"
+      "sets_other": "{{count}} sets",
+      "rounds_one": "{{count}} round",
+      "rounds_other": "{{count}} rounds"
     },
     "card": {
       "by": "by {{name}}"
