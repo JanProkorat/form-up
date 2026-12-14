@@ -2032,6 +2032,152 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         session.CompletedExerciseCount.Should().Be(2, "both instances counted as separately completed");
     }
 
+    /// <summary>
+    /// A 3-round Standard circuit with one planned set per exercise logs one set per round
+    /// (set number = round). Round 1 alone fills the planned set but must not complete the
+    /// exercise, workout or session; all 3 rounds must.
+    /// </summary>
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public async Task GetFullPlan_ThreeRoundCircuit_CompletedOnlyWhenEveryRoundLogged(int roundsLogged, bool expectedCompleted)
+    {
+        var httpClient = factory.CreateClient();
+
+        var clientEmail = UniqueEmail();
+        await TestHelpers.RegisterAsync(httpClient, clientEmail, "TestPass1!", "Circuit", "Rounds", "Client");
+        var (accessToken, _) = await TestHelpers.LoginAsync(httpClient, clientEmail, "TestPass1!");
+
+        Guid clientUserId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var user = await db.Users.FirstAsync(u => u.Email == clientEmail, TestContext.Current.CancellationToken);
+            clientUserId = user.Id;
+        }
+
+        var burpeeId = Guid.NewGuid();
+        var instanceId = Guid.NewGuid();
+        var planId = Guid.NewGuid();
+        var sessionId = Guid.NewGuid();
+        var workoutId = Guid.NewGuid();
+
+        var plan = new TrainingPlan
+        {
+            ExternalId = planId,
+            ClientId = clientUserId,
+            TrainerId = Guid.NewGuid(),
+            Name = "Circuit plan",
+            Status = TrainingPlanStatus.Active,
+            Version = 1,
+            DateCreated = DateTime.UtcNow.AddDays(-3),
+            Weeks =
+            [
+                new TrainingWeek
+                {
+                    WeekNumber = 1,
+                    Status = WeekStatus.Published,
+                    DatePublished = DateTime.UtcNow.AddDays(-2),
+                    Days = TrainingPlanTestHelpers.MaterializeDays(
+                        (1, new TrainingSession
+                        {
+                            SessionId = sessionId,
+                            Name = "Circuit session",
+                            Order = 1,
+                            Workouts =
+                            [
+                                new TrainingWorkout
+                                {
+                                    WorkoutId = workoutId,
+                                    Order = 1,
+                                    Name = "Circuit",
+                                    Format = WorkoutFormat.Standard,
+                                    FormatConfig = new WodConfig { TotalRounds = 3, Scoring = WorkoutScoring.Sets },
+                                    Exercises =
+                                    [
+                                        new SessionExercise
+                                        {
+                                            ExerciseId = instanceId,
+                                            ExerciseExternalId = burpeeId,
+                                            ExerciseName = "Burpee",
+                                            Order = 1,
+                                            Sets = [new ExerciseSet { SetNumber = 1, Type = SetType.Normal, Reps = 10 }]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }))
+                }
+            ]
+        };
+
+        var startedAt = DateTime.UtcNow.AddMinutes(-10);
+        var execution = new SessionExecution
+        {
+            ExternalId = Guid.NewGuid(),
+            ClientId = clientUserId,
+            PlanId = planId,
+            SessionId = sessionId,
+            Date = SessionExecution.ToCompletionDateUtc(startedAt),
+            Status = SessionExecutionStatus.Partial,
+            CompletedExerciseInstanceIds = [],
+            DateCreated = startedAt,
+            Performance = new SessionExecutionPerformance
+            {
+                StartedAt = startedAt,
+                Workouts =
+                [
+                    new LoggedWorkout
+                    {
+                        WorkoutId = workoutId,
+                        Order = 1,
+                        Name = "Circuit",
+                        Exercises =
+                        [
+                            new WorkoutExercise
+                            {
+                                ExerciseExternalId = burpeeId,
+                                ExerciseName = "Burpee",
+                                // One set per round, as the live screen logs a Sets circuit.
+                                Sets = Enumerable.Range(1, roundsLogged)
+                                    .Select(round => new WorkoutSet { SetNumber = round, Reps = 10, CompletedAt = startedAt.AddMinutes(round) })
+                                    .ToList()
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+            await mongo.TrainingPlans.InsertOneAsync(plan, cancellationToken: TestContext.Current.CancellationToken);
+            await mongo.SessionExecutions.InsertOneAsync(execution, cancellationToken: TestContext.Current.CancellationToken);
+        }
+
+        TestHelpers.SetBearerToken(httpClient, accessToken);
+        var response = await httpClient.GetAsync($"/client/training/plans/{planId}", TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var jsonOptions = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+            Converters = { new JsonStringEnumConverter() }
+        };
+        var rawBody = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var body = JsonSerializer.Deserialize<FullPlanResponse>(rawBody, jsonOptions);
+
+        body.Should().NotBeNull($"raw response was: {rawBody}");
+        var session = body!.Weeks[0].Sessions[0];
+        var workout = session.Workouts.Single();
+
+        workout.Exercises.Single().IsCompleted.Should().Be(expectedCompleted, $"raw: {rawBody}");
+        workout.IsCompleted.Should().Be(expectedCompleted, $"raw: {rawBody}");
+        session.CompletedExerciseCount.Should().Be(expectedCompleted ? 1 : 0, $"raw: {rawBody}");
+    }
+
     // ── Local response DTOs (per slice rules — not shared across features) ────────
 
     private record FullPlanResponse(
