@@ -1123,7 +1123,8 @@
       ],
       "board": "PageWorkoutEditor",
       "shots": [
-        { "name": "default", "steps": "sign in as the trainer, open /workouts, click the first workout card and wait for the editor page to load" }
+        { "name": "default", "steps": "sign in as the trainer, open /workouts, click the first workout card and wait for the editor page to load" },
+        { "name": "exercise-info", "steps": "sign in as the trainer, open /workouts, click the first workout card, open the 'Cviky' panel tab, click the first library exercise row and wait for the info popover to load" }
       ],
       "notionPageId": null
     },
@@ -1186,7 +1187,7 @@
       ],
       "board": "PageSessionNew",
       "shots": [
-        { "name": "new", "steps": "sign in as the trainer, open /sessions, click 'Nová jednotka' and wait for the drawer to open" }
+        { "name": "new", "steps": "sign in as the trainer, open /sessions, click 'Nový trénink' and wait for the drawer to open" }
       ],
       "notionPageId": null
     },
