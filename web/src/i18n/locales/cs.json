@@ -3708,7 +3708,7 @@
         "deleteTitle": "Smazat týden {{number}}?",
         "deleteBody_one": "Odstraní se {{count}} trénink. Jde to vrátit zpět.",
         "deleteBody_few": "Odstraní se {{count}} tréninky. Jde to vrátit zpět.",
-        "deleteBody_many": "Odstraní se {{count}} tréninky. Jde to vrátit zpět.",
+        "deleteBody_many": "Odstraní se {{count}} tréninku. Jde to vrátit zpět.",
         "deleteBody_other": "Odstraní se {{count}} tréninků. Jde to vrátit zpět.",
         "deleteConfirm": "Smazat týden",
         "cancel": "Zrušit",
@@ -3720,7 +3720,7 @@
         "week": "Týden {{number}}",
         "sessions_one": "{{count}} trénink",
         "sessions_few": "{{count}} tréninky",
-        "sessions_many": "{{count}} tréninky",
+        "sessions_many": "{{count}} tréninku",
         "sessions_other": "{{count}} tréninků",
         "minutes": "{{count, number}} min",
         "load": "{{count, number}}′",
@@ -5002,7 +5002,7 @@
         "keepCopyHintSessions": "Veřejné workouty a tréninky se změní na soukromé.",
         "removeSessions": "Odebrat ze všech workoutů a tréninků",
         "cancelSessions": "Zrušit",
-        "publicSession": "Veřejná"
+        "publicSession": "Veřejný"
       },
       "media": {
         "section": "Video a obrázek",
@@ -5127,7 +5127,7 @@
       "exercises_few": "{{count}} cviky",
       "exercises_many": "{{count}} cviku",
       "exercises_other": "{{count}} cviků",
-      "empty": "Prázdná"
+      "empty": "Prázdný"
     },
     "rowMenu": {
       "label": "Akce pro trénink {{name}}",
@@ -5184,7 +5184,7 @@
       "loadError": "Tento trénink se nepodařilo načíst.",
       "notFound": {
         "title": "Trénink nenalezen",
-        "body": "Mohla být smazána, nebo s vámi není sdílená."
+        "body": "Mohl být smazán, nebo s vámi není sdílený."
       },
       "header": {
         "untitled": "Trénink bez názvu",
@@ -5708,7 +5708,7 @@
       }
     },
     "sessionsDialog": {
-      "public": "Veřejná",
+      "public": "Veřejný",
       "madePrivate": {
         "title": "Tento workout používáte ve veřejných trénincích",
         "description": "Workout „{{name}}“ se stává soukromým, ale používají ho tyto vaše veřejné tréninky. Vyberte, co s nimi bude.",
