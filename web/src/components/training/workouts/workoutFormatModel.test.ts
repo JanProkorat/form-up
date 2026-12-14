@@ -16,6 +16,7 @@ import {
   scoringAfterSwitch,
   setupIssues,
   workoutFormSchema,
+  workoutMeta,
   type WorkoutFormValues,
 } from '@/components/training/workouts/workoutFormatModel';
 import { WORKOUT_PRESETS, matchesPreset, presetSetup, type WorkoutPresetId } from '@/components/training/workouts/workoutPresets';
@@ -175,5 +176,23 @@ describe('chip text', () => {
     expect(chip(WorkoutFormat.Standard)).toBe('Sets & reps');
     expect(chip(WorkoutFormat.AMRAP, { timeCapSeconds: 720 })).toBe('AMRAP · 12 min');
     expect(chip(WorkoutFormat.EMOM, { intervalSeconds: 60, totalRounds: 10 })).toBe('EMOM · 10 min');
+  });
+});
+
+describe('workoutMeta', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it('counts a circuit as sets x rounds, like the editor Info tab', () => {
+    const circuit = { exerciseCount: 3, totalSetCount: 3, format: WorkoutFormat.Standard, formatConfig: { totalRounds: 3 } };
+    expect(workoutMeta(circuit, t)).toBe('3 exercises · 9 sets');
+  });
+
+  it('leaves a one-round Standard workout and other formats on the server sum', () => {
+    expect(workoutMeta({ exerciseCount: 3, totalSetCount: 8, formatConfig: { totalRounds: 1 } }, t)).toBe('3 exercises · 8 sets');
+    expect(workoutMeta({ exerciseCount: 3, totalSetCount: 3, format: WorkoutFormat.ForTime, formatConfig: { totalRounds: 3 } }, t)).toBe(
+      '3 exercises · 3 sets',
+    );
   });
 });
