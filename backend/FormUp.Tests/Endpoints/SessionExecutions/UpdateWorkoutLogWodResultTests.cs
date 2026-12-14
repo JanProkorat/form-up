@@ -167,6 +167,32 @@ public class UpdateWorkoutLogWodResultTests
             Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task HandleAsync_StandardCircuitWithTimeScoring_PersistsTotalTimeSeconds()
+    {
+        var logId = Guid.NewGuid();
+        var log = WorkoutLogTestHelpers.CreateLog(externalId: logId, clientId: _clientId);
+        var mongo = WorkoutLogTestHelpers.CreateMockMongo(logs: [log]);
+        var ep = CreateEndpoint(mongo);
+
+        await ep.HandleAsync(
+            new UpdateWorkoutRequest
+            {
+                LogId = logId,
+                WodResult = new WodResult { TotalTimeSeconds = 1260 },
+                Exercises = []
+            },
+            TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(200);
+
+        await mongo.SessionExecutions.Received().ReplaceOneAsync(
+            Arg.Any<FilterDefinition<SessionExecution>>(),
+            Arg.Is<SessionExecution>(w => w.Performance!.WodResult!.TotalTimeSeconds == 1260),
+            Arg.Any<ReplaceOptions>(),
+            Arg.Any<CancellationToken>());
+    }
+
     // ── Per-exercise WodResult ───────────────────────────────────────────────
 
     [Fact]

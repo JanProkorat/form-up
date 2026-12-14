@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { WorkoutScoring } from '@/api/generated';
 import type { WodResult } from '@/api/generated';
 import { trainingFailure } from '@/api/training';
 import { Text } from '@/components/Text';
@@ -18,11 +19,23 @@ import type { Theme } from '@/theme';
 import { AreaDisc } from './AreaDisc';
 import { IconButton } from './IconButton';
 import { Num } from './Num';
+import { RoundsStep } from './RoundsStep';
+import type { RoundsPhase } from './RoundsStep';
 import { StrengthStep } from './StrengthStep';
 import { TimedStep } from './TimedStep';
-import { buildRequest, buildSteps, elapsedSince, hasLogged, rememberDraft, restoreLog } from './live';
+import {
+  buildRequest,
+  buildSteps,
+  circuitRoundsLogged,
+  elapsedSince,
+  hasLogged,
+  rememberDraft,
+  restoreLog,
+  roundsOf,
+  startingValues,
+} from './live';
 import type { LiveLog, RestoredLog } from './live';
-import { FORMAT_KEYS, formatClock, formatMinutes } from './model';
+import { FORMAT_KEYS, capMinutes, formatClock, formatMinutes } from './model';
 import type { PlannedSession } from './model';
 import { useClock } from './useClock';
 
@@ -81,6 +94,7 @@ function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
   const [log, setLog] = useState<LiveLog>(seed.log);
   const [paused, setPaused] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [roundsPhase, setRoundsPhase] = useState<RoundsPhase>('round');
   const elapsed = useClock(!paused, seed.elapsedSeconds);
   const step = steps[stepIndex];
   useEffect(() => {
@@ -113,11 +127,11 @@ function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
   };
 
   /** The step is done: save, then show the next step, or the summary after the last one. */
-  const advance = (next: LiveLog) => {
+  const advance = async (next: LiveLog): Promise<boolean> => {
     const last = stepIndex + 1 >= steps.length;
-    void commit(next, last).then((saved) => {
-      if (saved && !last) setStepIndex(stepIndex + 1);
-    });
+    const saved = await commit(next, last);
+    if (saved && !last) setStepIndex(stepIndex + 1);
+    return saved;
   };
 
   const logSet = (weightKg: number, amount: number) => {
@@ -127,15 +141,29 @@ function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
     const next: LiveLog = { ...log, sets: { ...log.sets, [step.key]: sets } };
     const planned = Math.max(1, step.exercise.sets.length);
     if (sets.length >= planned) {
-      advance(next);
+      void advance(next);
     } else {
       void commit(next, false);
     }
   };
 
-  const finishTimed = (result: WodResult) => {
-    if (step?.kind !== 'timed') return;
-    advance({ ...log, wod: { ...log.wod, [step.key]: result } });
+  const finishTimed = async (result: WodResult): Promise<boolean> => {
+    if (step?.kind !== 'timed' && step?.kind !== 'rounds') return false;
+    return advance({ ...log, wod: { ...log.wod, [step.key]: result } });
+  };
+
+  /** A Sets circuit's round is done: one set per exercise at the planned values, saved as the round's result. */
+  const logRound = async (round: number): Promise<boolean> => {
+    if (step?.kind !== 'rounds') return false;
+    const sets = { ...log.sets };
+    for (const exercise of step.workout.exercises) {
+      // Slicing to the round before this one keeps a repeated tap from saving the same round twice.
+      const existing = (log.sets[exercise.id] ?? []).slice(0, round - 1);
+      const values = startingValues(exercise, round - 1, existing[existing.length - 1]);
+      sets[exercise.id] = [...existing, { ...values, completedAt: new Date().toISOString() }];
+    }
+    const next: LiveLog = { ...log, sets };
+    return round >= roundsOf(step.workout) ? advance(next) : commit(next, false);
   };
 
   const endWorkout = async () => {
@@ -162,21 +190,25 @@ function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
     <View style={styles.root}>
       <View style={styles.bar}>
         <IconButton symbol="xmark" label={t('training.live.end')} onPress={() => setConfirmEnd(true)} />
-        {step.kind === 'timed' ? (
+        {step.kind === 'timed' || step.kind === 'rounds' ? (
           <View style={styles.center}>
             <AreaDisc />
             <Text variant="mixSectionLabel" color="mu" numberOfLines={1}>
-              {timedLabel(step.workout, t)}
+              {step.kind === 'rounds' ? roundsLabel(step.workout, roundsPhase, t) : timedLabel(step.workout, t)}
             </Text>
           </View>
         ) : (
           <Num size="clock">{formatClock(elapsed)}</Num>
         )}
-        <IconButton
-          symbol={paused ? 'play.fill' : 'pause.fill'}
-          label={paused ? t('training.live.resume') : t('training.live.pause')}
-          onPress={() => setPaused(!paused)}
-        />
+        {step.kind === 'rounds' && roundsPhase === 'score' ? (
+          <View style={styles.spacer} />
+        ) : (
+          <IconButton
+            symbol={paused ? 'play.fill' : 'pause.fill'}
+            label={paused ? t('training.live.resume') : t('training.live.pause')}
+            onPress={() => setPaused(!paused)}
+          />
+        )}
       </View>
       {step.kind === 'strength' ? (
         <View style={styles.progress}>
@@ -194,6 +226,17 @@ function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
           saving={saving}
           onLogSet={logSet}
         />
+      ) : step.kind === 'rounds' ? (
+        <RoundsStep
+          key={step.key}
+          step={step}
+          paused={paused}
+          saving={saving}
+          doneRounds={step.scoring === WorkoutScoring.Sets ? circuitRoundsLogged(step, log) : 0}
+          onLogRound={logRound}
+          onFinish={finishTimed}
+          onPhase={setRoundsPhase}
+        />
       ) : (
         <TimedStep key={step.key} workout={step.workout} paused={paused} saving={saving} onFinish={finishTimed} />
       )}
@@ -209,6 +252,14 @@ function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
       </Dialog>
     </View>
   );
+}
+
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/** The header of the rounds view: name and cap, or only the name while resting and on the score board. */
+function roundsLabel(workout: PlannedSession['workouts'][number], phase: RoundsPhase, t: Translate): string {
+  const minutes = capMinutes(workout.config);
+  return phase === 'round' && minutes !== undefined ? t('training.live.nameCap', { name: workout.name, minutes }) : workout.name;
 }
 
 function timedLabel(workout: PlannedSession['workouts'][number], t: (key: string, options?: Record<string, unknown>) => string): string {
@@ -236,6 +287,9 @@ const makeStyles = (theme: Theme, topInset: number) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.sm,
+    },
+    spacer: {
+      width: theme.sizes.mixButton,
     },
     progress: {
       paddingHorizontal: theme.spacing.xl,

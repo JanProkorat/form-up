@@ -28,7 +28,7 @@ internal static class SessionWorkoutContentHash
         var text = new StringBuilder();
 
         text.Append(effectiveFormat).Append('|');
-        AppendConfig(text, effectiveFormat == WorkoutFormat.Standard ? null : config);
+        AppendConfig(text, effectiveFormat == WorkoutFormat.Standard ? StandardConfig(config) : config);
         text.Append('|').Append(notes).Append('\n');
 
         foreach (var exercise in exercises.OrderBy(e => e.Order))
@@ -40,7 +40,7 @@ internal static class SessionWorkoutContentHash
                 .Append(exercise.RestSeconds).Append('|')
                 .Append(exercise.Notes).Append('|')
                 .Append(exerciseFormat).Append('|');
-            AppendConfig(text, exerciseFormat == WorkoutFormat.Standard ? null : exercise.FormatConfig);
+            AppendConfig(text, exerciseFormat == WorkoutFormat.Standard ? StandardConfig(exercise.FormatConfig) : exercise.FormatConfig);
             text.Append('\n');
 
             foreach (var set in exercise.Sets.OrderBy(s => s.SetNumber))
@@ -70,5 +70,20 @@ internal static class SessionWorkoutContentHash
             .Append(config.TotalRounds).Append(',')
             .Append(config.WorkSeconds).Append(',')
             .Append(config.RestSeconds);
+
+        // Appended only when set, so hashes of workouts saved before these fields stay the same.
+        if (config.Scoring is not null || config.RestBetweenRoundsSeconds is not null)
+        {
+            text.Append(',').Append(config.Scoring).Append(',').Append(config.RestBetweenRoundsSeconds);
+        }
     }
+
+    /// <summary>
+    /// A Standard workout hashes its config only when it carries a setup (rounds, cap, scoring or
+    /// rest); legacy Standard workouts hash without one.
+    /// </summary>
+    private static WodConfig? StandardConfig(WodConfig? config) =>
+        config is { TimeCapSeconds: null, TotalRounds: null, Scoring: null, RestBetweenRoundsSeconds: null }
+            ? null
+            : config;
 }

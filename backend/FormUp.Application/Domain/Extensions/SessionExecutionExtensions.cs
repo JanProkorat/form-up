@@ -138,12 +138,34 @@ public static class SessionExecutionExtensions
 
                 foreach (var placement in session.ResolveMatchedPlacements(workoutKey, exercise.ExerciseExternalId))
                 {
-                    completedInstanceIds.Add(placement.ExerciseId);
+                    if (exercise.Sets.Count >= session.RequiredLoggedSets(placement))
+                    {
+                        completedInstanceIds.Add(placement.ExerciseId);
+                    }
                 }
             }
         }
 
         return completedInstanceIds;
+    }
+
+    /// <summary>
+    /// Logged sets needed before <paramref name="placement"/> counts as done from Performance data:
+    /// planned sets × rounds for a circuit (a Standard workout with <c>TotalRounds</c> of 2 or more,
+    /// logged one set per round), else 0 so only the all-logged-sets-complete rule applies.
+    /// </summary>
+    public static int RequiredLoggedSets(this TrainingSession session, SessionExercise placement)
+    {
+        var workout = session.Workouts.FirstOrDefault(w => w.Exercises.Contains(placement));
+
+        if (workout is null
+            || (workout.Format ?? WorkoutFormat.Standard) != WorkoutFormat.Standard
+            || workout.FormatConfig?.TotalRounds is not >= 2)
+        {
+            return 0;
+        }
+
+        return placement.Sets.Count * workout.FormatConfig.TotalRounds.Value;
     }
 
     /// <summary>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live workout · rest between rounds</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mix.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wrap">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="col"><div class="tag">{{t.name}}</div>
+<div class="ph {{t.cls}}">
+<div class="scr full" style="gap:12px">
+  <div class="bar">
+    <a class="ib" href="SessionDetail.dc.html" aria-label="End workout"><i class="i i-x"></i></a>
+    <span class="row8" style="gap:10px"><span class="dc o sm"><i class="i i-dumb"></i></span><span class="dk2">Kettlebell circuit</span></span>
+    <button class="ib" type="button" aria-label="Pause"><i class="i i-pause"></i></button>
+  </div>
+  <div style="text-align:center;padding:20px 0 4px"><div class="unit">rest</div><div class="bignum" style="font-size:120px;margin-top:12px">1:12</div><div class="unit" style="margin-top:12px">round 2 of 4 done</div></div>
+  <div class="seg" role="img" aria-label="Round 2 of 4 done"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+  <div class="tl list" aria-label="Next round">
+    <div class="blk-tl">Round 3 · next</div>
+    <div class="tli next"><span class="sd todo"></span><span class="bignum" style="font-size:26px;width:60px;flex:none">12</span><span class="dl">Goblet squat · 16 kg</span></div>
+    <div class="tli next"><span class="sd todo"></span><span class="bignum" style="font-size:26px;width:60px;flex:none">10</span><span class="dl">Push-up</span></div>
+    <div class="tli next"><span class="sd todo"></span><span class="bignum" style="font-size:26px;width:60px;flex:none">15</span><span class="dl">KB swing · 20 kg</span></div>
+    <div class="tli next"><span class="sd todo"></span><span class="bignum" style="font-size:26px;width:60px;flex:none">30 s</span><span class="dl">Plank</span></div>
+  </div>
+</div>
+<div class="foot"><a class="pb full ghost" href="Workout.dc.html">Skip rest</a></div>
+</div></div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":876,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ name: 'Dark', cls: 'dk' }, { name: 'Light', cls: 'lt' }] };
+  }
+}
+</script>
+</body>
+</html>

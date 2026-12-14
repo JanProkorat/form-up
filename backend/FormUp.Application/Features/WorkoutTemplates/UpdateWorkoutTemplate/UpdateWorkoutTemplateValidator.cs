@@ -30,11 +30,6 @@ public class UpdateWorkoutTemplateValidator : Validator<UpdateWorkoutTemplateReq
             .GreaterThanOrEqualTo(1);
 
         RuleFor(x => x.DefaultFormatConfig)
-            .Null()
-            .When(x => x.DefaultFormat == WorkoutFormat.Standard)
-            .WithMessage("DefaultFormatConfig must be null for Standard format.");
-
-        RuleFor(x => x.DefaultFormatConfig)
             .NotNull()
             .When(x => x.DefaultFormat.HasValue && x.DefaultFormat != WorkoutFormat.Standard)
             .WithMessage("DefaultFormatConfig is required for non-Standard formats.");
@@ -47,7 +42,7 @@ public class UpdateWorkoutTemplateValidator : Validator<UpdateWorkoutTemplateReq
             x => x.DefaultFormatConfig,
             x => x.RestBetweenSetsSeconds,
             x => x.RestBetweenExercisesSeconds,
-            x => x.DefaultExercises.Select(e => new WorkoutFormatExercise(e.Order, e.Format, e.Slots, e.SupersetGroup, e.Goal)));
+            x => x.DefaultExercises.Select(e => new WorkoutFormatExercise(e.Order, e.Format, e.Slots, e.SupersetGroup, e.Goal, e.Sets.Count)));
 
         RuleFor(x => x.Visibility)
             .IsInEnum()

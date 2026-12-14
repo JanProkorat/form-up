@@ -263,6 +263,17 @@ export function formatMinutes(format: WorkoutFormat, config: WodConfig | undefin
   return undefined;
 }
 
+/** The time cap in minutes, for any format that carries one. */
+export const capMinutes = (config: WodConfig | undefined): number | undefined =>
+  config?.timeCapSeconds ? roundMinutes(config.timeCapSeconds) : undefined;
+
+/** The first planned amount of an exercise (reps, seconds or metres), or an en dash when the plan has none. */
+export function exerciseTarget(exercise: PlannedExercise): string {
+  const first = exercise.sets[0];
+  const value = exercise.measure === 'seconds' ? first?.durationSeconds : exercise.measure === 'meters' ? first?.distanceMeters : first?.reps;
+  return value === undefined ? '–' : String(value);
+}
+
 const valueOf = (set: PlannedSet, measure: Measure): number | undefined =>
   measure === 'seconds' ? set.durationSeconds : measure === 'meters' ? set.distanceMeters : set.reps;
 

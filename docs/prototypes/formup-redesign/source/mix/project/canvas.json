@@ -60,6 +60,9 @@
   "Workout.dc.html": {"x": 1912, "y": 0, "w": 876, "h": 944, "page": "training", "title": "Live workout · strength", "is_interactive": true},
   "WorkoutAmrap.dc.html": {"x": 2868, "y": 0, "w": 876, "h": 944, "page": "training", "title": "Live workout · AMRAP (timer formats)", "is_interactive": true},
   "SessionSummary.dc.html": {"x": 3824, "y": 0, "w": 876, "h": 944, "page": "training", "title": "Workout done · summary", "is_interactive": true},
+  "WorkoutRounds.dc.html": {"x": 5736, "y": 0, "w": 876, "h": 944, "page": "training", "title": "Live workout · rounds (round counter, records nothing) #2664", "is_interactive": true},
+  "WorkoutRoundRest.dc.html": {"x": 6692, "y": 0, "w": 876, "h": 944, "page": "training", "title": "Live workout · rest between rounds #2664", "is_interactive": true},
+  "WorkoutScore.dc.html": {"x": 7648, "y": 0, "w": 876, "h": 944, "page": "training", "title": "Live workout · time's up, record rounds + reps #2664", "is_interactive": true},
   "TrainingPlan.dc.html": {"x": 4780, "y": 0, "w": 876, "h": 944, "page": "training", "title": "Full plan (from …)", "is_interactive": true},
 
   "Nutrition.dc.html": {"x": 0, "y": 0, "w": 876, "h": 944, "page": "nutrition", "title": "Nutrition tab", "is_interactive": true},
@@ -132,7 +135,7 @@
   "TodayDirA.dc.html", "TodayDirB.dc.html", "TodayDirC.dc.html", "TodayDirD.dc.html", "TodayDirE.dc.html", "TodayDirF.dc.html",
   "Main.dc.html", "TodayFresh.dc.html", "TodayNoCoach.dc.html", "TodayRequestSent.dc.html", "TodayCoachLinked.dc.html", "TodayWaiting.dc.html", "TodayBothPreparing.dc.html", "TodayStartsLater.dc.html", "TodayTrainingOnly.dc.html", "TodayNutritionOnly.dc.html", "TodayRunningPreparing.dc.html", "TodayMixed.dc.html", "TodayLastWeek.dc.html", "TodayEnding.dc.html", "TodayDone.dc.html", "TodayOffline.dc.html", "Notifications.dc.html", "TodayTasks.dc.html",
   "Launch.dc.html", "SignIn.dc.html", "Register.dc.html", "CheckEmail.dc.html", "Onboarding.dc.html", "VerifyLinkExpired.dc.html", "EmailVerified.dc.html", "ChangeEmail.dc.html", "CoachPending.dc.html", "OnboardingAbout.dc.html", "OnboardingLife.dc.html", "OnboardingTraining.dc.html", "OnboardingEating.dc.html", "OnboardingDrives.dc.html",
-  "Training.dc.html", "SessionDetail.dc.html", "Workout.dc.html", "WorkoutAmrap.dc.html", "SessionSummary.dc.html", "TrainingPlan.dc.html",
+  "Training.dc.html", "SessionDetail.dc.html", "Workout.dc.html", "WorkoutAmrap.dc.html", "SessionSummary.dc.html", "TrainingPlan.dc.html", "WorkoutRounds.dc.html", "WorkoutRoundRest.dc.html", "WorkoutScore.dc.html",
   "Nutrition.dc.html", "Meal.dc.html", "MealFood.dc.html", "MealRecipe.dc.html", "NutritionMenu.dc.html", "AddFoodSearch.dc.html", "AddFoodAmount.dc.html", "OwnFood.dc.html", "NutritionNoCoach.dc.html", "Plans.dc.html", "PlansUnfolded.dc.html", "PastWeek.dc.html", "PlanWeek.dc.html", "Recipes.dc.html", "RecipeFilters.dc.html", "SyncNotice.dc.html", "RecipeDetail.dc.html", "RecipeSteps.dc.html", "IngredientFood.dc.html", "TagColours.dc.html", "CookMode.dc.html", "ShoppingList.dc.html",
   "Messages.dc.html", "Chat.dc.html", "ChatBanners.dc.html", "FindCoach.dc.html", "FindCoachNutri.dc.html", "CoachProfile.dc.html", "SendRequest.dc.html", "Invite.dc.html",
   "Profile.dc.html", "EditProfile.dc.html", "EditProfileMore.dc.html", "EditGoalSheet.dc.html", "EditNumberSheet.dc.html", "EditBirthSheet.dc.html", "EditAllergiesSheet.dc.html", "Journey.dc.html", "PlanSummary.dc.html", "Measurements.dc.html", "Photos.dc.html", "CheckIns.dc.html", "CheckInAnswers.dc.html", "Payments.dc.html", "PaymentsPaidOpen.dc.html", "Settings.dc.html", "SettingsShareHistory.dc.html", "ChangePassword.dc.html", "SettingsLanguage.dc.html", "SettingsAppearance.dc.html", "SettingsDelete.dc.html",

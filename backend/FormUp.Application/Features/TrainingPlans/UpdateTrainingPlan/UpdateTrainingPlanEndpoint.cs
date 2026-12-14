@@ -677,6 +677,8 @@ public class UpdateTrainingPlanEndpoint(
             && a.TimeCapSeconds == b.TimeCapSeconds
             && a.TotalRounds == b.TotalRounds
             && a.WorkSeconds == b.WorkSeconds
-            && a.RestSeconds == b.RestSeconds;
+            && a.RestSeconds == b.RestSeconds
+            && a.Scoring == b.Scoring
+            && a.RestBetweenRoundsSeconds == b.RestBetweenRoundsSeconds;
     }
 }

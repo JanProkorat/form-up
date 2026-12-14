@@ -180,13 +180,22 @@ public class SessionTemplateSummaryDto
                 Format = e.Format ?? WorkoutFormat.Standard,
                 FormatConfig = e.FormatConfig
             }))
-            .Select(f => f.Format == WorkoutFormat.Standard ? new SessionFormatSummaryDto { Format = f.Format } : f)
+            .Select(f => f.Format == WorkoutFormat.Standard && !HasStandardSetup(f.FormatConfig)
+                ? new SessionFormatSummaryDto { Format = f.Format }
+                : f)
             .DistinctBy(f => (
                 f.Format,
                 f.FormatConfig?.TimeCapSeconds,
                 f.FormatConfig?.IntervalSeconds,
                 f.FormatConfig?.TotalRounds,
                 f.FormatConfig?.WorkSeconds,
-                f.FormatConfig?.RestSeconds))
+                f.FormatConfig?.RestSeconds,
+                f.FormatConfig?.Scoring,
+                f.FormatConfig?.RestBetweenRoundsSeconds))
             .ToList();
+
+    /// <summary>True when a Standard workout carries rounds, a time cap, scoring or round rest.</summary>
+    private static bool HasStandardSetup(WodConfig? config) =>
+        config is { TimeCapSeconds: not null } or { TotalRounds: not null } or { Scoring: not null }
+            or { RestBetweenRoundsSeconds: not null };
 }

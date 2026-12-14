@@ -1,3 +1,4 @@
+using FormUp.Application.Domain.Enums;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace FormUp.Application.Domain.Documents;
@@ -43,4 +44,19 @@ public class WodConfig
     [BsonElement("restSeconds")]
     [BsonIgnoreIfNull]
     public int? RestSeconds { get; set; }
+
+    /// <summary>
+    /// What the client records; null means the format's earlier default.
+    /// </summary>
+    [BsonElement("scoring")]
+    [BsonIgnoreIfNull]
+    [BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    public WorkoutScoring? Scoring { get; set; }
+
+    /// <summary>
+    /// Rest between rounds in seconds; only meaningful with two or more rounds.
+    /// </summary>
+    [BsonElement("restBetweenRoundsSeconds")]
+    [BsonIgnoreIfNull]
+    public int? RestBetweenRoundsSeconds { get; set; }
 }

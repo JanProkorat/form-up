@@ -5137,6 +5137,22 @@
    "h": 1060,
    "title": "D · Coach overview · new coach",
    "page": "web"
+  },
+  "PageWorkoutSetupC.dc.html": {
+   "h": 928,
+   "page": "web",
+   "title": "C · WorkoutSetup · rounds, time cap, client records, presets (#2664)",
+   "w": 5940,
+   "x": 19620,
+   "y": 81332
+  },
+  "PageWorkoutSetupD.dc.html": {
+   "h": 928,
+   "page": "web",
+   "title": "D · WorkoutSetup · rounds, time cap, client records, presets (#2664)",
+   "w": 5940,
+   "x": 19620,
+   "y": 82352
   }
  },
  "notes": {
@@ -6390,6 +6406,8 @@
   "PageCoachOverviewC.dc.html",
   "PageCoachOverviewNewC.dc.html",
   "PageCoachOverviewD.dc.html",
-  "PageCoachOverviewNewD.dc.html"
+  "PageCoachOverviewNewD.dc.html",
+  "PageWorkoutSetupC.dc.html",
+  "PageWorkoutSetupD.dc.html"
  ]
 }

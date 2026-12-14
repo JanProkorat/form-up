@@ -185,7 +185,7 @@ describe('WorkoutEditorPage', () => {
       const { user } = renderEditor();
 
       const cap = await screen.findByRole('textbox', { name: 'Time cap' });
-      expect(screen.getByTestId('score')).toHaveTextContent('Rounds + reps');
+      expect(screen.getByRole('button', { name: 'Rounds + reps' })).toHaveAttribute('aria-pressed', 'true');
       await user.clear(cap);
       await user.type(cap, '15');
       await save(user);

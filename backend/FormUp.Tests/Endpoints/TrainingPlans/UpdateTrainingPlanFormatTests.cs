@@ -681,7 +681,7 @@ public class UpdateTrainingPlanFormatTests
     }
 
     [Fact]
-    public async Task HandleAsync_ForTimeSessionWithoutTimeCap_RejectsValidation()
+    public async Task HandleAsync_AmrapSessionWithoutTimeCap_RejectsValidation()
     {
         var validator = new UpdateTrainingPlanValidator();
         var request = new UpdateTrainingPlanRequest
@@ -699,9 +699,9 @@ public class UpdateTrainingPlanFormatTests
                         new UpdateSessionRequest
                         {
                             DayOfWeek = 1,
-                            Name = "ForTime",
+                            Name = "AMRAP",
                             Order = 1,
-                            Format = WorkoutFormat.ForTime,
+                            Format = WorkoutFormat.AMRAP,
                             FormatConfig = new WodConfig { /* TimeCapSeconds missing */ },
                             Workouts = [DefaultSection()]
                         }
