@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { DragDropProvider } from '@dnd-kit/react';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
-import { type SearchExercisesResponse } from '@/api/generated';
-import { exerciseSummary, serveExercisesApi } from '@/test/exercises';
+import { type ExerciseDetail, type SearchExercisesResponse } from '@/api/generated';
+import { BENCH, SQUAT, TAG_COMPOUND, exerciseSummary, serveExercisesApi } from '@/test/exercises';
 import { installIntersectionObserver, intersectAll, uninstallIntersectionObserver } from '@/test/intersectionObserver';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
@@ -152,5 +152,74 @@ describe('ExerciseLibraryPanel filter popup', () => {
     await waitFor(() => expect(api.searches.at(-1)?.searchParams.getAll('category')).toEqual([]));
     expect(api.searches.at(-1)?.searchParams.getAll('owner')).toEqual([]);
     expect(screen.queryByTestId('library-filter-count')).not.toBeInTheDocument();
+  });
+});
+
+describe('ExerciseLibraryPanel info popover', () => {
+  it('opens the exercise details on a row click, loads its steps, and closes on a second click', async () => {
+    serveExercisesApi({ exercises: [BENCH] });
+    const details: string[] = [];
+    server.use(
+      http.get(apiUrl('/exercises/:exerciseId'), ({ params }) => {
+        if (params.exerciseId === 'search') return undefined;
+        details.push(String(params.exerciseId));
+        const body: ExerciseDetail = {
+          ...BENCH,
+          description: 'Press the bar from the chest.',
+          instructionSteps: ['Lie on the bench', 'Lower the bar to the chest'],
+        };
+        return HttpResponse.json(body);
+      }),
+    );
+    const { user } = renderPanel();
+
+    const open = await screen.findByRole('button', { name: 'Show details of Bench press' });
+    expect(details).toEqual([]);
+    await user.click(open);
+
+    const popover = await screen.findByTestId('exercise-info');
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    expect(within(popover).getByText('Strength')).toBeInTheDocument();
+    expect(within(popover).getByText('Chest')).toBeInTheDocument();
+    expect(within(popover).getByText('Triceps')).toBeInTheDocument();
+    expect(within(popover).getByText('Bench')).toBeInTheDocument();
+    expect(within(popover).getByText(TAG_COMPOUND.name ?? '')).toBeInTheDocument();
+    expect(within(popover).getByRole('link', { name: 'Watch video' })).toHaveAttribute('href', BENCH.videoUrl);
+    expect(await within(popover).findByText('Press the bar from the chest.')).toBeInTheDocument();
+    expect(within(popover).getAllByTestId('exercise-info-step').map((step) => step.textContent)).toEqual([
+      '1Lie on the bench',
+      '2Lower the bar to the chest',
+    ]);
+    expect(details).toEqual([BENCH.exerciseId]);
+
+    await user.click(open);
+    await waitFor(() => expect(screen.queryByTestId('exercise-info')).not.toBeInTheDocument());
+    expect(open).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('offers a retry when the steps fail to load, and the X closes it back onto the row', async () => {
+    serveExercisesApi({ exercises: [SQUAT] });
+    let calls = 0;
+    server.use(
+      http.get(apiUrl('/exercises/:exerciseId'), ({ params }) => {
+        if (params.exerciseId === 'search') return undefined;
+        calls += 1;
+        if (calls === 1) return new HttpResponse(null, { status: 500 });
+        const body: ExerciseDetail = { ...SQUAT, instructionSteps: ['Squat down'] };
+        return HttpResponse.json(body);
+      }),
+    );
+    const { user } = renderPanel();
+
+    const open = await screen.findByRole('button', { name: 'Show details of Barbell back squat' });
+    await user.click(open);
+    const popover = await screen.findByTestId('exercise-info');
+    expect(within(popover).queryByRole('link', { name: 'Watch video' })).not.toBeInTheDocument();
+    await user.click(await within(popover).findByRole('button', { name: 'Try again' }));
+    expect(await within(popover).findByText('Squat down')).toBeInTheDocument();
+
+    await user.click(within(popover).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByTestId('exercise-info')).not.toBeInTheDocument());
+    expect(open).toHaveFocus();
   });
 });

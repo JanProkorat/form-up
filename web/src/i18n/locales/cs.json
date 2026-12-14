@@ -5690,7 +5690,18 @@
         "loadError": "Cviky se nepodařilo načíst.",
         "empty": "Žádné cviky nenalezeny.",
         "add": "Přidat {{name}}",
-        "drag": "Přetáhnout {{name}} na seznam"
+        "drag": "Přetáhnout {{name}} na seznam",
+        "info": {
+          "open": "Zobrazit podrobnosti cviku {{name}}",
+          "loading": "Načítání cviku…",
+          "loadError": "Postup cviku se nepodařilo načíst.",
+          "retry": "Zkusit znovu",
+          "steps": "Postup",
+          "video": "Přehrát video",
+          "mainMuscles": "Hlavní svaly",
+          "alsoWorked": "Zapojené také",
+          "equipment": "Vybavení"
+        }
       },
       "validation": {
         "nameRequired": "Zadejte název workoutu.",

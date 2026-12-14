@@ -5498,7 +5498,18 @@
         "loadError": "Couldn't load the exercises.",
         "empty": "No exercises found.",
         "add": "Add {{name}}",
-        "drag": "Drag {{name}} onto the list"
+        "drag": "Drag {{name}} onto the list",
+        "info": {
+          "open": "Show details of {{name}}",
+          "loading": "Loading the exercise…",
+          "loadError": "Couldn't load the exercise steps.",
+          "retry": "Try again",
+          "steps": "Steps",
+          "video": "Watch video",
+          "mainMuscles": "Main muscles",
+          "alsoWorked": "Also worked",
+          "equipment": "Equipment"
+        }
       },
       "validation": {
         "nameRequired": "Enter a name for the workout.",
