@@ -10,7 +10,7 @@ export function CardLibraryPill({ isOwnedByCurrentUser }: PillProps) {
   const { t } = useTranslation();
   const Icon = isOwnedByCurrentUser ? Lock : Globe;
   return (
-    <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-scrim/60 px-2.5 text-meta font-semibold text-on-dark">
+    <span className="inline-flex h-6 items-center gap-1.5 rounded-full whitespace-nowrap bg-scrim/60 px-2.5 text-meta font-semibold text-on-dark">
       <Icon className="size-3" aria-hidden="true" />
       {t(isOwnedByCurrentUser ? 'library.badge.myLibrary' : 'library.badge.publicLibrary')}
     </span>

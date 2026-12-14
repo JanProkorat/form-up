@@ -39,7 +39,7 @@ describe('WorkoutsPage', () => {
     expect(push.getByText('Chest')).toBeInTheDocument();
     expect(push.getByText('Sets & reps')).toBeInTheDocument();
     expect(push.getByText('Hypertrophy')).toBeInTheDocument();
-    expect(push.getByText('My library')).toBeInTheDocument();
+    expect(push.getByText('Mine')).toBeInTheDocument();
     expect(screen.queryByText(/sessions?\b/i)).not.toBeInTheDocument();
   });
 
@@ -50,7 +50,7 @@ describe('WorkoutsPage', () => {
 
     const flaggedCard = (await screen.findByRole('link', { name: 'Legs and core' })).closest('div.relative') as HTMLElement;
     expect(within(flaggedCard).getByText('Needs attention')).toBeInTheDocument();
-    expect(within(flaggedCard).getByText('My library')).toBeInTheDocument();
+    expect(within(flaggedCard).getByText('Mine')).toBeInTheDocument();
     const plainCard = screen.getByRole('link', { name: 'Upper push A' }).closest('div.relative') as HTMLElement;
     expect(within(plainCard).queryByText('Needs attention')).not.toBeInTheDocument();
     expect(screen.getAllByText('Needs attention')).toHaveLength(1);
