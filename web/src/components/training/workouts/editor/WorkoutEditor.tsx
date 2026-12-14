@@ -34,7 +34,7 @@ import { Button } from '@/components/ui/button';
 import { useUnsavedChangesBlocker } from '@/hooks/useUnsavedChangesBlocker';
 import { useSaveWorkoutExerciseCopy } from '@/hooks/useExercisesQueries';
 import { useDismissWorkoutAttention, useReplaceWorkoutTags, useUpdateWorkout } from '@/hooks/useWorkoutsQueries';
-import { getErrorCode, getErrorStatus, getProblemBody, showApiError, showSuccess } from '@/lib/api-errors';
+import { getErrorCode, getErrorStatus, getProblemBody, showApiError, showError, showSuccess } from '@/lib/api-errors';
 
 type SideTab = 'info' | 'library';
 
@@ -129,8 +129,10 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
   /** Saves the draft; `resolution` answers the sessions prompt, so a resend never asks again. */
   async function save(resolution?: PublicSessionResolution) {
     if (issues.length > 0) {
+      const messageKey = issues[0]?.messageKey ?? 'workoutsPage.editor.errors.saveFailed';
       setShowErrors(true);
-      setSaveError(t(issues[0]?.messageKey ?? 'workoutsPage.editor.errors.saveFailed'));
+      setSaveError(t(messageKey));
+      showError(messageKey);
       return;
     }
     const sent = draft;
@@ -290,7 +292,7 @@ export default function WorkoutEditor({ workout, onReload }: Props) {
           <WorkoutEditorHeader
             name={draft.name}
             format={draft.format}
-            formatConfig={buildConfig(draft.format, draft.fields)}
+            formatConfig={buildConfig(draft.format, draft.fields, draft.scoring)}
             readOnly={readOnly}
             dirty={dirty}
             saving={updateMutation.isPending}

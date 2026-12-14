@@ -5115,6 +5115,103 @@
   },
   "workoutsPage": {
     "title": "Workouts",
+    "setup": {
+      "title": "Einrichtung",
+      "none": "Keine",
+      "noLimit": "Kein Limit",
+      "noCap": "ohne Limit",
+      "eachRound": "Jede Runde",
+      "roundsFewer": "Weniger Runden",
+      "roundsMore": "Mehr Runden",
+      "restBetweenRounds": "Pause zwischen Runden",
+      "recordsLabel": "Klient erfasst",
+      "records": {
+        "Sets": "Jeden Satz",
+        "Time": "Zeit",
+        "RoundsAndReps": "Runden + Wdh.",
+        "RepsPerRound": "Wdh. pro Runde",
+        "None": "Nichts"
+      },
+      "recordsHint": {
+        "Sets": "Der Klient trägt Wiederholungen und Gewicht für jeden Satz ein.",
+        "Time": "Der Klient erfasst die Zielzeit.",
+        "RoundsAndReps": "Der Klient erfasst die geschafften Runden und zusätzlichen Wiederholungen.",
+        "RepsPerRound": "Der Klient erfasst die Wiederholungen jeder Runde.",
+        "None": "Der Klient hakt das Workout nur als erledigt ab."
+      },
+      "circuitNote": "Ab 2 Runden gilt für jede Übung ein Ziel pro Runde. Die Pause zwischen Runden ersetzt die Pause zwischen Sätzen.",
+      "presets": {
+        "title": "Mit einer Vorlage beginnen",
+        "hint": "füllt die Felder unten, alles bleibt änderbar",
+        "apply": "Vorlage anwenden",
+        "roundsNoScore": {
+          "name": "Runden ohne Wertung",
+          "description": "Wiederholen Sie die Schritte. Der Klient hakt nur ab."
+        },
+        "circuit": {
+          "name": "Zirkeltraining",
+          "description": "Jede Übung einmal pro Runde. Der Klient trägt jeden Satz ein."
+        },
+        "forTime": {
+          "name": "Auf Zeit",
+          "description": "Alle Schritte so schnell wie möglich. Die Zeit wird erfasst."
+        },
+        "amrap": {
+          "name": "AMRAP",
+          "description": "Möglichst viele Runden in einer festen Zeit. Runden + Wiederholungen werden erfasst."
+        },
+        "emom": {
+          "name": "EMOM",
+          "description": "Eine Aufgabe zu Beginn jeder Minute."
+        }
+      },
+      "summary": {
+        "rounds_one": "{{count}} Runde",
+        "rounds_other": "{{count}} Runden",
+        "cap": "Limit {{minutes, number}} Min."
+      },
+      "howItRuns": {
+        "title": "So läuft es ab",
+        "live": "Aktualisiert sich beim Bearbeiten",
+        "empty": "Fügen Sie Übungen hinzu, um den Ablauf zu sehen."
+      },
+      "whiteboard": {
+        "sets": "{{sets}} × {{target}}",
+        "seconds": "{{value}} s",
+        "meters": "{{value}} m",
+        "weight": "{{value}} kg",
+        "rest": "Pause {{seconds}} s",
+        "amrapTime": "{{minutes, number}} Min.",
+        "emom": "{{rounds}} × {{seconds}} s",
+        "tabata": "{{rounds}} × {{work}} s Belastung, {{rest}} s Pause"
+      },
+      "sentence": {
+        "standard": "Sätze und Wiederholungen für jede Übung.",
+        "circuit": "Zirkel: jede Übung einmal pro Runde{{rests}}.",
+        "betweenExercises": "{{seconds}} s zwischen den Übungen",
+        "betweenRounds": "{{seconds}} s zwischen den Runden",
+        "forTime": "Alle Schritte der Reihe nach, so schnell wie möglich.",
+        "forTimeRounds": "Gehen Sie die Schritte {{count}}-mal durch, {{rest}}.",
+        "restBetweenRounds": "{{seconds}} s Pause zwischen den Runden",
+        "noRest": "ohne Pause",
+        "amrap": "Die Runde wiederholen, bis die Zeit abläuft.",
+        "emom": "Alle {{seconds}} s beginnt eine neue Runde.",
+        "tabata": "{{work}} s Belastung, {{rest}} s Pause, {{rounds}} Runden.",
+        "cap": "Bei {{minutes, number}} Min. ist Schluss, auch wenn Sie nicht fertig sind.",
+        "records": {
+          "Sets": "Der Klient trägt jeden Satz ein.",
+          "Time": "Der Klient erfasst die Zeit.",
+          "RoundsAndReps": "Der Klient erfasst Runden und zusätzliche Wiederholungen.",
+          "RepsPerRound": "Der Klient erfasst die Wiederholungen jeder Runde.",
+          "None": "Nichts zu erfassen – der Klient hakt nur ab."
+        }
+      },
+      "validation": {
+        "rounds": "Die Rundenzahl muss eine ganze Zahl von 1 bis 50 sein.",
+        "timeCap": "Das Zeitlimit muss eine Zahl größer als null sein.",
+        "rest": "Die Pause muss zwischen 0 und 600 Sekunden liegen."
+      }
+    },
     "searchPlaceholder": "Workouts suchen…",
     "newWorkout": "Neues Workout",
     "filters": {
@@ -5283,11 +5380,6 @@
         "tabataMeta": "{{rounds}} Runden · {{work}} s Arbeit, {{rest}} s Pause · {{minutes}} Min.",
         "tapMinutes": "Tippen Sie auf die Minuten, in denen die Übung läuft",
         "tapRounds": "Tippen Sie auf die Runden, in denen die Übung läuft"
-      },
-      "banner": {
-        "cap": "Limit {{time}}",
-        "forTime": "Alle Schritte der Reihe nach so schnell wie möglich. Wertung: Zielzeit oder Wiederholungen beim Limit.",
-        "amrap": "Die Runde unten wiederholen, bis die Zeit abläuft. Wertung: Runden + zusätzliche Wiederholungen."
       },
       "strip": {
         "emom": "EMOM-Minutenplan",

@@ -8,6 +8,7 @@ import ExerciseRow from '@/components/training/workouts/editor/ExerciseRow';
 import { LIBRARY_DRAG, LIST_ID, ROW_DRAG } from '@/components/training/workouts/editor/workout-editor-drag';
 import {
   buildConfig,
+  isCircuitDraft,
   slotOwner,
   summarize,
   totalRoundsOf,
@@ -15,14 +16,32 @@ import {
   type DraftExercise,
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
+import { whiteboardOf } from '@/components/training/workouts/workoutWhiteboard';
+import { roundsCount, usesRounds } from '@/components/training/workouts/workoutFormatModel';
 import { FORMAT_COLORS } from '@/constants/training';
 import { cn } from '@/lib/utils';
 
 type Edit = (update: (draft: WorkoutDraft) => WorkoutDraft) => void;
 
-function clock(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+/** "How it runs": the whiteboard line and the sentence under it, rebuilt from the draft on every edit. */
+function HowItRuns({ draft }: { draft: WorkoutDraft }) {
+  const { t } = useTranslation();
+  const board = whiteboardOf(draft, t);
+  return (
+    <EditorCard title={t('workoutsPage.setup.howItRuns.title')} meta={t('workoutsPage.setup.howItRuns.live')}>
+      <div className="flex items-start gap-3 rounded-xl bg-training-soft px-3.5 py-3">
+        <Timer className="mt-0.5 size-5 shrink-0 text-training-ink" aria-hidden="true" />
+        <div className="flex min-w-0 flex-col gap-1">
+          <p data-testid="whiteboard-line" className="font-display text-auth-title font-semibold text-training-ink">
+            {board.line === '' ? t('workoutsPage.setup.howItRuns.empty') : board.line}
+          </p>
+          <p data-testid="whiteboard-sentence" className="text-body text-foreground">
+            {board.sentence}
+          </p>
+        </div>
+      </div>
+    </EditorCard>
+  );
 }
 
 interface StripProps {
@@ -165,14 +184,21 @@ export default function WorkoutMain({ draft, readOnly, invalid, edit, copies }: 
   const list = <ExerciseList draft={draft} readOnly={readOnly} invalid={invalid} edit={edit} copies={copies} />;
   const count = t('workoutsPage.meta.exercises', { count: summary.exercises });
 
+  const rounds = usesRounds(draft.format) ? roundsCount(draft.format, draft.fields) : 1;
+  const eachRound = rounds >= 2 ? `${t('workoutsPage.setup.eachRound')} · ` : '';
+
   if (draft.format === WorkoutFormat.Standard) {
+    const sets = isCircuitDraft(draft) ? '' : ` · ${t('workoutsPage.meta.sets', { count: summary.sets })}`;
     return (
-      <EditorCard
-        title={t('workoutsPage.editor.main.exercises')}
-        meta={`${count} · ${t('workoutsPage.meta.sets', { count: summary.sets })}${readOnly ? '' : ` · ${t('workoutsPage.editor.main.dragToReorder')}`}`}
-      >
-        {list}
-      </EditorCard>
+      <>
+        <HowItRuns draft={draft} />
+        <EditorCard
+          title={t('workoutsPage.editor.main.exercises')}
+          meta={`${eachRound}${count}${sets}${readOnly ? '' : ` · ${t('workoutsPage.editor.main.dragToReorder')}`}`}
+        >
+          {list}
+        </EditorCard>
+      </>
     );
   }
 
@@ -180,16 +206,14 @@ export default function WorkoutMain({ draft, readOnly, invalid, edit, copies }: 
     const forTime = draft.format === WorkoutFormat.ForTime;
     return (
       <>
-        <section className="flex items-center gap-3.5 rounded-xl bg-training-soft px-3.5 py-3">
-          <Timer className="size-5 shrink-0 text-training-ink" aria-hidden="true" />
-          <span data-testid="time-cap" className="font-display text-auth-title font-semibold text-training-ink">
-            {forTime ? t('workoutsPage.editor.banner.cap', { time: clock(config?.timeCapSeconds ?? 0) }) : clock(config?.timeCapSeconds ?? 0)}
-          </span>
-          <p className="text-body text-foreground">{t(forTime ? 'workoutsPage.editor.banner.forTime' : 'workoutsPage.editor.banner.amrap')}</p>
-        </section>
+        <HowItRuns draft={draft} />
         <EditorCard
           title={t(forTime ? 'workoutsPage.editor.main.steps' : 'workoutsPage.editor.main.round')}
-          meta={forTime ? t('workoutsPage.editor.main.stepCount', { count: summary.exercises }) : `${count} · ${t('workoutsPage.editor.main.repsCount', { count: summary.reps })}`}
+          meta={
+            forTime
+              ? `${eachRound}${t('workoutsPage.editor.main.stepCount', { count: summary.exercises })}`
+              : `${count} · ${t('workoutsPage.editor.main.repsCount', { count: summary.reps })}`
+          }
         >
           {list}
         </EditorCard>
@@ -214,6 +238,7 @@ export default function WorkoutMain({ draft, readOnly, invalid, edit, copies }: 
       });
   return (
     <>
+      <HowItRuns draft={draft} />
       <EditorCard title={t(isEmom ? 'workoutsPage.editor.main.minutePlan' : 'workoutsPage.editor.main.roundPlan')} meta={planMeta}>
         <SlotStrip draft={draft} />
       </EditorCard>

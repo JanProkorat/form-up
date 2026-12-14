@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MovementType, SetType, WorkoutFormat, type SessionExercise } from '@/api/generated';
+import { MovementType, SetType, WorkoutFormat, WorkoutScoring, type SessionExercise } from '@/api/generated';
 import {
   addExercise,
   addSet,
+  applyPreset,
   buildUpdateRequest,
+  circuitMinutes,
   copyIdsOf,
   draftFromResponse,
   linkWithPrevious,
@@ -13,6 +15,7 @@ import {
   removeExercise,
   repairSupersets,
   setFormatField,
+  setScoring,
   setPath,
   slotOwner,
   summarize,
@@ -23,6 +26,7 @@ import {
   type DraftExercise,
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
+import { WORKOUT_PRESETS, type WorkoutPresetId } from '@/components/training/workouts/workoutPresets';
 import { workoutDetail } from '@/test/msw/workouts';
 
 function exercise(id: string, overrides: Partial<SessionExercise> = {}): SessionExercise {
@@ -279,5 +283,184 @@ describe('saved workouts with empty numbers', () => {
     });
     expect(withNull.exercises[0]?.goal).toBe('');
     expect(buildUpdateRequest(withNull, 1).defaultExercises?.[0]?.goal).toBeUndefined();
+  });
+});
+
+const threeSets: SessionExercise['sets'] = [
+  { setNumber: 1, type: SetType.Normal, reps: 8, weightKg: 40 },
+  { setNumber: 2, type: SetType.Normal, reps: 8, weightKg: 40 },
+  { setNumber: 3, type: SetType.Normal, reps: 8, weightKg: 40 },
+];
+
+describe('rounds and circuits', () => {
+  const standard = () => ({
+    ...draftOf(WorkoutFormat.Standard, [exercise('a', { sets: threeSets }), exercise('b', { sets: threeSets })]),
+    restBetweenSets: '90',
+    restBetweenExercises: '15',
+  });
+
+  it('collapses each exercise to its first set and drops rest between sets when rounds go from 1 to 3', () => {
+    const circuit = setFormatField(standard(), 'rounds', '3');
+    expect(circuit.exercises.map((item) => item.sets.length)).toEqual([1, 1]);
+    expect(circuit.restBetweenSets).toBe('');
+
+    const request = buildUpdateRequest(circuit, 4);
+    expect(request.defaultFormatConfig).toEqual({ totalRounds: 3 });
+    expect(request.restBetweenSetsSeconds).toBeUndefined();
+    expect(request.restBetweenExercisesSeconds).toBe(15);
+    expect(request.defaultExercises?.map((item) => item.sets?.length)).toEqual([1, 1]);
+    expect(request.defaultExercises?.[0]?.sets?.[0]).toMatchObject({ reps: 8, weightKg: 40 });
+  });
+
+  it('invents no sets when the rounds go back to 1', () => {
+    const back = setFormatField(setFormatField(standard(), 'rounds', '3'), 'rounds', '1');
+    expect(back.exercises.map((item) => item.sets.length)).toEqual([1, 1]);
+    expect(back.restBetweenSets).toBe('');
+    expect(buildUpdateRequest(back, 1).defaultExercises?.map((item) => item.sets?.length)).toEqual([1, 1]);
+  });
+
+  it('never sends rest between sets or extra sets for a circuit, even from a draft that still holds them', () => {
+    const request = buildUpdateRequest({ ...standard(), fields: { ...standard().fields, rounds: '2' } }, 1);
+    expect(request.restBetweenSetsSeconds).toBeUndefined();
+    expect(request.defaultExercises?.map((item) => item.sets?.length)).toEqual([1, 1]);
+  });
+
+  it('drops the rest between rounds from the request when the rounds go from 3 to 1', () => {
+    const draft = draftOf(WorkoutFormat.ForTime, [exercise('a')], { totalRounds: 3, restBetweenRoundsSeconds: 60 });
+    expect(buildUpdateRequest(draft, 1).defaultFormatConfig).toEqual({ totalRounds: 3, restBetweenRoundsSeconds: 60 });
+    expect(buildUpdateRequest(setFormatField(draft, 'rounds', '1'), 1).defaultFormatConfig).toEqual({ totalRounds: 1 });
+  });
+
+  it('adds a new exercise to a circuit with one target, not three sets', () => {
+    const circuit = setFormatField(draftOf(WorkoutFormat.Standard, []), 'rounds', '2');
+    expect(addExercise(circuit, { exerciseId: 'e-1', name: 'Squat' }).exercises[0]?.sets).toHaveLength(1);
+  });
+
+  it('counts a circuit as rounds x exercises sets and estimates its length', () => {
+    const circuit = {
+      ...setFormatField(standard(), 'rounds', '4'),
+      fields: { ...standard().fields, rounds: '4', restBetweenRounds: '90' },
+    };
+    expect(summarize(circuit)).toMatchObject({ rounds: 4, exercises: 2, sets: 8 });
+    // 8 reps x 3 s per exercise, 15 s between the two, 90 s between rounds: (48 + 15) x 4 + 270 s = 9 min.
+    expect(circuitMinutes(circuit)).toBe(9);
+  });
+});
+
+describe('client records in the editor', () => {
+  it('resets the scoring to the format default when the new format does not allow it', () => {
+    const sets = setScoring(draftOf(WorkoutFormat.Standard, []), WorkoutScoring.Sets);
+    expect(switchFormat(sets, WorkoutFormat.AMRAP).scoring).toBeNull();
+    expect(switchFormat(sets, WorkoutFormat.ForTime).scoring).toBeNull();
+    expect(switchFormat(setScoring(sets, WorkoutScoring.Time), WorkoutFormat.ForTime).scoring).toBe(WorkoutScoring.Time);
+    expect(switchFormat(setScoring(sets, WorkoutScoring.None), WorkoutFormat.EMOM).scoring).toBe(WorkoutScoring.None);
+  });
+
+  it('sends a stored scoring and never writes the default for a workout that has none', () => {
+    const none = draftOf(WorkoutFormat.ForTime, [exercise('a')], { timeCapSeconds: 600 });
+    expect(none.scoring).toBeNull();
+    expect(buildUpdateRequest(none, 1).defaultFormatConfig).toEqual({ timeCapSeconds: 600 });
+    const picked = setScoring(none, WorkoutScoring.RoundsAndReps);
+    expect(buildUpdateRequest(picked, 1).defaultFormatConfig).toEqual({ timeCapSeconds: 600, scoring: 'RoundsAndReps' });
+    expect(draftOf(WorkoutFormat.ForTime, [], { timeCapSeconds: 600, scoring: WorkoutScoring.None }).scoring).toBe(WorkoutScoring.None);
+  });
+});
+
+describe('applying a preset', () => {
+  function presetOf(id: WorkoutPresetId) {
+    const preset = WORKOUT_PRESETS.find((candidate) => candidate.id === id);
+    if (!preset) {
+      throw new Error(`no preset ${id}`);
+    }
+    return preset;
+  }
+
+  const apply = (id: WorkoutPresetId) => {
+    const from = { ...draftOf(WorkoutFormat.Standard, [exercise('a', { sets: threeSets })]), restBetweenSets: '90' };
+    return buildUpdateRequest(applyPreset(from, presetOf(id)), 2);
+  };
+
+  it('fills format, numbers, rest between exercises and scoring, and keeps the exercises', () => {
+    const circuit = apply('circuit');
+    expect(circuit).toMatchObject({ defaultFormat: 'Standard', restBetweenExercisesSeconds: 15 });
+    expect(circuit.defaultFormatConfig).toEqual({ totalRounds: 3, restBetweenRoundsSeconds: 60, scoring: 'Sets' });
+    expect(circuit.restBetweenSetsSeconds).toBeUndefined();
+    expect(circuit.defaultExercises?.[0]?.sets).toHaveLength(1);
+
+    const roundsNoScore = apply('roundsNoScore');
+    expect(roundsNoScore.defaultFormat).toBe('ForTime');
+    expect(roundsNoScore.defaultFormatConfig).toEqual({ totalRounds: 3, scoring: 'None' });
+    expect(roundsNoScore.restBetweenExercisesSeconds).toBeUndefined();
+    expect(roundsNoScore.defaultExercises).toHaveLength(1);
+
+    expect(apply('forTime').defaultFormatConfig).toEqual({ totalRounds: 1, timeCapSeconds: 1200, scoring: 'Time' });
+    expect(apply('amrap').defaultFormatConfig).toEqual({ timeCapSeconds: 720, scoring: 'RoundsAndReps' });
+    expect(apply('emom').defaultFormatConfig).toEqual({ intervalSeconds: 60, totalRounds: 10, scoring: 'RepsPerRound' });
+  });
+
+  it('leaves everything editable afterwards', () => {
+    const applied = applyPreset(draftOf(WorkoutFormat.Standard, []), presetOf('forTime'));
+    const edited = setFormatField(applied, 'timeCap', '8');
+    expect(buildUpdateRequest(edited, 1).defaultFormatConfig).toEqual({ totalRounds: 1, timeCapSeconds: 480, scoring: 'Time' });
+  });
+});
+
+describe('validation of the setup numbers', () => {
+  it('refuses an AMRAP without a cap and rounds outside 1 to 50, with translated message keys', () => {
+    const amrap = { ...draftOf(WorkoutFormat.AMRAP, [], { timeCapSeconds: 720 }) };
+    expect(validateDraft(setFormatField(amrap, 'timeCap', ''))).toEqual([
+      { path: 'field:timeCap', messageKey: 'workoutsPage.editor.validation.fieldInvalid' },
+    ]);
+    const forTime = draftOf(WorkoutFormat.ForTime, [], { timeCapSeconds: 600 });
+    expect(validateDraft(setFormatField(forTime, 'rounds', '51'))).toEqual([
+      { path: 'field:rounds', messageKey: 'workoutsPage.setup.validation.rounds' },
+    ]);
+    expect(validateDraft(setFormatField(forTime, 'rounds', '50'))).toEqual([]);
+  });
+
+  it('allows an empty cap on For time and Sets & reps', () => {
+    expect(validateDraft(draftOf(WorkoutFormat.ForTime, []))).toEqual([]);
+    expect(validateDraft(draftOf(WorkoutFormat.Standard, []))).toEqual([]);
+  });
+});
+
+describe('old workouts open unchanged and save byte-identical', () => {
+  const sent = (draft: WorkoutDraft) => buildUpdateRequest(draft, 1);
+
+  it('Sets & reps with no config sends no config and keeps its rest defaults', () => {
+    const draft = draftFromResponse(
+      workoutDetail({ defaultFormat: WorkoutFormat.Standard, defaultFormatConfig: undefined, restBetweenSetsSeconds: 90, defaultExercises: [exercise('a', { sets: threeSets })] }),
+    );
+    const request = sent(draft);
+    expect(request.defaultFormatConfig).toBeUndefined();
+    expect(request.restBetweenSetsSeconds).toBe(90);
+    expect(request.defaultExercises?.[0]?.sets).toHaveLength(3);
+    expect(draft.scoring).toBeNull();
+  });
+
+  it('keeps a saved config exactly, adding no scoring, rounds or rest between rounds', () => {
+    const configs = [
+      { format: WorkoutFormat.ForTime, config: { timeCapSeconds: 1200 } },
+      { format: WorkoutFormat.AMRAP, config: { timeCapSeconds: 720 } },
+      { format: WorkoutFormat.EMOM, config: { intervalSeconds: 60, totalRounds: 10 } },
+      { format: WorkoutFormat.Tabata, config: { workSeconds: 20, restSeconds: 10, totalRounds: 8 } },
+    ];
+    for (const { format, config } of configs) {
+      const request = sent(draftOf(format, [], config));
+      expect(JSON.stringify(request.defaultFormatConfig)).toBe(JSON.stringify(config));
+    }
+  });
+
+  it('does not fill a For time workout without a cap with 20 minutes', () => {
+    expect(sent(draftOf(WorkoutFormat.ForTime, [], undefined)).defaultFormatConfig).toBeUndefined();
+    expect(sent(draftFromResponse(workoutDetail({ defaultFormat: WorkoutFormat.ForTime, defaultFormatConfig: undefined }))).defaultFormatConfig).toBeUndefined();
+  });
+
+  it('round-trips a saved circuit with its scoring', () => {
+    const config = { totalRounds: 3, restBetweenRoundsSeconds: 60, scoring: WorkoutScoring.Sets };
+    const draft = draftOf(WorkoutFormat.Standard, [exercise('a')], config);
+    expect(draft.fields.rounds).toBe('3');
+    expect(draft.scoring).toBe(WorkoutScoring.Sets);
+    expect(sent(draft).defaultFormatConfig).toEqual(config);
   });
 });

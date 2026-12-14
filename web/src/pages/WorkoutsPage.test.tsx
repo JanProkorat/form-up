@@ -315,6 +315,48 @@ describe('WorkoutsPage', () => {
     expect(router.state.location.pathname).toBe('/workouts/b0000000-0000-4000-8000-0000000000aa');
   });
 
+  it('fills the drawer from the Circuit preset, keeps it editable and sends the setup', async () => {
+    serveWorkoutsApi();
+    const api = serveCreateWorkout();
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'New workout' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Kettlebell circuit');
+    const circuit = within(drawer).getByRole('button', { name: /^Circuit/ });
+    await user.click(circuit);
+    expect(circuit).toHaveAttribute('aria-pressed', 'true');
+    expect(within(drawer).getByRole('button', { name: 'Each set' })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(within(drawer).getByRole('button', { name: 'More rounds' }));
+    expect(circuit).toHaveAttribute('aria-pressed', 'false');
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    await waitFor(() => expect(api.bodies).toHaveLength(1));
+    expect(api.bodies[0]).toMatchObject({
+      defaultFormat: 'Standard',
+      defaultFormatConfig: { totalRounds: 4, restBetweenRoundsSeconds: 60, scoring: 'Sets' },
+      restBetweenExercisesSeconds: 15,
+    });
+  });
+
+  it('refuses an AMRAP without a cap with a translated error toast and no request', async () => {
+    serveWorkoutsApi();
+    const api = serveCreateWorkout();
+    const { user } = renderWithProviders(<WorkoutsPage />, trainer);
+
+    await user.click(await screen.findByRole('button', { name: 'New workout' }));
+    const drawer = await screen.findByRole('dialog');
+    await user.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Finisher');
+    await user.click(within(drawer).getByRole('button', { name: 'AMRAP' }));
+    await user.clear(within(drawer).getByRole('textbox', { name: /^Time cap/ }));
+    await user.click(within(drawer).getByRole('button', { name: 'Create & open editor' }));
+
+    await waitFor(() => expect(toastMessages()).toHaveLength(1));
+    expect(toastMessages()[0]).not.toMatch(/workoutsPage\./);
+    expect(api.bodies).toHaveLength(0);
+  });
+
   it('refuses an empty name without sending anything', async () => {
     serveWorkoutsApi();
     const api = serveCreateWorkout();
