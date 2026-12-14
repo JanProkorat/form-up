@@ -5,7 +5,7 @@ interface PillProps {
   isOwnedByCurrentUser?: boolean;
 }
 
-/** Dark "My library" / "Public" pill on a grid card's picture (PageRecipesC). System and shared both read as Public. */
+/** Dark "Mine" / "Public" pill on a grid card's picture (PageRecipesC). System and shared both read as Public. */
 export function CardLibraryPill({ isOwnedByCurrentUser }: PillProps) {
   const { t } = useTranslation();
   const Icon = isOwnedByCurrentUser ? Lock : Globe;
