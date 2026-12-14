@@ -65,7 +65,7 @@ describe('SessionsPage', () => {
     expect(screen.getAllByText('Needs attention')).toHaveLength(1);
   });
 
-  it('labels each row with its library: My library for a Private session, Public for a Public one', async () => {
+  it('labels each row with its library: Mine for a Private session, Public for a Public one', async () => {
     const privateOwn = sessionItem({ templateId: 'c0000000-0000-4000-8000-000000000004', name: 'Private own', visibility: LibraryVisibility.Private });
     const publicOwn = sessionItem({ templateId: 'c0000000-0000-4000-8000-000000000005', name: 'Public own', visibility: LibraryVisibility.Public });
     serveSessionsApi({ items: [privateOwn, publicOwn] });
@@ -73,10 +73,10 @@ describe('SessionsPage', () => {
 
     const privateRow = (await screen.findByRole('link', { name: 'Private own' })).closest('tr') as HTMLElement;
     const publicRow = (await screen.findByRole('link', { name: 'Public own' })).closest('tr') as HTMLElement;
-    expect(within(privateRow).getByText('My library')).toBeInTheDocument();
+    expect(within(privateRow).getByText('Mine')).toBeInTheDocument();
     expect(within(privateRow).queryByText('Public')).not.toBeInTheDocument();
     expect(within(publicRow).getByText('Public')).toBeInTheDocument();
-    expect(within(publicRow).queryByText('My library')).not.toBeInTheDocument();
+    expect(within(publicRow).queryByText('Mine')).not.toBeInTheDocument();
   });
 
   it('sends the picked Time range as minutes and returns to page 1', async () => {
