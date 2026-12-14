@@ -154,7 +154,7 @@ public static class SessionExecutionExtensions
     /// planned sets × rounds for a circuit (a Standard workout with <c>TotalRounds</c> of 2 or more,
     /// logged one set per round), else 0 so only the all-logged-sets-complete rule applies.
     /// </summary>
-    private static int RequiredLoggedSets(this TrainingSession session, SessionExercise placement)
+    public static int RequiredLoggedSets(this TrainingSession session, SessionExercise placement)
     {
         var workout = session.Workouts.FirstOrDefault(w => w.Exercises.Contains(placement));
 
