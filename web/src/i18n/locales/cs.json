@@ -216,7 +216,7 @@
     "recipes": "Recepty",
     "planTemplates": "Šablony jídelníčků",
     "workouts": "Workouty",
-    "sessions": "Tréninkové jednotky",
+    "sessions": "Tréninky",
     "messages": "Zprávy",
     "clientsSection": "Klienti",
     "searchClients": "Hledat klienta...",
@@ -3621,7 +3621,7 @@
       "view": {
         "label": "Zobrazení editoru",
         "program": "Program",
-        "session": "Jednotka"
+        "session": "Trénink"
       },
       "days": {
         "1": "Po",
@@ -3650,9 +3650,9 @@
         "dayLetters": { "1": "P", "2": "Ú", "3": "S", "4": "Č", "5": "P", "6": "S", "7": "N" },
         "loadTitle": "{{week}}. TÝDEN · TRÉNINKOVÁ ZÁTĚŽ",
         "minutesPerWeek": "min / týden",
-        "sessions": "Jednotky",
+        "sessions": "Tréninky",
         "days": "Dny",
-        "average": "Ø / jednotka",
+        "average": "Ø / trénink",
         "averageValue": "{{count, number}} min",
         "bodyParts": "Trénované partie",
         "clientsLabel_one": "klient",
@@ -3664,18 +3664,18 @@
       },
       "library": {
         "tabs": "Knihovna",
-        "sessions": "Jednotky",
+        "sessions": "Tréninky",
         "workouts": "Workouty",
         "exercises": "Cviky",
         "templates": "Šablony",
-        "searchSessions": "Hledat jednotky…",
+        "searchSessions": "Hledat tréninky…",
         "searchWorkouts": "Hledat workouty…",
         "searchTemplates": "Hledat šablony…",
-        "sessionsHint": "Přetáhněte na den, nebo vyberte den a stiskněte +. V jednom dni může být víc jednotek.",
-        "workoutsHint": "Pusťte na den a vznikne nová jednotka s tímto workoutem, nebo na jednotku a přidá se jako další blok.",
-        "exercisesHint": "Přetáhněte cvik na den a vznikne z něj nová jednotka, nebo vyberte den a stiskněte +.",
-        "templatesHint": "Pusťte na týden a zkopírují se týdny z té šablony, nebo stiskněte + a jednotky se rozloží do této šablony týden po týdnu. Jde to vrátit zpět.",
-        "emptySessions": "Žádné jednotky.",
+        "sessionsHint": "Přetáhněte na den, nebo vyberte den a stiskněte +. V jednom dni může být víc tréninků.",
+        "workoutsHint": "Pusťte na den a vznikne nový trénink s tímto workoutem, nebo na trénink a přidá se jako další blok.",
+        "exercisesHint": "Přetáhněte cvik na den a vznikne z něj nový trénink, nebo vyberte den a stiskněte +.",
+        "templatesHint": "Pusťte na týden a zkopírují se týdny z té šablony, nebo stiskněte + a tréninky se rozloží do této šablony týden po týdnu. Jde to vrátit zpět.",
+        "emptySessions": "Žádné tréninky.",
         "emptyTemplates": "Žádné další šablony.",
         "loadError": "Seznam se nepodařilo načíst.",
         "drag": "Přetáhnout {{name}} na den",
@@ -3686,14 +3686,14 @@
         "sessionBlocks_few": "{{count}} bloky",
         "sessionBlocks_many": "{{count}} bloku",
         "sessionBlocks_other": "{{count}} bloků",
-        "exerciseNotHere": "Cviky nejde přidat na den. Přidejte je do jednotky.",
+        "exerciseNotHere": "Cviky nejde přidat na den. Přidejte je do tréninku.",
         "dragTemplate": "Přetáhněte {{name}} na týden",
-        "addTemplate": "Použít jednotky šablony {{name}} v této šabloně"
+        "addTemplate": "Použít tréninky šablony {{name}} v této šabloně"
       },
       "weekOps": {
         "addEyebrow": "Přidat týden {{number}}",
         "copyLast": "Kopírovat poslední týden",
-        "copyLastHint": "Týden {{number}} = týden {{previous}}, stejné jednotky",
+        "copyLastHint": "Týden {{number}} = týden {{previous}}, stejné tréninky",
         "copyProgression": "Kopírovat s progresí",
         "copyProgressionHint": "Stejné jednotky, +2,5 kg nebo +1 opakování u sérií a opakování",
         "empty": "Prázdný týden",
@@ -3703,13 +3703,13 @@
         "duplicate": "Duplikovat týden",
         "insertAbove": "Vložit týden nad",
         "insertBelow": "Vložit týden pod",
-        "clear": "Vyprázdnit jednotky",
+        "clear": "Vyprázdnit tréninky",
         "delete": "Smazat týden",
         "deleteTitle": "Smazat týden {{number}}?",
-        "deleteBody_one": "Odstraní se {{count}} jednotka. Jde to vrátit zpět.",
-        "deleteBody_few": "Odstraní se {{count}} jednotky. Jde to vrátit zpět.",
-        "deleteBody_many": "Odstraní se {{count}} jednotky. Jde to vrátit zpět.",
-        "deleteBody_other": "Odstraní se {{count}} jednotek. Jde to vrátit zpět.",
+        "deleteBody_one": "Odstraní se {{count}} trénink. Jde to vrátit zpět.",
+        "deleteBody_few": "Odstraní se {{count}} tréninky. Jde to vrátit zpět.",
+        "deleteBody_many": "Odstraní se {{count}} tréninky. Jde to vrátit zpět.",
+        "deleteBody_other": "Odstraní se {{count}} tréninků. Jde to vrátit zpět.",
         "deleteConfirm": "Smazat týden",
         "cancel": "Zrušit",
         "drag": "Přetažením změníte pořadí týdne {{number}}",
@@ -3718,24 +3718,24 @@
       "program": {
         "label": "Tréninkový program",
         "week": "Týden {{number}}",
-        "sessions_one": "{{count}} jednotka",
-        "sessions_few": "{{count}} jednotky",
-        "sessions_many": "{{count}} jednotky",
-        "sessions_other": "{{count}} jednotek",
+        "sessions_one": "{{count}} trénink",
+        "sessions_few": "{{count}} tréninky",
+        "sessions_many": "{{count}} tréninky",
+        "sessions_other": "{{count}} tréninků",
         "minutes": "{{count, number}} min",
         "load": "{{count, number}}′",
         "loadHeader": "Zátěž",
         "rest": "Volno",
-        "addSession": "Přidat jednotku do týdne {{week}}, {{day}}",
-        "addSessionHint": "Přidat jednotku",
+        "addSession": "Přidat trénink do týdne {{week}}, {{day}}",
+        "addSessionHint": "Přidat trénink",
         "selectDay": "Vybrat týden {{week}}, {{day}}",
         "selectDayHint": "Vybrat tento den pro + v knihovně",
         "addWeek": "Přidat týden",
-        "chipHint": "Klikněte pro otevření v zobrazení Jednotka · přetažením přesunete · Alt + přetažení kopíruje",
+        "chipHint": "Klikněte pro otevření v zobrazení Trénink · přetažením přesunete · Alt + přetažení kopíruje",
         "openSession": "Otevřít {{name}}"
       },
       "sessionView": {
-        "none": "Otevřete jednotku z Programu a uvidíte ji tady.",
+        "none": "Otevřete trénink z Programu a uvidíte ho tady.",
         "dayLong": {
           "1": "Pondělí",
           "2": "Úterý",
@@ -3749,18 +3749,18 @@
         "goToDay": "Týden {{week}}, {{day}}",
         "earlier": "Dřívější týdny",
         "later": "Pozdější týdny",
-        "addSession": "Přidat jednotku",
-        "newSession": "Nová jednotka",
-        "newSessionCrumb": "nová jednotka",
+        "addSession": "Přidat trénink",
+        "newSession": "Nový trénink",
+        "newSessionCrumb": "nový trénink",
         "dayWeek": "{{day}} · týden {{week}}",
-        "name": "Název jednotky",
+        "name": "Název tréninku",
         "namePlaceholder": "např. Páteční kondice",
-        "nameRequired": "Zadejte název jednotky.",
-        "nameFirst": "Nejdřív pojmenujte jednotku, pak přidejte její první blok.",
+        "nameRequired": "Zadejte název tréninku.",
+        "nameFirst": "Nejdřív pojmenujte trénink, pak přidejte její první blok.",
         "emptyTitle": "Přetáhněte sem tréninky nebo cviky",
-        "emptyBody": "Každý se stane blokem (A, B, C) v pořadí, v jakém je klient cvičí. Nebo stiskněte + u karty v knihovně. Uložená jednotka přetažená sem nahradí tuto prázdnou.",
-        "note": "Poznámka k jednotce",
-        "notePlaceholder": "Přidejte poznámku k této jednotce…",
+        "emptyBody": "Každý se stane blokem (A, B, C) v pořadí, v jakém je klient cvičí. Nebo stiskněte + u karty v knihovně. Uložený trénink přetažený sem nahradí tento prázdný.",
+        "note": "Poznámka k tréninku",
+        "notePlaceholder": "Přidejte poznámku k tomuto tréninku…",
         "copy": {
           "button": "Kopírovat do dalších týdnů",
           "title": "Kopírovat do dalších týdnů",
@@ -3771,27 +3771,27 @@
           "none": "Žádný",
           "cancel": "Zrušit",
           "confirm": "Kopírovat",
-          "done": "Jednotka byla zkopírována do vybraných týdnů."
+          "done": "Trénink byl zkopírován do vybraných týdnů."
         },
         "saveToMine": {
-          "button": "Uložit do mých jednotek",
-          "done": "Jednotka „{{name}}“ je uložena do vašich jednotek.",
-          "failed": "Jednotku se nepodařilo uložit do knihovny."
+          "button": "Uložit do mých tréninků",
+          "done": "Trénink „{{name}}“ je uložen do vašich tréninků.",
+          "failed": "Trénink se nepodařilo uložit do knihovny."
         }
       },
       "apply": {
         "title": "Použít {{name}}",
-        "description": "Tato šablona už jednotky obsahuje. Jednotky druhé šablony se po týdnech a dnech mohou přidat k vašim, nebo je nahradit.",
+        "description": "Tato šablona už tréninky obsahuje. Tréninky druhé šablony se po týdnech a dnech mohou přidat k vašim, nebo je nahradit.",
         "append": "Přidat",
-        "appendHint": "Přidají se za jednotky, které už ve stejném dni jsou.",
+        "appendHint": "Přidají se za tréninky, které už ve stejném dni jsou.",
         "override": "Přepsat",
-        "overrideHint": "Nahradí jednotky ve všech dnech, které druhá šablona vyplňuje. Ostatní dny zůstanou.",
+        "overrideHint": "Nahradí tréninky ve všech dnech, které druhá šablona vyplňuje. Ostatní dny zůstanou.",
         "cancel": "Zrušit"
       },
       "refused": {
         "weeks": "Šablona může mít nejvýše 52 týdnů.",
-        "weekSessions": "Týden může mít nejvýše 14 jednotek.",
-        "sessionWorkouts": "Jednotka může mít nejvýše 14 workoutů.",
+        "weekSessions": "Týden může mít nejvýše 14 tréninků.",
+        "sessionWorkouts": "Trénink může mít nejvýše 14 workoutů.",
         "workoutExercises": "Workout může mít nejvýše 30 cviků."
       },
       "conflict": {
@@ -3805,11 +3805,11 @@
         "weeks": "Šablona musí mít 1 až {{max}} týdnů.",
         "weekNumbers": "Dva týdny mají stejné číslo.",
         "days": "Týden {{week}} má zdvojený den.",
-        "weekSessions": "Týden {{week}} má víc než {{max}} jednotek.",
-        "sessionName": "Jednotka v týdnu {{week}} potřebuje název dlouhý nejvýše {{max}} znaků.",
+        "weekSessions": "Týden {{week}} má víc než {{max}} tréninků.",
+        "sessionName": "Trénink v týdnu {{week}} potřebuje název dlouhý nejvýše {{max}} znaků.",
         "sessionEmpty": "„{{name}}“ v týdnu {{week}} zatím nemá workout ani cvik.",
         "sessionWorkouts": "„{{name}}“ v týdnu {{week}} má víc než {{max}} workoutů.",
-        "workoutExercises": "Workout v jednotce „{{name}}“ (týden {{week}}) má víc než {{max}} cviků.",
+        "workoutExercises": "Workout v tréninku „{{name}}“ (týden {{week}}) má víc než {{max}} cviků.",
         "sessionOrder": "„{{name}}“ v týdnu {{week}} má dva bloky na stejném místě."
       }
     },
@@ -4250,11 +4250,11 @@
     "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "Tato šablona se mezitím změnila jinde. Vaše úpravy tu zůstaly — pro pokračování načtěte nejnovější verzi.",
     "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní šablony.",
     "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "Tato šablona už neexistuje.",
-    "SESSION_TEMPLATE_VERSION_CONFLICT": "Tato jednotka se mezitím změnila jinde. Zkuste to prosím znovu.",
-    "SESSION_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní jednotky.",
-    "SESSION_TEMPLATE_NOT_FOUND": "Tato jednotka už neexistuje.",
-    "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT": "Veřejná jednotka může obsahovat jen sdílené workouty a cviky. Odeberte soukromé nebo je nasdílejte a pak uložte znovu.",
-    "SESSION_SOURCE_WORKOUT_NOT_FOUND": "Workout, ze kterého jednotka vznikla, už neexistuje nebo s vámi není sdílený. Odeberte ten blok a pak uložte znovu.",
+    "SESSION_TEMPLATE_VERSION_CONFLICT": "Tento trénink se mezitím změnil jinde. Zkuste to prosím znovu.",
+    "SESSION_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní tréninky.",
+    "SESSION_TEMPLATE_NOT_FOUND": "Tento trénink už neexistuje.",
+    "SESSION_TEMPLATE_HAS_PRIVATE_CONTENT": "Veřejný trénink může obsahovat jen sdílené workouty a cviky. Odeberte soukromé nebo je nasdílejte a pak uložte znovu.",
+    "SESSION_SOURCE_WORKOUT_NOT_FOUND": "Workout, ze kterého trénink vznikl, už neexistuje nebo s vámi není sdílený. Odeberte ten blok a pak uložte znovu.",
     "WORKOUT_TEMPLATE_VERSION_CONFLICT": "Tento workout se mezitím změnil jinde. Zkuste to prosím znovu.",
     "WORKOUT_TEMPLATE_HAS_PRIVATE_EXERCISES": "Veřejný workout může obsahovat jen sdílené cviky. Odeberte soukromé cviky nebo je nasdílejte a pak uložte znovu.",
     "WORKOUT_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní workouty.",
@@ -4460,8 +4460,8 @@
     "NUTRITION_PLAN_TEMPLATE_NOT_FOUND": "Tato šablona jídelníčku už neexistuje.",
     "NUTRITION_PLAN_TEMPLATE_NOT_OWNED": "Měnit můžete jen vlastní šablony jídelníčků.",
     "NUTRITION_PLAN_TEMPLATE_VERSION_CONFLICT": "Tato šablona jídelníčku byla změněna jinde. Načtěte ji znovu, abyste viděli nejnovější verzi.",
-    "WORKOUT_USED_IN_PUBLIC_SESSION": "Tento workout používáte ve veřejných jednotkách. Uložte znovu a vyberte, co s nimi bude.",
-    "WORKOUT_USED_IN_SESSIONS": "Tento workout používáte v jednotkách. Smažte ho znovu a vyberte, co s nimi bude."
+    "WORKOUT_USED_IN_PUBLIC_SESSION": "Tento workout používáte ve veřejných trénincích. Uložte znovu a vyberte, co s nimi bude.",
+    "WORKOUT_USED_IN_SESSIONS": "Tento workout používáte v trénincích. Smažte ho znovu a vyberte, co s nimi bude."
   },
   "nutritionGoals": {
     "title": "Cíle & makra",
@@ -4978,12 +4978,12 @@
         "makePrivate": "Přesunout do Moje knihovny",
         "remove": "Odebrat ze všech workoutů",
         "cancel": "Nejdřív upravit workouty",
-        "titleSessions": "Tento cvik používáte ve veřejných workoutech nebo jednotkách",
-        "descriptionSessions": "Cvik „{{name}}“ se stává soukromým, ale používají ho tyto vaše veřejné workouty a jednotky. Vyberte, co s nimi bude.",
-        "sessions": "Veřejné jednotky s tímto cvikem",
-        "otherCoachesSessions": "Ostatní trenéři, kteří tento cvik už používají, si ve svých workoutech a jednotkách ponechají jeho kopii.",
+        "titleSessions": "Tento cvik používáte ve veřejných workoutech nebo trénincích",
+        "descriptionSessions": "Cvik „{{name}}“ se stává soukromým, ale používají ho tyto vaše veřejné workouty a tréninky. Vyberte, co s nimi bude.",
+        "sessions": "Veřejné tréninky s tímto cvikem",
+        "otherCoachesSessions": "Ostatní trenéři, kteří tento cvik už používají, si ve svých workoutech a trénincích ponechají jeho kopii.",
         "makePrivateSessions": "Přesunout do Moje knihovny",
-        "removeSessions": "Odebrat ze všech workoutů a jednotek",
+        "removeSessions": "Odebrat ze všech workoutů a tréninků",
         "cancelSessions": "Nejdřív je upravit"
       },
       "deleteWorkoutsDialog": {
@@ -4995,12 +4995,12 @@
         "keepCopyHint": "Veřejné workouty se změní na soukromé.",
         "remove": "Odebrat ze všech workoutů",
         "cancel": "Zrušit",
-        "titleSessions": "Tento cvik používáte ve workoutech nebo jednotkách",
-        "descriptionSessions": "Cvik „{{name}}“ se chystáte smazat, ale používají ho tyto vaše workouty a jednotky. Vyberte, co s nimi bude.",
-        "sessions": "Jednotky s tímto cvikem",
-        "keepCopySessions": "Ponechat kopii ve workoutech a jednotkách",
-        "keepCopyHintSessions": "Veřejné workouty a jednotky se změní na soukromé.",
-        "removeSessions": "Odebrat ze všech workoutů a jednotek",
+        "titleSessions": "Tento cvik používáte ve workoutech nebo trénincích",
+        "descriptionSessions": "Cvik „{{name}}“ se chystáte smazat, ale používají ho tyto vaše workouty a tréninky. Vyberte, co s nimi bude.",
+        "sessions": "Tréninky s tímto cvikem",
+        "keepCopySessions": "Ponechat kopii ve workoutech a trénincích",
+        "keepCopyHintSessions": "Veřejné workouty a tréninky se změní na soukromé.",
+        "removeSessions": "Odebrat ze všech workoutů a tréninků",
         "cancelSessions": "Zrušit",
         "publicSession": "Veřejná"
       },
@@ -5080,10 +5080,10 @@
     }
   },
   "sessionsPage": {
-    "title": "Tréninkové jednotky",
+    "title": "Tréninky",
     "subtitle": "Hotové tréninkové dny — postavíte je jednou a vložíte do libovolného plánu nebo šablony",
-    "searchPlaceholder": "Hledat jednotky…",
-    "newSession": "Nová jednotka",
+    "searchPlaceholder": "Hledat tréninky…",
+    "newSession": "Nový trénink",
     "by": "od: {{name}}",
     "minutes": "{{count, number}} min",
     "filters": {
@@ -5105,7 +5105,7 @@
       "public": "Veřejné"
     },
     "table": {
-      "session": "Jednotka",
+      "session": "Trénink",
       "content": "Obsah",
       "formats": "Formáty",
       "bodyParts": "Partie",
@@ -5130,64 +5130,64 @@
       "empty": "Prázdná"
     },
     "rowMenu": {
-      "label": "Akce pro jednotku {{name}}",
+      "label": "Akce pro trénink {{name}}",
       "open": "Otevřít",
       "copy": "Kopírovat do mé knihovny",
       "delete": "Smazat"
     },
-    "empty": "Zatím tu nejsou žádné jednotky.",
-    "emptyFiltered": "Žádné jednotky neodpovídají filtrům.",
+    "empty": "Zatím tu nejsou žádné tréninky.",
+    "emptyFiltered": "Žádné tréninky neodpovídají filtrům.",
     "clearFilters": "Zrušit filtry",
-    "loadError": "Jednotky se nepodařilo načíst.",
+    "loadError": "Tréninky se nepodařilo načíst.",
     "retry": "Zkusit znovu",
     "copy": {
-      "done": "Jednotka „{{name}}“ byla zkopírována do vaší knihovny.",
-      "failed": "Jednotku se nepodařilo zkopírovat."
+      "done": "Trénink „{{name}}“ byl zkopírován do vaší knihovny.",
+      "failed": "Trénink se nepodařilo zkopírovat."
     },
     "delete": {
-      "title": "Smazat tuto jednotku?",
-      "description": "Jednotka „{{name}}“ zmizí z vaší knihovny. Tuto akci nelze vrátit zpět.",
-      "confirm": "Smazat jednotku",
-      "failed": "Jednotku se nepodařilo smazat."
+      "title": "Smazat tento trénink?",
+      "description": "Trénink „{{name}}“ zmizí z vaší knihovny. Tuto akci nelze vrátit zpět.",
+      "confirm": "Smazat trénink",
+      "failed": "Trénink se nepodařilo smazat."
     },
     "drawer": {
-      "tabsLabel": "Sekce tréninkové jednotky",
+      "tabsLabel": "Sekce tréninku",
       "tabDetails": "Detaily",
       "tabLevel": "Úroveň",
-      "title": "Nová jednotka",
+      "title": "Nový trénink",
       "subtitle": "Nastavte základ — workouty a cviky přidáte v editoru",
       "name": "Název",
       "namePlaceholder": "např. Celé tělo D",
       "description": "Popis",
       "descriptionPlaceholder": "Nejdřív síla, potom krátké kondiční zakončení.",
       "level": "Úroveň",
-      "levelHint": "Zobrazuje se klientům a slouží k doporučování jednotek v plánech.",
+      "levelHint": "Zobrazuje se klientům a slouží k doporučování tréninků v plánech.",
       "library": "Knihovna",
       "visibility": {
         "Private": "Moje knihovna · jen vy",
         "Public": "Veřejná · všichni trenéři"
       },
-      "editorHint": "V editoru jednotku sestavíte z workoutů a jednotlivých cviků. Čas a partie se dopočítají z nich.",
+      "editorHint": "V editoru trénink sestavíte z workoutů a jednotlivých cviků. Čas a partie se dopočítají z nich.",
       "create": "Vytvořit a otevřít editor",
       "validation": {
-        "nameRequired": "Zadejte název jednotky.",
+        "nameRequired": "Zadejte název tréninku.",
         "nameTooLong": "Název může mít nejvýše 200 znaků.",
         "descriptionTooLong": "Popis může mít nejvýše 2000 znaků."
       },
       "errors": {
-        "saveFailed": "Jednotku se nepodařilo vytvořit. Zkontrolujte pole a zkuste to znovu."
+        "saveFailed": "Trénink se nepodařilo vytvořit. Zkontrolujte pole a zkuste to znovu."
       }
     },
     "editor": {
-      "back": "Zpět na jednotky",
-      "title": "Tréninková jednotka",
-      "loadError": "Tuto jednotku se nepodařilo načíst.",
+      "back": "Zpět na tréninky",
+      "title": "Trénink",
+      "loadError": "Tento trénink se nepodařilo načíst.",
       "notFound": {
-        "title": "Jednotka nenalezena",
+        "title": "Trénink nenalezen",
         "body": "Mohla být smazána, nebo s vámi není sdílená."
       },
       "header": {
-        "untitled": "Jednotka bez názvu",
+        "untitled": "Trénink bez názvu",
         "approx": "~{{count, number}} min",
         "undo": "Zpět",
         "redo": "Znovu",
@@ -5200,14 +5200,14 @@
       },
       "panel": {
         "tabs": "Boční panel",
-        "info": "Info o jednotce",
+        "info": "Info o tréninku",
         "library": "Knihovna",
         "collapse": "Sbalit panel",
         "expand": "Rozbalit panel",
         "open": "Otevřít {{name}}"
       },
       "info": {
-        "name": "Název jednotky",
+        "name": "Název tréninku",
         "description": "Popis",
         "level": "Úroveň",
         "estimated": "Odhadovaný čas",
@@ -5218,7 +5218,7 @@
         "backToAuto": "Zpět na automatiku"
       },
       "summary": {
-        "title": "Souhrn jednotky",
+        "title": "Souhrn tréninku",
         "blocks": "Bloky",
         "exercises": "Cviky",
         "formats": "Formáty",
@@ -5245,35 +5245,35 @@
         "workout": "Workout",
         "workoutFrom": "Workout · {{name}}",
         "exercise": "Cvik",
-        "changed": "Upraveno pro tuto jednotku",
+        "changed": "Upraveno pro tento trénink",
         "drop": "Sem přetáhněte workout nebo cvik",
         "rest": "pauza {{seconds}} s",
         "score": "Skóre: {{score}}"
       },
       "empty": {
-        "title": "Sestavte jednotku",
+        "title": "Sestavte trénink",
         "body": "Přetáhněte workouty a cviky z knihovny. Každý se stane blokem — A, B, C — v pořadí, v jakém je klient dělá.",
         "browseWorkouts": "Procházet workouty",
         "browseExercises": "Procházet cviky",
-        "readOnly": "Tato jednotka zatím nemá žádné bloky."
+        "readOnly": "Tento trénink zatím nemá žádné bloky."
       },
       "readOnly": {
-        "note": "Tato jednotka patří jinému trenérovi. Můžete si ji prohlédnout, ale měnit ji může jen její autor. Zkopírujte si ji do knihovny a upravujte vlastní verzi.",
+        "note": "Tento trénink patří jinému trenérovi. Můžete si ho prohlédnout, ale měnit ho může jen jeho autor. Zkopírujte si ho do knihovny a upravujte vlastní verzi.",
         "copy": "Kopírovat do mé knihovny"
       },
       "conflict": {
-        "message": "Tato jednotka se od otevření změnila jinde. Vaše úpravy tu zůstávají, ale nejdou uložit přes novější verzi.",
+        "message": "Tento trénink se od otevření změnil jinde. Vaše úpravy tu zůstávají, ale nejdou uložit přes novější verzi.",
         "reload": "Zahodit moje úpravy a načíst znovu"
       },
       "errors": {
-        "saveFailed": "Jednotku se nepodařilo uložit. Zkontrolujte pole a zkuste to znovu.",
+        "saveFailed": "Trénink se nepodařilo uložit. Zkontrolujte pole a zkuste to znovu.",
         "addWorkoutFailed": "Workout se nepodařilo přidat. Zkuste to znovu.",
-        "privateLead": "Veřejná jednotka může obsahovat jen sdílené workouty a cviky. Odeberte tyto položky nebo je nasdílejte a uložte znovu:",
+        "privateLead": "Veřejný trénink může obsahovat jen sdílené workouty a cviky. Odeberte tyto položky nebo je nasdílejte a uložte znovu:",
         "privateWorkouts": "Workouty: {{names}}.",
         "privateExercises": "Cviky: {{names}}."
       },
       "validation": {
-        "nameRequired": "Zadejte název jednotky.",
+        "nameRequired": "Zadejte název tréninku.",
         "nameTooLong": "Název může mít nejvýše 200 znaků.",
         "descriptionTooLong": "Popis může mít nejvýše 2000 znaků.",
         "estimateInvalid": "Odhadovaný čas musí být celé číslo minut větší než nula."
@@ -5283,13 +5283,13 @@
       "pill": "Vyžaduje pozornost",
       "dismissFailed": "Poznámky se nepodařilo skrýt. Zkuste to prosím znovu.",
       "banner": {
-        "copied": "Cvik „<b>{{name}}</b>“ už nemáte k dispozici. Tato jednotka si ponechává jeho kopii.",
-        "madePrivate": "Tato jednotka se přesunula do Moje knihovny, protože obsahuje kopii cviku „<b>{{name}}</b>“.",
-        "madePrivateWorkout": "Tato jednotka se přesunula do Moje knihovny, protože používá workout „<b>{{name}}</b>“, který už není veřejný.",
-        "removed": "Cvik „<b>{{name}}</b>“ byl z této jednotky odebrán.",
-        "workoutUnlinked": "Workout „<b>{{name}}</b>“ už nemáte k dispozici. Jeho blok v této jednotce zůstává, už bez propojení s ním.",
-        "workoutRemoved": "Workout „<b>{{name}}</b>“ byl z této jednotky odebrán.",
-        "other": "V této jednotce se něco změnilo: „<b>{{name}}</b>“.",
+        "copied": "Cvik „<b>{{name}}</b>“ už nemáte k dispozici. Tento trénink si ponechává jeho kopii.",
+        "madePrivate": "Tento trénink se přesunul do Moje knihovny, protože obsahuje kopii cviku „<b>{{name}}</b>“.",
+        "madePrivateWorkout": "Tento trénink se přesunul do Moje knihovny, protože používá workout „<b>{{name}}</b>“, který už není veřejný.",
+        "removed": "Cvik „<b>{{name}}</b>“ byl z tohoto tréninku odebrán.",
+        "workoutUnlinked": "Workout „<b>{{name}}</b>“ už nemáte k dispozici. Jeho blok v tomto tréninku zůstává, už bez propojení s ním.",
+        "workoutRemoved": "Workout „<b>{{name}}</b>“ byl z tohoto tréninku odebrán.",
+        "other": "V tomto tréninku se něco změnilo: „<b>{{name}}</b>“.",
         "dismiss": "Skrýt"
       }
     }
@@ -5710,21 +5710,21 @@
     "sessionsDialog": {
       "public": "Veřejná",
       "madePrivate": {
-        "title": "Tento workout používáte ve veřejných jednotkách",
-        "description": "Workout „{{name}}“ se stává soukromým, ale používají ho tyto vaše veřejné jednotky. Vyberte, co s nimi bude.",
-        "sessions": "Veřejné jednotky s tímto workoutem",
-        "hint": "Ostatním trenérům, kteří tento workout používají, zůstanou jeho cviky v jednotkách, už bez propojení s ním.",
+        "title": "Tento workout používáte ve veřejných trénincích",
+        "description": "Workout „{{name}}“ se stává soukromým, ale používají ho tyto vaše veřejné tréninky. Vyberte, co s nimi bude.",
+        "sessions": "Veřejné tréninky s tímto workoutem",
+        "hint": "Ostatním trenérům, kteří tento workout používají, zůstanou jeho cviky v trénincích, už bez propojení s ním.",
         "keep": "Přesunout do Moje knihovny",
-        "remove": "Odebrat ze všech jednotek",
-        "cancel": "Nejdřív upravit jednotky"
+        "remove": "Odebrat ze všech tréninků",
+        "cancel": "Nejdřív upravit tréninky"
       },
       "deleted": {
-        "title": "Tento workout používáte v jednotkách",
-        "description": "Workout „{{name}}“ se chystáte smazat, ale používají ho tyto vaše jednotky. Vyberte, co s nimi bude.",
-        "sessions": "Jednotky s tímto workoutem",
-        "hint": "Když blok ponecháte, jeho cviky zůstanou v jednotce, už bez propojení s workoutem. Veřejné jednotky se změní na soukromé.",
-        "keep": "Ponechat blok v jednotkách",
-        "remove": "Odebrat ze všech jednotek",
+        "title": "Tento workout používáte v trénincích",
+        "description": "Workout „{{name}}“ se chystáte smazat, ale používají ho tyto vaše tréninky. Vyberte, co s nimi bude.",
+        "sessions": "Tréninky s tímto workoutem",
+        "hint": "Když blok ponecháte, jeho cviky zůstanou v tréninku, už bez propojení s workoutem. Veřejné tréninky se změní na soukromé.",
+        "keep": "Ponechat blok v trénincích",
+        "remove": "Odebrat ze všech tréninků",
         "cancel": "Zrušit"
       }
     }
