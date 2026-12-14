@@ -18,12 +18,19 @@ type ScoreStepProps = {
   /** Rounds finished when the cap hit; the stepper starts here. */
   initialRounds: number;
   saving: boolean;
+  /** Why the board opened: the time cap ran out, or the client tapped Finish before it. */
+  reason: 'cap' | 'finished';
+  /** True when the workout is scored by time, so finishing before the cap saves the time itself. */
+  timeScored: boolean;
   /** Resolves false when the save was refused; the entered values stay either way. */
   onSave: (result: WodResult) => void;
 };
 
-/** The cap is reached: ask how far the client got and save it (board `WorkoutScore`). */
-export function ScoreStep({ capSeconds, initialRounds, saving, onSave }: ScoreStepProps) {
+/**
+ * Asks how far the client got and saves it (board `WorkoutScore`). Opens when the cap is reached, or when a
+ * For time workout scored by rounds + reps is finished before the cap.
+ */
+export function ScoreStep({ capSeconds, initialRounds, saving, reason, timeScored, onSave }: ScoreStepProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const styles = makeStyles(theme);
@@ -36,7 +43,7 @@ export function ScoreStep({ capSeconds, initialRounds, saving, onSave }: ScoreSt
         <View style={styles.clock}>
           <Num size="timer">{formatClock(capSeconds)}</Num>
           <Num title size="doneTitle">
-            {t('training.live.timesUp')}
+            {t(reason === 'cap' ? 'training.live.timesUp' : 'training.live.finishedEarly')}
           </Num>
           <Text variant="mixSectionLabel" color="mu">
             {t('training.live.howFar')}
@@ -56,9 +63,11 @@ export function ScoreStep({ capSeconds, initialRounds, saving, onSave }: ScoreSt
           onDecrement={() => setExtraReps(Math.max(0, extraReps - STEP_SIZE.reps))}
           onIncrement={() => setExtraReps(extraReps + STEP_SIZE.reps)}
         />
-        <Text variant="mixSectionLabel" color="mu" style={styles.hint}>
-          {t('training.live.scoreHint')}
-        </Text>
+        {timeScored ? (
+          <Text variant="mixSectionLabel" color="mu" style={styles.hint}>
+            {t('training.live.scoreHint')}
+          </Text>
+        ) : null}
       </ScrollView>
       <FooterBar>
         <Button

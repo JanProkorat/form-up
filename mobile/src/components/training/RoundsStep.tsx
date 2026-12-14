@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { WorkoutScoring } from '@/api/generated';
+import { WorkoutFormat, WorkoutScoring } from '@/api/generated';
 import type { WodResult } from '@/api/generated';
 import { Text } from '@/components/Text';
 import { Button, StepDots } from '@/components/ui';
@@ -101,7 +101,16 @@ export function RoundsStep({ step, paused, saving, doneRounds, onLogRound, onFin
     });
 
   if (phase === 'score') {
-    return <ScoreStep capSeconds={cap ?? elapsed} initialRounds={done} saving={saving} onSave={(result) => void saveResult(result, 'score')} />;
+    return (
+      <ScoreStep
+        capSeconds={cap ?? elapsed}
+        initialRounds={done}
+        saving={saving}
+        reason="cap"
+        timeScored={workout.format === WorkoutFormat.ForTime && scoring === WorkoutScoring.Time}
+        onSave={(result) => void saveResult(result, 'score')}
+      />
+    );
   }
   if (phase === 'rest' && rest) {
     return (
