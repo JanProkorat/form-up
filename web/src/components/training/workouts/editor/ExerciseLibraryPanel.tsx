@@ -7,6 +7,7 @@ import { ExerciseCategory, ExerciseVisibility, type ExerciseSummary } from '@/ap
 import LibraryLoadMoreSentinel from '@/components/library/LibraryLoadMoreSentinel';
 import { ChipGroup, FiltersShell, LibraryFiltersTrigger } from '@/components/library/LibraryFilterPopover';
 import { ExerciseThumb } from '@/components/training/workouts/editor/ExerciseCell';
+import ExerciseInfoPopover from '@/components/training/workouts/editor/ExerciseInfoPopover';
 import { LIBRARY_DRAG, LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
 import type { ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
 import { Button } from '@/components/ui/button';
@@ -52,9 +53,11 @@ interface RowProps {
   onAdd: (ref: ExerciseRef) => void;
 }
 
-/** One library exercise: the row drags onto the list, "+" adds it at the end. */
+/** One library exercise: the row drags onto the list, a click opens its info popover, "+" adds it at the end. */
 function LibraryRow({ exercise, disabled, addDisabled, onAdd }: RowProps) {
   const { t } = useTranslation();
+  const [infoOpen, setInfoOpen] = useState(false);
+  const infoButtonRef = useRef<HTMLButtonElement>(null);
   const name = exercise.name ?? exercise.rawName ?? '';
   const id = exercise.exerciseId ?? '';
   const { ref, handleRef, isDragging } = useDraggable({
@@ -70,43 +73,77 @@ function LibraryRow({ exercise, disabled, addDisabled, onAdd }: RowProps) {
   ].join(' · ');
 
   return (
-    <li
-      ref={ref}
-      data-testid="library-exercise"
-      className={cn(
-        'flex items-center gap-2 rounded-xl border border-line bg-card p-2 shadow-panel',
-        isDragging && 'opacity-50',
-      )}
-    >
-      {/* The drag handle holds no control, so the add button beside it is the row's only nested control. */}
-      <div
-        ref={handleRef}
-        aria-label={disabled ? undefined : t('workoutsPage.editor.library.drag', { name })}
-        className={cn('flex min-w-0 flex-1 items-center gap-2', !disabled && 'cursor-grab active:cursor-grabbing')}
-      >
-        {!disabled && <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
-        <ExerciseThumb imageUrl={exercise.thumbnailUrl} className="size-8.5" />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-copy font-semibold text-ink">{name}</span>
-          {subline && <span className="truncate text-meta text-muted-foreground">{subline}</span>}
-        </span>
-      </div>
-      {!disabled && (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          data-no-drag
-          disabled={addDisabled}
-          className="shrink-0 rounded-full"
-          aria-label={t('workoutsPage.editor.library.add', { name })}
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={() => onAdd({ exerciseId: id, name })}
+    <Popover open={infoOpen} onOpenChange={setInfoOpen} modal={false}>
+      <PopoverAnchor asChild>
+        <li
+          ref={ref}
+          data-testid="library-exercise"
+          aria-label={disabled ? undefined : t('workoutsPage.editor.library.drag', { name })}
+          className={cn(
+            'flex items-center gap-2 rounded-xl border border-line bg-card p-2 shadow-panel',
+            isDragging && 'opacity-50',
+            infoOpen && 'border-ink',
+          )}
         >
-          <Plus aria-hidden="true" />
-        </Button>
+          {/* The info button is also the drag handle: a click opens the popover, a press-and-move drags. "+" stays outside it. */}
+          <button
+            ref={(element) => {
+              infoButtonRef.current = element;
+              handleRef(element);
+            }}
+            type="button"
+            aria-label={t('workoutsPage.editor.library.info.open', { name })}
+            aria-expanded={infoOpen}
+            onClick={() => setInfoOpen((open) => !open)}
+            className={cn(
+              'flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              disabled ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing',
+            )}
+          >
+            {!disabled && <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            <ExerciseThumb imageUrl={exercise.thumbnailUrl} className="size-8.5" />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-copy font-semibold text-ink">{name}</span>
+              {subline && <span className="truncate text-meta text-muted-foreground">{subline}</span>}
+            </span>
+          </button>
+          {!disabled && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              data-no-drag
+              disabled={addDisabled}
+              className="shrink-0 rounded-full"
+              aria-label={t('workoutsPage.editor.library.add', { name })}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                onAdd({ exerciseId: id, name });
+              }}
+            >
+              <Plus aria-hidden="true" />
+            </Button>
+          )}
+        </li>
+      </PopoverAnchor>
+      {infoOpen && (
+        <ExerciseInfoPopover
+          exercise={exercise}
+          onClose={() => setInfoOpen(false)}
+          onInteractOutside={(event) => {
+            // A press on this row's own button is handled by its click (it toggles); don't dismiss first and reopen.
+            if (event.target instanceof Node && infoButtonRef.current?.contains(event.target)) {
+              event.preventDefault();
+            }
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            infoButtonRef.current?.focus({ preventScroll: true });
+          }}
+        />
       )}
-    </li>
+    </Popover>
   );
 }
 
