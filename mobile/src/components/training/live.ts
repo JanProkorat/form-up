@@ -1,4 +1,4 @@
-import { WorkoutFormat } from '@/api/generated';
+import { WorkoutFormat, WorkoutScoring } from '@/api/generated';
 import type {
   UpdateWorkoutExerciseRequest,
   UpdateWorkoutRequest,
@@ -13,7 +13,25 @@ import type { Measure, PlannedExercise, PlannedSession, PlannedSet, PlannedWorko
 /** One screen of the live workout: an exercise done set by set, or a timed workout done against a clock. */
 export type LiveStep =
   | { kind: 'strength'; key: string; workoutId?: string; exercise: PlannedExercise }
-  | { kind: 'timed'; key: string; workout: PlannedWorkout };
+  | { kind: 'timed'; key: string; workout: PlannedWorkout }
+  | { kind: 'rounds'; key: string; workout: PlannedWorkout; scoring: WorkoutScoring };
+
+/** Rounds a workout runs; 1 when the plan sets none. */
+export const roundsOf = (workout: PlannedWorkout): number => Math.max(1, workout.config?.totalRounds ?? 1);
+
+/** A circuit: Standard or ForTime with 2+ rounds, done in the rounds view. EMOM and Tabata count their own rounds. */
+export const isCircuit = (workout: PlannedWorkout): boolean =>
+  (workout.format === WorkoutFormat.Standard || workout.format === WorkoutFormat.ForTime) && roundsOf(workout) >= 2;
+
+/** What a circuit records; a null scoring is the format's old default. Sets needs exercises to log sets on. */
+export function circuitScoring(workout: PlannedWorkout): WorkoutScoring {
+  const scoring = workout.config?.scoring ?? (workout.format === WorkoutFormat.ForTime ? WorkoutScoring.Time : WorkoutScoring.Sets);
+  return scoring === WorkoutScoring.Sets && workout.exercises.length === 0 ? WorkoutScoring.None : scoring;
+}
+
+type RoundsStep = Extract<LiveStep, { kind: 'rounds' }>;
+
+const isSetsCircuit = (step: RoundsStep): boolean => step.scoring === WorkoutScoring.Sets;
 
 /** The steps of a session in order. Sets-and-reps workouts and standalone exercises give one step per exercise. */
 export function buildSteps(session: PlannedSession): LiveStep[] {
@@ -21,7 +39,13 @@ export function buildSteps(session: PlannedSession): LiveStep[] {
   for (const block of blocksOf(session)) {
     if (block.kind === 'exercise') {
       steps.push({ kind: 'strength', key: block.exercise.id, exercise: block.exercise });
-    } else if (block.workout.format === WorkoutFormat.Standard) {
+    } else if (isCircuit(block.workout)) {
+      steps.push({ kind: 'rounds', key: block.workout.id, workout: block.workout, scoring: circuitScoring(block.workout) });
+    } else if (
+      block.workout.format === WorkoutFormat.Standard &&
+      block.workout.config?.scoring !== WorkoutScoring.Time &&
+      block.workout.config?.scoring !== WorkoutScoring.None
+    ) {
       for (const exercise of block.workout.exercises) {
         steps.push({ kind: 'strength', key: exercise.id, workoutId: block.workout.id, exercise });
       }
@@ -53,6 +77,10 @@ export const hasLogged = (log: LiveLog): boolean =>
 
 export const loggedSetCount = (log: LiveLog): number =>
   Object.values(log.sets).reduce((sum, sets) => sum + sets.length, 0);
+
+/** Rounds of a Sets circuit already stored: the fewest sets any of its exercises has. */
+export const circuitRoundsLogged = (step: RoundsStep, log: LiveLog): number =>
+  Math.min(...step.workout.exercises.map((exercise) => log.sets[exercise.id]?.length ?? 0));
 
 /** The planned set a new set starts from: the same number in the plan, else the last planned one. */
 export function plannedSetAt(exercise: PlannedExercise, index: number): PlannedSet | undefined {
@@ -117,6 +145,19 @@ export function buildRequest(steps: LiveStep[], log: LiveLog, notes?: string): U
       });
       continue;
     }
+    if (step.kind === 'rounds' && isSetsCircuit(step)) {
+      for (const exercise of step.workout.exercises) {
+        const sets = log.sets[exercise.id] ?? [];
+        if (sets.length === 0) continue;
+        exercises.push({
+          workoutId: step.workout.id,
+          exerciseExternalId: exercise.externalId,
+          exerciseName: exercise.name,
+          sets: logged(sets, exercise),
+        });
+      }
+      continue;
+    }
     const result = log.wod[step.key];
     if (!result) continue;
     const [first] = step.workout.exercises;
@@ -146,8 +187,17 @@ export type RestoredLog = { log: LiveLog; stepIndex: number };
 
 /** True when the step has everything it needs logged: all planned sets, or a timed result. */
 function stepComplete(step: LiveStep, log: LiveLog): boolean {
-  return step.kind === 'strength' ? (log.sets[step.key]?.length ?? 0) >= setCountOf(step.exercise) : step.key in log.wod;
+  if (step.kind === 'strength') return (log.sets[step.key]?.length ?? 0) >= setCountOf(step.exercise);
+  if (step.kind === 'rounds' && isSetsCircuit(step)) return circuitRoundsLogged(step, log) >= roundsOf(step.workout);
+  return step.key in log.wod;
 }
+
+const toLoggedSets = (found: WorkoutExercise | undefined, exercise: PlannedExercise): LoggedSet[] =>
+  (found?.sets ?? []).map((set): LoggedSet => ({
+    weightKg: set.weightKg ?? 0,
+    amount: (exercise.measure === 'seconds' ? set.durationSeconds : exercise.measure === 'meters' ? set.distanceMeters : set.reps) ?? 0,
+    completedAt: set.completedAt ?? new Date().toISOString(),
+  }));
 
 /**
  * The inverse of `buildRequest`: maps the exercises of a stored draft back onto the steps by exercise id, in order,
@@ -167,13 +217,14 @@ export function restoreLog(steps: LiveStep[], stored: WorkoutLogDetail | undefin
   for (const step of steps) {
     if (step.kind === 'strength') {
       const found = take((e) => e.exerciseExternalId === step.exercise.externalId && (e.sets?.length ?? 0) > 0);
-      const sets = (found?.sets ?? []).map((set): LoggedSet => ({
-        weightKg: set.weightKg ?? 0,
-        amount:
-          (step.exercise.measure === 'seconds' ? set.durationSeconds : step.exercise.measure === 'meters' ? set.distanceMeters : set.reps) ?? 0,
-        completedAt: set.completedAt ?? new Date().toISOString(),
-      }));
+      const sets = toLoggedSets(found, step.exercise);
       if (sets.length > 0) log.sets[step.key] = sets;
+    } else if (step.kind === 'rounds' && isSetsCircuit(step)) {
+      for (const exercise of step.workout.exercises) {
+        const found = take((e) => e.exerciseExternalId === exercise.externalId && (e.sets?.length ?? 0) > 0);
+        const sets = toLoggedSets(found, exercise);
+        if (sets.length > 0) log.sets[exercise.id] = sets;
+      }
     } else {
       const first = step.workout.exercises[0];
       const found = first ? take((e) => e.exerciseExternalId === first.externalId && e.wodResult !== undefined) : undefined;
