@@ -1838,6 +1838,7 @@
       "recordRoundsAndReps": "Time recorded, or rounds and reps at the cap",
       "recordNone": "Nothing to record",
       "timesUp": "Time's up",
+      "finishedEarly": "Done",
       "howFar": "How far did you get?",
       "roundsLabel": "rounds",
       "extraReps": "extra reps",

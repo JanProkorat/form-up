@@ -116,7 +116,16 @@ export function TimedStep({ workout, paused, saving, onFinish }: TimedStepProps)
     setRepsByRound((current) => current.map((value, at) => (at === index ? Math.max(0, reps) : value)));
 
   if (showScore) {
-    return <ScoreStep capSeconds={capHit && cap !== undefined ? cap : elapsed} initialRounds={0} saving={saving} onSave={onFinish} />;
+    return (
+      <ScoreStep
+        capSeconds={capHit && cap !== undefined ? cap : elapsed}
+        initialRounds={0}
+        saving={saving}
+        reason={capHit ? 'cap' : 'finished'}
+        timeScored={capHit && (scoring ?? WorkoutScoring.Time) === WorkoutScoring.Time}
+        onSave={onFinish}
+      />
+    );
   }
 
   return (
