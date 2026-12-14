@@ -11,7 +11,8 @@ import type { Theme } from '@/theme';
 
 import { FooterBar } from './FooterBar';
 import { Num } from './Num';
-import { STEP_SIZE } from './live';
+import { ScoreStep } from './ScoreStep';
+import { STEP_SIZE, scoresAtCap, scoresOnFinish } from './live';
 import { exerciseTarget, formatClock } from './model';
 import type { PlannedWorkout } from './model';
 import { useClock } from './useClock';
@@ -75,9 +76,22 @@ export function TimedStep({ workout, paused, saving, onFinish }: TimedStepProps)
   const theme = useTheme();
   const { t } = useTranslation();
   const styles = makeStyles(theme);
-  const elapsed = useClock(!paused);
+  const [running, setRunning] = useState(true);
+  const elapsed = useClock(!paused && running);
   const [rounds, setRounds] = useState(0);
+  const [scoreOpen, setScoreOpen] = useState(false);
   const scoring = workout.config?.scoring ?? undefined;
+  const cap = workout.config?.timeCapSeconds ?? undefined;
+  // For time with a cap: reaching it opens the score board (rounds + extra reps) instead of a bare time.
+  const capHit =
+    workout.format === WorkoutFormat.ForTime &&
+    scoring !== WorkoutScoring.None &&
+    scoring !== WorkoutScoring.RepsPerRound &&
+    cap !== undefined &&
+    elapsed >= cap &&
+    scoresAtCap(workout, scoring);
+  const showScore = scoreOpen || capHit;
+  if (running === showScore) setRunning(!showScore);
   const roundCount = Math.max(1, workout.config?.totalRounds ?? 1);
   // Reps per round entry has no board; it is built from the same steppers as the rounds counter.
   const [repsByRound, setRepsByRound] = useState<number[]>(() => Array.from({ length: roundCount }, () => 0));
@@ -90,6 +104,7 @@ export function TimedStep({ workout, paused, saving, onFinish }: TimedStepProps)
 
   const finish = () => {
     if (scoring === WorkoutScoring.None) onFinish({});
+    else if (scoresOnFinish(workout)) setScoreOpen(true);
     else if (scoring === WorkoutScoring.Time) onFinish({ totalTimeSeconds: elapsed });
     else if (perRound) onFinish({ roundsCompleted: repsByRound.filter((reps) => reps > 0).length, repsByRound });
     else if (workout.format === WorkoutFormat.ForTime) onFinish({ totalTimeSeconds: elapsed });
@@ -99,6 +114,10 @@ export function TimedStep({ workout, paused, saving, onFinish }: TimedStepProps)
 
   const setReps = (index: number, reps: number) =>
     setRepsByRound((current) => current.map((value, at) => (at === index ? Math.max(0, reps) : value)));
+
+  if (showScore) {
+    return <ScoreStep capSeconds={capHit && cap !== undefined ? cap : elapsed} initialRounds={0} saving={saving} onSave={onFinish} />;
+  }
 
   return (
     <>
