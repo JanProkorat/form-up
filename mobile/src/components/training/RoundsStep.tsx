@@ -14,7 +14,7 @@ import { FooterBar } from './FooterBar';
 import { Num } from './Num';
 import { ExerciseRows, RoundRest } from './RoundRest';
 import { ScoreStep } from './ScoreStep';
-import { roundsOf } from './live';
+import { roundsOf, scoresAtCap } from './live';
 import type { LiveStep } from './live';
 import { formatClock } from './model';
 import { useClock } from './useClock';
@@ -54,7 +54,8 @@ export function RoundsStep({ step, paused, saving, doneRounds, onLogRound, onFin
   const elapsed = useClock(!paused && running);
   const capHit = cap !== undefined && elapsed >= cap && scoring !== WorkoutScoring.Sets;
   // Reaching the cap with rounds-and-reps scoring opens the score board, whatever the circuit was showing.
-  const phase: RoundsPhase = capHit && scoring === WorkoutScoring.RoundsAndReps && storedPhase !== 'retry' ? 'score' : storedPhase;
+  const capScores = scoresAtCap(workout, scoring);
+  const phase: RoundsPhase = capHit && capScores && storedPhase !== 'retry' ? 'score' : storedPhase;
   const clockRuns = phase === 'round' || phase === 'rest';
   if (running !== clockRuns) setRunning(clockRuns);
 
@@ -69,7 +70,7 @@ export function RoundsStep({ step, paused, saving, doneRounds, onLogRound, onFin
 
   // The cap ends the workout; what is recorded depends on the scoring. Sets circuits ignore it.
   useEffect(() => {
-    if (cap === undefined || !capHit || settled.current || scoring === WorkoutScoring.RoundsAndReps) return;
+    if (cap === undefined || !capHit || settled.current || capScores) return;
     settled.current = true;
     void saveResult(scoring === WorkoutScoring.Time ? { totalTimeSeconds: cap, roundsCompleted: done } : {}, 'round');
     // Runs once, when the cap is hit; `saveResult` and `done` are read at that moment.

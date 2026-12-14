@@ -29,6 +29,19 @@ export function circuitScoring(workout: PlannedWorkout): WorkoutScoring {
   return scoring === WorkoutScoring.Sets && workout.exercises.length === 0 ? WorkoutScoring.None : scoring;
 }
 
+/**
+ * True when reaching the time cap opens the score board (rounds + extra reps): rounds-and-reps scoring, or a
+ * For time workout scored by time (a null scoring is the old default, Time). Sets and None ignore the cap.
+ */
+export function scoresAtCap(workout: PlannedWorkout, scoring: WorkoutScoring | undefined): boolean {
+  if (scoring === WorkoutScoring.RoundsAndReps) return true;
+  return workout.format === WorkoutFormat.ForTime && (scoring ?? WorkoutScoring.Time) === WorkoutScoring.Time;
+}
+
+/** True when a For time workout scored by rounds + reps asks for the score on Finish, not a bare time. */
+export const scoresOnFinish = (workout: PlannedWorkout): boolean =>
+  workout.format === WorkoutFormat.ForTime && workout.config?.scoring === WorkoutScoring.RoundsAndReps;
+
 type RoundsStep = Extract<LiveStep, { kind: 'rounds' }>;
 
 const isSetsCircuit = (step: RoundsStep): boolean => step.scoring === WorkoutScoring.Sets;
