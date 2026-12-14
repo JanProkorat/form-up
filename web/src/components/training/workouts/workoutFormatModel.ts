@@ -378,15 +378,26 @@ export function buildCreateRequest(values: WorkoutFormValues): CreateWorkoutTemp
   };
 }
 
-/** "4 exercises · 14 sets". The sets part is left out when the workout plans none (the interval formats). */
+/**
+ * "4 exercises · 14 sets" for Sets & reps; the round formats name their rounds instead ("5 exercises · 3 rounds"),
+ * since they plan one target per step and the server's set sum is not a number of sets. AMRAP has no fixed rounds.
+ */
 export function workoutMeta(workout: WorkoutTemplateListItem, t: TFunction): string {
   const exercises = t('workoutsPage.meta.exercises', { count: workout.exerciseCount ?? 0 });
   const format = workout.format ?? WorkoutFormat.Standard;
-  const rounds = roundsCount(format, { rounds: String(workout.formatConfig?.totalRounds ?? '') });
-  // A circuit plans one set per exercise per round, so the server's once-over sum is multiplied by the rounds,
-  // the same rule as the editor's Info tab (`summarize`).
-  const sets = (workout.totalSetCount ?? 0) * (isCircuit(format, { rounds: String(rounds) }) ? rounds : 1);
-  return sets > 0 ? `${exercises} · ${t('workoutsPage.meta.sets', { count: sets })}` : exercises;
+  const storedRounds = workout.formatConfig?.totalRounds ?? 0;
+
+  if (format === WorkoutFormat.Standard) {
+    const rounds = roundsCount(format, { rounds: String(storedRounds || '') });
+    // A circuit plans one set per exercise per round, so the server's once-over sum is multiplied by the rounds,
+    // the same rule as the editor's Info tab (`summarize`).
+    const sets = (workout.totalSetCount ?? 0) * (isCircuit(format, { rounds: String(rounds) }) ? rounds : 1);
+    return sets > 0 ? `${exercises} · ${t('workoutsPage.meta.sets', { count: sets })}` : exercises;
+  }
+  const rounds = format === WorkoutFormat.AMRAP ? 0 : storedRounds;
+  // A one-round For time workout runs its steps once: the round count says nothing there.
+  const showsRounds = format === WorkoutFormat.ForTime ? rounds >= 2 : rounds >= 1;
+  return showsRounds ? `${exercises} · ${t('workoutsPage.meta.rounds', { count: rounds })}` : exercises;
 }
 
 export function minutes(seconds: number): number {
