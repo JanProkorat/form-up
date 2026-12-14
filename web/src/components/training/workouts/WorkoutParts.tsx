@@ -82,7 +82,7 @@ export function LibraryBadge({
   const Icon = isPublic ? Globe : Lock;
   const label = isPublic ? t('library.badge.publicLibrary') : t('library.badge.myLibrary');
   return (
-    <span className={className} title={iconOnly ? label : undefined}>
+    <span className={cn('whitespace-nowrap', className)} title={iconOnly ? label : undefined}>
       <Icon className="size-3.5" aria-hidden="true" />
       {iconOnly ? <span className="sr-only">{label}</span> : label}
     </span>

@@ -1927,7 +1927,7 @@
       "system": "System",
       "mine": "Meine",
       "shared": "Geteilt",
-      "myLibrary": "Meine Bibliothek",
+      "myLibrary": "Eigene",
       "publicLibrary": "Öffentlich",
       "hidden": "Ausgeblendet"
     },
@@ -5497,7 +5497,18 @@
         "loadError": "Die Übungen konnten nicht geladen werden.",
         "empty": "Keine Übungen gefunden.",
         "add": "{{name}} hinzufügen",
-        "drag": "{{name}} auf die Liste ziehen"
+        "drag": "{{name}} auf die Liste ziehen",
+        "info": {
+          "open": "Details zu {{name}} anzeigen",
+          "loading": "Übung wird geladen…",
+          "loadError": "Die Schritte der Übung konnten nicht geladen werden.",
+          "retry": "Erneut versuchen",
+          "steps": "Schritte",
+          "video": "Video ansehen",
+          "mainMuscles": "Hauptmuskeln",
+          "alsoWorked": "Ebenfalls beansprucht",
+          "equipment": "Ausrüstung"
+        }
       },
       "validation": {
         "nameRequired": "Geben Sie einen Namen für das Workout ein.",
