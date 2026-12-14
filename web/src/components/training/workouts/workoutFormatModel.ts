@@ -381,7 +381,11 @@ export function buildCreateRequest(values: WorkoutFormValues): CreateWorkoutTemp
 /** "4 exercises · 14 sets". The sets part is left out when the workout plans none (the interval formats). */
 export function workoutMeta(workout: WorkoutTemplateListItem, t: TFunction): string {
   const exercises = t('workoutsPage.meta.exercises', { count: workout.exerciseCount ?? 0 });
-  const sets = workout.totalSetCount ?? 0;
+  const format = workout.format ?? WorkoutFormat.Standard;
+  const rounds = roundsCount(format, { rounds: String(workout.formatConfig?.totalRounds ?? '') });
+  // A circuit plans one set per exercise per round, so the server's once-over sum is multiplied by the rounds,
+  // the same rule as the editor's Info tab (`summarize`).
+  const sets = (workout.totalSetCount ?? 0) * (isCircuit(format, { rounds: String(rounds) }) ? rounds : 1);
   return sets > 0 ? `${exercises} · ${t('workoutsPage.meta.sets', { count: sets })}` : exercises;
 }
 
