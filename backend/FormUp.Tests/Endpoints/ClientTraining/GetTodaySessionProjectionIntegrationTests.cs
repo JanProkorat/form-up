@@ -1239,6 +1239,150 @@ public class GetTodaySessionProjectionIntegrationTests(FitnessApiFactory factory
             "attribution is genuinely impossible (the logged workoutId matches no real nested workout), so the session-wide catalog fan-out fires for both placements");
     }
 
+    /// <summary>
+    /// A 3-round Standard circuit logs one set per round (set number = round) against one planned
+    /// set. Round 1 alone must not report the exercise done on Today; all 3 rounds must.
+    /// </summary>
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public async Task GetTodaySession_ThreeRoundCircuit_DoneOnlyWhenEveryRoundLogged(int roundsLogged, bool expectedDone)
+    {
+        var httpClient = factory.CreateClient();
+        var email = UniqueEmail();
+        await TestHelpers.RegisterAsync(httpClient, email, "TestPass1!", "Circuit", "Today", "Client");
+        var (accessToken, _) = await TestHelpers.LoginAsync(httpClient, email, "TestPass1!");
+
+        Guid clientUserId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var user = await db.Users.FirstAsync(u => u.Email == email, TestContext.Current.CancellationToken);
+            clientUserId = user.Id;
+        }
+
+        var startDate = StartOfCurrentWeek();
+        var catalogExerciseId = Guid.NewGuid();
+        var instanceId = Guid.NewGuid();
+        var sessionId = Guid.NewGuid();
+        var workoutId = Guid.NewGuid();
+
+        var plan = new TrainingPlan
+        {
+            ExternalId = Guid.NewGuid(),
+            ClientId = clientUserId,
+            TrainerId = Guid.NewGuid(),
+            Name = "Circuit Today Plan",
+            Status = TrainingPlanStatus.Active,
+            StartDate = startDate,
+            Version = 1,
+            DateCreated = startDate,
+            Weeks =
+            [
+                new TrainingWeek
+                {
+                    WeekNumber = 1,
+                    Status = WeekStatus.Published,
+                    DatePublished = startDate,
+                    Days = TrainingPlanTestHelpers.MaterializeDays((TodayDow(), new TrainingSession
+                    {
+                        SessionId = sessionId,
+                        Name = "Circuit Session",
+                        Order = 1,
+                        Workouts =
+                        [
+                            new TrainingWorkout
+                            {
+                                WorkoutId = workoutId,
+                                Order = 1,
+                                Name = "Circuit",
+                                Format = WorkoutFormat.Standard,
+                                FormatConfig = new WodConfig { TotalRounds = 3, Scoring = WorkoutScoring.Sets },
+                                Exercises =
+                                [
+                                    new SessionExercise
+                                    {
+                                        ExerciseId = instanceId,
+                                        ExerciseExternalId = catalogExerciseId,
+                                        ExerciseName = "Burpee",
+                                        Order = 1,
+                                        Sets = [new ExerciseSet { SetNumber = 1, Type = SetType.Normal, Reps = 10 }]
+                                    }
+                                ]
+                            }
+                        ]
+                    }))
+                }
+            ]
+        };
+
+        var startedAt = DateTime.UtcNow.AddMinutes(-10);
+        var execution = new SessionExecution
+        {
+            ExternalId = Guid.NewGuid(),
+            ClientId = clientUserId,
+            PlanId = plan.ExternalId,
+            SessionId = sessionId,
+            Date = SessionExecution.ToCompletionDateUtc(DateTime.UtcNow),
+            Status = SessionExecutionStatus.Partial,
+            CompletedExerciseInstanceIds = [],
+            DateCreated = startedAt,
+            Version = 1,
+            Performance = new SessionExecutionPerformance
+            {
+                StartedAt = startedAt,
+                Workouts =
+                [
+                    new LoggedWorkout
+                    {
+                        WorkoutId = workoutId,
+                        Order = 1,
+                        Name = "Circuit",
+                        Exercises =
+                        [
+                            new WorkoutExercise
+                            {
+                                ExerciseExternalId = catalogExerciseId,
+                                ExerciseName = "Burpee",
+                                Sets = Enumerable.Range(1, roundsLogged)
+                                    .Select(round => new WorkoutSet { SetNumber = round, Reps = 10, CompletedAt = startedAt.AddMinutes(round) })
+                                    .ToList()
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+            await mongo.TrainingPlans.InsertOneAsync(plan, cancellationToken: TestContext.Current.CancellationToken);
+            await mongo.SessionExecutions.InsertOneAsync(execution, cancellationToken: TestContext.Current.CancellationToken);
+        }
+
+        TestHelpers.SetBearerToken(httpClient, accessToken);
+        var response = await httpClient.GetAsync("/client/training/plan/today", TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var jsonOptions = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+            Converters = { new JsonStringEnumConverter() }
+        };
+        var rawBody = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var body = JsonSerializer.Deserialize<TodaySessionResponseDto>(rawBody, jsonOptions);
+
+        body.Should().NotBeNull($"raw response was: {rawBody}");
+
+        var doneCatalogIds = body!.CompletedExerciseIdsBySession.GetValueOrDefault(sessionId) ?? [];
+        var doneInstanceIds = body.CompletedExerciseInstanceIdsBySession.GetValueOrDefault(sessionId) ?? [];
+
+        doneCatalogIds.Contains(catalogExerciseId).Should().Be(expectedDone, $"raw: {rawBody}");
+        doneInstanceIds.Contains(instanceId).Should().Be(expectedDone, $"raw: {rawBody}");
+    }
+
     // ── Local response DTOs (per slice rules — not shared across features) ────────
 
     private record TodaySessionResponseDto(

@@ -415,7 +415,11 @@ public class GetTodaySessionEndpoint(
                             ? performanceSession.ResolveMatchedPlacements(workoutKey, ex.ExerciseExternalId)
                             : [];
 
-                        if (ex.Sets.All(s => s.CompletedAt is not null))
+                        // A circuit also needs a logged set per round (same rule as
+                        // ResolveCompletedInstanceIds); 0 for non-circuit placements.
+                        if (ex.Sets.All(s => s.CompletedAt is not null)
+                            && (performanceSession is null
+                                || matchedInstances.All(placement => ex.Sets.Count >= performanceSession.RequiredLoggedSets(placement))))
                         {
                             set.Add(ex.ExerciseExternalId);
 

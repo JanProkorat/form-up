@@ -403,7 +403,17 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
             // which meant a set-less checkbox-completed exercise could never report complete).
             var instanceCompleted = completedInstanceIdsBySession.TryGetValue(sessionId, out var completedInstanceIds)
                 && completedInstanceIds.Contains(ex.ExerciseId);
-            var isCompleted = instanceCompleted || (setDtos.Count > 0 && setDtos.All(s => s.CompletedAt is not null));
+            // A circuit logs one set per round against the same planned set, so planned-set
+            // coverage alone is met after round 1: also require planned sets x rounds logged
+            // (same rule as ResolveCompletedInstanceIds; 0 for non-circuit placements).
+            var requiredLoggedSets = sessionLookup.TryGetValue(sessionId, out var planSession)
+                ? planSession.RequiredLoggedSets(ex)
+                : 0;
+            var loggedCompleteSets = requiredLoggedSets > 0
+                ? completedSets.Keys.Count(k => k.sessionId == sessionId && k.workoutId == workoutId && k.exerciseId == ex.ExerciseExternalId)
+                : 0;
+            var isCompleted = instanceCompleted
+                || (setDtos.Count > 0 && setDtos.All(s => s.CompletedAt is not null) && loggedCompleteSets >= requiredLoggedSets);
             var hasModifications = setDtos.Any(s => s.IsModified);
 
             return new ExerciseDto
