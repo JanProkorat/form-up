@@ -279,4 +279,112 @@ public class SessionExecutionExtensionsTests
 
         session.ResolveLoggedWorkoutKey(Guid.NewGuid()).Should().BeNull();
     }
+
+    private static (TrainingSession Session, Guid WorkoutId, Guid InstanceId, Guid CatalogId) BuildCircuit(
+        WorkoutFormat? format, int? totalRounds)
+    {
+        var workoutId = Guid.NewGuid();
+        var instanceId = Guid.NewGuid();
+        var catalogId = Guid.NewGuid();
+
+        var session = new TrainingSession
+        {
+            SessionId = Guid.NewGuid(),
+            Name = "Circuit",
+            Order = 1,
+            Workouts =
+            [
+                new TrainingWorkout
+                {
+                    WorkoutId = workoutId,
+                    Order = 0,
+                    Name = "Circuit",
+                    Format = format,
+                    FormatConfig = new WodConfig { TotalRounds = totalRounds, Scoring = WorkoutScoring.Sets },
+                    Exercises =
+                    [
+                        new SessionExercise
+                        {
+                            ExerciseId = instanceId,
+                            ExerciseExternalId = catalogId,
+                            ExerciseName = "Burpee",
+                            Order = 1,
+                            Sets = [new ExerciseSet { SetNumber = 1, Type = SetType.Normal, Reps = 10 }]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        return (session, workoutId, instanceId, catalogId);
+    }
+
+    private static SessionExecution LogRounds(Guid workoutId, Guid catalogId, int completedSets)
+    {
+        var sets = Enumerable.Range(1, completedSets)
+            .Select(n => new WorkoutSet { SetNumber = n, Reps = 10, CompletedAt = DateTime.UtcNow })
+            .ToList();
+
+        return new SessionExecution
+        {
+            ExternalId = Guid.NewGuid(),
+            ClientId = Guid.NewGuid(),
+            SessionId = Guid.NewGuid(),
+            Date = DateTime.UtcNow.Date,
+            Status = SessionExecutionStatus.Partial,
+            CompletedExerciseInstanceIds = [],
+            DateCreated = DateTime.UtcNow,
+            Version = 1,
+            Performance = new SessionExecutionPerformance
+            {
+                StartedAt = DateTime.UtcNow.AddMinutes(-10),
+                Workouts =
+                [
+                    new LoggedWorkout
+                    {
+                        WorkoutId = workoutId,
+                        Order = 0,
+                        Name = "Circuit",
+                        Exercises =
+                        [
+                            new WorkoutExercise
+                            {
+                                ExerciseExternalId = catalogId,
+                                ExerciseName = "Burpee",
+                                Sets = sets
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public void ResolveCompletedInstanceIds_StandardCircuitThreeRounds_CompleteOnlyWhenAllRoundsLogged(
+        int loggedRounds, bool expectedComplete)
+    {
+        var (session, workoutId, instanceId, catalogId) = BuildCircuit(WorkoutFormat.Standard, totalRounds: 3);
+        var execution = LogRounds(workoutId, catalogId, loggedRounds);
+
+        execution.ResolveCompletedInstanceIds(session).Contains(instanceId).Should().Be(expectedComplete);
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(WorkoutFormat.Standard, null)]
+    [InlineData(WorkoutFormat.Standard, 1)]
+    [InlineData(WorkoutFormat.EMOM, 8)]
+    [InlineData(WorkoutFormat.Tabata, 8)]
+    public void ResolveCompletedInstanceIds_NonCircuitWorkout_CompleteAfterOneLoggedSet(
+        WorkoutFormat? format, int? totalRounds)
+    {
+        var (session, workoutId, instanceId, catalogId) = BuildCircuit(format, totalRounds);
+        var execution = LogRounds(workoutId, catalogId, completedSets: 1);
+
+        execution.ResolveCompletedInstanceIds(session).Should().Contain(instanceId);
+    }
 }
