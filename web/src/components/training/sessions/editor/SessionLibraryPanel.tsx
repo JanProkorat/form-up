@@ -6,12 +6,14 @@ import { FoodSortDirection } from '@/api/food-types';
 import { WorkoutOwnerTab, type WorkoutTemplateListItem } from '@/api/generated';
 import LibraryLoadMoreSentinel from '@/components/library/LibraryLoadMoreSentinel';
 import { WORKOUT_DRAG } from '@/components/training/sessions/editor/session-editor-drag';
+import WorkoutInfoPopover from '@/components/training/sessions/editor/WorkoutInfoPopover';
 import ExerciseLibraryPanel from '@/components/training/workouts/editor/ExerciseLibraryPanel';
 import { LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
 import type { ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
 import { formatSummary } from '@/components/training/workouts/workoutFormatModel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Popover, PopoverAnchor } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useExercises } from '@/hooks/useExercisesQueries';
@@ -29,9 +31,11 @@ interface RowProps {
   onAdd: (workoutId: string) => void;
 }
 
-/** One library workout: the row drags into the block list, "+" adds it at the end. */
+/** One library workout: the row drags into the block list, a click opens its info popover, "+" adds it at the end. */
 export function WorkoutRow({ workout, adding, onAdd }: RowProps) {
   const { t } = useTranslation();
+  const [infoOpen, setInfoOpen] = useState(false);
+  const infoButtonRef = useRef<HTMLButtonElement>(null);
   const name = workout.name ?? '';
   const id = workout.templateId ?? '';
   const { ref, handleRef, isDragging } = useDraggable({
@@ -43,36 +47,71 @@ export function WorkoutRow({ workout, adding, onAdd }: RowProps) {
   const subline = [formatSummary(workout, t), t('sessionsPage.editor.library.exercisesShort', { count: workout.exerciseCount ?? 0 })].join(' · ');
 
   return (
-    <li
-      ref={ref}
-      data-testid="library-workout"
-      className={cn('flex items-center gap-2 rounded-xl border border-line bg-card p-2 shadow-panel', isDragging && 'opacity-50')}
-    >
-      <div
-        ref={handleRef}
-        aria-label={t('sessionsPage.editor.library.drag', { name })}
-        className="flex min-w-0 flex-1 cursor-grab items-center gap-2 active:cursor-grabbing"
-      >
-        <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-copy font-semibold text-ink">{name}</span>
-          <span className="truncate text-meta text-muted-foreground">{subline}</span>
-        </span>
-      </div>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        data-no-drag
-        disabled={adding}
-        className="shrink-0 rounded-full"
-        aria-label={t('sessionsPage.editor.library.add', { name })}
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={() => onAdd(id)}
-      >
-        {adding ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}
-      </Button>
-    </li>
+    <Popover open={infoOpen} onOpenChange={setInfoOpen} modal={false}>
+      <PopoverAnchor asChild>
+        <li
+          ref={ref}
+          data-testid="library-workout"
+          aria-label={t('sessionsPage.editor.library.drag', { name })}
+          className={cn(
+            'flex items-center gap-2 rounded-xl border border-line bg-card p-2 shadow-panel',
+            isDragging && 'opacity-50',
+            infoOpen && 'border-ink',
+          )}
+        >
+          {/* The info button is also the drag handle: a click opens the popover, a press-and-move drags. "+" stays outside it. */}
+          <button
+            ref={(element) => {
+              infoButtonRef.current = element;
+              handleRef(element);
+            }}
+            type="button"
+            aria-label={t('sessionsPage.editor.library.info.open', { name })}
+            aria-expanded={infoOpen}
+            onClick={() => setInfoOpen((open) => !open)}
+            className="flex min-w-0 flex-1 cursor-grab items-center gap-2 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
+          >
+            <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-copy font-semibold text-ink">{name}</span>
+              <span className="truncate text-meta text-muted-foreground">{subline}</span>
+            </span>
+          </button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            data-no-drag
+            disabled={adding}
+            className="shrink-0 rounded-full"
+            aria-label={t('sessionsPage.editor.library.add', { name })}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              onAdd(id);
+            }}
+          >
+            {adding ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}
+          </Button>
+        </li>
+      </PopoverAnchor>
+      {infoOpen && (
+        <WorkoutInfoPopover
+          workout={workout}
+          onClose={() => setInfoOpen(false)}
+          onInteractOutside={(event) => {
+            // A press on this row's own button is handled by its click (it toggles); don't dismiss first and reopen.
+            if (event.target instanceof Node && infoButtonRef.current?.contains(event.target)) {
+              event.preventDefault();
+            }
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            infoButtonRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
+    </Popover>
   );
 }
 

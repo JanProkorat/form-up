@@ -5055,7 +5055,18 @@
         "emptyWorkouts": "No workouts found.",
         "add": "Add {{name}}",
         "drag": "Drag {{name}}",
-        "exercisesShort": "{{count}} ex"
+        "exercisesShort": "{{count}} ex",
+        "info": {
+          "open": "Show details of {{name}}",
+          "owner": "By {{name}}",
+          "loading": "Loading the workout…",
+          "loadError": "Couldn't load the workout's exercises.",
+          "retry": "Try again",
+          "bodyParts": "Body parts",
+          "equipment": "Equipment",
+          "notes": "Notes",
+          "exercises": "Exercises"
+        }
       },
       "blocks": {
         "label": "Block {{letter}}: {{name}}",

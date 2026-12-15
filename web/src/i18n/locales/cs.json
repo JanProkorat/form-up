@@ -5235,7 +5235,18 @@
         "emptyWorkouts": "Žádné workouty.",
         "add": "Přidat {{name}}",
         "drag": "Přetáhnout {{name}}",
-        "exercisesShort": "{{count}} cv."
+        "exercisesShort": "{{count}} cv.",
+        "info": {
+          "open": "Zobrazit podrobnosti workoutu {{name}}",
+          "owner": "Autor: {{name}}",
+          "loading": "Načítání workoutu…",
+          "loadError": "Cviky workoutu se nepodařilo načíst.",
+          "retry": "Zkusit znovu",
+          "bodyParts": "Partie",
+          "equipment": "Vybavení",
+          "notes": "Poznámky",
+          "exercises": "Cviky"
+        }
       },
       "blocks": {
         "label": "Blok {{letter}}: {{name}}",
