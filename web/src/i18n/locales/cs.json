@@ -3737,7 +3737,7 @@
         "title": "{{name}} · {{minutes, number}} min",
         "close": "Zavřít",
         "blocks": "Bloky",
-        "drop": "Přetáhněte sem další tréninky nebo cviky, nebo stiskněte + v knihovně",
+        "drop": "Přetáhněte sem další workouty nebo cviky, nebo stiskněte + v knihovně",
         "blockCount_one": "{{count}} blok",
         "blockCount_few": "{{count}} bloky",
         "blockCount_many": "{{count}} bloku",

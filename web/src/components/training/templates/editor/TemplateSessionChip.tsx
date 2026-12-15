@@ -106,7 +106,7 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
           collisionPadding={{ top: 0, right: 16, bottom: 16, left: 16 }}
           sideOffset={8}
           data-testid="session-popover"
-          className="max-h-(--radix-popover-content-available-height) w-160 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border-line bg-card p-5"
+          className="max-h-(--radix-popover-content-available-height) w-145 max-w-(--radix-popover-content-available-width) overflow-y-auto rounded-2xl border-line bg-card p-5"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
             const target = event.target;
