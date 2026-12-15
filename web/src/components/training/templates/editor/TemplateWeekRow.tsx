@@ -140,7 +140,10 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
         isDragging && 'opacity-50',
       )}
     >
-      <div className="flex min-w-0 items-start gap-1 border-r border-line pr-2 pt-1" title={readOnly ? undefined : t('trainingTemplates.editor.weekOps.gridHint')}>
+      <div
+        // Dark muted is close to the line colour, so the divider needs more contrast on tinted weeks.
+        className={cn('flex min-w-0 items-start gap-1 border-r border-line pr-2 pt-1', tinted && 'dark:border-muted-foreground/30')}
+        title={readOnly ? undefined : t('trainingTemplates.editor.weekOps.gridHint')}>
         <div
           ref={handleRef}
           aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
