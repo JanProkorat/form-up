@@ -28,11 +28,13 @@ const PAGE_SIZE = 20;
 interface RowProps {
   workout: WorkoutTemplateListItem;
   adding: boolean;
+  /** "+" is off; the row still drags and opens its details. */
+  addDisabled?: boolean;
   onAdd: (workoutId: string) => void;
 }
 
 /** One library workout: the row drags into the block list, a click opens its info popover, "+" adds it at the end. */
-export function WorkoutRow({ workout, adding, onAdd }: RowProps) {
+export function WorkoutRow({ workout, adding, addDisabled = false, onAdd }: RowProps) {
   const { t } = useTranslation();
   const [infoOpen, setInfoOpen] = useState(false);
   const infoButtonRef = useRef<HTMLButtonElement>(null);
@@ -82,7 +84,7 @@ export function WorkoutRow({ workout, adding, onAdd }: RowProps) {
             variant="outline"
             size="icon"
             data-no-drag
-            disabled={adding}
+            disabled={adding || addDisabled}
             className="shrink-0 rounded-full"
             aria-label={t('sessionsPage.editor.library.add', { name })}
             onPointerDown={(event) => event.stopPropagation()}
