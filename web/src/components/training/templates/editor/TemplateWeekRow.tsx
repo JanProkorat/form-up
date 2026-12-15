@@ -141,8 +141,8 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
       )}
     >
       <div
-        // Dark muted is close to the line colour, so the divider needs more contrast on tinted weeks.
-        className={cn('flex min-w-0 items-start gap-1 border-r border-line pr-2 pt-1', tinted && 'dark:border-muted-foreground/30')}
+        // Dark muted is close to the line colour; raised-line equals line in light and is stronger in dark.
+        className={cn('flex min-w-0 items-start gap-1 border-r pr-2 pt-1', tinted ? 'border-raised-line' : 'border-line')}
         title={readOnly ? undefined : t('trainingTemplates.editor.weekOps.gridHint')}>
         <div
           ref={handleRef}
