@@ -94,6 +94,8 @@ internal sealed class SaveSessionTemplateFromPlanEndpoint(
             OwnerId = trainerId,
             Name = req.Name,
             Description = req.Description,
+            // Plan notes have no backend cap; an over-long copy would fail every later template save.
+            Notes = SessionTemplateRuleSet.NormalizeNotes(sourceSession.Notes, truncate: true),
             // TrainingSession carries no difficulty concept of its own — default to the enum's
             // CLR default (Beginner) rather than guess a value the source data doesn't have.
             // The trainer can edit it afterwards via UpdateSessionTemplate.

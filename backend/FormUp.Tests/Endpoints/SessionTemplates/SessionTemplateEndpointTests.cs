@@ -236,6 +236,44 @@ public class SessionTemplateEndpointTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UpdateSessionTemplate_ThenGet_KeepsTrimmedNote_AndWhitespaceClearsIt()
+    {
+        var ownerId = Guid.NewGuid();
+        var template = await InsertTemplateAsync(ownerId);
+
+        var updateEp = CreateEndpoint<UpdateSessionTemplateEndpoint>(
+            ownerId, _mongoContext, _guard, TimeProvider.System);
+        await updateEp.HandleAsync(new UpdateSessionTemplateRequest
+        {
+            TemplateId = template.ExternalId,
+            Name = template.Name,
+            Notes = "  Warm up first  ",
+            Workouts = template.Workouts,
+            Version = 1
+        }, TestContext.Current.CancellationToken);
+
+        updateEp.HttpContext.Response.StatusCode.Should().Be(200);
+
+        var getEp = CreateEndpoint<GetSessionTemplateEndpoint>(ownerId, _mongoContext);
+        await getEp.HandleAsync(new GetSessionTemplateRequest { TemplateId = template.ExternalId }, TestContext.Current.CancellationToken);
+        getEp.Response.Notes.Should().Be("Warm up first");
+
+        var clearEp = CreateEndpoint<UpdateSessionTemplateEndpoint>(
+            ownerId, _mongoContext, _guard, TimeProvider.System);
+        await clearEp.HandleAsync(new UpdateSessionTemplateRequest
+        {
+            TemplateId = template.ExternalId,
+            Name = template.Name,
+            Notes = "   ",
+            Workouts = template.Workouts,
+            Version = 2
+        }, TestContext.Current.CancellationToken);
+
+        clearEp.HttpContext.Response.StatusCode.Should().Be(200);
+        (await FindByExternalIdAsync(template.ExternalId))!.Notes.Should().BeNull();
+    }
+
+    [Fact]
     public async Task UpdateSessionTemplate_OwnerStaleVersion_Returns409()
     {
         var ownerId = Guid.NewGuid();

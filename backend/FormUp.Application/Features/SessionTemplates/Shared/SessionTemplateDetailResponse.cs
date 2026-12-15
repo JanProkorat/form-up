@@ -29,6 +29,11 @@ public class SessionTemplateDetailResponse
     public string? Description { get; set; }
 
     /// <summary>
+    /// Optional session-level note.
+    /// </summary>
+    public string? Notes { get; set; }
+
+    /// <summary>
     /// Difficulty level of the template.
     /// </summary>
     public ExerciseDifficulty Difficulty { get; set; }
@@ -137,6 +142,7 @@ public class SessionTemplateDetailResponse
             Name = template.Name,
             LocalizedNames = template.LocalizedNames,
             Description = template.Description,
+            Notes = template.Notes,
             Difficulty = template.Difficulty,
             EstimatedDurationMinutes = template.EstimatedDurationMinutes,
             ComputedDurationMinutes = SessionDurationEstimator.ComputedOrEstimate(template),

@@ -25,6 +25,11 @@ namespace FormUp.Application.Features.SessionTemplates.Shared;
 /// </summary>
 internal static class SessionTemplateRuleSet
 {
+    /// <summary>
+    /// Maximum length of the session note.
+    /// </summary>
+    public const int NotesMaxLength = 1000;
+
     private static readonly SessionExerciseAccessors<SessionExercise, ExerciseSet> ExerciseAccessors = new(
         ExerciseExternalId: e => e.ExerciseExternalId,
         ExerciseName: e => e.ExerciseName,
@@ -65,6 +70,7 @@ internal static class SessionTemplateRuleSet
         AbstractValidator<TRequest> validator,
         Expression<Func<TRequest, string>> name,
         Expression<Func<TRequest, string?>> description,
+        Expression<Func<TRequest, string?>> notes,
         Expression<Func<TRequest, ExerciseDifficulty>> difficulty,
         Expression<Func<TRequest, int?>> estimatedDurationMinutes,
         Expression<Func<TRequest, LibraryVisibility>> visibility,
@@ -87,6 +93,9 @@ internal static class SessionTemplateRuleSet
 
         validator.RuleFor(description)
             .MaximumLength(2000).WithErrorCode(ErrorCodes.OutOfRange);
+
+        validator.RuleFor(notes)
+            .MaximumLength(NotesMaxLength).WithErrorCode(ErrorCodes.OutOfRange);
 
         validator.RuleFor(difficulty)
             .IsInEnum().WithErrorCode(ErrorCodes.OutOfRange);
@@ -181,6 +190,22 @@ internal static class SessionTemplateRuleSet
         validator.RuleForEach(x => standaloneExercisesFunc(x))
             .ChildRules(exercise => TrainingContentRuleSet.ApplyExerciseChildRules(exercise, ExerciseAccessors))
             .OverridePropertyName("StandaloneExercises");
+    }
+
+    /// <summary>
+    /// Trims a session note; blank becomes null. With <paramref name="truncate"/> the result is cut
+    /// to <see cref="NotesMaxLength"/> (for notes copied from a plan, which have no backend cap).
+    /// </summary>
+    public static string? NormalizeNotes(string? notes, bool truncate = false)
+    {
+        var trimmed = notes?.Trim();
+
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            return null;
+        }
+
+        return truncate && trimmed.Length > NotesMaxLength ? trimmed[..NotesMaxLength] : trimmed;
     }
 
     /// <summary>

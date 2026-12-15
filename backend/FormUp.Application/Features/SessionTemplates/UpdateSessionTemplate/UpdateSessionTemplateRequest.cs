@@ -30,6 +30,11 @@ public class UpdateSessionTemplateRequest
     public string? Description { get; set; }
 
     /// <summary>
+    /// Updated session-level note, up to 1000 characters. Omitting it clears the note.
+    /// </summary>
+    public string? Notes { get; set; }
+
+    /// <summary>
     /// Updated difficulty level.
     /// </summary>
     public ExerciseDifficulty Difficulty { get; set; }

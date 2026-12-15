@@ -92,6 +92,7 @@ internal sealed class UpdateSessionTemplateEndpoint(
                 template.Name = req.Name;
                 template.LocalizedNames = req.LocalizedNames;
                 template.Description = req.Description;
+                template.Notes = SessionTemplateRuleSet.NormalizeNotes(req.Notes);
                 template.Difficulty = req.Difficulty;
                 template.EstimatedDurationMinutes = req.EstimatedDurationMinutes;
                 template.ComputedDurationMinutes = SessionDurationEstimator.EstimateMinutes(

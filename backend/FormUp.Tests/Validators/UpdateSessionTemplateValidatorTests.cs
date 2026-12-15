@@ -59,6 +59,26 @@ public class UpdateSessionTemplateValidatorTests
             .Contain(e => e.ErrorCode == ErrorCodes.WorkoutFormatFieldNotAllowed);
     }
 
+    [Theory]
+    [InlineData(1000, true)]
+    [InlineData(1001, false)]
+    public void Notes_Length_Boundary(int length, bool valid)
+    {
+        var req = ValidRequest();
+        req.Notes = new string('n', length);
+
+        var result = _validator.TestValidate(req);
+
+        if (valid)
+        {
+            result.IsValid.Should().BeTrue();
+        }
+        else
+        {
+            result.Errors.Should().ContainSingle(e => e.ErrorCode == ErrorCodes.OutOfRange);
+        }
+    }
+
     [Fact]
     public void Name_Empty_FailsWithRequiredCode()
     {

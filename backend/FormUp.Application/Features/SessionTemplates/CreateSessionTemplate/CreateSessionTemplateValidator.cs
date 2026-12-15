@@ -21,6 +21,7 @@ internal sealed class CreateSessionTemplateValidator : Validator<CreateSessionTe
             this,
             x => x.Name,
             x => x.Description,
+            x => x.Notes,
             x => x.Difficulty,
             x => x.EstimatedDurationMinutes,
             x => x.Visibility,

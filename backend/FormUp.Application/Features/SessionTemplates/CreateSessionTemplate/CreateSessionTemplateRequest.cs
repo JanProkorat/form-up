@@ -25,6 +25,11 @@ public class CreateSessionTemplateRequest
     public string? Description { get; set; }
 
     /// <summary>
+    /// Optional session-level note, up to 1000 characters.
+    /// </summary>
+    public string? Notes { get; set; }
+
+    /// <summary>
     /// Difficulty level of the template.
     /// </summary>
     public ExerciseDifficulty Difficulty { get; set; }

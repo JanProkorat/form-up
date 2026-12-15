@@ -75,6 +75,7 @@ internal sealed class CopySessionTemplateEndpoint(IMongoContext mongo, TimeProvi
             Name = source.Name,
             LocalizedNames = source.LocalizedNames,
             Description = source.Description,
+            Notes = source.Notes,
             Difficulty = source.Difficulty,
             EstimatedDurationMinutes = source.EstimatedDurationMinutes,
             ComputedDurationMinutes = SessionDurationEstimator.ComputedOrEstimate(source),

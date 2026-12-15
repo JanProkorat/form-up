@@ -54,6 +54,13 @@ public class SessionTemplate : ILibraryDocument
     public string? Description { get; set; }
 
     /// <summary>
+    /// Optional session-level note. Absent on documents written before it existed.
+    /// </summary>
+    [BsonElement("notes")]
+    [BsonIgnoreIfNull]
+    public string? Notes { get; set; }
+
+    /// <summary>
     /// Difficulty level of the template.
     /// </summary>
     [BsonElement("difficulty")]
