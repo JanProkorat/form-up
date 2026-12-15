@@ -6,6 +6,7 @@ import { useSessionBodyParts } from '@/components/training/sessions/editor/useSe
 import {
   MAX_DESCRIPTION_LENGTH,
   MAX_NAME_LENGTH,
+  MAX_NOTE_LENGTH,
   summarizeSession,
   type SessionDraft,
 } from '@/components/training/sessions/editor/sessionEditorModel';
@@ -77,6 +78,20 @@ export default function SessionInfoPanel({ draft, copies, autoMinutes, readOnly,
             disabled={readOnly}
             aria-invalid={invalid.has('description')}
             onChange={(event) => edit((current) => ({ ...current, description: event.target.value }), 'description')}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="session-editor-notes">{t('sessionsPage.editor.info.notes')}</Label>
+          <Textarea
+            id="session-editor-notes"
+            value={draft.notes}
+            rows={3}
+            maxLength={MAX_NOTE_LENGTH}
+            disabled={readOnly}
+            aria-invalid={invalid.has('notes')}
+            placeholder={t('trainingTemplates.editor.sessionView.notePlaceholder')}
+            onChange={(event) => edit((current) => ({ ...current, notes: event.target.value }), 'notes')}
           />
         </div>
 

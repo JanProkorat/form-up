@@ -53,7 +53,7 @@ public class SaveSessionTemplateFromPlanEndpointTests(FitnessApiFactory factory)
     }
 
     private async Task<(TrainingPlan Plan, TrainingSession Session)> InsertPlanWithSessionAsync(
-        Guid trainerId, Guid? standaloneExerciseId = null)
+        Guid trainerId, Guid? standaloneExerciseId = null, string? notes = null)
     {
         // The route authorizes on the caller's live link to the plan's client, not on authorship
         // alone, so the source plan needs a real linked client rather than a fabricated id.
@@ -65,6 +65,7 @@ public class SaveSessionTemplateFromPlanEndpointTests(FitnessApiFactory factory)
             SessionId = Guid.NewGuid(),
             Name = "Push Day",
             Order = 1,
+            Notes = notes,
             Workouts =
             [
                 new TrainingWorkout
@@ -153,6 +154,59 @@ public class SaveSessionTemplateFromPlanEndpointTests(FitnessApiFactory factory)
         persisted!.OwnerId.Should().Be(trainerId);
         persisted.Workouts.Should().HaveCount(1);
         persisted.StandaloneExercises.Should().HaveCount(1);
+    }
+
+    [Fact]
+    public async Task SaveSessionTemplateFromPlan_SessionWithNote_CopiesTrimmedNote()
+    {
+        var (client, trainerId) = await RegisterTrainerAsync();
+        var (plan, session) = await InsertPlanWithSessionAsync(trainerId, notes: "  Go heavy today  ");
+
+        var body = await SaveFromPlanAsync(client, plan, session);
+
+        body.Notes.Should().Be("Go heavy today");
+    }
+
+    [Fact]
+    public async Task SaveSessionTemplateFromPlan_NoteOver1000Chars_IsCutTo1000_AndStaysSaveable()
+    {
+        var (client, trainerId) = await RegisterTrainerAsync();
+        var (plan, session) = await InsertPlanWithSessionAsync(trainerId, notes: new string('n', 1500));
+
+        var body = await SaveFromPlanAsync(client, plan, session);
+
+        body.Notes.Should().HaveLength(1000);
+        new UpdateSessionTemplateValidator().TestValidate(new UpdateSessionTemplateRequest
+        {
+            TemplateId = body.TemplateId,
+            Name = body.Name,
+            Notes = body.Notes,
+            Workouts = body.Workouts,
+            StandaloneExercises = body.StandaloneExercises,
+            Version = body.Version
+        }).IsValid.Should().BeTrue();
+    }
+
+    private static async Task<SessionTemplateDetailResponse> SaveFromPlanAsync(
+        HttpClient client, TrainingPlan plan, TrainingSession session)
+    {
+        var response = await client.PostAsJsonAsync(
+            "/training/session-templates/from-plan",
+            new
+            {
+                PlanId = plan.ExternalId,
+                WeekNumber = 1,
+                DayOfWeek = 1,
+                SessionId = session.SessionId,
+                Name = "From Plan Notes",
+                Visibility = LibraryVisibility.Private
+            },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        return (await response.Content.ReadFromJsonAsync<SessionTemplateDetailResponse>(
+            JsonOptions, TestContext.Current.CancellationToken))!;
     }
 
     [Fact]

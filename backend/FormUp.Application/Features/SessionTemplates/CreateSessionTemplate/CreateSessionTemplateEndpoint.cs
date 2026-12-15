@@ -76,6 +76,7 @@ internal sealed class CreateSessionTemplateEndpoint(IMongoContext mongo, TimePro
             Name = req.Name,
             LocalizedNames = req.LocalizedNames,
             Description = req.Description,
+            Notes = SessionTemplateRuleSet.NormalizeNotes(req.Notes),
             Difficulty = req.Difficulty,
             EstimatedDurationMinutes = req.EstimatedDurationMinutes,
             ComputedDurationMinutes = SessionDurationEstimator.EstimateMinutes(

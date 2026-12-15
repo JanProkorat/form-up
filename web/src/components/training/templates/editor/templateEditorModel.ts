@@ -308,9 +308,11 @@ export function sessionFromLibrary(detail: SessionTemplateDetailResponse): Train
     }
   });
   const format = toWorkoutFormat(detail.format);
+  const notes = (detail.notes ?? '').trim();
   return {
     sessionId: newId(),
     name: (detail.name ?? '').slice(0, MAX_SESSION_NAME_LENGTH),
+    notes: notes === '' ? undefined : notes,
     order: 1,
     // A Standard session names its format only when it carries a config (rounds, rest between rounds, scoring).
     format: format && (format !== WorkoutFormat.Standard || detail.formatConfig) ? format : undefined,

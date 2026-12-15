@@ -33,6 +33,7 @@ import { FORMAT_CAPABILITIES, MEASURE_TARGET, fieldsFromConfig, scoringOf } from
 
 export const MAX_NAME_LENGTH = 200;
 export const MAX_DESCRIPTION_LENGTH = 2000;
+export const MAX_NOTE_LENGTH = 1000;
 export const MAX_UNDO_STEPS = 50;
 const DEFAULT_SET_SECONDS = 45;
 const DEFAULT_REST_SECONDS = 60;
@@ -66,6 +67,8 @@ export interface SessionBlock {
 export interface SessionDraft {
   name: string;
   description: string;
+  /** The coach's note on the whole session. */
+  notes: string;
   difficulty: ExerciseDifficulty;
   /** The coach's duration override in minutes as typed; empty means "worked out from the blocks". */
   estimatedMinutes: string;
@@ -210,6 +213,7 @@ export function draftFromDetail(detail: SessionTemplateDetailResponse): SessionD
   return {
     name: detail.name ?? '',
     description: detail.description ?? '',
+    notes: detail.notes ?? '',
     difficulty: toEnum(ExerciseDifficulty, detail.difficulty, ExerciseDifficulty.Beginner),
     estimatedMinutes: text(detail.estimatedDurationMinutes),
     visibility: detail.visibility ?? LibraryVisibility.Private,
@@ -449,6 +453,7 @@ export function validateSession(draft: SessionDraft): DraftIssue[] {
   if (name === '') issues.push({ path: 'name', messageKey: `${V}.nameRequired` });
   else if (name.length > MAX_NAME_LENGTH) issues.push({ path: 'name', messageKey: `${V}.nameTooLong` });
   if (draft.description.length > MAX_DESCRIPTION_LENGTH) issues.push({ path: 'description', messageKey: `${V}.descriptionTooLong` });
+  if (draft.notes.length > MAX_NOTE_LENGTH) issues.push({ path: 'notes', messageKey: `${V}.notesTooLong` });
   if (draft.estimatedMinutes.trim() !== '' && overrideMinutes(draft) === undefined) {
     issues.push({ path: 'estimatedMinutes', messageKey: `${V}.estimateInvalid` });
   }
@@ -531,10 +536,13 @@ export function buildUpdateRequest(draft: SessionDraft, version: number): Update
     }
   });
   const description = draft.description.trim();
+  // Always sent: the update replaces the whole document, so a missing note would clear it.
+  const sessionNote = draft.notes.trim();
   return {
     name: draft.name.trim(),
     localizedNames: draft.localizedNames,
     description: description === '' ? undefined : description,
+    notes: sessionNote === '' ? undefined : sessionNote,
     difficulty: draft.difficulty,
     // Cleared override: left out, which the server reads as "worked out from the blocks" (JSON has no undefined).
     estimatedDurationMinutes: overrideMinutes(draft),

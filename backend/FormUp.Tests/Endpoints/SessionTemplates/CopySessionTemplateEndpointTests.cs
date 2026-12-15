@@ -126,6 +126,34 @@ public class CopySessionTemplateEndpointTests(FitnessApiFactory factory)
     }
 
     [Fact]
+    public async Task CopySessionTemplate_SourceWithNote_CopyKeepsNote()
+    {
+        var (client, ownerId) = await RegisterTrainerAsync("owner");
+        var source = await InsertTemplateAsync(ownerId, LibraryVisibility.Private, "Noted Session");
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+            await mongo.SessionTemplates.UpdateOneAsync(
+                t => t.ExternalId == source.ExternalId,
+                Builders<SessionTemplate>.Update.Set(t => t.Notes, "Keep the tempo slow"),
+                cancellationToken: TestContext.Current.CancellationToken);
+        }
+
+        var response = await client.PostAsJsonAsync(
+            $"/training/session-templates/{source.ExternalId}/copy",
+            new { },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var body = await response.Content.ReadFromJsonAsync<SessionTemplateDetailResponse>(
+            JsonOptions, TestContext.Current.CancellationToken);
+        body!.Notes.Should().Be("Keep the tempo slow");
+        (await FindByExternalIdAsync(body.TemplateId))!.Notes.Should().Be("Keep the tempo slow");
+    }
+
+    [Fact]
     public async Task CopySessionTemplate_OwnPrivate_Succeeds()
     {
         var (client, ownerId) = await RegisterTrainerAsync("owner");

@@ -10,6 +10,7 @@ import {
   BLOCK_ACCEPTS,
 } from '@/components/training/sessions/editor/session-editor-drag';
 import {
+  MAX_NOTE_LENGTH,
   blockLetter,
   blockMinutes,
   blockView,
@@ -17,6 +18,7 @@ import {
   type SessionBlock,
   type SessionDraft,
 } from '@/components/training/sessions/editor/sessionEditorModel';
+import { ExerciseThumb } from '@/components/training/workouts/editor/ExerciseCell';
 import ExerciseRow from '@/components/training/workouts/editor/ExerciseRow';
 import { ROW_DRAG } from '@/components/training/workouts/editor/workout-editor-drag';
 import { patchExercise, type DraftExercise, type WorkoutDraft } from '@/components/training/workouts/editor/workoutEditorModel';
@@ -29,7 +31,7 @@ import { cn } from '@/lib/utils';
 
 type EditRows = (blockKey: string, update: (view: WorkoutDraft) => WorkoutDraft) => void;
 
-/** The target of a block row's first set: "10" reps, "45 s" or "200 m". */
+/** The target of a block row's first set with its unit: "10x" reps, "45 s" or "200 m". Empty when the set has no value. */
 function targetText(exercise: DraftExercise): string {
   const first = exercise.sets[0];
   if (!first) {
@@ -42,28 +44,33 @@ function targetText(exercise: DraftExercise): string {
   if (target === 'distanceMeters') {
     return first.distanceMeters ? `${first.distanceMeters} m` : '';
   }
-  return first.reps;
+  return first.reps ? `${first.reps}x` : '';
 }
 
-interface RowNoteProps {
-  exercise: DraftExercise;
+interface NoteLineProps {
+  /** What the note is on: the exercise or workout name, for the accessible names. */
+  name: string;
+  notes: string;
+  readOnly: boolean;
   onChange: (notes: string) => void;
 }
 
-/** The note of one block row: "+ Add note" when empty, the note as a chip otherwise, an input while editing. */
-function RowNote({ exercise, onChange }: RowNoteProps) {
+/**
+ * A note as the workout editor's exercise rows show it: "Add note" when empty, a chip once written, an input while
+ * editing. Read-only shows the chip only.
+ */
+function NoteLine({ name, notes, readOnly, onChange }: NoteLineProps) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
-  const name = exercise.exerciseName;
-  if (editing) {
+  if (editing && !readOnly) {
     return (
       <Input
         autoFocus
-        value={exercise.notes}
+        value={notes}
         aria-label={t('workoutsPage.editor.row.noteLabel', { name })}
         placeholder={t('workoutsPage.editor.row.notePlaceholder')}
-        maxLength={1000}
-        className="h-7 max-w-md text-body"
+        maxLength={MAX_NOTE_LENGTH}
+        className="h-7 text-body"
         onChange={(event) => onChange(event.target.value)}
         onBlur={() => setEditing(false)}
         onKeyDown={(event) => {
@@ -75,18 +82,22 @@ function RowNote({ exercise, onChange }: RowNoteProps) {
       />
     );
   }
-  if (exercise.notes.trim() !== '') {
+  if (notes.trim() !== '') {
     return (
       <button
         type="button"
+        disabled={readOnly}
         aria-label={t('workoutsPage.editor.row.editNote', { name })}
         onClick={() => setEditing(true)}
-        className="flex w-fit max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-left text-body text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex w-fit max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-left text-body text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default"
       >
         <StickyNote className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="truncate">{exercise.notes}</span>
+        <span className="truncate">{notes}</span>
       </button>
     );
+  }
+  if (readOnly) {
+    return null;
   }
   return (
     <button
@@ -95,7 +106,7 @@ function RowNote({ exercise, onChange }: RowNoteProps) {
       onClick={() => setEditing(true)}
       className="flex w-fit items-center gap-1.5 rounded-md text-meta font-semibold text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <Plus className="size-3" aria-hidden="true" />
+      <StickyNote className="size-3" aria-hidden="true" />
       {t('workoutsPage.editor.row.addNote')}
     </button>
   );
@@ -107,7 +118,7 @@ interface SummaryRowsProps {
   editRows: EditRows;
 }
 
-/** The block's rows as the board shows them: a short line per exercise, notes editable in place. */
+/** The block's rows as the board shows them: number, tile, name with its note, detail; notes editable in place. */
 function SummaryRows({ block, readOnly, editRows }: SummaryRowsProps) {
   const { t } = useTranslation();
   const standard = block.format === WorkoutFormat.Standard;
@@ -117,12 +128,10 @@ function SummaryRows({ block, readOnly, editRows }: SummaryRowsProps) {
       <ul className="flex flex-col">
         {block.exercises.map((exercise) => {
           const first = exercise.sets[0];
-          const lead = standard ? '' : targetText(exercise);
+          const lead = targetText(exercise);
           const detail = standard
             ? [
-                first
-                  ? `${exercise.sets.length} × ${MEASURE_TARGET[exercise.movementType] === 'reps' ? first.reps || '—' : targetText(exercise) || '—'}`
-                  : '',
+                first ? t('sessionsPage.editor.blocks.sets', { count: exercise.sets.length }) : '',
                 first?.weightKg ? `${first.weightKg} kg` : '',
                 first?.restSeconds ? t('sessionsPage.editor.blocks.rest', { seconds: first.restSeconds }) : '',
               ]
@@ -132,33 +141,21 @@ function SummaryRows({ block, readOnly, editRows }: SummaryRowsProps) {
               ? `${first.weightKg} kg`
               : '';
           return (
-            <li
-              key={exercise.key}
-              data-testid="block-row"
-              className="flex flex-wrap items-start gap-x-4 gap-y-1 border-t border-line py-2 first:border-t-0"
-            >
-              {!standard && (
-                <span className="w-9 shrink-0 text-copy font-bold" style={{ color }}>
-                  {lead}
-                </span>
-              )}
-              <div className="flex min-w-40 flex-1 flex-col gap-1">
-                <span className="text-copy font-semibold text-ink">{exercise.exerciseName}</span>
-                {readOnly ? (
-                  exercise.notes.trim() !== '' && (
-                    <span className="flex w-fit max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-body text-foreground">
-                      <StickyNote className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <span className="truncate">{exercise.notes}</span>
-                    </span>
-                  )
-                ) : (
-                  <RowNote
-                    exercise={exercise}
-                    onChange={(notes) => editRows(block.key, (view) => patchExercise(view, exercise.key, { notes }))}
-                  />
-                )}
+            <li key={exercise.key} data-testid="block-row" className="flex items-center gap-3 border-t border-line py-2 first:border-t-0">
+              <span data-testid="block-row-lead" className="w-14 shrink-0 text-copy font-bold whitespace-nowrap" style={{ color }}>
+                {lead}
+              </span>
+              <ExerciseThumb />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="truncate text-copy font-semibold text-ink">{exercise.exerciseName}</span>
+                <NoteLine
+                  name={exercise.exerciseName}
+                  notes={exercise.notes}
+                  readOnly={readOnly}
+                  onChange={(notes) => editRows(block.key, (view) => patchExercise(view, exercise.key, { notes }))}
+                />
               </div>
-              {detail && <span className="ml-auto text-copy text-foreground">{detail}</span>}
+              {detail && <span className="ml-auto shrink-0 text-copy text-foreground">{detail}</span>}
             </li>
           );
         })}
@@ -216,6 +213,7 @@ interface CardProps {
   invalid: ReadonlySet<string>;
   onToggleEdit: () => void;
   onRemove: () => void;
+  onNoteChange: (notes: string) => void;
   editRows: EditRows;
 }
 
@@ -227,6 +225,7 @@ function BlockCardBody({
   invalid,
   onToggleEdit,
   onRemove,
+  onNoteChange,
   editRows,
   sortable,
 }: CardProps & { sortable: SortableState | null }) {
@@ -311,7 +310,8 @@ function BlockCardBody({
           )}
         </div>
       </div>
-      <div className="pl-0 @min-[44rem]:pl-10">
+      <div className="flex flex-col gap-2 pl-0 @min-[44rem]:pl-10">
+        {block.kind === 'workout' && <NoteLine name={block.name} notes={block.notes} readOnly={readOnly} onChange={onNoteChange} />}
         {editing && !readOnly ? (
           <EditableRows block={block} invalid={invalid} editRows={editRows} />
         ) : (
@@ -379,6 +379,15 @@ export default function SessionBlocks({ draft, readOnly, invalid, editingKey, on
                 }
                 edit((current) => ({ ...current, blocks: current.blocks.filter((candidate) => candidate.key !== block.key) }));
               }}
+              onNoteChange={(notes) =>
+                edit(
+                  (current) => ({
+                    ...current,
+                    blocks: current.blocks.map((candidate) => (candidate.key === block.key ? { ...candidate, notes } : candidate)),
+                  }),
+                  `block-note:${block.key}`,
+                )
+              }
               editRows={editRows}
             />
           ))}

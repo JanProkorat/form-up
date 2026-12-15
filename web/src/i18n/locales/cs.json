@@ -5209,6 +5209,7 @@
       "info": {
         "name": "Název tréninku",
         "description": "Popis",
+        "notes": "Poznámka k tréninku",
         "level": "Úroveň",
         "estimated": "Odhadovaný čas",
         "auto": "Auto",
@@ -5259,6 +5260,10 @@
         "changed": "Upraveno pro tento trénink",
         "drop": "Sem přetáhněte workout nebo cvik",
         "rest": "pauza {{seconds}} s",
+        "sets_one": "{{count}} série",
+        "sets_few": "{{count}} série",
+        "sets_many": "{{count}} série",
+        "sets_other": "{{count}} sérií",
         "score": "Skóre: {{score}}"
       },
       "empty": {
@@ -5287,6 +5292,7 @@
         "nameRequired": "Zadejte název tréninku.",
         "nameTooLong": "Název může mít nejvýše 200 znaků.",
         "descriptionTooLong": "Popis může mít nejvýše 2000 znaků.",
+        "notesTooLong": "Poznámka k tréninku může mít nejvýše 1000 znaků.",
         "estimateInvalid": "Odhadovaný čas musí být celé číslo minut větší než nula."
       }
     },
