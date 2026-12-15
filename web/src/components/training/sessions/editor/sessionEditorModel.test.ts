@@ -246,6 +246,27 @@ describe('buildUpdateRequest', () => {
   });
 });
 
+describe('the session note', () => {
+  it('opens as the saved note, or empty when the session has none', () => {
+    expect(draftOf({ notes: 'Warm up first' }).notes).toBe('Warm up first');
+    expect(draftOf().notes).toBe('');
+  });
+
+  it('is sent trimmed on a save, and left out when blank so the replace clears it', () => {
+    const draft = draftOf({ notes: 'Warm up first' });
+    expect(buildUpdateRequest({ ...draft, notes: '  Keep it light \n' }, 1).notes).toBe('Keep it light');
+    expect(buildUpdateRequest(draft, 1).notes).toBe('Warm up first');
+    expect(buildUpdateRequest({ ...draft, notes: '   ' }, 1).notes).toBeUndefined();
+  });
+
+  it('is refused past 1000 characters', () => {
+    expect(validateSession({ ...draftOf(), notes: 'a'.repeat(1000) })).toEqual([]);
+    expect(validateSession({ ...draftOf(), notes: 'a'.repeat(1001) })).toEqual([
+      { path: 'notes', messageKey: 'sessionsPage.editor.validation.notesTooLong' },
+    ]);
+  });
+});
+
 describe('editing a block', () => {
   it('drops a standalone-exercise block when its exercise is removed', () => {
     const draft = addBlock(draftOf(), blockFromExercise({ exerciseId: 'e-plank', name: 'Plank' }));

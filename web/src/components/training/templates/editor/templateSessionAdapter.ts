@@ -78,6 +78,7 @@ function emptyDraft(session: TrainingSession): SessionDraft {
   return {
     name: session.name ?? '',
     description: '',
+    notes: '',
     difficulty: ExerciseDifficulty.Beginner,
     estimatedMinutes: '',
     visibility: LibraryVisibility.Private,

@@ -149,6 +149,13 @@ describe('drop outcomes', () => {
     expect(plain.formatConfig).toBeUndefined();
   });
 
+  it('maps the library session note into the copy, trimmed, and leaves it out when blank', () => {
+    const base = { templateId: 'c0000000-0000-4000-8000-000000000005', name: 'Noted day', format: WorkoutFormat.Standard };
+    expect(sessionFromLibrary({ ...base, notes: '  Bring a mat ' }).notes).toBe('Bring a mat');
+    expect(sessionFromLibrary({ ...base, notes: '  ' }).notes).toBeUndefined();
+    expect(sessionFromLibrary(base).notes).toBeUndefined();
+  });
+
   it('numbers a block added to an empty session 1', () => {
     const empty: TrainingSession = { sessionId: 'empty', name: 'Empty', order: 1, workouts: [], standaloneExercises: [] };
     const base = ok(addSession(doc(), 1, 4, empty));

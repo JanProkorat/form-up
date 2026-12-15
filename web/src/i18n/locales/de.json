@@ -5028,6 +5028,7 @@
       "info": {
         "name": "Name der Einheit",
         "description": "Beschreibung",
+        "notes": "Trainingsnotiz",
         "level": "Niveau",
         "estimated": "Geschätzte Dauer",
         "auto": "Auto",
@@ -5078,6 +5079,8 @@
         "changed": "Für diese Einheit geändert",
         "drop": "Workout oder Übung hierher ziehen",
         "rest": "Pause {{seconds}} s",
+        "sets_one": "{{count}} Satz",
+        "sets_other": "{{count}} Sätze",
         "score": "Wertung: {{score}}"
       },
       "empty": {
@@ -5106,6 +5109,7 @@
         "nameRequired": "Geben Sie einen Namen für die Einheit ein.",
         "nameTooLong": "Der Name darf höchstens 200 Zeichen lang sein.",
         "descriptionTooLong": "Die Beschreibung darf höchstens 2000 Zeichen lang sein.",
+        "notesTooLong": "Die Trainingsnotiz darf höchstens 1000 Zeichen lang sein.",
         "estimateInvalid": "Die geschätzte Dauer muss eine ganze Zahl von Minuten über null sein."
       }
     },

@@ -5029,6 +5029,7 @@
       "info": {
         "name": "Session name",
         "description": "Description",
+        "notes": "Session note",
         "level": "Level",
         "estimated": "Estimated time",
         "auto": "Auto",
@@ -5079,6 +5080,8 @@
         "changed": "Changed for this session",
         "drop": "Drop a workout or an exercise here",
         "rest": "rest {{seconds}} s",
+        "sets_one": "{{count}} set",
+        "sets_other": "{{count}} sets",
         "score": "Score: {{score}}"
       },
       "empty": {
@@ -5107,6 +5110,7 @@
         "nameRequired": "Enter a name for the session.",
         "nameTooLong": "The name can have at most 200 characters.",
         "descriptionTooLong": "The description can have at most 2000 characters.",
+        "notesTooLong": "The session note can have at most 1000 characters.",
         "estimateInvalid": "The estimated time must be a whole number of minutes above zero."
       }
     },
