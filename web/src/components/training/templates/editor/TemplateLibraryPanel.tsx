@@ -26,11 +26,13 @@ const PAGE_SIZE = 20;
 interface SessionRowProps {
   session: SessionTemplateSummaryDto;
   adding: boolean;
+  /** "+" is off (no day selected); the row still drags. */
+  addDisabled: boolean;
   onAdd: (templateId: string) => void;
 }
 
 /** One library session: the row drags onto a day, "+" puts it on the selected day. */
-function SessionRow({ session, adding, onAdd }: SessionRowProps) {
+function SessionRow({ session, adding, addDisabled, onAdd }: SessionRowProps) {
   const { t } = useTranslation();
   const name = session.name ?? '';
   const id = session.templateId ?? '';
@@ -70,7 +72,7 @@ function SessionRow({ session, adding, onAdd }: SessionRowProps) {
         variant="outline"
         size="icon"
         data-no-drag
-        disabled={adding}
+        disabled={adding || addDisabled}
         className="shrink-0 rounded-full"
         aria-label={t('trainingTemplates.editor.library.add', { name })}
         onPointerDown={(event) => event.stopPropagation()}
@@ -193,12 +195,8 @@ function LibraryList({ search, onSearch, placeholder, hint, addDisabledHint, pen
             </Button>
           </div>
         )}
-        {/* A disabled fieldset switches off every "+" in the list and leaves the drag handles alone. */}
-        {!pending && !error && (
-          <fieldset disabled={addDisabledHint !== undefined} className="m-0 min-w-0 border-0 p-0">
-            <ul className="flex flex-col gap-2">{children}</ul>
-          </fieldset>
-        )}
+        {/* Rows switch off their own "+" when adding is off: a disabled fieldset would also disable a row's info button. */}
+        {!pending && !error && <ul className="flex flex-col gap-2">{children}</ul>}
         {!pending && !error && (
           <LibraryLoadMoreSentinel
             hasNextPage={hasNextPage}
@@ -302,7 +300,13 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           onLoadMore={() => void sessions.fetchNextPage()}
         >
           {sessionItems.map((session) => (
-            <SessionRow key={session.templateId} session={session} adding={addingId === session.templateId} onAdd={onAddSession} />
+            <SessionRow
+              key={session.templateId}
+              session={session}
+              adding={addingId === session.templateId}
+              addDisabled={addDisabledHint !== undefined}
+              onAdd={onAddSession}
+            />
           ))}
           {sessionItems.length === 0 && <li className="text-body text-muted-foreground">{t('trainingTemplates.editor.library.emptySessions')}</li>}
         </LibraryList>
@@ -324,7 +328,13 @@ export default function TemplateLibraryPanel({ tab, onTabChange, templateId, add
           onLoadMore={() => void workouts.fetchNextPage()}
         >
           {workoutItems.map((workout) => (
-            <WorkoutRow key={workout.templateId} workout={workout} adding={addingId === workout.templateId} onAdd={onAddWorkout} />
+            <WorkoutRow
+              key={workout.templateId}
+              workout={workout}
+              adding={addingId === workout.templateId}
+              addDisabled={addDisabledHint !== undefined}
+              onAdd={onAddWorkout}
+            />
           ))}
           {workoutItems.length === 0 && <li className="text-body text-muted-foreground">{t('sessionsPage.editor.library.emptyWorkouts')}</li>}
         </LibraryList>

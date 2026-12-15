@@ -5054,7 +5054,18 @@
         "emptyWorkouts": "Keine Workouts gefunden.",
         "add": "{{name}} hinzufügen",
         "drag": "{{name}} ziehen",
-        "exercisesShort": "{{count}} Üb."
+        "exercisesShort": "{{count}} Üb.",
+        "info": {
+          "open": "Details zu {{name}} anzeigen",
+          "owner": "Von {{name}}",
+          "loading": "Workout wird geladen…",
+          "loadError": "Die Übungen des Workouts konnten nicht geladen werden.",
+          "retry": "Erneut versuchen",
+          "bodyParts": "Körperpartien",
+          "equipment": "Ausrüstung",
+          "notes": "Notizen",
+          "exercises": "Übungen"
+        }
       },
       "blocks": {
         "label": "Block {{letter}}: {{name}}",

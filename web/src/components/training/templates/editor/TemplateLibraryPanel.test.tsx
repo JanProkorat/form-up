@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
 import { serveExercisesApi } from '@/test/exercises';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
+import { serveWorkoutDetail } from '@/test/msw/workouts';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 import { OWN_NO_GOAL } from '@/test/trainingTemplates';
@@ -193,6 +194,7 @@ describe('library "+" and the selected day', () => {
 
   it('is disabled on the Sessions and Workouts tabs too', async () => {
     serveTemplateEditorApi(templateDetail());
+    serveWorkoutDetail();
     const { user } = renderEditor();
 
     await openTab(user, 'Sessions');
@@ -203,6 +205,12 @@ describe('library "+" and the selected day', () => {
     for (const row of rows) {
       expect(within(row).getByRole('button', { name: /^Add / })).toBeDisabled();
     }
+
+    // Only "+" is off: the row itself still opens the workout's details.
+    const details = within(rows[0]).getByRole('button', { name: /^Show details of / });
+    expect(details).toBeEnabled();
+    await user.click(details);
+    expect(await screen.findByTestId('workout-info')).toBeInTheDocument();
   });
 
   it('adds an exercise as a new session on the selected day, and Undo clears the selection', async () => {
