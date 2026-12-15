@@ -30522,6 +30522,8 @@ export interface SessionTemplateDetailResponse {
     localizedNames?: LocalizedNames | undefined;
     /** Optional description of the template. */
     description?: string | undefined;
+    /** Optional session-level note. */
+    notes?: string | undefined;
     /** Difficulty level of the template. */
     difficulty?: ExerciseDifficulty;
     /** Coach-set duration override in minutes; null when the coach has not set one. */
@@ -30642,6 +30644,8 @@ export interface UpdateSessionTemplateRequest {
     localizedNames?: LocalizedNames | undefined;
     /** Updated description. */
     description?: string | undefined;
+    /** Updated session-level note, up to 1000 characters. Omitting it clears the note. */
+    notes?: string | undefined;
     /** Updated difficulty level. */
     difficulty?: ExerciseDifficulty;
     /** Updated estimated total duration in minutes. */
@@ -30812,6 +30816,8 @@ export interface CreateSessionTemplateRequest {
     localizedNames?: LocalizedNames | undefined;
     /** Optional description of the template. */
     description?: string | undefined;
+    /** Optional session-level note, up to 1000 characters. */
+    notes?: string | undefined;
     /** Difficulty level of the template. */
     difficulty?: ExerciseDifficulty;
     /** Estimated total duration of the session in minutes. */
