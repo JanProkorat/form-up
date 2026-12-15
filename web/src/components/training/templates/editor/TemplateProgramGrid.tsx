@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
-import type { TrainingTemplateWeek } from '@/api/generated';
+import type { TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
 import { DAYS_IN_WEEK, weekLoad } from '@/components/training/templates/editor/templateEditorModel';
@@ -23,6 +23,9 @@ interface Props {
   onCopyWeekWithProgression: () => void;
   /** The "..." menu of one week. */
   renderWeekMenu?: (week: TrainingTemplateWeek) => ReactNode;
+  /** The body of the popover of a session tile; it opens beside the tile that is `selectedSessionId`. */
+  renderSessionPopover?: (session: TrainingSession, weekNumber: number, dayOfWeek: number) => ReactNode;
+  onCloseSession?: () => void;
 }
 
 /** The Program view: a header of weekdays and Load, one row per week, and "+ Add week" at the bottom. */
@@ -39,6 +42,8 @@ export default function TemplateProgramGrid({
   onCopyLastWeek,
   onCopyWeekWithProgression,
   renderWeekMenu,
+  renderSessionPopover,
+  onCloseSession,
 }: Props) {
   const { t } = useTranslation();
   const maxLoad = weeks.reduce((highest, week) => Math.max(highest, weekLoad(week)), 0);
@@ -70,6 +75,8 @@ export default function TemplateProgramGrid({
             onAddSession={onAddSession}
             onSelectDay={onSelectDay}
             menu={renderWeekMenu?.(week)}
+            renderSessionPopover={renderSessionPopover}
+            onCloseSession={onCloseSession}
           />
         ))}
       </div>

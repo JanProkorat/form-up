@@ -34,8 +34,8 @@ interface Props {
   doc: TemplateDoc;
   edit: (update: (doc: TemplateDoc) => TemplateDoc, coalesceKey?: string) => void;
   readOnly: boolean;
-  /** The selected session picks the week the load card describes. */
-  selectedSessionId: string | null;
+  /** The week the editor shows, if any; the info card describes it. */
+  weekNumber: number | null;
   /** Server-side facts shown read-only; they are not part of the undoable document. */
   usedByClientCount: number;
   bodyParts: Record<string, MuscleGroup[]> | undefined;
@@ -43,9 +43,9 @@ interface Props {
 }
 
 /** The "Template info" tab: name, description, goal, level, training days, the week's load and where the template is used. */
-export default function TemplateInfoPanel({ doc, edit, readOnly, selectedSessionId, usedByClientCount, bodyParts, visibility }: Props) {
+export default function TemplateInfoPanel({ doc, edit, readOnly, weekNumber, usedByClientCount, bodyParts, visibility }: Props) {
   const { t } = useTranslation();
-  const week = infoWeek(doc, selectedSessionId);
+  const week = infoWeek(doc, weekNumber);
   const average = week ? weekAverageMinutes(week) : undefined;
   const muscles = week ? weekBodyParts(week, bodyParts) : [];
   const isPublic = visibility === LibraryVisibility.Public;

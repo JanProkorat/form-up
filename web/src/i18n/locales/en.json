@@ -3477,7 +3477,7 @@
       "view": {
         "label": "Editor view",
         "program": "Program",
-        "session": "Session"
+        "day": "Day"
       },
       "days": {
         "1": "Mon",
@@ -3579,11 +3579,33 @@
         "selectDay": "Select week {{week}}, {{day}}",
         "selectDayHint": "Select this day for the library +",
         "addWeek": "Add week",
-        "chipHint": "Click to open in Session view · drag to move · Alt-drag copies",
         "openSession": "Open {{name}}"
       },
+      "popover": {
+        "title": "{{name}} · {{minutes, number}} min",
+        "close": "Close",
+        "blocks": "Blocks",
+        "drop": "Drag more workouts or exercises here, or press + in the library",
+        "blockCount_one": "{{count}} block",
+        "blockCount_other": "{{count}} blocks",
+        "exerciseCount_one": "{{count}} exercise",
+        "exerciseCount_other": "{{count}} exercises",
+        "note": "Note for the client",
+        "copyTo": "Copy this session to {{day}} of week",
+        "copy": "Copy",
+        "openDay": "Open {{day}} in Day view"
+      },
+      "dayView": {
+        "weekdays": "Weekdays",
+        "dayTotal": "Day total",
+        "sessionCount_one": "{{count}} session",
+        "sessionCount_other": "{{count}} sessions",
+        "dragSession": "Drag {{name}} to reorder",
+        "removeSession": "Remove {{name}} from the day",
+        "addSessionTo": "Add session to {{day}}",
+        "empty": "No sessions on this day yet."
+      },
       "sessionView": {
-        "none": "Open a session from the Program view to see it here.",
         "dayLong": {
           "1": "Monday",
           "2": "Tuesday",
@@ -3594,12 +3616,8 @@
           "7": "Sunday"
         },
         "restDay": "Rest day",
-        "goToDay": "Week {{week}}, {{day}}",
-        "earlier": "Earlier weeks",
-        "later": "Later weeks",
         "addSession": "Add session",
         "newSession": "New session",
-        "newSessionCrumb": "new session",
         "dayWeek": "{{day}} · week {{week}}",
         "name": "Session name",
         "namePlaceholder": "e.g. Friday conditioning",

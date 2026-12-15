@@ -244,9 +244,9 @@ describe('library "+" and the selected day', () => {
     expect(fri).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('a day with sessions can be selected, and clicking its chip opens the session instead', async () => {
+  it('a day with sessions can be selected, and clicking its chip opens the session popover without leaving Program', async () => {
     serveTemplateEditorApi(templateDetail());
-    // The Session view looks the exercises of the opened session up; their details do not matter here.
+    // The popover reads the exercises of the opened session; their details do not matter here.
     server.use(http.get(apiUrl('/exercises/:id'), () => HttpResponse.json({ status: 404, title: 'Not found' }, { status: 404 })));
     const { user } = renderEditor();
 
@@ -256,6 +256,8 @@ describe('library "+" and the selected day', () => {
 
     await user.click(mon);
     await user.click(within(monday()).getByText('Mobility reset'));
-    expect(screen.queryByRole('button', { name: 'Select week 1, Mon' })).not.toBeInTheDocument();
+    expect(await screen.findByTestId('session-popover')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Select week 1, Mon' })).toBeInTheDocument();
+    expect(screen.queryByTestId('template-day-view')).not.toBeInTheDocument();
   });
 });

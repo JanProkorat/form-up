@@ -32,6 +32,8 @@ import {
   moveSession,
   moveWeek,
   progressSession,
+  removeSession,
+  reorderSession,
   nextFreeDay,
   sessionFromLibrary,
   sessionFromWorkout,
@@ -231,6 +233,32 @@ describe('drop outcomes', () => {
   });
 });
 
+describe('removeSession', () => {
+  it('drops one session and keeps the others of its day', () => {
+    expect(namesOn(removeSession(doc(), 's-full'), 1, 1)).toEqual(['Mobility reset']);
+  });
+
+  it('returns the same document for an unknown session', () => {
+    const source = doc();
+    expect(removeSession(source, 'missing')).toBe(source);
+  });
+});
+
+describe('reorderSession', () => {
+  it('moves a session to the place of another one on the same day, either way', () => {
+    expect(namesOn(reorderSession(doc(), 's-mob', 's-full'), 1, 1)).toEqual(['Mobility reset', 'Full body C']);
+    const swapped = reorderSession(doc(), 's-mob', 's-full');
+    expect(namesOn(reorderSession(swapped, 's-mob', 's-full'), 1, 1)).toEqual(['Full body C', 'Mobility reset']);
+  });
+
+  it('leaves the document alone for another day or an unknown session', () => {
+    const source = doc();
+    expect(reorderSession(source, 's-mob', 's-pull')).toBe(source);
+    expect(reorderSession(source, 's-mob', 'missing')).toBe(source);
+    expect(reorderSession(source, 's-mob', 's-mob')).toBe(source);
+  });
+});
+
 describe('planDrop', () => {
   const librarySession = { kind: 'library-session', templateId: 'lib-1', name: 'Upper' };
   const workout = { kind: 'workout', workoutId: 'wk-1', name: 'Conditioning' };
@@ -388,11 +416,11 @@ describe('editorReducer', () => {
 describe('template info helpers', () => {
   const detail = templateDetail();
 
-  it('picks the selected session\'s week, else the first week', () => {
+  it('picks the shown week, else the first week', () => {
     const source = doc();
     expect(infoWeek(source, null)?.weekNumber).toBe(1);
-    expect(infoWeek(source, 's-full2')?.weekNumber).toBe(2);
-    expect(infoWeek(source, 'missing')?.weekNumber).toBe(1);
+    expect(infoWeek(source, 2)?.weekNumber).toBe(2);
+    expect(infoWeek(source, 99)?.weekNumber).toBe(1);
     expect(infoWeek({ ...source, weeks: [] }, null)).toBeUndefined();
   });
 

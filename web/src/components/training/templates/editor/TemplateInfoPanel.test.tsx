@@ -78,7 +78,7 @@ describe('TemplateInfoPanel', () => {
   });
 
   it('follows the selected session to its week', async () => {
-    // Opening a session shows the Session view, which loads each exercise's detail for its body-part tags.
+    // Opening a session shows its popover, which loads each exercise's detail for its body-part tags.
     server.use(
       http.get(apiUrl('/exercises/:exerciseId'), ({ params }) =>
         params.exerciseId === 'search' ? undefined : HttpResponse.json({ ...exerciseSummary(), exerciseId: String(params.exerciseId) }),

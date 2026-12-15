@@ -1,34 +1,30 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDroppable } from '@dnd-kit/react';
 import { Plus, StickyNote } from 'lucide-react';
 import type { TrainingSession } from '@/api/generated';
 import SessionBlocks from '@/components/training/sessions/editor/SessionBlocks';
-import { addBlock, editBlockRows, moveBlock, type SessionBlock, type SessionDraft } from '@/components/training/sessions/editor/sessionEditorModel';
+import type { SessionBlock } from '@/components/training/sessions/editor/sessionEditorModel';
 import {
   SESSION_EMPTY_ACCEPTS,
   SESSION_EMPTY_DROP_ID,
   planSessionDrop,
-  type SessionViewActions,
+  type SessionActionsRegistry,
 } from '@/components/training/templates/editor/template-session-drag';
 import {
-  MAX_EXERCISES_PER_WORKOUT,
   MAX_SESSION_NAME_LENGTH,
-  MAX_WORKOUTS_PER_SESSION,
   sessionFromLibrary,
-  type CapReason,
   type SessionDraftTarget,
 } from '@/components/training/templates/editor/templateEditorModel';
 import {
-  draftFromSession,
   newBlockFromExercise,
   newBlockFromWorkout,
-  replaceSession,
   sessionFromBlocks,
   type ExerciseIds,
 } from '@/components/training/templates/editor/templateSessionAdapter';
 import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
-import { moveExercise, type ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
+import { useRegisterActions, useSessionBlocks } from '@/components/training/templates/editor/useSessionBlocks';
+import type { ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -40,146 +36,34 @@ import { useToastStore } from '@/stores/toast';
 const NO_INVALID: ReadonlySet<string> = new Set<string>();
 const MAX_NOTE_LENGTH = 1000;
 
-/** Registers the view's library actions for the editor shell while mounted. */
-function useRegisterActions(actionsRef: RefObject<SessionViewActions | null>, build: () => SessionViewActions, enabled: boolean) {
-  useEffect(() => {
-    if (!enabled) {
-      return;
-    }
-    const actions = build();
-    actionsRef.current = actions;
-    return () => {
-      if (actionsRef.current === actions) {
-        actionsRef.current = null;
-      }
-    };
-  });
-}
-
-function useRefuse() {
-  const { t } = useTranslation();
-  return (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error');
-}
-
 interface OpenProps {
   session: TrainingSession;
   edit: TemplateEditorState['edit'];
   readOnly: boolean;
-  actionsRef: RefObject<SessionViewActions | null>;
+  registry: SessionActionsRegistry;
   onBrowse: (tab: 'workouts' | 'exercises') => void;
+  /** Opens this block (by index) in edit mode once, then reports back. */
+  autoEditIndex?: number;
+  onAutoEditDone?: () => void;
 }
 
-interface Local {
-  /** The block list being edited; numbers stay text here. */
-  draft: SessionDraft;
-  ids: ExerciseIds;
-  /** The session this draft was last derived from or written to. */
-  source: TrainingSession;
-}
-
-function deriveLocal(session: TrainingSession): Local {
-  const ids: ExerciseIds = new Map();
-  return { draft: draftFromSession(session, ids), ids, source: session };
-}
-
-/**
- * The blocks and note of a session of the week tree. The block draft is local (one per mounted session) and every change
- * is written back to the document; it is re-derived only when the document's session is not the one last written
- * (undo, redo, another operation).
- */
-export function OpenSessionBody({ session, edit, readOnly, actionsRef, onBrowse }: OpenProps) {
+/** The blocks and note of a session of the week tree, as one panel of the Day view shows them. */
+export function OpenSessionBody({ session, edit, readOnly, registry, onBrowse, autoEditIndex, onAutoEditDone }: OpenProps) {
   const { t } = useTranslation();
-  const refuse = useRefuse();
-  const loadWorkout = useLibraryWorkoutDetailLoader();
-  const [local, setLocal] = useState<Local>(() => deriveLocal(session));
-  const [editingKey, setEditingKey] = useState<string | null>(null);
-  const localRef = useRef(local);
+  const { draft, editDraft, setNote } = useSessionBlocks({ session, edit, readOnly, registry });
+  // The popover's edit icon opens its block in edit mode once, on mount.
+  const [editingKey, setEditingKey] = useState<string | null>(() => (autoEditIndex === undefined ? null : (draft.blocks[autoEditIndex]?.key ?? null)));
   useEffect(() => {
-    localRef.current = local;
-  });
-
-  if (session !== local.source) {
-    // Not written by this view: rebuild the draft from the document.
-    setLocal(deriveLocal(session));
-  }
-
-  function write(nextSession: TrainingSession, nextDraft: SessionDraft, coalesceKey?: string) {
-    const next: Local = { ...localRef.current, draft: nextDraft, source: nextSession };
-    localRef.current = next;
-    setLocal(next);
-    const sessionId = nextSession.sessionId ?? '';
-    edit((doc) => replaceSession(doc, sessionId, nextSession), coalesceKey);
-  }
-
-  function editDraft(update: (draft: SessionDraft) => SessionDraft, coalesceKey?: string) {
-    const current = localRef.current;
-    const nextDraft = update(current.draft);
-    if (nextDraft === current.draft) {
-      return;
+    if (autoEditIndex !== undefined) {
+      onAutoEditDone?.();
     }
-    write(sessionFromBlocks(current.source, nextDraft.blocks, current.ids), nextDraft, coalesceKey === undefined ? undefined : `blocks:${coalesceKey}`);
-  }
+  }, [autoEditIndex, onAutoEditDone]);
 
-  async function addWorkout(workoutId: string, at?: number) {
-    try {
-      const workout = await loadWorkout(workoutId);
-      const block = newBlockFromWorkout(workout, localRef.current.ids);
-      const { draft } = localRef.current;
-      if (draft.blocks.filter((candidate) => candidate.kind === 'workout').length >= MAX_WORKOUTS_PER_SESSION) {
-        refuse('sessionWorkouts');
-        return;
-      }
-      if (block.exercises.length > MAX_EXERCISES_PER_WORKOUT) {
-        refuse('workoutExercises');
-        return;
-      }
-      editDraft((current) => addBlock(current, block, at));
-    } catch (error) {
-      showApiError(error, 'trainingTemplates.editor.errors.addFailed');
-    }
-  }
-
-  function addExercise(ref: ExerciseRef, at?: number) {
-    const block = newBlockFromExercise(ref, localRef.current.ids);
-    editDraft((current) => addBlock(current, block, at));
-  }
-
-  function drop(sourceData: unknown, targetId: unknown) {
-    const plan = planSessionDrop(localRef.current.draft.blocks, sourceData, targetId);
-    switch (plan.kind) {
-      case 'addWorkout':
-        void addWorkout(plan.workoutId, plan.at);
-        return;
-      case 'addExercise':
-        addExercise(plan.ref, plan.at);
-        return;
-      case 'moveBlock':
-        editDraft((current) => moveBlock(current, plan.from, plan.to));
-        return;
-      case 'moveRow':
-        editDraft((current) => editBlockRows(current, plan.blockKey, (view) => moveExercise(view, plan.from, plan.to)));
-        return;
-      case 'replaceWithLibrarySession':
-      case 'none':
-        return;
-    }
-  }
-
-  useRegisterActions(
-    actionsRef,
-    () => ({
-      addWorkout: (workoutId) => void addWorkout(workoutId),
-      addExercise: (ref) => addExercise(ref),
-      addLibrarySession: () => false,
-      drop,
-    }),
-    !readOnly,
-  );
-
+  const noteId = `template-session-note-${session.sessionId ?? ''}`;
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-3">
       <SessionBlocks
-        draft={local.draft}
+        draft={draft}
         readOnly={readOnly}
         invalid={NO_INVALID}
         editingKey={editingKey}
@@ -187,26 +71,24 @@ export function OpenSessionBody({ session, edit, readOnly, actionsRef, onBrowse 
         edit={editDraft}
         onBrowse={onBrowse}
       />
-      <div className="flex items-start gap-2.5 rounded-xl border border-line bg-card px-3.5 py-2.5">
-        <StickyNote className="mt-1.5 size-4 shrink-0 text-training" aria-hidden="true" />
-        <Label htmlFor="template-session-note" className="sr-only">
-          {t('trainingTemplates.editor.sessionView.note')}
-        </Label>
-        <Textarea
-          id="template-session-note"
-          rows={1}
-          value={session.notes ?? ''}
-          maxLength={MAX_NOTE_LENGTH}
-          disabled={readOnly}
-          placeholder={t('trainingTemplates.editor.sessionView.notePlaceholder')}
-          className="min-h-0 resize-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
-          onChange={(event) => {
-            const notes = event.target.value;
-            const current = localRef.current;
-            write({ ...current.source, notes: notes === '' ? undefined : notes }, current.draft, `note:${session.sessionId}`);
-          }}
-        />
-      </div>
+      {(!readOnly || (session.notes ?? '') !== '') && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-line bg-card px-3.5 py-2.5">
+          <StickyNote className="mt-1.5 size-4 shrink-0 text-training" aria-hidden="true" />
+          <Label htmlFor={noteId} className="sr-only">
+            {t('trainingTemplates.editor.sessionView.note')}
+          </Label>
+          <Textarea
+            id={noteId}
+            rows={1}
+            value={session.notes ?? ''}
+            maxLength={MAX_NOTE_LENGTH}
+            disabled={readOnly}
+            placeholder={t('trainingTemplates.editor.sessionView.notePlaceholder')}
+            className="min-h-0 resize-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -214,12 +96,12 @@ export function OpenSessionBody({ session, edit, readOnly, actionsRef, onBrowse 
 interface CustomProps {
   target: SessionDraftTarget;
   state: TemplateEditorState;
-  actionsRef: RefObject<SessionViewActions | null>;
+  registry: SessionActionsRegistry;
   onBrowse: (tab: 'workouts' | 'exercises') => void;
 }
 
-/** The board's "new session": a required name and an empty drop zone. The first block puts the session into the week. */
-export function CustomSessionBody({ target, state, actionsRef, onBrowse }: CustomProps) {
+/** The Day view's "new session": a required name and an empty drop zone. The first block puts the session into the week. */
+export function CustomSessionBody({ target, state, registry, onBrowse }: CustomProps) {
   const { t } = useTranslation();
   const loadWorkout = useLibraryWorkoutDetailLoader();
   const loadSession = useLibrarySessionLoader();
@@ -280,7 +162,8 @@ export function CustomSessionBody({ target, state, actionsRef, onBrowse }: Custo
   }
 
   useRegisterActions(
-    actionsRef,
+    registry,
+    target.sessionId,
     () => ({
       addWorkout: (workoutId) => void addWorkout(workoutId),
       addExercise,

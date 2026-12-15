@@ -16,7 +16,9 @@ import {
   docSignature,
   editorReducer,
   initialState,
+  locateSession,
   moveSession as moveSessionOp,
+  reorderSession as reorderSessionOp,
   newDraftSessionId,
   type ApplyMode,
   type CapReason,
@@ -25,7 +27,7 @@ import {
   type TemplateDoc,
 } from '@/components/training/templates/editor/templateEditorModel';
 
-export type EditorView = 'program' | 'session';
+export type EditorView = 'program' | 'day';
 
 /** A day of the Program grid picked as the target of library "+". */
 export interface SelectedDay {
@@ -48,19 +50,35 @@ export interface TemplateEditorState {
   /** Records a successful save: `saved` is the server's copy, `sent` the document that was sent. */
   markSaved: (saved: TemplateDoc, sent: TemplateDoc) => void;
 
-  /** Program grid or Session view. View state is not part of undo. */
+  /** Program grid or Day view. View state is not part of undo. */
   view: EditorView;
+  /** Switches the view; the Day view opens on the day picked in the grid, if any. */
   setView: (view: EditorView) => void;
-  /** The session the Session view shows, if any. */
+  /** The week and day the Day view shows. Always a week of the document. */
+  dayPosition: SelectedDay;
+  /** Moves the Day view to another week and day, dropping an unfinished new session. */
+  goToDay: (weekNumber: number, dayOfWeek: number) => void;
+  /** The session whose popover is open on the Program grid, or null. */
   selectedSessionId: string | null;
-  /** A custom session the Session view is building; it joins `weeks` with its first block. */
-  draft: SessionDraftTarget | null;
-  /** Opens a session of the week tree in the Session view. */
+  /** Opens the popover of a session of the Program grid; opening the open one closes it. */
   openSession: (sessionId: string) => void;
-  /** "+" on an empty day: opens the Session view on a new custom session that is not in `weeks` yet. */
+  closeSession: () => void;
+  /** Opens the Day view on a session's day; with `editBlock` that block opens in edit mode. */
+  openDayOf: (sessionId: string, editBlock?: number) => void;
+  /** A block of a session the Day view opens in edit mode once, set by the popover's edit icon. */
+  pendingEdit: { sessionId: string; blockIndex: number } | null;
+  clearPendingEdit: () => void;
+  /** The session the coach touched last on the shown day: library "+" adds to it. */
+  activeSessionId: string | null;
+  activateSession: (sessionId: string | null) => void;
+  /** A new session the Day view is building; it joins `weeks` with its first block. */
+  draft: SessionDraftTarget | null;
+  /** "+" on an empty day, or "Add session": opens the Day view on a new session that is not in `weeks` yet. */
   startCustomSession: (weekNumber: number, dayOfWeek: number) => void;
   /** Puts the draft's session into `weeks` with its first block. Returns false when a cap refuses it. */
   commitDraft: (session: TrainingSession) => boolean;
+  /** Puts a session at the place of another session of the same day. */
+  reorderSession: (sessionId: string, beforeSessionId: string) => void;
 
   // Each action returns whether it changed the document; a refused one reports through `onRefused`.
   addSession: (weekNumber: number, dayOfWeek: number, session: TrainingSession) => boolean;
@@ -93,13 +111,27 @@ interface Options {
   onRefused?: (reason: CapReason) => void;
 }
 
+/** The first day that holds a session, else Monday of the first week. */
+function firstShownDay(doc: TemplateDoc): SelectedDay {
+  for (const week of doc.weeks) {
+    const day = (week.days ?? []).find((candidate) => (candidate.sessions?.length ?? 0) > 0);
+    if (day) {
+      return { weekNumber: week.weekNumber ?? 1, dayOfWeek: day.dayOfWeek ?? 1 };
+    }
+  }
+  return { weekNumber: doc.weeks[0]?.weekNumber ?? 1, dayOfWeek: 1 };
+}
+
 /** Local editing state for a training template: a capped snapshot undo stack, the saved baseline and the view state. */
 export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Options = {}): TemplateEditorState {
   const [state, dispatch] = useReducer(editorReducer, initial, initialState);
-  const [view, setView] = useState<EditorView>('program');
+  const [view, setViewState] = useState<EditorView>('program');
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [draft, setDraft] = useState<SessionDraftTarget | null>(null);
   const [pickedDay, setPickedDay] = useState<SelectedDay | null>(null);
+  const [shownDay, setShownDay] = useState<SelectedDay>(() => firstShownDay(initial));
+  const [pendingEdit, setPendingEdit] = useState<TemplateEditorState['pendingEdit']>(null);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const dirty = useMemo(() => docSignature(state.doc) !== state.baselineSignature, [state.doc, state.baselineSignature]);
 
   // Library drops resolve after a fetch: the latest document is read here, not from the render that started the drop.
@@ -194,15 +226,54 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
   // The pick is dropped when its week is gone, whatever removed it.
   const selectedDay = pickedDay && state.doc.weeks.some((week) => week.weekNumber === pickedDay.weekNumber) ? pickedDay : null;
 
-  const openSession = useCallback((sessionId: string) => {
-    setSelectedSessionId(sessionId);
+  // The shown week can vanish under an undo or a week operation: fall back to the first week.
+  const dayPosition: SelectedDay = state.doc.weeks.some((week) => week.weekNumber === shownDay.weekNumber)
+    ? shownDay
+    : { weekNumber: state.doc.weeks[0]?.weekNumber ?? 1, dayOfWeek: shownDay.dayOfWeek };
+
+  const setView = useCallback(
+    (next: EditorView) => {
+      setViewState(next);
+      setSelectedSessionId(null);
+      setDraft(null);
+      setActiveSessionId(null);
+      if (next === 'day' && pickedDay) {
+        setShownDay(pickedDay);
+      }
+    },
+    [pickedDay],
+  );
+  const goToDay = useCallback((weekNumber: number, dayOfWeek: number) => {
+    setShownDay({ weekNumber, dayOfWeek });
     setDraft(null);
-    setView('session');
+    setActiveSessionId(null);
   }, []);
+  const openSession = useCallback((sessionId: string) => {
+    setSelectedSessionId((current) => (current === sessionId ? null : sessionId));
+  }, []);
+  const closeSession = useCallback(() => setSelectedSessionId(null), []);
+  const openDayOf = useCallback(
+    (sessionId: string, editBlock?: number) => {
+      const found = locateSession(docRef.current, sessionId);
+      if (!found) {
+        return;
+      }
+      setShownDay({ weekNumber: found.weekNumber, dayOfWeek: found.dayOfWeek });
+      setSelectedSessionId(null);
+      setDraft(null);
+      setActiveSessionId(sessionId);
+      setPendingEdit(editBlock === undefined ? null : { sessionId, blockIndex: editBlock });
+      setViewState('day');
+    },
+    [],
+  );
+  const clearPendingEdit = useCallback(() => setPendingEdit(null), []);
   const startCustomSession = useCallback((weekNumber: number, dayOfWeek: number) => {
+    setShownDay({ weekNumber, dayOfWeek });
     setDraft({ weekNumber, dayOfWeek, sessionId: newDraftSessionId() });
     setSelectedSessionId(null);
-    setView('session');
+    setActiveSessionId(null);
+    setViewState('day');
   }, []);
   const commitDraft = useCallback(
     (session: TrainingSession): boolean => {
@@ -211,12 +282,18 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
       }
       const placed = addSession(draft.weekNumber, draft.dayOfWeek, { ...session, sessionId: draft.sessionId });
       if (placed) {
-        setSelectedSessionId(draft.sessionId);
+        setActiveSessionId(draft.sessionId);
         setDraft(null);
       }
       return placed;
     },
     [draft, addSession],
+  );
+  const reorderSession = useCallback<TemplateEditorState['reorderSession']>(
+    (sessionId, beforeSessionId) => {
+      apply((doc) => ({ ok: true, doc: reorderSessionOp(doc, sessionId, beforeSessionId) }));
+    },
+    [apply],
   );
 
   return {
@@ -231,11 +308,20 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     markSaved,
     view,
     setView,
+    dayPosition,
+    goToDay,
     selectedSessionId,
-    draft,
     openSession,
+    closeSession,
+    openDayOf,
+    pendingEdit,
+    clearPendingEdit,
+    activeSessionId,
+    activateSession: setActiveSessionId,
+    draft,
     startCustomSession,
     commitDraft,
+    reorderSession,
     addSession,
     moveSession,
     copySession,

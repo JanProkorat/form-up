@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, MoreHorizontal, Moon, Plus } from 'lucide-react';
-import type { TrainingDay, TrainingTemplateWeek } from '@/api/generated';
+import type { TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
 import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayDropId, weekDropId } from '@/components/training/templates/editor/template-editor-drag';
 import { weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
@@ -25,9 +25,24 @@ interface DayCellProps {
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
+  renderSessionPopover?: (session: TrainingSession, weekNumber: number, dayOfWeek: number) => ReactNode;
+  onCloseSession?: () => void;
 }
 
-function DayCell({ weekNumber, day, rest, readOnly, tinted, selectedSessionId, daySelected, onOpenSession, onAddSession, onSelectDay }: DayCellProps) {
+function DayCell({
+  weekNumber,
+  day,
+  rest,
+  readOnly,
+  tinted,
+  selectedSessionId,
+  daySelected,
+  onOpenSession,
+  onAddSession,
+  onSelectDay,
+  renderSessionPopover,
+  onCloseSession,
+}: DayCellProps) {
   const { t } = useTranslation();
   const dayOfWeek = day.dayOfWeek ?? 0;
   const sessions = day.sessions ?? [];
@@ -62,6 +77,8 @@ function DayCell({ weekNumber, day, rest, readOnly, tinted, selectedSessionId, d
             selected={session.sessionId === selectedSessionId}
             readOnly={readOnly}
             onOpen={onOpenSession}
+            popover={renderSessionPopover?.(session, weekNumber, dayOfWeek)}
+            onClosePopover={onCloseSession}
           />
         </div>
       ))}
@@ -107,10 +124,25 @@ interface Props {
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
   /** The "..." menu of the week; #2564 supplies it. Without one the row shows the inert button of the board. */
   menu?: ReactNode;
+  renderSessionPopover?: (session: TrainingSession, weekNumber: number, dayOfWeek: number) => ReactNode;
+  onCloseSession?: () => void;
 }
 
 /** One week of the Program grid: handle, title and session count, seven day cells and the week's load. */
-export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad, selectedSessionId, selectedDay, onOpenSession, onAddSession, onSelectDay, menu }: Props) {
+export default function TemplateWeekRow({
+  week,
+  trainingDays,
+  readOnly,
+  maxLoad,
+  selectedSessionId,
+  selectedDay,
+  onOpenSession,
+  onAddSession,
+  onSelectDay,
+  menu,
+  renderSessionPopover,
+  onCloseSession,
+}: Props) {
   const { t } = useTranslation();
   const weekNumber = week.weekNumber ?? 0;
   const count = weekSessionCount(week);
@@ -170,6 +202,8 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
           onOpenSession={onOpenSession}
           onAddSession={onAddSession}
           onSelectDay={onSelectDay}
+          renderSessionPopover={renderSessionPopover}
+          onCloseSession={onCloseSession}
         />
       ))}
       <div className="flex flex-col items-end gap-1 pt-1">

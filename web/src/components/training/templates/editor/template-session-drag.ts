@@ -6,10 +6,14 @@ import type { ExerciseRef } from '@/components/training/workouts/editor/workoutE
 
 /** Droppable id of the empty custom session's drop zone. */
 export const SESSION_EMPTY_DROP_ID = 'template-session-empty';
+/** Droppable id of the session popover's drop zone. */
+export const SESSION_POPOVER_DROP_ID = 'template-session-popover';
+/** Drag types the session popover takes: workouts and exercises become its blocks. */
+export const SESSION_POPOVER_ACCEPTS = [WORKOUT_DRAG, LIBRARY_DRAG];
 /** Drag types the empty custom session takes: a saved session replaces it, workouts and exercises become its blocks. */
 export const SESSION_EMPTY_ACCEPTS = [LIBRARY_SESSION_DRAG, WORKOUT_DRAG, LIBRARY_DRAG];
 
-/** What a finished drag asks the Session view to do. Indexes refer to the blocks of the open session. */
+/** What a finished drag asks a session to do. Indexes refer to the blocks of the open session. */
 export type SessionDropPlan =
   | { kind: 'addWorkout'; workoutId: string; at: number }
   | { kind: 'addExercise'; ref: ExerciseRef; at: number }
@@ -22,14 +26,14 @@ const NONE: SessionDropPlan = { kind: 'none' };
 
 /** The index of the block a drop landed on: the block itself, the block holding the row it landed on, or the end. */
 export function dropIndex(blocks: readonly SessionBlock[], targetId: unknown): number {
-  if (targetId === BLOCKS_LIST_ID || targetId === SESSION_EMPTY_DROP_ID) {
+  if (targetId === BLOCKS_LIST_ID || targetId === SESSION_EMPTY_DROP_ID || targetId === SESSION_POPOVER_DROP_ID) {
     return blocks.length;
   }
   const direct = blocks.findIndex((block) => block.key === targetId);
   return direct !== -1 ? direct : blocks.findIndex((block) => block.exercises.some((exercise) => exercise.key === targetId));
 }
 
-/** Maps a drag source and a drop target inside the Session view to an outcome; mirrors the Sessions editor's drop rules. */
+/** Maps a drag source and a drop target inside a session to an outcome; mirrors the Sessions editor's drop rules. */
 export function planSessionDrop(blocks: readonly SessionBlock[], sourceData: unknown, targetId: unknown): SessionDropPlan {
   if (targetId === undefined || targetId === null) {
     return NONE;
@@ -64,7 +68,7 @@ export function planSessionDrop(blocks: readonly SessionBlock[], sourceData: unk
   return NONE;
 }
 
-/** What the open Session view lets the editor shell do with library "+" buttons and drops. */
+/** What one open session (in the popover or the Day view) lets the editor shell do with library "+" buttons and drops. */
 export interface SessionViewActions {
   /** Appends a library workout as the next block. */
   addWorkout: (workoutId: string) => void;
@@ -75,3 +79,6 @@ export interface SessionViewActions {
   /** Handles a finished drag. */
   drop: (sourceData: unknown, targetId: unknown) => void;
 }
+
+/** The actions of every mounted session, by session id (the draft's id for a new session). */
+export type SessionActionsRegistry = Map<string, SessionViewActions>;
