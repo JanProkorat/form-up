@@ -17,6 +17,8 @@ interface DayCellProps {
   /** The template does not train on this weekday: an empty day reads as rest. */
   rest: boolean;
   readOnly: boolean;
+  /** The week card is tinted (bg-muted), so muted fills inside it switch to bg-card to stay visible. */
+  tinted: boolean;
   selectedSessionId: string | null;
   /** This day is the one library "+" adds to. */
   daySelected: boolean;
@@ -25,7 +27,7 @@ interface DayCellProps {
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
 }
 
-function DayCell({ weekNumber, day, rest, readOnly, selectedSessionId, daySelected, onOpenSession, onAddSession, onSelectDay }: DayCellProps) {
+function DayCell({ weekNumber, day, rest, readOnly, tinted, selectedSessionId, daySelected, onOpenSession, onAddSession, onSelectDay }: DayCellProps) {
   const { t } = useTranslation();
   const dayOfWeek = day.dayOfWeek ?? 0;
   const sessions = day.sessions ?? [];
@@ -70,7 +72,7 @@ function DayCell({ weekNumber, day, rest, readOnly, selectedSessionId, daySelect
             {t('trainingTemplates.editor.program.rest')}
           </div>
         ) : readOnly ? (
-          <div className="flex-1 rounded-xl bg-muted/50" />
+          <div className={cn('flex-1 rounded-xl', tinted ? 'bg-card' : 'bg-muted/50')} />
         ) : (
           <div className="pointer-events-none flex flex-1 items-center justify-center">
             <button
@@ -78,7 +80,10 @@ function DayCell({ weekNumber, day, rest, readOnly, selectedSessionId, daySelect
               aria-label={t('trainingTemplates.editor.program.addSession', { week: weekNumber, day: dayName })}
               title={t('trainingTemplates.editor.program.addSessionHint')}
               onClick={() => onAddSession(weekNumber, dayOfWeek)}
-              className="pointer-events-auto relative flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted text-muted-foreground outline-none hover:bg-line hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+              className={cn(
+                'pointer-events-auto relative flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-line hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50',
+                tinted ? 'bg-card' : 'bg-muted',
+              )}
             >
               <Plus className="size-4" aria-hidden="true" />
             </button>
@@ -110,6 +115,7 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
   const weekNumber = week.weekNumber ?? 0;
   const count = weekSessionCount(week);
   const load = weekLoad(week);
+  const tinted = weekNumber % 2 === 0;
 
   const { ref: dropRef, isDropTarget } = useDroppable({ id: weekDropId(weekNumber), accept: WEEK_ACCEPTS, disabled: readOnly });
   const {
@@ -127,13 +133,14 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
       role="row"
       data-testid={`week-${weekNumber}`}
       className={cn(
-        'grid items-stretch gap-x-2.5 rounded-xl py-1.5',
+        'grid items-stretch gap-x-2.5 rounded-xl border border-line px-2.5 py-2',
         WEEK_GRID_COLUMNS,
+        tinted ? 'bg-muted' : 'bg-card',
         isDropTarget && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
         isDragging && 'opacity-50',
       )}
     >
-      <div className="flex min-w-0 items-start gap-1 pt-1" title={readOnly ? undefined : t('trainingTemplates.editor.weekOps.gridHint')}>
+      <div className="flex min-w-0 items-start gap-1 border-r border-line pr-2 pt-1" title={readOnly ? undefined : t('trainingTemplates.editor.weekOps.gridHint')}>
         <div
           ref={handleRef}
           aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
@@ -154,6 +161,7 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
           day={day}
           rest={trainingDays.length > 0 && !trainingDays.includes(day.dayOfWeek ?? 0)}
           readOnly={readOnly}
+          tinted={tinted}
           selectedSessionId={selectedSessionId}
           daySelected={selectedDay?.weekNumber === weekNumber && selectedDay.dayOfWeek === day.dayOfWeek}
           onOpenSession={onOpenSession}
@@ -167,7 +175,7 @@ export default function TemplateWeekRow({ week, trainingDays, readOnly, maxLoad,
             <span data-testid={`load-${weekNumber}`} className="text-copy font-bold text-ink">
               {t('trainingTemplates.editor.program.load', { count: load })}
             </span>
-            <span className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <span className={cn('h-1.5 w-full overflow-hidden rounded-full', tinted ? 'bg-card' : 'bg-muted')} aria-hidden="true">
               <span className="block h-full rounded-full bg-training" style={{ width: `${maxLoad > 0 ? Math.round((load / maxLoad) * 100) : 0}%` }} />
             </span>
           </>

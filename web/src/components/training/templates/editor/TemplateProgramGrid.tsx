@@ -45,7 +45,7 @@ export default function TemplateProgramGrid({
 
   return (
     <div role="table" aria-label={t('trainingTemplates.editor.program.label')} className="flex min-w-[50rem] flex-col">
-      <div role="row" className={cn('grid gap-x-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>
+      <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>
         <span />
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => (
           <span key={index} role="columnheader">
@@ -56,21 +56,23 @@ export default function TemplateProgramGrid({
           {t('trainingTemplates.editor.program.loadHeader')}
         </span>
       </div>
-      {weeks.map((week) => (
-        <TemplateWeekRow
-          key={week.weekNumber}
-          week={week}
-          trainingDays={trainingDays}
-          readOnly={readOnly}
-          maxLoad={maxLoad}
-          selectedSessionId={selectedSessionId}
-          selectedDay={selectedDay}
-          onOpenSession={onOpenSession}
-          onAddSession={onAddSession}
-          onSelectDay={onSelectDay}
-          menu={renderWeekMenu?.(week)}
-        />
-      ))}
+      <div className="flex flex-col gap-2.5">
+        {weeks.map((week) => (
+          <TemplateWeekRow
+            key={week.weekNumber}
+            week={week}
+            trainingDays={trainingDays}
+            readOnly={readOnly}
+            maxLoad={maxLoad}
+            selectedSessionId={selectedSessionId}
+            selectedDay={selectedDay}
+            onOpenSession={onOpenSession}
+            onAddSession={onAddSession}
+            onSelectDay={onSelectDay}
+            menu={renderWeekMenu?.(week)}
+          />
+        ))}
+      </div>
       {!readOnly && (
         <TemplateAddWeekMenu
           weekNumber={weeks.length + 1}
