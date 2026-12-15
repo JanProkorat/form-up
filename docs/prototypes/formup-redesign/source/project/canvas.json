@@ -5153,6 +5153,38 @@
    "w": 5940,
    "x": 19620,
    "y": 82352
+  },
+  "PageTrainingTemplateSessionPopupC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · TrainingTemplateEditor · click a session → detail popup (#2699)",
+   "w": 1440,
+   "x": 0,
+   "y": 127136
+  },
+  "PageTrainingTemplateDayC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · TrainingTemplateEditor · Day view: every session of the day stacked (#2699)",
+   "w": 1440,
+   "x": 1520,
+   "y": 127136
+  },
+  "PageTrainingTemplateSessionPopupD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · TrainingTemplateEditor · click a session → detail popup (#2699)",
+   "w": 1440,
+   "x": 0,
+   "y": 128156
+  },
+  "PageTrainingTemplateDayD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · TrainingTemplateEditor · Day view: every session of the day stacked (#2699)",
+   "w": 1440,
+   "x": 1520,
+   "y": 128156
   }
  },
  "notes": {
@@ -6408,6 +6440,10 @@
   "PageCoachOverviewD.dc.html",
   "PageCoachOverviewNewD.dc.html",
   "PageWorkoutSetupC.dc.html",
-  "PageWorkoutSetupD.dc.html"
+  "PageWorkoutSetupD.dc.html",
+  "PageTrainingTemplateSessionPopupC.dc.html",
+  "PageTrainingTemplateDayC.dc.html",
+  "PageTrainingTemplateSessionPopupD.dc.html",
+  "PageTrainingTemplateDayD.dc.html"
  ]
 }
