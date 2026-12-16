@@ -11,8 +11,18 @@ import { trainerTest as test, expect } from '../fixtures/auth';
 const WEEK = 1;
 const DAY = 3;
 
-/** Presses on `source`, moves to `point` in steps, runs `whileHeld`, then releases. */
-async function dragTo(page: Page, source: Locator, point: () => Promise<{ x: number; y: number }>, whileHeld?: () => Promise<void>) {
+/**
+ * Presses on `source`, moves to `point` in steps, waits until `day` shows the drop outline, runs `whileHeld`, then
+ * releases. The wait matters: @dnd-kit updates its target a moment after the pointer, and the path from the library
+ * crosses other days, so an immediate release can still hold one of those.
+ */
+async function dragTo(
+  page: Page,
+  source: Locator,
+  day: Locator,
+  point: () => Promise<{ x: number; y: number }>,
+  whileHeld?: () => Promise<void>,
+) {
   const box = await source.boundingBox();
   if (!box) {
     throw new Error('The drag source has no box');
@@ -23,6 +33,7 @@ async function dragTo(page: Page, source: Locator, point: () => Promise<{ x: num
   await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2 + 12, { steps: 4 });
   const target = await point();
   await page.mouse.move(target.x, target.y, { steps: 20 });
+  await expect(day).toHaveClass(/outline-dashed/);
   await whileHeld?.();
   await page.mouse.up();
 }
@@ -55,15 +66,15 @@ test('library sessions land under the pointer and a chip reorders inside its day
   };
 
   // Two sessions onto the empty day: the second below the first.
-  await dragTo(page, handle(0), centerOf(day));
+  await dragTo(page, handle(0), day, centerOf(day));
   await expect(day.getByTestId('template-session-chip')).toHaveCount(1);
-  await dragTo(page, handle(1), centerOf(day.getByTestId('template-session-chip').first(), 0.9));
+  await dragTo(page, handle(1), day, centerOf(day.getByTestId('template-session-chip').first(), 0.9));
   await expect(day.getByTestId('template-session-chip')).toHaveCount(2);
   expect(await chipNames(day)).toEqual([open(names[0] ?? ''), open(names[1] ?? '')]);
 
   // The third one is held over the lower half of the first chip: the day shows its dashed outline and the
   // insertion line although a chip is the drop target, and the session lands between the two.
-  await dragTo(page, handle(2), centerOf(day.getByTestId('template-session-chip').first(), 0.8), async () => {
+  await dragTo(page, handle(2), day, centerOf(day.getByTestId('template-session-chip').first(), 0.8), async () => {
     await expect(day).toHaveClass(/outline-dashed/);
     await expect(day.getByTestId('drop-insertion-line')).toHaveCount(1);
   });
@@ -73,6 +84,6 @@ test('library sessions land under the pointer and a chip reorders inside its day
 
   // The last chip dragged to the top half of the first one goes first.
   const chips = day.getByTestId('template-session-chip');
-  await dragTo(page, chips.nth(2), centerOf(chips.first(), 0.15));
+  await dragTo(page, chips.nth(2), day, centerOf(chips.first(), 0.15));
   await expect.poll(() => chipNames(day)).toEqual([open(names[1] ?? ''), open(names[0] ?? ''), open(names[2] ?? '')]);
 });
