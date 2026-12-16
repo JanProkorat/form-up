@@ -5,8 +5,10 @@ import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
 import { DragDropProvider } from '@dnd-kit/react';
 import { Info, Layers } from 'lucide-react';
 import type { TrainingPlanTemplateDetailDto, TrainingTemplateWeek } from '@/api/generated';
+import { PopoverBoundaryContext } from '@/components/plan-editor/PopoverBoundary';
 import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
+import { BLOCKS_LIST_ID, readWorkoutDrag } from '@/components/training/sessions/editor/session-editor-drag';
 import { errorCodes } from '@/components/training/sessions/editor/sessionEditorErrors';
 import TemplateApplyDialog from '@/components/training/templates/editor/TemplateApplyDialog';
 import TemplateEditorHeader from '@/components/training/templates/editor/TemplateEditorHeader';
@@ -14,12 +16,14 @@ import TemplateInfoPanel from '@/components/training/templates/editor/TemplateIn
 import TemplateLibraryPanel, { type TemplateLibraryTab } from '@/components/training/templates/editor/TemplateLibraryPanel';
 import TemplateProgramGrid from '@/components/training/templates/editor/TemplateProgramGrid';
 import TemplateWeekMenu from '@/components/training/templates/editor/TemplateWeekMenu';
-import TemplateSessionView from '@/components/training/templates/editor/TemplateSessionView';
-import { planDrop, type DropPlan } from '@/components/training/templates/editor/template-editor-drag';
-import type { SessionViewActions } from '@/components/training/templates/editor/template-session-drag';
+import TemplateDayView from '@/components/training/templates/editor/TemplateDayView';
+import TemplateSessionPopover from '@/components/training/templates/editor/TemplateSessionPopover';
+import { planDrop, readChipDrag, readDropTarget, type DropPlan } from '@/components/training/templates/editor/template-editor-drag';
+import { SESSION_POPOVER_DROP_ID, releasedOverPopover, type SessionActionsRegistry } from '@/components/training/templates/editor/template-session-drag';
 import {
   buildUpdateRequest,
   docFromDetail,
+  locateSession,
   sessionCountOf,
   sessionFromLibrary,
   sessionFromWorkout,
@@ -30,6 +34,7 @@ import {
 } from '@/components/training/templates/editor/templateEditorModel';
 import { sessionFromExercise } from '@/components/training/templates/editor/templateSessionAdapter';
 import { useTemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
+import { readLibraryDrag } from '@/components/training/workouts/editor/workout-editor-drag';
 import { WorkoutLeaveDialog } from '@/components/training/workouts/editor/WorkoutEditorHeader';
 import { Button } from '@/components/ui/button';
 import { sidePanelStartsOpen } from '@/hooks/useSidePanelStartsOpen';
@@ -77,8 +82,10 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [addingId, setAddingId] = useState<string | null>(null);
   // A library template that waits for the Append / Override choice.
   const [pendingApply, setPendingApply] = useState<{ name: string; weeks: TrainingTemplateWeek[] } | null>(null);
-  // Filled by the Session view while it has a session open: library "+" and drops go to it.
-  const sessionActions = useRef<SessionViewActions | null>(null);
+  // Every mounted session (popover or Day view panel) registers its library actions here: library "+" and drops go to them.
+  const sessionActions = useRef<SessionActionsRegistry>(new Map());
+  // The scrolling content area: popovers stay inside it so they never cover the fixed header.
+  const [scrollArea, setScrollArea] = useState<HTMLDivElement | null>(null);
 
   const state = useTemplateEditorState(initial, {
     onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error'),
@@ -166,18 +173,39 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
   }
 
-  /** Library "+" on a session or workout: a new session on the selected day; in the Session view it feeds the open session. */
+  /** The session library "+" feeds: the one in the open popover, or on the Day view the one touched last (or the new one being built). */
+  function targetSessionId(): string | null {
+    const found = (id: string | null) => (id && locateSession(state.getDoc(), id) ? id : null);
+    if (state.view === 'program') {
+      return found(state.selectedSessionId);
+    }
+    if (state.draft) {
+      return state.draft.sessionId;
+    }
+    const active = found(state.activeSessionId);
+    const where = active ? locateSession(state.getDoc(), active) : undefined;
+    return where && where.weekNumber === state.dayPosition.weekNumber && where.dayOfWeek === state.dayPosition.dayOfWeek ? active : null;
+  }
+
+  /** The day a library "+" starts a new session on: the shown day in the Day view, else the one picked in the grid. */
+  function targetDay() {
+    return state.view === 'day' ? state.dayPosition : state.selectedDay;
+  }
+
+  /** Library "+" on a session or workout: a block of the target session; else a new session on the target day. */
   function addToSelectedDay(kind: 'session' | 'workout', id: string) {
-    if (state.view === 'session' && sessionActions.current) {
+    const sessionId = targetSessionId();
+    const actions = sessionId ? sessionActions.current.get(sessionId) : undefined;
+    if (actions) {
       if (kind === 'workout') {
-        sessionActions.current.addWorkout(id);
+        actions.addWorkout(id);
         return;
       }
-      if (sessionActions.current.addLibrarySession(id)) {
+      if (actions.addLibrarySession(id)) {
         return;
       }
     }
-    const target = state.selectedDay;
+    const target = targetDay();
     if (!target) {
       return;
     }
@@ -185,15 +213,52 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     void runPlan(kind === 'session' ? { kind: 'addLibrarySession', templateId: id, ...base } : { kind: 'newSessionFromWorkout', workoutId: id, ...base });
   }
 
-  /** Library "+" on an exercise: a new session on the selected day; in the Session view it becomes a block. */
+  /** Library "+" on an exercise: a block of the target session; else a new session on the target day. */
   function addExerciseToDay(ref: { exerciseId: string; name: string }) {
-    if (state.view === 'session' && sessionActions.current) {
-      sessionActions.current.addExercise(ref);
+    const sessionId = targetSessionId();
+    const actions = sessionId ? sessionActions.current.get(sessionId) : undefined;
+    if (actions) {
+      actions.addExercise(ref);
       return;
     }
-    const target = state.selectedDay;
+    const target = targetDay();
     if (target) {
       void runPlan({ kind: 'newSessionFromExercise', exerciseId: ref.exerciseId, name: ref.name, ...target });
+    }
+  }
+
+  /** A finished drag in the Day view: a session reorders, a workout or exercise on a panel joins it, the rest follows the grid's rules. */
+  function dropInDay(sourceData: unknown, targetId: unknown, alt: boolean) {
+    const registry = sessionActions.current;
+    const target = readDropTarget(targetId);
+    if (target?.kind === 'chip') {
+      const chip = readChipDrag(sourceData);
+      if (chip) {
+        state.reorderSession(chip.sessionId, target.sessionId);
+        return;
+      }
+      if (readWorkoutDrag(sourceData) || readLibraryDrag(sourceData)) {
+        registry.get(target.sessionId)?.drop(sourceData, BLOCKS_LIST_ID);
+        return;
+      }
+    }
+    if (target) {
+      void runPlan(planDrop(state.doc, sourceData, targetId, alt));
+      return;
+    }
+    if (state.draft) {
+      registry.get(state.draft.sessionId)?.drop(sourceData, targetId);
+      return;
+    }
+    if (targetId === BLOCKS_LIST_ID) {
+      // Several lists share this id: the session touched last takes it.
+      const id = targetSessionId();
+      (id ? registry.get(id) : undefined)?.drop(sourceData, targetId);
+      return;
+    }
+    // A block or row of one session: only its owner recognises the target.
+    for (const actions of registry.values()) {
+      actions.drop(sourceData, targetId);
     }
   }
 
@@ -246,6 +311,10 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
   }
 
+  const openSessionWeek = state.selectedSessionId ? locateSession(doc, state.selectedSessionId)?.weekNumber : undefined;
+  const shownWeekNumber = state.view === 'day' ? state.dayPosition.weekNumber : (openSessionWeek ?? null);
+  const popoverOpen = state.view === 'program' && openSessionWeek !== undefined;
+
   const sideTabs: EditorSideTabDef<SideTab>[] = [
     {
       id: 'info',
@@ -256,7 +325,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           doc={doc}
           edit={state.edit}
           readOnly={readOnly}
-          selectedSessionId={state.selectedSessionId}
+          weekNumber={shownWeekNumber}
           usedByClientCount={serverInfo.usedByClientCount}
           bodyParts={serverInfo.bodyParts}
           visibility={serverInfo.visibility}
@@ -271,17 +340,19 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
             label: t('trainingTemplates.editor.panel.library'),
             icon: Layers,
             content: (
-              <TemplateLibraryPanel
-                tab={libraryTab}
-                onTabChange={setLibraryTab}
-                templateId={templateId}
-                addingId={addingId}
-                addDisabledHint={state.view === 'program' && !state.selectedDay ? t('trainingTemplates.editor.library.selectDayHint') : undefined}
-                onAddSession={(id) => addToSelectedDay('session', id)}
-                onAddWorkout={(id) => addToSelectedDay('workout', id)}
-                onAddTemplate={(id, name) => void addTemplate(id, name)}
-                onAddExercise={addExerciseToDay}
-              />
+              <div data-template-library="" className="contents">
+                <TemplateLibraryPanel
+                  tab={libraryTab}
+                  onTabChange={setLibraryTab}
+                  templateId={templateId}
+                  addingId={addingId}
+                  addDisabledHint={state.view === 'program' && !state.selectedDay && !popoverOpen ? t('trainingTemplates.editor.library.selectDayHint') : undefined}
+                  onAddSession={(id) => addToSelectedDay('session', id)}
+                  onAddWorkout={(id) => addToSelectedDay('workout', id)}
+                  onAddTemplate={(id, name) => void addTemplate(id, name)}
+                  onAddExercise={addExerciseToDay}
+                />
+              </div>
             ),
           },
         ]),
@@ -294,112 +365,141 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   }
 
   return (
-    <DragDropProvider
-      sensors={DRAG_SENSORS}
-      plugins={(defaults) => defaults.map((plugin) => (plugin === Feedback ? Feedback.configure({ dropAnimation: null }) : plugin))}
-      onDragEnd={(event) => {
-        if (event.canceled || readOnly) {
-          return;
-        }
-        const { source, target } = event.operation;
-        if (state.view === 'session') {
-          sessionActions.current?.drop(source?.data, target?.id);
-          return;
-        }
-        const native = event.nativeEvent;
-        const alt = native instanceof MouseEvent || native instanceof KeyboardEvent ? native.altKey : altRef.current;
-        void runPlan(planDrop(state.doc, source?.data, target?.id, alt || altRef.current));
-      }}
-    >
-      <div className="flex h-full min-h-0">
-        <EditorSidePanel
-          tabs={sideTabs}
-          tab={readOnly ? 'info' : sideTab}
-          onTabChange={setSideTab}
-          open={panelOpen}
-          onOpenChange={setPanelOpen}
-          labels={{
-            tabs: t('trainingTemplates.editor.panel.tabs'),
-            collapse: t('trainingTemplates.editor.panel.collapse'),
-            expand: t('trainingTemplates.editor.panel.expand'),
-            openTab: (name) => t('trainingTemplates.editor.panel.open', { name }),
-          }}
-        />
-
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <TemplateEditorHeader
-            name={doc.name}
-            view={state.view}
-            onViewChange={state.setView}
-            readOnly={readOnly}
-            dirty={dirty}
-            saving={updateMutation.isPending}
-            saveDisabled={conflict}
-            canUndo={state.canUndo}
-            canRedo={state.canRedo}
-            onBack={() => navigate('/training-templates')}
-            onUndo={state.undo}
-            onRedo={state.redo}
-            onSave={() => void save()}
+    <PopoverBoundaryContext.Provider value={scrollArea}>
+      <DragDropProvider
+        sensors={DRAG_SENSORS}
+        plugins={(defaults) => defaults.map((plugin) => (plugin === Feedback ? Feedback.configure({ dropAnimation: null }) : plugin))}
+        onDragEnd={(event) => {
+          if (event.canceled || readOnly) {
+            return;
+          }
+          const { source, target } = event.operation;
+          const native = event.nativeEvent;
+          const alt = (native instanceof MouseEvent || native instanceof KeyboardEvent ? native.altKey : altRef.current) || altRef.current;
+          if (state.view === 'day') {
+            dropInDay(source?.data, target?.id, alt);
+            return;
+          }
+          // The open popover takes workouts and exercises on its drop zone and reorders its own blocks.
+          const popoverId = targetSessionId();
+          if (popoverId && target && readDropTarget(target.id) === null) {
+            sessionActions.current.get(popoverId)?.drop(source?.data, target.id);
+            return;
+          }
+          // A grid day hidden under the popover never takes a drop: workouts and exercises join the popover's session, the rest is ignored.
+          if (popoverId && releasedOverPopover(event.operation.position.current)) {
+            if (readWorkoutDrag(source?.data) || readLibraryDrag(source?.data)) {
+              sessionActions.current.get(popoverId)?.drop(source?.data, SESSION_POPOVER_DROP_ID);
+            }
+            return;
+          }
+          void runPlan(planDrop(state.doc, source?.data, target?.id, alt));
+        }}
+      >
+        <div className="flex h-full min-h-0">
+          <EditorSidePanel
+            tabs={sideTabs}
+            tab={readOnly ? 'info' : sideTab}
+            onTabChange={setSideTab}
+            open={panelOpen}
+            onOpenChange={setPanelOpen}
+            labels={{
+              tabs: t('trainingTemplates.editor.panel.tabs'),
+              collapse: t('trainingTemplates.editor.panel.collapse'),
+              expand: t('trainingTemplates.editor.panel.expand'),
+              openTab: (name) => t('trainingTemplates.editor.panel.open', { name }),
+            }}
           />
 
-          <div data-testid="template-editor-scroll" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-6 py-4">
-            {readOnly && (
-              <p role="note" className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
-                {t('trainingTemplates.editor.readOnly')}
-              </p>
-            )}
-            {conflict && (
-              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-body text-destructive">
-                <span className="min-w-0 flex-1">{t('trainingTemplates.editor.conflict.message')}</span>
-                <Button type="button" variant="outline" size="sm" onClick={onReload}>
-                  {t('trainingTemplates.editor.conflict.reload')}
-                </Button>
-              </div>
-            )}
-            {state.view === 'program' ? (
-              <TemplateProgramGrid
-                weeks={state.weeks}
-                trainingDays={doc.trainingDays}
-                readOnly={readOnly}
-                selectedSessionId={state.selectedSessionId}
-                selectedDay={readOnly ? null : state.selectedDay}
-                onOpenSession={state.openSession}
-                onAddSession={state.startCustomSession}
-                onSelectDay={state.toggleDay}
-                onAddWeek={() => void state.addWeek()}
-                onCopyLastWeek={() => void state.copyLastWeek(false)}
-                onCopyWeekWithProgression={() => void state.copyLastWeek(true)}
-                renderWeekMenu={(week) =>
-                  readOnly ? null : (
-                    <TemplateWeekMenu
-                      weekNumber={week.weekNumber ?? 0}
-                      sessionCount={weekSessionCount(week)}
-                      onlyWeek={state.weeks.length <= 1}
-                      onDuplicate={() => void state.duplicateWeek(week.weekNumber ?? 0)}
-                      onInsertAbove={() => void state.insertWeek((week.weekNumber ?? 1) - 1)}
-                      onInsertBelow={() => void state.insertWeek(week.weekNumber ?? 0)}
-                      onClear={() => void state.clearWeek(week.weekNumber ?? 0)}
-                      onDelete={() => void state.deleteWeek(week.weekNumber ?? 0)}
-                    />
-                  )
-                }
-              />
-            ) : (
-              <TemplateSessionView state={state} readOnly={readOnly} actionsRef={sessionActions} onBrowse={browse} />
-            )}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <TemplateEditorHeader
+              name={doc.name}
+              view={state.view}
+              onViewChange={state.setView}
+              readOnly={readOnly}
+              dirty={dirty}
+              saving={updateMutation.isPending}
+              saveDisabled={conflict}
+              canUndo={state.canUndo}
+              canRedo={state.canRedo}
+              onBack={() => navigate('/training-templates')}
+              onUndo={state.undo}
+              onRedo={state.redo}
+              onSave={() => void save()}
+            />
+
+            <div ref={setScrollArea} data-testid="template-editor-scroll" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-6 py-4">
+              {readOnly && (
+                <p role="note" className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
+                  {t('trainingTemplates.editor.readOnly')}
+                </p>
+              )}
+              {conflict && (
+                <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-body text-destructive">
+                  <span className="min-w-0 flex-1">{t('trainingTemplates.editor.conflict.message')}</span>
+                  <Button type="button" variant="outline" size="sm" onClick={onReload}>
+                    {t('trainingTemplates.editor.conflict.reload')}
+                  </Button>
+                </div>
+              )}
+              {state.view === 'program' ? (
+                <TemplateProgramGrid
+                  weeks={state.weeks}
+                  trainingDays={doc.trainingDays}
+                  readOnly={readOnly}
+                  selectedSessionId={state.selectedSessionId}
+                  selectedDay={readOnly ? null : state.selectedDay}
+                  onOpenSession={state.openSession}
+                  onCloseSession={state.closeSession}
+                  renderSessionPopover={(session, weekNumber, dayOfWeek) =>
+                    session.sessionId === state.selectedSessionId ? (
+                      <TemplateSessionPopover
+                        session={session}
+                        weekNumber={weekNumber}
+                        dayOfWeek={dayOfWeek}
+                        state={state}
+                        readOnly={readOnly}
+                        registry={sessionActions.current}
+                        onClose={state.closeSession}
+                      />
+                    ) : undefined
+                  }
+                  onAddSession={state.startCustomSession}
+                  onSelectDay={state.toggleDay}
+                  onAddWeek={() => void state.addWeek()}
+                  onCopyLastWeek={() => void state.copyLastWeek(false)}
+                  onCopyWeekWithProgression={() => void state.copyLastWeek(true)}
+                  renderWeekMenu={(week) =>
+                    readOnly ? null : (
+                      <TemplateWeekMenu
+                        weekNumber={week.weekNumber ?? 0}
+                        sessionCount={weekSessionCount(week)}
+                        onlyWeek={state.weeks.length <= 1}
+                        onDuplicate={() => void state.duplicateWeek(week.weekNumber ?? 0)}
+                        onInsertAbove={() => void state.insertWeek((week.weekNumber ?? 1) - 1)}
+                        onInsertBelow={() => void state.insertWeek(week.weekNumber ?? 0)}
+                        onClear={() => void state.clearWeek(week.weekNumber ?? 0)}
+                        onDelete={() => void state.deleteWeek(week.weekNumber ?? 0)}
+                      />
+                    )
+                  }
+                />
+              ) : (
+                <TemplateDayView state={state} readOnly={readOnly} registry={sessionActions.current} onBrowse={browse} />
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      <TemplateApplyDialog
-        open={pendingApply !== null}
-        templateName={pendingApply?.name ?? ''}
-        onCancel={() => setPendingApply(null)}
-        onAppend={() => confirmApply('append')}
-        onOverride={() => confirmApply('override')}
-      />
-      <WorkoutLeaveDialog blocker={blocker} />
-    </DragDropProvider>
+        <TemplateApplyDialog
+          open={pendingApply !== null}
+          templateName={pendingApply?.name ?? ''}
+          onCancel={() => setPendingApply(null)}
+          onAppend={() => confirmApply('append')}
+          onOverride={() => confirmApply('override')}
+        />
+        <WorkoutLeaveDialog blocker={blocker} />
+      </DragDropProvider>
+    </PopoverBoundaryContext.Provider>
   );
 }

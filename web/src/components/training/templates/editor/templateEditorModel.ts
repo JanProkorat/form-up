@@ -409,6 +409,33 @@ export function moveSession(doc: TemplateDoc, sessionId: string, weekNumber: num
   return { ok: true, doc: mapDay(without, weekNumber, dayOfWeek, (sessions) => [...sessions, found.session]) };
 }
 
+/** The document without one session (its day keeps the others). */
+export function removeSession(doc: TemplateDoc, sessionId: string): TemplateDoc {
+  const found = locateSession(doc, sessionId);
+  if (!found) {
+    return doc;
+  }
+  return mapDay(doc, found.weekNumber, found.dayOfWeek, (sessions) => sessions.filter((session) => session.sessionId !== sessionId));
+}
+
+/** Puts a session at the position of another session of the same day; the same document for any other pair. */
+export function reorderSession(doc: TemplateDoc, sessionId: string, beforeSessionId: string): TemplateDoc {
+  const from = locateSession(doc, sessionId);
+  const to = locateSession(doc, beforeSessionId);
+  if (!from || !to || sessionId === beforeSessionId || from.weekNumber !== to.weekNumber || from.dayOfWeek !== to.dayOfWeek) {
+    return doc;
+  }
+  return mapDay(doc, from.weekNumber, from.dayOfWeek, (sessions) => {
+    const without = sessions.filter((session) => session.sessionId !== sessionId);
+    const at = without.findIndex((session) => session.sessionId === beforeSessionId);
+    const originalFrom = sessions.findIndex((session) => session.sessionId === sessionId);
+    const originalTo = sessions.findIndex((session) => session.sessionId === beforeSessionId);
+    // Moving down lands after the target, moving up lands before it.
+    const index = originalFrom < originalTo ? at + 1 : at;
+    return [...without.slice(0, index), from.session, ...without.slice(index)];
+  });
+}
+
 /** Appends a workout to a session as its next block; refused at 14 workouts or 30 exercises in the workout. */
 export function addWorkoutToSession(doc: TemplateDoc, sessionId: string, workout: TrainingWorkout): OpResult {
   const found = locateSession(doc, sessionId);
@@ -821,10 +848,9 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 
 // --- Template info -----------------------------------------------------------------------------------------
 
-/** The week the Template info load card describes: the selected session's week, else the first week. */
-export function infoWeek(doc: TemplateDoc, selectedSessionId: string | null): TrainingTemplateWeek | undefined {
-  const located = selectedSessionId ? locateSession(doc, selectedSessionId) : undefined;
-  return (located && doc.weeks.find((week) => week.weekNumber === located.weekNumber)) || doc.weeks[0];
+/** The week the Template info load card describes: the week the editor shows, else the first week. */
+export function infoWeek(doc: TemplateDoc, weekNumber: number | null): TrainingTemplateWeek | undefined {
+  return (weekNumber !== null && doc.weeks.find((week) => week.weekNumber === weekNumber)) || doc.weeks[0];
 }
 
 /** How many days of a week hold at least one session. */

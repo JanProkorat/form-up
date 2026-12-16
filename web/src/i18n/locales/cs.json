@@ -3621,7 +3621,7 @@
       "view": {
         "label": "Zobrazení editoru",
         "program": "Program",
-        "session": "Trénink"
+        "day": "Den"
       },
       "days": {
         "1": "Po",
@@ -3731,11 +3731,39 @@
         "selectDay": "Vybrat týden {{week}}, {{day}}",
         "selectDayHint": "Vybrat tento den pro + v knihovně",
         "addWeek": "Přidat týden",
-        "chipHint": "Klikněte pro otevření v zobrazení Trénink · přetažením přesunete · Alt + přetažení kopíruje",
         "openSession": "Otevřít {{name}}"
       },
+      "popover": {
+        "title": "{{name}} · {{minutes, number}} min",
+        "close": "Zavřít",
+        "blocks": "Bloky",
+        "drop": "Přetáhněte sem další workouty nebo cviky, nebo stiskněte + v knihovně",
+        "blockCount_one": "{{count}} blok",
+        "blockCount_few": "{{count}} bloky",
+        "blockCount_many": "{{count}} bloku",
+        "blockCount_other": "{{count}} bloků",
+        "exerciseCount_one": "{{count}} cvik",
+        "exerciseCount_few": "{{count}} cviky",
+        "exerciseCount_many": "{{count}} cviku",
+        "exerciseCount_other": "{{count}} cviků",
+        "note": "Poznámka pro klienta",
+        "copyTo": "Zkopírovat tento trénink na {{day}} týdne",
+        "copy": "Kopírovat",
+        "openDay": "Otevřít {{day}} v zobrazení Den"
+      },
+      "dayView": {
+        "weekdays": "Dny v týdnu",
+        "dayTotal": "Celkem za den",
+        "sessionCount_one": "{{count}} trénink",
+        "sessionCount_few": "{{count}} tréninky",
+        "sessionCount_many": "{{count}} tréninku",
+        "sessionCount_other": "{{count}} tréninků",
+        "dragSession": "Přetažením změníte pořadí: {{name}}",
+        "removeSession": "Odebrat {{name}} z tohoto dne",
+        "addSessionTo": "Přidat trénink na {{day}}",
+        "empty": "Tento den zatím nemá žádný trénink."
+      },
       "sessionView": {
-        "none": "Otevřete trénink z Programu a uvidíte ho tady.",
         "dayLong": {
           "1": "Pondělí",
           "2": "Úterý",
@@ -3746,12 +3774,8 @@
           "7": "Neděle"
         },
         "restDay": "Den volna",
-        "goToDay": "Týden {{week}}, {{day}}",
-        "earlier": "Dřívější týdny",
-        "later": "Pozdější týdny",
         "addSession": "Přidat trénink",
         "newSession": "Nový trénink",
-        "newSessionCrumb": "nový trénink",
         "dayWeek": "{{day}} · týden {{week}}",
         "name": "Název tréninku",
         "namePlaceholder": "např. Páteční kondice",

@@ -22,7 +22,7 @@ interface Props {
   onSave: () => void;
 }
 
-/** Back button, breadcrumb and name, save status, the Program | Session toggle, undo / redo and Save. */
+/** Back button, breadcrumb and name, save status, the Program | Day toggle, undo / redo and Save. */
 export default function TemplateEditorHeader({
   name,
   view,
@@ -39,7 +39,7 @@ export default function TemplateEditorHeader({
   onSave,
 }: Props) {
   const { t } = useTranslation();
-  const views: EditorView[] = ['program', 'session'];
+  const views: EditorView[] = ['program', 'day'];
   return (
     <header className="@container min-h-editor-header flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-6 py-2.5">
       <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center gap-x-3 gap-y-1">

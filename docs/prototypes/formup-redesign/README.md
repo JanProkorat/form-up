@@ -55,6 +55,11 @@ re-export before relying on this copy (see Rebuilding).
 portal 1796287822-600f (canvas v133). Static export, PNGs and prototypes for these four boards only; the
 merged `canvas.json` lists them at the bottom of the web page.
 
+**Partial update, 2026-12-15 (#2699, training template editor):** `PageTrainingTemplateSessionPopup` (click a
+session in the Program grid → detail popup) and `PageTrainingTemplateDay` (Day view, every session of the day
+stacked, one tinted panel each), C and D, added from web portal 1797340862-21ee. They supersede
+`PageTrainingTemplateSession`, which is still in the snapshot. Static export, PNGs and prototypes for these boards only.
+
 **Partial update, 2026-12-11 (#2664, workout setup):** `PageWorkoutSetup` (C and D: New workout drawer with
 presets, editor for "Rounds, no score" and for a circuit, rules table) added from web portal 1796991580-f5f3;
 `WorkoutRounds`, `WorkoutRoundRest` and `WorkoutScore` (live workout: round counter, rest between rounds,

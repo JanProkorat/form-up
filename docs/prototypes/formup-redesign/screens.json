@@ -2010,6 +2010,30 @@
   "h": 1060
  },
  {
+  "html": "web/81-01-page-training-template-session-popup-c.html",
+  "png": "web/81-01-page-training-template-session-popup-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/81-02-page-training-template-day-c.html",
+  "png": "web/81-02-page-training-template-day-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/82-01-page-training-template-session-popup-d.html",
+  "png": "web/82-01-page-training-template-session-popup-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/82-02-page-training-template-day-d.html",
+  "png": "web/82-02-page-training-template-day-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
   "html": "mobile-light/01-01-launch-quiet.html",
   "png": "mobile-light/01-01-launch-quiet.png",
   "w": 390,
