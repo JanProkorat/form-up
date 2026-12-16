@@ -19,7 +19,7 @@ import TemplateWeekMenu from '@/components/training/templates/editor/TemplateWee
 import TemplateDayView from '@/components/training/templates/editor/TemplateDayView';
 import TemplateSessionPopover from '@/components/training/templates/editor/TemplateSessionPopover';
 import { planDrop, readChipDrag, readDropTarget, type DropPlan } from '@/components/training/templates/editor/template-editor-drag';
-import { type SessionActionsRegistry } from '@/components/training/templates/editor/template-session-drag';
+import { SESSION_POPOVER_DROP_ID, releasedOverPopover, type SessionActionsRegistry } from '@/components/training/templates/editor/template-session-drag';
 import {
   buildUpdateRequest,
   docFromDetail,
@@ -382,8 +382,15 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           }
           // The open popover takes workouts and exercises on its drop zone and reorders its own blocks.
           const popoverId = targetSessionId();
-          if (popoverId && readDropTarget(target?.id) === null) {
-            sessionActions.current.get(popoverId)?.drop(source?.data, target?.id);
+          if (popoverId && target && readDropTarget(target.id) === null) {
+            sessionActions.current.get(popoverId)?.drop(source?.data, target.id);
+            return;
+          }
+          // A grid day hidden under the popover never takes a drop: workouts and exercises join the popover's session, the rest is ignored.
+          if (popoverId && releasedOverPopover(event.operation.position.current)) {
+            if (readWorkoutDrag(source?.data) || readLibraryDrag(source?.data)) {
+              sessionActions.current.get(popoverId)?.drop(source?.data, SESSION_POPOVER_DROP_ID);
+            }
             return;
           }
           void runPlan(planDrop(state.doc, source?.data, target?.id, alt));

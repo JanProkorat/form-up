@@ -13,6 +13,16 @@ export const SESSION_POPOVER_ACCEPTS = [WORKOUT_DRAG, LIBRARY_DRAG];
 /** Drag types the empty custom session takes: a saved session replaces it, workouts and exercises become its blocks. */
 export const SESSION_EMPTY_ACCEPTS = [LIBRARY_SESSION_DRAG, WORKOUT_DRAG, LIBRARY_DRAG];
 
+/** True when a drag was released over the open session popover, which covers the grid days beneath it. */
+export function releasedOverPopover(point: { x: number; y: number } | null | undefined): boolean {
+  const popover = point ? document.querySelector('[data-session-popover]') : null;
+  if (!point || !popover) {
+    return false;
+  }
+  const box = popover.getBoundingClientRect();
+  return point.x >= box.left && point.x <= box.right && point.y >= box.top && point.y <= box.bottom;
+}
+
 /** What a finished drag asks a session to do. Indexes refer to the blocks of the open session. */
 export type SessionDropPlan =
   | { kind: 'addWorkout'; workoutId: string; at: number }
