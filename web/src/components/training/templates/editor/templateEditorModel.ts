@@ -407,7 +407,7 @@ export function copySession(doc: TemplateDoc, sessionId: string, weekNumber: num
 
 /**
  * Moves a chip onto a day. `at` is the insertion index among the day's other sessions (the moved chip not counted);
- * none means the end. Landing on its own slot changes nothing. Refused when it lands in a different, full week.
+ * none means the end of another day and no change on its own day. Landing on its own slot changes nothing. Refused when it lands in a different, full week.
  */
 export function moveSession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number, at?: number): OpResult {
   const found = locateSession(doc, sessionId);
@@ -416,6 +416,10 @@ export function moveSession(doc: TemplateDoc, sessionId: string, weekNumber: num
     return { ok: true, doc };
   }
   if (found.weekNumber === weekNumber && found.dayOfWeek === dayOfWeek) {
+    // Without a position (Day view drop) the own day is a no-op, as before.
+    if (at === undefined) {
+      return { ok: true, doc };
+    }
     const sessions = dayOf(target, dayOfWeek)?.sessions ?? [];
     const from = sessions.findIndex((session) => session.sessionId === sessionId);
     const others = sessions.filter((session) => session.sessionId !== sessionId);

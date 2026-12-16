@@ -280,14 +280,13 @@ describe('drops at an insertion index', () => {
     expect(namesOn(ok(moveSession(threeOnDay(), 'C', 2, 3, 0)), 2, 3)).toEqual(['C', 'A', 'B']);
     expect(namesOn(ok(moveSession(threeOnDay(), 'A', 2, 3, 1)), 2, 3)).toEqual(['B', 'A', 'C']);
     expect(namesOn(ok(moveSession(threeOnDay(), 'A', 2, 3, 2)), 2, 3)).toEqual(['B', 'C', 'A']);
-    expect(namesOn(ok(moveSession(threeOnDay(), 'A', 2, 3)), 2, 3)).toEqual(['B', 'C', 'A']);
   });
 
-  it('leaves the document untouched when a chip lands on its own slot', () => {
+  it('leaves the document untouched when a chip lands on its own slot, or on its own day without a position', () => {
     const source = threeOnDay();
     expect(ok(moveSession(source, 'B', 2, 3, 1))).toBe(source);
     expect(ok(moveSession(source, 'C', 2, 3, 2))).toBe(source);
-    expect(ok(moveSession(source, 'C', 2, 3))).toBe(source);
+    expect(ok(moveSession(source, 'A', 2, 3))).toBe(source);
   });
 
   it('moves a chip to an index of another day', () => {
