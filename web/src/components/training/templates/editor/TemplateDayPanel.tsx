@@ -60,7 +60,10 @@ export default function TemplateDayPanel({ session, weekNumber, dayOfWeek, state
     <section
       ref={(element) => {
         dropRef(element);
-        dragRef(element);
+        // Read-only panels never register as draggable: dnd-kit would mark the whole panel as a disabled button.
+        if (!readOnly) {
+          dragRef(element);
+        }
       }}
       data-testid="day-session-panel"
       aria-label={session.name ?? ''}
@@ -76,13 +79,14 @@ export default function TemplateDayPanel({ session, weekNumber, dayOfWeek, state
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
         <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center gap-x-3 gap-y-1.5">
           {!readOnly && (
-            <div
+            <button
               ref={handleRef}
+              type="button"
               aria-label={t('trainingTemplates.editor.dayView.dragSession', { name: session.name ?? '' })}
-              className="flex size-5 shrink-0 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing"
+              className="flex size-5 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
             >
               <GripVertical className="size-4" aria-hidden="true" />
-            </div>
+            </button>
           )}
           <h2 className="min-w-0 truncate font-display text-panel-title font-semibold text-ink" title={session.name ?? ''}>
             {session.name}

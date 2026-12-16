@@ -82,6 +82,9 @@ describe('Training template editor: Day view', () => {
     expect(within(panels[0]).getAllByTestId('block-letter').map((letter) => letter.textContent)).toEqual(['A', 'B']);
     expect(within(panels[1]).getAllByTestId('block-letter').map((letter) => letter.textContent)).toEqual(['A']);
     expect(within(panels[0]).getByTestId('panel-minutes')).toHaveTextContent('2 min');
+    // The grip, not the panel, is the drag handle: a focusable button named for its session.
+    expect(within(panels[0]).getByRole('button', { name: 'Drag Full body C to reorder' }).tagName).toBe('BUTTON');
+    expect(panels[0]).not.toHaveAttribute('role');
 
     const total = within(view).getByTestId('day-total');
     expect(total).toHaveTextContent('Day total');
@@ -300,7 +303,14 @@ describe('Training template editor: Day view', () => {
 
       const view = await openDayView(user);
 
-      expect(within(view).getAllByTestId('day-session-panel')).toHaveLength(2);
+      const panels = within(view).getAllByTestId('day-session-panel');
+      expect(panels).toHaveLength(2);
+      // A read-only panel is not a draggable, so it never reads as a (disabled) button.
+      for (const panel of panels) {
+        expect(panel).not.toHaveAttribute('role');
+        expect(panel).not.toHaveAttribute('aria-disabled');
+      }
+      expect(within(view).queryByRole('button', { name: /to reorder$/ })).not.toBeInTheDocument();
       expect(within(view).queryByRole('button', { name: 'Add session' })).not.toBeInTheDocument();
       expect(within(view).queryByTestId('day-add-session')).not.toBeInTheDocument();
       expect(within(view).queryByRole('button', { name: 'Add week' })).not.toBeInTheDocument();
