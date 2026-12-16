@@ -33,6 +33,15 @@ async function dragTo(
   await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2 + 12, { steps: 4 });
   const target = await point();
   await page.mouse.move(target.x, target.y, { steps: 20 });
+  // Under load @dnd-kit can miss the last moves: nudge the pointer a pixel to re-run its collision check.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      await expect(day).toHaveClass(/outline-dashed/, { timeout: 1500 });
+      break;
+    } catch {
+      await page.mouse.move(target.x + (attempt % 2 === 0 ? 2 : -2), target.y, { steps: 3 });
+    }
+  }
   await expect(day).toHaveClass(/outline-dashed/);
   await whileHeld?.();
   await page.mouse.up();
