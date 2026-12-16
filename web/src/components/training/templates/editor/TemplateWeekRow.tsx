@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDraggable, useDroppable } from '@dnd-kit/react';
+import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, MoreHorizontal, Moon, Plus } from 'lucide-react';
 import type { TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
-import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayDropId, weekDropId } from '@/components/training/templates/editor/template-editor-drag';
+import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayDropId, readChipDrag, weekDropId, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +22,8 @@ interface DayCellProps {
   selectedSessionId: string | null;
   /** This day is the one library "+" adds to. */
   daySelected: boolean;
+  /** Insertion index of a placing drag over this day (not counting a dragged chip), or null. */
+  dropIndex: number | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
@@ -37,6 +39,7 @@ function DayCell({
   tinted,
   selectedSessionId,
   daySelected,
+  dropIndex,
   onOpenSession,
   onAddSession,
   onSelectDay,
@@ -48,6 +51,11 @@ function DayCell({
   const sessions = day.sessions ?? [];
   const { ref, isDropTarget } = useDroppable({ id: dayDropId(weekNumber, dayOfWeek), accept: DAY_ACCEPTS, disabled: readOnly });
   const dayName = t(`trainingTemplates.editor.days.${dayOfWeek}`);
+  const { source } = useDragOperation();
+  const draggedId = readChipDrag(source?.data)?.sessionId;
+  const hinted = dropIndex !== null;
+  // The index does not count a dragged chip, so the line sits among the other chips.
+  const others = sessions.filter((session) => session.sessionId !== draggedId);
 
   return (
     <div
@@ -56,7 +64,7 @@ function DayCell({
       className={cn(
         'relative flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl',
         daySelected && 'bg-training-soft outline-2 -outline-offset-2 outline-solid outline-training',
-        isDropTarget && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+        (isDropTarget || hinted) && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
       )}
     >
       {/* The empty area of the cell selects the day; chips and "+" sit above it. */}
@@ -70,8 +78,19 @@ function DayCell({
           className="absolute inset-0 cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
       )}
-      {sessions.map((session) => (
-        <div key={session.sessionId} className="relative">
+      {sessions.map((session) => {
+        const position = others.indexOf(session);
+        const lineBefore = dropIndex !== null && position !== -1 && position === dropIndex;
+        const lineAfter = dropIndex !== null && position !== -1 && position === others.length - 1 && dropIndex >= others.length;
+        return (
+        <div key={session.sessionId} data-chip-slot="" data-session-id={session.sessionId} className="relative">
+          {(lineBefore || lineAfter) && (
+            <span
+              data-testid="drop-insertion-line"
+              aria-hidden="true"
+              className={cn('pointer-events-none absolute inset-x-0 z-10 h-0.5 rounded-full bg-training', lineBefore ? '-top-1' : '-bottom-1')}
+            />
+          )}
           <TemplateSessionChip
             session={session}
             selected={session.sessionId === selectedSessionId}
@@ -81,7 +100,8 @@ function DayCell({
             onClosePopover={onCloseSession}
           />
         </div>
-      ))}
+        );
+      })}
       {sessions.length === 0 &&
         (rest ? (
           <div className="pointer-events-none flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line text-body text-muted-foreground">
@@ -119,6 +139,8 @@ interface Props {
   selectedSessionId: string | null;
   /** The day library "+" adds to, if one is picked. */
   selectedDay: { weekNumber: number; dayOfWeek: number } | null;
+  /** Where a placing drag would land, if it is over this week. */
+  dropHint?: DropHint | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
@@ -136,6 +158,7 @@ export default function TemplateWeekRow({
   maxLoad,
   selectedSessionId,
   selectedDay,
+  dropHint,
   onOpenSession,
   onAddSession,
   onSelectDay,
@@ -199,6 +222,7 @@ export default function TemplateWeekRow({
           tinted={tinted}
           selectedSessionId={selectedSessionId}
           daySelected={selectedDay?.weekNumber === weekNumber && selectedDay.dayOfWeek === day.dayOfWeek}
+          dropIndex={dropHint?.weekNumber === weekNumber && dropHint.dayOfWeek === day.dayOfWeek ? dropHint.index : null}
           onOpenSession={onOpenSession}
           onAddSession={onAddSession}
           onSelectDay={onSelectDay}

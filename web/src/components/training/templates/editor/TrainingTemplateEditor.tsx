@@ -18,7 +18,16 @@ import TemplateProgramGrid from '@/components/training/templates/editor/Template
 import TemplateWeekMenu from '@/components/training/templates/editor/TemplateWeekMenu';
 import TemplateDayView from '@/components/training/templates/editor/TemplateDayView';
 import TemplateSessionPopover from '@/components/training/templates/editor/TemplateSessionPopover';
-import { planDrop, readChipDrag, readDropTarget, type DropPlan } from '@/components/training/templates/editor/template-editor-drag';
+import {
+  insertionIndex,
+  isPlacementPlan,
+  planDrop,
+  readChipDrag,
+  readChipRects,
+  readDropTarget,
+  type DropHint,
+  type DropPlan,
+} from '@/components/training/templates/editor/template-editor-drag';
 import { SESSION_POPOVER_DROP_ID, releasedOverPopover, type SessionActionsRegistry } from '@/components/training/templates/editor/template-session-drag';
 import {
   buildUpdateRequest,
@@ -80,6 +89,8 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [sideTab, setSideTab] = useState<SideTab>('library');
   const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
   const [addingId, setAddingId] = useState<string | null>(null);
+  // Where a placing drag would land on the Program grid; only while dragging.
+  const [dropHint, setDropHint] = useState<DropHint | null>(null);
   // A library template that waits for the Append / Override choice.
   const [pendingApply, setPendingApply] = useState<{ name: string; weeks: TrainingTemplateWeek[] } | null>(null);
   // Every mounted session (popover or Day view panel) registers its library actions here: library "+" and drops go to them.
@@ -128,25 +139,25 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     try {
       switch (plan.kind) {
         case 'moveSession':
-          state.moveSession(plan.sessionId, plan.weekNumber, plan.dayOfWeek);
+          state.moveSession(plan.sessionId, plan.weekNumber, plan.dayOfWeek, plan.index);
           return;
         case 'copySession':
-          state.copySession(plan.sessionId, plan.weekNumber, plan.dayOfWeek);
+          state.copySession(plan.sessionId, plan.weekNumber, plan.dayOfWeek, plan.index);
           return;
         case 'addLibrarySession': {
           setAddingId(plan.templateId);
           const detail = await loadSession(plan.templateId);
-          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromLibrary(detail));
+          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromLibrary(detail), plan.index);
           return;
         }
         case 'newSessionFromWorkout': {
           setAddingId(plan.workoutId);
           const workout = await loadWorkout(plan.workoutId);
-          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromWorkout(workout));
+          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromWorkout(workout), plan.index);
           return;
         }
         case 'newSessionFromExercise':
-          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromExercise({ exerciseId: plan.exerciseId, name: plan.name }));
+          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromExercise({ exerciseId: plan.exerciseId, name: plan.name }), plan.index);
           return;
         case 'appendWorkout': {
           setAddingId(plan.workoutId);
@@ -171,6 +182,34 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     } finally {
       setAddingId(null);
     }
+  }
+
+  /** The drop outcome with its insertion index, measured from the chips of the target day against the pointer height. */
+  function planAt(sourceData: unknown, targetId: unknown, alt: boolean, pointerY: number): DropPlan {
+    const plan = planDrop(state.doc, sourceData, targetId, alt);
+    if (!isPlacementPlan(plan)) {
+      return plan;
+    }
+    const index = insertionIndex(pointerY, readChipRects(plan.weekNumber, plan.dayOfWeek), readChipDrag(sourceData)?.sessionId);
+    return planDrop(state.doc, sourceData, targetId, alt, index);
+  }
+
+  /** Follows the pointer over the Program grid: the day and slot a placing drag would land on, or none. */
+  function updateDropHint(operation: { source?: { data?: unknown } | null; target?: { id?: unknown } | null; position: { current: { x: number; y: number } } }) {
+    let next: DropHint | null = null;
+    if (!readOnly && state.view === 'program') {
+      const position = operation.position.current;
+      const popoverId = targetSessionId();
+      if (!(popoverId && releasedOverPopover(position))) {
+        const plan = planAt(operation.source?.data, operation.target?.id, altRef.current, position.y);
+        if (isPlacementPlan(plan)) {
+          next = { weekNumber: plan.weekNumber, dayOfWeek: plan.dayOfWeek, index: plan.index ?? 0 };
+        }
+      }
+    }
+    setDropHint((current) =>
+      current?.weekNumber === next?.weekNumber && current?.dayOfWeek === next?.dayOfWeek && current?.index === next?.index ? current : next,
+    );
   }
 
   /** The session library "+" feeds: the one in the open popover, or on the Day view the one touched last (or the new one being built). */
@@ -369,7 +408,10 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
       <DragDropProvider
         sensors={DRAG_SENSORS}
         plugins={(defaults) => defaults.map((plugin) => (plugin === Feedback ? Feedback.configure({ dropAnimation: null }) : plugin))}
+        onDragMove={(event) => updateDropHint(event.operation)}
+        onDragOver={(event) => updateDropHint(event.operation)}
         onDragEnd={(event) => {
+          setDropHint(null);
           if (event.canceled || readOnly) {
             return;
           }
@@ -393,7 +435,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
             }
             return;
           }
-          void runPlan(planDrop(state.doc, source?.data, target?.id, alt));
+          void runPlan(planAt(source?.data, target?.id, alt, event.operation.position.current.y));
         }}
       >
         <div className="flex h-full min-h-0">
@@ -449,6 +491,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                   readOnly={readOnly}
                   selectedSessionId={state.selectedSessionId}
                   selectedDay={readOnly ? null : state.selectedDay}
+                  dropHint={dropHint}
                   onOpenSession={state.openSession}
                   onCloseSession={state.closeSession}
                   renderSessionPopover={(session, weekNumber, dayOfWeek) =>

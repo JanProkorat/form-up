@@ -383,30 +383,59 @@ export function addSession(doc: TemplateDoc, weekNumber: number, dayOfWeek: numb
   };
 }
 
-/** A copy of a chip placed on a day (Alt-drag). */
-export function copySession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number): OpResult {
+function clampIndex(at: number | undefined, length: number): number {
+  return at === undefined ? length : Math.min(Math.max(at, 0), length);
+}
+
+/**
+ * A copy of a chip placed on a day (Alt-drag). `at` counts the day's sessions without the original, like
+ * {@link moveSession}; none means the end.
+ */
+export function copySession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number, at?: number): OpResult {
   const found = locateSession(doc, sessionId);
   if (!found) {
     return { ok: true, doc };
   }
-  return addSession(doc, weekNumber, dayOfWeek, cloneSession(found.session));
+  let index = at;
+  if (at !== undefined && found.weekNumber === weekNumber && found.dayOfWeek === dayOfWeek) {
+    const from = (dayOf(weekOf(doc, weekNumber) as TrainingTemplateWeek, dayOfWeek)?.sessions ?? []).findIndex((session) => session.sessionId === sessionId);
+    // The original stays in the list: an index past its slot shifts by one.
+    index = at < from ? at : at + 1;
+  }
+  return addSession(doc, weekNumber, dayOfWeek, cloneSession(found.session), index);
 }
 
-/** Moves a chip to the end of a day. Refused when it lands in a different, full week. */
-export function moveSession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number): OpResult {
+/**
+ * Moves a chip onto a day. `at` is the insertion index among the day's other sessions (the moved chip not counted);
+ * none means the end. Landing on its own slot changes nothing. Refused when it lands in a different, full week.
+ */
+export function moveSession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number, at?: number): OpResult {
   const found = locateSession(doc, sessionId);
   const target = weekOf(doc, weekNumber);
   if (!found || !target || !dayOf(target, dayOfWeek)) {
     return { ok: true, doc };
   }
   if (found.weekNumber === weekNumber && found.dayOfWeek === dayOfWeek) {
-    return { ok: true, doc };
+    const sessions = dayOf(target, dayOfWeek)?.sessions ?? [];
+    const from = sessions.findIndex((session) => session.sessionId === sessionId);
+    const others = sessions.filter((session) => session.sessionId !== sessionId);
+    const index = clampIndex(at, others.length);
+    if (index === from) {
+      return { ok: true, doc };
+    }
+    return { ok: true, doc: mapDay(doc, weekNumber, dayOfWeek, () => [...others.slice(0, index), found.session, ...others.slice(index)]) };
   }
   if (found.weekNumber !== weekNumber && weekSessionCount(target) >= MAX_SESSIONS_PER_WEEK) {
     return { ok: false, reason: 'weekSessions' };
   }
   const without = mapDay(doc, found.weekNumber, found.dayOfWeek, (sessions) => sessions.filter((session) => session.sessionId !== sessionId));
-  return { ok: true, doc: mapDay(without, weekNumber, dayOfWeek, (sessions) => [...sessions, found.session]) };
+  return {
+    ok: true,
+    doc: mapDay(without, weekNumber, dayOfWeek, (sessions) => {
+      const index = clampIndex(at, sessions.length);
+      return [...sessions.slice(0, index), found.session, ...sessions.slice(index)];
+    }),
+  };
 }
 
 /** The document without one session (its day keeps the others). */

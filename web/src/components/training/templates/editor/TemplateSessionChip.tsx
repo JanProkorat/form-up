@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDraggable, useDroppable } from '@dnd-kit/react';
+import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
 import type { TrainingSession } from '@/api/generated';
 import { CHIP_ACCEPTS, CHIP_DRAG, chipDropId } from '@/components/training/templates/editor/template-editor-drag';
 import { sessionFormats, sessionMinutes } from '@/components/training/templates/editor/templateEditorModel';
 import { FORMAT_ICONS, FORMAT_NAME_KEYS } from '@/components/training/workouts/workoutFormatModel';
 import { FORMAT_BG_COLORS, FORMAT_COLORS } from '@/constants/training';
+import { WORKOUT_DRAG } from '@/components/training/sessions/editor/session-editor-drag';
 import { LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
 import { usePopoverBoundary } from '@/components/plan-editor/PopoverBoundary';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
@@ -37,6 +38,9 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
     sensors: LIBRARY_SENSORS,
   });
   const { ref: dropRef, isDropTarget } = useDroppable({ id: chipDropId(sessionId), accept: CHIP_ACCEPTS, disabled: readOnly });
+  const { source } = useDragOperation();
+  // Only a workout joins the chip's session; every other drag lands on the chip's day and the day shows it.
+  const joinedByDrop = isDropTarget && source?.type === WORKOUT_DRAG;
   const formats = sessionFormats(session);
   const boundary = usePopoverBoundary();
 
@@ -59,7 +63,7 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
           className={cn(
             'rounded-lg border border-line border-t-4 border-t-training bg-card shadow-panel',
             isDragging && 'opacity-50',
-            (isDropTarget || selected) && 'border-ink border-t-ink ring-2 ring-ink',
+            (joinedByDrop || selected) && 'border-ink border-t-ink ring-2 ring-ink',
           )}
         >
           <button

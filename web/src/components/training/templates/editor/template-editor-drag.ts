@@ -108,23 +108,68 @@ export function readDropTarget(id: unknown): DropTarget | null {
 
 /** What a finished drag asks the editor to do. Library sources are fetched in full before they are placed. */
 export type DropPlan =
-  | { kind: 'addLibrarySession'; templateId: string; weekNumber: number; dayOfWeek: number }
-  | { kind: 'newSessionFromWorkout'; workoutId: string; weekNumber: number; dayOfWeek: number }
-  | { kind: 'newSessionFromExercise'; exerciseId: string; name: string; weekNumber: number; dayOfWeek: number }
+  | { kind: 'addLibrarySession'; templateId: string; weekNumber: number; dayOfWeek: number; index?: number }
+  | { kind: 'newSessionFromWorkout'; workoutId: string; weekNumber: number; dayOfWeek: number; index?: number }
+  | { kind: 'newSessionFromExercise'; exerciseId: string; name: string; weekNumber: number; dayOfWeek: number; index?: number }
   | { kind: 'appendWorkout'; workoutId: string; sessionId: string }
   | { kind: 'applyTemplate'; templateId: string; weekNumber: number }
   | { kind: 'reorderWeek'; fromWeekNumber: number; toWeekNumber: number }
-  | { kind: 'moveSession' | 'copySession'; sessionId: string; weekNumber: number; dayOfWeek: number }
+  | { kind: 'moveSession' | 'copySession'; sessionId: string; weekNumber: number; dayOfWeek: number; index?: number }
   | { kind: 'none' };
 
 const NONE: DropPlan = { kind: 'none' };
+
+/** A plan that puts a session on a day at an insertion index. */
+export type PlacementPlan = Extract<DropPlan, { weekNumber: number; dayOfWeek: number }>;
+
+export function isPlacementPlan(plan: DropPlan): plan is PlacementPlan {
+  return (
+    plan.kind === 'addLibrarySession' ||
+    plan.kind === 'newSessionFromWorkout' ||
+    plan.kind === 'newSessionFromExercise' ||
+    plan.kind === 'moveSession' ||
+    plan.kind === 'copySession'
+  );
+}
+
+/** Where a placing drag would land on the Program grid: the day and the insertion index. */
+export interface DropHint {
+  weekNumber: number;
+  dayOfWeek: number;
+  index: number;
+}
+
+/** The vertical extent of one chip slot of a day. */
+export interface ChipRect {
+  sessionId: string;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * The insertion index for a pointer height: how many chips have their vertical midpoint above it, so below every chip
+ * (or on empty day space) it is the end. `rects` are in day order; `skipSessionId` leaves out the dragged chip.
+ */
+export function insertionIndex(pointerY: number, rects: readonly ChipRect[], skipSessionId?: string): number {
+  return rects.filter((rect) => rect.sessionId !== skipSessionId && (rect.top + rect.bottom) / 2 < pointerY).length;
+}
+
+/** Measures the chip slots of a day cell, in day order. */
+export function readChipRects(weekNumber: number, dayOfWeek: number): ChipRect[] {
+  const day = document.querySelector(`[data-testid="day-${weekNumber}-${dayOfWeek}"]`);
+  return Array.from(day?.querySelectorAll<HTMLElement>('[data-chip-slot]') ?? []).map((slot) => {
+    const box = slot.getBoundingClientRect();
+    return { sessionId: slot.dataset.sessionId ?? '', top: box.top, bottom: box.bottom };
+  });
+}
 
 /**
  * Maps a drag source and a drop target to an outcome. A library session lands as a copy on the day; a workout dropped
  * on a day starts a new session (block A) and dropped on a chip joins it as the next block; a library exercise
  * dropped on a day starts a new session and has no drop on a chip or a week; a chip moves, or copies with Alt.
+ * `index` is where a placed session lands among the day's sessions, not counting a dragged chip; none means the end.
  */
-export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknown, alt: boolean): DropPlan {
+export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknown, alt: boolean, index?: number): DropPlan {
   const target = readDropTarget(targetId);
   if (!target) {
     return NONE;
@@ -150,7 +195,7 @@ export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknow
   const exercise = readLibraryDrag(sourceData);
   if (exercise) {
     return target.kind === 'day'
-      ? { kind: 'newSessionFromExercise', exerciseId: exercise.exerciseId, name: exercise.name, weekNumber: target.weekNumber, dayOfWeek: target.dayOfWeek }
+      ? { kind: 'newSessionFromExercise', exerciseId: exercise.exerciseId, name: exercise.name, weekNumber: target.weekNumber, dayOfWeek: target.dayOfWeek, index }
       : NONE;
   }
   const place = target.kind === 'day' ? target : locateSession(doc, target.sessionId);
@@ -158,15 +203,15 @@ export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknow
     return NONE;
   }
   if (librarySession) {
-    return { kind: 'addLibrarySession', templateId: librarySession.templateId, weekNumber: place.weekNumber, dayOfWeek: place.dayOfWeek };
+    return { kind: 'addLibrarySession', templateId: librarySession.templateId, weekNumber: place.weekNumber, dayOfWeek: place.dayOfWeek, index };
   }
   if (workout) {
     return target.kind === 'chip'
       ? { kind: 'appendWorkout', workoutId: workout.workoutId, sessionId: target.sessionId }
-      : { kind: 'newSessionFromWorkout', workoutId: workout.workoutId, weekNumber: place.weekNumber, dayOfWeek: place.dayOfWeek };
+      : { kind: 'newSessionFromWorkout', workoutId: workout.workoutId, weekNumber: place.weekNumber, dayOfWeek: place.dayOfWeek, index };
   }
   if (chip) {
-    return { kind: alt ? 'copySession' : 'moveSession', sessionId: chip.sessionId, weekNumber: place.weekNumber, dayOfWeek: place.dayOfWeek };
+    return { kind: alt ? 'copySession' : 'moveSession', sessionId: chip.sessionId, weekNumber: place.weekNumber, dayOfWeek: place.dayOfWeek, index };
   }
   return NONE;
 }

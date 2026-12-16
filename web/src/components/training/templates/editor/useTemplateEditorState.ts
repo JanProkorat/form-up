@@ -81,9 +81,11 @@ export interface TemplateEditorState {
   reorderSession: (sessionId: string, beforeSessionId: string) => void;
 
   // Each action returns whether it changed the document; a refused one reports through `onRefused`.
-  addSession: (weekNumber: number, dayOfWeek: number, session: TrainingSession) => boolean;
-  moveSession: (sessionId: string, weekNumber: number, dayOfWeek: number) => boolean;
-  copySession: (sessionId: string, weekNumber: number, dayOfWeek: number) => boolean;
+  /** `at` is the insertion index among the day's sessions; none means the end. */
+  addSession: (weekNumber: number, dayOfWeek: number, session: TrainingSession, at?: number) => boolean;
+  /** `at` counts the day's other sessions, not the moved one; moving onto its own slot is not an edit. */
+  moveSession: (sessionId: string, weekNumber: number, dayOfWeek: number, at?: number) => boolean;
+  copySession: (sessionId: string, weekNumber: number, dayOfWeek: number, at?: number) => boolean;
   addWorkoutToSession: (sessionId: string, workout: TrainingWorkout) => boolean;
   addWeek: () => boolean;
   /** Appends a copy of the last week, optionally with one progression step. */
@@ -171,15 +173,15 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
   }, []);
 
   const addSession = useCallback<TemplateEditorState['addSession']>(
-    (weekNumber, dayOfWeek, session) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session)),
+    (weekNumber, dayOfWeek, session, at) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session, at)),
     [apply],
   );
   const moveSession = useCallback<TemplateEditorState['moveSession']>(
-    (sessionId, weekNumber, dayOfWeek) => apply((doc) => moveSessionOp(doc, sessionId, weekNumber, dayOfWeek)),
+    (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => moveSessionOp(doc, sessionId, weekNumber, dayOfWeek, at)),
     [apply],
   );
   const copySession = useCallback<TemplateEditorState['copySession']>(
-    (sessionId, weekNumber, dayOfWeek) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek)),
+    (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek, at)),
     [apply],
   );
   const addWorkoutToSession = useCallback<TemplateEditorState['addWorkoutToSession']>(

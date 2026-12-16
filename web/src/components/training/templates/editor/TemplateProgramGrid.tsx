@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import type { TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
+import type { DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { DAYS_IN_WEEK, weekLoad } from '@/components/training/templates/editor/templateEditorModel';
 import { cn } from '@/lib/utils';
 
@@ -14,6 +15,8 @@ interface Props {
   selectedSessionId: string | null;
   /** The day library "+" adds to, if one is picked. */
   selectedDay: { weekNumber: number; dayOfWeek: number } | null;
+  /** Where a placing drag would land, while one is over the grid. */
+  dropHint?: DropHint | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
@@ -35,6 +38,7 @@ export default function TemplateProgramGrid({
   readOnly,
   selectedSessionId,
   selectedDay,
+  dropHint,
   onOpenSession,
   onAddSession,
   onSelectDay,
@@ -71,6 +75,7 @@ export default function TemplateProgramGrid({
             maxLoad={maxLoad}
             selectedSessionId={selectedSessionId}
             selectedDay={selectedDay}
+            dropHint={dropHint}
             onOpenSession={onOpenSession}
             onAddSession={onAddSession}
             onSelectDay={onSelectDay}

@@ -259,6 +259,59 @@ describe('reorderSession', () => {
   });
 });
 
+describe('drops at an insertion index', () => {
+  /** Week 2, Wednesday holds A, B, C. */
+  function threeOnDay(): TemplateDoc {
+    let next = doc();
+    for (const id of ['A', 'B', 'C']) {
+      next = ok(addSession(next, 2, 3, session(id, id, 1)));
+    }
+    return next;
+  }
+
+  it('adds a session before, between or after the others', () => {
+    expect(namesOn(ok(addSession(threeOnDay(), 2, 3, session('N', 'N', 1), 0)), 2, 3)).toEqual(['N', 'A', 'B', 'C']);
+    expect(namesOn(ok(addSession(threeOnDay(), 2, 3, session('N', 'N', 1), 2)), 2, 3)).toEqual(['A', 'B', 'N', 'C']);
+    expect(namesOn(ok(addSession(threeOnDay(), 2, 3, session('N', 'N', 1))), 2, 3)).toEqual(['A', 'B', 'C', 'N']);
+    expect(dayOf(ok(addSession(threeOnDay(), 2, 3, session('N', 'N', 1), 1)).weeks[1]!, 3)?.sessions?.map((item) => item.order)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('reorders a chip inside its day; the index does not count the moved chip', () => {
+    expect(namesOn(ok(moveSession(threeOnDay(), 'C', 2, 3, 0)), 2, 3)).toEqual(['C', 'A', 'B']);
+    expect(namesOn(ok(moveSession(threeOnDay(), 'A', 2, 3, 1)), 2, 3)).toEqual(['B', 'A', 'C']);
+    expect(namesOn(ok(moveSession(threeOnDay(), 'A', 2, 3, 2)), 2, 3)).toEqual(['B', 'C', 'A']);
+    expect(namesOn(ok(moveSession(threeOnDay(), 'A', 2, 3)), 2, 3)).toEqual(['B', 'C', 'A']);
+  });
+
+  it('leaves the document untouched when a chip lands on its own slot', () => {
+    const source = threeOnDay();
+    expect(ok(moveSession(source, 'B', 2, 3, 1))).toBe(source);
+    expect(ok(moveSession(source, 'C', 2, 3, 2))).toBe(source);
+    expect(ok(moveSession(source, 'C', 2, 3))).toBe(source);
+  });
+
+  it('moves a chip to an index of another day', () => {
+    const next = ok(moveSession(threeOnDay(), 's-mob', 2, 3, 1));
+    expect(namesOn(next, 2, 3)).toEqual(['A', 'Mobility reset', 'B', 'C']);
+    expect(namesOn(next, 1, 1)).toEqual(['Full body C']);
+  });
+
+  it('copies a chip at an index; on its own day the index skips the original', () => {
+    const early = ok(copySession(threeOnDay(), 'C', 2, 3, 0));
+    expect(namesOn(early, 2, 3)).toEqual(['C', 'A', 'B', 'C']);
+    const lateCopy = ok(copySession(threeOnDay(), 'A', 2, 3, 1));
+    expect(namesOn(lateCopy, 2, 3)).toEqual(['A', 'B', 'A', 'C']);
+    expect(ok(copySession(doc(), 's-full', 2, 3, 0)).weeks[1]?.days?.[2]?.sessions?.[0]?.sessionId).not.toBe('s-full');
+    expect(namesOn(ok(copySession(doc(), 's-full', 1, 1, 0)), 1, 1)).toEqual(['Full body C', 'Full body C', 'Mobility reset']);
+  });
+
+  it('still refuses at 14 sessions a week', () => {
+    const full = fullWeekDoc(MAX_SESSIONS_PER_WEEK);
+    expect(addSession(full, 1, 1, session('extra', 'Extra', 1), 0)).toEqual({ ok: false, reason: 'weekSessions' });
+    expect(copySession(full, 'full-0', 1, 1, 0)).toEqual({ ok: false, reason: 'weekSessions' });
+  });
+});
+
 describe('planDrop', () => {
   const librarySession = { kind: 'library-session', templateId: 'lib-1', name: 'Upper' };
   const workout = { kind: 'workout', workoutId: 'wk-1', name: 'Conditioning' };
