@@ -24,6 +24,8 @@ interface DayCellProps {
   daySelected: boolean;
   /** Insertion index of a placing drag over this day (not counting a dragged chip), or null. */
   dropIndex: number | null;
+  /** A weekday header drag is held over this weekday's column. */
+  columnHinted: boolean;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
@@ -40,6 +42,7 @@ function DayCell({
   selectedSessionId,
   daySelected,
   dropIndex,
+  columnHinted,
   onOpenSession,
   onAddSession,
   onSelectDay,
@@ -64,7 +67,7 @@ function DayCell({
       className={cn(
         'relative flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl',
         daySelected && 'bg-training-soft outline-2 -outline-offset-2 outline-solid outline-training',
-        (isDropTarget || hinted) && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+        (isDropTarget || hinted || columnHinted) && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
       )}
     >
       {/* The empty area of the cell selects the day; chips and "+" sit above it. */}
@@ -141,6 +144,8 @@ interface Props {
   selectedDay: { weekNumber: number; dayOfWeek: number } | null;
   /** Where a placing drag would land, if it is over this week. */
   dropHint?: DropHint | null;
+  /** The weekday a header drag would land on, if any. */
+  columnHint?: number | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
@@ -159,6 +164,7 @@ export default function TemplateWeekRow({
   selectedSessionId,
   selectedDay,
   dropHint,
+  columnHint,
   onOpenSession,
   onAddSession,
   onSelectDay,
@@ -222,6 +228,7 @@ export default function TemplateWeekRow({
           tinted={tinted}
           selectedSessionId={selectedSessionId}
           daySelected={selectedDay?.weekNumber === weekNumber && selectedDay.dayOfWeek === day.dayOfWeek}
+          columnHinted={columnHint === day.dayOfWeek}
           dropIndex={dropHint?.weekNumber === weekNumber && dropHint.dayOfWeek === day.dayOfWeek ? dropHint.index : null}
           onOpenSession={onOpenSession}
           onAddSession={onAddSession}

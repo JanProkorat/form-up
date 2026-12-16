@@ -10,6 +10,10 @@ export const CHIP_DRAG = 'template-session-chip';
 export const WEEK_DRAG = 'template-week';
 /** `type` of a library template's drag (copy its weeks from a week on). */
 export const LIBRARY_TEMPLATE_DRAG = 'library-template';
+/** `type` of a weekday header's drag (move or copy that weekday in every week). */
+export const DAY_COLUMN_DRAG = 'template-day-column';
+/** Drag types a weekday header takes: another weekday header. */
+export const DAY_HEADER_ACCEPTS = [DAY_COLUMN_DRAG];
 /** Drag types a week row takes: another week to reorder, or a library template. Day cells and chips do not take them. */
 export const WEEK_ACCEPTS = [WEEK_DRAG, LIBRARY_TEMPLATE_DRAG];
 /** Drag types a day cell takes. A library exercise starts a new session on the day. */
@@ -39,6 +43,11 @@ export interface WeekDragData {
   weekNumber: number;
 }
 
+export interface DayColumnDragData {
+  kind: 'day-column';
+  dayOfWeek: number;
+}
+
 function asRecord(data: unknown): Record<string, unknown> | null {
   return typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : null;
 }
@@ -62,6 +71,11 @@ export function readWeekDrag(data: unknown): WeekDragData | null {
   return record?.kind === 'week' && typeof record.weekNumber === 'number' ? { kind: 'week', weekNumber: record.weekNumber } : null;
 }
 
+export function readDayColumnDrag(data: unknown): DayColumnDragData | null {
+  const record = asRecord(data);
+  return record?.kind === 'day-column' && typeof record.dayOfWeek === 'number' ? { kind: 'day-column', dayOfWeek: record.dayOfWeek } : null;
+}
+
 export function readChipDrag(data: unknown): ChipDragData | null {
   const record = asRecord(data);
   return record?.kind === 'chip' && typeof record.sessionId === 'string' ? { kind: 'chip', sessionId: record.sessionId } : null;
@@ -70,6 +84,11 @@ export function readChipDrag(data: unknown): ChipDragData | null {
 const DAY_PREFIX = 'template-day:';
 const CHIP_PREFIX = 'template-chip:';
 const WEEK_PREFIX = 'template-week:';
+const HEADER_PREFIX = 'template-day-header:';
+
+export function dayHeaderDropId(dayOfWeek: number): string {
+  return `${HEADER_PREFIX}${dayOfWeek}`;
+}
 
 export function dayDropId(weekNumber: number, dayOfWeek: number): string {
   return `${DAY_PREFIX}${weekNumber}:${dayOfWeek}`;
@@ -86,12 +105,17 @@ export function chipDropId(sessionId: string): string {
 export type DropTarget =
   | { kind: 'day'; weekNumber: number; dayOfWeek: number }
   | { kind: 'chip'; sessionId: string }
-  | { kind: 'week'; weekNumber: number };
+  | { kind: 'week'; weekNumber: number }
+  | { kind: 'dayHeader'; dayOfWeek: number };
 
-/** Reads a droppable id back into the day or chip it names. */
+/** Reads a droppable id back into the day, chip, week or weekday header it names. */
 export function readDropTarget(id: unknown): DropTarget | null {
   if (typeof id !== 'string') {
     return null;
+  }
+  if (id.startsWith(HEADER_PREFIX)) {
+    const day = Number(id.slice(HEADER_PREFIX.length));
+    return Number.isFinite(day) ? { kind: 'dayHeader', dayOfWeek: day } : null;
   }
   if (id.startsWith(DAY_PREFIX)) {
     const [week, day] = id.slice(DAY_PREFIX.length).split(':').map(Number);
@@ -114,6 +138,8 @@ export type DropPlan =
   | { kind: 'appendWorkout'; workoutId: string; sessionId: string }
   | { kind: 'applyTemplate'; templateId: string; weekNumber: number }
   | { kind: 'reorderWeek'; fromWeekNumber: number; toWeekNumber: number }
+  | { kind: 'copyWeek'; fromWeekNumber: number; toWeekNumber: number }
+  | { kind: 'moveDay' | 'copyDay'; fromDay: number; toDay: number }
   | { kind: 'moveSession' | 'copySession'; sessionId: string; weekNumber: number; dayOfWeek: number; index?: number }
   | { kind: 'none' };
 
@@ -174,6 +200,16 @@ export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknow
   if (!target) {
     return NONE;
   }
+  const dayColumn = readDayColumnDrag(sourceData);
+  if (dayColumn) {
+    if (target.kind !== 'dayHeader' || target.dayOfWeek === dayColumn.dayOfWeek) {
+      return NONE;
+    }
+    return { kind: alt ? 'copyDay' : 'moveDay', fromDay: dayColumn.dayOfWeek, toDay: target.dayOfWeek };
+  }
+  if (target.kind === 'dayHeader') {
+    return NONE;
+  }
   const libraryTemplate = readLibraryTemplateDrag(sourceData);
   const weekDrag = readWeekDrag(sourceData);
   if (libraryTemplate || weekDrag) {
@@ -182,9 +218,15 @@ export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknow
     if (weekNumber === undefined) {
       return NONE;
     }
-    return libraryTemplate
-      ? { kind: 'applyTemplate', templateId: libraryTemplate.templateId, weekNumber }
-      : { kind: 'reorderWeek', fromWeekNumber: weekDrag?.weekNumber ?? weekNumber, toWeekNumber: weekNumber };
+    if (libraryTemplate) {
+      return { kind: 'applyTemplate', templateId: libraryTemplate.templateId, weekNumber };
+    }
+    const fromWeekNumber = weekDrag?.weekNumber ?? weekNumber;
+    // Alt copies the week; a week dropped on itself does nothing.
+    if (alt) {
+      return fromWeekNumber === weekNumber ? NONE : { kind: 'copyWeek', fromWeekNumber, toWeekNumber: weekNumber };
+    }
+    return { kind: 'reorderWeek', fromWeekNumber, toWeekNumber: weekNumber };
   }
   if (target.kind === 'week') {
     return NONE;

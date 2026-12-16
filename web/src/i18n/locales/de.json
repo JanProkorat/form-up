@@ -3564,6 +3564,20 @@
         "drag": "Ziehen, um Woche {{number}} zu verschieben",
         "gridHint": "Eine Vorlage auf eine Wochenzeile ziehen, um ab dort zu füllen · oder + bei einem Tag drücken"
       },
+      "copyDrop": {
+        "columnDrag": "Spalte {{day}}: ziehen, um sie in allen Wochen zu verschieben, mit Alt kopieren",
+        "title": "Auf {{to}} kopieren",
+        "bodyDay": "Sie kopieren <b>{{from}}</b> auf <b>{{to}}</b>, wo in manchen Wochen schon Einheiten sind.",
+        "bodyWeek": "Sie kopieren <b>{{from}}</b> auf <b>{{to}}</b>, wo schon Einheiten sind.",
+        "replaceLabel": "Ersetzen",
+        "appendLabel": "Anhängen",
+        "replaceBody": "{{to}} wird zu einer Kopie von {{from}}; die vorhandenen Einheiten werden entfernt.",
+        "appendBody": "Die Kopien von {{from}} kommen nach den Einheiten, die schon auf {{to}} sind.",
+        "skippedAppend": "Anhängen lässt {{weeks}} aus: es würde {{max}} Einheiten überschreiten.",
+        "skippedReplace": "Ersetzen lässt {{weeks}} aus: es würde {{max}} Einheiten überschreiten.",
+        "appendBlocked": "Anhängen ist nicht möglich: {{to}} würde {{max}} Einheiten überschreiten.",
+        "skippedToast": "Ausgelassen, weil sie {{max}} Einheiten überschreiten würden: {{weeks}}."
+      },
       "program": {
         "label": "Trainingsprogramm",
         "week": "Woche {{number}}",

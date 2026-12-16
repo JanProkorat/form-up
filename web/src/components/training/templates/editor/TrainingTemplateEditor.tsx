@@ -10,6 +10,7 @@ import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/Edit
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
 import { BLOCKS_LIST_ID, readWorkoutDrag } from '@/components/training/sessions/editor/session-editor-drag';
 import { errorCodes } from '@/components/training/sessions/editor/sessionEditorErrors';
+import TemplateCopyDropDialog, { type CopyChoice, type CopyDropRequest } from '@/components/training/templates/editor/TemplateCopyDropDialog';
 import TemplateApplyDialog from '@/components/training/templates/editor/TemplateApplyDialog';
 import TemplateEditorHeader from '@/components/training/templates/editor/TemplateEditorHeader';
 import TemplateInfoPanel from '@/components/training/templates/editor/TemplateInfoPanel';
@@ -30,8 +31,12 @@ import {
 } from '@/components/training/templates/editor/template-editor-drag';
 import { SESSION_POPOVER_DROP_ID, releasedOverPopover, type SessionActionsRegistry } from '@/components/training/templates/editor/template-session-drag';
 import {
+  MAX_SESSIONS_PER_WEEK,
   buildUpdateRequest,
+  copyDay as copyDayPreview,
+  dayHasSessions,
   docFromDetail,
+  weekAppendExceedsCap,
   locateSession,
   sessionCountOf,
   sessionFromLibrary,
@@ -91,6 +96,10 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [addingId, setAddingId] = useState<string | null>(null);
   // Where a placing drag would land on the Program grid; only while dragging.
   const [dropHint, setDropHint] = useState<DropHint | null>(null);
+  // The weekday a header drag would land on; lights up its header and its cell in every week.
+  const [columnHint, setColumnHint] = useState<number | null>(null);
+  // A weekday or week copied onto a filled one, waiting for Replace / Append.
+  const [pendingCopy, setPendingCopy] = useState<{ axis: 'day' | 'week'; from: number; to: number } | null>(null);
   // A library template that waits for the Append / Override choice.
   const [pendingApply, setPendingApply] = useState<{ name: string; weeks: TrainingTemplateWeek[] } | null>(null);
   // Every mounted session (popover or Day view panel) registers its library actions here: library "+" and drops go to them.
@@ -174,6 +183,26 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
         case 'reorderWeek':
           state.moveWeek(plan.fromWeekNumber, plan.toWeekNumber);
           return;
+        case 'moveDay':
+          state.moveDay(plan.fromDay, plan.toDay);
+          return;
+        case 'copyDay':
+          // An empty target weekday in every week needs no choice.
+          if (!dayHasSessions(state.getDoc(), plan.toDay)) {
+            toastSkippedWeeks(state.copyDay(plan.fromDay, plan.toDay, 'copy'));
+            return;
+          }
+          setPendingCopy({ axis: 'day', from: plan.fromDay, to: plan.toDay });
+          return;
+        case 'copyWeek': {
+          const target = state.getDoc().weeks.find((week) => week.weekNumber === plan.toWeekNumber);
+          if (target && weekSessionCount(target) > 0) {
+            setPendingCopy({ axis: 'week', from: plan.fromWeekNumber, to: plan.toWeekNumber });
+          } else {
+            state.copyWeek(plan.fromWeekNumber, plan.toWeekNumber, 'replace');
+          }
+          return;
+        }
         case 'none':
           return;
       }
@@ -181,6 +210,57 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
       showApiError(error, 'trainingTemplates.editor.errors.addFailed');
     } finally {
       setAddingId(null);
+    }
+  }
+
+  const weekName = (weekNumber: number) => t('trainingTemplates.editor.program.week', { number: weekNumber });
+  const dayName = (dayOfWeek: number) => t(`trainingTemplates.editor.days.${dayOfWeek}`);
+
+  function toastSkippedWeeks(weeks: number[]) {
+    if (weeks.length > 0) {
+      useToastStore
+        .getState()
+        .addToast(t('trainingTemplates.editor.copyDrop.skippedToast', { weeks: weeks.map(weekName).join(', '), max: MAX_SESSIONS_PER_WEEK }), 'error');
+    }
+  }
+
+  /** What the Replace / Append dialog shows for the pending copy, worked out up front from the current document. */
+  function copyRequest(): CopyDropRequest | null {
+    if (!pendingCopy) {
+      return null;
+    }
+    const current = state.getDoc();
+    if (pendingCopy.axis === 'day') {
+      const skipped = (mode: 'replace' | 'append') => copyDayPreview(current, pendingCopy.from, pendingCopy.to, mode).skipped.map(weekName);
+      return {
+        axis: 'day',
+        from: dayName(pendingCopy.from),
+        to: dayName(pendingCopy.to),
+        skippedAppend: skipped('append'),
+        skippedReplace: skipped('replace'),
+        appendBlocked: false,
+      };
+    }
+    return {
+      axis: 'week',
+      from: weekName(pendingCopy.from),
+      to: weekName(pendingCopy.to),
+      skippedAppend: [],
+      skippedReplace: [],
+      appendBlocked: weekAppendExceedsCap(current, pendingCopy.from, pendingCopy.to),
+    };
+  }
+
+  function resolveCopy(choice: CopyChoice) {
+    const pending = pendingCopy;
+    setPendingCopy(null);
+    if (!pending) {
+      return;
+    }
+    if (pending.axis === 'day') {
+      state.copyDay(pending.from, pending.to, choice);
+    } else {
+      state.copyWeek(pending.from, pending.to, choice);
     }
   }
 
@@ -197,6 +277,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   /** Follows the pointer over the Program grid: the day and slot a placing drag would land on, or none. */
   function updateDropHint(operation: { source?: { data?: unknown } | null; target?: { id?: unknown } | null; position: { current: { x: number; y: number } } }) {
     let next: DropHint | null = null;
+    let nextColumn: number | null = null;
     if (!readOnly && state.view === 'program') {
       const position = operation.position.current;
       const popoverId = targetSessionId();
@@ -204,9 +285,12 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
         const plan = planAt(operation.source?.data, operation.target?.id, altRef.current, position.y);
         if (isPlacementPlan(plan)) {
           next = { weekNumber: plan.weekNumber, dayOfWeek: plan.dayOfWeek, index: plan.index ?? 0 };
+        } else if (plan.kind === 'moveDay' || plan.kind === 'copyDay') {
+          nextColumn = plan.toDay;
         }
       }
     }
+    setColumnHint(nextColumn);
     setDropHint((current) =>
       current?.weekNumber === next?.weekNumber && current?.dayOfWeek === next?.dayOfWeek && current?.index === next?.index ? current : next,
     );
@@ -412,6 +496,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
         onDragOver={(event) => updateDropHint(event.operation)}
         onDragEnd={(event) => {
           setDropHint(null);
+          setColumnHint(null);
           if (event.canceled || readOnly) {
             return;
           }
@@ -492,6 +577,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                   selectedSessionId={state.selectedSessionId}
                   selectedDay={readOnly ? null : state.selectedDay}
                   dropHint={dropHint}
+                  columnHint={columnHint}
                   onOpenSession={state.openSession}
                   onCloseSession={state.closeSession}
                   renderSessionPopover={(session, weekNumber, dayOfWeek) =>
@@ -534,6 +620,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           </div>
         </div>
 
+        <TemplateCopyDropDialog drop={copyRequest()} onChoose={resolveCopy} onCancel={() => setPendingCopy(null)} />
         <TemplateApplyDialog
           open={pendingApply !== null}
           templateName={pendingApply?.name ?? ''}

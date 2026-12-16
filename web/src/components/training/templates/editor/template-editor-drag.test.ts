@@ -53,6 +53,34 @@ describe('planDrop carries the insertion index', () => {
   });
 });
 
+describe('planDrop for weekday headers and week copies', () => {
+  const doc = docFromDetail(templateDetail());
+  const column = { kind: 'day-column', dayOfWeek: 1 };
+  const week = { kind: 'week', weekNumber: 1 };
+
+  it('moves a weekday header onto another header, and copies it with Alt', () => {
+    expect(planDrop(doc, column, 'template-day-header:4', false)).toEqual({ kind: 'moveDay', fromDay: 1, toDay: 4 });
+    expect(planDrop(doc, column, 'template-day-header:4', true)).toEqual({ kind: 'copyDay', fromDay: 1, toDay: 4 });
+  });
+
+  it('ignores a header dropped on itself or anywhere but a header', () => {
+    expect(planDrop(doc, column, 'template-day-header:1', false)).toEqual({ kind: 'none' });
+    expect(planDrop(doc, column, 'template-day:2:3', false)).toEqual({ kind: 'none' });
+    expect(planDrop(doc, { kind: 'chip', sessionId: 's-full' }, 'template-day-header:2', false)).toEqual({ kind: 'none' });
+  });
+
+  it('reorders a week on a plain drop and copies it on Alt, a day or chip counting as its week', () => {
+    expect(planDrop(doc, week, 'template-week:2', false)).toEqual({ kind: 'reorderWeek', fromWeekNumber: 1, toWeekNumber: 2 });
+    expect(planDrop(doc, week, 'template-week:2', true)).toEqual({ kind: 'copyWeek', fromWeekNumber: 1, toWeekNumber: 2 });
+    expect(planDrop(doc, week, 'template-day:2:3', true)).toEqual({ kind: 'copyWeek', fromWeekNumber: 1, toWeekNumber: 2 });
+    expect(planDrop(doc, week, 'template-chip:s-full2', true)).toEqual({ kind: 'copyWeek', fromWeekNumber: 1, toWeekNumber: 2 });
+  });
+
+  it('does nothing for an Alt-drop of a week onto itself', () => {
+    expect(planDrop(doc, week, 'template-week:1', true)).toEqual({ kind: 'none' });
+  });
+});
+
 describe('planDrop with a library exercise', () => {
   const doc = docFromDetail(templateDetail());
 

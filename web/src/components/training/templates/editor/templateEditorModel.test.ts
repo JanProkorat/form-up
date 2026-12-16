@@ -17,9 +17,14 @@ import {
   applyTemplateWeeks,
   buildUpdateRequest,
   clearWeek,
+  copyDay,
   copyLastWeek,
   copySession,
+  copyWeek,
+  dayHasSessions,
   dayOf,
+  moveDay,
+  weekAppendExceedsCap,
   deleteWeek,
   docFromDetail,
   duplicateWeek,
@@ -308,6 +313,119 @@ describe('drops at an insertion index', () => {
     const full = fullWeekDoc(MAX_SESSIONS_PER_WEEK);
     expect(addSession(full, 1, 1, session('extra', 'Extra', 1), 0)).toEqual({ ok: false, reason: 'weekSessions' });
     expect(copySession(full, 'full-0', 1, 1, 0)).toEqual({ ok: false, reason: 'weekSessions' });
+  });
+});
+
+describe('weekday columns', () => {
+  /** Two weeks; week 1 has 14 sessions on Monday, week 2 one. */
+  function crowdedDoc(): TemplateDoc {
+    const full = fullWeekDoc(MAX_SESSIONS_PER_WEEK);
+    return { ...full, weeks: [...full.weeks, doc().weeks[1]!] };
+  }
+
+  it('moves a weekday in every week and shifts the ones between, towards the end', () => {
+    const next = ok(moveDay(doc(), 1, 3));
+    expect(namesOn(next, 1, 3)).toEqual(['Full body C', 'Mobility reset']);
+    expect(namesOn(next, 1, 1)).toEqual([]);
+    expect(namesOn(next, 2, 3)).toEqual(['Full body C']);
+    expect(namesOn(next, 1, 5)).toEqual(['Pull day']);
+    expect(locateSession(next, 's-full')).toMatchObject({ weekNumber: 1, dayOfWeek: 3 });
+    expect(dayOf(next.weeks[0]!, 3)?.sessions?.map((item) => item.order)).toEqual([1, 2]);
+  });
+
+  it('moves a weekday towards the start, shifting the ones between up', () => {
+    const next = ok(moveDay(doc(), 5, 1));
+    expect(namesOn(next, 1, 1)).toEqual(['Pull day']);
+    expect(namesOn(next, 1, 2)).toEqual(['Full body C', 'Mobility reset']);
+    expect(namesOn(next, 1, 5)).toEqual([]);
+    expect(namesOn(next, 2, 2)).toEqual(['Full body C']);
+    expect(locateSession(next, 's-full2')).toMatchObject({ weekNumber: 2, dayOfWeek: 2 });
+    expect(next.trainingDays).toEqual(doc().trainingDays);
+  });
+
+  it('changes nothing for the same weekday or weekdays that are empty everywhere', () => {
+    const source = doc();
+    expect(ok(moveDay(source, 2, 2))).toBe(source);
+    expect(ok(moveDay(source, 3, 4))).toBe(source);
+    expect(ok(moveDay(source, 3, 9))).toBe(source);
+  });
+
+  it('copies a weekday onto an empty one in every week, with fresh ids', () => {
+    const { doc: next, skipped } = copyDay(doc(), 1, 3, 'copy');
+    expect(skipped).toEqual([]);
+    expect(namesOn(next, 1, 3)).toEqual(['Full body C', 'Mobility reset']);
+    expect(namesOn(next, 2, 3)).toEqual(['Full body C']);
+    expect(namesOn(next, 1, 1)).toEqual(['Full body C', 'Mobility reset']);
+    expect(dayOf(next.weeks[0]!, 3)?.sessions?.map((item) => item.sessionId)).not.toContain('s-full');
+    expect(dayOf(next.weeks[0]!, 3)?.sessions?.map((item) => item.order)).toEqual([1, 2]);
+  });
+
+  it('appends after the target weekday or replaces it', () => {
+    expect(namesOn(copyDay(doc(), 1, 5, 'append').doc, 1, 5)).toEqual(['Pull day', 'Full body C', 'Mobility reset']);
+    expect(namesOn(copyDay(doc(), 1, 5, 'append').doc, 2, 5)).toEqual(['Full body C']);
+    const replaced = copyDay(doc(), 1, 5, 'replace').doc;
+    expect(namesOn(replaced, 1, 5)).toEqual(['Full body C', 'Mobility reset']);
+    expect(namesOn(replaced, 2, 5)).toEqual(['Full body C']);
+    // A week whose source weekday is empty ends up with an empty target on Replace and is left alone on Append.
+    const empty = copyDay(doc(), 2, 5, 'replace').doc;
+    expect(namesOn(empty, 1, 5)).toEqual([]);
+    const kept = copyDay(doc(), 2, 5, 'append').doc;
+    expect(namesOn(kept, 1, 5)).toEqual(['Pull day']);
+  });
+
+  it('leaves out a week that would pass 14 sessions and names it', () => {
+    const crowded = crowdedDoc();
+    const appended = copyDay(crowded, 1, 2, 'append');
+    expect(appended.skipped).toEqual([1]);
+    expect(namesOn(appended.doc, 1, 2)).toEqual([]);
+    expect(namesOn(appended.doc, 2, 2)).toEqual(['Full body C']);
+    expect(copyDay(crowded, 1, 2, 'replace').skipped).toEqual([1]);
+  });
+
+  it('copying onto itself or out of range changes nothing', () => {
+    const source = doc();
+    expect(copyDay(source, 1, 1, 'append')).toEqual({ doc: source, skipped: [] });
+    expect(copyDay(source, 1, 8, 'append').doc).toBe(source);
+  });
+
+  it('knows whether a weekday holds a session anywhere', () => {
+    expect(dayHasSessions(doc(), 1)).toBe(true);
+    expect(dayHasSessions(doc(), 3)).toBe(false);
+  });
+});
+
+describe('week copy', () => {
+  it('replaces the target week with a copy of the source, with fresh ids', () => {
+    const next = ok(copyWeek(doc(), 1, 2, 'replace'));
+    expect(namesOn(next, 2, 1)).toEqual(['Full body C', 'Mobility reset']);
+    expect(namesOn(next, 2, 5)).toEqual(['Pull day']);
+    expect(namesOn(next, 1, 1)).toEqual(['Full body C', 'Mobility reset']);
+    expect(locateSession(next, 's-full2')).toBeUndefined();
+    expect(dayOf(next.weeks[1]!, 1)?.sessions?.map((item) => item.sessionId)).not.toContain('s-full');
+    expect(next.weeks[1]?.weekNumber).toBe(2);
+  });
+
+  it('appends each source day after the target day\'s own sessions', () => {
+    const next = ok(copyWeek(doc(), 1, 2, 'append'));
+    expect(namesOn(next, 2, 1)).toEqual(['Full body C', 'Full body C', 'Mobility reset']);
+    expect(namesOn(next, 2, 5)).toEqual(['Pull day']);
+    expect(locateSession(next, 's-full2')).toBeDefined();
+    expect(dayOf(next.weeks[1]!, 1)?.sessions?.map((item) => item.order)).toEqual([1, 2, 3]);
+  });
+
+  it('refuses an Append past 14 sessions but lets Replace through', () => {
+    const full = fullWeekDoc(MAX_SESSIONS_PER_WEEK);
+    const crowded = { ...full, weeks: [...full.weeks, doc().weeks[1]!] };
+    expect(weekAppendExceedsCap(crowded, 1, 2)).toBe(true);
+    expect(copyWeek(crowded, 1, 2, 'append')).toEqual({ ok: false, reason: 'weekSessions' });
+    expect(weekSessionCount(ok(copyWeek(crowded, 1, 2, 'replace')).weeks[1]!)).toBe(MAX_SESSIONS_PER_WEEK);
+    expect(weekAppendExceedsCap(doc(), 1, 2)).toBe(false);
+  });
+
+  it('changes nothing for a week onto itself or an unknown week', () => {
+    const source = doc();
+    expect(ok(copyWeek(source, 1, 1, 'replace'))).toBe(source);
+    expect(ok(copyWeek(source, 1, 9, 'replace'))).toBe(source);
   });
 });
 

@@ -4,7 +4,13 @@ import { Plus } from 'lucide-react';
 import type { TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
-import type { DropHint } from '@/components/training/templates/editor/template-editor-drag';
+import { useDraggable, useDroppable } from '@dnd-kit/react';
+import {
+  DAY_COLUMN_DRAG,
+  DAY_HEADER_ACCEPTS,
+  dayHeaderDropId,
+  type DropHint,
+} from '@/components/training/templates/editor/template-editor-drag';
 import { DAYS_IN_WEEK, weekLoad } from '@/components/training/templates/editor/templateEditorModel';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +23,8 @@ interface Props {
   selectedDay: { weekNumber: number; dayOfWeek: number } | null;
   /** Where a placing drag would land, while one is over the grid. */
   dropHint?: DropHint | null;
+  /** The weekday a header drag would land on; its header and its cell in every week light up. */
+  columnHint?: number | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
@@ -31,6 +39,49 @@ interface Props {
   onCloseSession?: () => void;
 }
 
+interface HeaderProps {
+  dayOfWeek: number;
+  readOnly: boolean;
+  /** A weekday header is held over this one. */
+  hinted: boolean;
+}
+
+/** A weekday header: drag it onto another to move that weekday in every week, with Alt to copy it. */
+function DayColumnHeader({ dayOfWeek, readOnly, hinted }: HeaderProps) {
+  const { t } = useTranslation();
+  const name = t(`trainingTemplates.editor.days.${dayOfWeek}`);
+  const { ref: dropRef } = useDroppable({ id: dayHeaderDropId(dayOfWeek), accept: DAY_HEADER_ACCEPTS, disabled: readOnly });
+  const { ref: dragRef, isDragging } = useDraggable({
+    id: `template-day-column:${dayOfWeek}`,
+    type: DAY_COLUMN_DRAG,
+    data: { kind: 'day-column', dayOfWeek },
+    disabled: readOnly,
+  });
+
+  return (
+    <span
+      ref={dropRef}
+      role="columnheader"
+      data-testid={`day-header-${dayOfWeek}`}
+      className={cn('rounded-lg', hinted && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training', isDragging && 'opacity-50')}
+    >
+      {readOnly ? (
+        name
+      ) : (
+        <span
+          ref={dragRef}
+          role="button"
+          tabIndex={0}
+          aria-label={t('trainingTemplates.editor.copyDrop.columnDrag', { day: name })}
+          className="block cursor-grab rounded-lg outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
+        >
+          {name}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** The Program view: a header of weekdays and Load, one row per week, and "+ Add week" at the bottom. */
 export default function TemplateProgramGrid({
   weeks,
@@ -39,6 +90,7 @@ export default function TemplateProgramGrid({
   selectedSessionId,
   selectedDay,
   dropHint,
+  columnHint,
   onOpenSession,
   onAddSession,
   onSelectDay,
@@ -57,9 +109,7 @@ export default function TemplateProgramGrid({
       <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>
         <span />
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => (
-          <span key={index} role="columnheader">
-            {t(`trainingTemplates.editor.days.${index + 1}`)}
-          </span>
+          <DayColumnHeader key={index} dayOfWeek={index + 1} readOnly={readOnly} hinted={columnHint === index + 1} />
         ))}
         <span role="columnheader" className="text-right">
           {t('trainingTemplates.editor.program.loadHeader')}
@@ -76,6 +126,7 @@ export default function TemplateProgramGrid({
             selectedSessionId={selectedSessionId}
             selectedDay={selectedDay}
             dropHint={dropHint}
+            columnHint={columnHint}
             onOpenSession={onOpenSession}
             onAddSession={onAddSession}
             onSelectDay={onSelectDay}
