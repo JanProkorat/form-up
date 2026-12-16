@@ -4,7 +4,7 @@ import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, MoreHorizontal, Moon, Plus } from 'lucide-react';
 import type { TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
-import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayDropId, readChipDrag, weekDropId, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
+import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayCellKey, dayDropId, readChipDrag, weekDropId, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
 import { cn } from '@/lib/utils';
 
@@ -64,6 +64,7 @@ function DayCell({
     <div
       ref={ref}
       data-testid={`day-${weekNumber}-${dayOfWeek}`}
+      data-day-cell={dayCellKey(weekNumber, dayOfWeek)}
       className={cn(
         'relative flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl',
         daySelected && 'bg-training-soft outline-2 -outline-offset-2 outline-solid outline-training',

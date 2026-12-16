@@ -180,9 +180,14 @@ export function insertionIndex(pointerY: number, rects: readonly ChipRect[], ski
   return rects.filter((rect) => rect.sessionId !== skipSessionId && (rect.top + rect.bottom) / 2 < pointerY).length;
 }
 
+/** Value of a day cell's `data-day-cell` attribute, which {@link readChipRects} finds it by. */
+export function dayCellKey(weekNumber: number, dayOfWeek: number): string {
+  return `${weekNumber}:${dayOfWeek}`;
+}
+
 /** Measures the chip slots of a day cell, in day order. */
 export function readChipRects(weekNumber: number, dayOfWeek: number): ChipRect[] {
-  const day = document.querySelector(`[data-testid="day-${weekNumber}-${dayOfWeek}"]`);
+  const day = document.querySelector(`[data-day-cell="${dayCellKey(weekNumber, dayOfWeek)}"]`);
   return Array.from(day?.querySelectorAll<HTMLElement>('[data-chip-slot]') ?? []).map((slot) => {
     const box = slot.getBoundingClientRect();
     return { sessionId: slot.dataset.sessionId ?? '', top: box.top, bottom: box.bottom };
