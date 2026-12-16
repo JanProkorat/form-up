@@ -383,30 +383,63 @@ export function addSession(doc: TemplateDoc, weekNumber: number, dayOfWeek: numb
   };
 }
 
-/** A copy of a chip placed on a day (Alt-drag). */
-export function copySession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number): OpResult {
+function clampIndex(at: number | undefined, length: number): number {
+  return at === undefined ? length : Math.min(Math.max(at, 0), length);
+}
+
+/**
+ * A copy of a chip placed on a day (Alt-drag). `at` counts the day's sessions without the original, like
+ * {@link moveSession}; none means the end.
+ */
+export function copySession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number, at?: number): OpResult {
   const found = locateSession(doc, sessionId);
   if (!found) {
     return { ok: true, doc };
   }
-  return addSession(doc, weekNumber, dayOfWeek, cloneSession(found.session));
+  let index = at;
+  if (at !== undefined && found.weekNumber === weekNumber && found.dayOfWeek === dayOfWeek) {
+    const from = (dayOf(weekOf(doc, weekNumber) as TrainingTemplateWeek, dayOfWeek)?.sessions ?? []).findIndex((session) => session.sessionId === sessionId);
+    // The original stays in the list: an index past its slot shifts by one.
+    index = at < from ? at : at + 1;
+  }
+  return addSession(doc, weekNumber, dayOfWeek, cloneSession(found.session), index);
 }
 
-/** Moves a chip to the end of a day. Refused when it lands in a different, full week. */
-export function moveSession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number): OpResult {
+/**
+ * Moves a chip onto a day. `at` is the insertion index among the day's other sessions (the moved chip not counted);
+ * none means the end of another day and no change on its own day. Landing on its own slot changes nothing. Refused when it lands in a different, full week.
+ */
+export function moveSession(doc: TemplateDoc, sessionId: string, weekNumber: number, dayOfWeek: number, at?: number): OpResult {
   const found = locateSession(doc, sessionId);
   const target = weekOf(doc, weekNumber);
   if (!found || !target || !dayOf(target, dayOfWeek)) {
     return { ok: true, doc };
   }
   if (found.weekNumber === weekNumber && found.dayOfWeek === dayOfWeek) {
-    return { ok: true, doc };
+    // Without a position (Day view drop) the own day is a no-op, as before.
+    if (at === undefined) {
+      return { ok: true, doc };
+    }
+    const sessions = dayOf(target, dayOfWeek)?.sessions ?? [];
+    const from = sessions.findIndex((session) => session.sessionId === sessionId);
+    const others = sessions.filter((session) => session.sessionId !== sessionId);
+    const index = clampIndex(at, others.length);
+    if (index === from) {
+      return { ok: true, doc };
+    }
+    return { ok: true, doc: mapDay(doc, weekNumber, dayOfWeek, () => [...others.slice(0, index), found.session, ...others.slice(index)]) };
   }
   if (found.weekNumber !== weekNumber && weekSessionCount(target) >= MAX_SESSIONS_PER_WEEK) {
     return { ok: false, reason: 'weekSessions' };
   }
   const without = mapDay(doc, found.weekNumber, found.dayOfWeek, (sessions) => sessions.filter((session) => session.sessionId !== sessionId));
-  return { ok: true, doc: mapDay(without, weekNumber, dayOfWeek, (sessions) => [...sessions, found.session]) };
+  return {
+    ok: true,
+    doc: mapDay(without, weekNumber, dayOfWeek, (sessions) => {
+      const index = clampIndex(at, sessions.length);
+      return [...sessions.slice(0, index), found.session, ...sessions.slice(index)];
+    }),
+  };
 }
 
 /** The document without one session (its day keeps the others). */
@@ -585,6 +618,111 @@ export function moveWeek(doc: TemplateDoc, fromWeekNumber: number, toWeekNumber:
   const [moved] = weeks.splice(from, 1);
   weeks.splice(to, 0, moved as TrainingTemplateWeek);
   return { ok: true, doc: withWeeks(doc, weeks) };
+}
+
+// --- Day column and week copy ------------------------------------------------------------------------------
+
+/** How a copy treats the sessions already on its target: Replace drops them, Append (and plain copy) keeps them first. */
+export type CopyMode = 'copy' | 'replace' | 'append';
+
+export interface DayCopyResult {
+  doc: TemplateDoc;
+  /** Numbers of the weeks left out because the copy would pass 14 sessions in them. */
+  skipped: number[];
+}
+
+function sessionsOnDay(week: TrainingTemplateWeek, dayOfWeek: number): TrainingSession[] {
+  return dayOf(week, dayOfWeek)?.sessions ?? [];
+}
+
+/**
+ * Moves a weekday to another position in every week: the weekday's sessions go to the target weekday and the weekdays
+ * between shift by one, like {@link moveWeek}. Session counts per week do not change; training days are not touched.
+ */
+export function moveDay(doc: TemplateDoc, fromDay: number, toDay: number): OpResult {
+  if (fromDay === toDay || fromDay < 1 || toDay < 1 || fromDay > DAYS_IN_WEEK || toDay > DAYS_IN_WEEK) {
+    return { ok: true, doc };
+  }
+  const low = Math.min(fromDay, toDay);
+  const high = Math.max(fromDay, toDay);
+  let changed = false;
+  const weeks = doc.weeks.map((week) => {
+    const lists = Array.from({ length: DAYS_IN_WEEK }, (_, index) => sessionsOnDay(week, index + 1));
+    if (lists.slice(low - 1, high).every((list) => list.length === 0)) {
+      return week;
+    }
+    changed = true;
+    const [moved] = lists.splice(fromDay - 1, 1);
+    lists.splice(toDay - 1, 0, moved ?? []);
+    return { ...week, days: (week.days ?? []).map((day) => ({ ...day, sessions: renumber(lists[(day.dayOfWeek ?? 1) - 1] ?? []) })) };
+  });
+  return { ok: true, doc: changed ? { ...doc, weeks } : doc };
+}
+
+/** True when the weekday holds a session in at least one week. */
+export function dayHasSessions(doc: TemplateDoc, dayOfWeek: number): boolean {
+  return doc.weeks.some((week) => sessionsOnDay(week, dayOfWeek).length > 0);
+}
+
+/**
+ * Copies a weekday's sessions (fresh ids) onto another weekday in every week. Replace swaps the target's sessions for
+ * the copies; Append (and `copy`) puts them after the target's. A week that would pass 14 sessions is left as it is and
+ * reported in `skipped`.
+ */
+export function copyDay(doc: TemplateDoc, fromDay: number, toDay: number, mode: CopyMode): DayCopyResult {
+  if (fromDay === toDay || fromDay < 1 || toDay < 1 || fromDay > DAYS_IN_WEEK || toDay > DAYS_IN_WEEK) {
+    return { doc, skipped: [] };
+  }
+  const skipped: number[] = [];
+  let changed = false;
+  const weeks = doc.weeks.map((week) => {
+    const source = sessionsOnDay(week, fromDay);
+    const target = sessionsOnDay(week, toDay);
+    const keep = mode === 'replace' ? [] : target;
+    if (source.length === 0 && keep.length === target.length) {
+      return week;
+    }
+    if (weekSessionCount(week) - target.length + keep.length + source.length > MAX_SESSIONS_PER_WEEK) {
+      skipped.push(week.weekNumber ?? 0);
+      return week;
+    }
+    changed = true;
+    const added = source.map(cloneSession);
+    return {
+      ...week,
+      days: (week.days ?? []).map((day) => (day.dayOfWeek === toDay ? { ...day, sessions: renumber([...keep, ...added]) } : day)),
+    };
+  });
+  return { doc: changed ? { ...doc, weeks } : doc, skipped };
+}
+
+/**
+ * Copies a week onto another (fresh ids). Replace makes the target's days clones of the source's; Append puts each source
+ * day's clones after the target day's own sessions and is refused when the target week would pass 14 sessions.
+ */
+export function copyWeek(doc: TemplateDoc, fromWeekNumber: number, toWeekNumber: number, mode: CopyMode): OpResult {
+  const source = weekOf(doc, fromWeekNumber);
+  const target = weekOf(doc, toWeekNumber);
+  if (!source || !target || source === target) {
+    return { ok: true, doc };
+  }
+  const append = mode !== 'replace';
+  if (append && weekSessionCount(source) + weekSessionCount(target) > MAX_SESSIONS_PER_WEEK) {
+    return { ok: false, reason: 'weekSessions' };
+  }
+  const copy = cloneWeek(source);
+  const days = (target.days ?? []).map((day) => {
+    const incoming = sessionsOnDay(copy, day.dayOfWeek ?? 0);
+    return append ? { ...day, sessions: renumber([...(day.sessions ?? []), ...incoming]) } : { ...day, sessions: incoming };
+  });
+  return { ok: true, doc: { ...doc, weeks: doc.weeks.map((week) => (week === target ? { ...week, days } : week)) } };
+}
+
+/** True when appending a week's sessions onto another would pass 14 in the target week. */
+export function weekAppendExceedsCap(doc: TemplateDoc, fromWeekNumber: number, toWeekNumber: number): boolean {
+  const source = weekOf(doc, fromWeekNumber);
+  const target = weekOf(doc, toWeekNumber);
+  return Boolean(source && target && weekSessionCount(source) + weekSessionCount(target) > MAX_SESSIONS_PER_WEEK);
 }
 
 /** The number of the first week with no session, or undefined. */

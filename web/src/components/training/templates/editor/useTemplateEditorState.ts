@@ -7,7 +7,11 @@ import {
   applyTemplateByDay as applyTemplateByDayOp,
   applyTemplateWeeks as applyTemplateWeeksOp,
   clearWeek as clearWeekOp,
+  copyDay as copyDayOp,
   copyLastWeek as copyLastWeekOp,
+  copyWeek as copyWeekOp,
+  moveDay as moveDayOp,
+  type CopyMode,
   copySession as copySessionOp,
   deleteWeek as deleteWeekOp,
   duplicateWeek as duplicateWeekOp,
@@ -81,9 +85,11 @@ export interface TemplateEditorState {
   reorderSession: (sessionId: string, beforeSessionId: string) => void;
 
   // Each action returns whether it changed the document; a refused one reports through `onRefused`.
-  addSession: (weekNumber: number, dayOfWeek: number, session: TrainingSession) => boolean;
-  moveSession: (sessionId: string, weekNumber: number, dayOfWeek: number) => boolean;
-  copySession: (sessionId: string, weekNumber: number, dayOfWeek: number) => boolean;
+  /** `at` is the insertion index among the day's sessions; none means the end. */
+  addSession: (weekNumber: number, dayOfWeek: number, session: TrainingSession, at?: number) => boolean;
+  /** `at` counts the day's other sessions, not the moved one; moving onto its own slot is not an edit. */
+  moveSession: (sessionId: string, weekNumber: number, dayOfWeek: number, at?: number) => boolean;
+  copySession: (sessionId: string, weekNumber: number, dayOfWeek: number, at?: number) => boolean;
   addWorkoutToSession: (sessionId: string, workout: TrainingWorkout) => boolean;
   addWeek: () => boolean;
   /** Appends a copy of the last week, optionally with one progression step. */
@@ -94,6 +100,12 @@ export interface TemplateEditorState {
   clearWeek: (weekNumber: number) => boolean;
   deleteWeek: (weekNumber: number) => boolean;
   moveWeek: (fromWeekNumber: number, toWeekNumber: number) => boolean;
+  /** Moves a weekday in every week, shifting the ones between. */
+  moveDay: (fromDay: number, toDay: number) => boolean;
+  /** Copies a weekday onto another in every week; returns the weeks left out by the 14-session cap. */
+  copyDay: (fromDay: number, toDay: number, mode: CopyMode) => number[];
+  /** Copies a week onto another. */
+  copyWeek: (fromWeekNumber: number, toWeekNumber: number, mode: CopyMode) => boolean;
   /** Copies a template's weeks from a week on, against the latest document. */
   applyTemplateWeeks: (weekNumber: number, source: readonly TrainingTemplateWeek[]) => boolean;
   /** Lays a template's sessions over this one day by day, against the latest document, as one undo step. */
@@ -171,15 +183,15 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
   }, []);
 
   const addSession = useCallback<TemplateEditorState['addSession']>(
-    (weekNumber, dayOfWeek, session) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session)),
+    (weekNumber, dayOfWeek, session, at) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session, at)),
     [apply],
   );
   const moveSession = useCallback<TemplateEditorState['moveSession']>(
-    (sessionId, weekNumber, dayOfWeek) => apply((doc) => moveSessionOp(doc, sessionId, weekNumber, dayOfWeek)),
+    (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => moveSessionOp(doc, sessionId, weekNumber, dayOfWeek, at)),
     [apply],
   );
   const copySession = useCallback<TemplateEditorState['copySession']>(
-    (sessionId, weekNumber, dayOfWeek) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek)),
+    (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek, at)),
     [apply],
   );
   const addWorkoutToSession = useCallback<TemplateEditorState['addWorkoutToSession']>(
@@ -211,6 +223,16 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     },
     [apply],
   );
+  const moveDay = useCallback<TemplateEditorState['moveDay']>((from, to) => apply((doc) => moveDayOp(doc, from, to)), [apply]);
+  const copyDay = useCallback<TemplateEditorState['copyDay']>(
+    (from, to, mode) => {
+      const result = copyDayOp(docRef.current, from, to, mode);
+      apply(() => ({ ok: true, doc: result.doc }));
+      return result.skipped;
+    },
+    [apply],
+  );
+  const copyWeek = useCallback<TemplateEditorState['copyWeek']>((from, to, mode) => apply((doc) => copyWeekOp(doc, from, to, mode)), [apply]);
   const applyTemplateWeeks = useCallback<TemplateEditorState['applyTemplateWeeks']>(
     (weekNumber, source) => apply((doc) => applyTemplateWeeksOp(doc, weekNumber, source)),
     [apply],
@@ -333,6 +355,9 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     clearWeek,
     deleteWeek,
     moveWeek,
+    moveDay,
+    copyDay,
+    copyWeek,
     applyTemplateWeeks,
     applyTemplateByDay,
     getDoc,

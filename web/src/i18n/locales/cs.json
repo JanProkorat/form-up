@@ -3715,6 +3715,20 @@
         "drag": "Přetažením změníte pořadí týdne {{number}}",
         "gridHint": "Pusťte šablonu na řádek týdne a vyplní se odtud · nebo stiskněte + u dne"
       },
+      "copyDrop": {
+        "columnDrag": "Sloupec {{day}}: přetažením ho přesunete ve všech týdnech, s Altem ho zkopírujete",
+        "title": "Kopírovat na {{to}}",
+        "bodyDay": "Kopírujete <b>{{from}}</b> na <b>{{to}}</b>, kde už v některých týdnech jsou tréninky.",
+        "bodyWeek": "Kopírujete <b>{{from}}</b> na <b>{{to}}</b>, kde už jsou tréninky.",
+        "replaceLabel": "Nahradit",
+        "appendLabel": "Připojit",
+        "replaceBody": "{{to}} se stane kopií {{from}}; jeho vlastní tréninky se odstraní.",
+        "appendBody": "Kopie z {{from}} přijdou za tréninky, které už na {{to}} jsou.",
+        "skippedAppend": "Připojení vynechá {{weeks}}: přesáhlo by {{max}} tréninků.",
+        "skippedReplace": "Nahrazení vynechá {{weeks}}: přesáhlo by {{max}} tréninků.",
+        "appendBlocked": "Připojit nejde: {{to}} by přesáhl {{max}} tréninků.",
+        "skippedToast": "Vynecháno, protože by to přesáhlo {{max}} tréninků: {{weeks}}."
+      },
       "program": {
         "label": "Tréninkový program",
         "week": "Týden {{number}}",
