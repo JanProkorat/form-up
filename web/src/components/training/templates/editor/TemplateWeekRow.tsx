@@ -87,7 +87,7 @@ function DayCell({
         const lineBefore = dropIndex !== null && position !== -1 && position === dropIndex;
         const lineAfter = dropIndex !== null && position !== -1 && position === others.length - 1 && dropIndex >= others.length;
         return (
-        <div key={session.sessionId} data-chip-slot="" data-session-id={session.sessionId} className="relative">
+        <div key={session.sessionId} data-chip-slot="" data-session-id={session.sessionId} data-flip-key={session.sessionId} className="relative">
           {(lineBefore || lineAfter) && (
             <span
               data-testid="drop-insertion-line"
