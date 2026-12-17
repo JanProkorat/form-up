@@ -147,6 +147,8 @@ interface Props {
   dropHint?: DropHint | null;
   /** The weekday a header drag would land on, if any. */
   columnHint?: number | null;
+  /** A week drag is held onto this week: it would copy here. */
+  weekHinted?: boolean;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
@@ -166,6 +168,7 @@ export default function TemplateWeekRow({
   selectedDay,
   dropHint,
   columnHint,
+  weekHinted = false,
   onOpenSession,
   onAddSession,
   onSelectDay,
@@ -194,11 +197,12 @@ export default function TemplateWeekRow({
       }}
       role="row"
       data-testid={`week-${weekNumber}`}
+      data-week-row={weekNumber}
       className={cn(
         'grid items-stretch gap-x-2.5 rounded-xl border border-line px-2.5 py-2',
         WEEK_GRID_COLUMNS,
         tinted ? 'bg-muted' : 'bg-card',
-        isDropTarget && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+        (isDropTarget || weekHinted) &&'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
         isDragging && 'opacity-50',
       )}
     >

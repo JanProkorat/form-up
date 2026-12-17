@@ -22,10 +22,14 @@ import TemplateSessionPopover from '@/components/training/templates/editor/Templ
 import {
   insertionIndex,
   isPlacementPlan,
+  measureAxisDrag,
+  planAxisDrop,
   planDrop,
+  readAxisDrag,
   readChipDrag,
   readChipRects,
   readDropTarget,
+  type AxisMeasure,
   type DropHint,
   type DropPlan,
 } from '@/components/training/templates/editor/template-editor-drag';
@@ -96,8 +100,10 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [addingId, setAddingId] = useState<string | null>(null);
   // Where a placing drag would land on the Program grid; only while dragging.
   const [dropHint, setDropHint] = useState<DropHint | null>(null);
-  // The weekday a header drag would land on; lights up its header and its cell in every week.
-  const [columnHint, setColumnHint] = useState<number | null>(null);
+  // Where a weekday or week drag is, from the pointer: onto one (copy, it lights up) or in a gap (move, a line shows).
+  const [axisHint, setAxisHint] = useState<AxisMeasure | null>(null);
+  // The same, read at drop time: what the maintainer saw is what lands.
+  const axisHintRef = useRef<AxisMeasure | null>(null);
   // A weekday or week copied onto a filled one, waiting for Replace / Append.
   const [pendingCopy, setPendingCopy] = useState<{ axis: 'day' | 'week'; from: number; to: number } | null>(null);
   // A library template that waits for the Append / Override choice.
@@ -264,6 +270,11 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
   }
 
+  /** The week numbers in document order: the order of the week rows. */
+  function weekNumbersOf(): number[] {
+    return state.getDoc().weeks.map((week) => week.weekNumber ?? 0);
+  }
+
   /** The drop outcome with its insertion index, measured from the chips of the target day against the pointer height. */
   function planAt(sourceData: unknown, targetId: unknown, alt: boolean, pointerY: number): DropPlan {
     const plan = planDrop(state.doc, sourceData, targetId, alt);
@@ -277,20 +288,26 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   /** Follows the pointer over the Program grid: the day and slot a placing drag would land on, or none. */
   function updateDropHint(operation: { source?: { data?: unknown } | null; target?: { id?: unknown } | null; position: { current: { x: number; y: number } } }) {
     let next: DropHint | null = null;
-    let nextColumn: number | null = null;
+    let nextAxis: AxisMeasure | null = null;
     if (!readOnly && state.view === 'program') {
       const position = operation.position.current;
-      const popoverId = targetSessionId();
-      if (!(popoverId && releasedOverPopover(position))) {
-        const plan = planAt(operation.source?.data, operation.target?.id, altRef.current, position.y);
-        if (isPlacementPlan(plan)) {
-          next = { weekNumber: plan.weekNumber, dayOfWeek: plan.dayOfWeek, index: plan.index ?? 0 };
-        } else if (plan.kind === 'moveDay' || plan.kind === 'copyDay') {
-          nextColumn = plan.toDay;
+      const axisDrag = readAxisDrag(operation.source?.data, weekNumbersOf());
+      if (axisDrag) {
+        nextAxis = measureAxisDrag(axisDrag, position, weekNumbersOf());
+      } else {
+        const popoverId = targetSessionId();
+        if (!(popoverId && releasedOverPopover(position))) {
+          const plan = planAt(operation.source?.data, operation.target?.id, altRef.current, position.y);
+          if (isPlacementPlan(plan)) {
+            next = { weekNumber: plan.weekNumber, dayOfWeek: plan.dayOfWeek, index: plan.index ?? 0 };
+          }
         }
       }
     }
-    setColumnHint(nextColumn);
+    axisHintRef.current = nextAxis;
+    setAxisHint((current) =>
+      current?.axis === nextAxis?.axis && current?.offset === nextAxis?.offset && JSON.stringify(current?.zone) === JSON.stringify(nextAxis?.zone) ? current : nextAxis,
+    );
     setDropHint((current) =>
       current?.weekNumber === next?.weekNumber && current?.dayOfWeek === next?.dayOfWeek && current?.index === next?.index ? current : next,
     );
@@ -495,12 +512,19 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
         onDragMove={(event) => updateDropHint(event.operation)}
         onDragOver={(event) => updateDropHint(event.operation)}
         onDragEnd={(event) => {
+          const axis = axisHintRef.current;
+          axisHintRef.current = null;
           setDropHint(null);
-          setColumnHint(null);
+          setAxisHint(null);
           if (event.canceled || readOnly) {
             return;
           }
           const { source, target } = event.operation;
+          // A weekday or week drag copies onto an item or moves into a gap, as last shown under the pointer.
+          if (readAxisDrag(source?.data, weekNumbersOf())) {
+            void runPlan(planAxisDrop(source?.data, axis?.zone ?? null, weekNumbersOf()));
+            return;
+          }
           const native = event.nativeEvent;
           const alt = (native instanceof MouseEvent || native instanceof KeyboardEvent ? native.altKey : altRef.current) || altRef.current;
           if (state.view === 'day') {
@@ -577,7 +601,9 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                   selectedSessionId={state.selectedSessionId}
                   selectedDay={readOnly ? null : state.selectedDay}
                   dropHint={dropHint}
-                  columnHint={columnHint}
+                  columnHint={axisHint?.axis === 'day' && axisHint.zone.kind === 'onto' ? axisHint.zone.index + 1 : null}
+                  weekHint={axisHint?.axis === 'week' && axisHint.zone.kind === 'onto' ? (weekNumbersOf()[axisHint.zone.index] ?? null) : null}
+                  moveLine={axisHint && axisHint.zone.kind === 'gap' ? { axis: axisHint.axis, offset: axisHint.offset } : null}
                   onOpenSession={state.openSession}
                   onCloseSession={state.closeSession}
                   renderSessionPopover={(session, weekNumber, dayOfWeek) =>

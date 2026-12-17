@@ -3,16 +3,18 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 export interface DragOptions {
-  /** Holds Alt from before the press until after the release, so the drop copies. */
+  /** Holds Alt from before the press until after the release, so a session chip drop copies. */
   alt?: boolean;
+  /** Waits for this to be visible instead of the dashed outline on the target: the insertion line of a move. */
+  line?: Locator;
   /** Runs while the drag is held over the target, before the release. */
   whileHeld?: () => Promise<void>;
 }
 
 /**
- * Presses on `source`, moves to `point` in steps, waits until `target` shows the dashed drop outline, runs `whileHeld`,
- * then releases. The wait matters: @dnd-kit updates its target a moment after the pointer, and the path crosses other
- * drop targets, so an immediate release can still hold one of those.
+ * Presses on `source`, moves to `point` in steps, waits until `target` shows the dashed drop outline (or `options.line`
+ * is visible), runs `whileHeld`, then releases. The wait matters: the highlight follows the pointer a moment later, and
+ * the path crosses other drop zones, so an immediate release can still hold one of those.
  */
 export async function dragTo(page: Page, source: Locator, target: Locator, point: () => Promise<{ x: number; y: number }>, options: DragOptions = {}) {
   const box = await source.boundingBox();
@@ -30,15 +32,22 @@ export async function dragTo(page: Page, source: Locator, target: Locator, point
     const destination = await point();
     await page.mouse.move(destination.x, destination.y, { steps: 20 });
     // Under load @dnd-kit can miss the last moves: nudge the pointer a pixel to re-run its collision check.
+    const shown = async (timeout?: number) => {
+      if (options.line) {
+        await expect(options.line).toBeVisible({ timeout });
+      } else {
+        await expect(target).toHaveClass(/outline-dashed/, { timeout });
+      }
+    };
     for (let attempt = 0; attempt < 4; attempt += 1) {
       try {
-        await expect(target).toHaveClass(/outline-dashed/, { timeout: 1500 });
+        await shown(1500);
         break;
       } catch {
         await page.mouse.move(destination.x + (attempt % 2 === 0 ? 2 : -2), destination.y, { steps: 3 });
       }
     }
-    await expect(target).toHaveClass(/outline-dashed/);
+    await shown();
     await options.whileHeld?.();
     await page.mouse.up();
   } finally {
@@ -56,6 +65,20 @@ export function centerOf(locator: Locator, fraction = 0.5) {
       throw new Error('The drop target has no box');
     }
     return { x: box.x + box.width / 2, y: box.y + box.height * fraction };
+  };
+}
+
+/** The middle of the space between two neighbouring locators, side by side (`horizontal`) or stacked: the gap a move drops into. */
+export function gapBetween(first: Locator, second: Locator, horizontal: boolean) {
+  return async () => {
+    const a = await first.boundingBox();
+    const b = await second.boundingBox();
+    if (!a || !b) {
+      throw new Error('A locator beside the gap has no box');
+    }
+    return horizontal
+      ? { x: (a.x + a.width + b.x) / 2, y: a.y + a.height / 2 }
+      : { x: a.x + 40, y: (a.y + a.height + b.y) / 2 };
   };
 }
 

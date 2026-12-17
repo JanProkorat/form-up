@@ -4,13 +4,8 @@ import { Plus } from 'lucide-react';
 import type { TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
-import { useDraggable, useDroppable } from '@dnd-kit/react';
-import {
-  DAY_COLUMN_DRAG,
-  DAY_HEADER_ACCEPTS,
-  dayHeaderDropId,
-  type DropHint,
-} from '@/components/training/templates/editor/template-editor-drag';
+import { useDraggable } from '@dnd-kit/react';
+import { DAY_COLUMN_DRAG, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { DAYS_IN_WEEK, weekLoad } from '@/components/training/templates/editor/templateEditorModel';
 import { cn } from '@/lib/utils';
 
@@ -23,8 +18,12 @@ interface Props {
   selectedDay: { weekNumber: number; dayOfWeek: number } | null;
   /** Where a placing drag would land, while one is over the grid. */
   dropHint?: DropHint | null;
-  /** The weekday a header drag would land on; its header and its cell in every week light up. */
+  /** The weekday a header drag would copy onto; its header and its cell in every week light up. */
   columnHint?: number | null;
+  /** The week a week drag would copy onto; its row lights up. */
+  weekHint?: number | null;
+  /** The insertion line of a weekday or week move: its offset in px from the grid's left (weekdays) or top (weeks). */
+  moveLine?: { axis: 'day' | 'week'; offset: number } | null;
   onOpenSession: (sessionId: string) => void;
   onAddSession: (weekNumber: number, dayOfWeek: number) => void;
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
@@ -46,11 +45,13 @@ interface HeaderProps {
   hinted: boolean;
 }
 
-/** A weekday header: drag it onto another to move that weekday in every week, with Alt to copy it. */
+/**
+ * A weekday header: drag it onto another weekday to copy it in every week, or between two weekdays to move it. The
+ * editor tells which from the pointer, measured against `data-day-header`.
+ */
 function DayColumnHeader({ dayOfWeek, readOnly, hinted }: HeaderProps) {
   const { t } = useTranslation();
   const name = t(`trainingTemplates.editor.days.${dayOfWeek}`);
-  const { ref: dropRef } = useDroppable({ id: dayHeaderDropId(dayOfWeek), accept: DAY_HEADER_ACCEPTS, disabled: readOnly });
   const { ref: dragRef, isDragging } = useDraggable({
     id: `template-day-column:${dayOfWeek}`,
     type: DAY_COLUMN_DRAG,
@@ -60,8 +61,8 @@ function DayColumnHeader({ dayOfWeek, readOnly, hinted }: HeaderProps) {
 
   return (
     <span
-      ref={dropRef}
       role="columnheader"
+      data-day-header={dayOfWeek}
       data-testid={`day-header-${dayOfWeek}`}
       className={cn('rounded-lg', hinted && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training', isDragging && 'opacity-50')}
     >
@@ -91,6 +92,8 @@ export default function TemplateProgramGrid({
   selectedDay,
   dropHint,
   columnHint,
+  weekHint,
+  moveLine,
   onOpenSession,
   onAddSession,
   onSelectDay,
@@ -105,7 +108,19 @@ export default function TemplateProgramGrid({
   const maxLoad = weeks.reduce((highest, week) => Math.max(highest, weekLoad(week)), 0);
 
   return (
-    <div role="table" aria-label={t('trainingTemplates.editor.program.label')} className="flex min-w-[50rem] flex-col">
+    <div role="table" data-program-grid="" aria-label={t('trainingTemplates.editor.program.label')} className="relative flex min-w-[50rem] flex-col">
+      {moveLine && (
+        <span
+          data-testid={moveLine.axis === 'day' ? 'move-line-column' : 'move-line-week'}
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute z-20 rounded-full bg-training',
+            moveLine.axis === 'day' ? 'inset-y-0 w-0.5 -translate-x-1/2' : 'inset-x-0 h-0.5 -translate-y-1/2',
+          )}
+          // The line sits at a measured gap between columns or rows, so its offset is a runtime value.
+          style={moveLine.axis === 'day' ? { left: moveLine.offset } : { top: moveLine.offset }}
+        />
+      )}
       <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>
         <span />
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => (
@@ -127,6 +142,7 @@ export default function TemplateProgramGrid({
             selectedDay={selectedDay}
             dropHint={dropHint}
             columnHint={columnHint}
+            weekHinted={weekHint === week.weekNumber}
             onOpenSession={onOpenSession}
             onAddSession={onAddSession}
             onSelectDay={onSelectDay}

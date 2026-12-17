@@ -3562,11 +3562,11 @@
         "deleteBody_other": "Its {{count}} sessions will be removed. You can undo it.",
         "deleteConfirm": "Delete week",
         "cancel": "Cancel",
-        "drag": "Drag to reorder week {{number}}",
+        "drag": "Week {{number}}: drag onto another week to copy it, between weeks to move it",
         "gridHint": "Drop a template on a week row to fill from there · or press + on a day"
       },
       "copyDrop": {
-        "columnDrag": "{{day}} column: drag to move it in every week, hold Alt to copy it",
+        "columnDrag": "{{day}} column: drag onto another column to copy it in every week, between columns to move it",
         "title": "Copy onto {{to}}",
         "bodyDay": "You copied <b>{{from}}</b> onto <b>{{to}}</b>, which already has sessions in some weeks.",
         "bodyWeek": "You copied <b>{{from}}</b> onto <b>{{to}}</b>, which already has sessions.",
