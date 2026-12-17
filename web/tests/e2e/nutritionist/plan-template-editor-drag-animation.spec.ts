@@ -3,7 +3,8 @@
  * along its row the tiles slide to preview the move, the hovered slot is marked (data-landing) and the contents
  * shown while hovering are the ones the drop leaves; a horizontal drag with a little vertical drift stays on its
  * row; holding Alt/Option turns the same drag into a copy (nothing slides); a dragged row or day label lifts a copy
- * of the whole row or column, lights up the whole target band and slides the rows or days it moves; keyboard moves
+ * of the whole row or column and lights up the whole band it is over (a drop there copies), or shows an insertion
+ * line in the gap between two bands (a drop there moves and slides the rows or days it shifts); keyboard moves
  * slide the tiles too. Nothing slides under reduced motion. Runs against the real harness, no mocked APIs.
  *
  * A meal's contents are told apart by how many ingredients it holds (its cell shows "N items"), so Monday's
@@ -202,6 +203,26 @@ async function hoverUntil(page: Page, target: Locator, attribute: string, value:
 
 async function hoverSlot(page: Page, target: Locator): Promise<void> {
   await hoverUntil(page, target, 'data-landing', 'true');
+}
+
+/**
+ * Moves to the middle of the space before row or day `before` and waits until the insertion line shows there. The
+ * space is measured from the label frames once the drag has started; small moves repeat the pointer events until it is picked up.
+ */
+async function hoverGap(page: Page, axis: 'row' | 'day', before: number): Promise<void> {
+  const frame = (index: number) => page.locator(`[data-testid="${axis}-label-frame"][data-index="${index}"]`);
+  const previous = await settledBox(frame(before - 1));
+  const next = await settledBox(frame(before));
+  const x =
+    axis === 'row' ? next.x + next.width / 2 : (previous.x + previous.width + next.x) / 2;
+  const y =
+    axis === 'row' ? (previous.y + previous.height + next.y) / 2 : next.y + next.height / 2;
+  await page.mouse.move(x, y, { steps: 12 });
+  await expect(async () => {
+    await page.mouse.move(axis === 'row' ? x - 2 : x, axis === 'row' ? y : y - 2, { steps: 2 });
+    await page.mouse.move(x, y, { steps: 2 });
+    await expect(page.getByTestId('label-gap-line')).toHaveAttribute('data-before', String(before), { timeout: 500 });
+  }).toPass({ timeout: 5000 });
 }
 
 /**
@@ -408,7 +429,7 @@ test.describe('plan editor drag animation', () => {
     }
   });
 
-  test('a dragged row slides the rows it moves while it is hovered, and a dragged day slides the days', async ({
+  test('a dragged row or day slides nothing while it is hovered, and slides the rows or days it shifts when dropped in a gap', async ({
     page,
     baseURL,
   }) => {
@@ -419,25 +440,34 @@ test.describe('plan editor drag animation', () => {
       await expectMonday(page, [COUNTS.a, COUNTS.b, COUNTS.c, COUNTS.d]);
       await watchFaces(page);
 
-      // Hovering another row already shows the move: Breakfast's contents sit in the Afternoon snack row, the rows between shift up.
+      // Over a row nothing is previewed: no slide, the contents stay where they are.
       await beginDrag(page, rowLabel(page, 0));
       await hoverUntil(page, rowFrame(page, 2), 'data-over', 'true');
-      await expect.poll(() => slidingFaces(page)).toBeGreaterThan(0);
-      await expectMonday(page, [COUNTS.b, COUNTS.c, COUNTS.a, COUNTS.d]);
+      expect(await slidingFaces(page)).toBe(0);
+      await expectMonday(page, [COUNTS.a, COUNTS.b, COUNTS.c, COUNTS.d]);
+      // In the gap between Afternoon snack and Dinner the line shows and still nothing has moved.
+      await hoverGap(page, 'row', 3);
+      expect(await slidingFaces(page)).toBe(0);
+      await expectMonday(page, [COUNTS.a, COUNTS.b, COUNTS.c, COUNTS.d]);
+      // The drop moves Breakfast there and slides the rows it shifts: the rows between move up.
       await page.mouse.up();
+      await expect.poll(() => slidingFaces(page)).toBeGreaterThan(0);
       await expectMonday(page, [COUNTS.b, COUNTS.c, COUNTS.a, COUNTS.d]);
       await page.getByRole('button', { name: 'Undo' }).click();
       await expectMonday(page, [COUNTS.a, COUNTS.b, COUNTS.c, COUNTS.d]);
       await expect(page.getByTestId('save-status')).toHaveText('Saved');
 
-      // The same for a day: hovering Tuesday slides Monday's contents there.
+      // The same for a day: dropped between Tuesday and Wednesday, Monday's contents take Tuesday's place.
       await resetSlidingFaces(page);
       await beginDrag(page, dayLabel(page, 1));
       await hoverUntil(page, dayFrame(page, 2), 'data-over', 'true');
+      expect(await slidingFaces(page)).toBe(0);
+      await hoverGap(page, 'day', 3);
+      expect(await slidingFaces(page)).toBe(0);
+      await expectMonday(page, [COUNTS.a, COUNTS.b, COUNTS.c, COUNTS.d]);
+      await page.mouse.up();
       await expect.poll(() => slidingFaces(page)).toBeGreaterThan(0);
       await expect(cell(page, 2, 0)).toContainText(`${COUNTS.a} items`);
-      await expectMonday(page, [0, 0, 0, 0]);
-      await page.mouse.up();
       await expect(cell(page, 2, 3)).toContainText(`${COUNTS.d} items`);
       await expectMonday(page, [0, 0, 0, 0]);
     } finally {
@@ -508,7 +538,7 @@ test.describe('plan editor drag animation', () => {
     }
   });
 
-  test('a dragged row lifts a copy of the whole row, dims the source, lights up the whole target row and moves on drop', async ({
+  test('a dragged row lifts a copy of the whole row, dims the source, lights up the whole target row and copies on drop', async ({
     page,
     baseURL,
   }) => {
@@ -549,20 +579,25 @@ test.describe('plan editor drag animation', () => {
       await expect(cell(page, 1, 2)).toHaveAttribute('data-band', 'target');
       await expect(rowFrame(page, 2)).toHaveAttribute('data-over', 'true');
       await expect(page.locator('[data-band="source"]')).toHaveCount(7);
-      // The move is previewed, so nothing is left behind to dim.
-      await expect(cell(page, 1, 0)).not.toHaveCSS('opacity', '0.5');
+      // Nothing is previewed: the source stays dimmed, the contents stay put, and no insertion line shows.
+      await expect(cell(page, 1, 0)).toHaveCSS('opacity', '0.5');
+      await expectMonday(page, [COUNTS.a, COUNTS.b, COUNTS.c, COUNTS.d]);
+      await expect(page.getByTestId('label-gap-line')).toHaveCount(0);
 
+      // Dropped onto a row that holds food it asks, and Replace copies Breakfast over it.
       await page.mouse.up();
       await expect(page.getByTestId('grid-drag-overlay')).toHaveCount(0);
       await expect(page.locator('[data-band]')).toHaveCount(0);
-      await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
-      await expectMonday(page, [COUNTS.b, COUNTS.c, COUNTS.a, COUNTS.d]);
+      const dialog = page.getByTestId('label-drop-dialog');
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole('button', { name: 'Replace' }).click();
+      await expectMonday(page, [COUNTS.a, COUNTS.b, COUNTS.a, COUNTS.d]);
     } finally {
       await deleteTemplate(origin, templateId);
     }
   });
 
-  test('a dragged day lifts a copy of the whole column, lights up the whole target column and moves on drop', async ({ page, baseURL }) => {
+  test('a dragged day lifts a copy of the whole column, lights up the whole target column and copies on drop', async ({ page, baseURL }) => {
     const origin = baseURL ?? 'http://localhost:5173';
     const templateId = await createTemplate(origin, `QA Anim Day Overlay ${Date.now()}`);
     try {
@@ -582,7 +617,7 @@ test.describe('plan editor drag animation', () => {
       await expect(cell(page, 3, 0)).toHaveAttribute('data-band', 'target');
       await expect(dayFrame(page, 3)).toHaveAttribute('data-over', 'true');
 
-      // Released over Tuesday the day moves there: Tuesday's empty meals come to Monday.
+      // Released over Tuesday, which holds no food, the day is copied there at once and Monday keeps its meals.
       const tuesday = await settledBox(cell(page, 2, 2));
       await page.mouse.move(tuesday.x + tuesday.width / 2, tuesday.y + tuesday.height / 2, { steps: 12 });
       await expect(cell(page, 2, 0)).toHaveAttribute('data-band', 'target');
@@ -590,7 +625,7 @@ test.describe('plan editor drag animation', () => {
       await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
       await expect(cell(page, 2, 0)).toContainText(`${COUNTS.a} items`);
       await expect(cell(page, 2, 3)).toContainText(`${COUNTS.d} items`);
-      await expect(cell(page, 1, 3)).toContainText('Empty');
+      await expect(cell(page, 1, 3)).toContainText(`${COUNTS.d} items`);
     } finally {
       await deleteTemplate(origin, templateId);
     }

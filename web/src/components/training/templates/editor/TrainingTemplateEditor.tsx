@@ -22,10 +22,14 @@ import TemplateSessionPopover from '@/components/training/templates/editor/Templ
 import {
   insertionIndex,
   isPlacementPlan,
+  measureAxisDrag,
+  planAxisDrop,
   planDrop,
+  readAxisDrag,
   readChipDrag,
   readChipRects,
   readDropTarget,
+  type AxisMeasure,
   type DropHint,
   type DropPlan,
 } from '@/components/training/templates/editor/template-editor-drag';
@@ -96,8 +100,13 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [addingId, setAddingId] = useState<string | null>(null);
   // Where a placing drag would land on the Program grid; only while dragging.
   const [dropHint, setDropHint] = useState<DropHint | null>(null);
-  // The weekday a header drag would land on; lights up its header and its cell in every week.
-  const [columnHint, setColumnHint] = useState<number | null>(null);
+  // Where a weekday or week drag is, from the pointer: onto one (copy, it lights up) or in a gap (move, a line shows).
+  const [axisHint, setAxisHint] = useState<AxisMeasure | null>(null);
+  // The same, read at drop time: what the maintainer saw is what lands.
+  const axisHintRef = useRef<AxisMeasure | null>(null);
+  // The pointer listener of a running weekday or week drag.
+  const axisTrackingRef = useRef<{ hasPointer: () => boolean; measureAt: () => AxisMeasure | null; stop: () => void } | null>(null);
+  useEffect(() => () => axisTrackingRef.current?.stop(), []);
   // A weekday or week copied onto a filled one, waiting for Replace / Append.
   const [pendingCopy, setPendingCopy] = useState<{ axis: 'day' | 'week'; from: number; to: number } | null>(null);
   // A library template that waits for the Append / Override choice.
@@ -264,6 +273,41 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
   }
 
+  function showAxisHint(nextAxis: AxisMeasure | null) {
+    axisHintRef.current = nextAxis;
+    setAxisHint((current) =>
+      current?.axis === nextAxis?.axis && current?.offset === nextAxis?.offset && JSON.stringify(current?.zone) === JSON.stringify(nextAxis?.zone) ? current : nextAxis,
+    );
+  }
+
+  /**
+   * Follows a weekday or week drag from the browser's own pointer events: @dnd-kit can skip its last move events,
+   * which left the line or the drop one zone behind the pointer.
+   */
+  function startAxisTracking(sourceData: unknown, startEvent: Event | undefined) {
+    // A keyboard drag has no pointer to follow: @dnd-kit's own move events place it.
+    const axisDrag = readOnly || state.view !== 'program' || startEvent instanceof KeyboardEvent ? null : readAxisDrag(sourceData, weekNumbersOf());
+    if (!axisDrag) {
+      return;
+    }
+    let last: { x: number; y: number } | null = null;
+    const onPointerMove = (event: PointerEvent) => {
+      last = { x: event.clientX, y: event.clientY };
+      showAxisHint(measureAxisDrag(axisDrag, last, weekNumbersOf()));
+    };
+    window.addEventListener('pointermove', onPointerMove, true);
+    axisTrackingRef.current = {
+      hasPointer: () => last !== null,
+      measureAt: () => (last ? measureAxisDrag(axisDrag, last, weekNumbersOf()) : null),
+      stop: () => window.removeEventListener('pointermove', onPointerMove, true),
+    };
+  }
+
+  /** The week numbers in document order: the order of the week rows. */
+  function weekNumbersOf(): number[] {
+    return state.getDoc().weeks.map((week) => week.weekNumber ?? 0);
+  }
+
   /** The drop outcome with its insertion index, measured from the chips of the target day against the pointer height. */
   function planAt(sourceData: unknown, targetId: unknown, alt: boolean, pointerY: number): DropPlan {
     const plan = planDrop(state.doc, sourceData, targetId, alt);
@@ -277,20 +321,26 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   /** Follows the pointer over the Program grid: the day and slot a placing drag would land on, or none. */
   function updateDropHint(operation: { source?: { data?: unknown } | null; target?: { id?: unknown } | null; position: { current: { x: number; y: number } } }) {
     let next: DropHint | null = null;
-    let nextColumn: number | null = null;
+    let nextAxis: AxisMeasure | null = null;
     if (!readOnly && state.view === 'program') {
       const position = operation.position.current;
-      const popoverId = targetSessionId();
-      if (!(popoverId && releasedOverPopover(position))) {
-        const plan = planAt(operation.source?.data, operation.target?.id, altRef.current, position.y);
-        if (isPlacementPlan(plan)) {
-          next = { weekNumber: plan.weekNumber, dayOfWeek: plan.dayOfWeek, index: plan.index ?? 0 };
-        } else if (plan.kind === 'moveDay' || plan.kind === 'copyDay') {
-          nextColumn = plan.toDay;
+      const axisDrag = readAxisDrag(operation.source?.data, weekNumbersOf());
+      if (axisDrag) {
+        nextAxis = measureAxisDrag(axisDrag, position, weekNumbersOf());
+      } else {
+        const popoverId = targetSessionId();
+        if (!(popoverId && releasedOverPopover(position))) {
+          const plan = planAt(operation.source?.data, operation.target?.id, altRef.current, position.y);
+          if (isPlacementPlan(plan)) {
+            next = { weekNumber: plan.weekNumber, dayOfWeek: plan.dayOfWeek, index: plan.index ?? 0 };
+          }
         }
       }
     }
-    setColumnHint(nextColumn);
+    // An axis drag is followed only by its own pointer listener (startAxisTracking): @dnd-kit's position can lag it.
+    if (!axisTrackingRef.current?.hasPointer()) {
+      showAxisHint(nextAxis);
+    }
     setDropHint((current) =>
       current?.weekNumber === next?.weekNumber && current?.dayOfWeek === next?.dayOfWeek && current?.index === next?.index ? current : next,
     );
@@ -492,15 +542,27 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
       <DragDropProvider
         sensors={DRAG_SENSORS}
         plugins={(defaults) => defaults.map((plugin) => (plugin === Feedback ? Feedback.configure({ dropAnimation: null }) : plugin))}
+        onDragStart={(event) => startAxisTracking(event.operation.source?.data, event.nativeEvent)}
         onDragMove={(event) => updateDropHint(event.operation)}
         onDragOver={(event) => updateDropHint(event.operation)}
         onDragEnd={(event) => {
+          const tracking = axisTrackingRef.current;
+          axisTrackingRef.current = null;
+          tracking?.stop();
+          // Measured again where the pointer is released, so the drop never acts on a zone it has already left.
+          const axis = tracking?.hasPointer() ? tracking.measureAt() : axisHintRef.current;
+          axisHintRef.current = null;
           setDropHint(null);
-          setColumnHint(null);
+          setAxisHint(null);
           if (event.canceled || readOnly) {
             return;
           }
           const { source, target } = event.operation;
+          // A weekday or week drag copies onto an item or moves into a gap, as last shown under the pointer.
+          if (readAxisDrag(source?.data, weekNumbersOf())) {
+            void runPlan(planAxisDrop(source?.data, axis?.zone ?? null, weekNumbersOf()));
+            return;
+          }
           const native = event.nativeEvent;
           const alt = (native instanceof MouseEvent || native instanceof KeyboardEvent ? native.altKey : altRef.current) || altRef.current;
           if (state.view === 'day') {
@@ -577,7 +639,9 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                   selectedSessionId={state.selectedSessionId}
                   selectedDay={readOnly ? null : state.selectedDay}
                   dropHint={dropHint}
-                  columnHint={columnHint}
+                  columnHint={axisHint?.axis === 'day' && axisHint.zone.kind === 'onto' ? axisHint.zone.index + 1 : null}
+                  weekHint={axisHint?.axis === 'week' && axisHint.zone.kind === 'onto' ? (weekNumbersOf()[axisHint.zone.index] ?? null) : null}
+                  moveLine={axisHint && axisHint.zone.kind === 'gap' ? { axis: axisHint.axis, offset: axisHint.offset } : null}
                   onOpenSession={state.openSession}
                   onCloseSession={state.closeSession}
                   renderSessionPopover={(session, weekNumber, dayOfWeek) =>

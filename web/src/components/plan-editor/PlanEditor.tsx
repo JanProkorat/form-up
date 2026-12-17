@@ -78,9 +78,10 @@ import {
   mealItemNames,
   foodDisplayName,
   gridFaceKey,
-  hitBand,
   hitCellLocked,
+  hitLabelZone,
   labelDragView,
+  labelGapMove,
   readCellMealDrag,
   readDayLabel,
   readMealItemDrag,
@@ -92,6 +93,7 @@ import {
   type FrozenCell,
   type GridDragView,
   type LabelDragBase,
+  type LabelDragView,
   type LabelTile,
   type MealItemDrag,
 } from '@/components/plan-editor/plan-editor-library';
@@ -1187,14 +1189,9 @@ export default function PlanEditor({
     const previous = runtime.view;
     const currentWeek = currentDoc.weeks[index];
     if (previous.kind === 'label') {
-      const hit = hitBand(runtime.bands, previous.axis, x, y);
-      const target = hit === previous.source ? null : hit;
-      if (target === previous.target && runtime.alt === previous.alt) {
+      const next = labelDragView(currentDoc, index, previous, hitLabelZone(runtime.bands, previous.axis, x, y));
+      if (next.target === previous.target && next.gap === previous.gap) {
         return;
-      }
-      const next = labelDragView(currentDoc, index, previous, target, runtime.alt);
-      if (currentWeek) {
-        flip(placementFlips(currentWeek, currentRange, placementDiff(previous.moves, next.moves)));
       }
       runtime.view = next;
       setGridDrag(next);
@@ -1262,7 +1259,7 @@ export default function PlanEditor({
           height: cell.bottom - cell.top,
         }));
       const base: LabelDragBase = { axis, source, tiles };
-      view = labelDragView(doc, currentIndex, base, null, alt);
+      view = labelDragView(doc, currentIndex, base, null);
     }
     const firstCell = scrollArea.querySelector('[data-testid="meal-cell"], [data-testid="meal-block"]');
     const onPointerMove = (event: PointerEvent) => {
@@ -1278,6 +1275,10 @@ export default function PlanEditor({
       if (event.type === 'keydown') {
         // A bare Alt would otherwise focus the menu bar of some browsers and drop the drag.
         event.preventDefault();
+      }
+      if (!cellSource) {
+        // Alt changes only a meal tile drag; a row or day label drag ignores it.
+        return;
       }
       runtime.alt = event.type === 'keydown';
       refreshGridDrag(runtime);
@@ -1426,17 +1427,21 @@ export default function PlanEditor({
   }
 
   /**
-   * A label dropped on a row or day: a plain drop moves it; with Alt held a target without food is copied onto at
-   * once, one with food asks Replace or Append first.
+   * A label dropped where the drag last showed: in a gap it moves there (the rows or days between shift); onto a row
+   * or day it copies, at once when the target holds no food, otherwise after asking Replace or Append.
    */
-  function onLabelDrop(move: LabelMove, alt: boolean) {
+  function onLabelDrop(axis: LabelAxis, from: number, view: LabelDragView) {
     if (readOnly || !week) {
       return;
     }
-    if (!alt) {
-      moveLabelContents(move, { focus: false, animate: false });
+    if (view.target === null) {
+      const move = view.gap === null ? null : labelGapMove(axis, from, view.gap);
+      if (move) {
+        moveLabelContents(move, { focus: false, animate: true });
+      }
       return;
     }
+    const move: LabelMove = { axis, from, to: view.target };
     if (previewLabelMove(week, move).targetHasFood) {
       if (blockedByPlan()) {
         return;
@@ -1808,15 +1813,15 @@ export default function PlanEditor({
         // Meal tiles and labels are dropped where the pointer was in the frozen layout, not on a drop target.
         const rowLabel = readRowLabel(event.operation.source?.data, ROW_LABEL_DRAG);
         if (rowLabel) {
-          if (dropView?.kind === 'label' && dropView.target !== null && rowLabel.weekIndex === currentIndex) {
-            onLabelDrop({ axis: 'row', from: rowLabel.rowIndex, to: dropView.target }, dropView.alt);
+          if (dropView?.kind === 'label' && rowLabel.weekIndex === currentIndex) {
+            onLabelDrop('row', rowLabel.rowIndex, dropView);
           }
           return;
         }
         const dayLabel = readDayLabel(event.operation.source?.data, DAY_LABEL_DRAG);
         if (dayLabel) {
-          if (dropView?.kind === 'label' && dropView.target !== null && dayLabel.weekIndex === currentIndex) {
-            onLabelDrop({ axis: 'day', from: dayLabel.dayOfWeek, to: dropView.target }, dropView.alt);
+          if (dropView?.kind === 'label' && dayLabel.weekIndex === currentIndex) {
+            onLabelDrop('day', dayLabel.dayOfWeek, dropView);
           }
           return;
         }

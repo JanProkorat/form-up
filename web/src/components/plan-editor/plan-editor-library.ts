@@ -4,8 +4,6 @@ import {
   columnMovePlacement,
   daySlots,
   gapForSlot,
-  labelMovePlacement,
-  moveLabel,
   moveMealAlongRow,
   moveMealContents,
   rowMeal,
@@ -14,6 +12,7 @@ import {
   type CellFlip,
   type CellRef,
   type LabelAxis,
+  type LabelMove,
 } from '@/components/plan-editor/plan-editor-ops';
 import type {
   EditorDocument,
@@ -285,16 +284,14 @@ export interface LabelDragView {
   axis: LabelAxis;
   /** The row index of the dragged row, the weekday of the dragged day. */
   source: number;
-  /** The hovered row or day, or null when none (or the dragged one) is hovered. */
+  /** The row or day the pointer is on (a drop copies onto it), or null when none (or the dragged one) is hovered. */
   target: number | null;
+  /** The row or day the insertion line sits before (a drop moves there), or null when no line is shown. */
+  gap: number | null;
   tiles: LabelTile[];
-  /** Alt/Option is held: the drop copies instead of moving. */
-  alt: boolean;
-  /** `move` while the hovered target takes the contents by sliding them, `copy` while Alt is held over one. */
-  mode: CellDropMode | null;
-  /** The week with the moved contents already in place while `mode` is `move`; otherwise the week itself. */
+  /** The week itself: a label drag never previews a slide. */
   week: EditorWeek;
-  /** Where the contents shown in `week` came from, for the cells that slid. */
+  /** Always empty, so the grid has nothing to slide while a label is dragged. */
   moves: CellFlip[];
 }
 
@@ -385,32 +382,29 @@ export function cellDragView(
 /** What a label drag starts from: which label, and the tiles lifted with it. */
 export type LabelDragBase = Pick<LabelDragView, 'axis' | 'source' | 'tiles'>;
 
-/** The drag view for the pointer over `target`, with the contents already moved when the drop would move them. */
-export function labelDragView(
-  doc: EditorDocument,
-  weekIndex: number,
-  base: LabelDragBase,
-  target: number | null,
-  alt: boolean,
-): LabelDragView {
+/** Where a label drop lands: onto a row or day (copy), or in the gap before the row or day with index `before` (move). */
+export type LabelZone = { kind: 'onto'; index: number } | { kind: 'gap'; before: number };
+
+/**
+ * The move a drop in the gap before `before` stands for: the dragged row or day takes the place the gap marks and
+ * what lies between shifts. Null when it is already there (the gap right before or after it).
+ */
+export function labelGapMove(axis: LabelAxis, source: number, before: number): LabelMove | null {
+  const to = before > source ? before - 1 : before;
+  return to === source ? null : { axis, from: source, to };
+}
+
+/** The drag view for the pointer in `zone`; the dragged row or day itself, or a gap next to it, shows nothing. */
+export function labelDragView(doc: EditorDocument, weekIndex: number, base: LabelDragBase, zone: LabelZone | null): LabelDragView {
   const week = doc.weeks[weekIndex] ?? { weekNumber: 0, days: [] };
-  if (target === null) {
-    return { kind: 'label', ...base, target, alt, mode: null, week, moves: [] };
+  const view = { kind: 'label' as const, ...base, week, moves: [] };
+  if (zone?.kind === 'onto' && zone.index !== base.source) {
+    return { ...view, target: zone.index, gap: null };
   }
-  if (alt) {
-    return { kind: 'label', ...base, target, alt, mode: 'copy', week, moves: [] };
+  if (zone?.kind === 'gap' && labelGapMove(base.axis, base.source, zone.before)) {
+    return { ...view, target: null, gap: zone.before };
   }
-  const move = { axis: base.axis, from: base.source, to: target };
-  const moved = moveLabel(doc, weekIndex, move);
-  return {
-    kind: 'label',
-    ...base,
-    target,
-    alt,
-    mode: 'move',
-    week: moved.weeks[weekIndex] ?? week,
-    moves: labelMovePlacement(week, move),
-  };
+  return { ...view, target: null, gap: null };
 }
 
 /** A rectangle measured when a drag started, in client coordinates at that moment. */
@@ -539,22 +533,55 @@ export function hitCellLocked(cells: readonly FrozenCell[], source: CellRef, x: 
   return hit;
 }
 
-/** The row (by y) or day (by x) band the point is in; a point anywhere along a band picks it, the gaps between bands the nearer one. */
-export function hitBand(bands: readonly FrozenBand[], axis: LabelAxis, x: number, y: number): number | null {
-  if (!insideUnion(bands, x, y)) {
+/** The share of a band, on each side that has a neighbour, that counts as the gap on that side. */
+const EDGE_ZONE = 0.25;
+
+/**
+ * What a label drop at the point stands for, judged against the bands frozen at drag start. The outer quarter of
+ * a band on either side, and the space between two bands, are the gap on that side; the rest of a band is "onto"
+ * it. Beyond the first or last band is the gap at that end. `before` is the index of the band the gap precedes,
+ * one past the last index for the gap after the last band. A point outside the bands' extent across the axis is
+ * no zone.
+ */
+export function hitLabelZone(bands: readonly FrozenBand[], axis: LabelAxis, x: number, y: number): LabelZone | null {
+  const startOf = (band: FrozenBand) => (axis === 'row' ? band.top : band.left);
+  const endOf = (band: FrozenBand) => (axis === 'row' ? band.bottom : band.right);
+  const sorted = [...bands].sort((left, right) => startOf(left) - startOf(right));
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  if (!first || !last) {
     return null;
   }
-  let best: FrozenBand | null = null;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  for (const band of bands) {
-    const distance =
-      axis === 'row' ? Math.max(band.top - y, 0, y - band.bottom) : Math.max(band.left - x, 0, x - band.right);
-    if (distance < bestDistance) {
-      best = band;
-      bestDistance = distance;
+  const along = axis === 'row' ? y : x;
+  const across = axis === 'row' ? x : y;
+  const crossStart = Math.min(...sorted.map((band) => (axis === 'row' ? band.left : band.top)));
+  const crossEnd = Math.max(...sorted.map((band) => (axis === 'row' ? band.right : band.bottom)));
+  if (across < crossStart || across > crossEnd) {
+    return null;
+  }
+  if (along < startOf(first)) {
+    return { kind: 'gap', before: first.index };
+  }
+  if (along > endOf(last)) {
+    return { kind: 'gap', before: last.index + 1 };
+  }
+  for (const [position, band] of sorted.entries()) {
+    const next = sorted[position + 1];
+    if (along >= startOf(band) && along <= endOf(band)) {
+      const edge = (endOf(band) - startOf(band)) * EDGE_ZONE;
+      if (along < startOf(band) + edge) {
+        return { kind: 'gap', before: band.index };
+      }
+      if (along > endOf(band) - edge) {
+        return { kind: 'gap', before: next ? next.index : band.index + 1 };
+      }
+      return { kind: 'onto', index: band.index };
+    }
+    if (next && along > endOf(band) && along < startOf(next)) {
+      return { kind: 'gap', before: next.index };
     }
   }
-  return best ? best.index : null;
+  return null;
 }
 
 /** The look of a week-grid tile: a raised card when it holds food, a dashed outline when it does not. */

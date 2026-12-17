@@ -2855,8 +2855,8 @@
       "movedAcross": "{{meal}}: obsah přesunut z {{from}} na {{to}}"
     },
     "labelDrop": {
-      "rowAria": "Řádek {{label}}. Přetažením na jiný řádek jej přesunete, s přidrženým Alt jej zkopírujete. Alt+Nahoru a Alt+Dolů jej posunou o jeden řádek.",
-      "dayAria": "{{label}}. Přetažením na jiný den jej přesunete, s přidrženým Alt jej zkopírujete. Alt+Vlevo a Alt+Vpravo jej posunou o jeden den.",
+      "rowAria": "Řádek {{label}}. Puštěním na jiný řádek jej zkopírujete, puštěním mezi dva řádky jej přesunete. Alt+Nahoru a Alt+Dolů jej posunou o jeden řádek.",
+      "dayAria": "{{label}}. Puštěním na jiný den jej zkopírujete, puštěním mezi dva dny jej přesunete. Alt+Vlevo a Alt+Vpravo jej posunou o jeden den.",
       "title": "{{to}} už obsahuje jídlo",
       "body": "Kopírujete <b>{{from}}</b> na <b>{{to}}</b>. Co se má stát s tím, co tam je teď?",
       "replaceLabel": "Nahradit",
@@ -3712,11 +3712,11 @@
         "deleteBody_other": "Odstraní se {{count}} tréninků. Jde to vrátit zpět.",
         "deleteConfirm": "Smazat týden",
         "cancel": "Zrušit",
-        "drag": "Přetažením změníte pořadí týdne {{number}}",
+        "drag": "Týden {{number}}: přetažením na jiný týden ho zkopírujete, mezi týdny ho přesunete",
         "gridHint": "Pusťte šablonu na řádek týdne a vyplní se odtud · nebo stiskněte + u dne"
       },
       "copyDrop": {
-        "columnDrag": "Sloupec {{day}}: přetažením ho přesunete ve všech týdnech, s Altem ho zkopírujete",
+        "columnDrag": "Sloupec {{day}}: přetažením na jiný sloupec ho zkopírujete ve všech týdnech, mezi sloupce ho přesunete",
         "title": "Kopírovat na {{to}}",
         "bodyDay": "Kopírujete <b>{{from}}</b> na <b>{{to}}</b>, kde už v některých týdnech jsou tréninky.",
         "bodyWeek": "Kopírujete <b>{{from}}</b> na <b>{{to}}</b>, kde už jsou tréninky.",

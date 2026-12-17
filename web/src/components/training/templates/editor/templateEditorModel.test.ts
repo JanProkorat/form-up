@@ -777,7 +777,8 @@ describe('week operations', () => {
     const base = doc();
     expect(planDrop(base, { kind: 'library-template', templateId: 't', name: 'T' }, 'template-day:2:3', false)).toEqual({ kind: 'applyTemplate', templateId: 't', weekNumber: 2 });
     expect(planDrop(base, { kind: 'library-template', templateId: 't', name: 'T' }, 'template-week:1', false)).toEqual({ kind: 'applyTemplate', templateId: 't', weekNumber: 1 });
-    expect(planDrop(base, { kind: 'week', weekNumber: 1 }, 'template-week:2', false)).toEqual({ kind: 'reorderWeek', fromWeekNumber: 1, toWeekNumber: 2 });
+    // A week drag is placed from the pointer zone (planAxisDrop), never from a target.
+    expect(planDrop(base, { kind: 'week', weekNumber: 1 }, 'template-week:2', false)).toEqual({ kind: 'none' });
     expect(planDrop(base, { kind: 'chip', sessionId: 's-full' }, 'template-week:2', false)).toEqual({ kind: 'none' });
     expect(DAY_ACCEPTS).not.toContain(WEEK_DRAG);
     expect(DAY_ACCEPTS).not.toContain(LIBRARY_TEMPLATE_DRAG);
