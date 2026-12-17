@@ -68,6 +68,17 @@ export function centerOf(locator: Locator, fraction = 0.5) {
   };
 }
 
+/** A point on a locator at `fx` of its width and `fy` of its height. */
+export function pointAt(locator: Locator, fx: number, fy = 0.5) {
+  return async () => {
+    const box = await locator.boundingBox();
+    if (!box) {
+      throw new Error('The drop target has no box');
+    }
+    return { x: box.x + box.width * fx, y: box.y + box.height * fy };
+  };
+}
+
 /** The middle of the space between two neighbouring locators, side by side (`horizontal`) or stacked: the gap a move drops into. */
 export function gapBetween(first: Locator, second: Locator, horizontal: boolean) {
   return async () => {

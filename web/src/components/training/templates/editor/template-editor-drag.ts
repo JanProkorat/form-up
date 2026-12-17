@@ -311,13 +311,13 @@ export interface AxisRect {
 /** Where a weekday or week drag is: onto one item, or in the gap before one (`before` counts the items left of the line). */
 export type AxisZone = { kind: 'onto'; index: number } | { kind: 'gap'; before: number };
 
-/** The share of an item, at each side that has a neighbour, that counts as the gap beside it. */
+/** The share of an item, at each side, that counts as the gap beside it. */
 export const GAP_EDGE_FRACTION = 0.25;
 
 /**
  * Tells onto-vs-gap from the pointer on one axis (x for columns, y for rows); `rects` are in order. The outer quarter of
- * an item on a side with a neighbour is the gap on that side, the space between items is a gap, and beyond the first or
- * last item is the gap at that end. The source itself and the gaps right beside it give `null`: there is nothing to do.
+ * an item, on either side, is the gap on that side (at the ends: before the first or after the last item), the space
+ * between items is a gap, and beyond the first or last item is the gap at that end. The source itself and the gaps right beside it give `null`: there is nothing to do.
  */
 export function axisDropZone(pointer: number, rects: readonly AxisRect[], sourceIndex: number): AxisZone | null {
   const last = rects.length - 1;
@@ -338,9 +338,9 @@ export function axisDropZone(pointer: number, rects: readonly AxisRect[], source
     } else {
       const rect = rects[index] as AxisRect;
       const edge = (rect.end - rect.start) * GAP_EDGE_FRACTION;
-      if (index > 0 && pointer < rect.start + edge) {
+      if (pointer < rect.start + edge) {
         zone = { kind: 'gap', before: index };
-      } else if (index < last && pointer > rect.end - edge) {
+      } else if (pointer > rect.end - edge) {
         zone = { kind: 'gap', before: index + 1 };
       } else {
         zone = { kind: 'onto', index };

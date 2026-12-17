@@ -83,7 +83,7 @@ describe('axisDropZone', () => {
     expect(axisDropZone(180, rects, 0)).toEqual({ kind: 'onto', index: 1 });
   });
 
-  it('is the gap beside an item in its outer quarter on a side that has a neighbour', () => {
+  it('is the gap beside an item in its outer quarter on either side', () => {
     expect(axisDropZone(120, rects, 3)).toEqual({ kind: 'gap', before: 1 });
     expect(axisDropZone(200, rects, 0)).toEqual({ kind: 'gap', before: 2 });
   });
@@ -93,9 +93,10 @@ describe('axisDropZone', () => {
     expect(axisDropZone(325, rects, 0)).toEqual({ kind: 'gap', before: 3 });
   });
 
-  it('treats the outer quarter of the first and last item as onto, since it has no neighbour there', () => {
-    expect(axisDropZone(5, rects, 2)).toEqual({ kind: 'onto', index: 0 });
-    expect(axisDropZone(425, rects, 1)).toEqual({ kind: 'onto', index: 3 });
+  it('treats the outer quarter of the first and last item as the gap at that end', () => {
+    expect(axisDropZone(5, rects, 2)).toEqual({ kind: 'gap', before: 0 });
+    expect(axisDropZone(425, rects, 1)).toEqual({ kind: 'gap', before: 4 });
+    expect(axisDropZone(50, rects, 2)).toEqual({ kind: 'onto', index: 0 });
   });
 
   it('is the gap at an end beyond the first or last item', () => {

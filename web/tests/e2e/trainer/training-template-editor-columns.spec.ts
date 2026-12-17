@@ -8,7 +8,7 @@
  */
 import type { Page } from '@playwright/test';
 import { trainerTest as test, expect } from '../fixtures/auth';
-import { centerOf, chipNames, createTemplate, dragTo, gapBetween } from '../fixtures/template-drag';
+import { centerOf, chipNames, createTemplate, dragTo, gapBetween, pointAt } from '../fixtures/template-drag';
 
 async function seed(page: Page, name: string) {
   await createTemplate(page, name);
@@ -49,6 +49,22 @@ test('a header dropped between two weekdays moves it, the line shows and no week
   expect(await chipNames(monday)).toEqual([]);
   expect(await chipNames(friday)).toEqual([open[2]]);
   await expect(page.getByTestId('move-line-column')).toHaveCount(0);
+});
+
+test('a header dropped on the left quarter of the first weekday moves it to position 1', async ({ page }) => {
+  const { open, monday, friday } = await seed(page, 'Column move first template');
+
+  await dragTo(page, grip(page, 5), header(page, 1), pointAt(header(page, 1), 0.1), {
+    line: page.getByTestId('move-line-column'),
+    whileHeld: async () => {
+      await expect(page.getByTestId('day-1-1')).not.toHaveClass(/outline-dashed/);
+    },
+  });
+
+  // Friday lands on Monday and the weekdays before it shift one to the right.
+  await expect.poll(() => chipNames(monday)).toEqual([open[2]]);
+  expect(await chipNames(page.getByTestId('day-1-2'))).toEqual([open[0], open[1]]);
+  expect(await chipNames(friday)).toEqual([]);
 });
 
 test('a header dropped onto an empty weekday copies it at once, in every week, without a dialog', async ({ page }) => {
