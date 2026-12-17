@@ -45,6 +45,9 @@ test('a header dropped between two weekdays moves it, the line shows and no week
     },
   });
 
+  // The moved sessions slide from Monday to Wednesday instead of jumping there.
+  const sliding = await page.getByTestId('day-1-3').locator('[data-flip-key]').first().evaluate((slot) => slot.getAnimations().length);
+  expect(sliding).toBeGreaterThan(0);
   await expect.poll(() => chipNames(page.getByTestId('day-1-3'))).toEqual([open[0], open[1]]);
   expect(await chipNames(monday)).toEqual([]);
   expect(await chipNames(friday)).toEqual([open[2]]);

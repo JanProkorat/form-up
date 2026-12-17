@@ -6,6 +6,7 @@ import { DragDropProvider } from '@dnd-kit/react';
 import { Info, Layers } from 'lucide-react';
 import type { TrainingPlanTemplateDetailDto, TrainingTemplateWeek } from '@/api/generated';
 import { PopoverBoundaryContext } from '@/components/plan-editor/PopoverBoundary';
+import { useGridFlip } from '@/components/plan-editor/useGridFlip';
 import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
 import { BLOCKS_LIST_ID, readWorkoutDrag } from '@/components/training/sessions/editor/session-editor-drag';
@@ -120,6 +121,8 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error'),
   });
   const { doc } = state;
+  // The slide of the sessions when a weekday column moves; it plays in the commit that carries the new document.
+  const slideSessions = useGridFlip(scrollArea, doc, null);
   const dirty = !readOnly && state.dirty;
 
   const updateMutation = useUpdateTrainingTemplate();
@@ -193,6 +196,8 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           state.moveWeek(plan.fromWeekNumber, plan.toWeekNumber);
           return;
         case 'moveDay':
+          // Every session keeps its id when its weekday moves, so each one slides from its old column to its new one.
+          slideSessions(Array.from(scrollArea?.querySelectorAll<HTMLElement>('[data-flip-key]') ?? [], (slot) => slot.dataset.flipKey ?? '').map((key) => ({ from: key, to: key })));
           state.moveDay(plan.fromDay, plan.toDay);
           return;
         case 'copyDay':
