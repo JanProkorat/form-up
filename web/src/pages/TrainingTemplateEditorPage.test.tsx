@@ -6,6 +6,7 @@ import { server } from '@/test/msw/server';
 import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
 import { renderWithProviders } from '@/test/render';
 import { TEMPLATE_ID, serveTemplateEditorApi, templateDetail, templateProblem } from '@/test/trainingTemplateEditor';
+import { useSidebarStore } from '@/stores/sidebar';
 import { useToastStore } from '@/stores/toast';
 
 const trainer = { auth: { roles: ['Trainer'] } };
@@ -43,6 +44,14 @@ describe('TrainingTemplateEditorPage', () => {
     expect(screen.getByTestId('load-1')).toHaveTextContent('5′');
     expect(screen.getByTestId('load-2')).toHaveTextContent('2′');
     expect(screen.getByRole('button', { name: 'Add week' })).toBeInTheDocument();
+  });
+
+  it('leaves the app sidebar as the user set it', async () => {
+    serveTemplateEditorApi(templateDetail());
+    renderEditor();
+
+    expect(await screen.findByRole('heading', { name: 'Strength base — 8 weeks' })).toBeInTheDocument();
+    expect(useSidebarStore.getState().autoCollapseRequested).toBe(false);
   });
 
   it('sends exactly one PUT on Save with the template info, training days and version, then reads Saved', async () => {

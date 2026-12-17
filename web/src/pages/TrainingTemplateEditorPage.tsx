@@ -5,7 +5,6 @@ import { ArrowLeft } from 'lucide-react';
 import TrainingTemplateEditor from '@/components/training/templates/editor/TrainingTemplateEditor';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAutoCollapseSidebar } from '@/hooks/useAutoCollapseSidebar';
 import { useTrainingTemplate } from '@/hooks/useTrainingTemplatesQueries';
 import { getErrorCode, getErrorStatus } from '@/lib/api-errors';
 
@@ -26,7 +25,6 @@ function BackLink() {
 export default function TrainingTemplateEditorPage() {
   const { t } = useTranslation();
   const { templateId } = useParams();
-  useAutoCollapseSidebar();
   const templateQuery = useTrainingTemplate(templateId);
   const [reloadCount, setReloadCount] = useState(0);
 
