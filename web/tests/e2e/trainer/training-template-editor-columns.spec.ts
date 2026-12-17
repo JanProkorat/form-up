@@ -160,3 +160,27 @@ test('a week dropped between two weeks moves it, the line shows and no week is f
   expect(await chipNames(friday)).toEqual([]);
   await expect(page.getByTestId('move-line-week')).toHaveCount(0);
 });
+
+test('a header dragged with the keyboard shows the line in a gap and moves there on drop', async ({ page }) => {
+  const { open, monday } = await seed(page, 'Column keyboard template');
+
+  // Space picks Monday up; arrows carry it right past Tuesday's middle into the Tuesday-Wednesday gap.
+  await grip(page, 1).focus();
+  await page.keyboard.press('Space');
+  const line = page.getByTestId('move-line-column');
+  // @dnd-kit applies a key move on a later frame: wait two frames after each press, or the loop overshoots the gap.
+  const settle = () => page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  for (let step = 0; step < 60 && (await line.count()) === 0; step += 1) {
+    await page.keyboard.press('ArrowRight');
+    await settle();
+  }
+  await expect(line).toBeVisible();
+  await expect(page.getByTestId('day-1-3')).not.toHaveClass(/outline-dashed/);
+  await page.keyboard.press('Space');
+
+  // Monday lands after Tuesday, and Tuesday shifts onto Monday.
+  await expect.poll(() => chipNames(page.getByTestId('day-1-2'))).toEqual([open[0], open[1]]);
+  expect(await chipNames(monday)).toEqual([]);
+  await expect(line).toHaveCount(0);
+  await expect(page.getByTestId('template-copy-dialog')).toHaveCount(0);
+});

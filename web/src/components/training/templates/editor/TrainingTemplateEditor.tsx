@@ -105,7 +105,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   // The same, read at drop time: what the maintainer saw is what lands.
   const axisHintRef = useRef<AxisMeasure | null>(null);
   // The pointer listener of a running weekday or week drag.
-  const axisTrackingRef = useRef<{ measureAt: (pointer: { x: number; y: number }) => AxisMeasure | null; stop: () => void } | null>(null);
+  const axisTrackingRef = useRef<{ hasPointer: () => boolean; measureAt: () => AxisMeasure | null; stop: () => void } | null>(null);
   useEffect(() => () => axisTrackingRef.current?.stop(), []);
   // A weekday or week copied onto a filled one, waiting for Replace / Append.
   const [pendingCopy, setPendingCopy] = useState<{ axis: 'day' | 'week'; from: number; to: number } | null>(null);
@@ -273,7 +273,6 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
   }
 
-  /** The week numbers in document order: the order of the week rows. */
   function showAxisHint(nextAxis: AxisMeasure | null) {
     axisHintRef.current = nextAxis;
     setAxisHint((current) =>
@@ -285,8 +284,9 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
    * Follows a weekday or week drag from the browser's own pointer events: @dnd-kit can skip its last move events,
    * which left the line or the drop one zone behind the pointer.
    */
-  function startAxisTracking(sourceData: unknown) {
-    const axisDrag = readOnly || state.view !== 'program' ? null : readAxisDrag(sourceData, weekNumbersOf());
+  function startAxisTracking(sourceData: unknown, startEvent: Event | undefined) {
+    // A keyboard drag has no pointer to follow: @dnd-kit's own move events place it.
+    const axisDrag = readOnly || state.view !== 'program' || startEvent instanceof KeyboardEvent ? null : readAxisDrag(sourceData, weekNumbersOf());
     if (!axisDrag) {
       return;
     }
@@ -297,11 +297,13 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     };
     window.addEventListener('pointermove', onPointerMove, true);
     axisTrackingRef.current = {
-      measureAt: (fallback) => measureAxisDrag(axisDrag, last ?? fallback, weekNumbersOf()),
+      hasPointer: () => last !== null,
+      measureAt: () => (last ? measureAxisDrag(axisDrag, last, weekNumbersOf()) : null),
       stop: () => window.removeEventListener('pointermove', onPointerMove, true),
     };
   }
 
+  /** The week numbers in document order: the order of the week rows. */
   function weekNumbersOf(): number[] {
     return state.getDoc().weeks.map((week) => week.weekNumber ?? 0);
   }
@@ -336,7 +338,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
       }
     }
     // An axis drag is followed only by its own pointer listener (startAxisTracking): @dnd-kit's position can lag it.
-    if (!axisTrackingRef.current) {
+    if (!axisTrackingRef.current?.hasPointer()) {
       showAxisHint(nextAxis);
     }
     setDropHint((current) =>
@@ -540,7 +542,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
       <DragDropProvider
         sensors={DRAG_SENSORS}
         plugins={(defaults) => defaults.map((plugin) => (plugin === Feedback ? Feedback.configure({ dropAnimation: null }) : plugin))}
-        onDragStart={(event) => startAxisTracking(event.operation.source?.data)}
+        onDragStart={(event) => startAxisTracking(event.operation.source?.data, event.nativeEvent)}
         onDragMove={(event) => updateDropHint(event.operation)}
         onDragOver={(event) => updateDropHint(event.operation)}
         onDragEnd={(event) => {
@@ -548,7 +550,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           axisTrackingRef.current = null;
           tracking?.stop();
           // Measured again where the pointer is released, so the drop never acts on a zone it has already left.
-          const axis = tracking ? tracking.measureAt(event.operation.position.current) : axisHintRef.current;
+          const axis = tracking?.hasPointer() ? tracking.measureAt() : axisHintRef.current;
           axisHintRef.current = null;
           setDropHint(null);
           setAxisHint(null);
