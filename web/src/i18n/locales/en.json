@@ -528,10 +528,9 @@
       "overrideLocked": "Changing this check-in for one client comes with a higher plan."
     },
     "sidebar": {
-      "planLabel": "Plan",
       "usage": "{{used}} of {{limit}} clients",
-      "clientCount_one": "{{count}} client",
-      "clientCount_other": "{{count}} clients",
+      "upgrade": "Upgrade",
+      "resolve": "Fix it",
       "aria": "{{plan}} plan, {{detail}}. Open plan and billing",
       "ariaLapsed": "{{plan}} plan, {{detail}}. Choose the clients to keep"
     },
@@ -721,6 +720,12 @@
     "settings": "Settings",
     "planBilling": "Plan and billing",
     "keepClients": "Choose clients to keep",
+    "roleShort": {
+      "admin": "Admin",
+      "trainer": "Trainer",
+      "nutritionist": "Nutrition",
+      "client": "Client"
+    },
     "language": "Language",
     "theme": "Theme",
     "languages": {

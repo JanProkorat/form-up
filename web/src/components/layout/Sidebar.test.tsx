@@ -18,13 +18,18 @@ function navLinkNames(): string[] {
     .map((link) => link.textContent ?? '');
 }
 
+/** Section headers only: the account card's role line can carry the same word ("Nutrition"). */
+function sectionHeaders(text: string): HTMLElement[] {
+  return screen.getAllByText(text).filter((el) => el.closest('button') === null);
+}
+
 describe('Sidebar entries per role', () => {
   it("groups a nutritionist's entries as Clients, Nutrition and Business, in order", async () => {
     serveCoachShell(['Nutritionist']);
     const { container } = renderWithProviders(<Sidebar />, { auth: { roles: ['Nutritionist'] } });
 
     expect(await screen.findByRole('link', { name: 'Recipes' })).toBeInTheDocument();
-    // The trailing link is the plan chip in the account area, not a nav entry.
+    // A trailing link would be the plan alert in the account area, not a nav entry.
     expect(navLinkNames().slice(0, 10)).toEqual([
       'Overview',
       'Clients',
@@ -37,7 +42,7 @@ describe('Sidebar entries per role', () => {
       'Packages',
       'Automations',
     ]);
-    expect(screen.getByText('Nutrition')).toBeInTheDocument();
+    expect(sectionHeaders('Nutrition')).toHaveLength(1);
     expect(screen.queryByText('Training')).not.toBeInTheDocument();
     expect(screen.getByText('Business')).toBeInTheDocument();
     expect(container.querySelector('svg.lucide-chevron-down')).toBeNull();
@@ -138,7 +143,7 @@ describe('Sidebar sections', () => {
     expect(names.indexOf('Exercises')).toBeGreaterThan(names.indexOf('Meal plan templates'));
     // "Clients" also names a link, so the headers are matched as plain text outside links.
     for (const header of ['Nutrition', 'Training', 'Business']) {
-      expect(screen.getByText(header)).toBeInTheDocument();
+      expect(sectionHeaders(header)).toHaveLength(1);
     }
     expect(screen.getAllByText('Clients').some((el) => el.closest('a') === null)).toBe(true);
     expect(screen.queryByText('Library')).not.toBeInTheDocument();

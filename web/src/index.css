@@ -71,6 +71,7 @@
   --gf-mark-up: #c8382f; /* logo "UP", same in both themes and on every surface */
   --gf-mark-sidebar-text: #f4f2ee; /* lockup text on the always-dark sidebar */
   --gf-sidebar-error: #f2877e; /* error text and bar fill on the always-dark sidebar */
+  --gf-sidebar-warning: #f0a84b; /* warning text on the always-dark sidebar */
   --gf-mark-row1-on-red: #ffffff; /* logo mark on a brand-red surface */
   --gf-mark-row2-on-red: #ffc4ba;
   --gf-mark-ring-on-red: #ff9a8b;
@@ -822,6 +823,7 @@
   --color-sidebar-muted: var(--gf-sidebar-muted);
   --color-sidebar-line: var(--gf-sidebar-line);
   --color-sidebar-error: var(--gf-sidebar-error);
+  --color-sidebar-warning: var(--gf-sidebar-warning);
 
   /* Brand accent (logo "UP", brand marks). Named `marker` because
      `accent` is already the shadcn hover-fill alias above. */

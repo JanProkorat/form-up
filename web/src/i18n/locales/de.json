@@ -528,10 +528,9 @@
       "overrideLocked": "Diesen Check-in für einen einzelnen Klienten anzupassen, gehört zu einem höheren Tarif."
     },
     "sidebar": {
-      "planLabel": "Tarif",
       "usage": "{{used}} von {{limit}} Klienten",
-      "clientCount_one": "{{count}} Klient",
-      "clientCount_other": "{{count}} Klienten",
+      "upgrade": "Erweitern",
+      "resolve": "Beheben",
       "aria": "Tarif {{plan}}, {{detail}}. Tarif und Abrechnung öffnen",
       "ariaLapsed": "Tarif {{plan}}, {{detail}}. Klienten zum Behalten auswählen"
     },
@@ -721,6 +720,12 @@
     "settings": "Einstellungen",
     "planBilling": "Tarif und Abrechnung",
     "keepClients": "Klienten zum Behalten wählen",
+    "roleShort": {
+      "admin": "Admin",
+      "trainer": "Trainer",
+      "nutritionist": "Ernährung",
+      "client": "Klient"
+    },
     "language": "Sprache",
     "theme": "Design",
     "languages": {
