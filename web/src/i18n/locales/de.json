@@ -2740,8 +2740,8 @@
       "movedAcross": "{{meal}}: Inhalt von {{from}} auf {{to}} verschoben"
     },
     "labelDrop": {
-      "rowAria": "Zeile {{label}}. Auf eine andere Zeile ziehen, um sie zu verschieben, oder mit gedrückter Alt-Taste kopieren. Alt+Hoch und Alt+Runter verschieben sie um eine Zeile.",
-      "dayAria": "{{label}}. Auf einen anderen Tag ziehen, um ihn zu verschieben, oder mit gedrückter Alt-Taste kopieren. Alt+Links und Alt+Rechts verschieben ihn um einen Tag.",
+      "rowAria": "Zeile {{label}}. Auf einer anderen Zeile loslassen, um sie zu kopieren, oder zwischen zwei Zeilen, um sie zu verschieben. Alt+Hoch und Alt+Runter verschieben sie um eine Zeile.",
+      "dayAria": "{{label}}. Auf einem anderen Tag loslassen, um ihn zu kopieren, oder zwischen zwei Tagen, um ihn zu verschieben. Alt+Links und Alt+Rechts verschieben ihn um einen Tag.",
       "title": "{{to}} enthält schon Essen",
       "body": "Sie kopieren <b>{{from}}</b> auf <b>{{to}}</b>. Was soll mit dem passieren, was dort jetzt ist?",
       "replaceLabel": "Ersetzen",

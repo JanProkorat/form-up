@@ -2741,8 +2741,8 @@
       "movedAcross": "{{meal}}: contents moved from {{from}} to {{to}}"
     },
     "labelDrop": {
-      "rowAria": "{{label}} row. Drag onto another row to move it, or hold Alt to copy it. Alt+Up and Alt+Down move it one row.",
-      "dayAria": "{{label}}. Drag onto another day to move it, or hold Alt to copy it. Alt+Left and Alt+Right move it one day.",
+      "rowAria": "{{label}} row. Drop it onto another row to copy it, or between two rows to move it. Alt+Up and Alt+Down move it one row.",
+      "dayAria": "{{label}}. Drop it onto another day to copy it, or between two days to move it. Alt+Left and Alt+Right move it one day.",
       "title": "{{to}} already has food",
       "body": "You are copying <b>{{from}}</b> onto <b>{{to}}</b>. What should happen to what is there now?",
       "replaceLabel": "Replace",
