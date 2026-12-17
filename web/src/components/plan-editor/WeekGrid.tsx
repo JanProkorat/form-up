@@ -40,7 +40,7 @@ import {
   WEEK_GRID_SCROLLER_CLASS,
   weekGridRows,
 } from '@/components/plan-editor/plan-editor-format';
-import { LabelFrame, LabelHandle } from '@/components/plan-editor/GridLabelDrag';
+import { LabelFrame, LabelGapLine, LabelHandle } from '@/components/plan-editor/GridLabelDrag';
 import type { LabelAxis } from '@/components/plan-editor/plan-editor-ops';
 import {
   CELL_MEAL_DRAG,
@@ -168,8 +168,6 @@ function MealCell({
     const own = drag.axis === 'row' ? rowIndex : dayOfWeek;
     band = own === drag.source ? 'source' : own === drag.target ? 'target' : undefined;
   }
-  // While a label slides its contents into place nothing stays behind to dim or outline; only a copy marks its bands.
-  const labelMoving = drag?.kind === 'label' && drag.mode === 'move';
 
   return (
     <Popover
@@ -233,8 +231,8 @@ function MealCell({
             rejected && 'relative border-solid border-error ring-2 ring-error',
             // While the contents slide, this slot shows another meal's, so only a source that stays put is dimmed.
             isDragging && cellDrag?.mode !== 'move' && 'opacity-50',
-            band === 'source' && !labelMoving && 'opacity-50',
-            band === 'target' && !labelMoving && 'border-dashed border-nutrition bg-nutrition-soft shadow-none',
+            band === 'source' && 'opacity-50',
+            band === 'target' && 'border-dashed border-nutrition bg-nutrition-soft shadow-none',
             dropMode === 'copy' && 'border-dashed border-nutrition bg-nutrition-soft shadow-none ring-0',
             landing && 'border-solid border-nutrition ring-2 ring-nutrition',
             isDropTarget && !isDragging && 'border-dashed border-nutrition bg-nutrition-soft shadow-none ring-0',
@@ -571,9 +569,10 @@ export default function WeekGrid({
     <div
       role="group"
       aria-label={t('planEditor.grid.label')}
-      className={cn(WEEK_GRID_CLASS, 'flex-1')}
+      className={cn(WEEK_GRID_CLASS, 'relative flex-1')}
       style={weekGridRows(rows.length + extraRows.length, WEEK_GRID_MIN_ROW_REM)}
     >
+      {drag?.kind === 'label' && drag.gap !== null && <LabelGapLine axis={drag.axis} before={drag.gap} />}
       <div className={GRID_CLASS}>
         {!readOnly && onAddMeal && rows.length > 0 ? (
           <span className={STICKY_LABEL_CLASS}>

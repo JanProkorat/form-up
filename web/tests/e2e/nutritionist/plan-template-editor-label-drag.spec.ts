@@ -1,9 +1,10 @@
 /**
- * Plan editor label drag (epic #1424, tasks #1437 and #1444): dragging a meal row's label onto another row, or a
- * weekday's name onto another day, moves its contents there and shifts what lies between; nothing is created, so
- * a day without the row stays as it is. Holding Alt copies instead: a target without food takes the copy at once,
- * one with food asks Replace or Append. Alt+Arrow on a focused label moves it one step. Each move is one Undo
- * step. Runs against the real harness, no mocked APIs.
+ * Plan editor label drag (epic #1424, tasks #1437 and #1444): dragging a meal row's label, or a weekday's name,
+ * and dropping it onto another row or day copies it there: a target without food takes the copy at once, one with
+ * food asks Replace or Append. Dropping it in the gap between two rows or days (an insertion line shows) moves it
+ * there and shifts what lies between; nothing is created, so a day without the row stays as it is. Alt changes
+ * nothing for a label drag. Alt+Arrow on a focused label moves it one step. Each change is one Undo step. Runs
+ * against the real harness, no mocked APIs.
  *
  * A meal's contents are told apart by how many ingredients it holds (its cell shows "N items"). Every meal is
  * seeded through the API; nothing is added by clicking the library.
@@ -303,23 +304,56 @@ async function settleOnFrame(page: Page, frame: Locator): Promise<void> {
   }).toPass({ timeout: 5000 });
 }
 
-/** Drags a label onto a frame and drops it there; `alt` holds Alt for the whole drag, which copies instead of moving. */
-async function dragLabel(page: Page, handle: Locator, frame: Locator, options: { alt?: boolean } = {}): Promise<void> {
+/** Drags a label onto a frame and drops it there: a copy. */
+async function dragLabel(page: Page, handle: Locator, frame: Locator): Promise<void> {
   // Scroll both ends into view first, so reading one box cannot move the other.
   await handle.scrollIntoViewIfNeeded();
   await frame.scrollIntoViewIfNeeded();
-  if (options.alt) {
-    await page.keyboard.down('Alt');
-  }
-  try {
-    await beginDrag(page, handle);
-    await settleOnFrame(page, frame);
-    await page.mouse.up();
-  } finally {
-    if (options.alt) {
-      await page.keyboard.up('Alt');
+  await beginDrag(page, handle);
+  await settleOnFrame(page, frame);
+  await page.mouse.up();
+}
+
+function labelFrame(page: Page, axis: 'row' | 'day', index: number): Locator {
+  return page.locator(`[data-testid="${axis}-label-frame"][data-index="${index}"]`);
+}
+
+/**
+ * Moves into the middle of the space before row or day `before` (one past the last index: just beyond the last) and
+ * waits until the insertion line shows there. The space is measured from the label frames after the drag has
+ * started; small moves repeat the pointer events until the editor has picked it.
+ */
+async function settleInGap(page: Page, axis: 'row' | 'day', before: number): Promise<void> {
+  const previousFrame = labelFrame(page, axis, before - 1);
+  const nextFrame = labelFrame(page, axis, before);
+  await expect(async () => {
+    const previous = (await previousFrame.count()) > 0 ? await settledBox(previousFrame) : null;
+    const next = (await nextFrame.count()) > 0 ? await settledBox(nextFrame) : null;
+    const edge = 8;
+    const reference = next ?? previous;
+    if (!reference) {
+      throw new Error(`${LOG_TAG} no ${axis} label frame next to the gap before ${before}.`);
     }
-  }
+    let x = reference.x + reference.width / 2;
+    let y = reference.y + reference.height / 2;
+    if (axis === 'row') {
+      y = previous && next ? (previous.y + previous.height + next.y) / 2 : previous ? previous.y + previous.height + edge : next ? next.y - edge : y;
+    } else {
+      x = previous && next ? (previous.x + previous.width + next.x) / 2 : previous ? previous.x + previous.width + edge : next ? next.x - edge : x;
+    }
+    await page.mouse.move(x, y, { steps: 8 });
+    await page.mouse.move(axis === 'row' ? x - 2 : x, axis === 'row' ? y : y - 2, { steps: 2 });
+    await page.mouse.move(x, y, { steps: 2 });
+    await expect(page.getByTestId('label-gap-line')).toHaveAttribute('data-before', String(before), { timeout: 500 });
+  }).toPass({ timeout: 5000 });
+}
+
+/** Drags a label into the gap before row or day `before` and drops it there: a move. */
+async function dragLabelToGap(page: Page, handle: Locator, axis: 'row' | 'day', before: number): Promise<void> {
+  await handle.scrollIntoViewIfNeeded();
+  await beginDrag(page, handle);
+  await settleInGap(page, axis, before);
+  await page.mouse.up();
 }
 
 async function undo(page: Page): Promise<void> {
@@ -340,7 +374,7 @@ const D = (count: number): SeedMeal => ({ kind: 'Dinner', count });
 test.use({ viewport: { width: 1920, height: 1200 } });
 
 test.describe('plan editor label drag', () => {
-  test('a row Alt-dropped on an empty row copies it across the week, and one Undo restores it', async ({ page, baseURL }) => {
+  test('a row dropped onto an empty row copies it across the week, and one Undo restores it', async ({ page, baseURL }) => {
     const origin = baseURL ?? 'http://localhost:5173';
     // Lunch is empty on every day; Breakfast holds 2 on Monday and 3 on Tuesday.
     const days: DaySeed = (dayIndex) => [B(dayIndex === 0 ? 2 : dayIndex === 1 ? 3 : 0), L(0)];
@@ -350,7 +384,7 @@ test.describe('plan editor label drag', () => {
       await expectCell(page, 1, 0, 2);
       await expectCell(page, 1, 1, 'Empty');
 
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1), { alt: true });
+      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1));
       await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
       await expectCell(page, 1, 1, 2);
       await expectCell(page, 2, 1, 3);
@@ -370,7 +404,7 @@ test.describe('plan editor label drag', () => {
     }
   });
 
-  test('a row dropped on another row moves its contents per day and shifts what lies between, and one Undo restores it', async ({
+  test('a row dropped in the gap after the last row moves its contents per day and shifts what lies between, and one Undo restores it', async ({
     page,
     baseURL,
   }) => {
@@ -392,7 +426,7 @@ test.describe('plan editor label drag', () => {
       await expectCell(page, 1, 0, 2);
       await expectCell(page, 4, 1, 9);
 
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 2));
+      await dragLabelToGap(page, rowLabel(page, 0), 'row', 3);
       await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
       // Breakfast moves to Dinner and Lunch and Dinner shift up one row, on every day that has Breakfast and Dinner.
       await expectCell(page, 1, 0, 3);
@@ -428,7 +462,7 @@ test.describe('plan editor label drag', () => {
     }
   });
 
-  test('a row Alt-dropped on a filled row asks, and Replace and Append each work out per day', async ({
+  test('a row dropped onto a filled row asks, and Replace and Append each work out per day', async ({
     page,
     baseURL,
   }) => {
@@ -451,14 +485,14 @@ test.describe('plan editor label drag', () => {
       await expectOriginal();
 
       // The dialog offers no Swap: copying has Replace, Append and Cancel only.
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1), { alt: true });
+      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1));
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'Swap' })).toHaveCount(0);
       await dialog.getByRole('button', { name: 'Cancel' }).click();
       await expectOriginal();
 
       // Replace: Lunch becomes an exact copy of Breakfast, so Wednesday's Lunch is cleared (its Breakfast is empty).
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1), { alt: true });
+      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1));
       await dialog.getByRole('button', { name: 'Replace' }).click();
       await expectCell(page, 1, 0, 2);
       await expectCell(page, 1, 1, 2);
@@ -471,7 +505,7 @@ test.describe('plan editor label drag', () => {
       await expect(page.getByTestId('save-status')).toHaveText('Saved');
 
       // Append: Breakfast's items join Lunch's; Tuesday's empty Lunch is filled; Wednesday's Lunch stays as it was.
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1), { alt: true });
+      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1));
       await dialog.getByRole('button', { name: 'Append' }).click();
       await expectCell(page, 1, 0, 2);
       await expectCell(page, 1, 1, 5);
@@ -492,7 +526,7 @@ test.describe('plan editor label drag', () => {
     const templateId = await createTemplate(origin, `QA Label Row Cancel ${Date.now()}`, same([B(2), L(3)]));
     try {
       await page.goto(`/plan-templates/${templateId}`);
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1), { alt: true });
+      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1));
       const dialog = page.getByTestId('label-drop-dialog');
       await expect(dialog).toBeVisible();
       await dialog.getByRole('button', { name: 'Cancel' }).click();
@@ -505,7 +539,7 @@ test.describe('plan editor label drag', () => {
     }
   });
 
-  test('a day that lacks the target kind gets that meal created by an Alt copy, and one Undo takes it away', async ({
+  test('a day that lacks the target kind gets that meal created by a copy, and one Undo takes it away', async ({
     page,
     baseURL,
   }) => {
@@ -519,7 +553,7 @@ test.describe('plan editor label drag', () => {
       await expectCell(page, 2, 1, 'Empty');
 
       // Copy onto the empty Lunch row creates Tuesday's Lunch.
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1), { alt: true });
+      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1));
       await expectCell(page, 1, 1, 2);
       await expectCell(page, 2, 1, 3);
       await expectCell(page, 2, 0, 3);
@@ -545,7 +579,7 @@ test.describe('plan editor label drag', () => {
       await expectCell(page, 2, 0, 3);
       await expectCell(page, 2, 1, 'Empty');
 
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 1));
+      await dragLabelToGap(page, rowLabel(page, 0), 'row', 2);
       await expectCell(page, 1, 0, 5);
       await expectCell(page, 1, 1, 2);
       await expectCell(page, 2, 0, 3);
@@ -560,7 +594,7 @@ test.describe('plan editor label drag', () => {
     }
   });
 
-  test('an Alt copy skips a day at 20 meals and names it, while the other days take the copy', async ({ page, baseURL }) => {
+  test('a copy skips a day at 20 meals and names it, while the other days take the copy', async ({ page, baseURL }) => {
     const origin = baseURL ?? 'http://localhost:5173';
     const triple = (kind: string): SeedMeal[] => [
       { kind, count: 0 },
@@ -591,7 +625,7 @@ test.describe('plan editor label drag', () => {
       await expectCell(page, 1, 3, 'Empty');
 
       // Rows 0 and 3 are Breakfast and the fourth Breakfast: nothing is in the target, so no dialog.
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 3), { alt: true });
+      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 3));
       await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
       await expectCell(page, 1, 3, 2);
       // Tuesday would pass 20 meals, so it keeps its 20 and has no fourth Breakfast.
@@ -606,7 +640,7 @@ test.describe('plan editor label drag', () => {
     }
   });
 
-  test('a day Alt-dropped on an empty day copies it, and one Undo restores it', async ({ page, baseURL }) => {
+  test('a day dropped onto an empty day copies it, and one Undo restores it', async ({ page, baseURL }) => {
     const origin = baseURL ?? 'http://localhost:5173';
     const templateId = await createTemplate(origin, `QA Label Day Copy ${Date.now()}`, (dayIndex) =>
       dayIndex === 0 ? [B(2), L(3)] : [],
@@ -616,7 +650,7 @@ test.describe('plan editor label drag', () => {
       await expectCell(page, 1, 0, 2);
       await expectCell(page, 2, 0, 'Empty');
 
-      await dragLabel(page, dayLabel(page, 1), dayFrame(page, 2), { alt: true });
+      await dragLabel(page, dayLabel(page, 1), dayFrame(page, 2));
       await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
       await expectCell(page, 2, 0, 2);
       await expectCell(page, 2, 1, 3);
@@ -633,12 +667,12 @@ test.describe('plan editor label drag', () => {
     }
   });
 
-  test('a day dropped on another day rotates the days between, carries the meal kinds along, and saves with unique ids', async ({
+  test('a day dropped in the gap after another day rotates the days between, carries the meal kinds along, and saves with unique ids', async ({
     page,
     baseURL,
   }) => {
     const origin = baseURL ?? 'http://localhost:5173';
-    // Monday has Breakfast and Lunch, Tuesday only a Dinner, Wednesday a Breakfast; Monday moves onto Wednesday.
+    // Monday has Breakfast and Lunch, Tuesday only a Dinner, Wednesday a Breakfast; Monday moves to Wednesday's place.
     const templateId = await createTemplate(origin, `QA Label Day Move ${Date.now()}`, (dayIndex) =>
       dayIndex === 0 ? [B(2), L(3)] : dayIndex === 1 ? [D(4)] : dayIndex === 2 ? [B(6)] : [],
     );
@@ -647,7 +681,18 @@ test.describe('plan editor label drag', () => {
       await expectCell(page, 1, 0, 2);
       await expectCell(page, 2, 2, 4);
 
-      await dragLabel(page, dayLabel(page, 1), dayFrame(page, 3));
+      // Between Wednesday and Thursday a vertical line spanning the grid shows, and no column is lit.
+      await dayLabel(page, 1).scrollIntoViewIfNeeded();
+      await beginDrag(page, dayLabel(page, 1));
+      await settleInGap(page, 'day', 4);
+      const line = page.getByTestId('label-gap-line');
+      await expect(line).toHaveAttribute('data-axis', 'day');
+      const lineBox = await settledBox(line);
+      expect(lineBox.height).toBeGreaterThan(lineBox.width * 20);
+      await expect(page.locator('[data-over="true"]')).toHaveCount(0);
+      await expect(page.locator('[data-band="target"]')).toHaveCount(0);
+      await page.mouse.up();
+      await expect(line).toHaveCount(0);
       await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
       // Monday takes Tuesday's meals, Tuesday takes Wednesday's, Wednesday takes Monday's.
       await expectCell(page, 1, 0, 'Empty');
@@ -686,6 +731,39 @@ test.describe('plan editor label drag', () => {
     }
   });
 
+  test('a day dropped on the left quarter of the first day moves to the first position', async ({ page, baseURL }) => {
+    const origin = baseURL ?? 'http://localhost:5173';
+    // Monday, Tuesday and Wednesday each hold a Breakfast of 2, 3 and 4 items.
+    const templateId = await createTemplate(origin, `QA Label Day First ${Date.now()}`, (dayIndex) =>
+      dayIndex < 3 ? [B(dayIndex + 2)] : [],
+    );
+    try {
+      await page.goto(`/plan-templates/${templateId}`);
+      await expectCell(page, 3, 0, 4);
+
+      await dayLabel(page, 3).scrollIntoViewIfNeeded();
+      await beginDrag(page, dayLabel(page, 3));
+      const monday = await settledBox(dayFrame(page, 1));
+      const x = monday.x + monday.width * 0.1;
+      const y = monday.y + monday.height / 2;
+      await expect(async () => {
+        await page.mouse.move(x, y, { steps: 8 });
+        await page.mouse.move(x + 2, y, { steps: 2 });
+        await page.mouse.move(x, y, { steps: 2 });
+        await expect(page.getByTestId('label-gap-line')).toHaveAttribute('data-before', '1', { timeout: 500 });
+      }).toPass({ timeout: 5000 });
+      await expect(page.locator('[data-over="true"]')).toHaveCount(0);
+      await page.mouse.up();
+
+      // Wednesday takes Monday's place and Monday and Tuesday shift one day on.
+      await expectCell(page, 1, 0, 4);
+      await expectCell(page, 2, 0, 2);
+      await expectCell(page, 3, 0, 3);
+    } finally {
+      await deleteTemplate(origin, templateId);
+    }
+  });
+
   test('the remove button and the day note button sit outside the drag handle and still work', async ({
     page,
     baseURL,
@@ -717,7 +795,7 @@ test.describe('plan editor label drag', () => {
     }
   });
 
-  test('while a label is dragged the whole target row lights up, and a drop anywhere in it moves the row', async ({
+  test('while a label is dragged the whole target row lights up and a drop anywhere in it copies the row, with no line and no preview', async ({
     page,
     baseURL,
   }) => {
@@ -743,24 +821,37 @@ test.describe('plan editor label drag', () => {
       await expect(cell(page, 7, 1)).toHaveAttribute('data-band', 'target');
       await expect(rowFrame(page, 1)).toHaveAttribute('data-over', 'true');
       await expect(page.locator('[data-over="true"]')).toHaveCount(1);
-      // The preview already shows the move: Breakfast's contents sit in the Lunch row.
-      await expectCell(page, 1, 1, 2);
-      await expectCell(page, 1, 0, 3);
+      // Nothing is previewed and no insertion line shows over a row.
+      await expectCell(page, 1, 0, 2);
+      await expectCell(page, 1, 1, 3);
+      await expect(page.getByTestId('label-gap-line')).toHaveCount(0);
 
-      // A day label is not a target for a row: over the day names nothing is lit, and the preview goes back.
+      // Beyond the last row is the gap there: the line shows, and no row is lit.
+      await settleInGap(page, 'row', 2);
+      const line = page.getByTestId('label-gap-line');
+      await expect(line).toHaveAttribute('data-axis', 'row');
+      const lineBox = await settledBox(line);
+      expect(lineBox.width).toBeGreaterThan(lineBox.height * 20);
+      await expect(page.locator('[data-band="target"]')).toHaveCount(0);
+      await expect(page.locator('[data-over="true"]')).toHaveCount(0);
+
+      // Over the day names, above the first row, the gap is next to the dragged row: nothing is lit and no line shows.
       const dayBox = await settledBox(dayFrame(page, 2));
       await page.mouse.move(dayBox.x + dayBox.width / 2, dayBox.y + dayBox.height / 2, { steps: 12 });
       await expect(page.locator('[data-band="target"]')).toHaveCount(0);
       await expect(page.locator('[data-over="true"]')).toHaveCount(0);
-      await expectCell(page, 1, 0, 2);
+      await expect(line).toHaveCount(0);
 
-      // Released over a tile of the target row the drop lands and moves the row, without a dialog.
+      // Released over a tile of the target row, which holds food, the drop asks Replace or Append and has changed nothing yet.
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
       await expect(page.locator('[data-band="target"]')).toHaveCount(7);
       await page.mouse.up();
       await expect(page.locator('[data-band]')).toHaveCount(0);
-      await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
-      await expectCell(page, 1, 0, 3);
+      const dialog = page.getByTestId('label-drop-dialog');
+      await expect(dialog).toBeVisible();
+      await expectCell(page, 1, 1, 3);
+      await dialog.getByRole('button', { name: 'Replace' }).click();
+      await expectCell(page, 1, 0, 2);
       await expectCell(page, 1, 1, 2);
       await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes');
     } finally {
@@ -855,7 +946,7 @@ test.describe('plan editor label drag', () => {
     }
   });
 
-  test('the client plan editor Alt-drags a row label to copy it too', async ({ page, baseURL }) => {
+  test('the client plan editor drops a row label onto another row to copy it too', async ({ page, baseURL }) => {
     const origin = baseURL ?? 'http://localhost:5173';
     // Dinner is empty everywhere, so Monday has no Dinner meal yet and the copy creates it.
     const planId = await createClientPlan(
@@ -869,7 +960,7 @@ test.describe('plan editor label drag', () => {
       await expectCell(page, 1, 0, 2);
       await expectCell(page, 1, 2, 'Empty');
 
-      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 2), { alt: true });
+      await dragLabel(page, rowLabel(page, 0), rowFrame(page, 2));
       await expect(page.getByTestId('label-drop-dialog')).toHaveCount(0);
       await expectCell(page, 1, 2, 2);
       await expectCell(page, 1, 0, 2);
