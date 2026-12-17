@@ -1276,6 +1276,10 @@ export default function PlanEditor({
         // A bare Alt would otherwise focus the menu bar of some browsers and drop the drag.
         event.preventDefault();
       }
+      if (!cellSource) {
+        // Alt changes only a meal tile drag; a row or day label drag ignores it.
+        return;
+      }
       runtime.alt = event.type === 'keydown';
       refreshGridDrag(runtime);
     };

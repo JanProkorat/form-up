@@ -241,14 +241,13 @@ export interface AxisMeasure {
   offset: number;
 }
 
-/** Half the space between two columns or rows: how far a line at the end of the grid sits outside its first or last item. */
-const LINE_OVERHANG_PX = 5;
-
 function measureAxisItems(selector: string, keyOf: (element: HTMLElement) => number, order: readonly number[], vertical: boolean): AxisRect[] | null {
   const boxes = new Map<number, DOMRect>();
   for (const element of document.querySelectorAll<HTMLElement>(selector)) {
     const key = keyOf(element);
     // @dnd-kit moves the dragged element and leaves a placeholder clone in its place: that clone holds the slot.
+    // UNVERIFIED: `data-dnd-placeholder` is @dnd-kit/dom internals (seen in node_modules/@dnd-kit/dom/index.js), not
+    // documented API — https://next.dndkit.com/ — recheck on an @dnd-kit upgrade.
     if (!boxes.has(key) || element.hasAttribute('data-dnd-placeholder')) {
       boxes.set(key, element.getBoundingClientRect());
     }
@@ -297,7 +296,9 @@ export function measureAxisDrag(
   if (zone.kind === 'gap') {
     const before = rects[zone.before - 1];
     const after = rects[zone.before];
-    line = before && after ? (before.end + after.start) / 2 : before ? before.end + LINE_OVERHANG_PX : (after?.start ?? 0) - LINE_OVERHANG_PX;
+    // At either end the line sits as far outside the item as it would sit between two: half the measured gap.
+    const halfGap = rects.length > 1 ? (rects[1].start - rects[0].end) / 2 : 0;
+    line = before && after ? (before.end + after.start) / 2 : before ? before.end + halfGap : (after?.start ?? 0) - halfGap;
   }
   return { axis: drag.axis, zone, offset: line - (vertical ? box.top : box.left) };
 }

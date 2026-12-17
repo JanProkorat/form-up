@@ -12,9 +12,6 @@ import {
 } from '@/components/plan-editor/plan-editor-library';
 import type { LabelAxis } from '@/components/plan-editor/plan-editor-ops';
 
-/** Thickness of the insertion line in px; a measured placement, the colour is the nutrition token. */
-const LINE_THICKNESS = 4;
-
 interface LabelProps {
   axis: LabelAxis;
   weekIndex: number;
@@ -58,11 +55,12 @@ interface GapLineProps {
   before: number;
 }
 
+/** The line's measured box; a null size leaves that side to its CSS thickness. */
 interface LinePlace {
   left: number;
   top: number;
-  width: number;
-  height: number;
+  width: number | null;
+  height: number | null;
 }
 
 /** The middle of the space between two label frames, or just outside the outer edge when there is no neighbour. */
@@ -81,7 +79,7 @@ export function LabelGapLine({ axis, before }: GapLineProps) {
   const ref = useRef<HTMLSpanElement>(null);
 
   // The placement is written straight to the element: it comes from measuring the DOM, and a state round trip
-  // would paint one frame with the line in the wrong place.
+  // would paint one frame with the line in the wrong place. It is measured again on any scroll or resize while shown.
   useLayoutEffect(() => {
     const line = ref.current;
     const grid = line?.parentElement;
@@ -91,25 +89,35 @@ export function LabelGapLine({ axis, before }: GapLineProps) {
     const place = (box: LinePlace) => {
       line.style.left = `${box.left}px`;
       line.style.top = `${box.top}px`;
-      line.style.width = `${box.width}px`;
-      line.style.height = `${box.height}px`;
+      line.style.width = box.width === null ? '' : `${box.width}px`;
+      line.style.height = box.height === null ? '' : `${box.height}px`;
       line.style.visibility = 'visible';
     };
     const frame = (index: number) =>
       grid.querySelector(`[data-testid="${axis}-label-frame"][data-index="${index}"]`)?.getBoundingClientRect() ?? null;
-    const origin = grid.getBoundingClientRect();
-    const previous = frame(before - 1);
-    const next = frame(before);
-    if (!previous && !next) {
-      return;
-    }
-    if (axis === 'row') {
-      const centre = gapCentre(previous?.bottom ?? null, next?.top ?? null) - origin.top;
-      place({ left: 0, top: centre - LINE_THICKNESS / 2, width: grid.clientWidth, height: LINE_THICKNESS });
-    } else {
-      const centre = gapCentre(previous?.right ?? null, next?.left ?? null) - origin.left;
-      place({ left: centre - LINE_THICKNESS / 2, top: 0, width: LINE_THICKNESS, height: grid.clientHeight });
-    }
+    const measure = () => {
+      const origin = grid.getBoundingClientRect();
+      const previous = frame(before - 1);
+      const next = frame(before);
+      if (!previous && !next) {
+        return;
+      }
+      // Offsets count from the grid's content box, so a grid that scrolls itself keeps the line on the gap.
+      if (axis === 'row') {
+        const centre = gapCentre(previous?.bottom ?? null, next?.top ?? null) - origin.top + grid.scrollTop;
+        place({ left: 0, top: centre, width: grid.scrollWidth, height: null });
+      } else {
+        const centre = gapCentre(previous?.right ?? null, next?.left ?? null) - origin.left + grid.scrollLeft;
+        place({ left: centre, top: 0, width: null, height: grid.scrollHeight });
+      }
+    };
+    measure();
+    window.addEventListener('scroll', measure, true);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.removeEventListener('scroll', measure, true);
+      window.removeEventListener('resize', measure);
+    };
   }, [axis, before]);
 
   return (
@@ -119,7 +127,11 @@ export function LabelGapLine({ axis, before }: GapLineProps) {
       data-testid="label-gap-line"
       data-axis={axis}
       data-before={before}
-      className="pointer-events-none invisible absolute z-20 rounded-full bg-nutrition"
+      // Same 2 px line as the training editor; the thickness lives here, the measured position inline.
+      className={cn(
+        'pointer-events-none invisible absolute z-20 rounded-full bg-nutrition',
+        axis === 'row' ? 'h-0.5 -translate-y-1/2' : 'w-0.5 -translate-x-1/2',
+      )}
     />
   );
 }

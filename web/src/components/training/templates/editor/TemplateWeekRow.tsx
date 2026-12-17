@@ -202,7 +202,7 @@ export default function TemplateWeekRow({
         'grid items-stretch gap-x-2.5 rounded-xl border border-line px-2.5 py-2',
         WEEK_GRID_COLUMNS,
         tinted ? 'bg-muted' : 'bg-card',
-        (isDropTarget || weekHinted) &&'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+        (isDropTarget || weekHinted) && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
         isDragging && 'opacity-50',
       )}
     >
