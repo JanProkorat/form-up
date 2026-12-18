@@ -41,6 +41,8 @@ import {
   reorderSession,
   nextFreeDay,
   sessionFromLibrary,
+  sessionBarSegments,
+  sessionBodyParts,
   sessionFromWorkout,
   sessionMinutes,
   toggleTrainingDay,
@@ -613,6 +615,17 @@ describe('template info helpers', () => {
     expect(weekBodyParts(one!, detail.exerciseBodyParts)).toEqual(['Quadriceps', 'Glutes', 'Back', 'Biceps']);
     expect(weekBodyParts(two!, detail.exerciseBodyParts)).toEqual(['Quadriceps', 'Glutes', 'Back']);
     expect(weekBodyParts(one!, undefined)).toEqual([]);
+  });
+
+  it('splits a session into bar segments with each workout\'s format, minutes and body parts', () => {
+    const full = session('s-full', 'Full body C', 1, 2);
+    const segments = sessionBarSegments(full, detail.exerciseBodyParts);
+    expect(segments).toEqual([
+      { name: 'Block 1', format: WorkoutFormat.Standard, minutes: 1, bodyParts: ['Quadriceps', 'Glutes'] },
+      { name: 'Block 2', format: WorkoutFormat.Standard, minutes: 1, bodyParts: ['Back'] },
+    ]);
+    expect(sessionBodyParts(segments)).toEqual(['Quadriceps', 'Glutes', 'Back']);
+    expect(sessionBarSegments(full, undefined).map((segment) => segment.bodyParts)).toEqual([[], []]);
   });
 
   it('toggles a training day on and off, keeping the days sorted', () => {

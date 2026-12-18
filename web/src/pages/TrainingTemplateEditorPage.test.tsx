@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { LibraryVisibility } from '@/api/generated';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
@@ -43,6 +44,28 @@ describe('TrainingTemplateEditorPage', () => {
     expect(screen.getByTestId('load-1')).toHaveTextContent('5′');
     expect(screen.getByTestId('load-2')).toHaveTextContent('2′');
     expect(screen.getByRole('button', { name: 'Add week' })).toBeInTheDocument();
+  });
+
+  it('shows a tile\'s workout bar, totals and body parts, and a hovered workout\'s details', async () => {
+    const user = userEvent.setup();
+    serveTemplateEditorApi(templateDetail());
+    renderEditor();
+
+    const [tile] = within(await screen.findByTestId('day-1-1')).getAllByTestId('template-session-chip');
+    expect(within(tile!).getAllByTestId('session-bar-segment')).toHaveLength(2);
+    expect(tile).toHaveTextContent(/2 min\s*· 2 blocks/);
+    expect(within(tile!).getByText('Quadriceps')).toBeInTheDocument();
+    expect(within(tile!).getByText('Glutes')).toBeInTheDocument();
+    expect(within(tile!).getByText('+1')).toHaveAttribute('title', 'Back');
+
+    await user.hover(within(tile!).getAllByTestId('session-bar-segment')[1]!);
+    const popup = await screen.findByTestId('session-bar-popup');
+    expect(popup).toHaveTextContent('Block 2');
+    expect(popup).toHaveTextContent('1 min');
+    expect(within(popup).getByText('Back')).toBeInTheDocument();
+
+    await user.unhover(within(tile!).getByTestId('session-bar'));
+    await waitFor(() => expect(screen.queryByTestId('session-bar-popup')).not.toBeInTheDocument());
   });
 
   it('sends exactly one PUT on Save with the template info, training days and version, then reads Saved', async () => {

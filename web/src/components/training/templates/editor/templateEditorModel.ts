@@ -28,6 +28,7 @@ import {
   type WorkoutTemplateResponse,
 } from '@/api/generated';
 import {
+  blockMinutes,
   draftExerciseFrom,
   estimateMinutes,
   toWorkoutFormat,
@@ -223,15 +224,49 @@ export function sessionMinutes(session: TrainingSession): number {
   return estimateMinutes(sessionBlocks(session));
 }
 
-/** The non-Standard formats a session uses, in block order, each once. */
-export function sessionFormats(session: TrainingSession): WorkoutFormat[] {
-  const formats: WorkoutFormat[] = [];
-  for (const block of sessionBlocks(session)) {
-    if (block.format !== WorkoutFormat.Standard && !formats.includes(block.format)) {
-      formats.push(block.format);
+/** One workout (or loose exercise) of a session tile's bar. */
+export interface SessionBarSegment {
+  name: string;
+  format: WorkoutFormat;
+  minutes: number;
+  /** Main muscles of the segment's exercises, first-seen order, each once. */
+  bodyParts: MuscleGroup[];
+}
+
+function distinctBodyParts(exerciseIds: readonly string[], bodyParts: Record<string, MuscleGroup[]> | undefined): MuscleGroup[] {
+  const seen: MuscleGroup[] = [];
+  for (const id of exerciseIds) {
+    for (const muscle of bodyParts?.[id] ?? []) {
+      if (!seen.includes(muscle)) {
+        seen.push(muscle);
+      }
     }
   }
-  return formats;
+  return seen;
+}
+
+/** The session's workouts in order, each with its format, minutes and body parts: the segments of the tile's bar. */
+export function sessionBarSegments(session: TrainingSession, bodyParts: Record<string, MuscleGroup[]> | undefined): SessionBarSegment[] {
+  return sessionBlocks(session).map((block) => ({
+    name: block.name,
+    format: block.format,
+    minutes: blockMinutes(block),
+    bodyParts: distinctBodyParts(
+      block.exercises.map((exercise) => exercise.exerciseExternalId),
+      bodyParts,
+    ),
+  }));
+}
+
+/** Main muscles of every exercise in the session, first-seen order, each once. */
+export function sessionBodyParts(segments: readonly SessionBarSegment[]): MuscleGroup[] {
+  const seen: MuscleGroup[] = [];
+  for (const muscle of segments.flatMap((segment) => segment.bodyParts)) {
+    if (!seen.includes(muscle)) {
+      seen.push(muscle);
+    }
+  }
+  return seen;
 }
 
 /** The sum of a week's session minutes. */

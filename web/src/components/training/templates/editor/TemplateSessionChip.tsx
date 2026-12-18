@@ -1,9 +1,14 @@
-import type { ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
-import type { TrainingSession } from '@/api/generated';
+import type { MuscleGroup, TrainingSession } from '@/api/generated';
 import { CHIP_ACCEPTS, CHIP_DRAG, chipDropId } from '@/components/training/templates/editor/template-editor-drag';
-import { sessionFormats, sessionMinutes } from '@/components/training/templates/editor/templateEditorModel';
+import {
+  sessionBarSegments,
+  sessionBodyParts,
+  sessionMinutes,
+  type SessionBarSegment,
+} from '@/components/training/templates/editor/templateEditorModel';
 import { FORMAT_ICONS, FORMAT_NAME_KEYS } from '@/components/training/workouts/workoutFormatModel';
 import { FORMAT_BG_COLORS, FORMAT_COLORS } from '@/constants/training';
 import { WORKOUT_DRAG } from '@/components/training/sessions/editor/session-editor-drag';
@@ -23,11 +28,80 @@ interface Props {
   /** The popover's body; rendered beside the chip while it is selected. */
   popover?: ReactNode;
   onClosePopover?: () => void;
+  /** Main muscles per exercise external id, from the template detail. */
+  bodyParts?: Record<string, MuscleGroup[]>;
 }
 
-/** One session on a day: orange top border, name, minutes and an icon per non-Standard format. Click opens its popover. */
-export default function TemplateSessionChip({ session, selected, readOnly, onOpen, popover, onClosePopover }: Props) {
+/** Body-part chips shown on a tile before the rest fold into "+N". */
+const VISIBLE_MUSCLES = 2;
+
+function BodyPartChip({ children, title }: { children: ReactNode; title?: string }) {
+  return (
+    <span title={title} className="max-w-full truncate rounded-full bg-training-soft px-1.5 text-meta font-semibold text-training-ink">
+      {children}
+    </span>
+  );
+}
+
+interface SegmentPopoverProps {
+  segment: SessionBarSegment;
+  open: boolean;
+  children: ReactNode;
+}
+
+/** The hover card of one bar segment: the workout's format, name, minutes and body parts. */
+function SegmentPopover({ segment, open, children }: SegmentPopoverProps) {
   const { t } = useTranslation();
+  const Icon = FORMAT_ICONS[segment.format];
+  const formatName = t(FORMAT_NAME_KEYS[segment.format]);
+  return (
+    <Popover open={open}>
+      <PopoverAnchor asChild>{children}</PopoverAnchor>
+      {open && (
+        <PopoverContent
+          side="top"
+          sideOffset={8}
+          data-testid="session-bar-popup"
+          // Hover only: the card never takes focus or the pointer, so the tile below keeps both.
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          className="pointer-events-none flex w-56 flex-col gap-1.5 rounded-xl border-line bg-card p-3"
+        >
+          <span className="flex items-center gap-1.5">
+            <span
+              role="img"
+              aria-label={formatName}
+              className="flex size-5 shrink-0 items-center justify-center rounded-full"
+              style={{ background: FORMAT_BG_COLORS[segment.format], color: FORMAT_COLORS[segment.format] }}
+            >
+              <Icon className="size-3" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 truncate text-copy font-bold text-ink">{segment.name || formatName}</span>
+          </span>
+          <span className="text-meta text-muted-foreground">
+            {formatName} · {t('trainingTemplates.editor.program.minutes', { count: segment.minutes })}
+          </span>
+          {segment.bodyParts.length > 0 && (
+            <span className="flex flex-wrap gap-1">
+              {segment.bodyParts.map((muscle) => (
+                <BodyPartChip key={muscle}>{t(`enums.muscleGroup.${muscle}`)}</BodyPartChip>
+              ))}
+            </span>
+          )}
+        </PopoverContent>
+      )}
+    </Popover>
+  );
+}
+
+/**
+ * One session on a day: orange top border, name, a bar with a segment per workout (width = minutes, colour = format),
+ * minutes and workout count, and body-part chips. Hovering a segment shows that workout; a click opens the popover.
+ */
+export default function TemplateSessionChip({ session, selected, readOnly, onOpen, popover, onClosePopover, bodyParts }: Props) {
+  const { t } = useTranslation();
+  const [hovered, setHovered] = useState<number | null>(null);
+  const segments = useMemo(() => sessionBarSegments(session, bodyParts), [session, bodyParts]);
+  const muscles = useMemo(() => sessionBodyParts(segments), [segments]);
   const sessionId = session.sessionId ?? '';
   const name = session.name ?? '';
   const { ref: dragRef, isDragging } = useDraggable({
@@ -41,7 +115,6 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
   const { source } = useDragOperation();
   // Only a workout joins the chip's session; every other drag lands on the chip's day and the day shows it.
   const joinedByDrop = isDropTarget && source?.type === WORKOUT_DRAG;
-  const formats = sessionFormats(session);
   const boundary = usePopoverBoundary();
 
   return (
@@ -78,26 +151,45 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
             )}
           >
             <span className="truncate text-copy font-bold text-ink">{name}</span>
-            <span className="flex flex-wrap items-center justify-between gap-1">
-              <span className="shrink-0 text-meta whitespace-nowrap text-muted-foreground">{t('trainingTemplates.editor.program.minutes', { count: sessionMinutes(session) })}</span>
-              <span className="flex items-center gap-0.5">
-                {formats.map((format) => {
-                  const Icon = FORMAT_ICONS[format];
-                  return (
+            {segments.length > 0 && (
+              <span data-testid="session-bar" className="flex h-1.5 w-full gap-0.5" onPointerLeave={() => setHovered(null)}>
+                {segments.map((segment, index) => (
+                  <SegmentPopover key={index} segment={segment} open={hovered === index && !selected && !isDragging}>
                     <span
-                      key={format}
-                      role="img"
-                      aria-label={t(FORMAT_NAME_KEYS[format])}
-                      title={t(FORMAT_NAME_KEYS[format])}
-                      className="flex size-5 shrink-0 items-center justify-center rounded-full"
-                      style={{ background: FORMAT_BG_COLORS[format], color: FORMAT_COLORS[format] }}
-                    >
-                      <Icon className="size-3" aria-hidden="true" />
-                    </span>
-                  );
-                })}
+                      data-testid="session-bar-segment"
+                      aria-hidden="true"
+                      onPointerEnter={() => setHovered(index)}
+                      className={cn(
+                        'h-full min-w-1.5 rounded-sm transition-opacity duration-150 motion-reduce:transition-none',
+                        hovered !== null && hovered !== index && 'opacity-35',
+                        hovered === index && 'outline-2 outline-offset-1 outline-ink',
+                      )}
+                      // Width follows the workout's minutes; colour is its format's: both are runtime values.
+                      style={{ flexGrow: Math.max(segment.minutes, 1), flexBasis: 0, background: FORMAT_COLORS[segment.format] }}
+                    />
+                  </SegmentPopover>
+                ))}
               </span>
+            )}
+            {/* Two unbreakable parts: a narrow column wraps the workout count onto its own line instead of overflowing. */}
+            <span className="flex flex-wrap gap-x-1 text-meta text-muted-foreground">
+              <span className="whitespace-nowrap">{t('trainingTemplates.editor.program.minutes', { count: sessionMinutes(session) })}</span>
+              {segments.length > 0 && (
+                <span className="whitespace-nowrap">· {t('trainingTemplates.editor.popover.blockCount', { count: segments.length })}</span>
+              )}
             </span>
+            {muscles.length > 0 && (
+              <span aria-label={t('trainingTemplates.editor.info.bodyParts')} className="flex min-w-0 flex-wrap gap-1">
+                {muscles.slice(0, VISIBLE_MUSCLES).map((muscle) => (
+                  <BodyPartChip key={muscle}>{t(`enums.muscleGroup.${muscle}`)}</BodyPartChip>
+                ))}
+                {muscles.length > VISIBLE_MUSCLES && (
+                  <BodyPartChip title={muscles.slice(VISIBLE_MUSCLES).map((muscle) => t(`enums.muscleGroup.${muscle}`)).join(', ')}>
+                    {t('trainingTemplates.editor.program.moreBodyParts', { count: muscles.length - VISIBLE_MUSCLES })}
+                  </BodyPartChip>
+                )}
+              </span>
+            )}
           </button>
         </div>
       </PopoverAnchor>

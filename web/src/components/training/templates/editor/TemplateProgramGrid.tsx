@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
-import type { TrainingSession, TrainingTemplateWeek } from '@/api/generated';
+import type { MuscleGroup, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
@@ -38,6 +38,8 @@ interface Props {
   /** The body of the popover of a session tile; it opens beside the tile that is `selectedSessionId`. */
   renderSessionPopover?: (session: TrainingSession, weekNumber: number, dayOfWeek: number) => ReactNode;
   onCloseSession?: () => void;
+  /** Main muscles per exercise external id, for the session tiles. */
+  bodyParts?: Record<string, MuscleGroup[]>;
 }
 
 interface HeaderProps {
@@ -108,6 +110,7 @@ export default function TemplateProgramGrid({
   renderWeekMenu,
   renderSessionPopover,
   onCloseSession,
+  bodyParts,
 }: Props) {
   const { t } = useTranslation();
   const maxLoad = weeks.reduce((highest, week) => Math.max(highest, weekLoad(week)), 0);
@@ -162,6 +165,7 @@ export default function TemplateProgramGrid({
             menu={renderWeekMenu?.(week)}
             renderSessionPopover={renderSessionPopover}
             onCloseSession={onCloseSession}
+            bodyParts={bodyParts}
           />
         ))}
       </div>

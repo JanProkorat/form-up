@@ -3598,7 +3598,8 @@
         "selectDay": "Select week {{week}}, {{day}}",
         "selectDayHint": "Select this day for the library +",
         "addWeek": "Add week",
-        "openSession": "Open {{name}}"
+        "openSession": "Open {{name}}",
+        "moreBodyParts": "+{{count, number}}"
       },
       "popover": {
         "title": "{{name}} · {{minutes, number}} min",

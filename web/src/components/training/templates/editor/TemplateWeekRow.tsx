@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, MoreHorizontal, Moon, Plus } from 'lucide-react';
-import type { TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
+import type { MuscleGroup, TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayCellKey, dayDropId, readChipDrag, weekDropId, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
@@ -33,6 +33,7 @@ interface DayCellProps {
   onSelectDay: (weekNumber: number, dayOfWeek: number) => void;
   renderSessionPopover?: (session: TrainingSession, weekNumber: number, dayOfWeek: number) => ReactNode;
   onCloseSession?: () => void;
+  bodyParts?: Record<string, MuscleGroup[]>;
 }
 
 function DayCell({
@@ -50,6 +51,7 @@ function DayCell({
   onSelectDay,
   renderSessionPopover,
   onCloseSession,
+  bodyParts,
 }: DayCellProps) {
   const { t } = useTranslation();
   const dayOfWeek = day.dayOfWeek ?? 0;
@@ -106,6 +108,7 @@ function DayCell({
             onOpen={onOpenSession}
             popover={renderSessionPopover?.(session, weekNumber, dayOfWeek)}
             onClosePopover={onCloseSession}
+            bodyParts={bodyParts}
           />
         </div>
         );
@@ -160,6 +163,8 @@ interface Props {
   menu?: ReactNode;
   renderSessionPopover?: (session: TrainingSession, weekNumber: number, dayOfWeek: number) => ReactNode;
   onCloseSession?: () => void;
+  /** Main muscles per exercise external id, for the session tiles. */
+  bodyParts?: Record<string, MuscleGroup[]>;
 }
 
 /** One week of the Program grid: handle, title and session count, seven day cells and the week's load. */
@@ -179,6 +184,7 @@ export default function TemplateWeekRow({
   menu,
   renderSessionPopover,
   onCloseSession,
+  bodyParts,
 }: Props) {
   const { t } = useTranslation();
   const weekNumber = week.weekNumber ?? 0;
@@ -253,6 +259,7 @@ export default function TemplateWeekRow({
           onSelectDay={onSelectDay}
           renderSessionPopover={renderSessionPopover}
           onCloseSession={onCloseSession}
+          bodyParts={bodyParts}
         />
       ))}
       <div className="flex flex-col items-end gap-1 pt-1">
