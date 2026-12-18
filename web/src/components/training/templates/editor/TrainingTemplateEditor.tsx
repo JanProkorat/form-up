@@ -683,6 +683,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                   moveLine={axisHint && axisHint.zone.kind === 'gap' ? { axis: axisHint.axis, offset: axisHint.offset } : null}
                   onOpenSession={state.openSession}
                   onCloseSession={state.closeSession}
+                  bodyParts={serverInfo.bodyParts}
                   renderSessionPopover={(session, weekNumber, dayOfWeek) =>
                     session.sessionId === state.selectedSessionId ? (
                       <TemplateSessionPopover

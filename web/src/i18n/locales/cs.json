@@ -3748,7 +3748,8 @@
         "selectDay": "Vybrat týden {{week}}, {{day}}",
         "selectDayHint": "Vybrat tento den pro + v knihovně",
         "addWeek": "Přidat týden",
-        "openSession": "Otevřít {{name}}"
+        "openSession": "Otevřít {{name}}",
+        "moreBodyParts": "+{{count, number}}"
       },
       "popover": {
         "title": "{{name}} · {{minutes, number}} min",

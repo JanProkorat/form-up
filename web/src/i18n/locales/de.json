@@ -3597,7 +3597,8 @@
         "selectDay": "Woche {{week}}, {{day}} auswählen",
         "selectDayHint": "Diesen Tag für das + in der Bibliothek auswählen",
         "addWeek": "Woche hinzufügen",
-        "openSession": "{{name}} öffnen"
+        "openSession": "{{name}} öffnen",
+        "moreBodyParts": "+{{count, number}}"
       },
       "popover": {
         "title": "{{name}} · {{minutes, number}} Min.",
