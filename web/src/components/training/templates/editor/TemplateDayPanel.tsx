@@ -69,11 +69,14 @@ export default function TemplateDayPanel({ session, weekNumber, dayOfWeek, state
       aria-label={session.name ?? ''}
       onPointerDownCapture={() => state.activateSession(sessionId)}
       onFocusCapture={() => state.activateSession(sessionId)}
+      data-drop-hint={isDropTarget ? '' : undefined}
       className={cn(
         'flex flex-col gap-3 rounded-2xl bg-grid p-3',
         CARD_STYLE,
+        // Only the outline fades here: the panel keeps its own background while a drop is over it.
+        'outline-2 -outline-offset-2 outline-dashed outline-transparent transition-[outline-color] duration-150 ease-out motion-reduce:transition-none',
         isDragging && 'opacity-50',
-        isDropTarget && 'outline-2 -outline-offset-2 outline-dashed outline-training',
+        isDropTarget && 'outline-training',
       )}
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
