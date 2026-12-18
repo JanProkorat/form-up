@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { useSidebarStore } from '@/stores/sidebar';
 
 export const SIDEBAR_COLLAPSED_KEY = 'sidebar-collapsed';
 
@@ -19,25 +18,14 @@ function writeStored(collapsed: boolean): void {
   }
 }
 
-/**
- * Collapsed/expanded state of the app sidebar: one choice, remembered per browser, used on every route.
- * While a screen requests auto-collapse, manual toggles stay in memory and the saved choice is untouched.
- */
+/** Collapsed/expanded state of the app sidebar: one choice, remembered per browser, used on every route. */
 export function useSidebarCollapsed() {
-  const [stored, setStored] = useState(readStored);
-  const autoCollapseRequested = useSidebarStore((s) => s.autoCollapseRequested);
-  const sessionOverride = useSidebarStore((s) => s.sessionOverride);
-
-  const collapsed = sessionOverride ?? (stored || autoCollapseRequested);
+  const [collapsed, setCollapsed] = useState(readStored);
 
   const toggle = useCallback(() => {
-    if (autoCollapseRequested) {
-      useSidebarStore.getState().setSessionOverride(!collapsed);
-      return;
-    }
-    setStored(!collapsed);
+    setCollapsed(!collapsed);
     writeStored(!collapsed);
-  }, [autoCollapseRequested, collapsed]);
+  }, [collapsed]);
 
   return { collapsed, toggle };
 }
