@@ -22,8 +22,15 @@ interface Request {
   rects: Map<string, DOMRect>;
 }
 
+/**
+ * The face with this key, skipping the copy the drag library leaves in a dragged row's old place: a dragged week
+ * row carries its tiles twice, and only the real one is the face that moves.
+ */
 function findFace(root: HTMLElement, key: string): HTMLElement | null {
-  return root.querySelector<HTMLElement>(`[data-flip-key="${key}"]`);
+  // UNVERIFIED: `data-dnd-placeholder` is @dnd-kit/dom internals (seen in node_modules/@dnd-kit/dom/index.js), not
+  // public API — https://next.dndkit.com/
+  const faces = root.querySelectorAll<HTMLElement>(`[data-flip-key="${key}"]`);
+  return Array.from(faces).find((face) => !face.closest('[data-dnd-placeholder]')) ?? null;
 }
 
 function prefersReducedMotion(): boolean {

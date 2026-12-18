@@ -121,8 +121,13 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error'),
   });
   const { doc } = state;
-  // The slide of the sessions when a weekday column moves; it plays in the commit that carries the new document.
-  const slideSessions = useGridFlip(scrollArea, doc, null);
+  // The slide of the sessions when a weekday column or a week row moves; it plays in the commit that carries the new document.
+  const flip = useGridFlip(scrollArea, doc, null);
+  // Sessions keep their ids when a weekday or week moves, so each one slides from its old cell to its new one.
+  const slideSessions = () => {
+    const keys = Array.from(scrollArea?.querySelectorAll<HTMLElement>('[data-flip-key]') ?? [], (slot) => slot.dataset.flipKey ?? '');
+    flip(keys.map((key) => ({ from: key, to: key })));
+  };
   const dirty = !readOnly && state.dirty;
 
   const updateMutation = useUpdateTrainingTemplate();
@@ -193,11 +198,11 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           return;
         }
         case 'reorderWeek':
+          slideSessions();
           state.moveWeek(plan.fromWeekNumber, plan.toWeekNumber);
           return;
         case 'moveDay':
-          // Every session keeps its id when its weekday moves, so each one slides from its old column to its new one.
-          slideSessions(Array.from(scrollArea?.querySelectorAll<HTMLElement>('[data-flip-key]') ?? [], (slot) => slot.dataset.flipKey ?? '').map((key) => ({ from: key, to: key })));
+          slideSessions();
           state.moveDay(plan.fromDay, plan.toDay);
           return;
         case 'copyDay':

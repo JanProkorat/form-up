@@ -157,6 +157,9 @@ test('a week dropped between two weeks moves it, the line shows and no week is f
     },
   });
 
+  // The moved sessions slide from week 1 down to week 2 instead of jumping there.
+  const sliding = await page.getByTestId('day-2-1').locator('[data-flip-key]').first().evaluate((slot) => slot.getAnimations().length);
+  expect(sliding).toBeGreaterThan(0);
   await expect.poll(() => chipNames(page.getByTestId('day-2-1'))).toEqual([open[0], open[1]]);
   expect(await chipNames(page.getByTestId('day-2-5'))).toEqual([open[2]]);
   expect(await chipNames(monday)).toEqual([]);
