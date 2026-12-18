@@ -283,8 +283,19 @@ interface GridDragRuntime {
   alt: boolean;
   /** The view last shown; a refresh that would not change it does nothing. */
   view: GridDragView;
+  /** The row or day a label drag may now show as the copy target: the pointer rested on it long enough. */
+  ontoShown: number | null;
+  /** The row or day the pointer arrived on, waiting for {@link ONTO_HINT_DELAY_MS} before it lights up. */
+  ontoPending: number | null;
+  ontoTimer: ReturnType<typeof setTimeout> | undefined;
   stop: () => void;
 }
+
+/**
+ * How long the pointer rests on a row or day before a label drag outlines it as the copy target. A pointer that only
+ * sweeps across on its way to a gap lights nothing up; a release before the outline shows does nothing.
+ */
+const ONTO_HINT_DELAY_MS = 120;
 
 function numberAttribute(element: Element, name: string): number | null {
   const value = element.getAttribute(name);
@@ -1189,7 +1200,24 @@ export default function PlanEditor({
     const previous = runtime.view;
     const currentWeek = currentDoc.weeks[index];
     if (previous.kind === 'label') {
-      const next = labelDragView(currentDoc, index, previous, hitLabelZone(runtime.bands, previous.axis, x, y));
+      let next = labelDragView(currentDoc, index, previous, hitLabelZone(runtime.bands, previous.axis, x, y));
+      if (next.target === null) {
+        clearTimeout(runtime.ontoTimer);
+        runtime.ontoShown = null;
+        runtime.ontoPending = null;
+      } else if (next.target !== runtime.ontoShown) {
+        if (next.target !== runtime.ontoPending) {
+          clearTimeout(runtime.ontoTimer);
+          const waiting = next.target;
+          runtime.ontoPending = waiting;
+          runtime.ontoTimer = setTimeout(() => {
+            runtime.ontoShown = waiting;
+            runtime.ontoPending = null;
+            refreshGridDrag(runtime);
+          }, ONTO_HINT_DELAY_MS);
+        }
+        next = { ...next, target: null };
+      }
       if (next.target === previous.target && next.gap === previous.gap) {
         return;
       }
@@ -1295,7 +1323,11 @@ export default function PlanEditor({
       pointer,
       alt,
       view,
+      ontoShown: null,
+      ontoPending: null,
+      ontoTimer: undefined,
       stop: () => {
+        clearTimeout(runtime.ontoTimer);
         window.removeEventListener('pointermove', onPointerMove, true);
         window.removeEventListener('keydown', onKey, true);
         window.removeEventListener('keyup', onKey, true);

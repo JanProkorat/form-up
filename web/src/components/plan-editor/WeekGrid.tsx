@@ -563,6 +563,15 @@ export default function WeekGrid({
   // The slots stay the real week's; only what they show comes from the preview while a move is hovered.
   const shownDayByNumber = new Map((drag ? drag.week : week).days.map((day) => [day.dayOfWeek, day]));
   const labelTarget = (axis: LabelAxis) => (drag?.kind === 'label' && drag.axis === axis ? drag.target : null);
+  // The gap line stays at its last gap while it fades out, and goes when the label drag ends, so the next drag's line
+  // does not glide in from this one's place.
+  const labelGap = drag?.kind === 'label' ? drag.gap : null;
+  const [lineGap, setLineGap] = useState<{ axis: LabelAxis; before: number } | null>(null);
+  if (drag?.kind === 'label' && labelGap !== null && (lineGap?.before !== labelGap || lineGap.axis !== drag.axis)) {
+    setLineGap({ axis: drag.axis, before: labelGap });
+  } else if (drag?.kind !== 'label' && lineGap !== null) {
+    setLineGap(null);
+  }
 
   return (
     <div className={WEEK_GRID_SCROLLER_CLASS}>
@@ -572,7 +581,7 @@ export default function WeekGrid({
       className={cn(WEEK_GRID_CLASS, 'relative flex-1')}
       style={weekGridRows(rows.length + extraRows.length, WEEK_GRID_MIN_ROW_REM)}
     >
-      {drag?.kind === 'label' && drag.gap !== null && <LabelGapLine axis={drag.axis} before={drag.gap} />}
+      {lineGap && <LabelGapLine axis={lineGap.axis} before={lineGap.before} shown={labelGap !== null} />}
       <div className={GRID_CLASS}>
         {!readOnly && onAddMeal && rows.length > 0 ? (
           <span className={STICKY_LABEL_CLASS}>

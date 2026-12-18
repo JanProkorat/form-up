@@ -807,15 +807,34 @@ test.describe('plan editor label drag', () => {
       await page.goto(`/plan-templates/${templateId}`);
       await expectCell(page, 1, 0, 2);
 
+      const labelLeft = (await settledBox(rowLabel(page, 0))).x;
       await beginDrag(page, rowLabel(page, 0));
       // The dragged row's seven tiles are the source; nothing is a target yet, and no insert line is in the way.
       await expect(page.locator('[data-band="source"]')).toHaveCount(7);
       await expect(page.locator('[data-band="target"]')).toHaveCount(0);
       await expect(page.locator('[data-over="true"]')).toHaveCount(0);
       await expect(page.getByTestId('meal-insert-line')).toHaveCount(0);
+      // The pointer moved sideways to start the drag, but the lifted row only moves up and down.
+      expect((await page.getByTestId('grid-drag-overlay').boundingBox())?.x).toBe(labelLeft);
 
-      // Over a tile of another row: the whole row, label included, is the target.
+      // Swept quickly across another row into the gap below it: that row never lights up on the way. Both points are
+      // measured first, so the pointer does not rest on the row while a box is read.
       const box = await settledBox(cell(page, 1, 1));
+      const lastFrame = await settledBox(rowFrame(page, 1));
+      const gapPoint = { x: box.x + box.width / 2, y: lastFrame.y + lastFrame.height + 8 };
+      await page.evaluate(() => {
+        const seen = { lit: false };
+        (window as unknown as { __labelSweep: typeof seen }).__labelSweep = seen;
+        new MutationObserver(() => {
+          seen.lit ||= document.querySelector('[data-over="true"]') !== null;
+        }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-over'] });
+      });
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 });
+      await page.mouse.move(gapPoint.x, gapPoint.y, { steps: 3 });
+      await expect(page.getByTestId('label-gap-line')).toHaveAttribute('data-before', '2');
+      expect(await page.evaluate(() => (window as unknown as { __labelSweep: { lit: boolean } }).__labelSweep.lit)).toBe(false);
+
+      // Resting over a tile of another row: the whole row, label included, is the target.
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
       await expect(page.locator('[data-band="target"]')).toHaveCount(7);
       await expect(cell(page, 7, 1)).toHaveAttribute('data-band', 'target');

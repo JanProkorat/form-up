@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDraggable } from '@dnd-kit/react';
 import { cn } from '@/lib/utils';
 import {
@@ -39,9 +40,12 @@ export function LabelFrame({ axis, index, over = false, className, children }: F
       data-testid={`${axis}-label-frame`}
       data-index={index}
       data-over={over ? 'true' : undefined}
+      // The outline is always there, transparent at rest, so it fades in and out instead of popping. The corners round
+      // only while it shows: the row label's sticky background keeps its square corners at rest.
       className={cn(
         className,
-        over && 'rounded-xl bg-nutrition-soft outline-2 -outline-offset-2 outline-nutrition outline-dashed',
+        'outline-2 -outline-offset-2 outline-dashed outline-transparent transition-[outline-color,background-color,border-radius] duration-150 ease-out motion-reduce:transition-none',
+        over && 'rounded-xl bg-nutrition-soft outline-nutrition',
       )}
     >
       {children}
@@ -53,6 +57,8 @@ interface GapLineProps {
   axis: LabelAxis;
   /** The row index or weekday the line sits before; one past the last index puts it after the last. */
   before: number;
+  /** False while the line fades out after the pointer left the gap; it stays at its last gap meanwhile. */
+  shown?: boolean;
 }
 
 /** The line's measured box; a null size leaves that side to its CSS thickness. */
@@ -75,7 +81,7 @@ function gapCentre(previous: number | null, next: number | null): number {
  * The line shown between two rows (horizontal) or two days (vertical) while a label is dragged over the gap there.
  * It sits inside the grid, which must be its positioned parent, and is placed from the label frames as they are now.
  */
-export function LabelGapLine({ axis, before }: GapLineProps) {
+export function LabelGapLine({ axis, before, shown = true }: GapLineProps) {
   const ref = useRef<HTMLSpanElement>(null);
 
   // The placement is written straight to the element: it comes from measuring the DOM, and a state round trip
@@ -124,13 +130,16 @@ export function LabelGapLine({ axis, before }: GapLineProps) {
     <span
       ref={ref}
       aria-hidden="true"
-      data-testid="label-gap-line"
+      // A fading line is no longer a drop target, so tests and tools only see the shown one.
+      data-testid={shown ? 'label-gap-line' : undefined}
       data-axis={axis}
       data-before={before}
-      // Same 2 px line as the training editor; the thickness lives here, the measured position inline.
+      // Same 2 px line as the training editor; the thickness lives here, the measured position inline. It fades in and
+      // out and glides from gap to gap.
       className={cn(
-        'pointer-events-none invisible absolute z-20 rounded-full bg-nutrition',
+        'pointer-events-none invisible absolute z-20 rounded-full bg-nutrition transition-[opacity,left,top] duration-150 ease-out motion-reduce:transition-none',
         axis === 'row' ? 'h-0.5 -translate-y-1/2' : 'w-0.5 -translate-x-1/2',
+        !shown && 'opacity-0',
       )}
     />
   );
@@ -150,6 +159,8 @@ export function LabelHandle({ axis, weekIndex, index, ariaLabel, onKeyMove, chil
     id: `${axis}-label:${weekIndex}:${index}`,
     data: dragData({ axis, weekIndex, index }),
     sensors: LABEL_SENSORS,
+    // A row only moves up or down and a day only left or right: the dragged tiles stay in line with the grid.
+    modifiers: [axis === 'row' ? RestrictToVerticalAxis : RestrictToHorizontalAxis],
   });
   return (
     <span
