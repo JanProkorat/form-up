@@ -36,7 +36,7 @@ export async function dragTo(page: Page, source: Locator, target: Locator, point
       if (options.line) {
         await expect(options.line).toBeVisible({ timeout });
       } else {
-        await expect(target).toHaveClass(/outline-dashed/, { timeout });
+        await expect(target).toHaveAttribute('data-drop-hint', '', { timeout });
       }
     };
     for (let attempt = 0; attempt < 4; attempt += 1) {

@@ -76,6 +76,8 @@ function serverInfoFrom(detail: TrainingPlanTemplateDetailDto) {
 }
 
 const DRAG_SENSORS = [PointerSensor.configure({ activationConstraints: dragActivationConstraints }), KeyboardSensor];
+/** How long a weekday or week drag rests over a column or week before its copy outline shows. */
+const ONTO_HINT_DELAY_MS = 120;
 
 interface Props {
   template: TrainingPlanTemplateDetailDto;
@@ -121,8 +123,14 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error'),
   });
   const { doc } = state;
-  // The slide of the sessions when a weekday column moves; it plays in the commit that carries the new document.
-  const slideSessions = useGridFlip(scrollArea, doc, null);
+  // The slide of the sessions when a weekday column or a week row moves; it plays in the commit that carries the new document.
+  const flip = useGridFlip(scrollArea, doc, null);
+  // Sessions keep their ids when a weekday or week moves, so each one slides from its old cell to its new one.
+  const slideSessions = () => {
+    // A dragged week also has a placeholder copy of each session on the page: one request per session is enough.
+    const keys = new Set(Array.from(scrollArea?.querySelectorAll<HTMLElement>('[data-flip-key]') ?? [], (slot) => slot.dataset.flipKey ?? ''));
+    flip(Array.from(keys, (key) => ({ from: key, to: key })));
+  };
   const dirty = !readOnly && state.dirty;
 
   const updateMutation = useUpdateTrainingTemplate();
@@ -193,11 +201,11 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           return;
         }
         case 'reorderWeek':
+          slideSessions();
           state.moveWeek(plan.fromWeekNumber, plan.toWeekNumber);
           return;
         case 'moveDay':
-          // Every session keeps its id when its weekday moves, so each one slides from its old column to its new one.
-          slideSessions(Array.from(scrollArea?.querySelectorAll<HTMLElement>('[data-flip-key]') ?? [], (slot) => slot.dataset.flipKey ?? '').map((key) => ({ from: key, to: key })));
+          slideSessions();
           state.moveDay(plan.fromDay, plan.toDay);
           return;
         case 'copyDay':
@@ -296,15 +304,41 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
       return;
     }
     let last: { x: number; y: number } | null = null;
+    let ontoTimer: number | undefined;
+    const sameZone = (a: AxisMeasure | null, b: AxisMeasure | null) => JSON.stringify(a?.zone) === JSON.stringify(b?.zone);
     const onPointerMove = (event: PointerEvent) => {
       last = { x: event.clientX, y: event.clientY };
-      showAxisHint(measureAxisDrag(axisDrag, last, weekNumbersOf()));
+      const measured = measureAxisDrag(axisDrag, last, weekNumbersOf());
+      if (measured?.zone.kind !== 'onto') {
+        window.clearTimeout(ontoTimer);
+        ontoTimer = undefined;
+        showAxisHint(measured);
+        return;
+      }
+      // A pointer crossing a column or week only passes its middle: the copy outline waits until it rests there,
+      // so a move across the grid does not flash every column it crosses.
+      if (sameZone(measured, axisHintRef.current) || ontoTimer !== undefined) {
+        return;
+      }
+      showAxisHint(null);
+      ontoTimer = window.setTimeout(() => {
+        ontoTimer = undefined;
+        const settled = last ? measureAxisDrag(axisDrag, last, weekNumbersOf()) : null;
+        showAxisHint(settled);
+      }, ONTO_HINT_DELAY_MS);
     };
     window.addEventListener('pointermove', onPointerMove, true);
     axisTrackingRef.current = {
       hasPointer: () => last !== null,
-      measureAt: () => (last ? measureAxisDrag(axisDrag, last, weekNumbersOf()) : null),
-      stop: () => window.removeEventListener('pointermove', onPointerMove, true),
+      // A copy happens only onto the column or week the outline already shows; released before it shows, nothing happens.
+      measureAt: () => {
+        const measured = last ? measureAxisDrag(axisDrag, last, weekNumbersOf()) : null;
+        return measured?.zone.kind === 'onto' && !sameZone(measured, axisHintRef.current) ? null : measured;
+      },
+      stop: () => {
+        window.clearTimeout(ontoTimer);
+        window.removeEventListener('pointermove', onPointerMove, true);
+      },
     };
   }
 

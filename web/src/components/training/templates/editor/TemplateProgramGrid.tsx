@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import type { TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
+import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
+import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDraggable } from '@dnd-kit/react';
 import { DAY_COLUMN_DRAG, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { DAYS_IN_WEEK, weekLoad } from '@/components/training/templates/editor/templateEditorModel';
@@ -57,6 +59,8 @@ function DayColumnHeader({ dayOfWeek, readOnly, hinted }: HeaderProps) {
     type: DAY_COLUMN_DRAG,
     data: { kind: 'day-column', dayOfWeek },
     disabled: readOnly,
+    // A weekday header only moves left or right, along the header row.
+    modifiers: [RestrictToHorizontalAxis],
   });
 
   return (
@@ -64,7 +68,8 @@ function DayColumnHeader({ dayOfWeek, readOnly, hinted }: HeaderProps) {
       role="columnheader"
       data-day-header={dayOfWeek}
       data-testid={`day-header-${dayOfWeek}`}
-      className={cn('rounded-lg', hinted && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training', isDragging && 'opacity-50')}
+      data-drop-hint={hinted ? '' : undefined}
+      className={cn('rounded-lg', DROP_HINT_BASE, hinted && DROP_HINT_ON, isDragging && 'opacity-50')}
     >
       {readOnly ? (
         name
@@ -106,19 +111,27 @@ export default function TemplateProgramGrid({
 }: Props) {
   const { t } = useTranslation();
   const maxLoad = weeks.reduce((highest, week) => Math.max(highest, weekLoad(week)), 0);
+  // The line stays on the page once shown, so it fades out where it was and glides to the next gap.
+  const [lastLine, setLastLine] = useState(moveLine);
+  if (moveLine && moveLine !== lastLine) {
+    setLastLine(moveLine);
+  }
+  const line = moveLine ?? lastLine;
 
   return (
     <div role="table" data-program-grid="" aria-label={t('trainingTemplates.editor.program.label')} className="relative flex min-w-[50rem] flex-col">
-      {moveLine && (
+      {line && (
         <span
-          data-testid={moveLine.axis === 'day' ? 'move-line-column' : 'move-line-week'}
+          // Only a shown line carries its test id: a faded one is still on the page.
+          data-testid={moveLine ? (moveLine.axis === 'day' ? 'move-line-column' : 'move-line-week') : undefined}
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute z-20 rounded-full bg-training',
-            moveLine.axis === 'day' ? 'inset-y-0 w-0.5 -translate-x-1/2' : 'inset-x-0 h-0.5 -translate-y-1/2',
+            'pointer-events-none absolute z-20 rounded-full bg-training transition-[opacity,left,top] duration-150 ease-out motion-reduce:transition-none',
+            line.axis === 'day' ? 'inset-y-0 w-0.5 -translate-x-1/2' : 'inset-x-0 h-0.5 -translate-y-1/2',
+            !moveLine && 'opacity-0',
           )}
           // The line sits at a measured gap between columns or rows, so its offset is a runtime value.
-          style={moveLine.axis === 'day' ? { left: moveLine.offset } : { top: moveLine.offset }}
+          style={line.axis === 'day' ? { left: line.offset } : { top: line.offset }}
         />
       )}
       <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>

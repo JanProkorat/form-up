@@ -39,9 +39,9 @@ test('a header dropped between two weekdays moves it, the line shows and no week
   await dragTo(page, grip(page, 1), header(page, 4), gapBetween(header(page, 3), header(page, 4), true), {
     line: page.getByTestId('move-line-column'),
     whileHeld: async () => {
-      await expect(page.getByTestId('day-1-3')).not.toHaveClass(/outline-dashed/);
-      await expect(page.getByTestId('day-1-4')).not.toHaveClass(/outline-dashed/);
-      await expect(header(page, 4)).not.toHaveClass(/outline-dashed/);
+      await expect(page.getByTestId('day-1-3')).not.toHaveAttribute('data-drop-hint');
+      await expect(page.getByTestId('day-1-4')).not.toHaveAttribute('data-drop-hint');
+      await expect(header(page, 4)).not.toHaveAttribute('data-drop-hint');
     },
   });
 
@@ -60,7 +60,7 @@ test('a header dropped on the left quarter of the first weekday moves it to posi
   await dragTo(page, grip(page, 5), header(page, 1), pointAt(header(page, 1), 0.1), {
     line: page.getByTestId('move-line-column'),
     whileHeld: async () => {
-      await expect(page.getByTestId('day-1-1')).not.toHaveClass(/outline-dashed/);
+      await expect(page.getByTestId('day-1-1')).not.toHaveAttribute('data-drop-hint');
     },
   });
 
@@ -76,8 +76,8 @@ test('a header dropped onto an empty weekday copies it at once, in every week, w
   await dragTo(page, grip(page, 1), header(page, 3), centerOf(header(page, 3)), {
     whileHeld: async () => {
       // The whole target column lights up, header and the day in every week, and no line shows.
-      await expect(page.getByTestId('day-1-3')).toHaveClass(/outline-dashed/);
-      await expect(page.getByTestId('day-8-3')).toHaveClass(/outline-dashed/);
+      await expect(page.getByTestId('day-1-3')).toHaveAttribute('data-drop-hint', '');
+      await expect(page.getByTestId('day-8-3')).toHaveAttribute('data-drop-hint', '');
       await expect(page.getByTestId('move-line-column')).toHaveCount(0);
     },
   });
@@ -148,15 +148,25 @@ test('a week dropped onto an empty week copies it at once, without a dialog', as
 test('a week dropped between two weeks moves it, the line shows and no week is filled', async ({ page }) => {
   const { open, monday, friday } = await seed(page, 'Week move template');
 
+  // The dragged row itself, not the placeholder copy the drag library leaves in its old place.
+  const weekOneLeft = () =>
+    page.evaluate(() => document.querySelector('[data-week-row="1"]:not([data-dnd-placeholder])')?.getBoundingClientRect().left ?? null);
+  const startLeft = await weekOneLeft();
+
   // The gap between weeks 2 and 3: week 1 becomes week 2 and week 2 becomes week 1.
   await dragTo(page, weekGrip(page, 1), page.getByTestId('week-3'), gapBetween(page.getByTestId('week-2'), page.getByTestId('week-3'), false), {
     line: page.getByTestId('move-line-week'),
     whileHeld: async () => {
-      await expect(page.getByTestId('week-2')).not.toHaveClass(/outline-dashed/);
-      await expect(page.getByTestId('week-3')).not.toHaveClass(/outline-dashed/);
+      await expect(page.getByTestId('week-2')).not.toHaveAttribute('data-drop-hint');
+      await expect(page.getByTestId('week-3')).not.toHaveAttribute('data-drop-hint');
+      // The pointer moved sideways on its way, but the row only moves up and down.
+      expect(await weekOneLeft()).toBe(startLeft);
     },
   });
 
+  // The moved sessions slide from week 1 down to week 2 instead of jumping there.
+  const sliding = await page.getByTestId('day-2-1').locator('[data-flip-key]').first().evaluate((slot) => slot.getAnimations().length);
+  expect(sliding).toBeGreaterThan(0);
   await expect.poll(() => chipNames(page.getByTestId('day-2-1'))).toEqual([open[0], open[1]]);
   expect(await chipNames(page.getByTestId('day-2-5'))).toEqual([open[2]]);
   expect(await chipNames(monday)).toEqual([]);
@@ -178,7 +188,7 @@ test('a header dragged with the keyboard shows the line in a gap and moves there
     await settle();
   }
   await expect(line).toBeVisible();
-  await expect(page.getByTestId('day-1-3')).not.toHaveClass(/outline-dashed/);
+  await expect(page.getByTestId('day-1-3')).not.toHaveAttribute('data-drop-hint');
   await page.keyboard.press('Space');
 
   // Monday lands after Tuesday, and Tuesday shifts onto Monday.

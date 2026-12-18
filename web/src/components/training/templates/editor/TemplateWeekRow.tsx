@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, MoreHorizontal, Moon, Plus } from 'lucide-react';
 import type { TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
+import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { DAY_ACCEPTS, WEEK_ACCEPTS, WEEK_DRAG, dayCellKey, dayDropId, readChipDrag, weekDropId, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
 import { cn } from '@/lib/utils';
@@ -65,10 +67,12 @@ function DayCell({
       ref={ref}
       data-testid={`day-${weekNumber}-${dayOfWeek}`}
       data-day-cell={dayCellKey(weekNumber, dayOfWeek)}
+      data-drop-hint={isDropTarget || hinted || columnHinted ? '' : undefined}
       className={cn(
         'relative flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl',
-        daySelected && 'bg-training-soft outline-2 -outline-offset-2 outline-solid outline-training',
-        (isDropTarget || hinted || columnHinted) && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+        DROP_HINT_BASE,
+        daySelected && 'bg-training-soft outline-solid outline-training',
+        (isDropTarget || hinted || columnHinted) && DROP_HINT_ON,
       )}
     >
       {/* The empty area of the cell selects the day; chips and "+" sit above it. */}
@@ -187,7 +191,14 @@ export default function TemplateWeekRow({
     ref: dragRef,
     handleRef,
     isDragging,
-  } = useDraggable({ id: `template-week-drag:${weekNumber}`, type: WEEK_DRAG, data: { kind: 'week', weekNumber }, disabled: readOnly });
+  } = useDraggable({
+    id: `template-week-drag:${weekNumber}`,
+    type: WEEK_DRAG,
+    data: { kind: 'week', weekNumber },
+    disabled: readOnly,
+    // A week only moves up or down: a row that also follows the pointer sideways covers the labels beside it.
+    modifiers: [RestrictToVerticalAxis],
+  });
 
   return (
     <div
@@ -198,11 +209,13 @@ export default function TemplateWeekRow({
       role="row"
       data-testid={`week-${weekNumber}`}
       data-week-row={weekNumber}
+      data-drop-hint={isDropTarget || weekHinted ? '' : undefined}
       className={cn(
         'grid items-stretch gap-x-2.5 rounded-xl border border-line px-2.5 py-2',
         WEEK_GRID_COLUMNS,
+        DROP_HINT_BASE,
         tinted ? 'bg-muted' : 'bg-card',
-        (isDropTarget || weekHinted) && 'bg-training-soft outline-2 -outline-offset-2 outline-dashed outline-training',
+        (isDropTarget || weekHinted) && DROP_HINT_ON,
         isDragging && 'opacity-50',
       )}
     >
