@@ -176,6 +176,7 @@ export default function AccountMenu({ onNavigate, collapsed = false }: Props) {
                     {subscription.isCoach && subscription.data && subscription.planName && (
                       <span
                         data-testid="sidebar-plan-chip"
+                        title={subscription.planName}
                         className="max-w-20 shrink-0 truncate rounded-full bg-sidebar-line px-1.75 py-px text-tick font-semibold text-sidebar-text"
                       >
                         {subscription.planName}
