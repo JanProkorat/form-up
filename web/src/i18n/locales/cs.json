@@ -534,12 +534,9 @@
       "overrideLocked": "Úprava tohoto check-inu pro jednoho klienta je součástí vyššího tarifu."
     },
     "sidebar": {
-      "planLabel": "Tarif",
       "usage": "{{used}} z {{limit}} klientů",
-      "clientCount_one": "{{count}} klient",
-      "clientCount_few": "{{count}} klienti",
-      "clientCount_many": "{{count}} klienta",
-      "clientCount_other": "{{count}} klientů",
+      "upgrade": "Navýšit",
+      "resolve": "Vyřešit",
       "aria": "Tarif {{plan}}, {{detail}}. Otevřít tarif a platby",
       "ariaLapsed": "Tarif {{plan}}, {{detail}}. Vybrat klienty k ponechání"
     },
@@ -763,6 +760,12 @@
     "settings": "Nastavení",
     "planBilling": "Tarif a platby",
     "keepClients": "Vybrat klienty k ponechání",
+    "roleShort": {
+      "admin": "Admin",
+      "trainer": "Trenér",
+      "nutritionist": "Výživa",
+      "client": "Klient"
+    },
     "language": "Jazyk",
     "theme": "Motiv",
     "languages": {

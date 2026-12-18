@@ -2,8 +2,20 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useActiveRoles } from '@/hooks/useActiveRoles';
-import { ChevronUp, CreditCard, LogOut, Monitor, Moon, Settings, Sun, User, Users } from 'lucide-react';
-import SidebarPlanRow from '@/components/subscription/SidebarPlanRow';
+import {
+  CreditCard,
+  Dumbbell,
+  LogOut,
+  Monitor,
+  Moon,
+  Salad,
+  Settings,
+  ShieldCheck,
+  Sun,
+  User,
+  Users,
+} from 'lucide-react';
+import SidebarPlanAlert from '@/components/subscription/SidebarPlanAlert';
 import { KEEP_CLIENTS_PATH, PLAN_BILLING_PATH } from '@/components/subscription/planLinks';
 import { useSubscription } from '@/hooks/useSubscriptionQueries';
 import { cn } from '@/lib/utils';
@@ -29,15 +41,23 @@ const ROLE_ORDER = ['admin', 'trainer', 'nutritionist', 'client'] as const;
 
 const COACH_ROLES = new Set(['trainer', 'nutritionist']);
 
+type Role = (typeof ROLE_ORDER)[number];
+
+/** Icon and colour per role on the sidebar card; training orange and nutrition green mark their area. */
+const ROLE_BADGE: Record<Role, { Icon: typeof User; className: string }> = {
+  admin: { Icon: ShieldCheck, className: 'text-sidebar-muted' },
+  trainer: { Icon: Dumbbell, className: 'text-training-bright' },
+  nutritionist: { Icon: Salad, className: 'text-nutrition-bright' },
+  client: { Icon: User, className: 'text-sidebar-muted' },
+};
+
 function initialsOf(firstName: string, lastName: string): string {
   return `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase() || '?';
 }
 
-function formatRoleLabel(roles: string[], t: (key: string) => string): string {
+function orderedRoles(roles: string[]): Role[] {
   const held = new Set(roles.map((role) => role.toLowerCase()));
-  return ROLE_ORDER.filter((role) => held.has(role))
-    .map((role) => t(`roles.${role}`))
-    .join(' · ');
+  return ROLE_ORDER.filter((role) => held.has(role));
 }
 
 const ITEM_CLASS =
@@ -109,7 +129,8 @@ export default function AccountMenu({ onNavigate, collapsed = false }: Props) {
     activeRoles.isLoading || activeRoles.isError
       ? tokenCoachRoles
       : activeRoles.roles.map((role) => role.toLowerCase()).filter((role) => COACH_ROLES.has(role));
-  const roleLabel = formatRoleLabel([...nonCoachRoles, ...activeCoachRoles], t);
+  const roles = orderedRoles([...nonCoachRoles, ...activeCoachRoles]);
+  const roleLabel = roles.map((role) => t(`roles.${role}`)).join(' · ');
   const close = () => {
     setOpen(false);
     onNavigate?.();
@@ -117,51 +138,72 @@ export default function AccountMenu({ onNavigate, collapsed = false }: Props) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <div className="flex flex-col rounded-field border border-sidebar-active bg-sidebar-active">
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={t('accountMenu.trigger')}
-          title={collapsed ? t('accountMenu.trigger') : undefined}
-          className={cn(
-            'flex w-full items-center rounded-field text-left outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-sidebar-text/60',
-            collapsed ? 'justify-center p-1.5' : 'gap-2.5 py-2 pr-1.5 pl-2.5',
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-line text-label font-semibold text-sidebar-text"
+      <div className="flex flex-col gap-1.5">
+        {!collapsed && subscription.isCoach && subscription.data && (
+          <SidebarPlanAlert
+            planName={subscription.planName}
+            status={subscription.data.status}
+            used={subscription.activeClientCount}
+            limit={subscription.clientLimit}
+            lapsed={needsKeepPick}
+            onNavigate={onNavigate}
+          />
+        )}
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label={t('accountMenu.trigger')}
+            title={collapsed ? t('accountMenu.trigger') : undefined}
+            className={cn(
+              'flex w-full items-center rounded-field text-left outline-none transition-colors hover:bg-sidebar-active focus-visible:ring-2 focus-visible:ring-sidebar-text/60',
+              collapsed ? 'justify-center p-1.5' : 'gap-2.5 px-2 py-1.5',
+              open && 'bg-sidebar-active',
+            )}
           >
-            {initials}
-          </span>
-          {!collapsed && (
-            <>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-body font-semibold text-sidebar-text">
-                  {user.firstName} {user.lastName}
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-line text-label font-semibold text-sidebar-text"
+            >
+              {initials}
+            </span>
+            {!collapsed && (
+              <>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="min-w-0 truncate text-body font-semibold text-sidebar-text">
+                      {user.firstName} {user.lastName}
+                    </span>
+                    {subscription.isCoach && subscription.data && subscription.planName && (
+                      <span
+                        data-testid="sidebar-plan-chip"
+                        title={subscription.planName}
+                        className="max-w-20 shrink-0 truncate rounded-full bg-sidebar-line px-1.75 py-px text-tick font-semibold text-sidebar-text"
+                      >
+                        {subscription.planName}
+                      </span>
+                    )}
+                  </span>
+                  {roles.length > 0 && (
+                    <span title={roleLabel} className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                      {roles.map((role) => {
+                        const { Icon, className } = ROLE_BADGE[role];
+                        return (
+                          <span
+                            key={role}
+                            className="inline-flex items-center gap-1 whitespace-nowrap text-label text-sidebar-muted"
+                          >
+                            <Icon className={`size-3.5 shrink-0 ${className}`} aria-hidden="true" />
+                            {t(`accountMenu.roleShort.${role}`)}
+                          </span>
+                        );
+                      })}
+                    </span>
+                  )}
                 </span>
-                {roleLabel && <span className="truncate text-label leading-snug text-sidebar-muted">{roleLabel}</span>}
-              </span>
-              <span className="flex size-8 shrink-0 items-center justify-center">
-                <ChevronUp
-                  className={cn('size-4 text-sidebar-text transition-transform', open && 'rotate-180')}
-                  aria-hidden="true"
-                />
-              </span>
-            </>
-          )}
-        </button>
-      </PopoverTrigger>
-      {!collapsed && subscription.isCoach && subscription.data && (
-        <SidebarPlanRow
-          planName={subscription.planName}
-          status={subscription.data.status}
-          used={subscription.activeClientCount}
-          limit={subscription.clientLimit}
-          lapsed={needsKeepPick}
-          onNavigate={onNavigate}
-        />
-      )}
+              </>
+            )}
+          </button>
+        </PopoverTrigger>
       </div>
       <PopoverContent
         side="right"

@@ -24,7 +24,8 @@ test.describe('nutritionist shell', () => {
     await expect(nav.getByText('Ingredients', { exact: true })).toBeVisible();
     await expect(nav.getByText('Recipes', { exact: true })).toBeVisible();
     await expect(nav.getByText('Meal plan templates', { exact: true })).toBeVisible();
-    await expect(nav.getByText('Nutrition', { exact: true })).toBeVisible();
+    // The section header only: the account card's role line also says "Nutrition".
+    await expect(nav.locator('xpath=.//span[normalize-space(.)="Nutrition" and not(ancestor::button)]')).toBeVisible();
     await expect(nav.getByText('Training', { exact: true })).toHaveCount(0);
   });
 
