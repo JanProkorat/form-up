@@ -1205,7 +1205,11 @@ export default function PlanEditor({
         clearTimeout(runtime.ontoTimer);
         runtime.ontoShown = null;
         runtime.ontoPending = null;
-      } else if (next.target !== runtime.ontoShown) {
+      } else if (next.target === runtime.ontoShown) {
+        // Back on the lit row or day before another one's wait ran out: that wait must not take the outline away.
+        clearTimeout(runtime.ontoTimer);
+        runtime.ontoPending = null;
+      } else {
         if (next.target !== runtime.ontoPending) {
           clearTimeout(runtime.ontoTimer);
           const waiting = next.target;

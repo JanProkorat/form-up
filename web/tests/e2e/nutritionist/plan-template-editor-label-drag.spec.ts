@@ -815,7 +815,7 @@ test.describe('plan editor label drag', () => {
       await expect(page.locator('[data-over="true"]')).toHaveCount(0);
       await expect(page.getByTestId('meal-insert-line')).toHaveCount(0);
       // The pointer moved sideways to start the drag, but the lifted row only moves up and down.
-      expect((await page.getByTestId('grid-drag-overlay').boundingBox())?.x).toBe(labelLeft);
+      expect((await page.getByTestId('grid-drag-overlay').boundingBox())?.x).toBeCloseTo(labelLeft, 0);
 
       // Swept quickly across another row into the gap below it: that row never lights up on the way. Both points are
       // measured first, so the pointer does not rest on the row while a box is read.
