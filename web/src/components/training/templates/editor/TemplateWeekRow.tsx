@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, MoreHorizontal, Moon, Plus } from 'lucide-react';
 import type { TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
@@ -190,7 +191,14 @@ export default function TemplateWeekRow({
     ref: dragRef,
     handleRef,
     isDragging,
-  } = useDraggable({ id: `template-week-drag:${weekNumber}`, type: WEEK_DRAG, data: { kind: 'week', weekNumber }, disabled: readOnly });
+  } = useDraggable({
+    id: `template-week-drag:${weekNumber}`,
+    type: WEEK_DRAG,
+    data: { kind: 'week', weekNumber },
+    disabled: readOnly,
+    // A week only moves up or down: a row that also follows the pointer sideways covers the labels beside it.
+    modifiers: [RestrictToVerticalAxis],
+  });
 
   return (
     <div

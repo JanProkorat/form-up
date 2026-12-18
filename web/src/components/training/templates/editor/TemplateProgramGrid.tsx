@@ -5,6 +5,7 @@ import type { TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
+import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDraggable } from '@dnd-kit/react';
 import { DAY_COLUMN_DRAG, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { DAYS_IN_WEEK, weekLoad } from '@/components/training/templates/editor/templateEditorModel';
@@ -58,6 +59,8 @@ function DayColumnHeader({ dayOfWeek, readOnly, hinted }: HeaderProps) {
     type: DAY_COLUMN_DRAG,
     data: { kind: 'day-column', dayOfWeek },
     disabled: readOnly,
+    // A weekday header only moves left or right, along the header row.
+    modifiers: [RestrictToHorizontalAxis],
   });
 
   return (

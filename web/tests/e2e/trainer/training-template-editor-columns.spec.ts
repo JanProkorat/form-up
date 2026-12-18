@@ -148,12 +148,19 @@ test('a week dropped onto an empty week copies it at once, without a dialog', as
 test('a week dropped between two weeks moves it, the line shows and no week is filled', async ({ page }) => {
   const { open, monday, friday } = await seed(page, 'Week move template');
 
+  // The dragged row itself, not the placeholder copy the drag library leaves in its old place.
+  const weekOneLeft = () =>
+    page.evaluate(() => document.querySelector('[data-week-row="1"]:not([data-dnd-placeholder])')?.getBoundingClientRect().left ?? null);
+  const startLeft = await weekOneLeft();
+
   // The gap between weeks 2 and 3: week 1 becomes week 2 and week 2 becomes week 1.
   await dragTo(page, weekGrip(page, 1), page.getByTestId('week-3'), gapBetween(page.getByTestId('week-2'), page.getByTestId('week-3'), false), {
     line: page.getByTestId('move-line-week'),
     whileHeld: async () => {
       await expect(page.getByTestId('week-2')).not.toHaveAttribute('data-drop-hint');
       await expect(page.getByTestId('week-3')).not.toHaveAttribute('data-drop-hint');
+      // The pointer moved sideways on its way, but the row only moves up and down.
+      expect(await weekOneLeft()).toBe(startLeft);
     },
   });
 
