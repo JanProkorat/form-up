@@ -38,6 +38,16 @@ async function openDayView(user: Editor['user']) {
   return screen.findByTestId('template-day-view');
 }
 
+/** A session's name, the heading of its panel (the rename button sits beside it). */
+function nameOf(panel: HTMLElement) {
+  return within(panel).getByRole('heading', { level: 2 });
+}
+
+/** The names of the panels of the shown day, in order. */
+function panelNames(view: HTMLElement) {
+  return within(view).getAllByTestId('day-session-panel').map((panel) => nameOf(panel).textContent);
+}
+
 async function goToDay(user: Editor['user'], view: HTMLElement, name: RegExp) {
   await user.click(within(view).getByRole('tab', { name }));
 }
@@ -78,7 +88,7 @@ describe('Training template editor: Day view', () => {
     const view = await openDayView(user);
 
     const panels = within(view).getAllByTestId('day-session-panel');
-    expect(panels.map((panel) => within(panel).getByRole('heading', { level: 2 }).textContent)).toEqual(['Full body C', 'Mobility reset']);
+    expect(panels.map((panel) => nameOf(panel).textContent)).toEqual(['Full body C', 'Mobility reset']);
     expect(within(panels[0]).getAllByTestId('block-letter').map((letter) => letter.textContent)).toEqual(['A', 'B']);
     expect(within(panels[1]).getAllByTestId('block-letter').map((letter) => letter.textContent)).toEqual(['A']);
     expect(within(panels[0]).getByTestId('panel-minutes')).toHaveTextContent('2 min');
@@ -86,13 +96,19 @@ describe('Training template editor: Day view', () => {
     expect(within(panels[0]).getByRole('button', { name: 'Drag Full body C to reorder' }).tagName).toBe('BUTTON');
     expect(panels[0]).not.toHaveAttribute('role');
 
-    const total = within(view).getByTestId('day-total');
-    expect(total).toHaveTextContent('Day total');
+    // Body parts sit on each exercise row, not as chips in the session header.
+    await waitFor(() => expect(within(panels[0]).getAllByTestId('block-row-muscles').length).toBeGreaterThan(0));
+    expect(within(within(panels[0]).getAllByTestId('block-row-muscles')[0]!).getAllByRole('listitem').length).toBeGreaterThan(0);
+    expect(within(panels[0].querySelector('header')!).queryByRole('list', { name: 'Body parts' })).not.toBeInTheDocument();
+
+    const total = within(view).getByRole('region', { name: 'Day total' });
     expect(total).toHaveTextContent('3 min');
     expect(total).toHaveTextContent('2 sessions');
     expect(total).toHaveTextContent('3 blocks');
     expect(total).toHaveTextContent('3 exercises');
-    expect(within(total).getByRole('button', { name: 'Add session' })).toBeInTheDocument();
+    expect(within(total).getByTestId('day-body-parts')).toHaveTextContent(/^Mainly /);
+    // Adding sessions lives under the sessions: the summary's only button adds the day note.
+    expect(within(total).getAllByRole('button').map((button) => button.textContent)).toEqual(['Add note']);
     expect(within(view).getByRole('button', { name: 'Add session to Monday' })).toBeInTheDocument();
   });
 
@@ -140,6 +156,28 @@ describe('Training template editor: Day view', () => {
     expect(monday?.map((item) => item.notes)).toEqual([undefined, 'Easy pace']);
   });
 
+  it('adds a day note from the Day total, keeps its line open, saves it on that day only, and removes it with X', async () => {
+    const api = serveTemplateEditorApi(templateDetail());
+    const { user } = renderEditor();
+
+    const view = await openDayView(user);
+    const total = within(view).getByRole('region', { name: 'Day total' });
+    expect(within(total).queryByRole('textbox', { name: 'Day note' })).not.toBeInTheDocument();
+
+    await user.click(within(total).getByRole('button', { name: 'Add note' }));
+    await user.type(within(total).getByRole('textbox', { name: 'Day note' }), 'Walk only');
+    expect(within(total).getByRole('button', { name: 'Add note' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(api.updates).toHaveLength(1));
+    const days = api.updates[0]?.weeks[0]?.days;
+    expect(days?.map((day) => day.note)).toEqual(['Walk only', undefined, undefined, undefined, undefined, undefined, undefined]);
+    expect(api.updates[0]?.weeks[1]?.days?.[0]?.note).toBeUndefined();
+
+    await user.click(within(total).getByRole('button', { name: 'Remove day note' }));
+    expect(within(total).queryByRole('textbox', { name: 'Day note' })).not.toBeInTheDocument();
+  });
+
   it('copies one session to other weeks from its panel and shows it there', async () => {
     serveTemplateEditorApi(templateDetail());
     const { user } = renderEditor();
@@ -152,7 +190,7 @@ describe('Training template editor: Day view', () => {
 
     await user.click(within(view).getByRole('button', { name: 'Next week' }));
     await goToDay(user, view, /Fri/);
-    expect(within(view).getByRole('heading', { name: 'Pull day' })).toBeInTheDocument();
+    expect(panelNames(view)).toContain('Pull day');
     expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
   });
 
@@ -165,11 +203,11 @@ describe('Training template editor: Day view', () => {
 
     const panels = within(view).getAllByTestId('day-session-panel');
     expect(panels).toHaveLength(1);
-    expect(within(panels[0]).getByRole('heading', { level: 2 })).toHaveTextContent('Mobility reset');
+    expect(nameOf(panels[0]!)).toHaveTextContent('Mobility reset');
     expect(within(view).getByTestId('day-total')).toHaveTextContent('1 session');
     // The same session of week 2 is a different session.
     await user.click(within(view).getByRole('button', { name: 'Next week' }));
-    expect(within(view).getByRole('heading', { name: 'Full body C' })).toBeInTheDocument();
+    expect(panelNames(view)).toContain('Full body C');
   });
 
   it('saves a session to my sessions without a visibility and links it only after the request succeeds', async () => {
@@ -183,6 +221,8 @@ describe('Training template editor: Day view', () => {
     await user.click(within(view).getByRole('button', { name: 'Save to my sessions' }));
 
     await waitFor(() => expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes'));
+    // Now linked to the library, the session has nothing left to save there.
+    expect(within(view).queryByRole('button', { name: 'Save to my sessions' })).not.toBeInTheDocument();
     expect(created.bodies).toHaveLength(1);
     expect(created.bodies[0]).toMatchObject({ name: 'Pull day' });
     expect(created.bodies[0]).not.toHaveProperty('visibility');
@@ -229,7 +269,7 @@ describe('Training template editor: Day view', () => {
     await user.click(screen.getByRole('button', { name: 'Add Barbell back squat' }));
 
     const panel = await within(view).findByTestId('day-session-panel');
-    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent('Friday conditioning');
+    expect(nameOf(panel)).toHaveTextContent('Friday conditioning');
     expect(within(view).getByTestId('day-total')).toHaveTextContent('1 session');
     expect(within(view).getByRole('button', { name: 'Add session to Wednesday' })).toBeInTheDocument();
 
@@ -250,13 +290,13 @@ describe('Training template editor: Day view', () => {
     const { user } = renderEditor();
 
     const view = await openDayView(user);
-    await user.click(within(within(view).getByTestId('day-total')).getByRole('button', { name: 'Add session' }));
-    expect(within(view).getByLabelText(/Session name/)).toBeInTheDocument();
+    await user.click(within(view).getByRole('button', { name: 'Add session to Monday' }));
+    expect(within(within(view).getByTestId('day-new-session')).getByLabelText(/Session name/)).toBeInTheDocument();
     // The two existing sessions are still there above the new one.
     expect(within(view).getAllByTestId('day-session-panel')).toHaveLength(2);
 
     await goToDay(user, view, /Tue/);
-    expect(within(view).queryByLabelText(/Session name/)).not.toBeInTheDocument();
+    expect(within(view).queryByTestId('day-new-session')).not.toBeInTheDocument();
     expect(within(view).getByTestId('day-empty')).toHaveTextContent('Rest day');
     expect(within(view).getByRole('button', { name: 'Add session to Tuesday' })).toBeInTheDocument();
   });

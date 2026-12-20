@@ -1,22 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, Repeat2, Timer, Trash2 } from 'lucide-react';
 import type { TrainingSession } from '@/api/generated';
-import MuscleChip from '@/components/training/exercises/MuscleChip';
-import { useSessionBodyParts } from '@/components/training/sessions/editor/useSessionBodyParts';
 import TemplateCopyWeeksDialog from '@/components/training/templates/editor/TemplateCopyWeeksDialog';
 import { OpenSessionBody } from '@/components/training/templates/editor/TemplateSessionBody';
 import { CHIP_ACCEPTS, CHIP_DRAG, chipDropId } from '@/components/training/templates/editor/template-editor-drag';
 import type { SessionActionsRegistry } from '@/components/training/templates/editor/template-session-drag';
 import { sessionMinutes } from '@/components/training/templates/editor/templateEditorModel';
-import { draftFromSession } from '@/components/training/templates/editor/templateSessionAdapter';
 import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
+import TemplateSessionNameField from '@/components/training/templates/editor/TemplateSessionNameField';
 import { useTemplateSessionActions } from '@/components/training/templates/editor/useTemplateSessionActions';
 import { LIBRARY_DRAG, LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
 import { cn } from '@/lib/utils';
 
-const NO_COPIES: never[] = [];
 /** What a panel takes: another session to reorder next to it, a workout or an exercise to join it as a block. */
 const PANEL_ACCEPTS = [...CHIP_ACCEPTS, LIBRARY_DRAG];
 
@@ -43,8 +40,6 @@ export default function TemplateDayPanel({ session, weekNumber, dayOfWeek, state
   const sessionId = session.sessionId ?? '';
   const [copyOpen, setCopyOpen] = useState(false);
   const actions = useTemplateSessionActions(state, session);
-  const draft = useMemo(() => draftFromSession(session, new Map()), [session]);
-  const bodyParts = useSessionBodyParts(draft, NO_COPIES);
   const dayName = t(`trainingTemplates.editor.sessionView.dayLong.${dayOfWeek}`);
 
   const { ref: dropRef, isDropTarget } = useDroppable({ id: chipDropId(sessionId), accept: PANEL_ACCEPTS, disabled: readOnly });
@@ -91,26 +86,20 @@ export default function TemplateDayPanel({ session, weekNumber, dayOfWeek, state
               <GripVertical className="size-4" aria-hidden="true" />
             </button>
           )}
-          <h2 className="min-w-0 truncate font-display text-panel-title font-semibold text-ink" title={session.name ?? ''}>
-            {session.name}
-          </h2>
+          {!readOnly ? (
+            <TemplateSessionNameField
+              name={session.name ?? ''}
+              isNew={state.namingSessionId === sessionId}
+              onChange={(name) => state.renameSession(sessionId, name)}
+            />
+          ) : (
+            <h2 className="min-w-0 truncate font-display text-panel-title font-semibold text-ink" title={session.name ?? ''}>
+              {session.name}
+            </h2>
+          )}
           <span data-testid="panel-minutes" className="text-copy whitespace-nowrap text-muted-foreground">
             {t('trainingTemplates.editor.program.minutes', { count: sessionMinutes(session) })}
           </span>
-          {bodyParts.main.length + bodyParts.also.length > 0 && (
-            <ul className="flex flex-wrap gap-1.5" aria-label={t('sessionsPage.editor.summary.bodyParts')}>
-              {bodyParts.main.map((muscle) => (
-                <li key={`main-${muscle}`}>
-                  <MuscleChip muscle={muscle} main />
-                </li>
-              ))}
-              {bodyParts.also.map((muscle) => (
-                <li key={`also-${muscle}`}>
-                  <MuscleChip muscle={muscle} main={false} />
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
         {!readOnly && (
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -118,10 +107,13 @@ export default function TemplateDayPanel({ session, weekNumber, dayOfWeek, state
               <Repeat2 className="size-4" aria-hidden="true" />
               {t('trainingTemplates.editor.sessionView.copy.button')}
             </button>
-            <button type="button" className={ACTION_CLASS} disabled={actions.saving} onClick={actions.saveToMine}>
-              <Timer className="size-4" aria-hidden="true" />
-              {t('trainingTemplates.editor.sessionView.saveToMine.button')}
-            </button>
+            {/* A session taken from the library is already there: nothing to save. */}
+            {!session.sourceSessionTemplateId && (
+              <button type="button" className={ACTION_CLASS} disabled={actions.saving} onClick={actions.saveToMine}>
+                <Timer className="size-4" aria-hidden="true" />
+                {t('trainingTemplates.editor.sessionView.saveToMine.button')}
+              </button>
+            )}
             <button
               type="button"
               aria-label={t('trainingTemplates.editor.dayView.removeSession', { name: session.name ?? '' })}

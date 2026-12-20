@@ -21,7 +21,11 @@ import {
   type ExerciseIds,
 } from '@/components/training/templates/editor/templateSessionAdapter';
 import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
-import { moveExercise, type ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
+import {
+  addExercise as addExerciseToWorkout,
+  moveExercise,
+  type ExerciseRef,
+} from '@/components/training/workouts/editor/workoutEditorModel';
 import { useLibraryWorkoutDetailLoader } from '@/hooks/useTrainingTemplatesQueries';
 import { showApiError } from '@/lib/api-errors';
 import { useToastStore } from '@/stores/toast';
@@ -65,6 +69,8 @@ interface BlocksOptions {
   edit: TemplateEditorState['edit'];
   readOnly: boolean;
   registry: SessionActionsRegistry;
+  /** The block a library exercise joins instead of becoming a block of its own (the popup's block in edit mode). */
+  exerciseTarget?: () => string | null;
 }
 
 /**
@@ -72,7 +78,7 @@ interface BlocksOptions {
  * is written back to the document; it is re-derived only when the document's session is not the one last written
  * (undo, redo, another operation). Also registers the session's library actions with the editor shell.
  */
-export function useSessionBlocks({ session, edit, readOnly, registry }: BlocksOptions) {
+export function useSessionBlocks({ session, edit, readOnly, registry, exerciseTarget }: BlocksOptions) {
   const refuse = useRefuse();
   const loadWorkout = useLibraryWorkoutDetailLoader();
   const [local, setLocal] = useState<Local>(() => deriveLocal(session));
@@ -123,6 +129,17 @@ export function useSessionBlocks({ session, edit, readOnly, registry }: BlocksOp
   }
 
   function addExercise(ref: ExerciseRef, at?: number) {
+    const targetKey = exerciseTarget?.() ?? null;
+    const target = targetKey === null ? undefined : localRef.current.draft.blocks.find((block) => block.key === targetKey);
+    if (target) {
+      if (target.exercises.length >= MAX_EXERCISES_PER_WORKOUT) {
+        refuse('workoutExercises');
+        return;
+      }
+      // Joins the edited block at its end, whatever block or row the drop landed on.
+      editDraft((current) => editBlockRows(current, target.key, (view) => addExerciseToWorkout(view, ref)));
+      return;
+    }
     const block = newBlockFromExercise(ref, localRef.current.ids);
     editDraft((current) => addBlock(current, block, at));
   }

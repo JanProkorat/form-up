@@ -84,7 +84,7 @@ describe('SessionBlocks row numbers and detail', () => {
     expect(within(rowOf('Row')).getByTestId('block-row-lead')).toHaveTextContent(/^200 m$/);
   });
 
-  it('shows the reps target on the left and sets, weight and rest on the right for a Standard block', () => {
+  it('shows "sets × target" on the left and weight and rest on the right for a Standard block', () => {
     const draft = draftOf({
       workouts: [
         {
@@ -103,8 +103,37 @@ describe('SessionBlocks row numbers and detail', () => {
     });
     renderWithProviders(<Harness initial={draft} />);
     const row = rowOf('Squat');
-    expect(within(row).getByTestId('block-row-lead')).toHaveTextContent('10x');
-    expect(row).toHaveTextContent('3 sets · 20 kg · rest 60 s');
+    expect(within(row).getByTestId('block-row-lead')).toHaveTextContent(/^3 × 10$/);
+    expect(row).toHaveTextContent('20 kg · rest 60 s');
+    expect(row).not.toHaveTextContent('sets');
+  });
+
+  it('shows ranges when the sets differ, with the unit once', () => {
+    const draft = draftOf({
+      workouts: [
+        {
+          workoutId: 'w-range',
+          order: 1,
+          name: 'Ladder',
+          format: WorkoutFormat.Standard,
+          exercises: [
+            exercise('Press', {
+              order: 1,
+              sets: [8, 10, 12].map((reps, index) => ({ setNumber: index + 1, type: SetType.Normal, reps, weightKg: 20 + index * 5 })),
+            }),
+            exercise('Hold', {
+              order: 2,
+              movementType: MovementType.Time,
+              sets: [30, 45].map((durationSeconds, index) => ({ setNumber: index + 1, type: SetType.Normal, durationSeconds })),
+            }),
+          ],
+        },
+      ],
+    });
+    renderWithProviders(<Harness initial={draft} />);
+    expect(within(rowOf('Press')).getByTestId('block-row-lead')).toHaveTextContent(/^3 × 8–12$/);
+    expect(rowOf('Press')).toHaveTextContent('20–30 kg');
+    expect(within(rowOf('Hold')).getByTestId('block-row-lead')).toHaveTextContent(/^2 × 30–45 s$/);
   });
 
   it('leaves the number column empty when the first set has no value', () => {

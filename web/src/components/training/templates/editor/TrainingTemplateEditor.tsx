@@ -3,21 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
 import { DragDropProvider } from '@dnd-kit/react';
-import { Info, Layers } from 'lucide-react';
-import type { TrainingPlanTemplateDetailDto, TrainingTemplateWeek } from '@/api/generated';
+import { BookOpen, Info } from 'lucide-react';
+import type { TrainingPlanTemplateDetailDto } from '@/api/generated';
 import { PopoverBoundaryContext } from '@/components/plan-editor/PopoverBoundary';
-import { useGridFlip } from '@/components/plan-editor/useGridFlip';
+import { useGridFlip, type FlipMove } from '@/components/plan-editor/useGridFlip';
 import EditorSidePanel, { type EditorSideTabDef } from '@/components/editor/EditorSidePanel';
 import { dragActivationConstraints } from '@/components/forms/builder/form-builder-drag';
 import { BLOCKS_LIST_ID, readWorkoutDrag } from '@/components/training/sessions/editor/session-editor-drag';
 import { errorCodes } from '@/components/training/sessions/editor/sessionEditorErrors';
 import TemplateCopyDropDialog, { type CopyChoice, type CopyDropRequest } from '@/components/training/templates/editor/TemplateCopyDropDialog';
-import TemplateApplyDialog from '@/components/training/templates/editor/TemplateApplyDialog';
 import TemplateEditorHeader from '@/components/training/templates/editor/TemplateEditorHeader';
 import TemplateInfoPanel from '@/components/training/templates/editor/TemplateInfoPanel';
 import TemplateLibraryPanel, { type TemplateLibraryTab } from '@/components/training/templates/editor/TemplateLibraryPanel';
 import TemplateProgramGrid from '@/components/training/templates/editor/TemplateProgramGrid';
 import TemplateWeekMenu from '@/components/training/templates/editor/TemplateWeekMenu';
+import { useWeekRowMotion } from '@/components/training/templates/editor/useWeekRowMotion';
 import TemplateDayView from '@/components/training/templates/editor/TemplateDayView';
 import TemplateSessionPopover from '@/components/training/templates/editor/TemplateSessionPopover';
 import {
@@ -39,13 +39,19 @@ import {
   MAX_SESSIONS_PER_WEEK,
   buildUpdateRequest,
   copyDay as copyDayPreview,
+  dayEmptyFlipKey,
   dayHasSessions,
+  dayNoteFlipKey,
   docFromDetail,
+  movedPosition,
+  weekNoteFlipKey,
   weekAppendExceedsCap,
   locateSession,
-  sessionCountOf,
   sessionFromLibrary,
   sessionFromWorkout,
+  setDayNote,
+  setDayNoteInAllWeeks,
+  setWeekNote,
   validateDoc,
   weekSessionCount,
   workoutFromLibrary,
@@ -59,7 +65,6 @@ import { Button } from '@/components/ui/button';
 import { sidePanelStartsOpen } from '@/hooks/useSidePanelStartsOpen';
 import {
   useLibrarySessionLoader,
-  useLibraryTemplateDetailLoader,
   useLibraryWorkoutDetailLoader,
   useUpdateTrainingTemplate,
 } from '@/hooks/useTrainingTemplatesQueries';
@@ -101,6 +106,8 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   const [sideTab, setSideTab] = useState<SideTab>('library');
   const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
   const [addingId, setAddingId] = useState<string | null>(null);
+  // The week whose note strip the week menu opened, so it shows (even empty) and takes focus.
+  const [noteWeek, setNoteWeek] = useState<number | null>(null);
   // Where a placing drag would land on the Program grid; only while dragging.
   const [dropHint, setDropHint] = useState<DropHint | null>(null);
   // Where a weekday or week drag is, from the pointer: onto one (copy, it lights up) or in a gap (move, a line shows).
@@ -112,8 +119,6 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   useEffect(() => () => axisTrackingRef.current?.stop(), []);
   // A weekday or week copied onto a filled one, waiting for Replace / Append.
   const [pendingCopy, setPendingCopy] = useState<{ axis: 'day' | 'week'; from: number; to: number } | null>(null);
-  // A library template that waits for the Append / Override choice.
-  const [pendingApply, setPendingApply] = useState<{ name: string; weeks: TrainingTemplateWeek[] } | null>(null);
   // Every mounted session (popover or Day view panel) registers its library actions here: library "+" and drops go to them.
   const sessionActions = useRef<SessionActionsRegistry>(new Map());
   // The scrolling content area: popovers stay inside it so they never cover the fixed header.
@@ -126,17 +131,37 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
   // The slide of the sessions when a weekday column or a week row moves; it plays in the commit that carries the new document.
   const flip = useGridFlip(scrollArea, doc, null);
   // Sessions keep their ids when a weekday or week moves, so each one slides from its old cell to its new one.
-  const slideSessions = () => {
+  // Notes and empty cells are keyed by their cell, so the caller says where each cell's content lands.
+  const slideSessions = (cells: FlipMove[] = []) => {
+    const cellKeys = new Set(cells.map((move) => move.from));
     // A dragged week also has a placeholder copy of each session on the page: one request per session is enough.
     const keys = new Set(Array.from(scrollArea?.querySelectorAll<HTMLElement>('[data-flip-key]') ?? [], (slot) => slot.dataset.flipKey ?? ''));
-    flip(Array.from(keys, (key) => ({ from: key, to: key })));
+    const sessions = Array.from(keys, (key) => ({ from: key, to: key })).filter((move) => !cellKeys.has(move.from));
+    flip([...sessions, ...cells]);
   };
+  // Where every cell's note and "+" or rest mark (and, for a week move, the week note) land after a weekday or week moves.
+  const cellMoves = (axis: 'day' | 'week', from: number, to: number): FlipMove[] =>
+    state.getDoc().weeks.flatMap((week) => {
+      const weekNumber = week.weekNumber ?? 0;
+      const targetWeek = axis === 'week' ? movedPosition(weekNumber, from, to) : weekNumber;
+      const days = Array.from({ length: 7 }, (_, index) => {
+        const dayOfWeek = index + 1;
+        const targetDay = axis === 'day' ? movedPosition(dayOfWeek, from, to) : dayOfWeek;
+        return [
+          { from: dayNoteFlipKey(weekNumber, dayOfWeek), to: dayNoteFlipKey(targetWeek, targetDay) },
+          { from: dayEmptyFlipKey(weekNumber, dayOfWeek), to: dayEmptyFlipKey(targetWeek, targetDay) },
+        ];
+      }).flat();
+      return axis === 'week' ? [...days, { from: weekNoteFlipKey(weekNumber), to: weekNoteFlipKey(targetWeek) }] : days;
+    });
+  // Week rows grow open when a week is added and fold shut before one is deleted.
+  const weekMotion = useWeekRowMotion(scrollArea, doc);
+  const lastWeek = state.weeks.length + 1;
   const dirty = !readOnly && state.dirty;
 
   const updateMutation = useUpdateTrainingTemplate();
   const loadSession = useLibrarySessionLoader();
   const loadWorkout = useLibraryWorkoutDetailLoader();
-  const loadTemplate = useLibraryTemplateDetailLoader();
   const { blocker } = useUnsavedChangesBlocker(dirty);
 
   // Alt is read at drop time: a drag that starts plain and presses Alt before the drop still copies.
@@ -182,11 +207,11 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
         case 'newSessionFromWorkout': {
           setAddingId(plan.workoutId);
           const workout = await loadWorkout(plan.workoutId);
-          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromWorkout(workout), plan.index);
+          state.addUnnamedSession(plan.weekNumber, plan.dayOfWeek, sessionFromWorkout(workout), plan.index);
           return;
         }
         case 'newSessionFromExercise':
-          state.addSession(plan.weekNumber, plan.dayOfWeek, sessionFromExercise({ exerciseId: plan.exerciseId, name: plan.name }), plan.index);
+          state.addUnnamedSession(plan.weekNumber, plan.dayOfWeek, sessionFromExercise({ exerciseId: plan.exerciseId, name: plan.name }), plan.index);
           return;
         case 'appendWorkout': {
           setAddingId(plan.workoutId);
@@ -194,18 +219,12 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           state.addWorkoutToSession(plan.sessionId, workoutFromLibrary(workout));
           return;
         }
-        case 'applyTemplate': {
-          setAddingId(plan.templateId);
-          const detail = await loadTemplate(plan.templateId);
-          state.applyTemplateWeeks(plan.weekNumber, docFromDetail(detail).weeks);
-          return;
-        }
         case 'reorderWeek':
-          slideSessions();
+          slideSessions(cellMoves('week', plan.fromWeekNumber, plan.toWeekNumber));
           state.moveWeek(plan.fromWeekNumber, plan.toWeekNumber);
           return;
         case 'moveDay':
-          slideSessions();
+          slideSessions(cellMoves('day', plan.fromDay, plan.toDay));
           state.moveDay(plan.fromDay, plan.toDay);
           return;
         case 'copyDay':
@@ -474,31 +493,6 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
     }
   }
 
-  /** Library "+" on a template: applies it straight away on an empty template, else asks Append or Override. */
-  async function addTemplate(id: string, name: string) {
-    setAddingId(id);
-    try {
-      const detail = await loadTemplate(id);
-      const weeks = docFromDetail(detail).weeks;
-      if (sessionCountOf(state.getDoc().weeks) === 0) {
-        state.applyTemplateByDay(weeks, 'append');
-      } else {
-        setPendingApply({ name: detail.name ?? name, weeks });
-      }
-    } catch (error) {
-      showApiError(error, 'trainingTemplates.editor.errors.addFailed');
-    } finally {
-      setAddingId(null);
-    }
-  }
-
-  function confirmApply(mode: 'append' | 'override') {
-    if (pendingApply) {
-      state.applyTemplateByDay(pendingApply.weeks, mode);
-    }
-    setPendingApply(null);
-  }
-
   async function save() {
     const issues = validateDoc(doc);
     if (issues.length > 0) {
@@ -550,18 +544,16 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
           {
             id: 'library' as const,
             label: t('trainingTemplates.editor.panel.library'),
-            icon: Layers,
+            icon: BookOpen,
             content: (
               <div data-template-library="" className="contents">
                 <TemplateLibraryPanel
                   tab={libraryTab}
                   onTabChange={setLibraryTab}
-                  templateId={templateId}
                   addingId={addingId}
                   addDisabledHint={state.view === 'program' && !state.selectedDay && !popoverOpen ? t('trainingTemplates.editor.library.selectDayHint') : undefined}
                   onAddSession={(id) => addToSelectedDay('session', id)}
                   onAddWorkout={(id) => addToSelectedDay('workout', id)}
-                  onAddTemplate={(id, name) => void addTemplate(id, name)}
                   onAddExercise={addExerciseToDay}
                 />
               </div>
@@ -684,6 +676,18 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                   onOpenSession={state.openSession}
                   onCloseSession={state.closeSession}
                   bodyParts={serverInfo.bodyParts}
+                  notes={
+                    readOnly
+                      ? undefined
+                      : {
+                          onWeekNote: (weekNumber, note) => state.edit((current) => setWeekNote(current, weekNumber, note), `week-note:${weekNumber}`),
+                          onDayNote: (weekNumber, dayOfWeek, note) =>
+                            state.edit((current) => setDayNote(current, weekNumber, dayOfWeek, note), `day-note:${weekNumber}:${dayOfWeek}`),
+                          onWeekdayNote: (dayOfWeek, note) => state.edit((current) => setDayNoteInAllWeeks(current, dayOfWeek, note)),
+                          editingWeek: noteWeek,
+                          onWeekNoteDone: () => setNoteWeek(null),
+                        }
+                  }
                   renderSessionPopover={(session, weekNumber, dayOfWeek) =>
                     session.sessionId === state.selectedSessionId ? (
                       <TemplateSessionPopover
@@ -699,20 +703,22 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
                   }
                   onAddSession={state.startCustomSession}
                   onSelectDay={state.toggleDay}
-                  onAddWeek={() => void state.addWeek()}
-                  onCopyLastWeek={() => void state.copyLastWeek(false)}
-                  onCopyWeekWithProgression={() => void state.copyLastWeek(true)}
+                  onAddWeek={() => weekMotion.reveal(lastWeek, state.addWeek)}
+                  onCopyLastWeek={() => weekMotion.reveal(lastWeek, () => state.copyLastWeek(false))}
+                  onCopyWeekWithProgression={() => weekMotion.reveal(lastWeek, () => state.copyLastWeek(true))}
                   renderWeekMenu={(week) =>
                     readOnly ? null : (
                       <TemplateWeekMenu
                         weekNumber={week.weekNumber ?? 0}
                         sessionCount={weekSessionCount(week)}
                         onlyWeek={state.weeks.length <= 1}
-                        onDuplicate={() => void state.duplicateWeek(week.weekNumber ?? 0)}
-                        onInsertAbove={() => void state.insertWeek((week.weekNumber ?? 1) - 1)}
-                        onInsertBelow={() => void state.insertWeek(week.weekNumber ?? 0)}
+                        onDuplicate={() => weekMotion.reveal((week.weekNumber ?? 0) + 1, () => state.duplicateWeek(week.weekNumber ?? 0))}
+                        onInsertAbove={() => weekMotion.reveal(week.weekNumber ?? 1, () => state.insertWeek((week.weekNumber ?? 1) - 1))}
+                        onInsertBelow={() => weekMotion.reveal((week.weekNumber ?? 0) + 1, () => state.insertWeek(week.weekNumber ?? 0))}
                         onClear={() => void state.clearWeek(week.weekNumber ?? 0)}
-                        onDelete={() => void state.deleteWeek(week.weekNumber ?? 0)}
+                        hasNote={Boolean(week.note)}
+                        onNote={() => setNoteWeek(week.weekNumber ?? 0)}
+                        onDelete={() => weekMotion.fold(week.weekNumber ?? 0, () => state.deleteWeek(week.weekNumber ?? 0))}
                       />
                     )
                   }
@@ -725,13 +731,6 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
         </div>
 
         <TemplateCopyDropDialog drop={copyRequest()} onChoose={resolveCopy} onCancel={() => setPendingCopy(null)} />
-        <TemplateApplyDialog
-          open={pendingApply !== null}
-          templateName={pendingApply?.name ?? ''}
-          onCancel={() => setPendingApply(null)}
-          onAppend={() => confirmApply('append')}
-          onOverride={() => confirmApply('override')}
-        />
         <WorkoutLeaveDialog blocker={blocker} />
       </DragDropProvider>
     </PopoverBoundaryContext.Provider>

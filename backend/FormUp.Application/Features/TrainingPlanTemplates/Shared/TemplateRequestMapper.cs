@@ -19,10 +19,11 @@ internal static class TemplateRequestMapper
         weeks.Select(week => new TrainingTemplateWeek
         {
             WeekNumber = week.WeekNumber,
+            Note = TrimToNull(week.Note),
             Days = week.Days.Select(day => new TrainingDay
             {
                 DayOfWeek = day.DayOfWeek,
-                Note = day.Note?.Trim(),
+                Note = TrimToNull(day.Note),
                 Sessions = day.Sessions.Select(ToSession).ToList()
             }).ToList()
         }).ToList();
@@ -100,4 +101,10 @@ internal static class TemplateRequestMapper
     /// </summary>
     private static Guid ResolveOrMintId(Guid? id) =>
         id is null || id == Guid.Empty ? Guid.NewGuid() : id.Value;
+
+    /// <summary>
+    /// Trims a week or day note; a blank one is stored as no note.
+    /// </summary>
+    private static string? TrimToNull(string? note) =>
+        string.IsNullOrWhiteSpace(note) ? null : note.Trim();
 }

@@ -27,6 +27,19 @@ describe('TemplateWeekMenu', () => {
     }
   });
 
+  it('offers the week note as Add, or Edit once the week has one', async () => {
+    const onNote = vi.fn();
+    const first = renderMenu({ onNote });
+    await first.user.click(screen.getByRole('button', { name: 'Week 2 menu' }));
+    await first.user.click(await screen.findByRole('menuitem', { name: 'Add week note' }));
+    expect(onNote).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    const second = renderMenu({ onNote, hasNote: true });
+    await second.user.click(screen.getByRole('button', { name: 'Week 2 menu' }));
+    expect(await screen.findByRole('menuitem', { name: 'Edit week note' })).toBeInTheDocument();
+  });
+
   it('runs a plain action straight away', async () => {
     const { user, onDuplicate } = renderMenu();
     await user.click(screen.getByRole('button', { name: 'Week 2 menu' }));

@@ -173,8 +173,6 @@ interface Props {
   disabled: boolean;
   onAdd: (item: LibraryItem) => void;
   extraTab?: LibraryExtraTab;
-  /** Leaves the totals off the Recipes and Ingredients chips. */
-  hideTabCounts?: boolean;
   /** Opens on the extra tab instead of Recipes; read once, when the panel mounts. */
   extraTabFirst?: boolean;
 }
@@ -185,7 +183,6 @@ export default function LibraryPanel({
   disabled,
   onAdd,
   extraTab,
-  hideTabCounts = false,
   extraTabFirst = false,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -265,11 +262,6 @@ export default function LibraryPanel({
             )}
           >
             {t(`planEditor.library.${value}`)}
-            {!hideTabCounts && (
-              <span className="ml-1.5 font-medium opacity-60">
-                {firstPageTotal((value === 'recipes' ? recipesQuery : ingredientsQuery).data) ?? 0}
-              </span>
-            )}
           </button>
         ))}
         {extraTab && (

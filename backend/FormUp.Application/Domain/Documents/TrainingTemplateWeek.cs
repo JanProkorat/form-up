@@ -19,6 +19,13 @@ public class TrainingTemplateWeek
     public int WeekNumber { get; set; }
 
     /// <summary>
+    /// Optional coach note for the whole week.
+    /// </summary>
+    [BsonElement("note")]
+    [BsonIgnoreIfNull]
+    public string? Note { get; set; }
+
+    /// <summary>
     /// Days in this week. Always 7 entries (Monday through Sunday) — see
     /// <see cref="TrainingDay"/>.
     /// </summary>

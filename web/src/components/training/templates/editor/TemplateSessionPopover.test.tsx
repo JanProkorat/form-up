@@ -53,15 +53,26 @@ describe('Training template editor: session popover', () => {
     expect(screen.queryByTestId('template-day-view')).not.toBeInTheDocument();
 
     expect(within(popover).getByText('Fri · week 1')).toBeInTheDocument();
-    expect(within(popover).getByRole('heading', { name: 'Pull day · 2 min' })).toBeInTheDocument();
+    expect(within(popover).getByRole('heading', { name: 'Pull day' })).toBeInTheDocument();
     const blocks = within(popover).getAllByTestId('popover-block');
     expect(blocks).toHaveLength(2);
     // Sets, reps and weight are text on the exercise line, not inputs.
-    expect(within(blocks[0]).getByTestId('popover-exercise')).toHaveTextContent('Pull day 0 · 1 × 8 · 60 kg');
+    // Laid out like the Day view: the figure column first, then the name.
+    const row = within(blocks[0]!).getByTestId('popover-exercise');
+    const figure = row.children[0]!;
+    // The weight sits on its own line under the figure (W2), not on the far right.
+    expect([...figure.children].map((line) => line.textContent)).toEqual(['1 × 8', '60 kg']);
+    expect(within(row).getByText('Pull day 0')).toBeInTheDocument();
     expect(within(popover).queryByRole('spinbutton')).not.toBeInTheDocument();
     expect(within(popover).getByTestId('popover-drop')).toHaveTextContent('Drag more workouts or exercises here, or press + in the library');
-    expect(within(popover).getByText('2 blocks')).toBeInTheDocument();
-    expect(within(popover).getByText('2 exercises')).toBeInTheDocument();
+    // The summary reads like the Day total card: time as the figure, then the counts as one muted line.
+    const summary = within(popover).getByRole('region', { name: 'Session summary' });
+    expect(summary).toHaveTextContent(/\d+ min/);
+    expect(within(summary).getByText('2 blocks · 2 exercises')).toBeInTheDocument();
+    // Body parts sit on each exercise row as chips (main filled, also outlined), not in the summary.
+    expect(summary).not.toHaveTextContent(/Mainly|Also/);
+    const rowParts = await within(row).findByRole('list', { name: 'Body parts' });
+    expect(within(rowParts).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Quadriceps', 'Glutes', 'Hamstrings']);
     expect(screen.getByRole('button', { name: 'Open Pull day' })).toHaveAttribute('aria-expanded', 'true');
   });
 
@@ -123,6 +134,8 @@ describe('Training template editor: session popover', () => {
     await user.click(within(popover).getByRole('button', { name: 'Save to my sessions' }));
 
     await waitFor(() => expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes'));
+    // Now linked to the library, the session has nothing left to save there.
+    expect(within(screen.getByTestId('session-popover')).queryByRole('button', { name: 'Save to my sessions' })).not.toBeInTheDocument();
     expect(created.bodies).toHaveLength(1);
     expect(created.bodies[0]).toMatchObject({ name: 'Pull day' });
 
@@ -145,23 +158,61 @@ describe('Training template editor: session popover', () => {
     expect(within(screen.getByTestId('session-popover')).getByRole('button', { name: 'Save to my sessions' })).toBeEnabled();
   });
 
-  it('"Open Friday in Day view" switches to that day, and the edit icon opens that block for editing there', async () => {
+  it('"Open Friday in Day view" switches to that day', async () => {
     serveTemplateEditorApi(templateDetail());
     const { user } = renderEditor();
 
-    let popover = await openPopover(user, 'Pull day');
+    const popover = await openPopover(user, 'Pull day');
     await user.click(within(popover).getByRole('button', { name: 'Open Friday in Day view' }));
     const view = await screen.findByTestId('template-day-view');
     expect(within(view).getByRole('tab', { name: /Fri/ })).toHaveAttribute('aria-selected', 'true');
     expect(within(view).getByRole('heading', { name: 'Pull day' })).toBeInTheDocument();
     expect(screen.queryByTestId('session-popover')).not.toBeInTheDocument();
+  });
 
-    await user.click(screen.getByRole('button', { name: 'Program' }));
-    popover = await openPopover(user, 'Pull day');
+  it('the pencil edits a block in place: sets, reps and weight for all sets, library exercises join it, rows go', async () => {
+    const api = serveTemplateEditorApi(templateDetail());
+    const { user } = renderEditor();
+
+    const popover = await openPopover(user, 'Pull day');
     await user.click(within(popover).getByRole('button', { name: 'Edit block B' }));
-    const day = await screen.findByTestId('template-day-view');
-    expect(await within(day).findByLabelText('Pull day 1, set 1: reps')).toBeInTheDocument();
-    expect(within(day).queryByLabelText('Pull day 0, set 1: reps')).not.toBeInTheDocument();
+    // The popover stays on the Program view; only block B opens its rows.
+    expect(screen.queryByTestId('template-day-view')).not.toBeInTheDocument();
+    expect(within(popover).queryByRole('textbox', { name: 'Reps for Pull day 0' })).not.toBeInTheDocument();
+
+    const sets = within(popover).getByRole('combobox', { name: 'Sets for Pull day 1' });
+    expect(sets).toHaveValue('1');
+    await user.selectOptions(sets, '3');
+    const reps = within(popover).getByRole('textbox', { name: 'Reps for Pull day 1' });
+    await user.clear(reps);
+    await user.type(reps, '5');
+    const weight = within(popover).getByRole('textbox', { name: 'Weight in kg for Pull day 1' });
+    await user.clear(weight);
+    await user.type(weight, '45');
+
+    // A library exercise joins the edited block instead of becoming a block of its own.
+    await user.click(await screen.findByRole('tab', { name: 'Exercises' }));
+    await user.click(await screen.findByRole('button', { name: 'Add Barbell back squat' }));
+    expect(within(popover).getAllByTestId('popover-block')).toHaveLength(2);
+    const rows = within(popover).getByRole('list', { name: 'Exercises of block B' });
+    expect(within(rows).getByText('Barbell back squat')).toBeInTheDocument();
+    await user.click(within(rows).getByRole('button', { name: 'Remove Barbell back squat' }));
+    expect(within(rows).queryByText('Barbell back squat')).not.toBeInTheDocument();
+
+    await user.click(within(popover).getByRole('button', { name: 'Finish editing block B' }));
+    const blockB = within(popover).getAllByTestId('popover-block')[1]!;
+    const figure = within(blockB).getByTestId('popover-exercise').children[0]!;
+    expect([...figure.children].map((line) => line.textContent)).toEqual(['3 × 5', '45 kg']);
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(api.updates).toHaveLength(1));
+    const saved = api.updates[0]?.weeks[0]?.days?.[4]?.sessions?.[0]?.workouts?.[1]?.exercises;
+    expect(saved).toHaveLength(1);
+    expect(saved?.[0]?.sets?.map((set) => [set.reps, set.weightKg])).toEqual([
+      [5, 45],
+      [5, 45],
+      [5, 45],
+    ]);
   });
 
   it('library "+" on a workout adds a block to the open session', async () => {
@@ -181,6 +232,36 @@ describe('Training template editor: session popover', () => {
     expect(screen.getByRole('table', { name: 'Training program' })).toBeInTheDocument();
   });
 
+  it('shows the name as a heading; the pencil renames it, Escape takes the typing back and Enter confirms', async () => {
+    serveTemplateEditorApi(templateDetail());
+    const { user } = renderEditor();
+
+    const popover = await openPopover(user, 'Pull day');
+    expect(within(popover).queryByRole('textbox', { name: 'Session name' })).not.toBeInTheDocument();
+
+    await user.click(within(popover).getByRole('button', { name: 'Rename session Pull day' }));
+    const name = within(popover).getByRole('textbox', { name: 'Session name' });
+    expect(name).toHaveFocus();
+    await user.clear(name);
+    expect(within(popover).getByText('Give the session a name.')).toBeInTheDocument();
+    await user.type(name, 'Typo{Escape}');
+    // Escape restores the name and keeps the popover open.
+    expect(within(screen.getByTestId('session-popover')).getByRole('heading', { name: 'Pull day' })).toBeInTheDocument();
+
+    await user.click(within(popover).getByRole('button', { name: 'Rename session Pull day' }));
+    const field = within(popover).getByRole('textbox', { name: 'Session name' });
+    await user.clear(field);
+    await user.type(field, 'Back day');
+    await user.click(within(popover).getByRole('button', { name: 'Save name' }));
+    expect(within(popover).getByRole('heading', { name: 'Back day' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Open Back day/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    // Undo is outside the popover, so it also closes it; the tile is back to its old name.
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Open Pull day/ })).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  });
+
   it('clicking another tile moves the popover to it', async () => {
     serveTemplateEditorApi(templateDetail());
     const { user } = renderEditor();
@@ -189,7 +270,7 @@ describe('Training template editor: session popover', () => {
     await user.click(within(screen.getByTestId('day-1-1')).getByRole('button', { name: 'Open Mobility reset' }));
 
     const popover = await screen.findByTestId('session-popover');
-    expect(within(popover).getByRole('heading', { name: 'Mobility reset · 1 min' })).toBeInTheDocument();
+    expect(within(popover).getByRole('heading', { name: 'Mobility reset' })).toBeInTheDocument();
     expect(screen.getAllByTestId('session-popover')).toHaveLength(1);
   });
 

@@ -26,7 +26,7 @@ describe('TrainingTemplateEditorPage', () => {
     useToastStore.setState({ toasts: [] });
   });
 
-  it('renders the week grid: sessions, rest days, the live load and the Add week row', async () => {
+  it('renders the week grid: sessions, rest days, the live minutes with their change and the Add week row', async () => {
     serveTemplateEditorApi(templateDetail());
     renderEditor();
 
@@ -41,8 +41,10 @@ describe('TrainingTemplateEditorPage', () => {
     expect(within(screen.getByTestId('day-1-2')).getByText('Rest')).toBeInTheDocument();
     // Wednesday is a training day with nothing on it: a "+" instead of rest.
     expect(within(screen.getByTestId('day-1-3')).getByRole('button', { name: 'Add a session to week 1, Wed' })).toBeInTheDocument();
-    expect(screen.getByTestId('load-1')).toHaveTextContent('5′');
-    expect(screen.getByTestId('load-2')).toHaveTextContent('2′');
+    expect(screen.getByTestId('load-1')).toHaveTextContent('5 min');
+    expect(screen.getByTestId('load-2')).toHaveTextContent('2 min');
+    expect(within(weekOne).getByText('Starting week')).toBeInTheDocument();
+    expect(within(screen.getByTestId('week-2')).getByText('−3 min vs week 1')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add week' })).toBeInTheDocument();
   });
 
@@ -84,6 +86,41 @@ describe('TrainingTemplateEditorPage', () => {
     expect(body?.weeks.map((week) => week.weekNumber)).toEqual([1, 2, 3]);
     expect(JSON.stringify(body)).not.toContain('allExercises');
     expect(screen.getByTestId('week-3')).toBeInTheDocument();
+  });
+
+  it('adds a day note in a cell, a week note from the week menu, and fills a weekday in every week, then saves them', async () => {
+    const api = serveTemplateEditorApi(templateDetail());
+    const { user } = renderEditor();
+    await screen.findByTestId('week-1');
+
+    // A day note: the cell's note button opens a popover; the note then shows as a line in that cell only.
+    await user.click(within(screen.getByTestId('day-2-1')).getByRole('button', { name: 'Note: Mon, week 2' }));
+    await user.type(await screen.findByRole('textbox', { name: 'Note: Mon, week 2' }), 'Own note');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(within(screen.getByTestId('day-2-1')).getByRole('button', { name: 'Note: Mon, week 2' })).toHaveTextContent('Own note');
+    expect(within(screen.getByTestId('day-1-1')).getByRole('button', { name: 'Note: Mon, week 1' })).toHaveTextContent('');
+
+    // A week note: the week menu opens an empty strip under the week, focused.
+    await user.click(screen.getByRole('button', { name: 'Week 1 menu' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Add week note' }));
+    const weekNote = await screen.findByRole('textbox', { name: 'Week 1 note' });
+    await waitFor(() => expect(weekNote).toHaveFocus());
+    await user.type(weekNote, 'Deload');
+
+    // The weekday header fills Monday in every week, warning first about the different note it replaces.
+    await user.click(screen.getByRole('button', { name: 'Mon: note in every week' }));
+    await user.type(await screen.findByRole('textbox', { name: 'Mon: note for every week' }), 'Walk');
+    expect(screen.getByText('Replaces a different note in 1 week.')).toHaveAttribute('role', 'status');
+    await user.click(screen.getByRole('button', { name: 'Add to every week' }));
+    expect(within(screen.getByTestId('day-1-1')).getByRole('button', { name: 'Note: Mon, week 1' })).toHaveTextContent('Walk');
+    expect(within(screen.getByTestId('day-2-1')).getByRole('button', { name: 'Note: Mon, week 2' })).toHaveTextContent('Walk');
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(api.updates).toHaveLength(1));
+    const weeks = api.updates[0]?.weeks;
+    expect(weeks?.map((week) => week.note)).toEqual(['Deload', undefined]);
+    expect(weeks?.map((week) => week.days?.[0]?.note)).toEqual(['Walk', 'Walk']);
+    expect(weeks?.[0]?.days?.slice(1).every((day) => day.note === undefined)).toBe(true);
   });
 
   it('shows a translated toast on a version conflict, keeps the edits and never reloads', async () => {

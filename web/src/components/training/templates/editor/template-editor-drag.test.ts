@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHIP_ACCEPTS, DAY_ACCEPTS, WEEK_ACCEPTS, axisDropZone, gapDestination, insertionIndex, isPlacementPlan, planAxisDrop, planDrop } from '@/components/training/templates/editor/template-editor-drag';
+import { CHIP_ACCEPTS, DAY_ACCEPTS, axisDropZone, gapDestination, insertionIndex, isPlacementPlan, planAxisDrop, planDrop } from '@/components/training/templates/editor/template-editor-drag';
 import { docFromDetail } from '@/components/training/templates/editor/templateEditorModel';
 import { LIBRARY_DRAG } from '@/components/training/workouts/editor/workout-editor-drag';
 import { templateDetail } from '@/test/trainingTemplateEditor';
@@ -58,18 +58,11 @@ describe('planDrop for weekday and week drags', () => {
 
   it('leaves them to the pointer zone: no target, with or without Alt, plans anything', () => {
     for (const source of [{ kind: 'day-column', dayOfWeek: 1 }, { kind: 'week', weekNumber: 1 }]) {
-      for (const target of ['template-day:2:3', 'template-week:2', 'template-chip:s-full2']) {
+      for (const target of ['template-day:2:3', 'template-chip:s-full2']) {
         expect(planDrop(doc, source, target, false)).toEqual({ kind: 'none' });
         expect(planDrop(doc, source, target, true)).toEqual({ kind: 'none' });
       }
     }
-  });
-
-  it('applies a library template on a week, a day or a chip counting as its week', () => {
-    const template = { kind: 'library-template', templateId: 't-1', name: 'T' };
-    expect(planDrop(doc, template, 'template-week:2', false)).toEqual({ kind: 'applyTemplate', templateId: 't-1', weekNumber: 2 });
-    expect(planDrop(doc, template, 'template-day:2:3', false)).toEqual({ kind: 'applyTemplate', templateId: 't-1', weekNumber: 2 });
-    expect(planDrop(doc, template, 'template-chip:s-full2', false)).toEqual({ kind: 'applyTemplate', templateId: 't-1', weekNumber: 2 });
   });
 });
 
@@ -163,14 +156,12 @@ describe('planDrop with a library exercise', () => {
     });
   });
 
-  it('on a chip or a week does nothing', () => {
+  it('on a chip does nothing', () => {
     expect(planDrop(doc, EXERCISE, 'template-chip:s-full', false)).toEqual({ kind: 'none' });
-    expect(planDrop(doc, EXERCISE, 'template-week:1', false)).toEqual({ kind: 'none' });
   });
 
   it('is accepted by a day cell only', () => {
     expect(DAY_ACCEPTS).toContain(LIBRARY_DRAG);
     expect(CHIP_ACCEPTS).not.toContain(LIBRARY_DRAG);
-    expect(WEEK_ACCEPTS).not.toContain(LIBRARY_DRAG);
   });
 });

@@ -70,7 +70,8 @@ describe('plan editor LibraryPanel infinite loading', () => {
 
     expect(await screen.findByText('Recipe 25')).toBeInTheDocument();
     expect(screen.queryByText('Recipe 26')).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Recipes/ })).toHaveTextContent('60');
+    // The chips carry labels only, as in the training template editor.
+    expect(screen.getByRole('tab', { name: 'Recipes' })).toBeInTheDocument();
 
     act(() => intersectAll());
     expect(await screen.findByText('Recipe 50')).toBeInTheDocument();

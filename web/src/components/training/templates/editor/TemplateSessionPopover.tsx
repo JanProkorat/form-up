@@ -2,18 +2,37 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDroppable } from '@dnd-kit/react';
 import { useSortable } from '@dnd-kit/react/sortable';
-import { ArrowRight, Copy, GripVertical, Pencil, Plus, Timer, Trash2, X } from 'lucide-react';
-import type { TrainingSession } from '@/api/generated';
-import MuscleChip from '@/components/training/exercises/MuscleChip';
+import { ArrowRight, Check, Copy, GripVertical, Pencil, Plus, Timer, Trash2, X } from 'lucide-react';
+import { WorkoutFormat, type TrainingSession } from '@/api/generated';
 import { BLOCK_ACCEPTS, BLOCK_DRAG } from '@/components/training/sessions/editor/session-editor-drag';
 import {
   blockLetter,
   blockMinutes,
+  blockView,
+  editBlockRows,
   estimateMinutes,
   summarizeSession,
   type SessionBlock,
 } from '@/components/training/sessions/editor/sessionEditorModel';
-import { useSessionBodyParts } from '@/components/training/sessions/editor/useSessionBodyParts';
+import type { MuscleSet } from '@/components/training/sessions/editor/sessionEditorModel';
+import { ExerciseThumb } from '@/components/training/workouts/editor/ExerciseCell';
+import {
+  plansSets,
+  removeExercise,
+  type DraftExercise,
+  type WorkoutDraft,
+} from '@/components/training/workouts/editor/workoutEditorModel';
+import { MEASURE_TARGET } from '@/components/training/workouts/workoutFormatModel';
+import {
+  MAX_POPUP_SETS,
+  setOnAllSets,
+  setSetCount,
+  setsAgree,
+  type SharedField,
+} from '@/components/training/templates/editor/popoverBlockEdit';
+import { Input } from '@/components/ui/input';
+import RowMuscles from '@/components/training/sessions/editor/RowMuscles';
+import { useExerciseMuscles } from '@/components/training/sessions/editor/useSessionBodyParts';
 import {
   SESSION_POPOVER_ACCEPTS,
   SESSION_POPOVER_DROP_ID,
@@ -21,47 +40,126 @@ import {
 } from '@/components/training/templates/editor/template-session-drag';
 import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
 import { useSessionBlocks } from '@/components/training/templates/editor/useSessionBlocks';
+import TemplateTimeFigure from '@/components/training/templates/editor/TemplateTimeFigure';
+import TemplateSessionNameField from '@/components/training/templates/editor/TemplateSessionNameField';
 import { useTemplateSessionActions } from '@/components/training/templates/editor/useTemplateSessionActions';
 import { ROW_DRAG } from '@/components/training/workouts/editor/workout-editor-drag';
-import type { DraftExercise } from '@/components/training/workouts/editor/workoutEditorModel';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
-import { MEASURE_TARGET } from '@/components/training/workouts/workoutFormatModel';
-import { WorkoutFormat } from '@/api/generated';
+import { rowFigures } from '@/components/training/sessions/editor/sessionRowFigures';
 import { Label } from '@/components/ui/label';
+import { FORMAT_COLORS } from '@/constants/training';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
 const MAX_NOTE_LENGTH = 1000;
 const NO_COPIES: never[] = [];
 
-/** "4 × 6 · 80 kg · rest 120 s": the first set's target, the weight and (for sets & reps) the rest, as plain text. */
-function setDetail(exercise: DraftExercise, standard: boolean, rest: (seconds: string) => string): string {
-  const first = exercise.sets[0];
-  if (!first) {
-    return '';
-  }
-  const target = MEASURE_TARGET[exercise.movementType];
-  const lead =
-    target === 'durationSeconds'
-      ? first.durationSeconds && `${first.durationSeconds} s`
-      : target === 'distanceMeters'
-        ? first.distanceMeters && `${first.distanceMeters} m`
-        : first.reps && (first.repsMax ? `${first.reps}–${first.repsMax}` : first.reps);
-  return [
-    lead ? (standard ? `${exercise.sets.length} × ${lead}` : lead) : '',
-    first.weightKg ? `${first.weightKg} kg` : '',
-    standard && first.restSeconds ? rest(first.restSeconds) : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
-
 interface RowProps {
   block: SessionBlock;
   index: number;
   readOnly: boolean;
+  /** Each library exercise's body parts, by exercise id. */
+  muscles: ReadonlyMap<string, MuscleSet>;
+  /** Whether the block's rows are open for editing in place. */
+  editing: boolean;
   onEdit: () => void;
   onRemove: () => void;
+  /** Applies an edit to the block's rows; one coalesce key makes a run of typing one undo step. */
+  editRows: (update: (view: WorkoutDraft) => WorkoutDraft, coalesceKey?: string) => void;
+  /** Opens the block in the Day view, for what the popup does not edit (values per set). */
+  onOpenDay: () => void;
+}
+
+const ICON_BUTTON =
+  'flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50';
+const NUMBER_INPUT = 'h-8 w-14 px-1 text-center text-copy tabular-nums';
+
+interface EditRowProps {
+  exercise: DraftExercise;
+  view: WorkoutDraft;
+  coalescePrefix: string;
+  editRows: RowProps['editRows'];
+  onOpenDay: () => void;
+}
+
+/** One exercise of a block in edit mode: sets, target and weight as one value each for all its sets, and remove. */
+function EditRow({ exercise, view, coalescePrefix, editRows, onOpenDay }: EditRowProps) {
+  const { t } = useTranslation();
+  const name = exercise.exerciseName;
+  const target = MEASURE_TARGET[exercise.movementType];
+  // Tabata rows plan no target; the rest edit their first set's numbers, written to every set.
+  const hasTarget = view.format !== WorkoutFormat.Tabata;
+  const multi = plansSets(view);
+  const first = exercise.sets[0];
+  const agree = setsAgree(exercise, [target, 'weightKg']);
+  const unit = t(`trainingTemplates.editor.popover.edit.unit.${target}`);
+
+  function setField(field: SharedField, value: string) {
+    editRows((current) => setOnAllSets(current, exercise.key, field, value), `${coalescePrefix}:${exercise.key}:${field}`);
+  }
+
+  return (
+    <li data-testid="popover-edit-exercise" className="col-span-full flex flex-col gap-1 border-t border-line py-2 first:border-t-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <ExerciseThumb />
+        <span className="min-w-0 flex-1 font-semibold text-ink">{name}</span>
+        {hasTarget && (
+          <div className="flex items-center gap-1.5 text-copy text-muted-foreground">
+            {multi && (
+              <>
+                <select
+                  aria-label={t('trainingTemplates.editor.popover.edit.sets', { name })}
+                  value={exercise.sets.length}
+                  onChange={(event) => editRows((current) => setSetCount(current, exercise.key, Number(event.target.value)))}
+                  className="h-8 cursor-pointer rounded-md border border-input bg-transparent px-1 text-copy text-ink tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {Array.from({ length: Math.max(MAX_POPUP_SETS, exercise.sets.length) }, (_, index) => index + 1).map((count) => (
+                    <option key={count} value={count}>
+                      {count}
+                    </option>
+                  ))}
+                </select>
+                <span aria-hidden="true">×</span>
+              </>
+            )}
+            <Input
+              inputMode="numeric"
+              aria-label={t(`trainingTemplates.editor.popover.edit.${target}`, { name })}
+              value={first?.[target] ?? ''}
+              onChange={(event) => setField(target, event.target.value)}
+              className={NUMBER_INPUT}
+            />
+            <span>{unit}</span>
+            <Input
+              inputMode="decimal"
+              aria-label={t('trainingTemplates.editor.popover.edit.weightKg', { name })}
+              value={first?.weightKg ?? ''}
+              onChange={(event) => setField('weightKg', event.target.value)}
+              className={cn(NUMBER_INPUT, 'ml-1.5')}
+            />
+            <span>{t('trainingTemplates.editor.popover.edit.unit.weightKg')}</span>
+          </div>
+        )}
+        <button
+          type="button"
+          aria-label={t('trainingTemplates.editor.popover.edit.remove', { name })}
+          title={t('trainingTemplates.editor.popover.edit.remove', { name })}
+          onClick={() => editRows((current) => removeExercise(current, exercise.key))}
+          className={ICON_BUTTON}
+        >
+          <Trash2 className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      {hasTarget && !agree && (
+        <p className="text-meta text-muted-foreground">
+          {t('trainingTemplates.editor.popover.edit.differs')}{' '}
+          <button type="button" onClick={onOpenDay} className="cursor-pointer font-semibold text-ink underline-offset-2 hover:underline">
+            {t('trainingTemplates.editor.popover.edit.perSet')}
+          </button>
+        </p>
+      )}
+    </li>
+  );
 }
 
 interface SortableState {
@@ -71,10 +169,21 @@ interface SortableState {
   isDropTarget: boolean;
 }
 
-function BlockRowBody({ block, index, readOnly, onEdit, onRemove, sortable }: RowProps & { sortable: SortableState | null }) {
+function BlockRowBody({
+  block,
+  index,
+  readOnly,
+  muscles,
+  editing,
+  onEdit,
+  onRemove,
+  editRows,
+  onOpenDay,
+  sortable,
+}: RowProps & { sortable: SortableState | null }) {
   const { t } = useTranslation();
   const letter = blockLetter(index);
-  const standard = block.format === WorkoutFormat.Standard;
+  const color = FORMAT_COLORS[block.format];
   const kind =
     block.kind === 'exercise'
       ? t('sessionsPage.editor.blocks.exercise')
@@ -88,66 +197,124 @@ function BlockRowBody({ block, index, readOnly, onEdit, onRemove, sortable }: Ro
       data-testid="popover-block"
       aria-label={t('sessionsPage.editor.blocks.label', { letter, name: block.name })}
       className={cn(
-        'flex items-start gap-3 border-t border-line py-3 first:border-t-0',
+        // Header on the first line; the exercise rows below span the full width, so "2 × 45 s" never breaks.
+        'grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-t border-line py-3 first:border-t-0',
         sortable?.isDragging && 'opacity-50',
         sortable?.isDropTarget && !sortable.isDragging && 'border-t-2 border-t-ink',
       )}
     >
-      {!readOnly && (
-        <button
-          ref={sortable?.handleRef}
-          type="button"
-          aria-label={t('sessionsPage.editor.blocks.reorder', { letter })}
-          className="mt-2 flex size-5 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
-        >
-          <GripVertical className="size-4" aria-hidden="true" />
-        </button>
-      )}
-      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-copy font-bold text-ink">
-        {letter}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-display text-copy font-semibold text-ink">{block.name}</span>
-          <span className="text-body text-muted-foreground">{kind}</span>
-        </div>
-        <ul className="flex flex-col gap-0.5">
-          {block.exercises.map((exercise) => {
-            const detail = setDetail(exercise, standard, (seconds) => t('sessionsPage.editor.blocks.rest', { seconds }));
-            return (
-              <li key={exercise.key} data-testid="popover-exercise" className="text-copy text-ink">
-                {[exercise.exerciseName, detail].filter(Boolean).join(' · ')}
-              </li>
-            );
-          })}
-        </ul>
+      <div className="flex items-start gap-3">
+        {!readOnly && (
+          <button
+            ref={sortable?.handleRef}
+            type="button"
+            aria-label={t('sessionsPage.editor.blocks.reorder', { letter })}
+            className="mt-2 flex size-5 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
+          >
+            <GripVertical className="size-4" aria-hidden="true" />
+          </button>
+        )}
+        <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-copy font-bold text-ink">
+          {letter}
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 pt-1.5">
+        <span className="font-display text-copy font-semibold text-ink">{block.name}</span>
+        <span className="text-body text-muted-foreground">{kind}</span>
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
         <WorkoutFormatChip workout={{ format: block.format, formatConfig: block.formatConfig }} />
         <span className="text-copy whitespace-nowrap text-muted-foreground">{t('sessionsPage.editor.header.approx', { count: blockMinutes(block) })}</span>
         {!readOnly && (
           <>
-            <button
-              type="button"
-              aria-label={t('sessionsPage.editor.blocks.edit', { letter })}
-              title={t('sessionsPage.editor.blocks.edit', { letter })}
-              onClick={onEdit}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <Pencil className="size-4" aria-hidden="true" />
-            </button>
+            {editing ? (
+              <button
+                type="button"
+                aria-label={t('trainingTemplates.editor.popover.edit.doneLabel', { letter })}
+                onClick={onEdit}
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md bg-ink px-2.5 text-copy font-semibold text-primary-foreground outline-none hover:bg-ink/90 focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <Check className="size-4" aria-hidden="true" />
+                {t('trainingTemplates.editor.popover.edit.done')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                aria-label={t('sessionsPage.editor.blocks.edit', { letter })}
+                title={t('sessionsPage.editor.blocks.edit', { letter })}
+                onClick={onEdit}
+                className={ICON_BUTTON}
+              >
+                <Pencil className="size-4" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               aria-label={t('sessionsPage.editor.blocks.remove', { letter })}
               title={t('sessionsPage.editor.blocks.remove', { letter })}
               onClick={onRemove}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+              className={ICON_BUTTON}
             >
               <Trash2 className="size-4" aria-hidden="true" />
             </button>
           </>
         )}
       </div>
+      {/* The Day view's rows across the block's full width: figure, tile, name, body parts, weight and rest. One grid,
+          so the figure column fits the block's widest figure. Notes stay in the Day view, where they are edited. */}
+      {editing && (
+        <div className="col-span-full flex flex-col gap-2 pl-8">
+          <ul aria-label={t('trainingTemplates.editor.popover.edit.rows', { letter })} className="flex flex-col">
+            {block.exercises.map((exercise) => (
+              <EditRow
+                key={exercise.key}
+                exercise={exercise}
+                view={blockView(block)}
+                coalescePrefix={block.key}
+                editRows={editRows}
+                onOpenDay={onOpenDay}
+              />
+            ))}
+          </ul>
+          {/* Every library exercise dropped on the popup, or added with +, joins this block while it is edited. */}
+          <p className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-line px-3 py-2 text-center text-body text-muted-foreground">
+            <Plus className="size-4 shrink-0" aria-hidden="true" />
+            {t('trainingTemplates.editor.popover.edit.drop')}
+          </p>
+        </div>
+      )}
+      <ul
+        className={cn(
+          'col-span-full grid grid-cols-[max-content_auto_minmax(0,1fr)_auto_auto] gap-x-3',
+          editing && 'hidden',
+          // Rows start under the block letter, past the drag handle (size-5 plus gap-3), as in the Day view.
+          !readOnly && 'pl-8',
+        )}
+      >
+        {block.exercises.map((exercise) => {
+          const { lead, weight, rest } = rowFigures(exercise, block.format, t);
+          const rowMuscles = exercise.exerciseExternalId ? muscles.get(exercise.exerciseExternalId) : undefined;
+          return (
+            <li
+              key={exercise.key}
+              data-testid="popover-exercise"
+              className="col-span-full grid grid-cols-subgrid items-center border-t border-line py-2 text-copy first:border-t-0"
+            >
+              {/* The weight on a small line under the figure, so it stays in the figure column, never past the chips. */}
+              <span className="flex flex-col whitespace-nowrap tabular-nums">
+                <span className="font-bold" style={{ color }}>
+                  {lead}
+                </span>
+                {weight && <span className="text-meta text-muted-foreground">{weight}</span>}
+              </span>
+              <ExerciseThumb />
+              <span className="min-w-0 font-semibold text-ink">{exercise.exerciseName}</span>
+              {rowMuscles && <RowMuscles muscles={rowMuscles} className="col-start-4 max-w-56 justify-end" />}
+              {rest && <span className="col-start-5 text-right whitespace-nowrap text-muted-foreground">{rest}</span>}
+            </li>
+          );
+        })}
+      </ul>
     </li>
   );
 }
@@ -183,14 +350,21 @@ interface Props {
 export default function TemplateSessionPopover({ session, weekNumber, dayOfWeek, state, readOnly, registry, onClose }: Props) {
   const { t } = useTranslation();
   const sessionId = session.sessionId ?? '';
-  const { draft, editDraft, setNote } = useSessionBlocks({ session, edit: state.edit, readOnly, registry });
+  // The block whose rows are open for editing; library exercises join it meanwhile.
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const { draft, editDraft, setNote } = useSessionBlocks({
+    session,
+    edit: state.edit,
+    readOnly,
+    registry,
+    exerciseTarget: () => editingKey,
+  });
   const actions = useTemplateSessionActions(state, session);
   const [chosen, setChosen] = useState<number[]>([]);
   const { ref: dropRef, isDropTarget } = useDroppable({ id: SESSION_POPOVER_DROP_ID, accept: SESSION_POPOVER_ACCEPTS, disabled: readOnly });
-  const bodyParts = useSessionBodyParts(draft, NO_COPIES);
+  const muscles = useExerciseMuscles(draft, NO_COPIES);
   const summary = useMemo(() => summarizeSession(draft), [draft]);
   const minutes = estimateMinutes(draft.blocks);
-  const muscles = [...bodyParts.main.map((muscle) => ({ muscle, main: true })), ...bodyParts.also.map((muscle) => ({ muscle, main: false }))];
   const shortDay = t(`trainingTemplates.editor.days.${dayOfWeek}`);
   const longDay = t(`trainingTemplates.editor.sessionView.dayLong.${dayOfWeek}`);
   const weekNumbers = state.doc.weeks.map((week) => week.weekNumber ?? 0);
@@ -203,11 +377,20 @@ export default function TemplateSessionPopover({ session, weekNumber, dayOfWeek,
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-body text-muted-foreground">{t('trainingTemplates.editor.sessionView.dayWeek', { day: shortDay, week: weekNumber })}</span>
-          <h2 className="font-display text-panel-title font-semibold text-ink">
-            {t('trainingTemplates.editor.popover.title', { name: session.name ?? '', minutes })}
-          </h2>
+          {!readOnly ? (
+            <TemplateSessionNameField
+              className="mt-2.5 mb-1"
+              name={session.name ?? ''}
+              isNew={state.namingSessionId === sessionId}
+              onChange={(name) => state.renameSession(sessionId, name)}
+            />
+          ) : (
+            <h2 className="font-display text-panel-title font-semibold text-ink">
+              {t('trainingTemplates.editor.popover.title', { name: session.name ?? '', minutes })}
+            </h2>
+          )}
         </div>
         <button
           type="button"
@@ -227,8 +410,14 @@ export default function TemplateSessionPopover({ session, weekNumber, dayOfWeek,
               block={block}
               index={index}
               readOnly={readOnly}
-              onEdit={() => state.openDayOf(sessionId, index)}
+              muscles={muscles}
+              editing={!readOnly && editingKey === block.key}
+              onEdit={() => setEditingKey((current) => (current === block.key ? null : block.key))}
               onRemove={() => editDraft((current) => ({ ...current, blocks: current.blocks.filter((candidate) => candidate.key !== block.key) }))}
+              editRows={(update, coalesceKey) =>
+                editDraft((current) => editBlockRows(current, block.key, update), coalesceKey === undefined ? undefined : `rows:${coalesceKey}`)
+              }
+              onOpenDay={() => state.openDayOf(sessionId, index)}
             />
           ))}
         </ol>
@@ -248,23 +437,19 @@ export default function TemplateSessionPopover({ session, weekNumber, dayOfWeek,
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-copy text-ink">
-        <span className="inline-flex items-center gap-1.5 font-semibold">
-          <span className="size-1.5 rounded-full bg-training" aria-hidden="true" />
-          {t('trainingTemplates.editor.program.minutes', { count: minutes })}
+      {/* Like the Day total card: time as the main figure, then the counts. Body parts are on each exercise row. */}
+      <section
+        data-testid="popover-summary"
+        aria-label={t('trainingTemplates.editor.popover.summary')}
+        className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-xl border border-line px-4 py-2.5 text-body"
+      >
+        <TemplateTimeFigure total={minutes} />
+        <span className="text-muted-foreground">
+          {t('trainingTemplates.editor.popover.blockCount', { count: summary.blocks })}
+          {' · '}
+          {t('trainingTemplates.editor.popover.exerciseCount', { count: summary.exercises })}
         </span>
-        <span>{t('trainingTemplates.editor.popover.blockCount', { count: summary.blocks })}</span>
-        <span>{t('trainingTemplates.editor.popover.exerciseCount', { count: summary.exercises })}</span>
-        {muscles.length > 0 && (
-          <ul className="ml-auto flex flex-wrap justify-end gap-1.5" aria-label={t('sessionsPage.editor.summary.bodyParts')}>
-            {muscles.map(({ muscle, main }) => (
-              <li key={`${main ? 'main' : 'also'}-${muscle}`}>
-                <MuscleChip muscle={muscle} main={main} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      </section>
 
       {(!readOnly || (session.notes ?? '') !== '') && (
         <div className="flex flex-col gap-1.5">
@@ -324,7 +509,8 @@ export default function TemplateSessionPopover({ session, weekNumber, dayOfWeek,
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-copy font-semibold">
-        {!readOnly ? (
+        {/* A session taken from the library is already there: nothing to save. */}
+        {!readOnly && !session.sourceSessionTemplateId ? (
           <button
             type="button"
             disabled={actions.saving}

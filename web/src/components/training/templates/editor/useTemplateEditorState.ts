@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import type { TrainingSession, TrainingTemplateWeek, TrainingWorkout } from '@/api/generated';
+import type { TrainingSession, TrainingWorkout } from '@/api/generated';
 import {
   addSession as addSessionOp,
   addWeek as addWeekOp,
   addWorkoutToSession as addWorkoutOp,
-  applyTemplateByDay as applyTemplateByDayOp,
-  applyTemplateWeeks as applyTemplateWeeksOp,
   clearWeek as clearWeekOp,
   copyDay as copyDayOp,
   copyLastWeek as copyLastWeekOp,
@@ -22,14 +20,15 @@ import {
   initialState,
   locateSession,
   moveSession as moveSessionOp,
+  removeSession as removeSessionOp,
   reorderSession as reorderSessionOp,
   newDraftSessionId,
-  type ApplyMode,
   type CapReason,
   type OpResult,
   type SessionDraftTarget,
   type TemplateDoc,
 } from '@/components/training/templates/editor/templateEditorModel';
+import { replaceSession } from '@/components/training/templates/editor/templateSessionAdapter';
 
 export type EditorView = 'program' | 'day';
 
@@ -81,6 +80,12 @@ export interface TemplateEditorState {
   startCustomSession: (weekNumber: number, dayOfWeek: number) => void;
   /** Puts the draft's session into `weeks` with its first block. Returns false when a cap refuses it. */
   commitDraft: (session: TrainingSession) => boolean;
+  /** A session a drop just created without a name: its popover or panel asks for one. Null when none. */
+  namingSessionId: string | null;
+  /** Adds a dropped session with an empty name and opens it so the coach names it. */
+  addUnnamedSession: (weekNumber: number, dayOfWeek: number, session: TrainingSession, at?: number) => boolean;
+  /** Sets a session's name; typing into the field coalesces into one undo step. */
+  renameSession: (sessionId: string, name: string) => void;
   /** Puts a session at the place of another session of the same day. */
   reorderSession: (sessionId: string, beforeSessionId: string) => void;
 
@@ -106,10 +111,6 @@ export interface TemplateEditorState {
   copyDay: (fromDay: number, toDay: number, mode: CopyMode) => number[];
   /** Copies a week onto another. */
   copyWeek: (fromWeekNumber: number, toWeekNumber: number, mode: CopyMode) => boolean;
-  /** Copies a template's weeks from a week on, against the latest document. */
-  applyTemplateWeeks: (weekNumber: number, source: readonly TrainingTemplateWeek[]) => boolean;
-  /** Lays a template's sessions over this one day by day, against the latest document, as one undo step. */
-  applyTemplateByDay: (source: readonly TrainingTemplateWeek[], mode: ApplyMode) => boolean;
   /** The latest document, also while a fetch started before an edit is still pending. */
   getDoc: () => TemplateDoc;
   /** The day library "+" adds to, or null. Editor-local: not in undo. Cleared when its week goes away. */
@@ -144,6 +145,8 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
   const [shownDay, setShownDay] = useState<SelectedDay>(() => firstShownDay(initial));
   const [pendingEdit, setPendingEdit] = useState<TemplateEditorState['pendingEdit']>(null);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  // The unnamed session and the document before its drop, to go back to when it is left without a name.
+  const [naming, setNaming] = useState<{ sessionId: string; before: TemplateDoc } | null>(null);
   const dirty = useMemo(() => docSignature(state.doc) !== state.baselineSignature, [state.doc, state.baselineSignature]);
 
   // Library drops resolve after a fetch: the latest document is read here, not from the render that started the drop.
@@ -168,7 +171,7 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
   }, []);
   const markSaved = useCallback<TemplateEditorState['markSaved']>((saved, sent) => dispatch({ type: 'saved', baseline: saved, sent }), []);
 
-  const apply = useCallback((run: (doc: TemplateDoc) => OpResult): boolean => {
+  const apply = useCallback((run: (doc: TemplateDoc) => OpResult, coalesceKey: string | null = null): boolean => {
     const result = run(docRef.current);
     if (!result.ok) {
       refusedRef.current?.(result.reason);
@@ -178,7 +181,7 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
       return false;
     }
     docRef.current = result.doc;
-    dispatch({ type: 'edit', update: () => result.doc, coalesceKey: null });
+    dispatch({ type: 'edit', update: () => result.doc, coalesceKey });
     return true;
   }, []);
 
@@ -233,14 +236,6 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     [apply],
   );
   const copyWeek = useCallback<TemplateEditorState['copyWeek']>((from, to, mode) => apply((doc) => copyWeekOp(doc, from, to, mode)), [apply]);
-  const applyTemplateWeeks = useCallback<TemplateEditorState['applyTemplateWeeks']>(
-    (weekNumber, source) => apply((doc) => applyTemplateWeeksOp(doc, weekNumber, source)),
-    [apply],
-  );
-  const applyTemplateByDay = useCallback<TemplateEditorState['applyTemplateByDay']>(
-    (source, mode) => apply((doc) => applyTemplateByDayOp(doc, source, mode)),
-    [apply],
-  );
   const getDoc = useCallback(() => docRef.current, []);
   const toggleDay = useCallback((weekNumber: number, dayOfWeek: number) => {
     setPickedDay((current) => (current?.weekNumber === weekNumber && current.dayOfWeek === dayOfWeek ? null : { weekNumber, dayOfWeek }));
@@ -253,8 +248,50 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     ? shownDay
     : { weekNumber: state.doc.weeks[0]?.weekNumber ?? 1, dayOfWeek: shownDay.dayOfWeek };
 
+  /** Leaves the unnamed session: one still without a name goes away, with everything done to it since the drop. */
+  const finishNaming = useCallback(() => {
+    if (!naming) {
+      return;
+    }
+    setNaming(null);
+    const found = locateSession(docRef.current, naming.sessionId);
+    if (found && (found.session.name ?? '').trim() === '') {
+      dispatch({ type: 'rollback', to: naming.before, fallback: (doc) => removeSessionOp(doc, naming.sessionId) });
+    }
+  }, [naming]);
+  const addUnnamedSession = useCallback<TemplateEditorState['addUnnamedSession']>(
+    (weekNumber, dayOfWeek, session, at) => {
+      finishNaming();
+      const before = docRef.current;
+      const sessionId = session.sessionId ?? '';
+      // Shares its key with the name typing below, so one Undo takes back the drop and its name together.
+      const placed = apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, { ...session, name: '' }, at), `session-name:${sessionId}`);
+      if (placed) {
+        setNaming({ sessionId, before });
+        if (view === 'program') {
+          setSelectedSessionId(sessionId);
+        } else {
+          setActiveSessionId(sessionId);
+        }
+      }
+      return placed;
+    },
+    [apply, finishNaming, view],
+  );
+  const renameSession = useCallback<TemplateEditorState['renameSession']>(
+    (sessionId, name) => {
+      const found = locateSession(docRef.current, sessionId);
+      if (!found) {
+        return;
+      }
+      edit((doc) => replaceSession(doc, sessionId, { ...found.session, name }), `session-name:${sessionId}`);
+    },
+    [edit],
+  );
+
   const setView = useCallback(
     (next: EditorView) => {
+      finishNaming();
       setViewState(next);
       setSelectedSessionId(null);
       setDraft(null);
@@ -263,17 +300,27 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
         setShownDay(pickedDay);
       }
     },
-    [pickedDay],
+    [pickedDay, finishNaming],
   );
   const goToDay = useCallback((weekNumber: number, dayOfWeek: number) => {
+    finishNaming();
     setShownDay({ weekNumber, dayOfWeek });
     setDraft(null);
     setActiveSessionId(null);
-  }, []);
-  const openSession = useCallback((sessionId: string) => {
-    setSelectedSessionId((current) => (current === sessionId ? null : sessionId));
-  }, []);
-  const closeSession = useCallback(() => setSelectedSessionId(null), []);
+  }, [finishNaming]);
+  const openSession = useCallback(
+    (sessionId: string) => {
+      if (naming && naming.sessionId !== sessionId) {
+        finishNaming();
+      }
+      setSelectedSessionId((current) => (current === sessionId ? null : sessionId));
+    },
+    [naming, finishNaming],
+  );
+  const closeSession = useCallback(() => {
+    finishNaming();
+    setSelectedSessionId(null);
+  }, [finishNaming]);
   const openDayOf = useCallback(
     (sessionId: string, editBlock?: number) => {
       const found = locateSession(docRef.current, sessionId);
@@ -343,6 +390,9 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     draft,
     startCustomSession,
     commitDraft,
+    namingSessionId: naming?.sessionId ?? null,
+    addUnnamedSession,
+    renameSession,
     reorderSession,
     addSession,
     moveSession,
@@ -358,8 +408,6 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     moveDay,
     copyDay,
     copyWeek,
-    applyTemplateWeeks,
-    applyTemplateByDay,
     getDoc,
     selectedDay,
     toggleDay,

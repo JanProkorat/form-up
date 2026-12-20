@@ -3670,16 +3670,12 @@
         "sessions": "Tréninky",
         "workouts": "Workouty",
         "exercises": "Cviky",
-        "templates": "Šablony",
         "searchSessions": "Hledat tréninky…",
         "searchWorkouts": "Hledat workouty…",
-        "searchTemplates": "Hledat šablony…",
         "sessionsHint": "Přetáhněte na den, nebo vyberte den a stiskněte +. V jednom dni může být víc tréninků.",
         "workoutsHint": "Pusťte na den a vznikne nový trénink s tímto workoutem, nebo na trénink a přidá se jako další blok.",
         "exercisesHint": "Přetáhněte cvik na den a vznikne z něj nový trénink, nebo vyberte den a stiskněte +.",
-        "templatesHint": "Pusťte na týden a zkopírují se týdny z té šablony, nebo stiskněte + a tréninky se rozloží do této šablony týden po týdnu. Jde to vrátit zpět.",
         "emptySessions": "Žádné tréninky.",
-        "emptyTemplates": "Žádné další šablony.",
         "loadError": "Seznam se nepodařilo načíst.",
         "drag": "Přetáhnout {{name}} na den",
         "selectDayHint": "Nejdřív vyberte den v zobrazení Program.",
@@ -3689,9 +3685,38 @@
         "sessionBlocks_few": "{{count}} bloky",
         "sessionBlocks_many": "{{count}} bloku",
         "sessionBlocks_other": "{{count}} bloků",
-        "exerciseNotHere": "Cviky nejde přidat na den. Přidejte je do tréninku.",
-        "dragTemplate": "Přetáhněte {{name}} na týden",
-        "addTemplate": "Použít tréninky šablony {{name}} v této šabloně"
+        "exerciseNotHere": "Cviky nejde přidat na den. Přidejte je do tréninku."
+      },
+      "notes": {
+        "weekAdd": "Přidat poznámku k týdnu",
+        "weekEdit": "Upravit poznámku k týdnu",
+        "weekLabel": "Poznámka k týdnu {{number}}",
+        "weekPlaceholder": "Např. odlehčovací týden, váhy na 70 %",
+        "removeWeek": "Odebrat poznámku k týdnu {{number}}",
+        "remove": "Odebrat poznámku",
+        "done": "Hotovo",
+        "dayLabel": "Poznámka: {{day}}, týden {{week}}",
+        "dayAdd": "Přidat poznámku ke dni",
+        "dayPlaceholder": "Poznámka ke dni pro klienta",
+        "dayField": "Poznámka ke dni",
+        "dayAddButton": "Přidat poznámku",
+        "removeDay": "Odebrat poznámku ke dni",
+        "shownBelow": "Poznámka je zobrazená níže",
+        "weekday": {
+          "button": "{{day}}: poznámka ve všech týdnech",
+          "title": "{{day}} ve všech týdnech",
+          "hint": "Poznámka se vloží do tohoto dne v každém týdnu. Jednotlivé týdny pak můžete upravit zvlášť.",
+          "field": "{{day}}: poznámka pro všechny týdny",
+          "replaces_one": "Přepíše jinou poznámku v {{count}} týdnu.",
+          "replaces_few": "Přepíše jinou poznámku ve {{count}} týdnech.",
+          "replaces_many": "Přepíše jinou poznámku v {{count}} týdne.",
+          "replaces_other": "Přepíše jinou poznámku v {{count}} týdnech.",
+          "removeAll_one": "Odebrat z {{count}} týdne",
+          "removeAll_few": "Odebrat ze {{count}} týdnů",
+          "removeAll_many": "Odebrat z {{count}} týdne",
+          "removeAll_other": "Odebrat z {{count}} týdnů",
+          "apply": "Vložit do všech týdnů"
+        }
       },
       "weekOps": {
         "addEyebrow": "Přidat týden {{number}}",
@@ -3715,8 +3740,7 @@
         "deleteBody_other": "Odstraní se {{count}} tréninků. Jde to vrátit zpět.",
         "deleteConfirm": "Smazat týden",
         "cancel": "Zrušit",
-        "drag": "Týden {{number}}: přetažením na jiný týden ho zkopírujete, mezi týdny ho přesunete",
-        "gridHint": "Pusťte šablonu na řádek týdne a vyplní se odtud · nebo stiskněte + u dne"
+        "drag": "Týden {{number}}: přetažením na jiný týden ho zkopírujete, mezi týdny ho přesunete"
       },
       "copyDrop": {
         "columnDrag": "Sloupec {{day}}: přetažením na jiný sloupec ho zkopírujete ve všech týdnech, mezi sloupce ho přesunete",
@@ -3740,8 +3764,8 @@
         "sessions_many": "{{count}} tréninku",
         "sessions_other": "{{count}} tréninků",
         "minutes": "{{count, number}} min",
-        "load": "{{count, number}}′",
-        "loadHeader": "Zátěž",
+        "duration": { "minutes": "{{minutes}} min", "hours": "{{hours}} h", "hoursMinutes": "{{hours}} h {{minutes}} min", "hourUnit": "h", "minuteUnit": "min" },
+        "change": { "first": "Výchozí týden", "upShort": "+{{minutes}}", "downShort": "−{{minutes}}", "sameShort": "Beze změny", "same": "Stejně jako týden {{week}}", "up": "+{{minutes}} proti týdnu {{week}}", "down": "−{{minutes}} proti týdnu {{week}}" },
         "rest": "Volno",
         "addSession": "Přidat trénink do týdne {{week}}, {{day}}",
         "addSessionHint": "Přidat trénink",
@@ -3756,6 +3780,7 @@
         "close": "Zavřít",
         "blocks": "Bloky",
         "drop": "Přetáhněte sem další workouty nebo cviky, nebo stiskněte + v knihovně",
+        "summary": "Souhrn tréninku",
         "blockCount_one": "{{count}} blok",
         "blockCount_few": "{{count}} bloky",
         "blockCount_many": "{{count}} bloku",
@@ -3767,11 +3792,33 @@
         "note": "Poznámka pro klienta",
         "copyTo": "Zkopírovat tento trénink na {{day}} týdne",
         "copy": "Kopírovat",
-        "openDay": "Otevřít {{day}} v zobrazení Den"
+        "openDay": "Otevřít {{day}} v zobrazení Den",
+        "edit": {
+          "done": "Hotovo",
+          "doneLabel": "Dokončit úpravy bloku {{letter}}",
+          "rows": "Cviky bloku {{letter}}",
+          "sets": "Počet sérií – {{name}}",
+          "reps": "Opakování – {{name}}",
+          "durationSeconds": "Sekundy – {{name}}",
+          "distanceMeters": "Metry – {{name}}",
+          "weightKg": "Váha v kg – {{name}}",
+          "unit": {
+            "reps": "opak.",
+            "durationSeconds": "s",
+            "distanceMeters": "m",
+            "weightKg": "kg"
+          },
+          "remove": "Odebrat {{name}}",
+          "differs": "Série se liší; zadané číslo platí pro všechny.",
+          "perSet": "Upravit po sériích",
+          "drop": "Přetáhněte sem cvik z knihovny nebo stiskněte + u cviku"
+        }
       },
       "dayView": {
         "weekdays": "Dny v týdnu",
         "dayTotal": "Celkem za den",
+        "mainParts": "Hlavně",
+        "alsoParts": "Také",
         "sessionCount_one": "{{count}} trénink",
         "sessionCount_few": "{{count}} tréninky",
         "sessionCount_many": "{{count}} tréninku",
@@ -3792,13 +3839,16 @@
           "7": "Neděle"
         },
         "restDay": "Den volna",
-        "addSession": "Přidat trénink",
         "newSession": "Nový trénink",
         "dayWeek": "{{day}} · týden {{week}}",
         "name": "Název tréninku",
         "namePlaceholder": "např. Páteční kondice",
         "nameRequired": "Zadejte název tréninku.",
         "nameFirst": "Nejdřív pojmenujte trénink, pak přidejte jeho první blok.",
+        "nameOrRemove": "Bez názvu se trénink po zavření odebere.",
+        "nameConfirm": "Potvrďte tlačítkem nebo Enterem.",
+        "saveName": "Uložit název",
+        "rename": "Přejmenovat trénink {{name}}",
         "emptyTitle": "Přetáhněte sem tréninky nebo cviky",
         "emptyBody": "Každý se stane blokem (A, B, C) v pořadí, v jakém je klient cvičí. Nebo stiskněte + u karty v knihovně. Uložený trénink přetažený sem nahradí tento prázdný.",
         "note": "Poznámka k tréninku",
@@ -3820,15 +3870,6 @@
           "done": "Trénink „{{name}}“ je uložen do vašich tréninků.",
           "failed": "Trénink se nepodařilo uložit do knihovny."
         }
-      },
-      "apply": {
-        "title": "Použít {{name}}",
-        "description": "Tato šablona už tréninky obsahuje. Tréninky druhé šablony se po týdnech a dnech mohou přidat k vašim, nebo je nahradit.",
-        "append": "Přidat",
-        "appendHint": "Přidají se za tréninky, které už ve stejném dni jsou.",
-        "override": "Přepsat",
-        "overrideHint": "Nahradí tréninky ve všech dnech, které druhá šablona vyplňuje. Ostatní dny zůstanou.",
-        "cancel": "Zrušit"
       },
       "refused": {
         "weeks": "Šablona může mít nejvýše 52 týdnů.",
@@ -3852,7 +3893,8 @@
         "sessionEmpty": "„{{name}}“ v týdnu {{week}} zatím nemá workout ani cvik.",
         "sessionWorkouts": "„{{name}}“ v týdnu {{week}} má víc než {{max}} workoutů.",
         "workoutExercises": "Workout v tréninku „{{name}}“ (týden {{week}}) má víc než {{max}} cviků.",
-        "sessionOrder": "„{{name}}“ v týdnu {{week}} má dva bloky na stejném místě."
+        "sessionOrder": "„{{name}}“ v týdnu {{week}} má dva bloky na stejném místě.",
+        "noteLength": "Poznámka v týdnu {{week}} je delší než {{max}} znaků."
       }
     },
     "filters": {
@@ -5302,10 +5344,7 @@
         "changed": "Upraveno pro tento trénink",
         "drop": "Sem přetáhněte workout nebo cvik",
         "rest": "pauza {{seconds}} s",
-        "sets_one": "{{count}} série",
-        "sets_few": "{{count}} série",
-        "sets_many": "{{count}} série",
-        "sets_other": "{{count}} sérií",
+        "prescription": "{{sets}} × {{target}}",
         "score": "Skóre: {{score}}"
       },
       "empty": {

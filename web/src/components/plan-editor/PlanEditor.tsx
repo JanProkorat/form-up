@@ -1800,7 +1800,6 @@ export default function PlanEditor({
                 }
               : undefined
           }
-          hideTabCounts={libraryExtraTab !== undefined}
           extraTabFirst={libraryExtraTab !== undefined && !doc.weeks.some(weekHasItems)}
         />
       ),

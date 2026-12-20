@@ -4,6 +4,7 @@ import { useDroppable } from '@dnd-kit/react';
 import { Plus, StickyNote } from 'lucide-react';
 import type { TrainingSession } from '@/api/generated';
 import SessionBlocks from '@/components/training/sessions/editor/SessionBlocks';
+import { useExerciseMuscles } from '@/components/training/sessions/editor/useSessionBodyParts';
 import type { SessionBlock } from '@/components/training/sessions/editor/sessionEditorModel';
 import {
   SESSION_EMPTY_ACCEPTS,
@@ -34,6 +35,7 @@ import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toast';
 
 const NO_INVALID: ReadonlySet<string> = new Set<string>();
+const NO_COPIES: never[] = [];
 const MAX_NOTE_LENGTH = 1000;
 
 interface OpenProps {
@@ -51,6 +53,7 @@ interface OpenProps {
 export function OpenSessionBody({ session, edit, readOnly, registry, onBrowse, autoEditIndex, onAutoEditDone }: OpenProps) {
   const { t } = useTranslation();
   const { draft, editDraft, setNote } = useSessionBlocks({ session, edit, readOnly, registry });
+  const muscles = useExerciseMuscles(draft, NO_COPIES);
   // The popover's edit icon opens its block in edit mode once, on mount.
   const [editingKey, setEditingKey] = useState<string | null>(() => (autoEditIndex === undefined ? null : (draft.blocks[autoEditIndex]?.key ?? null)));
   useEffect(() => {
@@ -70,9 +73,12 @@ export function OpenSessionBody({ session, edit, readOnly, registry, onBrowse, a
         onEditingChange={setEditingKey}
         edit={editDraft}
         onBrowse={onBrowse}
+        muscles={muscles}
       />
       {(!readOnly || (session.notes ?? '') !== '') && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-line bg-card px-3.5 py-2.5">
+        <div
+          // relative: the sr-only label is absolute; without a positioned box here it is placed against the page and stretches it.
+          className="relative flex items-start gap-2.5 rounded-xl border border-line bg-card px-3.5 py-2.5">
           <StickyNote className="mt-1.5 size-4 shrink-0 text-training" aria-hidden="true" />
           <Label htmlFor={noteId} className="sr-only">
             {t('trainingTemplates.editor.sessionView.note')}

@@ -6,11 +6,10 @@ import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { serveWorkoutDetail } from '@/test/msw/workouts';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
-import { OWN_NO_GOAL } from '@/test/trainingTemplates';
-import { TEMPLATE_ID, serveTemplateEditorApi, session, templateDetail } from '@/test/trainingTemplateEditor';
+import { TEMPLATE_ID, serveTemplateEditorApi, templateDetail } from '@/test/trainingTemplateEditor';
 import { useToastStore } from '@/stores/toast';
 
-/** The library "+" buttons, end to end through the editor: the drag path shares the same apply steps. */
+/** The library "+" buttons, end to end through the editor. */
 function renderEditor() {
   return renderWithProviders(
     [
@@ -23,139 +22,22 @@ function renderEditor() {
 
 type Editor = ReturnType<typeof renderEditor>;
 
-/** The other template fills Monday of its week 1 with one session. */
-function serveLibraryTemplate(editorDetail: ReturnType<typeof templateDetail>, respond?: () => Response) {
-  const source = templateDetail({
-    templateId: OWN_NO_GOAL.templateId,
-    name: OWN_NO_GOAL.name,
-    trainingDays: [1],
-    weeks: [{ weekNumber: 1, days: [{ dayOfWeek: 1, sessions: [session('src-1', 'Core circuit', 1)] }] }],
-  });
+/** The exercise detail a new session's popover reads for its muscles; `search` falls through to the list handler. */
+function serveExerciseDetail() {
   server.use(
-    http.get(apiUrl('/training/plan-templates/:templateId'), ({ params }) => {
-      if (params.templateId === OWN_NO_GOAL.templateId) {
-        return respond?.() ?? HttpResponse.json(source);
-      }
-      return HttpResponse.json(editorDetail);
-    }),
+    http.get(apiUrl('/exercises/:exerciseId'), ({ params }) =>
+      params.exerciseId === 'search'
+        ? undefined
+        : HttpResponse.json({ exerciseId: String(params.exerciseId), name: String(params.exerciseId), mainMuscles: [], alsoWorkedMuscles: [] }),
+    ),
   );
-}
-
-async function openTab(user: Editor['user'], name: string) {
-  await user.click(await screen.findByRole('tab', { name }));
-}
-
-async function clickApply(user: Editor['user']) {
-  await openTab(user, 'Templates');
-  await user.click(await screen.findByRole('button', { name: `Apply the sessions of ${OWN_NO_GOAL.name} to this template` }));
 }
 
 const monday = () => screen.getByTestId('day-1-1');
 
-function emptyTemplate() {
-  const detail = templateDetail();
-  detail.weeks = detail.weeks!.map((week) => ({ ...week, days: (week.days ?? []).map((day) => ({ ...day, sessions: [] })) }));
-  return detail;
+async function openTab(user: Editor['user'], name: string) {
+  await user.click(await screen.findByRole('tab', { name }));
 }
-
-describe('TemplateLibraryPanel Templates tab', () => {
-  beforeEach(() => {
-    useToastStore.setState({ toasts: [] });
-  });
-
-  it('"+" on a template with content asks first, and Cancel changes nothing', async () => {
-    serveTemplateEditorApi(templateDetail());
-    serveLibraryTemplate(templateDetail());
-    const { user } = renderEditor();
-
-    await clickApply(user);
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(within(monday()).queryByText('Core circuit')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
-  });
-
-  it('Append adds the sessions next to the existing ones, and one Undo reverts it', async () => {
-    serveTemplateEditorApi(templateDetail());
-    serveLibraryTemplate(templateDetail());
-    const { user } = renderEditor();
-
-    await clickApply(user);
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Append' }));
-
-    await waitFor(() => expect(within(monday()).getByText('Core circuit')).toBeInTheDocument());
-    expect(within(monday()).getByText('Full body C')).toBeInTheDocument();
-    expect(within(monday()).getByText('Mobility reset')).toBeInTheDocument();
-    expect(screen.queryByTestId('week-3')).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(within(monday()).queryByText('Core circuit')).not.toBeInTheDocument());
-    expect(screen.getByTestId('save-status')).toHaveTextContent('Saved');
-  });
-
-  it('Override replaces the sessions of the days the other template fills', async () => {
-    serveTemplateEditorApi(templateDetail());
-    serveLibraryTemplate(templateDetail());
-    const { user } = renderEditor();
-
-    await clickApply(user);
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Override' }));
-
-    await waitFor(() => expect(within(monday()).getByText('Core circuit')).toBeInTheDocument());
-    expect(within(monday()).queryByText('Full body C')).not.toBeInTheDocument();
-    // Friday is a day the other template leaves empty.
-    expect(within(screen.getByTestId('day-1-5')).getByText('Pull day')).toBeInTheDocument();
-  });
-
-  it('"+" applies straight away when this template has no sessions', async () => {
-    serveTemplateEditorApi(emptyTemplate());
-    serveLibraryTemplate(emptyTemplate());
-    const { user } = renderEditor();
-
-    await clickApply(user);
-
-    await waitFor(() => expect(within(monday()).getByText('Core circuit')).toBeInTheDocument());
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('refuses with a toast when Append would pass 14 sessions in a week', async () => {
-    const full = templateDetail();
-    full.weeks = [
-      {
-        weekNumber: 1,
-        days: Array.from({ length: 7 }, (_, index) => ({
-          dayOfWeek: index + 1,
-          sessions: index === 0 ? Array.from({ length: 14 }, (_unused, n) => session(`f-${n}`, `Filler ${n}`, n + 1)) : [],
-        })),
-      },
-    ];
-    serveTemplateEditorApi(full);
-    serveLibraryTemplate(full);
-    const { user } = renderEditor();
-
-    await clickApply(user);
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Append' }));
-
-    await waitFor(() => expect(useToastStore.getState().toasts).toHaveLength(1));
-    expect(useToastStore.getState().toasts[0]?.message).toBe('A week can have at most 14 sessions.');
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
-  });
-
-  it('a template that was deleted meanwhile (404) shows a toast and changes nothing', async () => {
-    serveTemplateEditorApi(templateDetail());
-    serveLibraryTemplate(templateDetail(), () => HttpResponse.json({ status: 404, title: 'Not found' }, { status: 404, headers: { 'Content-Type': 'application/problem+json' } }));
-    const { user } = renderEditor();
-
-    await clickApply(user);
-
-    await waitFor(() => expect(useToastStore.getState().toasts).toHaveLength(1));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByTestId('save-status')).toHaveTextContent('Saved');
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
-  });
-});
 
 describe('library "+" and the selected day', () => {
   beforeEach(() => {
@@ -213,20 +95,48 @@ describe('library "+" and the selected day', () => {
     expect(await screen.findByTestId('workout-info')).toBeInTheDocument();
   });
 
-  it('adds an exercise as a new session on the selected day, and Undo clears the selection', async () => {
+  it('adds an exercise as a new session that asks for its name, and one Undo takes back the session and its name', async () => {
     serveTemplateEditorApi(templateDetail());
+    serveExerciseDetail();
     const { user } = renderEditor();
 
     await openTab(user, 'Exercises');
     await user.click(await screen.findByRole('button', { name: 'Select week 1, Wed' }));
     await user.click(await screen.findByRole('button', { name: /^Add Barbell back squat/ }));
 
+    // The session opens with an empty, focused name: the exercise's name is not taken over.
+    const name = await within(await screen.findByTestId('session-popover')).findByRole('textbox', { name: 'Session name' });
+    expect(name).toHaveValue('');
+    expect(name).toHaveFocus();
+    await user.type(name, 'Leg day{Enter}');
+    // Confirmed, the name turns into the heading.
+    expect(within(screen.getByTestId('session-popover')).getByRole('heading', { name: 'Leg day' })).toBeInTheDocument();
+
     const wednesday = screen.getByTestId('day-1-3');
-    await waitFor(() => expect(within(wednesday).getByText('Barbell back squat')).toBeInTheDocument());
+    await waitFor(() => expect(within(wednesday).getByText('Leg day')).toBeInTheDocument());
 
     await user.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(within(wednesday).queryByText('Barbell back squat')).not.toBeInTheDocument());
+    await waitFor(() => expect(within(wednesday).queryByText('Leg day')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Select week 1, Wed' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('removes a new session closed without a name, and leaves nothing to undo', async () => {
+    serveTemplateEditorApi(templateDetail());
+    serveExerciseDetail();
+    const { user } = renderEditor();
+
+    await openTab(user, 'Exercises');
+    await user.click(await screen.findByRole('button', { name: 'Select week 1, Wed' }));
+    await user.click(await screen.findByRole('button', { name: /^Add Barbell back squat/ }));
+    const popover = await screen.findByTestId('session-popover');
+    expect(within(popover).getByText('Without a name, the session is removed when you close it.')).toBeInTheDocument();
+
+    await user.click(within(popover).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByTestId('session-popover')).not.toBeInTheDocument());
+    expect(within(screen.getByTestId('day-1-3')).queryByTestId('template-session-chip')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    expect(screen.getByTestId('save-status')).toHaveTextContent('Saved');
   });
 
   it('selecting a second day moves the selection, and clicking the selected day clears it', async () => {
