@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import type { MuscleGroup, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
+import { WeekdayNoteButton } from '@/components/training/templates/editor/TemplateNotes';
 import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers';
@@ -40,6 +41,19 @@ interface Props {
   onCloseSession?: () => void;
   /** Main muscles per exercise external id, for the session tiles. */
   bodyParts?: Record<string, MuscleGroup[]>;
+  /** Week and day note edits; without them notes are only shown. */
+  notes?: GridNotes;
+}
+
+/** How the grid edits notes. */
+export interface GridNotes {
+  onWeekNote: (weekNumber: number, note: string) => void;
+  onDayNote: (weekNumber: number, dayOfWeek: number, note: string) => void;
+  /** Puts a note on a weekday in every week. */
+  onWeekdayNote: (dayOfWeek: number, note: string) => void;
+  /** The week whose note strip the week menu just opened. */
+  editingWeek: number | null;
+  onWeekNoteDone: () => void;
 }
 
 interface HeaderProps {
@@ -47,13 +61,15 @@ interface HeaderProps {
   readOnly: boolean;
   /** A weekday header is held over this one. */
   hinted: boolean;
+  weeks: readonly TrainingTemplateWeek[];
+  onWeekdayNote?: (dayOfWeek: number, note: string) => void;
 }
 
 /**
  * A weekday header: drag it onto another weekday to copy it in every week, or between two weekdays to move it. The
  * editor tells which from the pointer, measured against `data-day-header`.
  */
-function DayColumnHeader({ dayOfWeek, readOnly, hinted }: HeaderProps) {
+function DayColumnHeader({ dayOfWeek, readOnly, hinted, weeks, onWeekdayNote }: HeaderProps) {
   const { t } = useTranslation();
   const name = t(`trainingTemplates.editor.days.${dayOfWeek}`);
   const { ref: dragRef, isDragging } = useDraggable({
@@ -76,21 +92,27 @@ function DayColumnHeader({ dayOfWeek, readOnly, hinted }: HeaderProps) {
       {readOnly ? (
         name
       ) : (
-        <span
-          ref={dragRef}
-          role="button"
-          tabIndex={0}
-          aria-label={t('trainingTemplates.editor.copyDrop.columnDrag', { day: name })}
-          className="block cursor-grab rounded-lg outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
-        >
-          {name}
+        // The note button sits beside the drag area, so pressing it never starts a weekday drag.
+        <span className="flex items-center justify-center gap-0.5">
+          <span
+            ref={dragRef}
+            role="button"
+            tabIndex={0}
+            aria-label={t('trainingTemplates.editor.copyDrop.columnDrag', { day: name })}
+            className="block cursor-grab rounded-lg px-1 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
+          >
+            {name}
+          </span>
+          {onWeekdayNote && (
+            <WeekdayNoteButton dayOfWeek={dayOfWeek} dayName={name} weeks={weeks} onApply={(note) => onWeekdayNote(dayOfWeek, note)} />
+          )}
         </span>
       )}
     </span>
   );
 }
 
-/** The Program view: a header of weekdays and Load, one row per week, and "+ Add week" at the bottom. */
+/** The Program view: a header of weekdays, one row per week, and "+ Add week" at the bottom. */
 export default function TemplateProgramGrid({
   weeks,
   trainingDays,
@@ -111,9 +133,9 @@ export default function TemplateProgramGrid({
   renderSessionPopover,
   onCloseSession,
   bodyParts,
+  notes,
 }: Props) {
   const { t } = useTranslation();
-  const maxLoad = weeks.reduce((highest, week) => Math.max(highest, weekLoad(week)), 0);
   // The line stays on the page once shown, so it fades out where it was and glides to the next gap.
   const [lastLine, setLastLine] = useState(moveLine);
   if (moveLine && moveLine !== lastLine) {
@@ -140,20 +162,24 @@ export default function TemplateProgramGrid({
       <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>
         <span />
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => (
-          <DayColumnHeader key={index} dayOfWeek={index + 1} readOnly={readOnly} hinted={columnHint === index + 1} />
+          <DayColumnHeader
+            key={index}
+            dayOfWeek={index + 1}
+            readOnly={readOnly}
+            hinted={columnHint === index + 1}
+            weeks={weeks}
+            onWeekdayNote={notes?.onWeekdayNote}
+          />
         ))}
-        <span role="columnheader" className="text-right">
-          {t('trainingTemplates.editor.program.loadHeader')}
-        </span>
       </div>
       <div className="flex flex-col gap-2.5">
-        {weeks.map((week) => (
+        {weeks.map((week, index) => (
           <TemplateWeekRow
             key={week.weekNumber}
             week={week}
             trainingDays={trainingDays}
             readOnly={readOnly}
-            maxLoad={maxLoad}
+            previousLoad={index > 0 ? weekLoad(weeks[index - 1]!) : undefined}
             selectedSessionId={selectedSessionId}
             selectedDay={selectedDay}
             dropHint={dropHint}
@@ -166,6 +192,10 @@ export default function TemplateProgramGrid({
             renderSessionPopover={renderSessionPopover}
             onCloseSession={onCloseSession}
             bodyParts={bodyParts}
+            onWeekNoteChange={notes ? (note) => notes.onWeekNote(week.weekNumber ?? 0, note) : undefined}
+            onDayNoteChange={notes ? (dayOfWeek, note) => notes.onDayNote(week.weekNumber ?? 0, dayOfWeek, note) : undefined}
+            weekNoteEditing={notes?.editingWeek === week.weekNumber}
+            onWeekNoteDone={notes?.onWeekNoteDone}
           />
         ))}
       </div>

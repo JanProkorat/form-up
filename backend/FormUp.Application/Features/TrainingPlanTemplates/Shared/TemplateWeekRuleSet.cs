@@ -16,6 +16,11 @@ namespace FormUp.Application.Features.TrainingPlanTemplates.Shared;
 /// </summary>
 internal static class TemplateWeekRuleSet
 {
+    /// <summary>
+    /// Longest week or day note, matching the web editor's note box.
+    /// </summary>
+    public const int MaxNoteLength = 500;
+
     private static readonly SessionExerciseAccessors<TemplateSessionExerciseRequest, TemplateExerciseSetRequest> ExerciseAccessors = new(
         ExerciseExternalId: e => e.ExerciseExternalId,
         ExerciseName: e => e.ExerciseName,
@@ -37,6 +42,9 @@ internal static class TemplateWeekRuleSet
         week.RuleFor(w => w.WeekNumber)
             .GreaterThanOrEqualTo(1).WithErrorCode(ErrorCodes.OutOfRange);
 
+        week.RuleFor(w => w.Note)
+            .MaximumLength(MaxNoteLength).WithErrorCode(ErrorCodes.OutOfRange);
+
         week.RuleFor(w => w.Days)
             .Must(days => days.Count <= 7).WithErrorCode(ErrorCodes.OutOfRange)
             .Must(days => days.Select(d => d.DayOfWeek).Distinct().Count() == days.Count)
@@ -54,6 +62,9 @@ internal static class TemplateWeekRuleSet
         {
             day.RuleFor(d => d.DayOfWeek)
                 .InclusiveBetween(1, 7).WithErrorCode(ErrorCodes.OutOfRange);
+
+            day.RuleFor(d => d.Note)
+                .MaximumLength(MaxNoteLength).WithErrorCode(ErrorCodes.OutOfRange);
 
             day.RuleForEach(d => d.Sessions).ChildRules(session =>
             {

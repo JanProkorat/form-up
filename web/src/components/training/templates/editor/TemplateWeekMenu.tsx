@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, ArrowUpToLine, Copy, MoreHorizontal, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, Copy, MoreHorizontal, StickyNote, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -22,12 +22,29 @@ interface Props {
   onInsertBelow: () => void;
   onClear: () => void;
   onDelete: () => void;
+  /** The week has a note: the item reads "Edit" instead of "Add". */
+  hasNote?: boolean;
+  /** Opens the week's note strip; without it the item is not shown. */
+  onNote?: () => void;
 }
 
 /** The "..." menu of a week row. Deleting a week that holds sessions asks first. */
-export default function TemplateWeekMenu({ weekNumber, sessionCount, onlyWeek, onDuplicate, onInsertAbove, onInsertBelow, onClear, onDelete }: Props) {
+export default function TemplateWeekMenu({
+  weekNumber,
+  sessionCount,
+  onlyWeek,
+  onDuplicate,
+  onInsertAbove,
+  onInsertBelow,
+  onClear,
+  onDelete,
+  hasNote = false,
+  onNote,
+}: Props) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
+  // Picking the note item hands focus to the note field, so the closing menu must not take it back.
+  const keepFocus = useRef(false);
   const base = 'trainingTemplates.editor.weekOps';
 
   return (
@@ -42,7 +59,16 @@ export default function TemplateWeekMenu({ weekNumber, sessionCount, onlyWeek, o
             <MoreHorizontal className="size-4" aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuContent
+          align="start"
+          className="w-56"
+          onCloseAutoFocus={(event) => {
+            if (keepFocus.current) {
+              event.preventDefault();
+              keepFocus.current = false;
+            }
+          }}
+        >
           <DropdownMenuLabel className="text-meta font-bold tracking-wider text-muted-foreground uppercase">
             {t(`${base}.menuEyebrow`, { number: weekNumber })}
           </DropdownMenuLabel>
@@ -62,6 +88,17 @@ export default function TemplateWeekMenu({ weekNumber, sessionCount, onlyWeek, o
             <X aria-hidden="true" />
             {t(`${base}.clear`)}
           </DropdownMenuItem>
+          {onNote && (
+            <DropdownMenuItem
+              onSelect={() => {
+                keepFocus.current = true;
+                onNote();
+              }}
+            >
+              <StickyNote aria-hidden="true" />
+              {t(hasNote ? 'trainingTemplates.editor.notes.weekEdit' : 'trainingTemplates.editor.notes.weekAdd')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"

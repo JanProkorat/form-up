@@ -3525,16 +3525,12 @@
         "sessions": "Einheiten",
         "workouts": "Workouts",
         "exercises": "Übungen",
-        "templates": "Vorlagen",
         "searchSessions": "Einheiten suchen…",
         "searchWorkouts": "Workouts suchen…",
-        "searchTemplates": "Vorlagen suchen…",
         "sessionsHint": "Auf einen Tag ziehen oder einen Tag auswählen und + drücken. Ein Tag kann mehrere Einheiten enthalten.",
         "workoutsHint": "Auf einen Tag ziehen, um eine neue Einheit damit zu starten, oder auf eine Einheit, um es als weiteren Block hinzuzufügen.",
         "exercisesHint": "Ziehen Sie eine Übung auf einen Tag, um eine neue Einheit damit zu starten, oder wählen Sie einen Tag und drücken Sie +.",
-        "templatesHint": "Auf eine Woche ziehen, um die Wochen dieser Vorlage zu kopieren, oder + drücken, um ihre Einheiten Woche für Woche auf diese Vorlage zu legen. Sie können es rückgängig machen.",
         "emptySessions": "Keine Einheiten.",
-        "emptyTemplates": "Keine weiteren Vorlagen.",
         "loadError": "Die Liste konnte nicht geladen werden.",
         "drag": "{{name}} auf einen Tag ziehen",
         "selectDayHint": "Wählen Sie zuerst in der Programmansicht einen Tag aus.",
@@ -3542,9 +3538,34 @@
         "sessionMinutes": "{{count, number}} Min.",
         "sessionBlocks_one": "{{count}} Block",
         "sessionBlocks_other": "{{count}} Blöcke",
-        "exerciseNotHere": "Übungen lassen sich nicht zu einem Tag hinzufügen. Fügen Sie sie einer Einheit hinzu.",
-        "dragTemplate": "{{name}} auf eine Woche ziehen",
-        "addTemplate": "Die Einheiten von {{name}} auf diese Vorlage anwenden"
+        "exerciseNotHere": "Übungen lassen sich nicht zu einem Tag hinzufügen. Fügen Sie sie einer Einheit hinzu."
+      },
+      "notes": {
+        "weekAdd": "Notiz zur Woche hinzufügen",
+        "weekEdit": "Notiz zur Woche bearbeiten",
+        "weekLabel": "Notiz zu Woche {{number}}",
+        "weekPlaceholder": "Z. B. Entlastungswoche, Gewichte bei 70 %",
+        "removeWeek": "Notiz zu Woche {{number}} entfernen",
+        "remove": "Notiz entfernen",
+        "done": "Fertig",
+        "dayLabel": "Notiz: {{day}}, Woche {{week}}",
+        "dayAdd": "Notiz zum Tag hinzufügen",
+        "dayPlaceholder": "Notiz zum Tag für den Kunden",
+        "dayField": "Notiz zum Tag",
+        "dayAddButton": "Notiz hinzufügen",
+        "removeDay": "Notiz zum Tag entfernen",
+        "shownBelow": "Die Notiz steht unten",
+        "weekday": {
+          "button": "{{day}}: Notiz in allen Wochen",
+          "title": "{{day}} in allen Wochen",
+          "hint": "Die Notiz wird an diesem Tag in jeder Woche eingefügt. Einzelne Wochen können Sie danach getrennt ändern.",
+          "field": "{{day}}: Notiz für alle Wochen",
+          "replaces_one": "Ersetzt eine andere Notiz in {{count}} Woche.",
+          "replaces_other": "Ersetzt eine andere Notiz in {{count}} Wochen.",
+          "removeAll_one": "Aus {{count}} Woche entfernen",
+          "removeAll_other": "Aus {{count}} Wochen entfernen",
+          "apply": "In alle Wochen einfügen"
+        }
       },
       "weekOps": {
         "addEyebrow": "Woche {{number}} hinzufügen",
@@ -3566,8 +3587,7 @@
         "deleteBody_other": "Die {{count}} Einheiten werden entfernt. Sie können es rückgängig machen.",
         "deleteConfirm": "Woche löschen",
         "cancel": "Abbrechen",
-        "drag": "Woche {{number}}: auf eine andere Woche ziehen, um sie zu kopieren, zwischen Wochen, um sie zu verschieben",
-        "gridHint": "Eine Vorlage auf eine Wochenzeile ziehen, um ab dort zu füllen · oder + bei einem Tag drücken"
+        "drag": "Woche {{number}}: auf eine andere Woche ziehen, um sie zu kopieren, zwischen Wochen, um sie zu verschieben"
       },
       "copyDrop": {
         "columnDrag": "Spalte {{day}}: auf eine andere Spalte ziehen, um sie in allen Wochen zu kopieren, zwischen Spalten, um sie zu verschieben",
@@ -3589,8 +3609,8 @@
         "sessions_one": "{{count}} Einheit",
         "sessions_other": "{{count}} Einheiten",
         "minutes": "{{count, number}} Min.",
-        "load": "{{count, number}}′",
-        "loadHeader": "Last",
+        "duration": { "minutes": "{{minutes}} Min.", "hours": "{{hours}} Std.", "hoursMinutes": "{{hours}} Std. {{minutes}} Min.", "hourUnit": "Std.", "minuteUnit": "Min." },
+        "change": { "first": "Ausgangswoche", "upShort": "+{{minutes}}", "downShort": "−{{minutes}}", "sameShort": "Unverändert", "same": "Wie Woche {{week}}", "up": "+{{minutes}} ggü. Woche {{week}}", "down": "−{{minutes}} ggü. Woche {{week}}" },
         "rest": "Ruhe",
         "addSession": "Einheit zu Woche {{week}}, {{day}} hinzufügen",
         "addSessionHint": "Einheit hinzufügen",
@@ -3605,6 +3625,7 @@
         "close": "Schließen",
         "blocks": "Blöcke",
         "drop": "Weitere Workouts oder Übungen hierher ziehen oder in der Bibliothek + drücken",
+        "summary": "Zusammenfassung der Einheit",
         "blockCount_one": "{{count}} Block",
         "blockCount_other": "{{count}} Blöcke",
         "exerciseCount_one": "{{count}} Übung",
@@ -3612,11 +3633,33 @@
         "note": "Notiz für den Kunden",
         "copyTo": "Diese Einheit auf {{day}} der Woche kopieren",
         "copy": "Kopieren",
-        "openDay": "{{day}} in der Tagesansicht öffnen"
+        "openDay": "{{day}} in der Tagesansicht öffnen",
+        "edit": {
+          "done": "Fertig",
+          "doneLabel": "Bearbeitung von Block {{letter}} beenden",
+          "rows": "Übungen von Block {{letter}}",
+          "sets": "Sätze für {{name}}",
+          "reps": "Wiederholungen für {{name}}",
+          "durationSeconds": "Sekunden für {{name}}",
+          "distanceMeters": "Meter für {{name}}",
+          "weightKg": "Gewicht in kg für {{name}}",
+          "unit": {
+            "reps": "Wdh.",
+            "durationSeconds": "s",
+            "distanceMeters": "m",
+            "weightKg": "kg"
+          },
+          "remove": "{{name}} entfernen",
+          "differs": "Die Sätze unterscheiden sich; ein eingegebener Wert gilt für alle.",
+          "perSet": "Pro Satz bearbeiten",
+          "drop": "Ziehen Sie eine Übung aus der Bibliothek hierher oder drücken Sie + daneben"
+        }
       },
       "dayView": {
         "weekdays": "Wochentage",
         "dayTotal": "Tagessumme",
+        "mainParts": "Hauptsächlich",
+        "alsoParts": "Auch",
         "sessionCount_one": "{{count}} Einheit",
         "sessionCount_other": "{{count}} Einheiten",
         "dragSession": "{{name}} zum Umsortieren ziehen",
@@ -3635,13 +3678,16 @@
           "7": "Sonntag"
         },
         "restDay": "Ruhetag",
-        "addSession": "Einheit hinzufügen",
         "newSession": "Neue Einheit",
         "dayWeek": "{{day}} · Woche {{week}}",
         "name": "Name der Einheit",
         "namePlaceholder": "z. B. Freitags-Conditioning",
         "nameRequired": "Geben Sie der Einheit einen Namen.",
         "nameFirst": "Benennen Sie zuerst die Einheit und fügen Sie dann den ersten Block hinzu.",
+        "nameOrRemove": "Ohne Namen wird die Einheit beim Schließen entfernt.",
+        "nameConfirm": "Mit der Schaltfläche oder Enter bestätigen.",
+        "saveName": "Namen speichern",
+        "rename": "Einheit {{name}} umbenennen",
         "emptyTitle": "Workouts oder Übungen hierher ziehen",
         "emptyBody": "Jedes wird zu einem Block (A, B, C) in der Reihenfolge, in der der Kunde sie absolviert. Oder drücken Sie + auf einer Bibliothekskarte. Eine gespeicherte Einheit, die hier abgelegt wird, ersetzt diese leere.",
         "note": "Notiz zur Einheit",
@@ -3663,15 +3709,6 @@
           "done": "„{{name}}“ ist in Ihren Einheiten gespeichert.",
           "failed": "Die Einheit konnte nicht in Ihrer Bibliothek gespeichert werden."
         }
-      },
-      "apply": {
-        "title": "{{name}} anwenden",
-        "description": "Diese Vorlage enthält schon Einheiten. Woche für Woche und Tag für Tag können die Einheiten der anderen Vorlage neben Ihre treten oder sie ersetzen.",
-        "append": "Anhängen",
-        "appendHint": "Nach den Einheiten, die am selben Tag schon da sind, hinzufügen.",
-        "override": "Überschreiben",
-        "overrideHint": "Die Einheiten an jedem Tag ersetzen, den die andere Vorlage füllt. Andere Tage bleiben.",
-        "cancel": "Abbrechen"
       },
       "refused": {
         "weeks": "Eine Vorlage kann höchstens 52 Wochen haben.",
@@ -3695,7 +3732,8 @@
         "sessionEmpty": "„{{name}}“ in Woche {{week}} hat noch kein Workout und keine Übung.",
         "sessionWorkouts": "„{{name}}“ in Woche {{week}} hat mehr als {{max}} Workouts.",
         "workoutExercises": "Ein Workout in „{{name}}“ (Woche {{week}}) hat mehr als {{max}} Übungen.",
-        "sessionOrder": "„{{name}}“ in Woche {{week}} hat zwei Blöcke an derselben Stelle."
+        "sessionOrder": "„{{name}}“ in Woche {{week}} hat zwei Blöcke an derselben Stelle.",
+        "noteLength": "Eine Notiz in Woche {{week}} ist länger als {{max}} Zeichen."
       }
     },
     "filters": {
@@ -5117,8 +5155,7 @@
         "changed": "Für diese Einheit geändert",
         "drop": "Workout oder Übung hierher ziehen",
         "rest": "Pause {{seconds}} s",
-        "sets_one": "{{count}} Satz",
-        "sets_other": "{{count}} Sätze",
+        "prescription": "{{sets}} × {{target}}",
         "score": "Wertung: {{score}}"
       },
       "empty": {

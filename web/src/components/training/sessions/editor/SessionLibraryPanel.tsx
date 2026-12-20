@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable } from '@dnd-kit/react';
 import { Dumbbell, GripVertical, Layers, Loader2, Plus, Search } from 'lucide-react';
-import { FoodSortDirection } from '@/api/food-types';
 import { WorkoutOwnerTab, type WorkoutTemplateListItem } from '@/api/generated';
 import LibraryLoadMoreSentinel from '@/components/library/LibraryLoadMoreSentinel';
 import { WORKOUT_DRAG } from '@/components/training/sessions/editor/session-editor-drag';
@@ -16,8 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useExercises } from '@/hooks/useExercisesQueries';
-import { firstPageTotal, useScrollTopOnChange } from '@/hooks/useInfiniteLibrary';
+import { useScrollTopOnChange } from '@/hooks/useInfiniteLibrary';
 import { useInfiniteWorkouts } from '@/hooks/useWorkoutsQueries';
 import { cn } from '@/lib/utils';
 
@@ -126,7 +124,7 @@ interface Props {
   onAddExercise: (ref: ExerciseRef) => void;
 }
 
-/** The "Library" tab: Workouts and Exercises sub-tabs with counts, each draggable into the session or added with "+". */
+/** The "Library" tab: Workouts and Exercises sub-tabs, each draggable into the session or added with "+". */
 export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId, onAddWorkout, onAddExercise }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
@@ -141,32 +139,19 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
     tags: [],
     pageSize: PAGE_SIZE,
   });
-  // The exercise count of the unfiltered library: a one-row request of its own, since the exercises tab's list is
-  // a growing one under its own search and filters.
-  const exerciseCount = useExercises({
-    search: '',
-    bodyPart: [],
-    equipment: [],
-    category: [],
-    owner: [],
-    tags: [],
-    sortBy: 'name',
-    sortDir: FoodSortDirection.Ascending,
-    page: 1,
-    pageSize: 1,
-  });
   const items = workouts.data?.pages.flatMap((page) => page.items) ?? [];
   useScrollTopOnChange(scrollRef, search);
 
-  const tabs: { id: LibraryTab; label: string; count: number | undefined; icon: typeof Layers }[] = [
-    { id: 'workouts', label: t('sessionsPage.editor.library.workouts'), count: firstPageTotal(workouts.data), icon: Layers },
-    { id: 'exercises', label: t('sessionsPage.editor.library.exercises'), count: exerciseCount.data?.totalCount, icon: Dumbbell },
+  // Labels only, as in the plan and template editors' libraries.
+  const tabs: { id: LibraryTab; label: string; icon: typeof Layers }[] = [
+    { id: 'workouts', label: t('sessionsPage.editor.library.workouts'), icon: Layers },
+    { id: 'exercises', label: t('sessionsPage.editor.library.exercises'), icon: Dumbbell },
   ];
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pt-3">
       <div role="tablist" aria-label={t('sessionsPage.editor.library.tabs')} className="flex gap-1.5 px-4">
-        {tabs.map(({ id, label, count }) => {
+        {tabs.map(({ id, label }) => {
           const selected = tab === id;
           return (
             <button
@@ -181,7 +166,6 @@ export default function SessionLibraryPanel({ tab, onTabChange, addingWorkoutId,
               )}
             >
               {label}
-              {count !== undefined && <span className={cn('font-medium', selected ? 'opacity-80' : 'text-muted-foreground')}>{count}</span>}
             </button>
           );
         })}

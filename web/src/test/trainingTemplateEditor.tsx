@@ -129,8 +129,10 @@ export function serveTemplateEditorApi(detail: TrainingPlanTemplateDetailDto, { 
         name: body.name,
         weeks: body.weeks.map((w) => ({
           weekNumber: w.weekNumber,
+          note: w.note,
           days: (w.days ?? []).map((d) => ({
             dayOfWeek: d.dayOfWeek,
+            note: d.note,
             sessions: (d.sessions ?? []).map((s) => ({
               sessionId: s.sessionId,
               name: s.name,

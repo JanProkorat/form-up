@@ -14,6 +14,11 @@ public class TrainingPlanTemplateWeekRequest
     public int WeekNumber { get; set; }
 
     /// <summary>
+    /// Optional coach note for the whole week.
+    /// </summary>
+    public string? Note { get; set; }
+
+    /// <summary>
     /// Days in this week.
     /// </summary>
     public List<TrainingPlanTemplateDayRequest> Days { get; set; } = [];

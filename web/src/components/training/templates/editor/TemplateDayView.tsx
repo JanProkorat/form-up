@@ -9,7 +9,7 @@ import TemplateDayTotalCard from '@/components/training/templates/editor/Templat
 import { CustomSessionBody } from '@/components/training/templates/editor/TemplateSessionBody';
 import { DAY_ACCEPTS, dayDropId } from '@/components/training/templates/editor/template-editor-drag';
 import type { SessionActionsRegistry } from '@/components/training/templates/editor/template-session-drag';
-import { dayOf, isRestDay, sessionMinutes } from '@/components/training/templates/editor/templateEditorModel';
+import { dayOf, isRestDay, sessionMinutes, setDayNote } from '@/components/training/templates/editor/templateEditorModel';
 import { draftFromSession } from '@/components/training/templates/editor/templateSessionAdapter';
 import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
 import { cn } from '@/lib/utils';
@@ -93,8 +93,9 @@ export default function TemplateDayView({ state, readOnly, registry, onBrowse }:
         exercises={exercises}
         mainMuscles={bodyParts.main}
         alsoMuscles={bodyParts.also}
+        note={(week && dayOf(week, dayOfWeek)?.note) || undefined}
         readOnly={readOnly}
-        onAddSession={addSession}
+        onNoteChange={(note) => state.edit((current) => setDayNote(current, weekNumber, dayOfWeek, note), `day-note:${weekNumber}:${dayOfWeek}`)}
       />
       <div data-testid="day-scroll" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
         {sessions.map((session) => (

@@ -112,8 +112,8 @@ describe('SessionEditorPage', () => {
       const blockA = screen.getByRole('listitem', { name: 'Block A: Strength' });
       expect(within(blockA).getByText('Workout · Lower strength')).toBeInTheDocument();
       expect(within(blockA).queryByText('Changed for this session')).not.toBeInTheDocument();
-      expect(within(blockA).getAllByText('1 set · 80 kg · rest 120 s')).toHaveLength(2);
-      expect(within(blockA).getAllByText('6x')).toHaveLength(2);
+      expect(within(blockA).getAllByText('80 kg · rest 120 s')).toHaveLength(2);
+      expect(within(blockA).getAllByText('1 × 6')).toHaveLength(2);
 
       const blockB = screen.getByRole('listitem', { name: 'Block B: Conditioning' });
       expect(within(blockB).getByText('Changed for this session')).toBeInTheDocument();

@@ -128,11 +128,13 @@ public class TrainingPlanTemplateSerializationTests
                 new TrainingTemplateWeek
                 {
                     WeekNumber = 1,
+                    Note = "Deload week",
                     Days =
                     [
                         new TrainingDay
                         {
                             DayOfWeek = 1,
+                            Note = "Easy after the match",
                             Sessions =
                             [
                                 new TrainingSession
@@ -163,7 +165,9 @@ public class TrainingPlanTemplateSerializationTests
         var deserialized = BsonSerializer.Deserialize<TrainingPlanTemplate>(bsonDoc);
 
         deserialized.Weeks.Should().HaveCount(1);
+        deserialized.Weeks[0].Note.Should().Be("Deload week");
         deserialized.Weeks[0].Days.Should().ContainSingle().Which.DayOfWeek.Should().Be(1);
+        deserialized.Weeks[0].Days[0].Note.Should().Be("Easy after the match");
         var session = deserialized.Weeks[0].Days[0].Sessions.Should().ContainSingle().Subject;
         session.SessionId.Should().Be(sessionId);
         session.Workouts.Should().ContainSingle().Which.WorkoutId.Should().Be(workoutId);

@@ -64,4 +64,26 @@ public class UpdateTrainingPlanTemplateValidatorTests
         updateResult.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(ErrorCodes.OutOfRange);
         createResult.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(ErrorCodes.OutOfRange);
     }
+
+    [Theory]
+    [InlineData(500, 500, true)]
+    [InlineData(501, 0, false)]
+    [InlineData(0, 501, false)]
+    public void Validate_WeekAndDayNoteLength_CappedAt500(int weekNoteLength, int dayNoteLength, bool valid)
+    {
+        var request = ValidUpdate(null);
+        request.Weeks[0].Note = new string('a', weekNoteLength);
+        request.Weeks[0].Days = [new TrainingPlanTemplateDayRequest { DayOfWeek = 1, Note = new string('b', dayNoteLength) }];
+
+        var result = new UpdateTrainingPlanTemplateValidator().TestValidate(request);
+
+        if (valid)
+        {
+            result.IsValid.Should().BeTrue();
+        }
+        else
+        {
+            result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(ErrorCodes.OutOfRange);
+        }
+    }
 }

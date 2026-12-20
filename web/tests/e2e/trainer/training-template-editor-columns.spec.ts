@@ -29,7 +29,8 @@ async function seed(page: Page, name: string) {
 }
 
 const header = (page: Page, day: number) => page.getByTestId(`day-header-${day}`);
-const grip = (page: Page, day: number) => header(page, day).getByRole('button');
+// The header's drag handle, not its note button.
+const grip = (page: Page, day: number) => header(page, day).getByRole('button', { name: /column: drag/ });
 const weekGrip = (page: Page, week: number) => page.getByLabel(new RegExp(`^Week ${week}: drag`));
 
 test('a header dropped between two weekdays moves it, the line shows and no weekday is filled', async ({ page }) => {
@@ -45,8 +46,9 @@ test('a header dropped between two weekdays moves it, the line shows and no week
     },
   });
 
-  // The moved sessions slide from Monday to Wednesday instead of jumping there.
-  const sliding = await page.getByTestId('day-1-3').locator('[data-flip-key]').first().evaluate((slot) => slot.getAnimations().length);
+  // The moved sessions slide from Monday to Wednesday instead of jumping there. A session slot, not any slide key: the
+  // empty cell's "+" carries one too and is there before the move lands.
+  const sliding = await page.getByTestId('day-1-3').locator('[data-chip-slot]').first().evaluate((slot) => slot.getAnimations().length);
   expect(sliding).toBeGreaterThan(0);
   await expect.poll(() => chipNames(page.getByTestId('day-1-3'))).toEqual([open[0], open[1]]);
   expect(await chipNames(monday)).toEqual([]);
@@ -164,8 +166,8 @@ test('a week dropped between two weeks moves it, the line shows and no week is f
     },
   });
 
-  // The moved sessions slide from week 1 down to week 2 instead of jumping there.
-  const sliding = await page.getByTestId('day-2-1').locator('[data-flip-key]').first().evaluate((slot) => slot.getAnimations().length);
+  // The moved sessions slide from week 1 down to week 2 instead of jumping there (a session slot, as above).
+  const sliding = await page.getByTestId('day-2-1').locator('[data-chip-slot]').first().evaluate((slot) => slot.getAnimations().length);
   expect(sliding).toBeGreaterThan(0);
   await expect.poll(() => chipNames(page.getByTestId('day-2-1'))).toEqual([open[0], open[1]]);
   expect(await chipNames(page.getByTestId('day-2-5'))).toEqual([open[2]]);

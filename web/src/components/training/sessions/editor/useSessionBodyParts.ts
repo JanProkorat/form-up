@@ -10,13 +10,10 @@ import {
 } from '@/components/training/sessions/editor/sessionEditorModel';
 
 /**
- * The body parts of the draft, read from the exercise copies the session keeps and, for every other row, from the
- * library exercise. The detail queries share the cache key of `useExercise`.
+ * Each exercise id's muscles: from the exercise copies the session keeps and, for every other row, from the library
+ * exercise. The detail queries share the cache key of `useExercise`; an id still loading has no entry.
  */
-export function useSessionBodyParts(
-  draft: SessionDraft,
-  copies: readonly SessionExerciseCopyDto[],
-): { main: MuscleGroup[]; also: MuscleGroup[] } {
+export function useExerciseMuscles(draft: SessionDraft, copies: readonly SessionExerciseCopyDto[]): ReadonlyMap<string, MuscleSet> {
   const copyMuscles = useMemo(() => {
     const map = new Map<string, MuscleSet>();
     for (const copy of copies) {
@@ -44,5 +41,14 @@ export function useSessionBodyParts(
     },
   });
 
-  return useMemo(() => sessionBodyParts(draft, new Map([...copyMuscles, ...known])), [draft, copyMuscles, known]);
+  return useMemo(() => new Map([...copyMuscles, ...known]), [copyMuscles, known]);
+}
+
+/** The body parts of the draft: the distinct union of its rows' muscles, main muscles first. */
+export function useSessionBodyParts(
+  draft: SessionDraft,
+  copies: readonly SessionExerciseCopyDto[],
+): { main: MuscleGroup[]; also: MuscleGroup[] } {
+  const muscles = useExerciseMuscles(draft, copies);
+  return useMemo(() => sessionBodyParts(draft, muscles), [draft, muscles]);
 }

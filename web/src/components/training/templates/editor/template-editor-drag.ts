@@ -8,12 +8,8 @@ export const LIBRARY_SESSION_DRAG = 'library-session';
 export const CHIP_DRAG = 'template-session-chip';
 /** `type` of a week row's drag (copy onto a week, move between weeks). */
 export const WEEK_DRAG = 'template-week';
-/** `type` of a library template's drag (copy its weeks from a week on). */
-export const LIBRARY_TEMPLATE_DRAG = 'library-template';
 /** `type` of a weekday header's drag (copy onto a weekday, move between weekdays, in every week). */
 export const DAY_COLUMN_DRAG = 'template-day-column';
-/** Drag types a week row takes: a library template. Week and weekday drags are placed from the pointer, see {@link axisDropZone}. */
-export const WEEK_ACCEPTS = [LIBRARY_TEMPLATE_DRAG];
 /** Drag types a day cell takes. A library exercise starts a new session on the day. */
 export const DAY_ACCEPTS = [LIBRARY_SESSION_DRAG, WORKOUT_DRAG, CHIP_DRAG, LIBRARY_DRAG];
 /** Drag types a session chip takes: a workout joins it as its next block, another chip lands on its day. */
@@ -28,12 +24,6 @@ export interface LibrarySessionDragData {
 export interface ChipDragData {
   kind: 'chip';
   sessionId: string;
-}
-
-export interface LibraryTemplateDragData {
-  kind: 'library-template';
-  templateId: string;
-  name: string;
 }
 
 export interface WeekDragData {
@@ -57,13 +47,6 @@ export function readLibrarySessionDrag(data: unknown): LibrarySessionDragData | 
     : null;
 }
 
-export function readLibraryTemplateDrag(data: unknown): LibraryTemplateDragData | null {
-  const record = asRecord(data);
-  return record?.kind === 'library-template' && typeof record.templateId === 'string' && typeof record.name === 'string'
-    ? { kind: 'library-template', templateId: record.templateId, name: record.name }
-    : null;
-}
-
 export function readWeekDrag(data: unknown): WeekDragData | null {
   const record = asRecord(data);
   return record?.kind === 'week' && typeof record.weekNumber === 'number' ? { kind: 'week', weekNumber: record.weekNumber } : null;
@@ -81,26 +64,18 @@ export function readChipDrag(data: unknown): ChipDragData | null {
 
 const DAY_PREFIX = 'template-day:';
 const CHIP_PREFIX = 'template-chip:';
-const WEEK_PREFIX = 'template-week:';
 
 export function dayDropId(weekNumber: number, dayOfWeek: number): string {
   return `${DAY_PREFIX}${weekNumber}:${dayOfWeek}`;
-}
-
-export function weekDropId(weekNumber: number): string {
-  return `${WEEK_PREFIX}${weekNumber}`;
 }
 
 export function chipDropId(sessionId: string): string {
   return `${CHIP_PREFIX}${sessionId}`;
 }
 
-export type DropTarget =
-  | { kind: 'day'; weekNumber: number; dayOfWeek: number }
-  | { kind: 'chip'; sessionId: string }
-  | { kind: 'week'; weekNumber: number };
+export type DropTarget = { kind: 'day'; weekNumber: number; dayOfWeek: number } | { kind: 'chip'; sessionId: string };
 
-/** Reads a droppable id back into the day, chip or week it names. */
+/** Reads a droppable id back into the day or chip it names. */
 export function readDropTarget(id: unknown): DropTarget | null {
   if (typeof id !== 'string') {
     return null;
@@ -111,10 +86,6 @@ export function readDropTarget(id: unknown): DropTarget | null {
       ? { kind: 'day', weekNumber: week, dayOfWeek: day }
       : null;
   }
-  if (id.startsWith(WEEK_PREFIX)) {
-    const week = Number(id.slice(WEEK_PREFIX.length));
-    return Number.isFinite(week) ? { kind: 'week', weekNumber: week } : null;
-  }
   return id.startsWith(CHIP_PREFIX) ? { kind: 'chip', sessionId: id.slice(CHIP_PREFIX.length) } : null;
 }
 
@@ -124,7 +95,6 @@ export type DropPlan =
   | { kind: 'newSessionFromWorkout'; workoutId: string; weekNumber: number; dayOfWeek: number; index?: number }
   | { kind: 'newSessionFromExercise'; exerciseId: string; name: string; weekNumber: number; dayOfWeek: number; index?: number }
   | { kind: 'appendWorkout'; workoutId: string; sessionId: string }
-  | { kind: 'applyTemplate'; templateId: string; weekNumber: number }
   | { kind: 'reorderWeek'; fromWeekNumber: number; toWeekNumber: number }
   | { kind: 'copyWeek'; fromWeekNumber: number; toWeekNumber: number }
   | { kind: 'moveDay' | 'copyDay'; fromDay: number; toDay: number }
@@ -185,7 +155,7 @@ export function readChipRects(weekNumber: number, dayOfWeek: number): ChipRect[]
 /**
  * Maps a drag source and a drop target to an outcome. A library session lands as a copy on the day; a workout dropped
  * on a day starts a new session (block A) and dropped on a chip joins it as the next block; a library exercise
- * dropped on a day starts a new session and has no drop on a chip or a week; a chip moves, or copies with Alt. Weekday
+ * dropped on a day starts a new session and has no drop on a chip; a chip moves, or copies with Alt. Weekday
  * and week drags are `none` here.
  * `index` is where a placed session lands among the day's sessions, not counting a dragged chip; none means the end.
  */
@@ -196,15 +166,6 @@ export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknow
   }
   // Weekday and week drags are placed from the pointer, not from a target: see planAxisDrop.
   if (readDayColumnDrag(sourceData) || readWeekDrag(sourceData)) {
-    return NONE;
-  }
-  const libraryTemplate = readLibraryTemplateDrag(sourceData);
-  if (libraryTemplate) {
-    // A day or chip under the pointer counts as its week.
-    const weekNumber = target.kind === 'chip' ? locateSession(doc, target.sessionId)?.weekNumber : target.weekNumber;
-    return weekNumber === undefined ? NONE : { kind: 'applyTemplate', templateId: libraryTemplate.templateId, weekNumber };
-  }
-  if (target.kind === 'week') {
     return NONE;
   }
   const librarySession = readLibrarySessionDrag(sourceData);

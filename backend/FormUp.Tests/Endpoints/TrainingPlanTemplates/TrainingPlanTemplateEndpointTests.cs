@@ -647,6 +647,42 @@ public class TrainingPlanTemplateEndpointTests(FitnessApiFactory factory)
         body.ExerciseBodyParts[exerciseId].Should().Equal("Back");
     }
 
+    [Fact]
+    public async Task Put_OwnTemplate_StoresTrimmedWeekAndDayNotes_BlankAsNone()
+    {
+        var (owner, ownerId) = await RegisterAsync("Trainer", "owner-put-notes");
+        var template = BuildTemplate(ownerId);
+        await SeedTemplateAsync(template);
+
+        var response = await owner.PutAsJsonAsync(
+            $"/training/plan-templates/{template.ExternalId}",
+            new
+            {
+                Name = "Updated",
+                Weeks = new[]
+                {
+                    new
+                    {
+                        WeekNumber = 1,
+                        Note = "  Deload week  ",
+                        Days = new[]
+                        {
+                            new { DayOfWeek = 1, Note = " Walk only " },
+                            new { DayOfWeek = 2, Note = "   " }
+                        }
+                    }
+                },
+                Version = template.Version
+            },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = await FetchTemplateAsync(template.ExternalId);
+        stored!.Weeks[0].Note.Should().Be("Deload week");
+        stored.Weeks[0].Days.Single(d => d.DayOfWeek == 1).Note.Should().Be("Walk only");
+        stored.Weeks[0].Days.Single(d => d.DayOfWeek == 2).Note.Should().BeNull();
+    }
+
     private static TrainingPlan NewPlanFromTemplate(Guid trainerId, Guid clientId, Guid templateId) => new()
     {
         ExternalId = Guid.NewGuid(),

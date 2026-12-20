@@ -3,18 +3,21 @@ import { LibraryVisibility, MovementType, SetType, WorkoutFormat, WorkoutScoring
 import {
   CHIP_ACCEPTS,
   DAY_ACCEPTS,
-  LIBRARY_TEMPLATE_DRAG,
   WEEK_DRAG,
   planDrop,
 } from '@/components/training/templates/editor/template-editor-drag';
 import {
+  MAX_NOTE_LENGTH,
   MAX_SESSIONS_PER_WEEK,
   MAX_WEEKS,
+  setDayNote,
+  setDayNoteInAllWeeks,
+  setWeekNote,
+  weekdayNoteSummary,
+  weekdayNotesReplaced,
   addSession,
   addWeek,
   addWorkoutToSession,
-  applyTemplateByDay,
-  applyTemplateWeeks,
   buildUpdateRequest,
   clearWeek,
   copyDay,
@@ -24,6 +27,7 @@ import {
   dayHasSessions,
   dayOf,
   moveDay,
+  movedPosition,
   weekAppendExceedsCap,
   deleteWeek,
   docFromDetail,
@@ -342,13 +346,24 @@ describe('weekday columns', () => {
     expect(namesOn(next, 1, 5)).toEqual([]);
     expect(namesOn(next, 2, 2)).toEqual(['Full body C']);
     expect(locateSession(next, 's-full2')).toMatchObject({ weekNumber: 2, dayOfWeek: 2 });
-    expect(next.trainingDays).toEqual(doc().trainingDays);
+    // Training days move with their column: Fri goes to Mon, Mon and Wed shift to Tue and Thu.
+    expect(doc().trainingDays).toEqual([1, 3, 5]);
+    expect(next.trainingDays).toEqual([1, 2, 4]);
   });
 
-  it('changes nothing for the same weekday or weekdays that are empty everywhere', () => {
+  it('moves the training or rest status of a weekday even when it holds nothing', () => {
+    // Wednesday is a training day with no sessions; Thursday is rest.
+    const source = doc();
+    const next = ok(moveDay(source, 3, 4));
+    expect(next.trainingDays).toEqual([1, 4, 5]);
+    expect(next.weeks).toBe(source.weeks);
+    expect(namesOn(next, 1, 4)).toEqual([]);
+  });
+
+  it('changes nothing for the same weekday, or weekdays that are empty everywhere and both rest', () => {
     const source = doc();
     expect(ok(moveDay(source, 2, 2))).toBe(source);
-    expect(ok(moveDay(source, 3, 4))).toBe(source);
+    expect(ok(moveDay(source, 6, 7))).toBe(source);
     expect(ok(moveDay(source, 3, 9))).toBe(source);
   });
 
@@ -390,6 +405,15 @@ describe('weekday columns', () => {
     expect(copyDay(source, 1, 8, 'append').doc).toBe(source);
   });
 
+  it('says where each weekday lands when one moves, matching moveDay', () => {
+    // Monday to Wednesday: Tue and Wed shift up one, the rest stay.
+    expect([1, 2, 3, 4, 5, 6, 7].map((day) => movedPosition(day, 1, 3))).toEqual([3, 1, 2, 4, 5, 6, 7]);
+    // Friday to Monday: Mon-Thu shift down one.
+    expect([1, 2, 3, 4, 5, 6, 7].map((day) => movedPosition(day, 5, 1))).toEqual([2, 3, 4, 5, 1, 6, 7]);
+    const moved = ok(moveDay(doc(), 5, 1));
+    expect(namesOn(moved, 1, movedPosition(1, 5, 1))).toEqual(namesOn(doc(), 1, 1));
+  });
+
   it('knows whether a weekday holds a session anywhere', () => {
     expect(dayHasSessions(doc(), 1)).toBe(true);
     expect(dayHasSessions(doc(), 3)).toBe(false);
@@ -428,6 +452,80 @@ describe('week copy', () => {
     const source = doc();
     expect(ok(copyWeek(source, 1, 1, 'replace'))).toBe(source);
     expect(ok(copyWeek(source, 1, 9, 'replace'))).toBe(source);
+  });
+});
+
+describe('notes', () => {
+  function noteOn(source: TemplateDoc, weekNumber: number, dayOfWeek: number): string | null | undefined {
+    const week = source.weeks.find((candidate) => candidate.weekNumber === weekNumber);
+    return week ? dayOf(week, dayOfWeek)?.note : undefined;
+  }
+
+  /** Week 1 Monday "Easy", week 2 Monday "Own", week 1 note "Deload". */
+  function notedDoc(): TemplateDoc {
+    return setWeekNote(setDayNote(setDayNote(doc(), 1, 1, 'Easy'), 2, 1, 'Own'), 1, 'Deload');
+  }
+
+  it('sets a week note and a day note, and stores a blank one as none', () => {
+    const noted = notedDoc();
+    expect(noted.weeks[0]?.note).toBe('Deload');
+    expect(noteOn(noted, 1, 1)).toBe('Easy');
+    expect(noteOn(noted, 1, 2)).toBeUndefined();
+    expect(setWeekNote(noted, 1, '  ').weeks[0]?.note).toBeUndefined();
+    expect(noteOn(setDayNote(noted, 1, 1, ''), 1, 1)).toBeUndefined();
+  });
+
+  it('fills a weekday in every week, says how many different notes it replaces, and empties them all', () => {
+    const noted = notedDoc();
+    expect(weekdayNotesReplaced(noted.weeks, 1, 'Easy')).toBe(1);
+    expect(weekdayNotesReplaced(noted.weeks, 1, 'New')).toBe(2);
+    expect(weekdayNoteSummary(noted.weeks, 1)).toEqual({ shared: undefined, withNote: 2 });
+
+    const filled = setDayNoteInAllWeeks(noted, 1, 'Walk');
+    expect(noteOn(filled, 1, 1)).toBe('Walk');
+    expect(noteOn(filled, 2, 1)).toBe('Walk');
+    expect(weekdayNoteSummary(filled.weeks, 1)).toEqual({ shared: 'Walk', withNote: 2 });
+
+    const emptied = setDayNoteInAllWeeks(filled, 1, '');
+    expect(weekdayNoteSummary(emptied.weeks, 1)).toEqual({ shared: undefined, withNote: 0 });
+  });
+
+  it('moves a day note with its weekday', () => {
+    const moved = ok(moveDay(notedDoc(), 1, 3));
+    expect(noteOn(moved, 1, 3)).toBe('Easy');
+    expect(noteOn(moved, 2, 3)).toBe('Own');
+    expect(noteOn(moved, 1, 1)).toBeUndefined();
+  });
+
+  it('copies notes: Replace takes the source\'s, Append keeps the target\'s and fills only an empty one', () => {
+    const noted = setDayNote(notedDoc(), 1, 5, 'Target');
+    expect(noteOn(copyDay(noted, 1, 5, 'replace').doc, 1, 5)).toBe('Easy');
+    expect(noteOn(copyDay(noted, 1, 5, 'append').doc, 1, 5)).toBe('Target');
+    expect(noteOn(copyDay(noted, 1, 5, 'append').doc, 2, 5)).toBe('Own');
+
+    const replacedWeek = ok(copyWeek(noted, 1, 2, 'replace'));
+    expect(replacedWeek.weeks[1]?.note).toBe('Deload');
+    expect(noteOn(replacedWeek, 2, 1)).toBe('Easy');
+    const appendedWeek = ok(copyWeek(noted, 1, 2, 'append'));
+    expect(noteOn(appendedWeek, 2, 1)).toBe('Own');
+    expect(appendedWeek.weeks[1]?.note).toBe('Deload');
+  });
+
+  it('keeps notes on a duplicated week and sends them with the save', () => {
+    const duplicated = ok(duplicateWeek(notedDoc(), 1));
+    expect(duplicated.weeks[1]?.note).toBe('Deload');
+    expect(noteOn(duplicated, 2, 1)).toBe('Easy');
+
+    const request = buildUpdateRequest(notedDoc(), 3);
+    expect(request.weeks?.[0]?.note).toBe('Deload');
+    expect(request.weeks?.[0]?.days?.find((day) => day.dayOfWeek === 1)?.note).toBe('Easy');
+  });
+
+  it('flags a note longer than the server allows', () => {
+    expect(validateDoc(setWeekNote(doc(), 1, 'x'.repeat(MAX_NOTE_LENGTH)))).toEqual([]);
+    expect(validateDoc(setDayNote(doc(), 2, 3, 'x'.repeat(MAX_NOTE_LENGTH + 1)))).toEqual([
+      { messageKey: 'trainingTemplates.editor.errors.noteLength', params: { week: 2, max: MAX_NOTE_LENGTH } },
+    ]);
   });
 });
 
@@ -700,7 +798,6 @@ describe('week operations', () => {
     expect(copyLastWeek(full, false)).toEqual({ ok: false, reason: 'weeks' });
     expect(insertWeek(full, 0)).toEqual({ ok: false, reason: 'weeks' });
     expect(duplicateWeek(full, 1)).toEqual({ ok: false, reason: 'weeks' });
-    expect(applyTemplateWeeks(full, 52, doc().weeks)).toEqual({ ok: false, reason: 'weeks' });
   });
 
   it('inserts an empty week above or below and renumbers', () => {
@@ -751,52 +848,12 @@ describe('week operations', () => {
     expect(firstEmptyWeekNumber(ok(clearWeek(doc(), 2)))).toBe(2);
   });
 
-  it('applies a template from a week on: replaces, appends the extras, keeps source links, skips training days', () => {
-    const source = docFromDetail(
-      templateDetail({
-        trainingDays: [2],
-        weeks: [
-          { weekNumber: 1, days: [{ dayOfWeek: 2, sessions: [{ ...session('src-1', 'Src one', 1), sourceSessionTemplateId: 'lib-9' }] }] },
-          { weekNumber: 2, days: [{ dayOfWeek: 2, sessions: [session('src-2', 'Src two', 1)] }] },
-          { weekNumber: 3, days: [{ dayOfWeek: 2, sessions: [session('src-3', 'Src three', 1)] }] },
-        ],
-      }),
-    );
+  it('plans week drags from the pointer zone, never from a target', () => {
     const base = doc();
-    const next = ok(applyTemplateWeeks(base, 2, source.weeks));
-    expect(numbers(next)).toEqual([1, 2, 3, 4]);
-    expect(next.trainingDays).toEqual(base.trainingDays);
-    expect(next.weeks[0]).toBe(base.weeks[0]);
-    expect(namesOn(next, 2, 2)).toEqual(['Src one']);
-    expect(namesOn(next, 4, 2)).toEqual(['Src three']);
-    expect(dayOf(next.weeks[1]!, 2)!.sessions![0]).toMatchObject({ sourceSessionTemplateId: 'lib-9' });
-    expect(dayOf(next.weeks[1]!, 2)!.sessions![0]!.sessionId).not.toBe('src-1');
-  });
-
-  it('appends when the target week is gone and refuses past 52 weeks', () => {
-    const source = doc().weeks;
-    const appended = ok(applyTemplateWeeks(doc(), 9, source));
-    expect(numbers(appended)).toEqual([1, 2, 3, 4]);
-    let long = doc();
-    while (long.weeks.length < 51) {
-      long = ok(addWeek(long));
-    }
-    // Two source weeks from week 51 end on week 52; from past the end (an append) they would end on 53.
-    expect(applyTemplateWeeks(long, 51, source).ok).toBe(true);
-    expect(applyTemplateWeeks(long, 99, source)).toEqual({ ok: false, reason: 'weeks' });
-  });
-
-  it('plans week and template drops', () => {
-    const base = doc();
-    expect(planDrop(base, { kind: 'library-template', templateId: 't', name: 'T' }, 'template-day:2:3', false)).toEqual({ kind: 'applyTemplate', templateId: 't', weekNumber: 2 });
-    expect(planDrop(base, { kind: 'library-template', templateId: 't', name: 'T' }, 'template-week:1', false)).toEqual({ kind: 'applyTemplate', templateId: 't', weekNumber: 1 });
-    // A week drag is placed from the pointer zone (planAxisDrop), never from a target.
-    expect(planDrop(base, { kind: 'week', weekNumber: 1 }, 'template-week:2', false)).toEqual({ kind: 'none' });
-    expect(planDrop(base, { kind: 'chip', sessionId: 's-full' }, 'template-week:2', false)).toEqual({ kind: 'none' });
+    // A week drag is placed from the pointer zone (planAxisDrop).
+    expect(planDrop(base, { kind: 'week', weekNumber: 1 }, 'template-day:2:3', false)).toEqual({ kind: 'none' });
     expect(DAY_ACCEPTS).not.toContain(WEEK_DRAG);
-    expect(DAY_ACCEPTS).not.toContain(LIBRARY_TEMPLATE_DRAG);
     expect(CHIP_ACCEPTS).not.toContain(WEEK_DRAG);
-    expect(CHIP_ACCEPTS).not.toContain(LIBRARY_TEMPLATE_DRAG);
   });
 });
 
@@ -815,78 +872,5 @@ describe('sessionFromExercise', () => {
 
   it('caps a long exercise name at the session name limit', () => {
     expect(sessionFromExercise({ exerciseId: 'ex-1', name: 'x'.repeat(300) }).name).toHaveLength(200);
-  });
-});
-
-describe('applyTemplateByDay', () => {
-  /** A source: week 1 has A on Monday and B on Friday, week 2 has C on Monday. */
-  function source() {
-    return docFromDetail(
-      templateDetail({
-        weeks: [
-          { weekNumber: 1, days: [{ dayOfWeek: 1, sessions: [session('a', 'A', 1)] }, { dayOfWeek: 5, sessions: [session('b', 'B', 1)] }] },
-          { weekNumber: 2, days: [{ dayOfWeek: 1, sessions: [session('c', 'C', 1)] }] },
-        ],
-      }),
-    ).weeks;
-  }
-
-  it('Append puts the source sessions after the existing ones on the same week and day, with fresh ids', () => {
-    const next = ok(applyTemplateByDay(doc(), source(), 'append'));
-    expect(namesOn(next, 1, 1)).toEqual(['Full body C', 'Mobility reset', 'A']);
-    expect(namesOn(next, 1, 5)).toEqual(['Pull day', 'B']);
-    expect(namesOn(next, 2, 1)).toEqual(['Full body C', 'C']);
-    const orders = (dayOf(next.weeks[0]!, 1)?.sessions ?? []).map((item) => item.order);
-    expect(orders).toEqual([1, 2, 3]);
-    const added = dayOf(next.weeks[0]!, 1)?.sessions?.[2];
-    expect(added?.sessionId).not.toBe('a');
-  });
-
-  it('Override replaces the sessions only of the days the source fills', () => {
-    const next = ok(applyTemplateByDay(doc(), source(), 'override'));
-    expect(namesOn(next, 1, 1)).toEqual(['A']);
-    expect(namesOn(next, 1, 5)).toEqual(['B']);
-    expect(namesOn(next, 2, 1)).toEqual(['C']);
-    expect(namesOn(doc(), 1, 1)).toEqual(['Full body C', 'Mobility reset']);
-  });
-
-  it('Override keeps days the source leaves empty', () => {
-    const only = docFromDetail(templateDetail({ weeks: [{ weekNumber: 1, days: [{ dayOfWeek: 3, sessions: [session('z', 'Z', 1)] }] }] })).weeks;
-    const next = ok(applyTemplateByDay(doc(), only, 'override'));
-    expect(namesOn(next, 1, 1)).toEqual(['Full body C', 'Mobility reset']);
-    expect(namesOn(next, 1, 3)).toEqual(['Z']);
-    expect(namesOn(next, 2, 1)).toEqual(['Full body C']);
-  });
-
-  it('appends source weeks beyond this template length as new weeks', () => {
-    const three = [...source(), ...docFromDetail(templateDetail({ weeks: [{ weekNumber: 3, days: [{ dayOfWeek: 2, sessions: [session('d', 'D', 1)] }] }] })).weeks];
-    const next = ok(applyTemplateByDay(doc(), three, 'append'));
-    expect(next.weeks.map((week) => week.weekNumber)).toEqual([1, 2, 3]);
-    expect(namesOn(next, 3, 2)).toEqual(['D']);
-  });
-
-  it('leaves the document alone when the source has no sessions', () => {
-    const empty = docFromDetail(templateDetail({ weeks: [{ weekNumber: 1, days: [] }] })).weeks;
-    const base = doc();
-    expect(ok(applyTemplateByDay(base, empty, 'append'))).toBe(base);
-  });
-
-  it('refuses Append past 14 sessions in a week and changes nothing', () => {
-    const result = applyTemplateByDay(fullWeekDoc(MAX_SESSIONS_PER_WEEK), source(), 'append');
-    expect(result).toEqual({ ok: false, reason: 'weekSessions' });
-  });
-
-  it('Override can fit a full week because it replaces the day', () => {
-    expect(applyTemplateByDay(fullWeekDoc(MAX_SESSIONS_PER_WEEK), source().slice(0, 1), 'override').ok).toBe(true);
-  });
-
-  it('refuses a source that would take the template past 52 weeks', () => {
-    const base = doc();
-    let full = base;
-    while (full.weeks.length < MAX_WEEKS) {
-      full = ok(addWeek(full));
-    }
-    const long = Array.from({ length: MAX_WEEKS + 1 }, (_, index) => ({ weekNumber: index + 1, days: [{ dayOfWeek: 1, sessions: [session(`l-${index}`, 'L', 1)] }] }));
-    expect(applyTemplateByDay(full, long, 'append')).toEqual({ ok: false, reason: 'weeks' });
   });
 });

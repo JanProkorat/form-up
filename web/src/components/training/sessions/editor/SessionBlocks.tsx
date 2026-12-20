@@ -15,37 +15,23 @@ import {
   blockMinutes,
   blockView,
   editBlockRows,
+  type MuscleSet,
   type SessionBlock,
   type SessionDraft,
 } from '@/components/training/sessions/editor/sessionEditorModel';
 import { ExerciseThumb } from '@/components/training/workouts/editor/ExerciseCell';
 import ExerciseRow from '@/components/training/workouts/editor/ExerciseRow';
 import { ROW_DRAG } from '@/components/training/workouts/editor/workout-editor-drag';
-import { patchExercise, type DraftExercise, type WorkoutDraft } from '@/components/training/workouts/editor/workoutEditorModel';
+import { patchExercise, type WorkoutDraft } from '@/components/training/workouts/editor/workoutEditorModel';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
-import { MEASURE_TARGET } from '@/components/training/workouts/workoutFormatModel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FORMAT_COLORS } from '@/constants/training';
 import { cn } from '@/lib/utils';
+import RowMuscles from '@/components/training/sessions/editor/RowMuscles';
+import { rowFigures } from '@/components/training/sessions/editor/sessionRowFigures';
 
 type EditRows = (blockKey: string, update: (view: WorkoutDraft) => WorkoutDraft) => void;
-
-/** The target of a block row's first set with its unit: "10x" reps, "45 s" or "200 m". Empty when the set has no value. */
-function targetText(exercise: DraftExercise): string {
-  const first = exercise.sets[0];
-  if (!first) {
-    return '';
-  }
-  const target = MEASURE_TARGET[exercise.movementType];
-  if (target === 'durationSeconds') {
-    return first.durationSeconds ? `${first.durationSeconds} s` : '';
-  }
-  if (target === 'distanceMeters') {
-    return first.distanceMeters ? `${first.distanceMeters} m` : '';
-  }
-  return first.reps ? `${first.reps}x` : '';
-}
 
 interface NoteLineProps {
   /** What the note is on: the exercise or workout name, for the accessible names. */
@@ -116,33 +102,25 @@ interface SummaryRowsProps {
   block: SessionBlock;
   readOnly: boolean;
   editRows: EditRows;
+  /** Each exercise id's muscles; when given, a row names its body parts beside the exercise. */
+  muscles?: ReadonlyMap<string, MuscleSet>;
 }
 
+
 /** The block's rows as the board shows them: number, tile, name with its note, detail; notes editable in place. */
-function SummaryRows({ block, readOnly, editRows }: SummaryRowsProps) {
+function SummaryRows({ block, readOnly, editRows, muscles }: SummaryRowsProps) {
   const { t } = useTranslation();
-  const standard = block.format === WorkoutFormat.Standard;
   const color = FORMAT_COLORS[block.format];
   return (
     <>
-      <ul className="flex flex-col">
+      {/* One grid for all rows (each row a subgrid): the number column fits the block's widest figure, tiles stay aligned. */}
+      <ul className="grid grid-cols-[max-content_auto_minmax(0,1fr)_auto_auto] gap-x-3">
         {block.exercises.map((exercise) => {
-          const first = exercise.sets[0];
-          const lead = targetText(exercise);
-          const detail = standard
-            ? [
-                first ? t('sessionsPage.editor.blocks.sets', { count: exercise.sets.length }) : '',
-                first?.weightKg ? `${first.weightKg} kg` : '',
-                first?.restSeconds ? t('sessionsPage.editor.blocks.rest', { seconds: first.restSeconds }) : '',
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            : first?.weightKg
-              ? `${first.weightKg} kg`
-              : '';
+          const { lead, detail } = rowFigures(exercise, block.format, t);
+          const rowMuscles = exercise.exerciseExternalId ? muscles?.get(exercise.exerciseExternalId) : undefined;
           return (
-            <li key={exercise.key} data-testid="block-row" className="flex items-center gap-3 border-t border-line py-2 first:border-t-0">
-              <span data-testid="block-row-lead" className="w-14 shrink-0 text-copy font-bold whitespace-nowrap" style={{ color }}>
+            <li key={exercise.key} data-testid="block-row" className="col-span-full grid grid-cols-subgrid items-center border-t border-line py-2 first:border-t-0">
+              <span data-testid="block-row-lead" className="text-copy font-bold whitespace-nowrap tabular-nums" style={{ color }}>
                 {lead}
               </span>
               <ExerciseThumb />
@@ -155,7 +133,8 @@ function SummaryRows({ block, readOnly, editRows }: SummaryRowsProps) {
                   onChange={(notes) => editRows(block.key, (view) => patchExercise(view, exercise.key, { notes }))}
                 />
               </div>
-              {detail && <span className="ml-auto shrink-0 text-copy text-foreground">{detail}</span>}
+              {rowMuscles && <RowMuscles muscles={rowMuscles} className="col-start-4 hidden max-w-80 justify-end @min-[44rem]:flex" />}
+              {detail && <span className="col-start-5 text-right text-copy whitespace-nowrap text-foreground">{detail}</span>}
             </li>
           );
         })}
@@ -215,6 +194,7 @@ interface CardProps {
   onRemove: () => void;
   onNoteChange: (notes: string) => void;
   editRows: EditRows;
+  muscles?: ReadonlyMap<string, MuscleSet>;
 }
 
 function BlockCardBody({
@@ -227,6 +207,7 @@ function BlockCardBody({
   onRemove,
   onNoteChange,
   editRows,
+  muscles,
   sortable,
 }: CardProps & { sortable: SortableState | null }) {
   const { t } = useTranslation();
@@ -315,7 +296,7 @@ function BlockCardBody({
         {editing && !readOnly ? (
           <EditableRows block={block} invalid={invalid} editRows={editRows} />
         ) : (
-          <SummaryRows block={block} readOnly={readOnly} editRows={editRows} />
+          <SummaryRows block={block} readOnly={readOnly} editRows={editRows} muscles={muscles} />
         )}
       </div>
     </li>
@@ -347,10 +328,12 @@ interface ListProps {
   onEditingChange: (key: string | null) => void;
   edit: (update: (draft: SessionDraft) => SessionDraft, coalesceKey?: string) => void;
   onBrowse: (tab: 'workouts' | 'exercises') => void;
+  /** Each exercise id's muscles, to name a row's body parts beside it (the template Day view). */
+  muscles?: ReadonlyMap<string, MuscleSet>;
 }
 
 /** The lettered block list; also catches a library drop below the last block or into an empty session. */
-export default function SessionBlocks({ draft, readOnly, invalid, editingKey, onEditingChange, edit, onBrowse }: ListProps) {
+export default function SessionBlocks({ draft, readOnly, invalid, editingKey, onEditingChange, edit, onBrowse, muscles }: ListProps) {
   const { t } = useTranslation();
   const { ref, isDropTarget } = useDroppable({
     id: BLOCKS_LIST_ID,
@@ -389,6 +372,7 @@ export default function SessionBlocks({ draft, readOnly, invalid, editingKey, on
                 )
               }
               editRows={editRows}
+              muscles={muscles}
             />
           ))}
         </ol>

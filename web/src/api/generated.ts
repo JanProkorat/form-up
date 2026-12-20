@@ -28030,6 +28030,8 @@ export enum TrainingTemplateGoal {
 export interface TrainingTemplateWeek {
     /** Week number within the template (1-based). */
     weekNumber?: number;
+    /** Optional coach note for the whole week. */
+    note?: string | undefined;
     /** Days in this week. Always 7 entries (Monday through Sunday) — see
 TrainingDay. */
     days?: TrainingDay[];
@@ -28127,6 +28129,8 @@ and exercises. */
 export interface TrainingPlanTemplateWeekRequest {
     /** Week number within the template (1-based). */
     weekNumber?: number;
+    /** Optional coach note for the whole week. */
+    note?: string | undefined;
     /** Days in this week. */
     days?: TrainingPlanTemplateDayRequest[];
 }

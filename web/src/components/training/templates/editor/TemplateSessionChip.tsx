@@ -195,7 +195,9 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
       </PopoverAnchor>
       {selected && popover !== undefined && (
         <PopoverContent
-          side="bottom"
+          // Beside the tile, not above or below: the popup is taller than a week row, and the grid's full height is
+          // free at the side. Radix flips it to the left when the right has no room.
+          side="right"
           align="center"
           collisionBoundary={boundary}
           // No top padding, like the meal popup: the card may reach the top of the scroll area but never the fixed header.
@@ -205,6 +207,12 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
           data-session-popover
           className="max-h-(--radix-popover-content-available-height) w-145 max-w-(--radix-popover-content-available-width) overflow-y-auto rounded-2xl border-line bg-card p-5"
           onOpenAutoFocus={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => {
+            // Escape while renaming takes back the typing only (the field handles it); the popover stays.
+            if (event.target instanceof Element && event.target.closest('[data-escape-local]')) {
+              event.preventDefault();
+            }
+          }}
           onInteractOutside={(event) => {
             const target = event.target;
             // The library stays usable while a session is open, and a tile click decides open/close itself.

@@ -48,6 +48,7 @@ internal static class TemplateContentCloner
         source.Select(week => new TrainingTemplateWeek
         {
             WeekNumber = week.WeekNumber,
+            Note = week.Note,
             Days = CloneDays(week.Days, mintFreshIds: false)
         }).ToList();
 

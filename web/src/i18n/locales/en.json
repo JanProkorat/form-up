@@ -3526,16 +3526,12 @@
         "sessions": "Sessions",
         "workouts": "Workouts",
         "exercises": "Exercises",
-        "templates": "Templates",
         "searchSessions": "Search sessions…",
         "searchWorkouts": "Search workouts…",
-        "searchTemplates": "Search templates…",
         "sessionsHint": "Drag onto a day, or select a day and press +. A day can hold several sessions.",
         "workoutsHint": "Drop on a day to start a new session with it, or onto a session to add it as a block.",
         "exercisesHint": "Drag an exercise onto a day to start a new session with it, or select a day and press +.",
-        "templatesHint": "Drop on a week to copy that template's weeks from there, or press + to lay its sessions over this template, week by week. You can undo it.",
         "emptySessions": "No sessions.",
-        "emptyTemplates": "No other templates.",
         "loadError": "Couldn't load the list.",
         "drag": "Drag {{name}} onto a day",
         "selectDayHint": "Select a day in the Program view first.",
@@ -3543,9 +3539,34 @@
         "sessionMinutes": "{{count, number}} min",
         "sessionBlocks_one": "{{count}} block",
         "sessionBlocks_other": "{{count}} blocks",
-        "exerciseNotHere": "Exercises can't be added to a day. Add them to a session instead.",
-        "dragTemplate": "Drag {{name}} onto a week",
-        "addTemplate": "Apply the sessions of {{name}} to this template"
+        "exerciseNotHere": "Exercises can't be added to a day. Add them to a session instead."
+      },
+      "notes": {
+        "weekAdd": "Add week note",
+        "weekEdit": "Edit week note",
+        "weekLabel": "Week {{number}} note",
+        "weekPlaceholder": "E.g. deload week, weights at 70%",
+        "removeWeek": "Remove the week {{number}} note",
+        "remove": "Remove note",
+        "done": "Done",
+        "dayLabel": "Note: {{day}}, week {{week}}",
+        "dayAdd": "Add day note",
+        "dayPlaceholder": "Note for the client about this day",
+        "dayField": "Day note",
+        "dayAddButton": "Add note",
+        "removeDay": "Remove day note",
+        "shownBelow": "The note is shown below",
+        "weekday": {
+          "button": "{{day}}: note in every week",
+          "title": "{{day}} in every week",
+          "hint": "The note goes into this day in every week. You can still change single weeks afterwards.",
+          "field": "{{day}}: note for every week",
+          "replaces_one": "Replaces a different note in {{count}} week.",
+          "replaces_other": "Replaces a different note in {{count}} weeks.",
+          "removeAll_one": "Remove from {{count}} week",
+          "removeAll_other": "Remove from {{count}} weeks",
+          "apply": "Add to every week"
+        }
       },
       "weekOps": {
         "addEyebrow": "Add week {{number}}",
@@ -3567,8 +3588,7 @@
         "deleteBody_other": "Its {{count}} sessions will be removed. You can undo it.",
         "deleteConfirm": "Delete week",
         "cancel": "Cancel",
-        "drag": "Week {{number}}: drag onto another week to copy it, between weeks to move it",
-        "gridHint": "Drop a template on a week row to fill from there · or press + on a day"
+        "drag": "Week {{number}}: drag onto another week to copy it, between weeks to move it"
       },
       "copyDrop": {
         "columnDrag": "{{day}} column: drag onto another column to copy it in every week, between columns to move it",
@@ -3590,8 +3610,8 @@
         "sessions_one": "{{count}} session",
         "sessions_other": "{{count}} sessions",
         "minutes": "{{count, number}} min",
-        "load": "{{count, number}}′",
-        "loadHeader": "Load",
+        "duration": { "minutes": "{{minutes}} min", "hours": "{{hours}} h", "hoursMinutes": "{{hours}} h {{minutes}} min", "hourUnit": "h", "minuteUnit": "min" },
+        "change": { "first": "Starting week", "upShort": "+{{minutes}}", "downShort": "−{{minutes}}", "sameShort": "No change", "same": "Same as week {{week}}", "up": "+{{minutes}} vs week {{week}}", "down": "−{{minutes}} vs week {{week}}" },
         "rest": "Rest",
         "addSession": "Add a session to week {{week}}, {{day}}",
         "addSessionHint": "Add a session",
@@ -3606,6 +3626,7 @@
         "close": "Close",
         "blocks": "Blocks",
         "drop": "Drag more workouts or exercises here, or press + in the library",
+        "summary": "Session summary",
         "blockCount_one": "{{count}} block",
         "blockCount_other": "{{count}} blocks",
         "exerciseCount_one": "{{count}} exercise",
@@ -3613,11 +3634,33 @@
         "note": "Note for the client",
         "copyTo": "Copy this session to {{day}} of week",
         "copy": "Copy",
-        "openDay": "Open {{day}} in Day view"
+        "openDay": "Open {{day}} in Day view",
+        "edit": {
+          "done": "Done",
+          "doneLabel": "Finish editing block {{letter}}",
+          "rows": "Exercises of block {{letter}}",
+          "sets": "Sets for {{name}}",
+          "reps": "Reps for {{name}}",
+          "durationSeconds": "Seconds for {{name}}",
+          "distanceMeters": "Metres for {{name}}",
+          "weightKg": "Weight in kg for {{name}}",
+          "unit": {
+            "reps": "reps",
+            "durationSeconds": "s",
+            "distanceMeters": "m",
+            "weightKg": "kg"
+          },
+          "remove": "Remove {{name}}",
+          "differs": "Sets differ; a typed value applies to all of them.",
+          "perSet": "Edit per set",
+          "drop": "Drag an exercise here from the library, or press + next to it"
+        }
       },
       "dayView": {
         "weekdays": "Weekdays",
         "dayTotal": "Day total",
+        "mainParts": "Mainly",
+        "alsoParts": "Also",
         "sessionCount_one": "{{count}} session",
         "sessionCount_other": "{{count}} sessions",
         "dragSession": "Drag {{name}} to reorder",
@@ -3636,13 +3679,16 @@
           "7": "Sunday"
         },
         "restDay": "Rest day",
-        "addSession": "Add session",
         "newSession": "New session",
         "dayWeek": "{{day}} · week {{week}}",
         "name": "Session name",
         "namePlaceholder": "e.g. Friday conditioning",
         "nameRequired": "Give the session a name.",
         "nameFirst": "Name the session first, then add its first block.",
+        "nameOrRemove": "Without a name, the session is removed when you close it.",
+        "nameConfirm": "Confirm with the button or Enter.",
+        "saveName": "Save name",
+        "rename": "Rename session {{name}}",
         "emptyTitle": "Drag workouts or exercises here",
         "emptyBody": "Each becomes a block (A, B, C) in the order the client does them. Or press + on a library card. A saved session dropped here replaces this empty one.",
         "note": "Session note",
@@ -3664,15 +3710,6 @@
           "done": "\"{{name}}\" is saved to your sessions.",
           "failed": "Could not save the session to your library."
         }
-      },
-      "apply": {
-        "title": "Apply {{name}}",
-        "description": "This template already has sessions. Week by week and day by day, the other template's sessions can go next to yours or replace them.",
-        "append": "Append",
-        "appendHint": "Add them after the sessions already on the same day.",
-        "override": "Override",
-        "overrideHint": "Replace the sessions on every day the other template fills. Other days stay.",
-        "cancel": "Cancel"
       },
       "refused": {
         "weeks": "A template can have at most 52 weeks.",
@@ -3696,7 +3733,8 @@
         "sessionEmpty": "\"{{name}}\" in week {{week}} has no workout or exercise yet.",
         "sessionWorkouts": "\"{{name}}\" in week {{week}} has more than {{max}} workouts.",
         "workoutExercises": "A workout in \"{{name}}\" (week {{week}}) has more than {{max}} exercises.",
-        "sessionOrder": "\"{{name}}\" in week {{week}} has two blocks in the same place."
+        "sessionOrder": "\"{{name}}\" in week {{week}} has two blocks in the same place.",
+        "noteLength": "A note in week {{week}} is longer than {{max}} characters."
       }
     },
     "filters": {
@@ -5118,8 +5156,7 @@
         "changed": "Changed for this session",
         "drop": "Drop a workout or an exercise here",
         "rest": "rest {{seconds}} s",
-        "sets_one": "{{count}} set",
-        "sets_other": "{{count}} sets",
+        "prescription": "{{sets}} × {{target}}",
         "score": "Score: {{score}}"
       },
       "empty": {
