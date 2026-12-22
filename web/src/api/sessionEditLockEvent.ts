@@ -17,11 +17,10 @@
 
 /**
  * Lock state values:
- *  - "Stable"  — session is unlocked, no active editor
- *  - "Editing" — trainer has unlocked the session for editing
+ *  - "Stable"  — no workout is running
  *  - "Live"    — client is in an active workout session
  */
-export type SessionLockState = 'Stable' | 'Editing' | 'Live';
+export type SessionLockState = 'Stable' | 'Live';
 
 /** Role of the party holding (or that released) the lock. */
 export type LockHolderRole = 'Coach' | 'Client';
@@ -59,7 +58,7 @@ export function isSessionEditLockChangedEvent(
   return (
     typeof p.planId === 'string' &&
     typeof p.sessionId === 'string' &&
-    (p.state === 'Stable' || p.state === 'Editing' || p.state === 'Live') &&
+    (p.state === 'Stable' || p.state === 'Live') &&
     (p.holder === 'Coach' || p.holder === 'Client')
   );
 }

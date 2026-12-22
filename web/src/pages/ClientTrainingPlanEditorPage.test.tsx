@@ -292,7 +292,7 @@ describe('ClientTrainingPlanEditorPage', () => {
     await loaded();
 
     await user.click(screen.getByRole('button', { name: 'Week 1 menu' }));
-    const remove = screen.getByRole('menuitem', { name: /Delete/ });
+    const remove = screen.getByRole('menuitem', { name: /Remove week 1/ });
     expect(remove).toHaveAttribute('aria-disabled', 'true');
     expect(remove).toHaveTextContent('A published week can’t be moved or removed.');
   });
@@ -311,7 +311,7 @@ describe('ClientTrainingPlanEditorPage', () => {
   });
 
   it.each([
-    [409, 'TRAINING_SESSIONS_LOCKED', 'Some sessions are already started, finished or past'],
+    [409, 'TRAINING_SESSIONS_LOCKED', 'A session was done or locked while you were editing.'],
     [400, 'START_DATE_LOCKED', ''],
     [400, 'START_DATE_NOT_MONDAY', ''],
     [400, 'START_DATE_IN_PAST', ''],

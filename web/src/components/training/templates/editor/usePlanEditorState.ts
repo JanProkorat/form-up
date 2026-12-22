@@ -10,6 +10,7 @@ import {
   copyWeek as copyWeekOp,
   moveDay as moveDayOp,
   type CopyMode,
+  type LockSkips,
   copySession as copySessionOp,
   deleteWeek as deleteWeekOp,
   duplicateWeek as duplicateWeekOp,
@@ -48,8 +49,11 @@ export interface PlanEditorState<D extends WeeksDoc = TemplateDoc> {
   dirty: boolean;
   canUndo: boolean;
   canRedo: boolean;
-  /** Applies a change as one undo step, or merges it into the previous step when `coalesceKey` repeats. */
-  edit: (update: (doc: D) => D, coalesceKey?: string) => void;
+  /**
+   * Applies a change as one undo step, or merges it into the previous step when `coalesceKey` repeats. Returns false
+   * when a lock refuses it.
+   */
+  edit: (update: (doc: D) => D, coalesceKey?: string) => boolean;
   undo: () => void;
   redo: () => void;
   /** Records a successful save: `saved` is the server's copy, `sent` the document that was sent. */
@@ -109,10 +113,14 @@ export interface PlanEditorState<D extends WeeksDoc = TemplateDoc> {
   moveWeek: (fromWeekNumber: number, toWeekNumber: number) => boolean;
   /** Moves a weekday in every week, shifting the ones between. */
   moveDay: (fromDay: number, toDay: number) => boolean;
-  /** Copies a weekday onto another in every week; returns the weeks left out by the 14-session cap. */
-  copyDay: (fromDay: number, toDay: number, mode: CopyMode) => number[];
+  /** Copies a weekday onto another in every week; returns the weeks left out, by the 14-session cap or a lock. */
+  copyDay: (fromDay: number, toDay: number, mode: CopyMode) => { full: number[]; locked: number[] };
   /** Copies a week onto another. */
   copyWeek: (fromWeekNumber: number, toWeekNumber: number, mode: CopyMode) => boolean;
+  /** Puts `next` in place as one undo step, past every lock: for undoing a change a lock refused. */
+  replace: (next: D) => void;
+  /** Whether the latest document differs from the saved one, also before the next render. */
+  isDirty: () => boolean;
   /** The latest document, also while a fetch started before an edit is still pending. */
   getDoc: () => D;
   /** Why the week guard refuses this change, or undefined. Ask before animating it. */
@@ -131,6 +139,20 @@ interface Options<D extends WeeksDoc> {
   /** Why a change to the weeks is not allowed, or undefined; applies to edits, undo and redo. */
   guard?: (before: D, after: D) => string | undefined;
   onBlocked?: (reason: string) => void;
+  /** Set for a plan with locks: every change, undo and redo then respects them. */
+  lock?: LockRules<D>;
+  /** Set when nothing may change at all: called instead of applying a change. */
+  frozen?: () => void;
+}
+
+export interface LockRules<D extends WeeksDoc> {
+  /** Why the step from `before` to `after` touches something locked, or undefined. */
+  check: (before: D, after: D) => string | undefined;
+  /** Why an undo or redo from `current` to `target` cannot be pinned, or undefined. */
+  history: (current: D, target: D) => string | undefined;
+  /** The undo or redo target with everything locked kept as it is now. */
+  pin: (current: D, target: D) => D;
+  skips: LockSkips;
 }
 
 /** The first day that holds a session, else Monday of the first week. */
@@ -147,7 +169,7 @@ function firstShownDay(doc: WeeksDoc): SelectedDay {
 /** Local editing state of an editable document: a capped snapshot undo stack, the saved baseline and the view state. */
 export function usePlanEditorState<D extends WeeksDoc>(
   initial: D,
-  { onRefused, planFields = 'drop', guard, onBlocked }: Options<D> = {},
+  { onRefused, planFields = 'drop', guard, onBlocked, lock, frozen }: Options<D> = {},
 ): PlanEditorState<D> {
   const [state, dispatch] = useReducer(editorReducer<D>, initial, initialState<D>);
   const [view, setViewState] = useState<EditorView>('program');
@@ -165,41 +187,69 @@ export function usePlanEditorState<D extends WeeksDoc>(
   const docRef = useRef(state.doc);
   const historyRef = useRef(state);
   const refusedRef = useRef(onRefused);
-  const guardRef = useRef({ guard, onBlocked });
+  const guardRef = useRef({ guard, onBlocked, lock, frozen });
   useEffect(() => {
     docRef.current = state.doc;
     historyRef.current = state;
     refusedRef.current = onRefused;
-    guardRef.current = { guard, onBlocked };
+    guardRef.current = { guard, onBlocked, lock, frozen };
   });
 
-  /** True when the week guard refuses going from the current document to `next`; says why. */
-  const stopped = useCallback((next: D | undefined): boolean => {
-    const reason = next && guardRef.current.guard?.(docRef.current, next);
+  /** Why the week guard or a lock refuses going from `before` to `after`. */
+  const refusal = useCallback((before: D, after: D): string | undefined => {
+    const { guard: weeks, lock: rules } = guardRef.current;
+    return weeks?.(before, after) || rules?.check(before, after);
+  }, []);
+  /** Says why, and returns true, when there is a reason to refuse. */
+  const report = useCallback((reason: string | undefined): boolean => {
     if (reason) {
       guardRef.current.onBlocked?.(reason);
     }
     return Boolean(reason);
   }, []);
 
-  const edit = useCallback<PlanEditorState<D>['edit']>((update, coalesceKey) => {
-    dispatch({ type: 'edit', update, coalesceKey: coalesceKey ?? null });
-  }, []);
-  // A week can change its number or vanish under an undo, redo or week operation, so those clear the pick.
-  const undo = useCallback(() => {
-    if (stopped(historyRef.current.past.at(-1))) {
-      return;
-    }
-    setPickedDay(null);
-    dispatch({ type: 'undo' });
-  }, [stopped]);
-  const redo = useCallback(() => {
-    if (stopped(historyRef.current.future[0])) {
-      return;
-    }
-    setPickedDay(null);
-    dispatch({ type: 'redo' });
-  }, [stopped]);
+  const edit = useCallback<PlanEditorState<D>['edit']>(
+    (update, coalesceKey) => {
+      const { lock: rules, frozen: onFrozen } = guardRef.current;
+      if (onFrozen) {
+        if (update(docRef.current) !== docRef.current) {
+          onFrozen();
+        }
+        return false;
+      }
+      if (!rules) {
+        dispatch({ type: 'edit', update, coalesceKey: coalesceKey ?? null });
+        return true;
+      }
+      const next = update(docRef.current);
+      if (next === docRef.current) {
+        return true;
+      }
+      if (report(rules.check(docRef.current, next))) {
+        return false;
+      }
+      docRef.current = next;
+      dispatch({ type: 'edit', update: () => next, coalesceKey: coalesceKey ?? null });
+      return true;
+    },
+    [report],
+  );
+  // Undo and redo pin what is locked, so a lock only refuses them when that is impossible.
+  const travel = useCallback(
+    (type: 'undo' | 'redo') => {
+      const target = type === 'undo' ? historyRef.current.past.at(-1) : historyRef.current.future[0];
+      const { guard: weeks, lock: rules } = guardRef.current;
+      if (target && report(weeks?.(docRef.current, target) || rules?.history(docRef.current, target))) {
+        return;
+      }
+      // A week can change its number or vanish under an undo, redo or week operation, so those clear the pick.
+      setPickedDay(null);
+      dispatch({ type, pin: rules?.pin });
+    },
+    [report],
+  );
+  const undo = useCallback(() => travel('undo'), [travel]);
+  const redo = useCallback(() => travel('redo'), [travel]);
   const markSaved = useCallback<PlanEditorState<D>['markSaved']>((saved, sent) => dispatch({ type: 'saved', baseline: saved, sent }), []);
 
   const apply = useCallback((run: (doc: D) => OpResult<D>, coalesceKey: string | null = null): boolean => {
@@ -208,22 +258,26 @@ export function usePlanEditorState<D extends WeeksDoc>(
       refusedRef.current?.(result.reason);
       return false;
     }
-    if (result.doc === docRef.current || stopped(result.doc)) {
+    if (result.doc === docRef.current || report(refusal(docRef.current, result.doc))) {
+      return false;
+    }
+    if (guardRef.current.frozen) {
+      guardRef.current.frozen();
       return false;
     }
     docRef.current = result.doc;
     dispatch({ type: 'edit', update: () => result.doc, coalesceKey });
     return true;
-  }, [stopped]);
+  }, [refusal, report]);
 
   const blockedReason = useCallback<PlanEditorState<D>['blockedReason']>((change) => {
     // Without a guard nothing is refused, so the change is not even worked out.
-    if (!guardRef.current.guard) {
+    if (!guardRef.current.guard && !guardRef.current.lock) {
       return undefined;
     }
     const result = change(docRef.current);
-    return result.ok ? guardRef.current.guard?.(docRef.current, result.doc) : undefined;
-  }, []);
+    return result.ok ? refusal(docRef.current, result.doc) : undefined;
+  }, [refusal]);
 
   const addSession = useCallback<PlanEditorState<D>['addSession']>(
     (weekNumber, dayOfWeek, session, at) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session, at)),
@@ -251,7 +305,7 @@ export function usePlanEditorState<D extends WeeksDoc>(
     [apply],
   );
   const duplicateWeek = useCallback<PlanEditorState<D>['duplicateWeek']>((weekNumber) => apply((doc) => duplicateWeekOp(doc, weekNumber, planFields)), [apply, planFields]);
-  const clearWeek = useCallback<PlanEditorState<D>['clearWeek']>((weekNumber) => apply((doc) => clearWeekOp(doc, weekNumber)), [apply]);
+  const clearWeek = useCallback<PlanEditorState<D>['clearWeek']>((weekNumber) => apply((doc) => clearWeekOp(doc, weekNumber, guardRef.current.lock?.skips)), [apply]);
   const deleteWeek = useCallback<PlanEditorState<D>['deleteWeek']>(
     (weekNumber) => {
       setPickedDay(null);
@@ -266,17 +320,25 @@ export function usePlanEditorState<D extends WeeksDoc>(
     },
     [apply],
   );
-  const moveDay = useCallback<PlanEditorState<D>['moveDay']>((from, to) => apply((doc) => moveDayOp(doc, from, to)), [apply]);
+  const moveDay = useCallback<PlanEditorState<D>['moveDay']>((from, to) => apply((doc) => moveDayOp(doc, from, to, guardRef.current.lock?.skips)), [apply]);
   const copyDay = useCallback<PlanEditorState<D>['copyDay']>(
     (from, to, mode) => {
-      const result = copyDayOp(docRef.current, from, to, mode, planFields);
+      const result = copyDayOp(docRef.current, from, to, mode, planFields, guardRef.current.lock?.skips);
       apply(() => ({ ok: true, doc: result.doc }));
-      return result.skipped;
+      return { full: result.skipped, locked: result.locked ?? [] };
     },
     [apply, planFields],
   );
-  const copyWeek = useCallback<PlanEditorState<D>['copyWeek']>((from, to, mode) => apply((doc) => copyWeekOp(doc, from, to, mode, planFields)), [apply, planFields]);
+  const copyWeek = useCallback<PlanEditorState<D>['copyWeek']>(
+    (from, to, mode) => apply((doc) => copyWeekOp(doc, from, to, mode, planFields, guardRef.current.lock?.skips)),
+    [apply, planFields],
+  );
   const getDoc = useCallback(() => docRef.current, []);
+  const isDirty = useCallback(() => docSignature(docRef.current) !== historyRef.current.baselineSignature, []);
+  const replace = useCallback((next: D) => {
+    docRef.current = next;
+    dispatch({ type: 'edit', update: () => next, coalesceKey: null });
+  }, []);
   const toggleDay = useCallback((weekNumber: number, dayOfWeek: number) => {
     setPickedDay((current) => (current?.weekNumber === weekNumber && current.dayOfWeek === dayOfWeek ? null : { weekNumber, dayOfWeek }));
   }, []);
@@ -296,7 +358,7 @@ export function usePlanEditorState<D extends WeeksDoc>(
     setNaming(null);
     const found = locateSession(docRef.current, naming.sessionId);
     if (found && (found.session.name ?? '').trim() === '') {
-      dispatch({ type: 'rollback', to: naming.before, fallback: (doc) => removeSessionOp(doc, naming.sessionId) });
+      dispatch({ type: 'rollback', to: naming.before, fallback: (doc) => removeSessionOp(doc, naming.sessionId), pin: guardRef.current.lock?.pin });
     }
   }, [naming]);
   const addUnnamedSession = useCallback<PlanEditorState<D>['addUnnamedSession']>(
@@ -449,6 +511,8 @@ export function usePlanEditorState<D extends WeeksDoc>(
     copyDay,
     copyWeek,
     getDoc,
+    isDirty,
+    replace,
     blockedReason,
     selectedDay,
     toggleDay,

@@ -656,13 +656,35 @@ export function duplicateWeek<D extends WeeksDoc>(doc: D, weekNumber: number, pl
   return { ok: true, doc: withWeeks(doc, [...doc.weeks.slice(0, index + 1), cloneWeek(doc.weeks[index] as TrainingTemplateWeek, planFields), ...doc.weeks.slice(index + 1)]) };
 }
 
-/** Empties every day of a week. */
-export function clearWeek<D extends WeeksDoc>(doc: D, weekNumber: number): OpResult<D> {
+/** What whole-week and weekday actions work around: past days and locked sessions. */
+export interface LockSkips {
+  day?: (weekNumber: number, dayOfWeek: number) => boolean;
+  session?: (sessionId: string) => boolean;
+}
+
+function isLockedBy(skips: LockSkips | undefined, session: TrainingSession): boolean {
+  return Boolean(skips?.session?.(session.sessionId ?? ''));
+}
+
+/** How many sessions clearing the week would remove. */
+export function clearableSessionCount(week: TrainingTemplateWeek, skips?: LockSkips): number {
+  return (week.days ?? []).reduce(
+    (total, day) =>
+      skips?.day?.(week.weekNumber ?? 0, day.dayOfWeek ?? 0) ? total : total + (day.sessions ?? []).filter((session) => !isLockedBy(skips, session)).length,
+    0,
+  );
+}
+
+/** Empties every day of a week; past days and locked sessions stay. */
+export function clearWeek<D extends WeeksDoc>(doc: D, weekNumber: number, skips?: LockSkips): OpResult<D> {
   const week = weekOf(doc, weekNumber);
-  if (!week || weekSessionCount(week) === 0) {
+  if (!week || clearableSessionCount(week, skips) === 0) {
     return { ok: true, doc };
   }
-  return { ok: true, doc: { ...doc, weeks: doc.weeks.map((candidate) => (candidate === week ? { ...week, days: (week.days ?? []).map((day) => ({ ...day, sessions: [] })) } : candidate)) } };
+  const days = (week.days ?? []).map((day) =>
+    skips?.day?.(weekNumber, day.dayOfWeek ?? 0) ? day : { ...day, sessions: renumber((day.sessions ?? []).filter((session) => isLockedBy(skips, session))) },
+  );
+  return { ok: true, doc: { ...doc, weeks: doc.weeks.map((candidate) => (candidate === week ? { ...week, days } : candidate)) } };
 }
 
 /** Removes a week and renumbers the rest. The only week stays: the document needs at least one. */
@@ -695,10 +717,24 @@ export interface DayCopyResult<D extends WeeksDoc = TemplateDoc> {
   doc: D;
   /** Numbers of the weeks left out because the copy would pass 14 sessions in them. */
   skipped: number[];
+  /** Numbers of the weeks left out because a touched day is past or holds a locked session. */
+  locked?: number[];
 }
 
 function sessionsOnDay(week: TrainingTemplateWeek, dayOfWeek: number): TrainingSession[] {
   return dayOf(week, dayOfWeek)?.sessions ?? [];
+}
+
+/** A day that a weekday action may neither add to nor take from. */
+function touchesLock(week: TrainingTemplateWeek, dayOfWeek: number, skips: LockSkips | undefined): boolean {
+  return Boolean(skips?.day?.(week.weekNumber ?? 0, dayOfWeek)) || sessionsOnDay(week, dayOfWeek).some((session) => isLockedBy(skips, session));
+}
+
+/** Weeks a weekday move leaves as they are. */
+export function weeksLockedForMove(doc: WeeksDoc, fromDay: number, toDay: number, skips?: LockSkips): number[] {
+  const low = Math.min(fromDay, toDay);
+  const span = Array.from({ length: Math.abs(toDay - fromDay) + 1 }, (_, index) => low + index);
+  return fromDay === toDay ? [] : doc.weeks.filter((week) => span.some((day) => touchesLock(week, day, skips))).map((week) => week.weekNumber ?? 0);
 }
 
 /**
@@ -706,8 +742,13 @@ function sessionsOnDay(week: TrainingTemplateWeek, dayOfWeek: number): TrainingS
  * between shift by one, like {@link moveWeek}. Session counts per week do not change. Training days move the same
  * way, so the whole column (training or rest) travels.
  */
-export function moveDay<D extends WeeksDoc>(doc: D, fromDay: number, toDay: number): OpResult<D> {
+export function moveDay<D extends WeeksDoc>(doc: D, fromDay: number, toDay: number, skips?: LockSkips): OpResult<D> {
   if (fromDay === toDay || fromDay < 1 || toDay < 1 || fromDay > DAYS_IN_WEEK || toDay > DAYS_IN_WEEK) {
+    return { ok: true, doc };
+  }
+  const locked = new Set(weeksLockedForMove(doc, fromDay, toDay, skips));
+  // The training days are the whole plan's: they stay only when no week moves.
+  if (locked.size === doc.weeks.length) {
     return { ok: true, doc };
   }
   const low = Math.min(fromDay, toDay);
@@ -716,7 +757,7 @@ export function moveDay<D extends WeeksDoc>(doc: D, fromDay: number, toDay: numb
   const weeks = doc.weeks.map((week) => {
     const lists = Array.from({ length: DAYS_IN_WEEK }, (_, index) => sessionsOnDay(week, index + 1));
     const span = Array.from({ length: high - low + 1 }, (_, index) => dayOf(week, low + index));
-    if (lists.slice(low - 1, high).every((list) => list.length === 0) && span.every((day) => !day?.note)) {
+    if (locked.has(week.weekNumber ?? 0) || (lists.slice(low - 1, high).every((list) => list.length === 0) && span.every((day) => !day?.note))) {
       return week;
     }
     changed = true;
@@ -786,11 +827,19 @@ export function dayHasSessions(doc: WeeksDoc, dayOfWeek: number): boolean {
  * the copies; Append (and `copy`) puts them after the target's. A week that would pass 14 sessions is left as it is and
  * reported in `skipped`.
  */
-export function copyDay<D extends WeeksDoc>(doc: D, fromDay: number, toDay: number, mode: CopyMode, planFields: PlanFields = 'drop'): DayCopyResult<D> {
+export function copyDay<D extends WeeksDoc>(
+  doc: D,
+  fromDay: number,
+  toDay: number,
+  mode: CopyMode,
+  planFields: PlanFields = 'drop',
+  skips?: LockSkips,
+): DayCopyResult<D> {
   if (fromDay === toDay || fromDay < 1 || toDay < 1 || fromDay > DAYS_IN_WEEK || toDay > DAYS_IN_WEEK) {
     return { doc, skipped: [] };
   }
   const skipped: number[] = [];
+  const locked: number[] = [];
   let changed = false;
   const weeks = doc.weeks.map((week) => {
     const source = sessionsOnDay(week, fromDay);
@@ -799,6 +848,10 @@ export function copyDay<D extends WeeksDoc>(doc: D, fromDay: number, toDay: numb
     const targetNote = dayOf(week, toDay)?.note ?? undefined;
     const note = copiedNote(dayOf(week, fromDay)?.note ?? undefined, targetNote, mode);
     if (source.length === 0 && keep.length === target.length && note === targetNote) {
+      return week;
+    }
+    if (touchesLock(week, toDay, skips)) {
+      locked.push(week.weekNumber ?? 0);
       return week;
     }
     if (weekSessionCount(week) - target.length + keep.length + source.length > MAX_SESSIONS_PER_WEEK) {
@@ -812,7 +865,7 @@ export function copyDay<D extends WeeksDoc>(doc: D, fromDay: number, toDay: numb
       days: (week.days ?? []).map((day) => (day.dayOfWeek === toDay ? { ...day, note, sessions: renumber([...keep, ...added]) } : day)),
     };
   });
-  return { doc: changed ? { ...doc, weeks } : doc, skipped };
+  return { doc: changed ? { ...doc, weeks } : doc, skipped, ...(locked.length > 0 && { locked }) };
 }
 
 /**
@@ -825,21 +878,30 @@ export function copyWeek<D extends WeeksDoc>(
   toWeekNumber: number,
   mode: CopyMode,
   planFields: PlanFields = 'drop',
+  skips?: LockSkips,
 ): OpResult<D> {
   const source = weekOf(doc, fromWeekNumber);
   const target = weekOf(doc, toWeekNumber);
   if (!source || !target || source === target) {
     return { ok: true, doc };
   }
+  const isPast = (dayOfWeek: number) => Boolean(skips?.day?.(toWeekNumber, dayOfWeek));
+  if ((target.days ?? []).every((day) => isPast(day.dayOfWeek ?? 0))) {
+    return { ok: true, doc };
+  }
   const append = mode !== 'replace';
-  if (append && weekSessionCount(source) + weekSessionCount(target) > MAX_SESSIONS_PER_WEEK) {
+  if (sessionCountAfterCopy(source, target, append, skips) > MAX_SESSIONS_PER_WEEK) {
     return { ok: false, reason: 'weekSessions' };
   }
   const copy = cloneWeek(source, planFields);
   const days = (target.days ?? []).map((day) => {
+    if (isPast(day.dayOfWeek ?? 0)) {
+      return day;
+    }
     const incoming = sessionsOnDay(copy, day.dayOfWeek ?? 0);
     const note = copiedNote(dayOf(copy, day.dayOfWeek ?? 0)?.note ?? undefined, day.note ?? undefined, mode);
-    return append ? { ...day, note, sessions: renumber([...(day.sessions ?? []), ...incoming]) } : { ...day, note, sessions: incoming };
+    const kept = append ? (day.sessions ?? []) : (day.sessions ?? []).filter((session) => isLockedBy(skips, session));
+    return { ...day, note, sessions: kept.length > 0 ? renumber([...kept, ...incoming]) : incoming };
   });
   const note = copiedNote(source.note ?? undefined, target.note ?? undefined, mode);
   return { ok: true, doc: { ...doc, weeks: doc.weeks.map((week) => (week === target ? { ...week, note, days } : week)) } };
@@ -853,11 +915,24 @@ function copiedNote(source: string | undefined, target: string | undefined, mode
   return target || source;
 }
 
+/** The target week's sessions after a copy: past days stay, an open day takes the source's beside what it keeps. */
+function sessionCountAfterCopy(source: TrainingTemplateWeek, target: TrainingTemplateWeek, append: boolean, skips?: LockSkips): number {
+  return (target.days ?? []).reduce((total, day) => {
+    const dayOfWeek = day.dayOfWeek ?? 0;
+    const existing = day.sessions ?? [];
+    if (skips?.day?.(target.weekNumber ?? 0, dayOfWeek)) {
+      return total + existing.length;
+    }
+    const kept = append ? existing : existing.filter((session) => isLockedBy(skips, session));
+    return total + kept.length + sessionsOnDay(source, dayOfWeek).length;
+  }, 0);
+}
+
 /** True when appending a week's sessions onto another would pass 14 in the target week. */
-export function weekAppendExceedsCap(doc: WeeksDoc, fromWeekNumber: number, toWeekNumber: number): boolean {
+export function weekAppendExceedsCap(doc: WeeksDoc, fromWeekNumber: number, toWeekNumber: number, skips?: LockSkips): boolean {
   const source = weekOf(doc, fromWeekNumber);
   const target = weekOf(doc, toWeekNumber);
-  return Boolean(source && target && weekSessionCount(source) + weekSessionCount(target) > MAX_SESSIONS_PER_WEEK);
+  return Boolean(source && target && sessionCountAfterCopy(source, target, true, skips) > MAX_SESSIONS_PER_WEEK);
 }
 
 // --- Notes -------------------------------------------------------------------------------------------------
@@ -887,15 +962,16 @@ export function setDayNote<D extends WeeksDoc>(doc: D, weekNumber: number, dayOf
   };
 }
 
-/** Sets the same note on a weekday in every week; an empty note removes it from all of them. */
-export function setDayNoteInAllWeeks<D extends WeeksDoc>(doc: D, dayOfWeek: number, note: string): D {
+/** Sets the same note on a weekday in every week; an empty note removes it from all of them. Past days keep theirs. */
+export function setDayNoteInAllWeeks<D extends WeeksDoc>(doc: D, dayOfWeek: number, note: string, skips?: LockSkips): D {
   const value = noteValue(note);
   return {
     ...doc,
-    weeks: doc.weeks.map((week) => ({
-      ...week,
-      days: (week.days ?? []).map((day) => (day.dayOfWeek === dayOfWeek ? { ...day, note: value } : day)),
-    })),
+    weeks: doc.weeks.map((week) =>
+      skips?.day?.(week.weekNumber ?? 0, dayOfWeek)
+        ? week
+        : { ...week, days: (week.days ?? []).map((day) => (day.dayOfWeek === dayOfWeek ? { ...day, note: value } : day)) },
+    ),
   };
 }
 
@@ -1108,11 +1184,12 @@ export interface EditorState<D extends WeeksDoc = TemplateDoc> {
 
 export type EditorAction<D extends WeeksDoc = TemplateDoc> =
   | { type: 'edit'; update: (doc: D) => D; coalesceKey: string | null }
-  | { type: 'undo' }
-  | { type: 'redo' }
+  /** `pin` keeps what may no longer change while going back or forth. */
+  | { type: 'undo'; pin?: (current: D, target: D) => D }
+  | { type: 'redo'; pin?: (current: D, target: D) => D }
   | { type: 'saved'; baseline: D; sent: D }
   /** Goes back to `to`, an earlier document still on the undo stack, as if the steps after it never happened. */
-  | { type: 'rollback'; to: D; fallback: (doc: D) => D };
+  | { type: 'rollback'; to: D; fallback: (doc: D) => D; pin?: (current: D, target: D) => D };
 
 export function initialState<D extends WeeksDoc>(doc: D): EditorState<D> {
   return { doc, past: [], future: [], baselineSignature: docSignature(doc), coalesceKey: null };
@@ -1153,12 +1230,14 @@ export function editorReducer<D extends WeeksDoc>(state: EditorState<D>, action:
     case 'undo': {
       const previous = state.past[state.past.length - 1];
       return previous
-        ? { ...state, doc: previous, past: state.past.slice(0, -1), future: [state.doc, ...state.future], coalesceKey: null }
+        ? { ...state, doc: action.pin ? action.pin(state.doc, previous) : previous, past: state.past.slice(0, -1), future: [state.doc, ...state.future], coalesceKey: null }
         : state;
     }
     case 'redo': {
       const [next, ...rest] = state.future;
-      return next ? { ...state, doc: next, past: [...state.past, state.doc], future: rest, coalesceKey: null } : state;
+      return next
+        ? { ...state, doc: action.pin ? action.pin(state.doc, next) : next, past: [...state.past, state.doc], future: rest, coalesceKey: null }
+        : state;
     }
     case 'rollback': {
       const index = state.past.lastIndexOf(action.to);
@@ -1167,7 +1246,7 @@ export function editorReducer<D extends WeeksDoc>(state: EditorState<D>, action:
         const next = action.fallback(state.doc);
         return next === state.doc ? state : { ...state, doc: next, past: [...state.past, state.doc].slice(-MAX_UNDO_STEPS), future: [], coalesceKey: null };
       }
-      return { ...state, doc: action.to, past: state.past.slice(0, index), future: [], coalesceKey: null };
+      return { ...state, doc: action.pin ? action.pin(state.doc, action.to) : action.to, past: state.past.slice(0, index), future: [], coalesceKey: null };
     }
     case 'saved':
       carryWeekIdentity(action.sent, action.baseline);

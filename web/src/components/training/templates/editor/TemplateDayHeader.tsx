@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import type { TrainingTemplateWeek } from '@/api/generated';
 import DayNavigator from '@/components/plan-editor/DayNavigator';
 import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
+import { StatusChip, WeekStatusDot } from '@/components/training/plan-editor/PlanMarks';
 import { DAYS_IN_WEEK, dayOf } from '@/components/training/templates/editor/templateEditorModel';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -19,7 +20,8 @@ interface Props {
 /** The Day view's header: week title with previous / next and a dot per week, "+" for a new week, and the Mon-Sun pills. */
 export default function TemplateDayHeader({ weeks, weekNumber, dayOfWeek, readOnly, onGo, onAddWeek }: Props) {
   const { t } = useTranslation();
-  const { renderWeekMeta } = usePlanEditorHost();
+  const { renderWeekMeta, decor } = usePlanEditorHost();
+  const status = decor?.week(weekNumber);
   const weekIndex = Math.max(
     0,
     weeks.findIndex((week) => week.weekNumber === weekNumber),
@@ -50,12 +52,15 @@ export default function TemplateDayHeader({ weeks, weekNumber, dayOfWeek, readOn
             <Plus className="size-4" aria-hidden="true" />
           </Button>
         )}
+        {status && <WeekStatusDot published={status.published} label={status.label} />}
         {renderWeekMeta && <div className="text-meta text-muted-foreground">{renderWeekMeta(weekNumber)}</div>}
       </div>
       <div role="tablist" aria-label={t('trainingTemplates.editor.dayView.weekdays')} className="flex flex-wrap gap-2">
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => index + 1).map((day) => {
           const active = day === dayOfWeek;
           const hasSessions = ((week && dayOf(week, day)?.sessions) || []).length > 0;
+          const mark = decor?.day(weekNumber, day);
+          const today = decor?.today(weekNumber, day);
           return (
             <button
               key={day}
@@ -70,7 +75,12 @@ export default function TemplateDayHeader({ weeks, weekNumber, dayOfWeek, readOn
               )}
             >
               {t(`trainingTemplates.editor.days.${day}`)}
-              {hasSessions && <span className="size-1.75 rounded-full bg-training" aria-hidden="true" />}
+              {today && <span>· {today}</span>}
+              {mark ? (
+                <StatusChip status={mark.status} label={mark.label} />
+              ) : (
+                hasSessions && <span className="size-1.75 rounded-full bg-training" aria-hidden="true" />
+              )}
             </button>
           );
         })}

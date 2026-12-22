@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, ArrowUpToLine, Copy, MoreHorizontal, StickyNote, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, Copy, CopyPlus, MoreHorizontal, StickyNote, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -9,6 +9,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
@@ -50,6 +53,13 @@ interface Props {
   hasNote?: boolean;
   /** Opens the week's note strip; without it the item is not shown. */
   onNote?: () => void;
+  /** Why clearing is off: nothing in the week can be removed. */
+  clearDisabledReason?: string;
+  /** The weeks this one can be copied onto; without them the item is not shown. */
+  copyTargets?: number[];
+  onCopyTo?: (weekNumber: number) => void;
+  /** A client's never-published week: removing it always asks, and says the plan is saved. */
+  removal?: { clientFirstName: string };
 }
 
 /** The "..." menu of a week row. Deleting a week that holds sessions asks first. */
@@ -65,12 +75,30 @@ export default function TemplateWeekMenu({
   onDelete,
   hasNote = false,
   onNote,
+  clearDisabledReason,
+  copyTargets,
+  onCopyTo,
+  removal,
 }: Props) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   // Picking the note item hands focus to the note field, so the closing menu must not take it back.
   const keepFocus = useRef(false);
   const base = 'trainingTemplates.editor.weekOps';
+  const number = weekNumber;
+  const texts = removal
+    ? {
+        item: t('clientTrainingEditor.removeWeek.item', { number }),
+        title: t('clientTrainingEditor.removeWeek.title', { number }),
+        body: t('clientTrainingEditor.removeWeek.body', { number, name: removal.clientFirstName }),
+        confirm: t('clientTrainingEditor.removeWeek.item', { number }),
+      }
+    : {
+        item: t(`${base}.delete`),
+        title: t(`${base}.deleteTitle`, { number }),
+        body: t(`${base}.deleteBody`, { count: sessionCount }),
+        confirm: t(`${base}.deleteConfirm`),
+      };
 
   return (
     <>
@@ -109,10 +137,10 @@ export default function TemplateWeekMenu({
             <ArrowDownToLine aria-hidden="true" />
             {t(`${base}.insertBelow`)}
           </GuardedItem>
-          <DropdownMenuItem onSelect={onClear}>
+          <GuardedItem blocked={() => clearDisabledReason} onSelect={onClear}>
             <X aria-hidden="true" />
             {t(`${base}.clear`)}
-          </DropdownMenuItem>
+          </GuardedItem>
           {onNote && (
             <DropdownMenuItem
               onSelect={() => {
@@ -124,13 +152,28 @@ export default function TemplateWeekMenu({
               {t(hasNote ? 'trainingTemplates.editor.notes.weekEdit' : 'trainingTemplates.editor.notes.weekAdd')}
             </DropdownMenuItem>
           )}
+          {copyTargets && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="gap-2 [&>svg]:size-4 [&>svg]:shrink-0" disabled={copyTargets.length === 0 || sessionCount === 0}>
+                <CopyPlus aria-hidden="true" />
+                {t('clientTrainingEditor.copyWeek')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {copyTargets.map((target) => (
+                  <DropdownMenuItem key={target} onSelect={() => onCopyTo?.(target)}>
+                    {t('trainingTemplates.editor.program.week', { number: target })}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
           <DropdownMenuSeparator />
           <GuardedItem
             blocked={() => blockedReason?.('delete')}
             variant="destructive"
             disabled={onlyWeek}
             onSelect={() => {
-              if (sessionCount > 0) {
+              if (removal || sessionCount > 0) {
                 setConfirming(true);
               } else {
                 onDelete();
@@ -138,7 +181,7 @@ export default function TemplateWeekMenu({
             }}
           >
             <Trash2 aria-hidden="true" />
-            {t(`${base}.delete`)}
+            {texts.item}
           </GuardedItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -146,8 +189,8 @@ export default function TemplateWeekMenu({
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>{t(`${base}.deleteTitle`, { number: weekNumber })}</DialogTitle>
-            <DialogDescription>{t(`${base}.deleteBody`, { count: sessionCount })}</DialogDescription>
+            <DialogTitle>{texts.title}</DialogTitle>
+            <DialogDescription>{texts.body}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
@@ -161,7 +204,7 @@ export default function TemplateWeekMenu({
                 onDelete();
               }}
             >
-              {t(`${base}.deleteConfirm`)}
+              {texts.confirm}
             </Button>
           </DialogFooter>
         </DialogContent>

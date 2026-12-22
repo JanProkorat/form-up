@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronLeft, Loader2, Redo2, Undo2 } from 'lucide-react';
+import { Check, ChevronLeft, Loader2, Lock, Redo2, Undo2 } from 'lucide-react';
 import type { EditorView } from '@/components/training/templates/editor/usePlanEditorState';
 import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,11 @@ interface Props {
   leading?: ReactNode;
   /** Extra buttons after Save. */
   actions?: ReactNode;
+  secondarySave?: boolean;
+  /** Set when saving is locked: Save stays pressable and calls this instead. */
+  onSaveLocked?: () => void;
+  /** Stands where the save status is on a read-only document. */
+  readOnlyStatus?: ReactNode;
 }
 
 /** Back button, breadcrumb and name, save status, the Program | Day toggle, undo / redo and Save. */
@@ -45,6 +50,9 @@ export default function TemplateEditorHeader({
   onSave,
   leading,
   actions,
+  secondarySave = false,
+  onSaveLocked,
+  readOnlyStatus,
 }: Props) {
   const { t } = useTranslation();
   const { texts } = usePlanEditorHost();
@@ -81,6 +89,7 @@ export default function TemplateEditorHeader({
             {name.trim() === '' ? t(texts.untitled) : name}
           </h1>
         </div>
+        {readOnly && readOnlyStatus}
         {!readOnly && (
           <span role="status" data-testid="save-status" className="flex shrink-0 items-center gap-1.5 text-body whitespace-nowrap text-muted-foreground">
             {saving ? (
@@ -99,7 +108,8 @@ export default function TemplateEditorHeader({
           </span>
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-3">
+      {/* The client editor has two more buttons, so there the controls wrap instead of running off a narrow column. */}
+      <div className={cn('flex items-center gap-3', secondarySave ? 'max-w-full min-w-0 flex-wrap justify-end' : 'shrink-0')}>
         <div role="group" aria-label={t('trainingTemplates.editor.view.label')} className="inline-flex rounded-full bg-muted p-0.5">
           {views.map((candidate) => (
             <button
@@ -142,8 +152,14 @@ export default function TemplateEditorHeader({
                 <Redo2 className="size-4" aria-hidden="true" />
               </Button>
             </div>
-            <Button type="button" className="h-7.5 shrink-0 px-3" disabled={!dirty || saving || saveDisabled} onClick={onSave}>
-              <Check aria-hidden="true" />
+            <Button
+              type="button"
+              variant={secondarySave ? 'outline' : 'default'}
+              className="h-7.5 shrink-0 px-3"
+              disabled={!onSaveLocked && (!dirty || saving || saveDisabled)}
+              onClick={onSaveLocked ?? onSave}
+            >
+              {onSaveLocked ? <Lock aria-hidden="true" /> : <Check aria-hidden="true" />}
               {t('trainingTemplates.editor.header.save')}
             </Button>
           </>

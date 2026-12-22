@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
@@ -43,7 +43,10 @@ import {
   movedPosition,
   weekNoteFlipKey,
   weekAppendExceedsCap,
+  clearableSessionCount,
+  weeksLockedForMove,
   locateSession,
+  type CopyMode,
   sessionFromLibrary,
   sessionFromWorkout,
   setDayNote,
@@ -62,12 +65,13 @@ import {
   type WeeksDoc,
 } from '@/components/training/templates/editor/templateEditorModel';
 import { sessionFromExercise } from '@/components/training/templates/editor/templateSessionAdapter';
-import { usePlanEditorState, type EditorView, type PlanEditorState } from '@/components/training/templates/editor/usePlanEditorState';
+import { usePlanEditorState, type EditorView, type LockRules, type PlanEditorState } from '@/components/training/templates/editor/usePlanEditorState';
 import {
   PlanEditorHostContext,
   TEMPLATE_EDITOR_TEXTS,
   isSessionLocked,
   refusedKey,
+  type PlanDecorations,
   type PlanEditorTexts,
   type PlanLocks,
 } from '@/components/training/plan-editor/planEditorHost';
@@ -96,6 +100,11 @@ export interface PlanEditorContext<D extends WeeksDoc> {
   weekNumber: number | null;
   /** Opens the side panel on a Library sub-tab. */
   browse: (tab: TemplateLibraryTab) => void;
+  /** Saves unsaved edits; false when that failed, so nothing that depends on them may run. */
+  flush: () => Promise<boolean>;
+  leaveWithoutPrompt: (navigate: () => void) => void;
+  /** Shows the version-conflict banner for an action that lost to a newer version. */
+  reportConflict: () => void;
 }
 
 interface Props<D extends WeeksDoc> {
@@ -106,6 +115,10 @@ interface Props<D extends WeeksDoc> {
   planFields?: PlanFields;
   texts?: PlanEditorTexts;
   locks?: PlanLocks;
+  /** Set for a plan with locks: what edits, undo and week actions must leave alone. */
+  lockRules?: LockRules<D>;
+  /** What to mark on the plan, read from the document being edited. */
+  decorate?: (doc: D, replace: (next: D) => void) => PlanDecorations;
   /** Why a change to the weeks is not allowed, already translated, or undefined. */
   weekGuard?: (before: D, after: D) => string | undefined;
   /** Extra line of a week, from the document being edited. */
@@ -133,6 +146,17 @@ interface Props<D extends WeeksDoc> {
   libraryExtraTabs?: (context: PlanEditorContext<D>) => LibraryExtraTab[];
   aboveGrid?: (context: PlanEditorContext<D>) => ReactNode;
   belowGrid?: (context: PlanEditorContext<D>) => ReactNode;
+  /** When set nothing can be changed or saved, and trying calls this. */
+  frozen?: () => void;
+  /** Save as the outline button, where another action is the main one. */
+  secondarySave?: boolean;
+  /** Replaces the read-only note. */
+  readOnlyNotice?: ReactNode;
+  /** Shown in the header where the save status is, for a read-only document. */
+  readOnlyStatus?: ReactNode;
+  renderWeekAction?: (weekNumber: number, context: PlanEditorContext<D>) => ReactNode;
+  /** Set for a client plan: weeks copy onto another from their menu, and a draft week is removed and saved at once. */
+  weekTools?: { isDraft: (weekNumber: number) => boolean; clientFirstName: string };
 }
 
 const NO_LOCKS: PlanLocks = {};
@@ -147,6 +171,8 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
   planFields = 'drop',
   texts = TEMPLATE_EDITOR_TEXTS,
   locks = NO_LOCKS,
+  lockRules,
+  decorate,
   weekGuard,
   renderWeekMeta,
   backTo,
@@ -164,6 +190,12 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
   libraryExtraTabs,
   aboveGrid,
   belowGrid,
+  frozen,
+  secondarySave,
+  readOnlyNotice,
+  readOnlyStatus,
+  renderWeekAction,
+  weekTools,
 }: Props<D>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -196,12 +228,11 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     guard: weekGuard,
     onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(refusedKey(reason, texts)), 'error'),
     onBlocked: toastBlocked,
+    lock: lockRules,
+    frozen,
   });
   const { doc } = state;
-  const host = useMemo(
-    () => ({ texts, planFields, locks, renderWeekMeta: renderWeekMeta && ((weekNumber: number) => renderWeekMeta(weekNumber, doc)) }),
-    [texts, planFields, locks, renderWeekMeta, doc],
-  );
+  const skips = lockRules?.skips;
   // The slide of the sessions when a weekday column or a week row moves; it plays in the commit that carries the new document.
   const flip = useGridFlip(scrollArea, doc, null);
   // Sessions keep their ids when a weekday or week moves, so each one slides from its old cell to its new one.
@@ -214,9 +245,12 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     flip([...sessions, ...cells]);
   };
   // Where every cell's note and "+" or rest mark (and, for a week move, the week note) land after a weekday or week moves.
-  const cellMoves = (axis: 'day' | 'week', from: number, to: number): FlipMove[] =>
+  const cellMoves = (axis: 'day' | 'week', from: number, to: number, stays?: ReadonlySet<number>): FlipMove[] =>
     state.getDoc().weeks.flatMap((week) => {
       const weekNumber = week.weekNumber ?? 0;
+      if (stays?.has(weekNumber)) {
+        return [];
+      }
       const targetWeek = axis === 'week' ? movedPosition(weekNumber, from, to) : weekNumber;
       const days = Array.from({ length: 7 }, (_, index) => {
         const dayOfWeek = index + 1;
@@ -235,7 +269,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
 
   const loadSession = useLibrarySessionLoader();
   const loadWorkout = useLibraryWorkoutDetailLoader();
-  const { blocker } = useUnsavedChangesBlocker(dirty);
+  const { blocker, leaveWithoutPrompt } = useUnsavedChangesBlocker(dirty);
 
   // Alt is read at drop time: a drag that starts plain and presses Alt before the drop still copies.
   const altRef = useRef(false);
@@ -268,6 +302,11 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
 
   /** Runs a week operation unless the guard refuses it, so a refused one never starts its animation. */
   function unlessBlocked(change: (current: D) => OpResult<D>, run: () => void) {
+    // Asked before an animation starts, which a refused change would leave half done.
+    if (frozen) {
+      frozen();
+      return;
+    }
     const reason = state.blockedReason(change);
     if (reason) {
       toastBlocked(reason);
@@ -335,18 +374,22 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
           );
           return;
         case 'moveDay':
-          slideSessions(cellMoves('day', plan.fromDay, plan.toDay));
-          state.moveDay(plan.fromDay, plan.toDay);
+          moveWeekday(plan.fromDay, plan.toDay);
           return;
         case 'copyDay':
           // An empty target weekday in every week needs no choice.
           if (!dayHasSessions(state.getDoc(), plan.toDay)) {
-            toastSkippedWeeks(state.copyDay(plan.fromDay, plan.toDay, 'copy'));
+            copyWeekday(plan.fromDay, plan.toDay, 'copy');
             return;
           }
           setPendingCopy({ axis: 'day', from: plan.fromDay, to: plan.toDay });
           return;
         case 'copyWeek': {
+          // Sunday past means the whole week is.
+          if (skips?.day?.(plan.toWeekNumber, 7)) {
+            toastBlocked(t('clientTrainingEditor.locks.pastWeek'));
+            return;
+          }
           const target = state.getDoc().weeks.find((week) => week.weekNumber === plan.toWeekNumber);
           if (target && weekSessionCount(target) > 0) {
             setPendingCopy({ axis: 'week', from: plan.fromWeekNumber, to: plan.toWeekNumber });
@@ -376,6 +419,32 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     }
   }
 
+  /** Names the weeks left alone because of a lock; when that is all of them, says nothing changed. */
+  function toastLockedWeeks(weeks: number[], all: boolean) {
+    if (weeks.length > 0) {
+      toastBlocked(t(all ? 'clientTrainingEditor.locks.allWeeksSkipped' : 'clientTrainingEditor.locks.weeksSkipped', { weeks: weeks.map(weekName).join(', ') }));
+    }
+  }
+
+  function moveWeekday(fromDay: number, toDay: number) {
+    const current = state.getDoc();
+    const locked = weeksLockedForMove(current, fromDay, toDay, skips);
+    const all = locked.length === current.weeks.length;
+    if (!all) {
+      // A week that stays takes no part in the slide.
+      slideSessions(cellMoves('day', fromDay, toDay, new Set(locked)));
+      state.moveDay(fromDay, toDay);
+    }
+    toastLockedWeeks(locked, all);
+  }
+
+  function copyWeekday(fromDay: number, toDay: number, mode: CopyMode) {
+    const before = state.getDoc();
+    const { full, locked } = state.copyDay(fromDay, toDay, mode);
+    toastSkippedWeeks(full);
+    toastLockedWeeks(locked, state.getDoc() === before && full.length === 0);
+  }
+
   /** What the Replace / Append dialog shows for the pending copy, worked out up front from the current document. */
   function copyRequest(): CopyDropRequest | null {
     if (!pendingCopy) {
@@ -383,7 +452,8 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     }
     const current = state.getDoc();
     if (pendingCopy.axis === 'day') {
-      const skipped = (mode: 'replace' | 'append') => copyDayPreview(current, pendingCopy.from, pendingCopy.to, mode, planFields).skipped.map(weekName);
+      const skipped = (mode: 'replace' | 'append') =>
+        copyDayPreview(current, pendingCopy.from, pendingCopy.to, mode, planFields, skips).skipped.map(weekName);
       return {
         axis: 'day',
         from: dayName(pendingCopy.from),
@@ -399,7 +469,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
       to: weekName(pendingCopy.to),
       skippedAppend: [],
       skippedReplace: [],
-      appendBlocked: weekAppendExceedsCap(current, pendingCopy.from, pendingCopy.to),
+      appendBlocked: weekAppendExceedsCap(current, pendingCopy.from, pendingCopy.to, skips),
     };
   }
 
@@ -410,7 +480,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
       return;
     }
     if (pending.axis === 'day') {
-      state.copyDay(pending.from, pending.to, choice);
+      copyWeekday(pending.from, pending.to, choice);
     } else {
       state.copyWeek(pending.from, pending.to, choice);
     }
@@ -612,30 +682,33 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     return messageKey;
   }
 
-  async function save() {
-    const first = validateDoc(doc, planFields)[0];
+  async function save(): Promise<boolean> {
+    const sent = state.getDoc();
+    const first = validateDoc(sent, planFields)[0];
     if (first) {
       useToastStore.getState().addToast(t(issueKey(first.messageKey), first.params), 'error');
-      return;
+      return false;
     }
-    const sent = doc;
     try {
       state.markSaved(await onSave(sent), sent);
       setConflict(false);
+      return true;
     } catch (error) {
       if (errorCodes(error).includes(versionConflictCode)) {
         setConflict(true);
         if (conflictToast) {
           useToastStore.getState().addToast(t(conflictToast), 'error');
         }
-        return;
+        return false;
       }
-      if (handleSaveError?.(error)) {
-        return;
+      if (!handleSaveError?.(error)) {
+        showApiError(error, texts.saveFailed);
       }
-      showApiError(error, texts.saveFailed);
+      return false;
     }
   }
+
+  const flush = async () => (state.isDirty() ? save() : true);
 
   const openSessionWeek = state.selectedSessionId ? locateSession(doc, state.selectedSessionId)?.weekNumber : undefined;
   const shownWeekNumber = state.view === 'day' ? state.dayPosition.weekNumber : (openSessionWeek ?? null);
@@ -647,7 +720,26 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     setPanelOpen(true);
   }
 
-  const context: PlanEditorContext<D> = { doc, edit: state.edit, readOnly, dirty, view: state.view, weekNumber: shownWeekNumber, browse };
+  const context: PlanEditorContext<D> = {
+    doc,
+    edit: state.edit,
+    readOnly,
+    dirty,
+    view: state.view,
+    weekNumber: shownWeekNumber,
+    browse,
+    flush,
+    leaveWithoutPrompt,
+    reportConflict: () => setConflict(true),
+  };
+  const host = {
+    texts,
+    planFields,
+    locks,
+    decor: decorate?.(doc, state.replace),
+    renderWeekMeta: renderWeekMeta && ((weekNumber: number) => renderWeekMeta(weekNumber, doc)),
+    renderWeekAction: renderWeekAction && ((weekNumber: number) => renderWeekAction(weekNumber, context)),
+  };
   const library: EditorSideTabDef<string> | null = readOnly
     ? null
     : {
@@ -744,6 +836,9 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
               dirty={dirty}
               saving={saving}
               saveDisabled={conflict}
+              secondarySave={secondarySave}
+              onSaveLocked={frozen}
+              readOnlyStatus={readOnlyStatus}
               canUndo={state.canUndo}
               canRedo={state.canRedo}
               onBack={() => navigate(backTo)}
@@ -755,11 +850,12 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
             />
 
             <div ref={setScrollArea} data-testid="template-editor-scroll" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-6 py-4">
-              {readOnly && (
-                <p role="note" className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
-                  {t(texts.readOnly)}
-                </p>
-              )}
+              {readOnly &&
+                (readOnlyNotice ?? (
+                  <p role="note" className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
+                    {t(texts.readOnly)}
+                  </p>
+                ))}
               {conflict && (
                 <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-body text-destructive">
                   <span className="min-w-0 flex-1">{t(texts.conflict)}</span>
@@ -790,7 +886,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
                           onWeekNote: (weekNumber, note) => state.edit((current) => setWeekNote(current, weekNumber, note), `week-note:${weekNumber}`),
                           onDayNote: (weekNumber, dayOfWeek, note) =>
                             state.edit((current) => setDayNote(current, weekNumber, dayOfWeek, note), `day-note:${weekNumber}:${dayOfWeek}`),
-                          onWeekdayNote: (dayOfWeek, note) => state.edit((current) => setDayNoteInAllWeeks(current, dayOfWeek, note)),
+                          onWeekdayNote: (dayOfWeek, note) => void state.edit((current) => setDayNoteInAllWeeks(current, dayOfWeek, note, skips)),
                           editingWeek: noteWeek,
                           onWeekNoteDone: () => setNoteWeek(null),
                         }
@@ -832,12 +928,34 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
                         onInsertAbove={() => weekMotion.reveal(week.weekNumber ?? 1, () => state.insertWeek((week.weekNumber ?? 1) - 1))}
                         onInsertBelow={() => weekMotion.reveal((week.weekNumber ?? 0) + 1, () => state.insertWeek(week.weekNumber ?? 0))}
                         onClear={() => void state.clearWeek(week.weekNumber ?? 0)}
+                        clearDisabledReason={
+                          skips && clearableSessionCount(week, skips) === 0 && (weekSessionCount(week) > 0 || skips.day?.(week.weekNumber ?? 0, 1))
+                            ? t('clientTrainingEditor.locks.nothingToClear')
+                            : undefined
+                        }
                         hasNote={Boolean(week.note)}
                         onNote={() => setNoteWeek(week.weekNumber ?? 0)}
+                        copyTargets={
+                          weekTools &&
+                          state.weeks
+                            .map((target) => target.weekNumber ?? 0)
+                            // Sunday past means the whole week is.
+                            .filter((target) => target !== week.weekNumber && !skips?.day?.(target, 7))
+                        }
+                        onCopyTo={(target) => void runPlan({ kind: 'copyWeek', fromWeekNumber: week.weekNumber ?? 0, toWeekNumber: target })}
+                        removal={weekTools?.isDraft(week.weekNumber ?? 0) ? weekTools : undefined}
                         onDelete={() =>
                           unlessBlocked(
                             (current) => deleteWeek(current, week.weekNumber ?? 0),
-                            () => weekMotion.fold(week.weekNumber ?? 0, () => state.deleteWeek(week.weekNumber ?? 0)),
+                            () =>
+                              weekMotion.fold(week.weekNumber ?? 0, () => {
+                                const draft = weekTools?.isDraft(week.weekNumber ?? 0);
+                                const removed = state.deleteWeek(week.weekNumber ?? 0);
+                                if (removed && draft) {
+                                  void flush();
+                                }
+                                return removed;
+                              }),
                           )
                         }
                       />

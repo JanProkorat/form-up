@@ -3333,17 +3333,142 @@
     "emptyWeekHint": "Trainingstage aus den Plan-Infos, noch leer",
     "noOtherWeeks": "Dieser Plan hat noch keine weiteren Wochen.",
     "leaveBody": "Dieser Plan enthält nicht gespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren.",
+    "publish": {
+      "button": "Veröffentlichen",
+      "week": "Woche {{week}} veröffentlichen",
+      "menuTitle": "Welche Woche soll {{name}} sehen?",
+      "nextWeek": "Nächste Woche",
+      "success": "Woche {{week}} ist veröffentlicht.",
+      "failed": "Die Woche konnte nicht veröffentlicht werden. Bitte versuchen Sie es erneut.",
+      "blocked": {
+        "noStartDate": "Legen Sie zuerst das Startdatum fest.",
+        "passed": "Der Montag dieser Woche ist vorbei.",
+        "noSessions": "Fügen Sie zuerst eine Einheit hinzu."
+      }
+    },
+    "unpublishBody": "Nicht gespeicherte Änderungen werden zuerst gespeichert. {{name}} sieht diese Woche erst wieder, wenn Sie sie erneut veröffentlichen.",
+    "finishWarning_one": "Es ist Woche {{week}} von {{weeks}}. {{name}} hat diese Woche noch {{count}} veröffentlichte Einheit und sieht sie dann nicht mehr.",
+    "finishWarning_other": "Es ist Woche {{week}} von {{weeks}}. {{name}} hat diese Woche noch {{count}} veröffentlichte Einheiten und sieht sie dann nicht mehr.",
+    "removeWeek": {
+      "item": "Woche {{number}} entfernen",
+      "title": "Woche {{number}} entfernen?",
+      "body": "{{name}} kann Woche {{number}} nicht sehen. Sie wird aus dem Plan entfernt und der Plan wird gespeichert."
+    },
+    "copyWeek": "In eine andere Woche kopieren",
+    "closed": {
+      "status": "Abgeschlossen",
+      "notice": "Dieser Plan ist geschlossen und kann nicht bearbeitet werden. Sie können weiterhin jede Einheit öffnen und sehen, was {{name}} gemacht hat."
+    },
+    "outsidePlan": {
+      "title": "{{name}} liegt außerhalb Ihres Tarifs.",
+      "body": "Bearbeiten und Veröffentlichen sind in einem höheren Tarif möglich.",
+      "action": "Höhere Tarife ansehen"
+    },
+    "refused": {
+      "toast": "Der Plan wurde nicht gespeichert. Während Ihrer Bearbeitung wurde eine Einheit absolviert oder gesperrt. Ihre Änderungen sind noch da. Korrigieren Sie die markierte Einheit und speichern Sie erneut.",
+      "why": "Warum {{name}} nicht gespeichert werden kann",
+      "sessionTitle": "Diese Einheit kann nicht mehr gespeichert werden.",
+      "dayTitle": "Dieser Tag kann nicht mehr geändert werden.",
+      "restore": "Stand von {{name}} wiederherstellen",
+      "remove": "Entfernen",
+      "weekGone": "Die zugehörige Woche ist nicht mehr im Plan.",
+      "live": {
+        "session": {
+          "Started": "{{name}} hat diese Einheit während Ihrer Bearbeitung begonnen. Ihre Änderungen daran können nicht gespeichert werden.",
+          "Finished": "{{name}} hat diese Einheit während Ihrer Bearbeitung absolviert. Ihre Änderungen daran können nicht gespeichert werden.",
+          "DayPassed": "Dieser Tag ist während Ihrer Bearbeitung vergangen. Ihre Änderungen daran können nicht gespeichert werden."
+        },
+        "day": {
+          "Started": "{{name}} hat hier während Ihrer Bearbeitung eine Einheit begonnen. Ihre Änderungen an diesem Tag können nicht gespeichert werden.",
+          "Finished": "{{name}} hat hier während Ihrer Bearbeitung eine Einheit absolviert. Ihre Änderungen an diesem Tag können nicht gespeichert werden.",
+          "DayPassed": "Dieser Tag ist während Ihrer Bearbeitung vergangen. Ihre Änderungen daran können nicht gespeichert werden."
+        }
+      },
+      "session": {
+        "Started": "{{name}} hat diese Einheit begonnen, bevor Sie Ihre Änderungen gespeichert haben.",
+        "Finished": "{{name}} hat diese Einheit absolviert, bevor Sie Ihre Änderungen gespeichert haben.",
+        "DayPassed": "Dieser Tag ist vergangen, bevor Sie Ihre Änderungen gespeichert haben."
+      },
+      "day": {
+        "Started": "{{name}} hat hier eine Einheit begonnen, bevor Sie Ihre Änderungen gespeichert haben.",
+        "Finished": "{{name}} hat hier eine Einheit absolviert, bevor Sie Ihre Änderungen gespeichert haben.",
+        "DayPassed": "Dieser Tag ist vergangen, bevor Sie Ihre Änderungen gespeichert haben."
+      }
+    },
     "errors": {
       "saveFailed": "Der Plan konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
       "addFailed": "Das konnte nicht zum Plan hinzugefügt werden.",
       "nameRequired": "Geben Sie einen Namen für den Plan ein.",
       "weeks": "Ein Plan braucht zwischen 1 und {{max}} Wochen.",
-      "weeksCap": "Ein Plan kann höchstens 52 Wochen haben."
+      "weeksCap": "Ein Plan kann höchstens 52 Wochen haben.",
+      "planGone": "Dieser Plan kann nicht mehr geöffnet werden. Ihre Änderungen sind noch da.",
+      "reloadFailed": "Die neueste Version konnte nicht geladen werden. Ihre Änderungen sind noch da."
+    },
+    "today": "Heute",
+    "legend": {
+      "published": "{{count}} veröffentlicht",
+      "draft": "{{count}} im Entwurf"
+    },
+    "status": {
+      "done": "Erledigt",
+      "partly": "Teilweise erledigt",
+      "partlyCount": "{{done}}/{{total}} erledigt",
+      "missed": "Verpasst",
+      "locked": "Gesperrt"
+    },
+    "week": {
+      "published": "Veröffentlichte Woche",
+      "draft": "Wochenentwurf",
+      "current": "Diese Woche"
+    },
+    "locks": {
+      "blocked": "Begonnene, abgeschlossene und vergangene Einheiten sowie vergangene Tage können nicht geändert werden.",
+      "undoBlocked": "Dieser Schritt kann nicht zurückgenommen werden: Er würde eine bereits gesperrte Woche verschieben.",
+      "nothingToClear": "Hier kann nichts entfernt werden.",
+      "weeksSkipped": "Unverändert, weil sie vergangen sind oder eine gesperrte Einheit enthalten: {{weeks}}.",
+      "allWeeksSkipped": "Nichts geändert. Diese Wochen sind vergangen oder enthalten eine gesperrte Einheit: {{weeks}}.",
+      "pastWeek": "Diese Woche ist vergangen.",
+      "pastDay": "{{date}} ist vergangen, daher sind die Einheiten schreibgeschützt. Einheiten werden gesperrt, sobald {{name}} sie beginnt oder ihr Tag vergangen ist.",
+      "reason": {
+        "Started": "Gesperrt · {{name}} hat die Einheit begonnen",
+        "Finished": "Gesperrt · die Einheit ist abgeschlossen",
+        "DayPassed": "Gesperrt · dieser Tag ist vergangen",
+        "Closed": "Gesperrt · der Plan ist geschlossen"
+      }
+    },
+    "results": {
+      "exercisesDone_one": "{{done}} von {{count}} Übung erledigt",
+      "exercisesDone_other": "{{done}} von {{count}} Übungen erledigt",
+      "minutesDone": "{{done}} von {{planned}} Min.",
+      "mood": "Stimmung",
+      "moodValue": "Stimmung {{value}} von 5",
+      "planned": "Geplant",
+      "did": "Ist · {{name}}",
+      "notDone": "Nicht erledigt",
+      "asPlanned": "wie geplant",
+      "differs": "weicht vom Plan ab",
+      "rounds_one": "{{count}} Runde",
+      "rounds_other": "{{count}} Runden",
+      "extraReps_one": "{{count}} Wiederholung",
+      "extraReps_other": "{{count}} Wiederholungen",
+      "failedRounds_one": "{{count}} nicht geschaffte Runde",
+      "failedRounds_other": "{{count}} nicht geschaffte Runden",
+      "score": "Ergebnis: {{score}}",
+      "clientNote": "{{name}}: „{{note}}“",
+      "coachNote": "Ihre Notiz: {{note}}",
+      "kept": "So gespeichert, wie trainiert wurde. Spätere Planänderungen ändern daran nichts.",
+      "finish": "Als abgeschlossen markieren",
+      "finishFailed": "Die Einheit konnte nicht als abgeschlossen markiert werden.",
+      "training": "{{name}} trainiert gerade."
     },
     "info": {
       "experience": "Erfahrung",
       "injuries": "Verletzungen",
       "frequency": "Kann trainieren",
+      "finished": "Abgeschlossen am {{date}}.",
+      "finishedAll_one": "Abgeschlossen am {{date}}, nach der einzigen Woche.",
+      "finishedAll_other": "Abgeschlossen am {{date}}, nach allen {{count}} Wochen.",
+      "finishedEarly": "Abgeschlossen am {{date}}, nach Woche {{week}} von {{weeks}}.",
       "datesHint_one": "Pläne beginnen an einem Montag. {{count}} Woche — Wochen fügen Sie im Programm hinzu oder entfernen sie.",
       "datesHint_other": "Pläne beginnen an einem Montag. {{count}} Wochen — Wochen fügen Sie im Programm hinzu oder entfernen sie.",
       "trainingDays": "Trainingstage",
@@ -4343,6 +4468,8 @@
     "WEEK_START_IN_PAST": "Das Startdatum dieser Woche liegt in der Vergangenheit und kann nicht veröffentlicht werden.",
     "WEEK_HAS_MEAL_LOGS": "Der Klient hat in dieser Woche bereits Mahlzeiten erfasst, daher kann die Veröffentlichung nicht zurückgezogen werden.",
     "WEEK_ALREADY_STARTED": "Diese Woche hat bereits begonnen, daher kann die Veröffentlichung nicht zurückgezogen werden.",
+    "WEEK_HAS_STARTED_SESSIONS": "Eine Einheit dieser Woche wurde bereits begonnen, daher bleibt die Woche veröffentlicht.",
+    "PLAN_NOT_ACTIVE": "Dieser Plan ist nicht mehr aktiv.",
     "PLAN_OVERLAP": "Die Wochen des Plans überschneiden sich mit einem anderen Plan dieses Klienten.",
     "PLAN_ALREADY_STARTED": "Der Plan kann nicht gelöscht werden, weil eine veröffentlichte Woche bereits begonnen hat.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "Dieser Klient hat noch keine Ernährungsziele oder Fragebogenantworten, die sich bearbeiten ließen.",
@@ -4371,9 +4498,9 @@
     "SESSION_ALREADY_COMPLETED": "Diese Einheit wurde bereits abgeschlossen.",
     "CONVERSATION_LOCKED": "Sie können antworten, sobald der Klient Ihre Einladung annimmt.",
     "SECTION_ALREADY_COMPLETED": "Dieser Abschnitt wurde bereits vom Klienten abgeschlossen und kann nicht bearbeitet werden.",
-    "COMPLETED_AT_IN_FUTURE": "Das Abschlussdatum darf nicht in der Zukunft liegen.",
-    "COMPLETED_AT_BEFORE_PLAN_START": "Das Abschlussdatum darf nicht vor dem Startdatum des Plans liegen.",
     "session_locked": "Einheit ist derzeit gesperrt — Speichern fehlgeschlagen.",
+    "SESSION_NOT_STARTED": "Diese Einheit wurde noch nicht begonnen und kann nicht als abgeschlossen markiert werden.",
+    "TRAINING_COMPLETION_VERSION_CONFLICT": "Die Einheit wurde inzwischen geändert. Bitte prüfen Sie sie und versuchen Sie es erneut.",
     "social_email_conflict": "Diese E-Mail ist mit einem Passwort registriert. Bitte melden Sie sich mit E-Mail und Passwort an.",
     "APPLE_NO_EMAIL_NO_LINK": "Apple-Anmeldung fehlgeschlagen: Es wurde keine E-Mail angegeben. Öffnen Sie Einstellungen > Apple-ID und erlauben Sie das Teilen der E-Mail mit dieser App.",
     "PLAN_VERSION_CONFLICT": "Der Plan wurde inzwischen von einer anderen Anfrage geändert. Aktuelle Version wird geladen.",

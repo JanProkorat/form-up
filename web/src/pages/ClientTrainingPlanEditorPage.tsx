@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -8,7 +8,8 @@ import { clientTrainingBackPath } from '@/components/training/plan-editor/client
 import ClientTrainingPlanEditor from '@/components/training/plan-editor/ClientTrainingPlanEditor';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getErrorStatus } from '@/lib/api-errors';
+import { useTrainingEditorRealtime } from '@/hooks/useTrainingEditorRealtime';
+import { getErrorStatus, showError } from '@/lib/api-errors';
 
 function NotFound({ clientId }: { clientId: string }) {
   const { t } = useTranslation();
@@ -34,6 +35,8 @@ export default function ClientTrainingPlanEditorPage() {
   const { clientId = '', planId = '' } = useParams<{ clientId: string; planId: string }>();
   const [reloadCount, setReloadCount] = useState(0);
 
+  useTrainingEditorRealtime(planId);
+
   const planQuery = useQuery({
     queryKey: ['training-plan-editor', planId],
     queryFn: () => apiClient.getTrainingPlanEndpoint(planId),
@@ -51,7 +54,22 @@ export default function ClientTrainingPlanEditorPage() {
     enabled: Boolean(clientId),
   });
 
-  if (planQuery.isError) {
+  // Whether one fetch has succeeded since this page opened; after that a failed one keeps the editor and its edits.
+  const [loadedPlanId, setLoadedPlanId] = useState<string>();
+  if (planQuery.isFetchedAfterMount && planQuery.isSuccess && loadedPlanId !== planId) {
+    setLoadedPlanId(planId);
+  }
+  const loaded = loadedPlanId === planId;
+
+  const lostStatus = loaded && planQuery.isError ? getErrorStatus(planQuery.error) : null;
+  const lost = lostStatus === 403 || lostStatus === 404;
+  useEffect(() => {
+    if (lost) {
+      showError('clientTrainingEditor.errors.planGone');
+    }
+  }, [lost]);
+
+  if (planQuery.isError && !loaded) {
     const status = getErrorStatus(planQuery.error);
     if (status === 404 || status === 403) {
       return <NotFound clientId={clientId} />;
@@ -67,7 +85,7 @@ export default function ClientTrainingPlanEditorPage() {
   }
 
   // A cached copy shows at once but may be stale; wait for the fetch made on mount.
-  if (!planQuery.isFetchedAfterMount || !planQuery.data || dashboardQuery.isPending) {
+  if (!loaded || !planQuery.data || dashboardQuery.isPending) {
     return (
       <div className="flex h-full flex-col gap-4 p-6">
         <Skeleton className="h-10 w-80" />
@@ -90,8 +108,16 @@ export default function ClientTrainingPlanEditorPage() {
       firstName={dashboard?.firstName}
       lastName={dashboard?.lastName}
       onboarding={dashboard?.onboarding}
+      isOutsidePlan={dashboard?.isOutsidePlan === true}
       onReload={() => {
-        void planQuery.refetch().then(() => setReloadCount((count) => count + 1));
+        // A failed reload must not throw the edits away.
+        void planQuery.refetch().then((result) => {
+          if (result.isError) {
+            showError('clientTrainingEditor.errors.reloadFailed');
+          } else {
+            setReloadCount((count) => count + 1);
+          }
+        });
       }}
     />
   );

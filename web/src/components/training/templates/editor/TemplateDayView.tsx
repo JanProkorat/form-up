@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDroppable } from '@dnd-kit/react';
 import { Moon, Plus } from 'lucide-react';
@@ -59,7 +59,7 @@ function AddSessionButton({ weekNumber, dayOfWeek, dayName, onAdd }: AddProps) {
 /** The Day view: week navigation and weekday pills, the day's total and every session of the day stacked in its own panel. */
 export default function TemplateDayView<D extends WeeksDoc>({ state, readOnly, registry, onBrowse }: Props<D>) {
   const { t } = useTranslation();
-  const { locks } = usePlanEditorHost();
+  const { locks, decor } = usePlanEditorHost();
   const { doc, draft } = state;
   const { weekNumber, dayOfWeek } = state.dayPosition;
   const week = doc.weeks.find((candidate) => candidate.weekNumber === weekNumber);
@@ -89,8 +89,10 @@ export default function TemplateDayView<D extends WeeksDoc>({ state, readOnly, r
         onGo={state.goToDay}
         onAddWeek={() => void state.addWeek()}
       />
+      {decor?.dayBanner(weekNumber, dayOfWeek)}
       <TemplateDayTotalCard
         minutes={minutes}
+        done={decor?.dayResults(weekNumber, dayOfWeek)}
         sessions={sessions.length}
         blocks={dayDraft.blocks.length}
         exercises={exercises}
@@ -101,18 +103,23 @@ export default function TemplateDayView<D extends WeeksDoc>({ state, readOnly, r
         onNoteChange={(note) => state.edit((current) => setDayNote(current, weekNumber, dayOfWeek, note), `day-note:${weekNumber}:${dayOfWeek}`)}
       />
       <div data-testid="day-scroll" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-        {sessions.map((session) => (
-          <TemplateDayPanel
-            key={session.sessionId}
-            session={session}
-            weekNumber={weekNumber}
-            dayOfWeek={dayOfWeek}
-            state={state}
-            readOnly={readOnly}
-            registry={registry}
-            onBrowse={onBrowse}
-          />
-        ))}
+        {sessions.map((session) => {
+          const locked = decor?.panel(session.sessionId ?? '');
+          return locked ? (
+            <Fragment key={session.sessionId}>{locked}</Fragment>
+          ) : (
+            <TemplateDayPanel
+              key={session.sessionId}
+              session={session}
+              weekNumber={weekNumber}
+              dayOfWeek={dayOfWeek}
+              state={state}
+              readOnly={readOnly}
+              registry={registry}
+              onBrowse={onBrowse}
+            />
+          );
+        })}
         {draft && (
           <section data-testid="day-new-session" aria-label={t('trainingTemplates.editor.sessionView.newSession')} className="flex flex-col gap-3 rounded-2xl bg-grid p-3">
             <CustomSessionBody key={draft.sessionId} target={draft} state={state} registry={registry} onBrowse={onBrowse} />

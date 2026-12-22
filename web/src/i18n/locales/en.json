@@ -3334,17 +3334,142 @@
     "emptyWeekHint": "Training days from Plan info, nothing in them",
     "noOtherWeeks": "This plan has no other weeks yet.",
     "leaveBody": "You have unsaved changes to this plan. If you leave now, they will be lost.",
+    "publish": {
+      "button": "Publish",
+      "week": "Publish week {{week}}",
+      "menuTitle": "Which week should {{name}} see?",
+      "nextWeek": "Next week",
+      "success": "Week {{week}} is published.",
+      "failed": "Couldn’t publish the week. Please try again.",
+      "blocked": {
+        "noStartDate": "Set the start date first.",
+        "passed": "This week’s Monday has passed.",
+        "noSessions": "Add a session first."
+      }
+    },
+    "unpublishBody": "Unsaved changes are saved first. {{name}} no longer sees this week until you publish it again.",
+    "finishWarning_one": "It is week {{week}} of {{weeks}}. {{name}} has {{count}} published session left this week and won’t see it any more.",
+    "finishWarning_other": "It is week {{week}} of {{weeks}}. {{name}} has {{count}} published sessions left this week and won’t see them any more.",
+    "removeWeek": {
+      "item": "Remove week {{number}}",
+      "title": "Remove week {{number}}?",
+      "body": "{{name}} can’t see week {{number}}. It is removed from the plan and the plan is saved."
+    },
+    "copyWeek": "Copy to another week",
+    "closed": {
+      "status": "Finished",
+      "notice": "This plan is closed and can’t be edited. You can still open each session to see what {{name}} did."
+    },
+    "outsidePlan": {
+      "title": "{{name}} is outside your plan.",
+      "body": "Editing and publishing unlock on a higher plan.",
+      "action": "See higher plans"
+    },
+    "refused": {
+      "toast": "The plan wasn’t saved. A session was done or locked while you were editing. Your edits are still here. Fix the outlined session and save again.",
+      "why": "Why {{name}} can’t be saved",
+      "sessionTitle": "This session can no longer be saved.",
+      "dayTitle": "This day can no longer be changed.",
+      "restore": "Restore what {{name}} did",
+      "remove": "Remove it",
+      "weekGone": "Its week is no longer in the plan.",
+      "live": {
+        "session": {
+          "Started": "{{name}} started this session while you were editing. Your changes to it can’t be saved.",
+          "Finished": "{{name}} did this session while you were editing. Your changes to it can’t be saved.",
+          "DayPassed": "This day passed while you were editing. Your changes to it can’t be saved."
+        },
+        "day": {
+          "Started": "{{name}} started a session here while you were editing. Your changes to this day can’t be saved.",
+          "Finished": "{{name}} did a session here while you were editing. Your changes to this day can’t be saved.",
+          "DayPassed": "This day passed while you were editing. Your changes to it can’t be saved."
+        }
+      },
+      "session": {
+        "Started": "{{name}} started this session before you saved your changes.",
+        "Finished": "{{name}} did this session before you saved your changes.",
+        "DayPassed": "This day passed before you saved your changes."
+      },
+      "day": {
+        "Started": "{{name}} started a session here before you saved your changes.",
+        "Finished": "{{name}} did a session here before you saved your changes.",
+        "DayPassed": "This day passed before you saved your changes."
+      }
+    },
     "errors": {
       "saveFailed": "Couldn't save the plan. Try again.",
       "addFailed": "Couldn't add it to the plan.",
       "nameRequired": "Enter a name for the plan.",
       "weeks": "A plan needs between 1 and {{max}} weeks.",
-      "weeksCap": "A plan can have at most 52 weeks."
+      "weeksCap": "A plan can have at most 52 weeks.",
+      "planGone": "This plan can no longer be opened. Your edits are still here.",
+      "reloadFailed": "Couldn't load the latest version. Your edits are still here."
+    },
+    "today": "Today",
+    "legend": {
+      "published": "{{count}} published",
+      "draft": "{{count}} draft"
+    },
+    "status": {
+      "done": "Done",
+      "partly": "Partly done",
+      "partlyCount": "{{done}}/{{total}} done",
+      "missed": "Missed",
+      "locked": "Locked"
+    },
+    "week": {
+      "published": "Published week",
+      "draft": "Draft week",
+      "current": "This week"
+    },
+    "locks": {
+      "blocked": "Started, finished and past sessions and past days can’t be changed.",
+      "undoBlocked": "This step can’t be taken back: it would move a week that is already locked.",
+      "nothingToClear": "Nothing here can be removed.",
+      "weeksSkipped": "Left as they were, because they are past or hold a locked session: {{weeks}}.",
+      "allWeeksSkipped": "Nothing changed. These weeks are past or hold a locked session: {{weeks}}.",
+      "pastWeek": "That week is in the past.",
+      "pastDay": "{{date}} is in the past, so its sessions are read-only. Sessions lock once {{name}} starts them or their day has passed.",
+      "reason": {
+        "Started": "Locked · {{name}} has started it",
+        "Finished": "Locked · it is finished",
+        "DayPassed": "Locked · this day is in the past",
+        "Closed": "Locked · the plan is closed"
+      }
+    },
+    "results": {
+      "exercisesDone_one": "{{done}} of {{count}} exercise done",
+      "exercisesDone_other": "{{done}} of {{count}} exercises done",
+      "minutesDone": "{{done}} of {{planned}} min",
+      "mood": "Mood",
+      "moodValue": "Mood {{value}} out of 5",
+      "planned": "Planned",
+      "did": "{{name}} did",
+      "notDone": "Not done",
+      "asPlanned": "as planned",
+      "differs": "differs from plan",
+      "rounds_one": "{{count}} round",
+      "rounds_other": "{{count}} rounds",
+      "extraReps_one": "{{count}} rep",
+      "extraReps_other": "{{count}} reps",
+      "failedRounds_one": "{{count}} failed round",
+      "failedRounds_other": "{{count}} failed rounds",
+      "score": "Score: {{score}}",
+      "clientNote": "{{name}}: “{{note}}”",
+      "coachNote": "Your note: {{note}}",
+      "kept": "Saved as it was done. Later plan changes don’t change it.",
+      "finish": "Mark as finished",
+      "finishFailed": "Couldn't mark the session as finished.",
+      "training": "{{name}} is training right now."
     },
     "info": {
       "experience": "Experience",
       "injuries": "Injuries",
       "frequency": "Can train",
+      "finished": "Finished on {{date}}.",
+      "finishedAll_one": "Finished on {{date}}, after its only week.",
+      "finishedAll_other": "Finished on {{date}}, after all {{count}} weeks.",
+      "finishedEarly": "Finished on {{date}}, after week {{week}} of {{weeks}}.",
       "datesHint_one": "Plans start on a Monday. {{count}} week — add or remove weeks in the program.",
       "datesHint_other": "Plans start on a Monday. {{count}} weeks — add or remove weeks in the program.",
       "trainingDays": "Training days",
@@ -4344,6 +4469,8 @@
     "WEEK_START_IN_PAST": "This week's start date is in the past and cannot be published.",
     "WEEK_HAS_MEAL_LOGS": "The client has already logged meals in this week, so it can't be unpublished.",
     "WEEK_ALREADY_STARTED": "This week has already started, so it can't be unpublished.",
+    "WEEK_HAS_STARTED_SESSIONS": "A session in this week is already started, so the week stays published.",
+    "PLAN_NOT_ACTIVE": "This plan isn’t active any more.",
     "PLAN_OVERLAP": "The plan’s weeks overlap another plan this client already has.",
     "PLAN_ALREADY_STARTED": "This plan can't be deleted because a published week has already started.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "This client has no nutrition targets or onboarding answers to edit yet.",
@@ -4372,9 +4499,9 @@
     "SESSION_ALREADY_COMPLETED": "This session has already been completed.",
     "CONVERSATION_LOCKED": "You can reply once the client accepts your invitation.",
     "SECTION_ALREADY_COMPLETED": "This section has already been completed by the client and cannot be edited.",
-    "COMPLETED_AT_IN_FUTURE": "Completion date cannot be in the future.",
-    "COMPLETED_AT_BEFORE_PLAN_START": "Completion date cannot be before the plan's start date.",
     "session_locked": "Session is currently locked — save failed.",
+    "SESSION_NOT_STARTED": "This session hasn’t been started, so it can’t be marked as finished.",
+    "TRAINING_COMPLETION_VERSION_CONFLICT": "The session changed in the meantime. Check it and try again.",
     "social_email_conflict": "This email is registered with a password. Please sign in with your email and password.",
     "APPLE_NO_EMAIL_NO_LINK": "Apple sign-in failed: no email was provided. Open Settings > Apple ID and allow email sharing with this app.",
     "PLAN_VERSION_CONFLICT": "The plan was modified by another request in the meantime. Loading the current version.",

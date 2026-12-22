@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StickyNote, X } from 'lucide-react';
 import type { MuscleGroup } from '@/api/generated';
+import type { DayResults } from '@/components/training/plan-editor/planEditorHost';
 import TemplateBodyPartsText from '@/components/training/templates/editor/TemplateBodyPartsText';
 import TemplateTimeFigure from '@/components/training/templates/editor/TemplateTimeFigure';
 import { MAX_NOTE_LENGTH } from '@/components/training/templates/editor/templateEditorModel';
@@ -18,13 +19,15 @@ interface Props {
   note: string | undefined;
   readOnly: boolean;
   onNoteChange: (note: string) => void;
+  /** What was done, shown instead of the planned time and exercise count. */
+  done?: DayResults;
 }
 
 /**
  * The day's summary: total time as the main figure, the counts, and the body parts it mainly and also works. Below, the
  * day's note, added and edited as in the nutrition editor's day card.
  */
-export default function TemplateDayTotalCard({ minutes, sessions, blocks, exercises, mainMuscles, alsoMuscles, note, readOnly, onNoteChange }: Props) {
+export default function TemplateDayTotalCard({ minutes, sessions, blocks, exercises, mainMuscles, alsoMuscles, note, readOnly, onNoteChange, done }: Props) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const hasNote = Boolean(note);
@@ -33,7 +36,7 @@ export default function TemplateDayTotalCard({ minutes, sessions, blocks, exerci
   const counts = [
     t('trainingTemplates.editor.dayView.sessionCount', { count: sessions }),
     t('trainingTemplates.editor.popover.blockCount', { count: blocks }),
-    t('trainingTemplates.editor.popover.exerciseCount', { count: exercises }),
+    done?.exercises ?? t('trainingTemplates.editor.popover.exerciseCount', { count: exercises }),
   ].join(' · ');
 
   return (
@@ -43,7 +46,13 @@ export default function TemplateDayTotalCard({ minutes, sessions, blocks, exerci
       className="flex flex-col rounded-xl border border-line bg-card text-body"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5">
-        <TemplateTimeFigure total={minutes} />
+        {done?.minutes === undefined ? (
+          <TemplateTimeFigure total={minutes} />
+        ) : (
+          <span className="font-display text-panel-title font-semibold text-ink">
+            {t('clientTrainingEditor.results.minutesDone', { done: done.minutes, planned: minutes })}
+          </span>
+        )}
         <span className="text-muted-foreground">{counts}</span>
         <TemplateBodyPartsText
           main={mainMuscles}

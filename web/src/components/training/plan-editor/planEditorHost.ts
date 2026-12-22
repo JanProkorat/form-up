@@ -58,6 +58,35 @@ export interface PlanLocks {
   day?: (weekNumber: number, dayOfWeek: number) => boolean;
 }
 
+export type DayMark = 'done' | 'partly' | 'missed';
+
+export interface DayResults {
+  /** Minutes the client logged, when any were. */
+  minutes: number | undefined;
+  /** "7 of 8 exercises done". */
+  exercises: string;
+}
+
+/** What a host shows on top of the plan: lock icons, statuses and its own view of a locked session. */
+export interface PlanDecorations {
+  session: (sessionId: string) => { locked: boolean; status?: DayMark; label?: string; conflict?: ReactNode };
+  /** Set for a day holding a change a lock refuses; `mark` explains it when no tile can. */
+  dayConflict?: (weekNumber: number, dayOfWeek: number) => { mark?: ReactNode } | undefined;
+  week: (weekNumber: number) => { published: boolean; label: string; currentLabel?: string };
+  /** The "Today" text on today's day, else undefined. */
+  today: (weekNumber: number, dayOfWeek: number) => string | undefined;
+  /** The weakest status among a day's sessions. */
+  day: (weekNumber: number, dayOfWeek: number) => { status: DayMark; label: string } | undefined;
+  /** Replaces the popover body of a locked session. */
+  popup: (sessionId: string, close: () => void, openDay: () => void) => ReactNode | undefined;
+  /** Replaces the Day view panel of a locked session. */
+  panel: (sessionId: string) => ReactNode | undefined;
+  /** What was done on a day with recorded results, for its total card. */
+  dayResults: (weekNumber: number, dayOfWeek: number) => DayResults | undefined;
+  /** Why the shown day is read-only. */
+  dayBanner: (weekNumber: number, dayOfWeek: number) => ReactNode;
+}
+
 /** What a host of the shared editor supplies to the components inside it. */
 export interface PlanEditorHost {
   texts: PlanEditorTexts;
@@ -65,6 +94,9 @@ export interface PlanEditorHost {
   locks: PlanLocks;
   /** Extra line of a week, shown in its grid row and in the Day view's header. */
   renderWeekMeta?: (weekNumber: number) => ReactNode;
+  decor?: PlanDecorations;
+  /** A button of a week row, under its figures. */
+  renderWeekAction?: (weekNumber: number) => ReactNode;
 }
 
 export const TEMPLATE_EDITOR_HOST: PlanEditorHost = { texts: TEMPLATE_EDITOR_TEXTS, planFields: 'drop', locks: {} };
