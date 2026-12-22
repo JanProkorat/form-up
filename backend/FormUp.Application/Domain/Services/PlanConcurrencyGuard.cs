@@ -65,13 +65,10 @@ public class PlanConcurrencyResult<TDoc>
 /// uses <c>InsertOneAsync</c> with <c>Version = 1</c> on a brand-new document — there is
 /// no existing row to fetch, no version to compare, and no 409 path to extract.</item>
 /// <item><b>Delete</b> (<c>DeleteTrainingPlanEndpoint</c> / <c>DeletePlanEndpoint</c>)
-/// soft-deletes via <c>UpdateOneAsync(...).Inc(Version)</c> scoped only by ExternalId +
-/// owner — it never compares a caller-supplied <c>req.Version</c>, so there is no
-/// version-conflict branch for the guard to encapsulate either.</item>
+/// is a <c>DeleteOneAsync</c> filtered on the version the endpoint itself just read; it takes
+/// no caller-supplied version and has nothing to replace.</item>
 /// </list>
-/// Forcing either through this guard as-is would <i>add</i> a version-check/409 path
-/// neither endpoint has today — a behavior change #659's AC explicitly ruled out ("not a
-/// behavior or API-shape change"). This is the intended, permanent state: Create/Delete
+/// This is the intended, permanent state: Create/Delete
 /// stay as-is unless their own duplication independently clears the project's
 /// rule-of-three for extraction (a decision for a fresh, narrowly-scoped issue, not a
 /// re-opening of #659).

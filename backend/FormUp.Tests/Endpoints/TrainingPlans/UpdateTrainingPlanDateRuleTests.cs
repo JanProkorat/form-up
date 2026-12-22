@@ -94,7 +94,7 @@ public class UpdateTrainingPlanDateRuleTests
             new PlanConcurrencyGuard(),
             new MockDbBuilder().With(new ApplicationUser { Id = plan.ClientId, TimeZone = timeZone }).Build(),
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService(),
-            new FixedTimeProvider(Now));
+            new FixedTimeProvider(Now), NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
         await endpoint.HandleAsync(
             new UpdateTrainingPlanRequest

@@ -44,7 +44,7 @@ public class UpdateTrainingPlanFormatTests
             CreateNoOpLockService(),
             new PlanConcurrencyGuard(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
     /// <summary>Builds a minimal single-section request for a given session.</summary>
     private static UpdateTrainingWorkoutRequest DefaultSection(List<UpdateSessionExerciseRequest>? exercises = null) =>

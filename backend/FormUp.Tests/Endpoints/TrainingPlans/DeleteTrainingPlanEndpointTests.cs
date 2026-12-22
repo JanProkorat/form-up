@@ -2,6 +2,9 @@ using System.Security.Claims;
 using FastEndpoints;
 using FluentAssertions;
 using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Documents;
+using MongoDB.Driver;
+using NSubstitute;
 using FormUp.Application.Features.TrainingPlans.DeleteTrainingPlan;
 using FormUp.Tests.Endpoints;
 
@@ -26,11 +29,43 @@ public class DeleteTrainingPlanEndpointTests
                 new ClaimsIdentity(
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
             mongo,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            new FormUp.Tests.Builders.MockDbBuilder().Build(),
+            TimeProvider.System,
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(),
+            TrainingPlanTestHelpers.CreateNoOpLockService());
 
         await ep.HandleAsync(new DeleteTrainingPlanRequest { PlanId = planId }, TestContext.Current.CancellationToken);
 
         ep.HttpContext.Response.StatusCode.Should().Be(204);
+    }
+
+    [Fact]
+    public async Task HandleAsync_PlanChangedBeforeTheDelete_Returns409()
+    {
+        var plan = TrainingPlanTestHelpers.CreatePlan(trainerId: _trainerId);
+        var mongo = TrainingPlanTestHelpers.CreateMockMongo(plan);
+        var nothingDeleted = Substitute.For<DeleteResult>();
+        nothingDeleted.DeletedCount.Returns(0);
+        mongo.TrainingPlans.DeleteOneAsync(Arg.Any<FilterDefinition<TrainingPlan>>(), Arg.Any<CancellationToken>())
+            .Returns(nothingDeleted);
+
+        var ep = Factory.Create<DeleteTrainingPlanEndpoint>(
+            ctx =>
+            {
+                ctx.Request.HttpContext.User = new ClaimsPrincipal(
+                    new ClaimsIdentity(
+                        EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer)));
+                ctx.Response.Body = new MemoryStream();
+            },
+            mongo,
+            new FormUp.Tests.Builders.MockDbBuilder().Build(),
+            TimeProvider.System,
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(),
+            TrainingPlanTestHelpers.CreateNoOpLockService());
+
+        await ep.HandleAsync(new DeleteTrainingPlanRequest { PlanId = plan.ExternalId }, TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(409);
     }
 
     [Fact]
@@ -44,7 +79,10 @@ public class DeleteTrainingPlanEndpointTests
                 new ClaimsIdentity(
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
             mongo,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            new FormUp.Tests.Builders.MockDbBuilder().Build(),
+            TimeProvider.System,
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(),
+            TrainingPlanTestHelpers.CreateNoOpLockService());
 
         await ep.HandleAsync(new DeleteTrainingPlanRequest { PlanId = plan.ExternalId }, TestContext.Current.CancellationToken);
 
@@ -70,7 +108,10 @@ public class DeleteTrainingPlanEndpointTests
                 new ClaimsIdentity(
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
             mongo,
-            TrainingPlanTestHelpers.CreateDenyingLinkAuthorizationService());
+            new FormUp.Tests.Builders.MockDbBuilder().Build(),
+            TimeProvider.System,
+            TrainingPlanTestHelpers.CreateDenyingLinkAuthorizationService(),
+            TrainingPlanTestHelpers.CreateNoOpLockService());
 
         await ep.HandleAsync(new DeleteTrainingPlanRequest { PlanId = planId }, TestContext.Current.CancellationToken);
 
@@ -95,8 +136,11 @@ public class DeleteTrainingPlanEndpointTests
                 new ClaimsIdentity(
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
             mongo,
+            new FormUp.Tests.Builders.MockDbBuilder().Build(),
+            TimeProvider.System,
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService(
-                canViewNutritionPlans: true, canViewTrainingPlans: false));
+                canViewNutritionPlans: true, canViewTrainingPlans: false),
+            TrainingPlanTestHelpers.CreateNoOpLockService());
 
         await ep.HandleAsync(new DeleteTrainingPlanRequest { PlanId = planId }, TestContext.Current.CancellationToken);
 
