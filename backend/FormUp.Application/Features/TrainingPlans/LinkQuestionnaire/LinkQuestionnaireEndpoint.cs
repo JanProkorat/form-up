@@ -129,7 +129,8 @@ public class LinkTrainingQuestionnaireEndpoint(
         // Response ClientId must stay the client-facing ClientProfile.PublicId (pre-#840
         // contract) — plan.ClientId is the internal ApplicationUser.Id storage key.
         var clientPublicId = await db.ResolveClientPublicIdAsync(plan.ClientId, ct);
-        await Send.OkAsync(GetTrainingPlanResponse.FromDocument(plan, clientPublicId), ct);
+        var bodyParts = await ExerciseBodyPartsLoader.LoadAsync(mongo, plan.Weeks.SelectMany(w => w.Days), ct);
+        await Send.OkAsync(GetTrainingPlanResponse.FromDocument(plan, clientPublicId, bodyParts), ct);
     }
 
     /// <summary>

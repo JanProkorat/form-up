@@ -49,4 +49,14 @@ public class CreateTrainingPlanRequest
     /// Must be greater than zero when provided.
     /// </summary>
     public decimal? TargetWeightKg { get; set; }
+
+    /// <summary>
+    /// Optional difficulty level of the plan.
+    /// </summary>
+    public ExerciseDifficulty? Difficulty { get; set; }
+
+    /// <summary>
+    /// Optional weekdays (1 = Monday … 7 = Sunday) the client is meant to train on.
+    /// </summary>
+    public List<int>? TrainingDays { get; set; }
 }

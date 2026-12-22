@@ -1,9 +1,9 @@
 using FormUp.Application.Domain.Enums;
 
-namespace FormUp.Application.Features.WorkoutTemplates.Shared;
+namespace FormUp.Application.Domain.Services;
 
 /// <summary>
-/// The exercise fields <see cref="WorkoutFormatRules"/> reads, so create and update requests can
+/// The exercise fields <see cref="WorkoutFormatRules"/> reads, so different request types can
 /// share one rule set.
 /// </summary>
 /// <param name="Order">Display order within the workout.</param>

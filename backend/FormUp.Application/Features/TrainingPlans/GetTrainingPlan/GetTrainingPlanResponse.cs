@@ -352,6 +352,36 @@ public class GetTrainingPlanResponse
     public List<SessionLockStateDto> SessionLockStates { get; set; } = [];
 
     /// <summary>
+    /// Primary fitness goal of this plan period, if set.
+    /// </summary>
+    public PrimaryGoal? Goal { get; set; }
+
+    /// <summary>
+    /// Target body weight in kilograms for this plan period, if set.
+    /// </summary>
+    public decimal? TargetWeightKg { get; set; }
+
+    /// <summary>
+    /// Public id of the training plan template this plan was created from, if any.
+    /// </summary>
+    public Guid? SourceTemplateId { get; set; }
+
+    /// <summary>
+    /// Difficulty level of the plan, if set.
+    /// </summary>
+    public ExerciseDifficulty? Difficulty { get; set; }
+
+    /// <summary>
+    /// Weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. Empty when never set.
+    /// </summary>
+    public List<int> TrainingDays { get; set; } = [];
+
+    /// <summary>
+    /// Main muscles of every catalog exercise used in the plan, keyed by the exercise's public id.
+    /// </summary>
+    public Dictionary<Guid, List<MuscleGroup>> ExerciseBodyParts { get; set; } = [];
+
+    /// <summary>
     /// Maps a <see cref="TrainingPlan"/> document to a detailed response DTO.
     /// </summary>
     /// <param name="plan">The training plan document.</param>
@@ -362,7 +392,11 @@ public class GetTrainingPlanResponse
     /// <see cref="FormUp.Application.Domain.Extensions.ClientProfileLookupExtensions.ResolveClientPublicIdAsync"/>
     /// (or the batch variant for list endpoints) before calling this factory.
     /// </param>
-    public static GetTrainingPlanResponse FromDocument(TrainingPlan plan, Guid clientPublicId)
+    /// <param name="exerciseBodyParts">
+    /// Main muscles per exercise, from <see cref="Domain.Services.ExerciseBodyPartsLoader"/>.
+    /// </param>
+    public static GetTrainingPlanResponse FromDocument(
+        TrainingPlan plan, Guid clientPublicId, Dictionary<Guid, List<MuscleGroup>> exerciseBodyParts)
     {
         return new GetTrainingPlanResponse
         {
@@ -378,7 +412,13 @@ public class GetTrainingPlanResponse
             DateUpdated = plan.DateUpdated,
             StartDate = plan.StartDate,
             DateCompleted = plan.DateCompleted,
-            QuestionnaireResponseId = plan.QuestionnaireResponseId
+            QuestionnaireResponseId = plan.QuestionnaireResponseId,
+            Goal = plan.Goal,
+            TargetWeightKg = plan.TargetWeightKg,
+            SourceTemplateId = plan.SourceTemplateId,
+            Difficulty = plan.Difficulty,
+            TrainingDays = plan.TrainingDays,
+            ExerciseBodyParts = exerciseBodyParts
         };
     }
 }

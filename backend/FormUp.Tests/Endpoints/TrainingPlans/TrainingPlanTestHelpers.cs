@@ -128,6 +128,8 @@ public static class TrainingPlanTestHelpers
 
         mongo.TrainingPlans.Returns(plansCollection);
         mongo.SessionExecutions.Returns(executionsCollection);
+        var exercisesCollection = EmptyExerciseCollection.Create();
+        mongo.Exercises.Returns(exercisesCollection);
         return mongo;
     }
 

@@ -40,7 +40,9 @@ public class CreateTrainingPlanEndpointTests
         {
             ClientId = _clientId,
             Name = "Hypertrophy Block",
-            WeekCount = 4
+            WeekCount = 4,
+            Difficulty = ExerciseDifficulty.Intermediate,
+            TrainingDays = [4, 1]
         };
 
         await ep.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -53,7 +55,9 @@ public class CreateTrainingPlanEndpointTests
                 p.ClientId == _clientId &&
                 p.TrainerId == _trainerId &&
                 p.Weeks.Count == 4 &&
-                p.Version == 1),
+                p.Version == 1 &&
+                p.Difficulty == ExerciseDifficulty.Intermediate &&
+                p.TrainingDays.SequenceEqual(new[] { 1, 4 })),
             Arg.Any<InsertOneOptions>(),
             Arg.Any<CancellationToken>());
     }

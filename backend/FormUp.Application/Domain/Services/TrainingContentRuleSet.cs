@@ -24,6 +24,9 @@ namespace FormUp.Application.Domain.Services;
 /// </summary>
 public static class TrainingContentRuleSet
 {
+    /// <summary>Longest accepted week or day note.</summary>
+    public const int MaxNoteLength = 500;
+
     /// <summary>Most rounds a Standard or ForTime workout may run.</summary>
     private const int MaxRounds = 50;
 
@@ -320,6 +323,25 @@ public static class TrainingContentRuleSet
         workout.RuleForEach(w => exercisesSelector(w))
             .ChildRules(exercise => ApplyExerciseChildRules(exercise, exerciseAccessors))
             .OverridePropertyName("Exercises");
+    }
+
+    /// <summary>
+    /// Training days of a plan: each between 1 (Monday) and 7 (Sunday), none listed twice.
+    /// </summary>
+    public static void ApplyTrainingDaysRules<T>(
+        AbstractValidator<T> validator, Expression<Func<T, List<int>?>> daysSelector)
+    {
+        var daysFunc = daysSelector.Compile();
+
+        validator.RuleFor(daysSelector)
+            .Must(days => days!.All(day => day is >= 1 and <= 7)).WithErrorCode(ErrorCodes.OutOfRange)
+            .When(x => daysFunc(x) is not null)
+            .WithMessage("TrainingDays must be between 1 and 7.");
+
+        validator.RuleFor(daysSelector)
+            .Must(days => days!.Distinct().Count() == days!.Count).WithErrorCode(ErrorCodes.OutOfRange)
+            .When(x => daysFunc(x) is not null)
+            .WithMessage("TrainingDays must not repeat.");
     }
 
     /// <summary>

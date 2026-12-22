@@ -2,7 +2,6 @@ using FastEndpoints;
 using FluentValidation;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Services;
-using FormUp.Application.Features.WorkoutTemplates.Shared;
 
 namespace FormUp.Application.Features.WorkoutTemplates.UpdateWorkoutTemplate;
 

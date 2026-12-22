@@ -62,6 +62,7 @@ internal static class TemplateContentCloner
         source.Select(week => new TrainingTemplateWeek
         {
             WeekNumber = week.WeekNumber,
+            Note = week.Note,
             Days = CloneDays(week.Days, mintFreshIds: true)
         }).ToList();
 
@@ -76,6 +77,7 @@ internal static class TemplateContentCloner
         {
             WeekNumber = week.WeekNumber,
             Status = WeekStatus.Draft,
+            Note = week.Note,
             Days = CloneDays(week.Days, mintFreshIds: true)
         }).ToList();
 
@@ -124,6 +126,9 @@ internal static class TemplateContentCloner
         MovementType = exercise.MovementType,
         Format = exercise.Format,
         FormatConfig = exercise.FormatConfig,
+        Slots = exercise.Slots?.ToList(),
+        SupersetGroup = exercise.SupersetGroup,
+        Goal = exercise.Goal,
         Sets = exercise.Sets.Select(CloneSet).ToList()
     };
 
@@ -132,6 +137,7 @@ internal static class TemplateContentCloner
         SetNumber = set.SetNumber,
         Type = set.Type,
         Reps = set.Reps,
+        RepsMax = set.RepsMax,
         WeightKg = set.WeightKg,
         DurationSeconds = set.DurationSeconds,
         Rpe = set.Rpe,

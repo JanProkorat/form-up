@@ -48,4 +48,14 @@ public class UpdateTrainingPlanRequest
     /// Must be greater than zero when provided.
     /// </summary>
     public decimal? TargetWeightKg { get; set; }
+
+    /// <summary>
+    /// Difficulty level of the plan. Omitted clears it.
+    /// </summary>
+    public ExerciseDifficulty? Difficulty { get; set; }
+
+    /// <summary>
+    /// Weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. Omitted clears them.
+    /// </summary>
+    public List<int>? TrainingDays { get; set; }
 }
