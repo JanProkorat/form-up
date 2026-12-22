@@ -400,7 +400,7 @@ describe('ClientTrainingPlanEditorPage', () => {
     serveTrainingEditorApi({
       forms: {
         current: [
-          { kind: QuestionnaireResponseKind.Onboarding, state: FormResponseState.Answered, isNew: true, title: 'Intake' },
+          { kind: QuestionnaireResponseKind.Onboarding, state: FormResponseState.Answered, isNew: true },
         ],
       },
     });
