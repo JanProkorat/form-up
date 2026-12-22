@@ -3,6 +3,7 @@ using FastEndpoints;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Entities;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using Microsoft.EntityFrameworkCore;
@@ -211,7 +212,7 @@ public class ListClientPlansEndpoint(
                 PlanType = "Training",
                 Name = plan.Name,
                 PeriodStart = plan.StartDate,
-                PeriodEnd = plan.DateCompleted,
+                PeriodEnd = ResolveTrainingPeriodEnd(plan),
                 Status = plan.Status.ToString(),
                 ResultSummary = new ClientPlanResultSummary
                 {
@@ -224,6 +225,18 @@ public class ListClientPlansEndpoint(
         }).ToList();
 
         return (items, trainingPlans);
+    }
+
+    /// <summary>
+    /// The completion moment, or the last planned day when the plan was completed after it.
+    /// </summary>
+    private static DateTime? ResolveTrainingPeriodEnd(Domain.Documents.TrainingPlan plan)
+    {
+        var lastPlannedDay = plan.Weeks.Count > 0
+            ? PlanProgressCalculator.ResolveEndDate(plan.StartDate, plan.Weeks.Count)
+            : null;
+
+        return plan.DateCompleted?.Date > lastPlannedDay ? lastPlannedDay : plan.DateCompleted;
     }
 
     /// <summary>

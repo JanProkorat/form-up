@@ -1,6 +1,7 @@
 /**
  * The changes a lock refuses, marked where they are: an outline, a "!" with the reason and a way back. They are read
- * from the document against the loaded plan; a refused save's own list only fills the gap until that is refetched.
+ * from the document against the loaded plan; a refused save's own list only fills the gap for locks that plan does not
+ * show yet, and only while the document still changes the item.
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import type { ClientPlanDoc } from '@/components/training/plan-editor/clientPlan
 import RefusedExplanation, { type RefusedItem as Item } from '@/components/training/plan-editor/RefusedExplanation';
 import RefusedMark from '@/components/training/plan-editor/RefusedMark';
 import {
+  differsFromStored,
   findLockConflicts,
   type LockReason,
   type TrainingLockModel,
@@ -77,7 +79,10 @@ export function useRefusedSave(plan: GetTrainingPlanResponse, model: TrainingLoc
       for (const violation of refused.violations) {
         const sessionId = violation.sessionId ?? undefined;
         const key = sessionId ? `session|${sessionId}` : `note|${violation.weekNumber}|${violation.dayOfWeek}`;
-        if (!items.some((existing) => existing.key === key)) {
+        const lockShown =
+          (sessionId !== undefined && model.isLockedSession(sessionId)) || model.isPast(violation.weekNumber, violation.dayOfWeek);
+        const stillChanged = differsFromStored(model, doc, sessionId, violation.weekNumber, violation.dayOfWeek);
+        if (!lockShown && stillChanged && !items.some((existing) => existing.key === key)) {
           items.push({ ...item(sessionId, key, violation.weekNumber, violation.dayOfWeek), reason: violation.reason, conflict: undefined, refusedOnSave: true });
         }
       }

@@ -307,6 +307,19 @@ export function changesFrozenWeek(model: TrainingLockModel, before: WeeksDoc, af
   return changesPublishedWeek(before, after, frozenWeeks(model, before));
 }
 
+/** Whether `doc` still changes a session, or without one a day's note or sessions, from the stored copy. */
+export function differsFromStored(model: TrainingLockModel, doc: WeeksDoc, sessionId: string | undefined, weekNumber: number, dayOfWeek: number): boolean {
+  const of = (source: WeeksDoc) => {
+    if (sessionId) {
+      const place = placesOf(source).get(sessionId);
+      return place ? `${place.weekNumber}:${place.dayOfWeek}:${sessionContent(place.session)}` : 'absent';
+    }
+    const day = dayAt(source, weekNumber, dayOfWeek);
+    return JSON.stringify([text(day?.note), (day?.sessions ?? []).map((session) => session.sessionId)]);
+  };
+  return of(doc) !== of(model.stored);
+}
+
 // --- Pinning (undo and redo) --------------------------------------------------------------------------------
 
 function renumbered(sessions: TrainingSession[]): TrainingSession[] {

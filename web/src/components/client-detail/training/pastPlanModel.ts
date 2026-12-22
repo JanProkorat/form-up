@@ -8,22 +8,19 @@ import {
 } from '@/components/client-detail/training/trainingPlanView';
 
 /**
- * The last day a finished plan ran: the day it was completed, or for an archived plan the earlier of its planned end
- * and its last change.
+ * The last day a finished plan ran: the earlier of its planned end and the day it was completed (for an archived plan
+ * without one, its last change).
  */
 export function pastPlanEnd(plan: GetTrainingPlanResponse, status: string | undefined): Date | undefined {
   const completed = parseCalendarDate(plan.dateCompleted);
-  if (completed) {
-    return completed;
-  }
   const start = parseCalendarDate(plan.startDate);
   const weekCount = plan.weeks?.length ?? 0;
   if (!start || weekCount === 0) {
-    return undefined;
+    return completed;
   }
   const planned = addDays(start, weekCount * 7 - 1);
-  const changed = status === 'Archived' ? parseCalendarDate(plan.dateUpdated) : undefined;
-  return changed && changed < planned ? changed : planned;
+  const stopped = completed ?? (status === 'Archived' ? parseCalendarDate(plan.dateUpdated) : undefined);
+  return stopped && stopped < planned ? stopped : planned;
 }
 
 /** Share of the published sessions up to the plan's end that the client finished; undefined with nothing to count. */
