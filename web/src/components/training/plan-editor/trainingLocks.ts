@@ -456,3 +456,12 @@ export function restoreConflict<D extends WeeksDoc>(model: TrainingLockModel, do
     return { ...day, sessions: renumbered(sessions) };
   });
 }
+
+/** One status for a day: all done or all missed as such, any other mix is partly done. Upcoming sessions don't count. */
+export function daySummary(statuses: readonly (SessionStatus | undefined)[]): SessionStatus | undefined {
+  const known = statuses.filter((status) => status !== undefined);
+  if (known.length === 0) {
+    return undefined;
+  }
+  return known.every((status) => status === known[0]) ? known[0] : 'partly';
+}

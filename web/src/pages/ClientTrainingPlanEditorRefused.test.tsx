@@ -148,6 +148,8 @@ describe('ClientTrainingPlanEditorPage, a refused save', () => {
     const popup = screen.getByRole('dialog');
     expect(popup).toHaveTextContent('Eva started this session while you were editing. Your changes to it can’t be saved.');
     expect(popup).not.toHaveTextContent('before you saved');
+    // Beside the tile, so its outline stays in view.
+    expect(popup).toHaveAttribute('data-side', 'right');
     await user.click(within(popup).getByRole('button', { name: 'Restore what Eva did' }));
 
     expect(screen.queryByRole('button', { name: 'Why Pull can’t be saved' })).not.toBeInTheDocument();

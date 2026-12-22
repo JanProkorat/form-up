@@ -6,6 +6,7 @@ import {
   breaksLocks,
   buildLockModel,
   changesFrozenWeek,
+  daySummary,
   findLockConflicts,
   pinLocked,
   restoreConflict,
@@ -246,5 +247,20 @@ describe('restoring a refused item', () => {
     const gone = { ...current, weeks: current.weeks.slice(1) };
     const conflict = findLockConflicts(stored, gone).find((candidate) => candidate.key === 'session|s-done')!;
     expect(restoreConflict(stored, gone, conflict)).toBeUndefined();
+  });
+});
+
+describe('the summary of a day', () => {
+  it.each([
+    [['done', 'done'], 'done'],
+    [['missed', 'missed'], 'missed'],
+    [['done', 'missed'], 'partly'],
+    [['partly', 'missed'], 'partly'],
+    [['done', 'partly'], 'partly'],
+    [['done', undefined], 'done'],
+    [[undefined], undefined],
+    [[], undefined],
+  ] as const)('reads %j as %s', (statuses, expected) => {
+    expect(daySummary([...statuses])).toBe(expected);
   });
 });

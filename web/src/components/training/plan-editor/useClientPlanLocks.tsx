@@ -5,13 +5,11 @@ import { Lock } from 'lucide-react';
 import type { GetTrainingPlanResponse } from '@/api/generated';
 import type { ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
 import { LockedSessionPanel, LockedSessionPopup } from '@/components/training/plan-editor/LockedSession';
-import type { DayMark, PlanDecorations, PlanLocks } from '@/components/training/plan-editor/planEditorHost';
+import type { PlanDecorations, PlanLocks } from '@/components/training/plan-editor/planEditorHost';
 import { sessionResult } from '@/components/training/plan-editor/sessionResults';
-import { breaksLocks, buildLockModel, changesFrozenWeek, pinLocked } from '@/components/training/plan-editor/trainingLocks';
+import { breaksLocks, buildLockModel, changesFrozenWeek, daySummary, pinLocked } from '@/components/training/plan-editor/trainingLocks';
 import { dayOf, locateSession, type WeeksDoc } from '@/components/training/templates/editor/templateEditorModel';
 import type { LockRules } from '@/components/training/templates/editor/usePlanEditorState';
-
-const WORST: DayMark[] = ['missed', 'partly', 'done'];
 
 export function useClientPlanLocks(plan: GetTrainingPlanResponse, published: ReadonlySet<number>, clientFirstName: string) {
   const { t, i18n } = useTranslation();
@@ -67,7 +65,7 @@ export function useClientPlanLocks(plan: GetTrainingPlanResponse, published: Rea
       day: (weekNumber, dayOfWeek) => {
         const week = doc.weeks.find((candidate) => candidate.weekNumber === weekNumber);
         const statuses = ((week && dayOf(week, dayOfWeek)?.sessions) || []).map((session) => model.session(session.sessionId ?? '').status);
-        const status = WORST.find((candidate) => statuses.includes(candidate));
+        const status = daySummary(statuses);
         return status && { status, label: t(`clientTrainingEditor.status.${status}`) };
       },
       popup: (sessionId, close, openDay) => {

@@ -4,17 +4,16 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
 import type { GetTrainingPlanResponse } from '@/api/generated';
 import type { ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
 import RefusedExplanation, { type RefusedItem as Item } from '@/components/training/plan-editor/RefusedExplanation';
+import RefusedMark from '@/components/training/plan-editor/RefusedMark';
 import {
   findLockConflicts,
   type LockReason,
   type TrainingLockModel,
 } from '@/components/training/plan-editor/trainingLocks';
 import { locateSession } from '@/components/training/templates/editor/templateEditorModel';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 /** One entry of the refusal's `sessions` list. */
 interface Violation {
@@ -100,45 +99,17 @@ export function useRefusedSave(plan: GetTrainingPlanResponse, model: TrainingLoc
   );
 
   /** The "!" with its popup, for one item. */
-  function mark(item: Item, label: string, isFirst: boolean, doc: ClientPlanDoc, replace: (next: ClientPlanDoc) => void) {
-    const shown = open === item.key || (open === 'first' && isFirst);
-    const titleId = `refused-${item.key}`;
-    return (
-      <Popover open={shown} onOpenChange={(next) => setOpen(next ? item.key : undefined)}>
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            aria-label={t('clientTrainingEditor.refused.why', { name: label })}
-            className="flex size-5 cursor-pointer items-center justify-center rounded-full bg-destructive text-meta font-bold text-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            !
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          side="bottom"
-          align="end"
-          aria-labelledby={titleId}
-          className="flex w-72 flex-col gap-2 rounded-xl border-destructive bg-card p-3"
-          onOpenAutoFocus={(event) => event.preventDefault()}
-        >
-          <div className="flex items-start gap-2">
-            <h2 id={titleId} className="min-w-0 flex-1 text-copy font-bold text-ink">
-              {t(item.tile ? 'clientTrainingEditor.refused.sessionTitle' : 'clientTrainingEditor.refused.dayTitle')}
-            </h2>
-            <button
-              type="button"
-              aria-label={t('trainingTemplates.editor.popover.close')}
-              onClick={() => setOpen(undefined)}
-              className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
-          </div>
-          {explain(item, doc, replace)}
-        </PopoverContent>
-      </Popover>
-    );
-  }
+  const mark = (item: Item, label: string, isFirst: boolean, doc: ClientPlanDoc, replace: (next: ClientPlanDoc) => void) => (
+    <RefusedMark
+      label={t('clientTrainingEditor.refused.why', { name: label })}
+      title={t(item.tile ? 'clientTrainingEditor.refused.sessionTitle' : 'clientTrainingEditor.refused.dayTitle')}
+      titleId={`refused-${item.key}`}
+      open={open === item.key || (open === 'first' && isFirst)}
+      onOpenChange={(next) => setOpen(next ? item.key : undefined)}
+    >
+      {explain(item, doc, replace)}
+    </RefusedMark>
+  );
 
   /** What the editor marks for the document being edited. */
   function marks(doc: ClientPlanDoc, replace: (next: ClientPlanDoc) => void) {
