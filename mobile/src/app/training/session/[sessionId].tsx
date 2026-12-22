@@ -37,7 +37,6 @@ export default function SessionDetailScreen() {
 
   const { session, planId, sessionId } = target;
   const readOnly = isPlanReadOnly(target.runsUntil);
-  const locked = session.lock === 'Editing';
   const busy = actions.start.isPending || actions.live.isPending;
   const kind = t(`training.kind.${sessionKind(session)}`);
   const weekday = session.dayOfWeek ? t(`today.areaBlocks.weekday.${session.dayOfWeek}`) : '';
@@ -101,11 +100,6 @@ export default function SessionDetailScreen() {
             {session.notes}
           </Text>
         ) : null}
-        {locked ? (
-          <Text variant="mixSubStrong" color="oI" style={styles.notes}>
-            {t('training.session.locked')}
-          </Text>
-        ) : null}
         {readOnly ? (
           <Text variant="mixSubStrong" color="mu" style={styles.notes}>
             {t('training.session.readOnly')}
@@ -119,7 +113,7 @@ export default function SessionDetailScreen() {
           <Button
             size="full"
             label={t('training.session.start')}
-            disabled={locked || busy}
+            disabled={busy}
             onPress={() => void start()}
             icon={<SymbolView name="play.fill" weight="bold" tintColor={theme.colors.onAct} size={theme.sizes.mixChevron} />}
           />

@@ -1792,7 +1792,6 @@
     },
     "session": {
       "exercises": "Übungen",
-      "locked": "Ihr Trainer bearbeitet diese Einheit gerade. Sie können starten, sobald er fertig ist.",
       "readOnly": "Dieser Plan ist beendet, Sie können ihn nur ansehen.",
       "start": "Training starten"
     },
