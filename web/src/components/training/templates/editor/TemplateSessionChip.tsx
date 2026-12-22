@@ -144,7 +144,9 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
             mark?.status === 'partly' && 'bg-caution-soft',
             mark?.status === 'missed' && 'bg-muted',
             (joinedByDrop || selected) && 'border-ink border-t-ink ring-2 ring-ink',
+            Boolean(mark?.conflict) && 'border-destructive border-t-destructive ring-2 ring-destructive',
           )}
+          data-conflict={mark?.conflict ? '' : undefined}
         >
           <button
             type="button"

@@ -117,6 +117,10 @@ export interface PlanEditorState<D extends WeeksDoc = TemplateDoc> {
   copyDay: (fromDay: number, toDay: number, mode: CopyMode) => { full: number[]; locked: number[] };
   /** Copies a week onto another. */
   copyWeek: (fromWeekNumber: number, toWeekNumber: number, mode: CopyMode) => boolean;
+  /** Puts `next` in place as one undo step, past every lock: for undoing a change a lock refused. */
+  replace: (next: D) => void;
+  /** Whether the latest document differs from the saved one, also before the next render. */
+  isDirty: () => boolean;
   /** The latest document, also while a fetch started before an edit is still pending. */
   getDoc: () => D;
   /** Why the week guard refuses this change, or undefined. Ask before animating it. */
@@ -137,6 +141,8 @@ interface Options<D extends WeeksDoc> {
   onBlocked?: (reason: string) => void;
   /** Set for a plan with locks: every change, undo and redo then respects them. */
   lock?: LockRules<D>;
+  /** Set when nothing may change at all: called instead of applying a change. */
+  frozen?: () => void;
 }
 
 export interface LockRules<D extends WeeksDoc> {
@@ -163,7 +169,7 @@ function firstShownDay(doc: WeeksDoc): SelectedDay {
 /** Local editing state of an editable document: a capped snapshot undo stack, the saved baseline and the view state. */
 export function usePlanEditorState<D extends WeeksDoc>(
   initial: D,
-  { onRefused, planFields = 'drop', guard, onBlocked, lock }: Options<D> = {},
+  { onRefused, planFields = 'drop', guard, onBlocked, lock, frozen }: Options<D> = {},
 ): PlanEditorState<D> {
   const [state, dispatch] = useReducer(editorReducer<D>, initial, initialState<D>);
   const [view, setViewState] = useState<EditorView>('program');
@@ -181,12 +187,12 @@ export function usePlanEditorState<D extends WeeksDoc>(
   const docRef = useRef(state.doc);
   const historyRef = useRef(state);
   const refusedRef = useRef(onRefused);
-  const guardRef = useRef({ guard, onBlocked, lock });
+  const guardRef = useRef({ guard, onBlocked, lock, frozen });
   useEffect(() => {
     docRef.current = state.doc;
     historyRef.current = state;
     refusedRef.current = onRefused;
-    guardRef.current = { guard, onBlocked, lock };
+    guardRef.current = { guard, onBlocked, lock, frozen };
   });
 
   /** Why the week guard or a lock refuses going from `before` to `after`. */
@@ -204,7 +210,13 @@ export function usePlanEditorState<D extends WeeksDoc>(
 
   const edit = useCallback<PlanEditorState<D>['edit']>(
     (update, coalesceKey) => {
-      const rules = guardRef.current.lock;
+      const { lock: rules, frozen: onFrozen } = guardRef.current;
+      if (onFrozen) {
+        if (update(docRef.current) !== docRef.current) {
+          onFrozen();
+        }
+        return false;
+      }
       if (!rules) {
         dispatch({ type: 'edit', update, coalesceKey: coalesceKey ?? null });
         return true;
@@ -247,6 +259,10 @@ export function usePlanEditorState<D extends WeeksDoc>(
       return false;
     }
     if (result.doc === docRef.current || report(refusal(docRef.current, result.doc))) {
+      return false;
+    }
+    if (guardRef.current.frozen) {
+      guardRef.current.frozen();
       return false;
     }
     docRef.current = result.doc;
@@ -318,6 +334,11 @@ export function usePlanEditorState<D extends WeeksDoc>(
     [apply, planFields],
   );
   const getDoc = useCallback(() => docRef.current, []);
+  const isDirty = useCallback(() => docSignature(docRef.current) !== historyRef.current.baselineSignature, []);
+  const replace = useCallback((next: D) => {
+    docRef.current = next;
+    dispatch({ type: 'edit', update: () => next, coalesceKey: null });
+  }, []);
   const toggleDay = useCallback((weekNumber: number, dayOfWeek: number) => {
     setPickedDay((current) => (current?.weekNumber === weekNumber && current.dayOfWeek === dayOfWeek ? null : { weekNumber, dayOfWeek }));
   }, []);
@@ -490,6 +511,8 @@ export function usePlanEditorState<D extends WeeksDoc>(
     copyDay,
     copyWeek,
     getDoc,
+    isDirty,
+    replace,
     blockedReason,
     selectedDay,
     toggleDay,

@@ -69,7 +69,9 @@ export interface DayResults {
 
 /** What a host shows on top of the plan: lock icons, statuses and its own view of a locked session. */
 export interface PlanDecorations {
-  session: (sessionId: string) => { locked: boolean; status?: DayMark; label?: string };
+  session: (sessionId: string) => { locked: boolean; status?: DayMark; label?: string; conflict?: ReactNode };
+  /** Set for a day holding a change a lock refuses; `mark` explains it when no tile can. */
+  dayConflict?: (weekNumber: number, dayOfWeek: number) => { mark?: ReactNode } | undefined;
   week: (weekNumber: number) => { published: boolean; label: string; currentLabel?: string };
   /** The "Today" text on today's day, else undefined. */
   today: (weekNumber: number, dayOfWeek: number) => string | undefined;
@@ -93,6 +95,8 @@ export interface PlanEditorHost {
   /** Extra line of a week, shown in its grid row and in the Day view's header. */
   renderWeekMeta?: (weekNumber: number) => ReactNode;
   decor?: PlanDecorations;
+  /** A button of a week row, under its figures. */
+  renderWeekAction?: (weekNumber: number) => ReactNode;
 }
 
 export const TEMPLATE_EDITOR_HOST: PlanEditorHost = { texts: TEMPLATE_EDITOR_TEXTS, planFields: 'drop', locks: {} };

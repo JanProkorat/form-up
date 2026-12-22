@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
@@ -100,6 +100,11 @@ export interface PlanEditorContext<D extends WeeksDoc> {
   weekNumber: number | null;
   /** Opens the side panel on a Library sub-tab. */
   browse: (tab: TemplateLibraryTab) => void;
+  /** Saves unsaved edits; false when that failed, so nothing that depends on them may run. */
+  flush: () => Promise<boolean>;
+  leaveWithoutPrompt: (navigate: () => void) => void;
+  /** Shows the version-conflict banner for an action that lost to a newer version. */
+  reportConflict: () => void;
 }
 
 interface Props<D extends WeeksDoc> {
@@ -113,7 +118,7 @@ interface Props<D extends WeeksDoc> {
   /** Set for a plan with locks: what edits, undo and week actions must leave alone. */
   lockRules?: LockRules<D>;
   /** What to mark on the plan, read from the document being edited. */
-  decorate?: (doc: D) => PlanDecorations;
+  decorate?: (doc: D, replace: (next: D) => void) => PlanDecorations;
   /** Why a change to the weeks is not allowed, already translated, or undefined. */
   weekGuard?: (before: D, after: D) => string | undefined;
   /** Extra line of a week, from the document being edited. */
@@ -141,6 +146,17 @@ interface Props<D extends WeeksDoc> {
   libraryExtraTabs?: (context: PlanEditorContext<D>) => LibraryExtraTab[];
   aboveGrid?: (context: PlanEditorContext<D>) => ReactNode;
   belowGrid?: (context: PlanEditorContext<D>) => ReactNode;
+  /** When set nothing can be changed or saved, and trying calls this. */
+  frozen?: () => void;
+  /** Save as the outline button, where another action is the main one. */
+  secondarySave?: boolean;
+  /** Replaces the read-only note. */
+  readOnlyNotice?: ReactNode;
+  /** Shown in the header where the save status is, for a read-only document. */
+  readOnlyStatus?: ReactNode;
+  renderWeekAction?: (weekNumber: number, context: PlanEditorContext<D>) => ReactNode;
+  /** Set for a client plan: weeks copy onto another from their menu, and a draft week is removed and saved at once. */
+  weekTools?: { isDraft: (weekNumber: number) => boolean };
 }
 
 const NO_LOCKS: PlanLocks = {};
@@ -174,6 +190,12 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
   libraryExtraTabs,
   aboveGrid,
   belowGrid,
+  frozen,
+  secondarySave,
+  readOnlyNotice,
+  readOnlyStatus,
+  renderWeekAction,
+  weekTools,
 }: Props<D>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -207,13 +229,10 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     onRefused: (reason: CapReason) => useToastStore.getState().addToast(t(refusedKey(reason, texts)), 'error'),
     onBlocked: toastBlocked,
     lock: lockRules,
+    frozen,
   });
   const { doc } = state;
   const skips = lockRules?.skips;
-  const host = useMemo(
-    () => ({ texts, planFields, locks, decor: decorate?.(doc), renderWeekMeta: renderWeekMeta && ((weekNumber: number) => renderWeekMeta(weekNumber, doc)) }),
-    [texts, planFields, locks, decorate, renderWeekMeta, doc],
-  );
   // The slide of the sessions when a weekday column or a week row moves; it plays in the commit that carries the new document.
   const flip = useGridFlip(scrollArea, doc, null);
   // Sessions keep their ids when a weekday or week moves, so each one slides from its old cell to its new one.
@@ -250,7 +269,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
 
   const loadSession = useLibrarySessionLoader();
   const loadWorkout = useLibraryWorkoutDetailLoader();
-  const { blocker } = useUnsavedChangesBlocker(dirty);
+  const { blocker, leaveWithoutPrompt } = useUnsavedChangesBlocker(dirty);
 
   // Alt is read at drop time: a drag that starts plain and presses Alt before the drop still copies.
   const altRef = useRef(false);
@@ -283,6 +302,11 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
 
   /** Runs a week operation unless the guard refuses it, so a refused one never starts its animation. */
   function unlessBlocked(change: (current: D) => OpResult<D>, run: () => void) {
+    // Asked before an animation starts, which a refused change would leave half done.
+    if (frozen) {
+      frozen();
+      return;
+    }
     const reason = state.blockedReason(change);
     if (reason) {
       toastBlocked(reason);
@@ -658,30 +682,33 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     return messageKey;
   }
 
-  async function save() {
-    const first = validateDoc(doc, planFields)[0];
+  async function save(): Promise<boolean> {
+    const sent = state.getDoc();
+    const first = validateDoc(sent, planFields)[0];
     if (first) {
       useToastStore.getState().addToast(t(issueKey(first.messageKey), first.params), 'error');
-      return;
+      return false;
     }
-    const sent = doc;
     try {
       state.markSaved(await onSave(sent), sent);
       setConflict(false);
+      return true;
     } catch (error) {
       if (errorCodes(error).includes(versionConflictCode)) {
         setConflict(true);
         if (conflictToast) {
           useToastStore.getState().addToast(t(conflictToast), 'error');
         }
-        return;
+        return false;
       }
-      if (handleSaveError?.(error)) {
-        return;
+      if (!handleSaveError?.(error)) {
+        showApiError(error, texts.saveFailed);
       }
-      showApiError(error, texts.saveFailed);
+      return false;
     }
   }
+
+  const flush = async () => (state.isDirty() ? save() : true);
 
   const openSessionWeek = state.selectedSessionId ? locateSession(doc, state.selectedSessionId)?.weekNumber : undefined;
   const shownWeekNumber = state.view === 'day' ? state.dayPosition.weekNumber : (openSessionWeek ?? null);
@@ -693,7 +720,26 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     setPanelOpen(true);
   }
 
-  const context: PlanEditorContext<D> = { doc, edit: state.edit, readOnly, dirty, view: state.view, weekNumber: shownWeekNumber, browse };
+  const context: PlanEditorContext<D> = {
+    doc,
+    edit: state.edit,
+    readOnly,
+    dirty,
+    view: state.view,
+    weekNumber: shownWeekNumber,
+    browse,
+    flush,
+    leaveWithoutPrompt,
+    reportConflict: () => setConflict(true),
+  };
+  const host = {
+    texts,
+    planFields,
+    locks,
+    decor: decorate?.(doc, state.replace),
+    renderWeekMeta: renderWeekMeta && ((weekNumber: number) => renderWeekMeta(weekNumber, doc)),
+    renderWeekAction: renderWeekAction && ((weekNumber: number) => renderWeekAction(weekNumber, context)),
+  };
   const library: EditorSideTabDef<string> | null = readOnly
     ? null
     : {
@@ -790,6 +836,9 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
               dirty={dirty}
               saving={saving}
               saveDisabled={conflict}
+              secondarySave={secondarySave}
+              onSaveLocked={frozen}
+              readOnlyStatus={readOnlyStatus}
               canUndo={state.canUndo}
               canRedo={state.canRedo}
               onBack={() => navigate(backTo)}
@@ -801,11 +850,12 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
             />
 
             <div ref={setScrollArea} data-testid="template-editor-scroll" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-6 py-4">
-              {readOnly && (
-                <p role="note" className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
-                  {t(texts.readOnly)}
-                </p>
-              )}
+              {readOnly &&
+                (readOnlyNotice ?? (
+                  <p role="note" className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
+                    {t(texts.readOnly)}
+                  </p>
+                ))}
               {conflict && (
                 <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-body text-destructive">
                   <span className="min-w-0 flex-1">{t(texts.conflict)}</span>
@@ -885,10 +935,27 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
                         }
                         hasNote={Boolean(week.note)}
                         onNote={() => setNoteWeek(week.weekNumber ?? 0)}
+                        copyTargets={
+                          weekTools &&
+                          state.weeks
+                            .map((target) => target.weekNumber ?? 0)
+                            // Sunday past means the whole week is.
+                            .filter((target) => target !== week.weekNumber && !skips?.day?.(target, 7))
+                        }
+                        onCopyTo={(target) => void runPlan({ kind: 'copyWeek', fromWeekNumber: week.weekNumber ?? 0, toWeekNumber: target })}
+                        removal={Boolean(weekTools?.isDraft(week.weekNumber ?? 0))}
                         onDelete={() =>
                           unlessBlocked(
                             (current) => deleteWeek(current, week.weekNumber ?? 0),
-                            () => weekMotion.fold(week.weekNumber ?? 0, () => state.deleteWeek(week.weekNumber ?? 0)),
+                            () =>
+                              weekMotion.fold(week.weekNumber ?? 0, () => {
+                                const draft = weekTools?.isDraft(week.weekNumber ?? 0);
+                                const removed = state.deleteWeek(week.weekNumber ?? 0);
+                                if (removed && draft) {
+                                  void flush();
+                                }
+                                return removed;
+                              }),
                           )
                         }
                       />

@@ -118,6 +118,7 @@ function DayCell({
   const sessions = day.sessions ?? [];
   const { ref, isDropTarget } = useDroppable({ id: dayDropId(weekNumber, dayOfWeek), accept: DAY_ACCEPTS, disabled: closed });
   const dayName = t(`trainingTemplates.editor.days.${dayOfWeek}`);
+  const conflict = decor?.dayConflict?.(weekNumber, dayOfWeek);
   const { source } = useDragOperation();
   const draggedId = readChipDrag(source?.data)?.sessionId;
   const hinted = dropIndex !== null;
@@ -130,13 +131,16 @@ function DayCell({
       data-testid={`day-${weekNumber}-${dayOfWeek}`}
       data-day-cell={dayCellKey(weekNumber, dayOfWeek)}
       data-drop-hint={isDropTarget || hinted || columnHinted ? '' : undefined}
+      data-conflict={conflict ? '' : undefined}
       className={cn(
         'group/day relative flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl',
         DROP_HINT_BASE,
         daySelected && 'bg-training-soft outline-solid outline-training',
         (isDropTarget || hinted || columnHinted) && DROP_HINT_ON,
+        conflict && 'outline-2 outline-destructive outline-solid',
       )}
     >
+      {conflict?.mark && <span className="absolute -top-1.5 -right-1.5 z-20 flex">{conflict.mark}</span>}
       {/* The empty area of the cell selects the day; chips and "+" sit above it. */}
       {!closed && (
         <button
@@ -175,6 +179,9 @@ function DayCell({
             onClosePopover={onCloseSession}
             bodyParts={bodyParts}
           />
+          {decor?.session(session.sessionId ?? '').conflict && (
+            <span className="absolute -top-1.5 -right-1.5 z-20 flex">{decor.session(session.sessionId ?? '').conflict}</span>
+          )}
         </div>
         );
       })}
@@ -281,7 +288,7 @@ export default function TemplateWeekRow({
   onWeekNoteDone,
 }: Props) {
   const { t } = useTranslation();
-  const { renderWeekMeta, decor } = usePlanEditorHost();
+  const { renderWeekMeta, renderWeekAction, decor } = usePlanEditorHost();
   const weekNumber = week.weekNumber ?? 0;
   const status = decor?.week(weekNumber);
   const weekNote = week.note ?? undefined;
@@ -344,6 +351,7 @@ export default function TemplateWeekRow({
           <span className={cn('truncate text-meta text-muted-foreground', load > 0 && 'mt-1.5')}>
             {t('trainingTemplates.editor.program.sessions', { count })}
           </span>
+          {renderWeekAction?.(weekNumber)}
         </div>
       </div>
       {(week.days ?? []).map((day) => (
