@@ -31,6 +31,7 @@ import {
 import { weekAverageMinutes, weekDayCount } from '@/components/training/templates/editor/templateEditorModel';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTimelinePlans } from '@/components/client-detail/training/useTimelinePlans';
 import { useClientTrainingRealtime } from '@/hooks/useClientTrainingRealtime';
 
 const TONE: CurrentPlanTone = {
@@ -143,6 +144,7 @@ export default function ClientTrainingTab({ clientId, dashboard }: Props) {
   const currentPlan = selectCurrentTrainingPlan(plans, todayCalendarDate());
 
   useClientTrainingRealtime(clientId, dashboard.clientUserId, openPlanIds);
+  const timelinePlans = useTimelinePlans(ownPlans);
 
   const detailQueries = useQueries({ queries: openPlanIds.map(trainingPlanDetailQuery) });
   const details: Record<string, TrainingPlanState> = {};
@@ -196,7 +198,7 @@ export default function ClientTrainingTab({ clientId, dashboard }: Props) {
     <div className="flex flex-col gap-3.5">
       <TrainingCurrentPlanCard clientId={clientId} plan={currentPlan} detail={currentDetail} onRetry={retryCurrent} />
       <PlanTimelineCard
-        plans={ownPlans}
+        plans={timelinePlans}
         details={details}
         barTone={BAR_TONE}
         editorHref={(planId) => `/clients/${clientId}/training/${planId}`}

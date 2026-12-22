@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClientPlanItem } from '@/api/generated';
 import { SessionResultStatus, WeekStatus } from '@/api/generated';
-import { sessionsDonePercent } from '@/components/client-detail/training/pastPlanModel';
+import { pastPlanEnd, sessionsDonePercent } from '@/components/client-detail/training/pastPlanModel';
 import { buildProgress } from '@/components/client-detail/training/progressModel';
 import { selectCurrentTrainingPlan } from '@/components/client-detail/training/trainingPlanView';
 import { activePlan } from '@/test/clientTraining';
@@ -29,6 +29,17 @@ describe('selectCurrentTrainingPlan', () => {
     expect(pick(draft, undated)).toBe('undated');
     expect(pick(draft)).toBe('draft');
     expect(pick({ ...draft, planType: 'Nutrition' })).toBeUndefined();
+  });
+});
+
+describe('pastPlanEnd', () => {
+  const end = (dateCompleted: string, startDate?: string) =>
+    pastPlanEnd({ startDate, weeks: [{}, {}], dateCompleted }, 'Completed')?.toISOString().slice(0, 10);
+
+  it('is the earlier of the planned end and the completion day', () => {
+    expect(end('2026-12-22T10:00:00Z', '2026-11-23')).toBe('2026-12-06');
+    expect(end('2026-11-27T10:00:00Z', '2026-11-23')).toBe('2026-11-27');
+    expect(end('2026-12-22T10:00:00Z')).toBe('2026-12-22');
   });
 });
 

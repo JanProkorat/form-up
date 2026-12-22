@@ -161,6 +161,28 @@ describe('Training tab: past plans', () => {
   });
 });
 
+describe('Training tab: a plan finished after its last week', () => {
+  it('ends on the planned day in the list and on the timeline', async () => {
+    const state = emptyState();
+    const late = '2026-10-20T12:00:00Z';
+    addTrainingPlan(
+      state,
+      { planId: PAST_ID, name: 'Onboarding block', status: 'Completed', periodStart: '2026-09-07', periodEnd: late },
+      () => ({ ...finishedPlan(), dateCompleted: late }),
+    );
+    addTrainingPlan(state, { planId: NEW_PLAN_ID, name: 'Current', status: 'Active', periodStart: '2026-11-02' }, () =>
+      trainingPlan(NEW_PLAN_ID, { startDate: '2026-11-02', weeks: [{ weekNumber: 1, status: WeekStatus.Published, days: [] }] }),
+    );
+    serve(state);
+    renderTrainingTab();
+
+    const past = await screen.findByRole('region', { name: 'Past plans' });
+    expect(await within(past).findByText('Sep 7 – Sep 20 · 2 weeks')).toBeInTheDocument();
+    const timeline = screen.getByRole('region', { name: 'Plan timeline' });
+    expect(await within(timeline).findByRole('link', { name: 'Onboarding block · Sep – Sep · 2 wks' })).toBeInTheDocument();
+  });
+});
+
 describe('Training tab: no plan', () => {
   it('matches templates to the goal and days, beside the training profile', async () => {
     serve(emptyState());
