@@ -410,6 +410,52 @@
       "notionPageId": "3f81c0f6-641f-814f-9e2d-c5440c350d64"
     },
     {
+      "id": "web.clients.detail-training",
+      "app": "web",
+      "area": "Clients",
+      "title": "Client detail — Training",
+      "route": "/clients/:clientId/training",
+      "roles": ["Trainer"],
+      "files": [
+        "web/src/pages/ClientDetailPage.tsx",
+        "web/src/components/client-detail/**",
+        "web/src/components/clients/ClientAvatar.tsx",
+        "web/src/lib/client-header-facts.ts",
+        "web/src/lib/client-metrics.ts",
+        "web/src/lib/clientDetailNavigation.ts",
+        "web/src/api/client-plans.ts",
+        "web/src/api/clients.ts",
+        "web/src/api/training-plans.ts",
+        "web/src/api/training-plan-types.ts",
+        "web/src/api/training-plan-templates.ts",
+        "web/src/hooks/useClientTrainingRealtime.ts",
+        "web/src/hooks/useCopyTrainingPlan.ts",
+        "web/src/components/training/plan-editor/trainingTemplateMatching.ts",
+        "web/src/components/training/workouts/WorkoutFormatChip.tsx",
+        "web/src/components/subscription/OutsidePlanBanner.tsx",
+        "web/src/components/subscription/PaywallDialog.tsx",
+        "web/src/hooks/useSubscriptionQueries.ts",
+        "web/src/components/layout/**",
+        "web/src/components/brand/**"
+      ],
+      "endpoints": [
+        "GET /trainer/clients",
+        "GET /trainer/clients/{clientId}",
+        "GET /trainer/clients/{clientId}/plans",
+        "GET /training/plans/{planId}",
+        "POST /training/plans",
+        "POST /training/plans/{planId}/copy",
+        "GET /training/plan-templates",
+        "POST /training/plan-templates/{templateId}/instantiate",
+        "POST /training/plan-templates/from-plan",
+        "GET /users/me/subscription"
+      ],
+      "board": "PageClientTraining",
+      "shots": [
+        { "name": "default", "steps": "sign in as qa.coach@formup.test, open /clients, click 'QA Duo', click the tab 'Trénink' and wait for the Training tab to load (board PageClientTraining)" }
+      ]
+    },
+    {
       "id": "web.clients.detail-nutrition",
       "app": "web",
       "area": "Clients",

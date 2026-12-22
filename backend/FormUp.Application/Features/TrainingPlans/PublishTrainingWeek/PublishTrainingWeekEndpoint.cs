@@ -43,7 +43,8 @@ public class PublishTrainingWeekEndpoint(
             s.Description = "Sets the week's status to Published. Archives other Active training plans for the same client whose date window overlaps this plan's.";
             s.Response<GetTrainingPlanResponse>(StatusCodes.Status200OK, "The plan with the week published");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest,
-                "The week is missing or already published, or the start date is unset or the week starts in the past");
+                "The plan is completed or archived (PLAN_NOT_ACTIVE), the week is missing or already published, " +
+                "or the start date is unset or the week starts in the past");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden,
                 "The subscription does not include plans (SUBSCRIPTION_REQUIRED), or the client is over the Free plan's client limit (CLIENT_OVER_PLAN_LIMIT)");
@@ -99,6 +100,12 @@ public class PublishTrainingWeekEndpoint(
 
         Task<bool> Validate(TrainingPlan plan, CancellationToken validateCt)
         {
+            if (plan.Status is TrainingPlanStatus.Completed or TrainingPlanStatus.Archived)
+            {
+                this.ThrowErrorWithCode(ErrorCodes.PlanNotActive, "A completed or archived plan cannot be published.");
+                return Task.FromResult(false);
+            }
+
             var week = plan.Weeks.FirstOrDefault(w => w.WeekNumber == req.WeekNumber);
             if (week is null)
             {
@@ -148,10 +155,12 @@ public class PublishTrainingWeekEndpoint(
         // passed its link check microseconds before the plan was archived — by an ending
         // collaboration, or by a sibling plan superseding this one — would still match here and
         // set the plan back to Active, resurrecting a plan whose author no longer has a live
-        // link and which the client would then be served.
+        // link and which the client would then be served. Ne(Completed) covers the same race
+        // with a completion.
         var writeFilter = Builders<TrainingPlan>.Filter.Eq(p => p.ExternalId, req.PlanId)
             & Builders<TrainingPlan>.Filter.Eq(p => p.TrainerId, trainerId)
             & Builders<TrainingPlan>.Filter.Ne(p => p.Status, TrainingPlanStatus.Archived)
+            & Builders<TrainingPlan>.Filter.Ne(p => p.Status, TrainingPlanStatus.Completed)
             & Builders<TrainingPlan>.Filter.ElemMatch(p => p.Weeks,
                 w => w.WeekNumber == req.WeekNumber && w.Status != WeekStatus.Published);
 

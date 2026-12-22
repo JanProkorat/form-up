@@ -1826,7 +1826,7 @@
       "title": "Nelze pokračovat",
       "notFound": "Tento trénink už není ve vašem plánu.",
       "forbidden": "Tento trénink nelze zahájit. Plán už možná skončil.",
-      "locked": "Váš trenér tento trénink právě upravuje. Zkuste to za chvíli.",
+      "locked": "Tento trénink teď nejde zahájit. Zkuste to za chvíli.",
       "alreadyCompleted": "Tento trénink je už dokončený.",
       "other": "Něco se nepovedlo. Zkontrolujte připojení a zkuste to znovu."
     },

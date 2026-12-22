@@ -254,10 +254,17 @@ public class UpdateWorkoutEndpoint(
 
         log.DateUpdated = DateTime.UtcNow;
 
-        await mongo.SessionExecutions.ReplaceOneAsync(
-            w => w.ExternalId == req.LogId,
-            log,
-            cancellationToken: ct);
+        // A coach may finish the session after the read; a finished record must not be replaced.
+        var stillPartial = Builders<SessionExecution>.Filter.Eq(w => w.ExternalId, req.LogId)
+                           & Builders<SessionExecution>.Filter.Eq(w => w.Status, SessionExecutionStatus.Partial);
+
+        var saved = await mongo.SessionExecutions.ReplaceOneAsync(stillPartial, log, cancellationToken: ct);
+
+        if (saved.MatchedCount == 0)
+        {
+            await Send.NotFoundAsync(ct);
+            return;
+        }
 
         // ── Best-effort PR detection side-effect ──────────────────────────────────
         // The log update is already committed above. A failure here must NOT fail
@@ -272,10 +279,7 @@ public class UpdateWorkoutEndpoint(
             if (prFlagsChanged)
             {
                 log.DateUpdated = DateTime.UtcNow;
-                await mongo.SessionExecutions.ReplaceOneAsync(
-                    w => w.ExternalId == req.LogId,
-                    log,
-                    cancellationToken: ct);
+                await mongo.SessionExecutions.ReplaceOneAsync(stillPartial, log, cancellationToken: ct);
             }
         }
         catch (Exception ex)
