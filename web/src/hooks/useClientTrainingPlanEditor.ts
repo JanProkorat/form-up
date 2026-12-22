@@ -20,7 +20,8 @@ export function useClientTrainingPlanEditor(plan: GetTrainingPlanResponse, clien
   const mutation = useMutation({
     mutationFn: (doc: ClientPlanDoc) => apiClient.updateTrainingPlanEndpoint(planId, buildPlanUpdateRequest(doc, version)),
     onSuccess: () => {
-      for (const queryKey of [['client-plans', clientId], ['client-dashboard', clientId], ['training-plan-detail', planId]]) {
+      // The answer carries no locks or results, so the editor's plan is reloaded rather than written from it.
+      for (const queryKey of [['client-plans', clientId], ['client-dashboard', clientId], ['training-plan-detail', planId], ['training-plan-editor', planId]]) {
         void queryClient.invalidateQueries({ queryKey });
       }
     },
