@@ -1875,7 +1875,6 @@
     },
     "session": {
       "exercises": "Cviky",
-      "locked": "Váš trenér tento trénink právě upravuje. Zahájit ho můžete, až skončí.",
       "readOnly": "Tento plán skončil, takže si ho můžete jen prohlédnout.",
       "start": "Zahájit trénink"
     },

@@ -24,7 +24,7 @@ export function todaysSessions(
     const fromPlan = findSession(plan, session.sessionId ?? '');
     return fromPlan
       ? fromSessionDto(fromPlan)
-      : fromTrainingSession(session, today.lockStateBySession?.[session.sessionId ?? ''], false);
+      : fromTrainingSession(session, false);
   });
 }
 
