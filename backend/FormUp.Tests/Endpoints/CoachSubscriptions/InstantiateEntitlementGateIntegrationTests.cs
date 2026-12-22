@@ -110,6 +110,21 @@ public class InstantiateEntitlementGateIntegrationTests(FitnessApiFactory factor
     }
 
     [Fact]
+    public async Task InstantiateTrainingTemplate_PlanWithoutPlanTemplatesButWithPlans_Returns403SubscriptionRequired()
+    {
+        var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
+        await CoachSubscriptionBuilder.MoveToPlanAsync(factory, coach, plan => plan.CanUsePlanTemplates = false);
+        var client = await TestActors.Client(factory).CreateAsync(Ct);
+        await TestActors.Link(factory, coach, client).CreateAsync(Ct);
+        var templateId = await SeedTrainingTemplateAsync(coach.UserId);
+
+        var response = await coach.Http.PostAsJsonAsync(
+            $"/training/plan-templates/{templateId}/instantiate", new { ClientId = client.PublicId, Name = "Plan" }, Ct);
+
+        await AssertSubscriptionRequiredAsync(response);
+    }
+
+    [Fact]
     public async Task InstantiateTrainingTemplate_MissingTemplateOnAPlanWithoutCanCreatePlans_StillReturns404()
     {
         var (coach, client) = await LinkedPairWithoutPlanFeaturesAsync(UserRole.Trainer);

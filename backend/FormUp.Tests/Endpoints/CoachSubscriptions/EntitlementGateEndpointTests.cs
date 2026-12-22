@@ -12,6 +12,7 @@ using FormUp.Application.Features.NutritionPlans.PublishWeek;
 using FormUp.Application.Features.NutritionPlans.UpdatePlan;
 using FormUp.Application.Features.Trainers.AssignQuestionnaire;
 using FormUp.Application.Features.Trainers.ReplaceQuestionnaire;
+using FormUp.Application.Features.TrainingPlans.CopyTrainingPlan;
 using FormUp.Application.Features.TrainingPlans.CreateTrainingPlan;
 using FormUp.Application.Features.TrainingPlans.PublishTrainingWeek;
 using FormUp.Application.Features.TrainingPlans.UpdateTrainingPlan;
@@ -94,7 +95,7 @@ public class EntitlementGateEndpointTests
 
     private UpdateTrainingPlanEndpoint CreateUpdateTrainingPlanEndpoint(IMongoContext mongo, MemoryStream body) =>
         Factory.Create<UpdateTrainingPlanEndpoint>(
-            Caller(AppRoles.Trainer, body), mongo, Substitute.For<ISessionLockService>(), new PlanConcurrencyGuard(), DbOnAPlanWithoutFeatures(), GrantingLinks(), TimeProvider.System);
+            Caller(AppRoles.Trainer, body), mongo, Substitute.For<ISessionLockService>(), new PlanConcurrencyGuard(), DbOnAPlanWithoutFeatures(), GrantingLinks(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
     [Fact]
     public async Task CreatePlan_PlanWithoutCanCreatePlans_Returns403SubscriptionRequired()
@@ -166,6 +167,20 @@ public class EntitlementGateEndpointTests
             Caller(AppRoles.Trainer, body), EmptyMongo(), GrantingLinks(), DbOnAPlanWithoutFeatures());
 
         await ep.HandleAsync(new CreateTrainingPlanRequest(), TestContext.Current.CancellationToken);
+
+        await AssertSubscriptionRequiredAsync(ep, body);
+    }
+
+    [Fact]
+    public async Task CopyTrainingPlan_PlanWithoutCanCreatePlans_Returns403SubscriptionRequired()
+    {
+        var plan = TrainingPlanTestHelpers.CreatePlan(trainerId: _userId);
+        var body = new MemoryStream();
+        var ep = Factory.Create<CopyTrainingPlanEndpoint>(
+            Caller(AppRoles.Trainer, body), TrainingPlanTestHelpers.CreateMockMongo(plan), GrantingLinks(),
+            DbOnAPlanWithoutFeatures(), TimeProvider.System);
+
+        await ep.HandleAsync(new CopyTrainingPlanRequest { PlanId = plan.ExternalId }, TestContext.Current.CancellationToken);
 
         await AssertSubscriptionRequiredAsync(ep, body);
     }

@@ -145,7 +145,7 @@ public class TrainingPlanGoalFieldsTests
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
             mongo, StubLockService(), new PlanConcurrencyGuard(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
         var request = new UpdateTrainingPlanRequest
         {
@@ -193,7 +193,7 @@ public class TrainingPlanGoalFieldsTests
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
             mongo, StubLockService(), new PlanConcurrencyGuard(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
         var request = new UpdateTrainingPlanRequest
         {
@@ -234,7 +234,7 @@ public class TrainingPlanGoalFieldsTests
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
             mongo, StubLockService(), new PlanConcurrencyGuard(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
         var request = new UpdateTrainingPlanRequest
         {

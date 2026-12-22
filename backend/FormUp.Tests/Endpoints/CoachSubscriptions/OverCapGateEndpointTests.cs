@@ -12,6 +12,7 @@ using FormUp.Application.Features.NutritionPlans.CreatePlan;
 using FormUp.Application.Features.NutritionPlans.LinkQuestionnaire;
 using FormUp.Application.Features.NutritionPlans.PublishWeek;
 using FormUp.Application.Features.NutritionPlans.UpdatePlan;
+using FormUp.Application.Features.TrainingPlans.CopyTrainingPlan;
 using FormUp.Application.Features.TrainingPlans.CreateTrainingPlan;
 using FormUp.Application.Features.TrainingPlans.PublishTrainingWeek;
 using FormUp.Application.Features.TrainingPlans.UpdateTrainingPlan;
@@ -167,7 +168,7 @@ public class OverCapGateEndpointTests
     private UpdateTrainingPlanEndpoint CreateUpdateTrainingPlanEndpoint(TrainingPlan plan, MemoryStream body) =>
         Factory.Create<UpdateTrainingPlanEndpoint>(
             Caller(AppRoles.Trainer, body), TrainingPlanTestHelpers.CreateMockMongo(plan), Substitute.For<ISessionLockService>(),
-            new PlanConcurrencyGuard(), LapsedCoachDb(), GrantingLinks(), TimeProvider.System);
+            new PlanConcurrencyGuard(), LapsedCoachDb(), GrantingLinks(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
     [Fact]
     public async Task PublishWeek_ClientOverCap_Returns403()
@@ -234,6 +235,22 @@ public class OverCapGateEndpointTests
 
         await ep.HandleAsync(
             new CopyNutritionPlanRequest { PlanId = source.ExternalId, ClientId = _clientPublicIds[2] },
+            TestContext.Current.CancellationToken);
+
+        await AssertOverCapAsync(ep, body);
+    }
+
+    [Fact]
+    public async Task CopyTrainingPlan_TargetClientOverCap_Returns403()
+    {
+        var source = TrainingPlanFor(KeptClientUserId);
+        var body = new MemoryStream();
+        var ep = Factory.Create<CopyTrainingPlanEndpoint>(
+            Caller(AppRoles.Trainer, body), TrainingPlanTestHelpers.CreateMockMongo(source), GrantingLinks(),
+            LapsedCoachDb(), TimeProvider.System);
+
+        await ep.HandleAsync(
+            new CopyTrainingPlanRequest { PlanId = source.ExternalId, ClientId = _clientPublicIds[2] },
             TestContext.Current.CancellationToken);
 
         await AssertOverCapAsync(ep, body);
