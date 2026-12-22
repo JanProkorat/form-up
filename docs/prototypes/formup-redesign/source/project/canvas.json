@@ -3314,173 +3314,13 @@
    "x": 3040,
    "y": 53276
   },
-  "PageClientTrainingC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTraining · Training tab",
-   "w": 1440,
-   "x": 0,
-   "y": 58236
-  },
-  "PageClientTrainingD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTraining · Training tab",
-   "w": 1440,
-   "x": 0,
-   "y": 59256
-  },
-  "PageClientTrainingEmptyC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTraining · no plan yet",
-   "w": 1440,
-   "x": 1520,
-   "y": 58236
-  },
-  "PageClientTrainingEmptyD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTraining · no plan yet",
-   "w": 1440,
-   "x": 1520,
-   "y": 59256
-  },
-  "PageClientTrainingBlankC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTrainingPlan · new plan, pick training days",
-   "w": 1440,
-   "x": 3040,
-   "y": 58236
-  },
-  "PageClientTrainingBlankD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTrainingPlan · new plan, pick training days",
-   "w": 1440,
-   "x": 3040,
-   "y": 59256
-  },
-  "PageClientTrainingEditorC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTrainingPlan · Program view (weeks × days)",
-   "w": 1440,
-   "x": 4560,
-   "y": 58236
-  },
-  "PageClientTrainingEditorD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTrainingPlan · Program view (weeks × days)",
-   "w": 1440,
-   "x": 4560,
-   "y": 59256
-  },
-  "PageClientTrainingDayC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTrainingPlan · Session view (click a session)",
-   "w": 1440,
-   "x": 6080,
-   "y": 58236
-  },
-  "PageClientTrainingDayD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTrainingPlan · Session view (click a session)",
-   "w": 1440,
-   "x": 6080,
-   "y": 59256
-  },
-  "PageClientTrainingInfoC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTrainingPlan · Plan info tab",
-   "w": 1440,
-   "x": 7600,
-   "y": 58236
-  },
-  "PageClientTrainingInfoD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTrainingPlan · Plan info tab",
-   "w": 1440,
-   "x": 7600,
-   "y": 59256
-  },
-  "PageClientTrainingStartOverC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTrainingPlan · start over from a template",
-   "w": 1440,
-   "x": 9120,
-   "y": 58236
-  },
-  "PageClientTrainingStartOverD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTrainingPlan · start over from a template",
-   "w": 1440,
-   "x": 9120,
-   "y": 59256
-  },
-  "PageClientTrainingWeekLockedC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTrainingPlan · published weeks, done / missed marks, unpublished change",
-   "w": 1440,
-   "x": 10640,
-   "y": 58236
-  },
-  "PageClientTrainingWeekLockedD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTrainingPlan · published weeks, done / missed marks, unpublished change",
-   "w": 1440,
-   "x": 10640,
-   "y": 59256
-  },
-  "PageClientTrainingEndC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTrainingPlan · end plan early",
-   "w": 1440,
-   "x": 12160,
-   "y": 58236
-  },
-  "PageClientTrainingEndD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTrainingPlan · end plan early",
-   "w": 1440,
-   "x": 12160,
-   "y": 59256
-  },
-  "PageClientTrainingClosedC.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "C · ClientTrainingPlan · side panel closed",
-   "w": 1440,
-   "x": 13680,
-   "y": 58236
-  },
-  "PageClientTrainingClosedD.dc.html": {
-   "h": 900,
-   "page": "web",
-   "title": "D · ClientTrainingPlan · side panel closed",
-   "w": 1440,
-   "x": 13680,
-   "y": 59256
-  },
   "PageInboxC.dc.html": {
    "h": 900,
    "page": "web",
    "title": "C · Inbox",
    "w": 1440,
    "x": 0,
-   "y": 60756
+   "y": 62106
   },
   "PageInboxD.dc.html": {
    "h": 900,
@@ -3488,7 +3328,7 @@
    "title": "D · Inbox",
    "w": 1440,
    "x": 0,
-   "y": 61896
+   "y": 63246
   },
   "PageInboxInviteC.dc.html": {
    "h": 900,
@@ -3496,7 +3336,7 @@
    "title": "C · Inbox — coach invite",
    "w": 1440,
    "x": 3040,
-   "y": 60756
+   "y": 62106
   },
   "PageInboxInviteD.dc.html": {
    "h": 900,
@@ -3504,7 +3344,7 @@
    "title": "D · Inbox — coach invite",
    "w": 1440,
    "x": 3040,
-   "y": 61896
+   "y": 63246
   },
   "PageInboxInviteStatesC.dc.html": {
    "h": 600,
@@ -3512,7 +3352,7 @@
    "title": "C · Coach invite card states",
    "w": 860,
    "x": 4560,
-   "y": 60756
+   "y": 62106
   },
   "PageInboxInviteStatesD.dc.html": {
    "h": 600,
@@ -3520,7 +3360,7 @@
    "title": "D · Coach invite card states",
    "w": 860,
    "x": 4560,
-   "y": 61896
+   "y": 63246
   },
   "PageInboxRequestC.dc.html": {
    "h": 900,
@@ -3528,7 +3368,7 @@
    "title": "C · Inbox — new client invite",
    "w": 1440,
    "x": 1520,
-   "y": 60756
+   "y": 62106
   },
   "PageInboxRequestD.dc.html": {
    "h": 900,
@@ -3536,7 +3376,7 @@
    "title": "D · Inbox — new client invite",
    "w": 1440,
    "x": 1520,
-   "y": 61896
+   "y": 63246
   },
   "PageInviteDiscountC.dc.html": {
    "h": 900,
@@ -3544,7 +3384,7 @@
    "title": "C · Invite review — discount picker open",
    "w": 1440,
    "x": 4560,
-   "y": 63316
+   "y": 64666
   },
   "PageInviteDiscountD.dc.html": {
    "h": 900,
@@ -3552,7 +3392,7 @@
    "title": "D · Invite review — discount picker open",
    "w": 1440,
    "x": 4560,
-   "y": 64456
+   "y": 65806
   },
   "PageInviteFormMenuC.dc.html": {
    "h": 900,
@@ -3560,7 +3400,7 @@
    "title": "C · Invite review — form menu open",
    "w": 1440,
    "x": 6080,
-   "y": 63316
+   "y": 64666
   },
   "PageInviteFormMenuD.dc.html": {
    "h": 900,
@@ -3568,7 +3408,7 @@
    "title": "D · Invite review — form menu open",
    "w": 1440,
    "x": 6080,
-   "y": 64456
+   "y": 65806
   },
   "PageInviteNoPackageC.dc.html": {
    "h": 900,
@@ -3576,7 +3416,7 @@
    "title": "C · Invite review — no package, coach proposes one",
    "w": 1440,
    "x": 1520,
-   "y": 63316
+   "y": 64666
   },
   "PageInviteNoPackageD.dc.html": {
    "h": 900,
@@ -3584,7 +3424,7 @@
    "title": "D · Invite review — no package, coach proposes one",
    "w": 1440,
    "x": 1520,
-   "y": 64456
+   "y": 65806
   },
   "PageInviteProposalSentC.dc.html": {
    "h": 900,
@@ -3592,7 +3432,7 @@
    "title": "C · Inbox — package proposal sent",
    "w": 1440,
    "x": 3040,
-   "y": 63316
+   "y": 64666
   },
   "PageInviteProposalSentD.dc.html": {
    "h": 900,
@@ -3600,7 +3440,7 @@
    "title": "D · Inbox — package proposal sent",
    "w": 1440,
    "x": 3040,
-   "y": 64456
+   "y": 65806
   },
   "PageInviteReviewC.dc.html": {
    "h": 900,
@@ -3608,7 +3448,7 @@
    "title": "C · Invite review — package chosen, history shared",
    "w": 1440,
    "x": 0,
-   "y": 63316
+   "y": 64666
   },
   "PageInviteReviewD.dc.html": {
    "h": 900,
@@ -3616,11 +3456,11 @@
    "title": "D · Invite review — package chosen, history shared",
    "w": 1440,
    "x": 0,
-   "y": 64456
+   "y": 65806
   },
   "PageCheckInsC.dc.html": {
    "x": 0,
-   "y": 65956,
+   "y": 67306,
    "w": 1440,
    "h": 1000,
    "page": "web",
@@ -3628,7 +3468,7 @@
   },
   "PageCheckInsD.dc.html": {
    "x": 0,
-   "y": 67076,
+   "y": 68426,
    "w": 1440,
    "h": 1000,
    "page": "web",
@@ -3640,7 +3480,7 @@
    "title": "C · Form editor · Weekly check-in",
    "w": 1440,
    "x": 3040,
-   "y": 68676
+   "y": 70026
   },
   "PageFormCheckInD.dc.html": {
    "h": 900,
@@ -3648,7 +3488,7 @@
    "title": "D · Form editor · Weekly check-in",
    "w": 1440,
    "x": 3040,
-   "y": 69696
+   "y": 71046
   },
   "PageFormOnboardingC.dc.html": {
    "h": 900,
@@ -3656,7 +3496,7 @@
    "title": "C · Form editor · Client onboarding",
    "w": 1440,
    "x": 1520,
-   "y": 68676
+   "y": 70026
   },
   "PageFormOnboardingD.dc.html": {
    "h": 900,
@@ -3664,7 +3504,7 @@
    "title": "D · Form editor · Client onboarding",
    "w": 1440,
    "x": 1520,
-   "y": 69696
+   "y": 71046
   },
   "PageFormsC.dc.html": {
    "h": 900,
@@ -3672,7 +3512,7 @@
    "title": "C · Forms",
    "w": 1440,
    "x": 0,
-   "y": 68676
+   "y": 70026
   },
   "PageFormsD.dc.html": {
    "h": 900,
@@ -3680,7 +3520,7 @@
    "title": "D · Forms",
    "w": 1440,
    "x": 0,
-   "y": 69696
+   "y": 71046
   },
   "PageRecipeDrawerTabsC.dc.html": {
    "h": 928,
@@ -3688,7 +3528,7 @@
    "title": "C · Recipe drawer · Details, Ingredients, Preparation, Pictures tabs",
    "w": 5940,
    "x": 3040,
-   "y": 71196
+   "y": 72546
   },
   "PageRecipeDrawerTabsD.dc.html": {
    "h": 928,
@@ -3696,7 +3536,7 @@
    "title": "D · Recipe drawer · Details, Ingredients, Preparation, Pictures tabs",
    "w": 5940,
    "x": 3040,
-   "y": 72216
+   "y": 73566
   },
   "PageRecipesC.dc.html": {
    "h": 900,
@@ -3704,7 +3544,7 @@
    "title": "C · Recipes",
    "w": 1440,
    "x": 0,
-   "y": 71196
+   "y": 72546
   },
   "PageRecipesD.dc.html": {
    "h": 900,
@@ -3712,7 +3552,7 @@
    "title": "D · Recipes",
    "w": 1440,
    "x": 0,
-   "y": 72216
+   "y": 73566
   },
   "PageRecipesTableC.dc.html": {
    "h": 900,
@@ -3720,7 +3560,7 @@
    "title": "C · Recipes · table view",
    "w": 1440,
    "x": 1520,
-   "y": 71196
+   "y": 72546
   },
   "PageRecipesTableD.dc.html": {
    "h": 900,
@@ -3728,7 +3568,7 @@
    "title": "D · Recipes · table view",
    "w": 1440,
    "x": 1520,
-   "y": 72216
+   "y": 73566
   },
   "PageIngredientDrawerC.dc.html": {
    "h": 900,
@@ -3736,7 +3576,7 @@
    "title": "C · IngredientDrawer",
    "w": 1440,
    "x": 1520,
-   "y": 73744
+   "y": 75094
   },
   "PageIngredientDrawerD.dc.html": {
    "h": 900,
@@ -3744,7 +3584,7 @@
    "title": "D · IngredientDrawer",
    "w": 1440,
    "x": 1520,
-   "y": 74764
+   "y": 76114
   },
   "PageIngredientsC.dc.html": {
    "h": 900,
@@ -3752,7 +3592,7 @@
    "title": "C · Ingredients",
    "w": 1440,
    "x": 0,
-   "y": 73744
+   "y": 75094
   },
   "PageIngredientsD.dc.html": {
    "h": 900,
@@ -3760,7 +3600,7 @@
    "title": "D · Ingredients",
    "w": 1440,
    "x": 0,
-   "y": 74764
+   "y": 76114
   },
   "PageTemplateCardDropC.dc.html": {
    "h": 900,
@@ -3768,7 +3608,7 @@
    "title": "C · TemplateCardDrop · replace or add",
    "w": 1440,
    "x": 12160,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateCardDropD.dc.html": {
    "h": 900,
@@ -3776,7 +3616,7 @@
    "title": "D · TemplateCardDrop · replace or add",
    "w": 1440,
    "x": 12160,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateDayAddMealC.dc.html": {
    "h": 900,
@@ -3784,7 +3624,7 @@
    "title": "C · TemplateDay · Add meal drawer",
    "w": 1440,
    "x": 10640,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateDayAddMealD.dc.html": {
    "h": 900,
@@ -3792,7 +3632,7 @@
    "title": "D · TemplateDay · Add meal drawer",
    "w": 1440,
    "x": 10640,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateDayC.dc.html": {
    "h": 900,
@@ -3800,7 +3640,7 @@
    "title": "C · TemplateDay",
    "w": 1440,
    "x": 9120,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateDayD.dc.html": {
    "h": 900,
@@ -3808,7 +3648,7 @@
    "title": "D · TemplateDay",
    "w": 1440,
    "x": 9120,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateEditorC.dc.html": {
    "h": 900,
@@ -3816,7 +3656,7 @@
    "title": "C · TemplateEditor",
    "w": 1440,
    "x": 4560,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateEditorD.dc.html": {
    "h": 900,
@@ -3824,7 +3664,7 @@
    "title": "D · TemplateEditor",
    "w": 1440,
    "x": 4560,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateEditorEmptyC.dc.html": {
    "h": 900,
@@ -3832,7 +3672,7 @@
    "title": "C · TemplateEditor · empty (no meals chosen)",
    "w": 1440,
    "x": 3040,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateEditorEmptyD.dc.html": {
    "h": 900,
@@ -3840,7 +3680,7 @@
    "title": "D · TemplateEditor · empty (no meals chosen)",
    "w": 1440,
    "x": 3040,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateInfoC.dc.html": {
    "h": 900,
@@ -3848,7 +3688,7 @@
    "title": "C · TemplateInfo · side panel tab",
    "w": 1440,
    "x": 15200,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateInfoD.dc.html": {
    "h": 900,
@@ -3856,7 +3696,7 @@
    "title": "D · TemplateInfo · side panel tab",
    "w": 1440,
    "x": 15200,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateLibraryFiltersC.dc.html": {
    "h": 928,
@@ -3864,7 +3704,7 @@
    "title": "C · TemplateLibraryFilters · recipes, ingredients",
    "w": 2940,
    "x": 16720,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateLibraryFiltersD.dc.html": {
    "h": 928,
@@ -3872,7 +3712,7 @@
    "title": "D · TemplateLibraryFilters · recipes, ingredients",
    "w": 2940,
    "x": 16720,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateLibraryInfoC.dc.html": {
    "h": 900,
@@ -3880,7 +3720,7 @@
    "title": "C · TemplateLibraryInfo",
    "w": 1440,
    "x": 13680,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateLibraryInfoD.dc.html": {
    "h": 900,
@@ -3888,7 +3728,7 @@
    "title": "D · TemplateLibraryInfo",
    "w": 1440,
    "x": 13680,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateMealC.dc.html": {
    "h": 900,
@@ -3896,7 +3736,7 @@
    "title": "C · TemplateMeal",
    "w": 1440,
    "x": 6080,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateMealD.dc.html": {
    "h": 900,
@@ -3904,7 +3744,7 @@
    "title": "D · TemplateMeal",
    "w": 1440,
    "x": 6080,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateNewC.dc.html": {
    "h": 900,
@@ -3912,7 +3752,7 @@
    "title": "C · TemplateNew",
    "w": 1440,
    "x": 1520,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateNewD.dc.html": {
    "h": 900,
@@ -3920,7 +3760,7 @@
    "title": "D · TemplateNew",
    "w": 1440,
    "x": 1520,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateNutritionC.dc.html": {
    "h": 900,
@@ -3928,7 +3768,7 @@
    "title": "C · TemplateNutrition",
    "w": 1440,
    "x": 7600,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateNutritionD.dc.html": {
    "h": 900,
@@ -3936,7 +3776,7 @@
    "title": "D · TemplateNutrition",
    "w": 1440,
    "x": 7600,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplateRowRemoveC.dc.html": {
    "h": 900,
@@ -3944,7 +3784,7 @@
    "title": "C · TemplateRowRemove · hover ✕ + confirm",
    "w": 1440,
    "x": 19740,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplateRowRemoveD.dc.html": {
    "h": 900,
@@ -3952,7 +3792,7 @@
    "title": "D · TemplateRowRemove · hover ✕ + confirm",
    "w": 1440,
    "x": 19740,
-   "y": 77284
+   "y": 78634
   },
   "PageTemplatesC.dc.html": {
    "h": 900,
@@ -3960,7 +3800,7 @@
    "title": "C · Templates",
    "w": 1440,
    "x": 0,
-   "y": 76264
+   "y": 77614
   },
   "PageTemplatesD.dc.html": {
    "h": 900,
@@ -3968,7 +3808,7 @@
    "title": "D · Templates",
    "w": 1440,
    "x": 0,
-   "y": 77284
+   "y": 78634
   },
   "PageExercisesC.dc.html": {
    "h": 900,
@@ -3976,7 +3816,7 @@
    "title": "C · Exercises",
    "w": 1440,
    "x": 0,
-   "y": 78812
+   "y": 80162
   },
   "PageExercisesD.dc.html": {
    "h": 900,
@@ -3984,7 +3824,7 @@
    "title": "D · Exercises",
    "w": 1440,
    "x": 0,
-   "y": 79832
+   "y": 81182
   },
   "PageExerciseDrawerC.dc.html": {
    "h": 900,
@@ -3992,7 +3832,7 @@
    "title": "C · ExerciseDrawer",
    "w": 1440,
    "x": 1520,
-   "y": 78812
+   "y": 80162
   },
   "PageExerciseDrawerD.dc.html": {
    "h": 900,
@@ -4000,7 +3840,7 @@
    "title": "D · ExerciseDrawer",
    "w": 1440,
    "x": 1520,
-   "y": 79832
+   "y": 81182
   },
   "PageWorkoutsC.dc.html": {
    "h": 900,
@@ -4008,7 +3848,7 @@
    "title": "C · Workouts",
    "w": 1440,
    "x": 0,
-   "y": 81332
+   "y": 82682
   },
   "PageWorkoutsD.dc.html": {
    "h": 900,
@@ -4016,7 +3856,7 @@
    "title": "D · Workouts",
    "w": 1440,
    "x": 0,
-   "y": 82352
+   "y": 83702
   },
   "PageWorkoutsTableC.dc.html": {
    "h": 900,
@@ -4024,7 +3864,7 @@
    "title": "C · Workouts · table view",
    "w": 1440,
    "x": 1520,
-   "y": 81332
+   "y": 82682
   },
   "PageWorkoutsTableD.dc.html": {
    "h": 900,
@@ -4032,7 +3872,7 @@
    "title": "D · Workouts · table view",
    "w": 1440,
    "x": 1520,
-   "y": 82352
+   "y": 83702
   },
   "PageWorkoutEditorC.dc.html": {
    "h": 900,
@@ -4040,7 +3880,7 @@
    "title": "C · WorkoutEditor · Sets & reps · Exercises tab",
    "w": 1440,
    "x": 10580,
-   "y": 81332
+   "y": 82682
   },
   "PageWorkoutEditorD.dc.html": {
    "h": 900,
@@ -4048,7 +3888,7 @@
    "title": "D · WorkoutEditor · Sets & reps · Exercises tab",
    "w": 1440,
    "x": 10580,
-   "y": 82352
+   "y": 83702
   },
   "PageWorkoutEditorFormatsC.dc.html": {
    "h": 928,
@@ -4056,7 +3896,7 @@
    "title": "C · WorkoutEditor · Workout info tab per format",
    "w": 7440,
    "x": 12100,
-   "y": 81332
+   "y": 82682
   },
   "PageWorkoutEditorFormatsD.dc.html": {
    "h": 928,
@@ -4064,7 +3904,7 @@
    "title": "D · WorkoutEditor · Workout info tab per format",
    "w": 7440,
    "x": 12100,
-   "y": 82352
+   "y": 83702
   },
   "PageWorkoutNewC.dc.html": {
    "h": 900,
@@ -4072,7 +3912,7 @@
    "title": "C · WorkoutNew · Sets & reps (default), then opens the editor",
    "w": 1440,
    "x": 3040,
-   "y": 81332
+   "y": 82682
   },
   "PageWorkoutNewD.dc.html": {
    "h": 900,
@@ -4080,7 +3920,7 @@
    "title": "D · WorkoutNew · Sets & reps (default), then opens the editor",
    "w": 1440,
    "x": 3040,
-   "y": 82352
+   "y": 83702
   },
   "PageWorkoutNewFormatsC.dc.html": {
    "h": 928,
@@ -4088,7 +3928,7 @@
    "title": "C · WorkoutNew · settings per format: For time, AMRAP, EMOM, Tabata",
    "w": 5940,
    "x": 4560,
-   "y": 81332
+   "y": 82682
   },
   "PageWorkoutNewFormatsD.dc.html": {
    "h": 928,
@@ -4096,7 +3936,7 @@
    "title": "D · WorkoutNew · settings per format: For time, AMRAP, EMOM, Tabata",
    "w": 5940,
    "x": 4560,
-   "y": 82352
+   "y": 83702
   },
   "PageSessionsC.dc.html": {
    "h": 900,
@@ -4104,7 +3944,7 @@
    "title": "C · Sessions",
    "w": 1440,
    "x": 0,
-   "y": 83880
+   "y": 85230
   },
   "PageSessionsD.dc.html": {
    "h": 900,
@@ -4112,7 +3952,7 @@
    "title": "D · Sessions",
    "w": 1440,
    "x": 0,
-   "y": 84900
+   "y": 86250
   },
   "PageSessionNewC.dc.html": {
    "h": 900,
@@ -4120,7 +3960,7 @@
    "title": "C · SessionNew · drawer, then opens the editor",
    "w": 1440,
    "x": 1520,
-   "y": 83880
+   "y": 85230
   },
   "PageSessionNewD.dc.html": {
    "h": 900,
@@ -4128,7 +3968,7 @@
    "title": "D · SessionNew · drawer, then opens the editor",
    "w": 1440,
    "x": 1520,
-   "y": 84900
+   "y": 86250
   },
   "PageSessionEditorC.dc.html": {
    "h": 900,
@@ -4136,7 +3976,7 @@
    "title": "C · SessionEditor · Library tab, blocks A–D",
    "w": 1440,
    "x": 3040,
-   "y": 83880
+   "y": 85230
   },
   "PageSessionEditorD.dc.html": {
    "h": 900,
@@ -4144,7 +3984,7 @@
    "title": "D · SessionEditor · Library tab, blocks A–D",
    "w": 1440,
    "x": 3040,
-   "y": 84900
+   "y": 86250
   },
   "PageSessionEditorStatesC.dc.html": {
    "h": 928,
@@ -4152,7 +3992,7 @@
    "title": "C · SessionEditor · Session info tab, just created (empty)",
    "w": 2940,
    "x": 4560,
-   "y": 83880
+   "y": 85230
   },
   "PageSessionEditorStatesD.dc.html": {
    "h": 928,
@@ -4160,7 +4000,7 @@
    "title": "D · SessionEditor · Session info tab, just created (empty)",
    "w": 2940,
    "x": 4560,
-   "y": 84900
+   "y": 86250
   },
   "PageTrainingTemplatesC.dc.html": {
    "h": 900,
@@ -4168,7 +4008,7 @@
    "title": "C · TrainingTemplates",
    "w": 1440,
    "x": 0,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplatesD.dc.html": {
    "h": 900,
@@ -4176,7 +4016,7 @@
    "title": "D · TrainingTemplates",
    "w": 1440,
    "x": 0,
-   "y": 87448
+   "y": 88798
   },
   "PageTrainingTemplateNewC.dc.html": {
    "h": 900,
@@ -4184,7 +4024,7 @@
    "title": "C · TrainingTemplateNew",
    "w": 1440,
    "x": 1520,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplateNewD.dc.html": {
    "h": 900,
@@ -4192,7 +4032,7 @@
    "title": "D · TrainingTemplateNew",
    "w": 1440,
    "x": 1520,
-   "y": 87448
+   "y": 88798
   },
   "PageTrainingTemplateEditorEmptyC.dc.html": {
    "h": 900,
@@ -4200,7 +4040,7 @@
    "title": "C · TrainingTemplateEditor · Program view, empty",
    "w": 1440,
    "x": 3040,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplateEditorEmptyD.dc.html": {
    "h": 900,
@@ -4208,7 +4048,7 @@
    "title": "D · TrainingTemplateEditor · Program view, empty",
    "w": 1440,
    "x": 3040,
-   "y": 87448
+   "y": 88798
   },
   "PageTrainingTemplateEditorC.dc.html": {
    "h": 900,
@@ -4216,7 +4056,7 @@
    "title": "C · TrainingTemplateEditor · Program view (weeks × days)",
    "w": 1440,
    "x": 4560,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplateEditorD.dc.html": {
    "h": 900,
@@ -4224,7 +4064,7 @@
    "title": "D · TrainingTemplateEditor · Program view (weeks × days)",
    "w": 1440,
    "x": 4560,
-   "y": 87448
+   "y": 88798
   },
   "PageTrainingTemplateSessionC.dc.html": {
    "h": 900,
@@ -4232,7 +4072,7 @@
    "title": "C · TrainingTemplateEditor · Session view (click a session)",
    "w": 1440,
    "x": 6080,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplateSessionD.dc.html": {
    "h": 900,
@@ -4240,7 +4080,7 @@
    "title": "D · TrainingTemplateEditor · Session view (click a session)",
    "w": 1440,
    "x": 6080,
-   "y": 87448
+   "y": 88798
   },
   "PageTrainingTemplateInfoC.dc.html": {
    "h": 900,
@@ -4248,7 +4088,7 @@
    "title": "C · TrainingTemplateEditor · Template info tab",
    "w": 1440,
    "x": 16660,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplateInfoD.dc.html": {
    "h": 900,
@@ -4256,7 +4096,7 @@
    "title": "D · TrainingTemplateEditor · Template info tab",
    "w": 1440,
    "x": 16660,
-   "y": 87448
+   "y": 88798
   },
   "PageTrainingTemplateCustomSessionC.dc.html": {
    "h": 928,
@@ -4264,7 +4104,7 @@
    "title": "C · TrainingTemplateEditor · + on an empty day → new session only in this template",
    "w": 2940,
    "x": 10620,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplateCustomSessionD.dc.html": {
    "h": 928,
@@ -4272,7 +4112,7 @@
    "title": "D · TrainingTemplateEditor · + on an empty day → new session only in this template",
    "w": 2940,
    "x": 10620,
-   "y": 87448
+   "y": 88798
   },
   "PageTrainingTemplateDropC.dc.html": {
    "h": 928,
@@ -4280,7 +4120,7 @@
    "title": "C · TrainingTemplateEditor · drop a workout on a day or onto a session",
    "w": 2940,
    "x": 7600,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplateDropD.dc.html": {
    "h": 928,
@@ -4288,7 +4128,7 @@
    "title": "D · TrainingTemplateEditor · drop a workout on a day or onto a session",
    "w": 2940,
    "x": 7600,
-   "y": 87448
+   "y": 88798
   },
   "PageTrainingTemplateAddWeekC.dc.html": {
    "h": 928,
@@ -4296,7 +4136,7 @@
    "title": "C · TrainingTemplateEditor · add week and week row menu",
    "w": 2940,
    "x": 13640,
-   "y": 86428
+   "y": 87778
   },
   "PageTrainingTemplateAddWeekD.dc.html": {
    "h": 928,
@@ -4304,7 +4144,7 @@
    "title": "D · TrainingTemplateEditor · add week and week row menu",
    "w": 2940,
    "x": 13640,
-   "y": 87448
+   "y": 88798
   },
   "PageDiscountDrawerC.dc.html": {
    "h": 1000,
@@ -4312,7 +4152,7 @@
    "title": "C · Business · New discount",
    "w": 1440,
    "x": 4560,
-   "y": 88976
+   "y": 90326
   },
   "PageDiscountDrawerD.dc.html": {
    "h": 1000,
@@ -4320,7 +4160,7 @@
    "title": "D · Business · New discount",
    "w": 1440,
    "x": 4560,
-   "y": 90096
+   "y": 91446
   },
   "PageDiscountsC.dc.html": {
    "h": 1000,
@@ -4328,7 +4168,7 @@
    "title": "C · Business · Discounts",
    "w": 1440,
    "x": 3040,
-   "y": 88976
+   "y": 90326
   },
   "PageDiscountsD.dc.html": {
    "h": 1000,
@@ -4336,7 +4176,7 @@
    "title": "D · Business · Discounts",
    "w": 1440,
    "x": 3040,
-   "y": 90096
+   "y": 91446
   },
   "PagePackageDrawerC.dc.html": {
    "h": 1000,
@@ -4344,7 +4184,7 @@
    "title": "C · Business · New package",
    "w": 1440,
    "x": 1520,
-   "y": 88976
+   "y": 90326
   },
   "PagePackageDrawerD.dc.html": {
    "h": 1000,
@@ -4352,7 +4192,7 @@
    "title": "D · Business · New package",
    "w": 1440,
    "x": 1520,
-   "y": 90096
+   "y": 91446
   },
   "PagePackagesC.dc.html": {
    "h": 1000,
@@ -4360,7 +4200,7 @@
    "title": "C · Business · Packages",
    "w": 1440,
    "x": 0,
-   "y": 88976
+   "y": 90326
   },
   "PagePackagesD.dc.html": {
    "h": 1000,
@@ -4368,7 +4208,7 @@
    "title": "D · Business · Packages",
    "w": 1440,
    "x": 0,
-   "y": 90096
+   "y": 91446
   },
   "PageAutomationRuleDrawerC.dc.html": {
    "h": 1000,
@@ -4376,7 +4216,7 @@
    "title": "C · Automations · Edit rule · schedule",
    "w": 1440,
    "x": 1520,
-   "y": 91696
+   "y": 93046
   },
   "PageAutomationRuleDrawerCheckInC.dc.html": {
    "h": 1120,
@@ -4384,7 +4224,7 @@
    "title": "C · Automations · Weekly check-in rule",
    "w": 1440,
    "x": 0,
-   "y": 94456
+   "y": 95806
   },
   "PageAutomationRuleDrawerCheckInD.dc.html": {
    "h": 1120,
@@ -4392,7 +4232,7 @@
    "title": "D · Automations · Weekly check-in rule",
    "w": 1440,
    "x": 0,
-   "y": 95816
+   "y": 97166
   },
   "PageAutomationRuleDrawerD.dc.html": {
    "h": 1000,
@@ -4400,7 +4240,7 @@
    "title": "D · Automations · Edit rule · schedule",
    "w": 1440,
    "x": 1520,
-   "y": 92936
+   "y": 94286
   },
   "PageAutomationRuleEventDrawerC.dc.html": {
    "h": 1000,
@@ -4408,7 +4248,7 @@
    "title": "C · Automations · Edit rule · event",
    "w": 1440,
    "x": 3040,
-   "y": 91696
+   "y": 93046
   },
   "PageAutomationRuleEventDrawerD.dc.html": {
    "h": 1000,
@@ -4416,7 +4256,7 @@
    "title": "D · Automations · Edit rule · event",
    "w": 1440,
    "x": 3040,
-   "y": 92936
+   "y": 94286
   },
   "PageAutomationsC.dc.html": {
    "h": 1000,
@@ -4424,7 +4264,7 @@
    "title": "C · Automations · Rules",
    "w": 1440,
    "x": 0,
-   "y": 91696
+   "y": 93046
   },
   "PageAutomationsD.dc.html": {
    "h": 1000,
@@ -4432,7 +4272,7 @@
    "title": "D · Automations · Rules",
    "w": 1440,
    "x": 0,
-   "y": 92936
+   "y": 94286
   },
   "PageProfileC.dc.html": {
    "h": 2840,
@@ -4440,7 +4280,7 @@
    "title": "C · Coach profile",
    "w": 1440,
    "x": 0,
-   "y": 97536
+   "y": 98886
   },
   "PageProfileD.dc.html": {
    "h": 2840,
@@ -4448,7 +4288,7 @@
    "title": "D · Coach profile",
    "w": 1440,
    "x": 0,
-   "y": 100496
+   "y": 101846
   },
   "PageDialogsC.dc.html": {
    "h": 828,
@@ -4456,7 +4296,7 @@
    "title": "C · Dialogs · settings, roles, bank, paywall",
    "w": 7300,
    "x": 1520,
-   "y": 103936
+   "y": 105286
   },
   "PageDialogsD.dc.html": {
    "h": 828,
@@ -4464,7 +4304,7 @@
    "title": "D · Dialogs · settings, roles, bank, paywall",
    "w": 7300,
    "x": 1520,
-   "y": 106576
+   "y": 107926
   },
   "PageSettingsC.dc.html": {
    "h": 2400,
@@ -4472,7 +4312,7 @@
    "title": "C · Settings",
    "w": 1440,
    "x": 0,
-   "y": 103936
+   "y": 105286
   },
   "PageSettingsD.dc.html": {
    "h": 2400,
@@ -4480,7 +4320,7 @@
    "title": "D · Settings",
    "w": 1440,
    "x": 0,
-   "y": 106576
+   "y": 107926
   },
   "PageSettingsPaymentsC.dc.html": {
    "h": 1000,
@@ -4488,7 +4328,7 @@
    "title": "C · Settings · Payments",
    "w": 1440,
    "x": 0,
-   "y": 109496
+   "y": 110846
   },
   "PageSettingsPaymentsD.dc.html": {
    "h": 1000,
@@ -4496,7 +4336,7 @@
    "title": "D · Settings · Payments",
    "w": 1440,
    "x": 0,
-   "y": 110736
+   "y": 112086
   },
   "PageLapseKeepClientsC.dc.html": {
    "h": 1000,
@@ -4504,7 +4344,7 @@
    "title": "C · Plan ended · Pick 2 clients to keep",
    "w": 1440,
    "x": 1520,
-   "y": 115576
+   "y": 116926
   },
   "PageLapseKeepClientsD.dc.html": {
    "h": 1000,
@@ -4512,7 +4352,7 @@
    "title": "D · Plan ended · Pick 2 clients to keep",
    "w": 1440,
    "x": 1520,
-   "y": 116816
+   "y": 118166
   },
   "PagePaywallFeatureC.dc.html": {
    "h": 1000,
@@ -4520,7 +4360,7 @@
    "title": "C · Paywall · Feature not on plan",
    "w": 1440,
    "x": 0,
-   "y": 115576
+   "y": 116926
   },
   "PagePaywallFeatureD.dc.html": {
    "h": 1000,
@@ -4528,7 +4368,7 @@
    "title": "D · Paywall · Feature not on plan",
    "w": 1440,
    "x": 0,
-   "y": 116816
+   "y": 118166
   },
   "PagePlanChangedNoticeC.dc.html": {
    "h": 1240,
@@ -4536,7 +4376,7 @@
    "title": "C · Settings · Plan changed by Form Up",
    "w": 1440,
    "x": 4560,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanChangedNoticeD.dc.html": {
    "h": 1240,
@@ -4544,7 +4384,7 @@
    "title": "D · Settings · Plan changed by Form Up",
    "w": 1440,
    "x": 4560,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanDecisionC.dc.html": {
    "h": 1100,
@@ -4552,7 +4392,7 @@
    "title": "C · Coach plan · Plan changed, decision needed",
    "w": 1440,
    "x": 8540,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanDecisionD.dc.html": {
    "h": 1100,
@@ -4560,7 +4400,7 @@
    "title": "D · Coach plan · Plan changed, decision needed",
    "w": 1440,
    "x": 8540,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanEndedNoticeC.dc.html": {
    "h": 900,
@@ -4568,7 +4408,7 @@
    "title": "C · Clients · Plan ended by Form Up (toast)",
    "w": 1440,
    "x": 6080,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanEndedNoticeD.dc.html": {
    "h": 900,
@@ -4576,7 +4416,7 @@
    "title": "D · Clients · Plan ended by Form Up (toast)",
    "w": 1440,
    "x": 6080,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanNotificationsC.dc.html": {
    "h": 640,
@@ -4584,7 +4424,7 @@
    "title": "C · Notifications · Plan changes",
    "w": 860,
    "x": 7600,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanNotificationsD.dc.html": {
    "h": 640,
@@ -4592,7 +4432,7 @@
    "title": "D · Notifications · Plan changes",
    "w": 860,
    "x": 7600,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanPickerAnnualSelectedC.dc.html": {
    "h": 1180,
@@ -4600,7 +4440,7 @@
    "title": "C · Coach plan · Choose your plan · annual selected, credit for the month",
    "w": 1440,
    "x": 16140,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanPickerAnnualSelectedD.dc.html": {
    "h": 1180,
@@ -4608,7 +4448,7 @@
    "title": "D · Coach plan · Choose your plan · annual selected, credit for the month",
    "w": 1440,
    "x": 16140,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanPickerC.dc.html": {
    "h": 1100,
@@ -4616,7 +4456,7 @@
    "title": "C · Coach plan · Choose your plan",
    "w": 1440,
    "x": 0,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanPickerD.dc.html": {
    "h": 1100,
@@ -4624,7 +4464,7 @@
    "title": "D · Coach plan · Choose your plan",
    "w": 1440,
    "x": 0,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanPickerDowngradeC.dc.html": {
    "h": 1100,
@@ -4632,7 +4472,7 @@
    "title": "C · Coach plan · Choose your plan · downgrade selected, start date",
    "w": 1440,
    "x": 11580,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanPickerDowngradeD.dc.html": {
    "h": 1100,
@@ -4640,7 +4480,7 @@
    "title": "D · Coach plan · Choose your plan · downgrade selected, start date",
    "w": 1440,
    "x": 11580,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanPickerKeepC.dc.html": {
    "h": 1100,
@@ -4648,7 +4488,7 @@
    "title": "C · Coach plan · Choose your plan · keep current plan (cancel scheduled change)",
    "w": 1440,
    "x": 14620,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanPickerKeepD.dc.html": {
    "h": 1100,
@@ -4656,7 +4496,7 @@
    "title": "D · Coach plan · Choose your plan · keep current plan (cancel scheduled change)",
    "w": 1440,
    "x": 14620,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanPickerSelectedC.dc.html": {
    "h": 1100,
@@ -4664,7 +4504,7 @@
    "title": "C · Coach plan · Choose your plan · selected, confirm bar",
    "w": 1440,
    "x": 10060,
-   "y": 112336
+   "y": 113686
   },
   "PagePlanPickerSelectedD.dc.html": {
    "h": 1100,
@@ -4672,7 +4512,7 @@
    "title": "D · Coach plan · Choose your plan · selected, confirm bar",
    "w": 1440,
    "x": 10060,
-   "y": 113816
+   "y": 115166
   },
   "PageSettingsPlanAnnualC.dc.html": {
    "h": 1240,
@@ -4680,7 +4520,7 @@
    "title": "C · Settings · Plan and billing · annual",
    "w": 1440,
    "x": 17660,
-   "y": 112336
+   "y": 113686
   },
   "PageSettingsPlanAnnualD.dc.html": {
    "h": 1240,
@@ -4688,7 +4528,7 @@
    "title": "D · Settings · Plan and billing · annual",
    "w": 1440,
    "x": 17660,
-   "y": 113816
+   "y": 115166
   },
   "PageSettingsPlanC.dc.html": {
    "h": 1240,
@@ -4696,7 +4536,7 @@
    "title": "C · Settings · Plan and billing",
    "w": 1440,
    "x": 1520,
-   "y": 112336
+   "y": 113686
   },
   "PageSettingsPlanD.dc.html": {
    "h": 1240,
@@ -4704,7 +4544,7 @@
    "title": "D · Settings · Plan and billing",
    "w": 1440,
    "x": 1520,
-   "y": 113816
+   "y": 115166
   },
   "PageSettingsPlanPastDueC.dc.html": {
    "h": 1240,
@@ -4712,7 +4552,7 @@
    "title": "C · Settings · Plan and billing · payment failed",
    "w": 1440,
    "x": 3040,
-   "y": 112336
+   "y": 113686
   },
   "PageSettingsPlanPastDueD.dc.html": {
    "h": 1240,
@@ -4720,7 +4560,7 @@
    "title": "D · Settings · Plan and billing · payment failed",
    "w": 1440,
    "x": 3040,
-   "y": 113816
+   "y": 115166
   },
   "PageSettingsPlanScheduledC.dc.html": {
    "h": 1240,
@@ -4728,7 +4568,7 @@
    "title": "C · Coach plan · Settings plan card · change scheduled",
    "w": 1440,
    "x": 13100,
-   "y": 112336
+   "y": 113686
   },
   "PageSettingsPlanScheduledD.dc.html": {
    "h": 1240,
@@ -4736,11 +4576,11 @@
    "title": "D · Coach plan · Settings plan card · change scheduled",
    "w": 1440,
    "x": 13100,
-   "y": 113816
+   "y": 115166
   },
   "PagePlanPickerAnnualCodeC.dc.html": {
    "x": 19180,
-   "y": 112336,
+   "y": 113686,
    "w": 1440,
    "h": 1180,
    "page": "web",
@@ -4748,7 +4588,7 @@
   },
   "PagePlanPickerAnnualCodeD.dc.html": {
    "x": 19180,
-   "y": 113816,
+   "y": 115166,
    "w": 1440,
    "h": 1180,
    "page": "web",
@@ -4756,7 +4596,7 @@
   },
   "PageAdminHomeC.dc.html": {
    "x": 0,
-   "y": 118416,
+   "y": 119766,
    "w": 1440,
    "h": 900,
    "page": "web",
@@ -4764,7 +4604,7 @@
   },
   "PageAdminHomeD.dc.html": {
    "x": 0,
-   "y": 119556,
+   "y": 120906,
    "w": 1440,
    "h": 900,
    "page": "web",
@@ -4776,7 +4616,7 @@
    "title": "C · Admin · Coach action dialogs",
    "w": 2408,
    "x": 10640,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminCoachDialogsD.dc.html": {
    "h": 900,
@@ -4784,7 +4624,7 @@
    "title": "D · Admin · Coach action dialogs",
    "w": 2408,
    "x": 10640,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminCoachProfileC.dc.html": {
    "h": 1240,
@@ -4792,7 +4632,7 @@
    "title": "C · Admin · Coach profile",
    "w": 1440,
    "x": 9120,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminCoachProfileD.dc.html": {
    "h": 1240,
@@ -4800,7 +4640,7 @@
    "title": "D · Admin · Coach profile",
    "w": 1440,
    "x": 9120,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminCoachesC.dc.html": {
    "h": 1240,
@@ -4808,7 +4648,7 @@
    "title": "C · Admin · Coaches",
    "w": 1440,
    "x": 7600,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminCoachesD.dc.html": {
    "h": 1240,
@@ -4816,7 +4656,7 @@
    "title": "D · Admin · Coaches",
    "w": 1440,
    "x": 7600,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminPlanEditorAnnualC.dc.html": {
    "h": 1400,
@@ -4824,7 +4664,7 @@
    "title": "C · Admin · Edit plan · monthly and annual price",
    "w": 1440,
    "x": 17668,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminPlanEditorAnnualD.dc.html": {
    "h": 1400,
@@ -4832,7 +4672,7 @@
    "title": "D · Admin · Edit plan · monthly and annual price",
    "w": 1440,
    "x": 17668,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminPlanEditorC.dc.html": {
    "h": 1360,
@@ -4840,7 +4680,7 @@
    "title": "C · Admin · Edit plan",
    "w": 1440,
    "x": 4560,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminPlanEditorD.dc.html": {
    "h": 1360,
@@ -4848,7 +4688,7 @@
    "title": "D · Admin · Edit plan",
    "w": 1440,
    "x": 4560,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminPlanEditorNewC.dc.html": {
    "h": 1360,
@@ -4856,7 +4696,7 @@
    "title": "C · Admin · New plan",
    "w": 1440,
    "x": 6080,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminPlanEditorNewD.dc.html": {
    "h": 1360,
@@ -4864,7 +4704,7 @@
    "title": "D · Admin · New plan",
    "w": 1440,
    "x": 6080,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminPlansC.dc.html": {
    "h": 1000,
@@ -4872,7 +4712,7 @@
    "title": "C · Admin · Plans",
    "w": 1440,
    "x": 0,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminPlansD.dc.html": {
    "h": 1000,
@@ -4880,7 +4720,7 @@
    "title": "D · Admin · Plans",
    "w": 1440,
    "x": 0,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminPromotionDrawerAnnualC.dc.html": {
    "h": 1200,
@@ -4888,7 +4728,7 @@
    "title": "C · Admin · New promotion · billing period",
    "w": 1440,
    "x": 19188,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminPromotionDrawerAnnualD.dc.html": {
    "h": 1200,
@@ -4896,7 +4736,7 @@
    "title": "D · Admin · New promotion · billing period",
    "w": 1440,
    "x": 19188,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminPromotionDrawerC.dc.html": {
    "h": 1100,
@@ -4904,7 +4744,7 @@
    "title": "C · Admin · New promotion",
    "w": 1440,
    "x": 3040,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminPromotionDrawerD.dc.html": {
    "h": 1100,
@@ -4912,7 +4752,7 @@
    "title": "D · Admin · New promotion",
    "w": 1440,
    "x": 3040,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminPromotionEndC.dc.html": {
    "h": 1028,
@@ -4920,7 +4760,7 @@
    "title": "C · Admin · End promotion",
    "w": 2940,
    "x": 13128,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminPromotionEndD.dc.html": {
    "h": 1028,
@@ -4928,7 +4768,7 @@
    "title": "D · Admin · End promotion",
    "w": 2940,
    "x": 13128,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminPromotionsC.dc.html": {
    "h": 1000,
@@ -4936,7 +4776,7 @@
    "title": "C · Admin · Promotions",
    "w": 1440,
    "x": 1520,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminPromotionsD.dc.html": {
    "h": 1000,
@@ -4944,7 +4784,7 @@
    "title": "D · Admin · Promotions",
    "w": 1440,
    "x": 1520,
-   "y": 122536
+   "y": 123886
   },
   "PageAdminReportsC.dc.html": {
    "h": 1360,
@@ -4952,7 +4792,7 @@
    "title": "C · Admin · Reports",
    "w": 1440,
    "x": 16148,
-   "y": 121056
+   "y": 122406
   },
   "PageAdminReportsD.dc.html": {
    "h": 1360,
@@ -4960,7 +4800,7 @@
    "title": "D · Admin · Reports",
    "w": 1440,
    "x": 16148,
-   "y": 122536
+   "y": 123886
   },
   "EmailCheckInC.dc.html": {
    "h": 1100,
@@ -5108,7 +4948,7 @@
   },
   "PageCoachOverviewC.dc.html": {
    "x": 0,
-   "y": 124176,
+   "y": 125526,
    "w": 1440,
    "h": 1300,
    "title": "C · Coach overview",
@@ -5116,7 +4956,7 @@
   },
   "PageCoachOverviewNewC.dc.html": {
    "x": 1520,
-   "y": 124176,
+   "y": 125526,
    "w": 1440,
    "h": 1060,
    "title": "C · Coach overview · new coach",
@@ -5124,7 +4964,7 @@
   },
   "PageCoachOverviewD.dc.html": {
    "x": 0,
-   "y": 125716,
+   "y": 127066,
    "w": 1440,
    "h": 1300,
    "title": "D · Coach overview",
@@ -5132,7 +4972,7 @@
   },
   "PageCoachOverviewNewD.dc.html": {
    "x": 1520,
-   "y": 125716,
+   "y": 127066,
    "w": 1440,
    "h": 1060,
    "title": "D · Coach overview · new coach",
@@ -5144,7 +4984,7 @@
    "title": "C · WorkoutSetup · rounds, time cap, client records, presets (#2664)",
    "w": 5940,
    "x": 19620,
-   "y": 81332
+   "y": 82682
   },
   "PageWorkoutSetupD.dc.html": {
    "h": 928,
@@ -5152,7 +4992,7 @@
    "title": "D · WorkoutSetup · rounds, time cap, client records, presets (#2664)",
    "w": 5940,
    "x": 19620,
-   "y": 82352
+   "y": 83702
   },
   "PageTrainingTemplateSessionPopupC.dc.html": {
    "h": 900,
@@ -5160,7 +5000,7 @@
    "title": "C · TrainingTemplateEditor · click a session → detail popup (#2699)",
    "w": 1440,
    "x": 0,
-   "y": 127136
+   "y": 128486
   },
   "PageTrainingTemplateDayC.dc.html": {
    "h": 900,
@@ -5168,7 +5008,7 @@
    "title": "C · TrainingTemplateEditor · Day view: every session of the day stacked (#2699)",
    "w": 1440,
    "x": 1520,
-   "y": 127136
+   "y": 128486
   },
   "PageTrainingTemplateSessionPopupD.dc.html": {
    "h": 900,
@@ -5176,7 +5016,7 @@
    "title": "D · TrainingTemplateEditor · click a session → detail popup (#2699)",
    "w": 1440,
    "x": 0,
-   "y": 128156
+   "y": 129506
   },
   "PageTrainingTemplateDayD.dc.html": {
    "h": 900,
@@ -5184,7 +5024,407 @@
    "title": "D · TrainingTemplateEditor · Day view: every session of the day stacked (#2699)",
    "w": 1440,
    "x": 1520,
-   "y": 128156
+   "y": 129506
+  },
+  "PageClientTrainingC.dc.html": {
+   "h": 1570,
+   "page": "web",
+   "title": "C · ClientTraining · Eva’s Training tab",
+   "w": 1440,
+   "x": 0,
+   "y": 58236
+  },
+  "PageClientTrainingD.dc.html": {
+   "h": 1570,
+   "page": "web",
+   "title": "D · ClientTraining · Eva’s Training tab",
+   "w": 1440,
+   "x": 0,
+   "y": 59936
+  },
+  "PageClientTrainingEmptyC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingEmpty · Eva has no training plan yet",
+   "w": 1440,
+   "x": 1520,
+   "y": 58236
+  },
+  "PageClientTrainingEmptyD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingEmpty · Eva has no training plan yet",
+   "w": 1440,
+   "x": 1520,
+   "y": 59936
+  },
+  "PageClientTrainingBlankC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingBlank · New blank plan",
+   "w": 1440,
+   "x": 4560,
+   "y": 58236
+  },
+  "PageClientTrainingBlankD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingBlank · New blank plan",
+   "w": 1440,
+   "x": 4560,
+   "y": 59936
+  },
+  "PageClientTrainingEditorC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingEditor · Training plan editor · Program view",
+   "w": 1440,
+   "x": 6080,
+   "y": 58236
+  },
+  "PageClientTrainingEditorD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingEditor · Training plan editor · Program view",
+   "w": 1440,
+   "x": 6080,
+   "y": 59936
+  },
+  "PageClientTrainingDayC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingDay · Training plan editor · Day view",
+   "w": 1440,
+   "x": 9120,
+   "y": 58236
+  },
+  "PageClientTrainingDayD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingDay · Training plan editor · Day view",
+   "w": 1440,
+   "x": 9120,
+   "y": 59936
+  },
+  "PageClientTrainingInfoC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingInfo · Training plan editor · Plan info, choosing the start date",
+   "w": 1440,
+   "x": 10640,
+   "y": 58236
+  },
+  "PageClientTrainingInfoD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingInfo · Training plan editor · Plan info, choosing the start date",
+   "w": 1440,
+   "x": 10640,
+   "y": 59936
+  },
+  "PageClientTrainingStartOverC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingStartOver · Training plan editor · use another template",
+   "w": 1440,
+   "x": 15200,
+   "y": 58236
+  },
+  "PageClientTrainingStartOverD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingStartOver · Training plan editor · use another template",
+   "w": 1440,
+   "x": 15200,
+   "y": 59936
+  },
+  "PageClientTrainingWeekLockedC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingWeekLocked · Plan running · done, partly done, missed, today",
+   "w": 1440,
+   "x": 16720,
+   "y": 58236
+  },
+  "PageClientTrainingWeekLockedD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingWeekLocked · Plan running · done, partly done, missed, today",
+   "w": 1440,
+   "x": 16720,
+   "y": 59936
+  },
+  "PageClientTrainingEndC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingEnd · Finish plan",
+   "w": 1440,
+   "x": 27360,
+   "y": 58236
+  },
+  "PageClientTrainingEndD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingEnd · Finish plan",
+   "w": 1440,
+   "x": 27360,
+   "y": 59936
+  },
+  "PageClientTrainingClosedC.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingClosed · Finished plan, read-only",
+   "w": 1440,
+   "x": 31920,
+   "y": 58236
+  },
+  "PageClientTrainingClosedD.dc.html": {
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingClosed · Finished plan, read-only",
+   "w": 1440,
+   "x": 31920,
+   "y": 59936
+  },
+  "PageClientTrainingCopyC.dc.html": {
+   "x": 3040,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingCopy · Copy a plan from another client"
+  },
+  "PageClientTrainingCopyD.dc.html": {
+   "x": 3040,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingCopy · Copy a plan from another client"
+  },
+  "PageClientTrainingSessionPopupC.dc.html": {
+   "x": 7600,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingSessionPopup · Training plan editor · session open"
+  },
+  "PageClientTrainingSessionPopupD.dc.html": {
+   "x": 7600,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingSessionPopup · Training plan editor · session open"
+  },
+  "PageClientTrainingFormsC.dc.html": {
+   "x": 12160,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingForms · Training plan editor · Eva’s forms next to the plan"
+  },
+  "PageClientTrainingFormsD.dc.html": {
+   "x": 12160,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingForms · Training plan editor · Eva’s forms next to the plan"
+  },
+  "PageClientTrainingPanelClosedC.dc.html": {
+   "x": 13680,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingPanelClosed · Training plan editor · side panel closed"
+  },
+  "PageClientTrainingPanelClosedD.dc.html": {
+   "x": 13680,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingPanelClosed · Training plan editor · side panel closed"
+  },
+  "PageClientTrainingLockedPopupC.dc.html": {
+   "x": 18240,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingLockedPopup · Plan running · what Eva did in a session"
+  },
+  "PageClientTrainingLockedPopupD.dc.html": {
+   "x": 18240,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingLockedPopup · Plan running · what Eva did in a session"
+  },
+  "PageClientTrainingDayLockedC.dc.html": {
+   "x": 19760,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingDayLocked · Plan running · Day view of a past day"
+  },
+  "PageClientTrainingDayLockedD.dc.html": {
+   "x": 19760,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingDayLocked · Plan running · Day view of a past day"
+  },
+  "PageClientTrainingOfflineSyncC.dc.html": {
+   "x": 21280,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingOfflineSync · Offline sync · Eva trained on an older version"
+  },
+  "PageClientTrainingOfflineSyncD.dc.html": {
+   "x": 21280,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingOfflineSync · Offline sync · Eva trained on an older version"
+  },
+  "PageClientTrainingDayOfflineSyncC.dc.html": {
+   "x": 22800,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingDayOfflineSync · Offline sync · Day view"
+  },
+  "PageClientTrainingDayOfflineSyncD.dc.html": {
+   "x": 22800,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingDayOfflineSync · Offline sync · Day view"
+  },
+  "PageClientTrainingActionsC.dc.html": {
+   "x": 25840,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingActions · Plan actions and the week menu"
+  },
+  "PageClientTrainingActionsD.dc.html": {
+   "x": 25840,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingActions · Plan actions and the week menu"
+  },
+  "PageClientTrainingDialogsC.dc.html": {
+   "x": 28880,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingDialogs · Unpublish, delete and remove week"
+  },
+  "PageClientTrainingDialogsD.dc.html": {
+   "x": 28880,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingDialogs · Unpublish, delete and remove week"
+  },
+  "PageClientTrainingEndedC.dc.html": {
+   "x": 30400,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingEnded · The last week is over"
+  },
+  "PageClientTrainingEndedD.dc.html": {
+   "x": 30400,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingEnded · The last week is over"
+  },
+  "PageClientTrainingSaveRefusedC.dc.html": {
+   "x": 33440,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingSaveRefused · Save refused · Eva did the session meanwhile"
+  },
+  "PageClientTrainingSaveRefusedD.dc.html": {
+   "x": 33440,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingSaveRefused · Save refused · Eva did the session meanwhile"
+  },
+  "PageClientTrainingVersionConflictC.dc.html": {
+   "x": 34960,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingVersionConflict · Plan changed somewhere else"
+  },
+  "PageClientTrainingVersionConflictD.dc.html": {
+   "x": 34960,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingVersionConflict · Plan changed somewhere else"
+  },
+  "PageClientTrainingOutsidePlanC.dc.html": {
+   "x": 36480,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingOutsidePlan · Client outside the coach’s plan"
+  },
+  "PageClientTrainingOutsidePlanD.dc.html": {
+   "x": 36480,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingOutsidePlan · Client outside the coach’s plan"
+  },
+  "PageClientTrainingPublishMenuC.dc.html": {
+   "x": 24320,
+   "y": 58236,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "C · ClientTrainingPublishMenu · Publish · choose the week"
+  },
+  "PageClientTrainingPublishMenuD.dc.html": {
+   "x": 24320,
+   "y": 59936,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "D · ClientTrainingPublishMenu · Publish · choose the week"
   }
  },
  "notes": {
@@ -5589,7 +5829,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 60456,
+   "y": 61806,
    "text": "Inbox — conversations, client invite, new client request  ·  light above, dark below"
   },
   "webRow4-g2": {
@@ -5598,7 +5838,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 63016,
+   "y": 64366,
    "text": "Invite review — package chosen, no package, proposal sent, discount, form menu  ·  light above, dark below"
   },
   "webCheckInReview": {
@@ -5607,7 +5847,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 65656,
+   "y": 67006,
    "text": "Check-in review — every client’s check-in for one week  ·  light above, dark below"
   },
   "webRow8": {
@@ -5617,7 +5857,7 @@
    "text": "Forms — list, onboarding form editor, weekly check-in editor  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 68376
+   "y": 69726
   },
   "webRecipes": {
    "kind": "title1",
@@ -5626,7 +5866,7 @@
    "text": "Recipes — cards, table view, recipe drawer (Details, Ingredients, Preparation, Pictures tabs)  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 70896
+   "y": 72246
   },
   "webRow6": {
    "kind": "title1",
@@ -5635,7 +5875,7 @@
    "text": "Ingredients — list and edit drawer  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 73444
+   "y": 74794
   },
   "webRow7": {
    "kind": "title1",
@@ -5644,7 +5884,7 @@
    "text": "Plan templates — list, new template, empty editor, editor (week, meal panel, nutrition, day, add meal)  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 75964
+   "y": 77314
   },
   "webExercises": {
    "kind": "title1",
@@ -5653,7 +5893,7 @@
    "text": "Exercises — list and edit drawer  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 78512
+   "y": 79862
   },
   "webWorkouts": {
    "kind": "title1",
@@ -5662,7 +5902,7 @@
    "text": "Workouts — cards, table and full-page editor per format  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 81032
+   "y": 82382
   },
   "webSessions": {
    "kind": "title1",
@@ -5671,7 +5911,7 @@
    "text": "Sessions — list, new session and editor  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 83580
+   "y": 84930
   },
   "webTrainingTemplates": {
    "kind": "title1",
@@ -5680,7 +5920,7 @@
    "text": "Training templates — list, new template and week editor  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 86128
+   "y": 87478
   },
   "webRow13": {
    "kind": "title1",
@@ -5689,7 +5929,7 @@
    "text": "Business — packages, new package, discounts, new discount  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 88676
+   "y": 90026
   },
   "webRow14": {
    "kind": "title1",
@@ -5697,7 +5937,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 91396,
+   "y": 92746,
    "text": "Automations — rules for all clients, rule editor (schedule, event)  ·  light above, dark below"
   },
   "webRow14-g2": {
@@ -5706,7 +5946,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 94156,
+   "y": 95506,
    "text": "Weekly check-in rule  ·  light above, dark below"
   },
   "webRow9": {
@@ -5716,7 +5956,7 @@
    "text": "Coach profile  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 97236
+   "y": 98586
   },
   "webRow10": {
    "kind": "title1",
@@ -5724,7 +5964,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 103636,
+   "y": 104986,
    "text": "Settings — settings page, dialogs (roles, bank, paywall)  ·  light above, dark below"
   },
   "webRow10-g2": {
@@ -5733,7 +5973,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 109196,
+   "y": 110546,
    "text": "Settings — Payments section, change bank account  ·  light above, dark below"
   },
   "webRow17": {
@@ -5742,7 +5982,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 112036,
+   "y": 113386,
    "text": "Plan & billing — choose a plan, plan and billing states, plan changes  ·  light above, dark below"
   },
   "webRow17-g2": {
@@ -5751,7 +5991,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 115276,
+   "y": 116626,
    "text": "Plan limits — feature not on plan, plan ended: pick clients to keep  ·  light above, dark below"
   },
   "webAdminHome": {
@@ -5760,7 +6000,7 @@
    "page": "web",
    "w": 240,
    "x": 0,
-   "y": 118116,
+   "y": 119466,
    "text": "Admin overview — needs attention, quick actions, this month  ·  light above, dark below"
   },
   "webRow19": {
@@ -5770,7 +6010,7 @@
    "text": "Form Up admin — plans, promotions, new promotion, plan editor (edit, new), coaches, coach detail  ·  light above, dark below",
    "w": 240,
    "x": 0,
-   "y": 120756
+   "y": 122106
   },
   "emailRow1": {
    "kind": "title1",
@@ -6435,6 +6675,36 @@
   "PageClientTrainingEndD.dc.html",
   "PageClientTrainingClosedC.dc.html",
   "PageClientTrainingClosedD.dc.html",
+  "PageClientTrainingCopyC.dc.html",
+  "PageClientTrainingCopyD.dc.html",
+  "PageClientTrainingSessionPopupC.dc.html",
+  "PageClientTrainingSessionPopupD.dc.html",
+  "PageClientTrainingFormsC.dc.html",
+  "PageClientTrainingFormsD.dc.html",
+  "PageClientTrainingPanelClosedC.dc.html",
+  "PageClientTrainingPanelClosedD.dc.html",
+  "PageClientTrainingLockedPopupC.dc.html",
+  "PageClientTrainingLockedPopupD.dc.html",
+  "PageClientTrainingDayLockedC.dc.html",
+  "PageClientTrainingDayLockedD.dc.html",
+  "PageClientTrainingOfflineSyncC.dc.html",
+  "PageClientTrainingOfflineSyncD.dc.html",
+  "PageClientTrainingDayOfflineSyncC.dc.html",
+  "PageClientTrainingDayOfflineSyncD.dc.html",
+  "PageClientTrainingActionsC.dc.html",
+  "PageClientTrainingActionsD.dc.html",
+  "PageClientTrainingDialogsC.dc.html",
+  "PageClientTrainingDialogsD.dc.html",
+  "PageClientTrainingEndedC.dc.html",
+  "PageClientTrainingEndedD.dc.html",
+  "PageClientTrainingSaveRefusedC.dc.html",
+  "PageClientTrainingSaveRefusedD.dc.html",
+  "PageClientTrainingVersionConflictC.dc.html",
+  "PageClientTrainingVersionConflictD.dc.html",
+  "PageClientTrainingOutsidePlanC.dc.html",
+  "PageClientTrainingOutsidePlanD.dc.html",
+  "PageClientTrainingPublishMenuC.dc.html",
+  "PageClientTrainingPublishMenuD.dc.html",
   "PageCoachOverviewC.dc.html",
   "PageCoachOverviewNewC.dc.html",
   "PageCoachOverviewD.dc.html",

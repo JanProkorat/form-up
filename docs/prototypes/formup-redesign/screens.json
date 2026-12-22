@@ -741,7 +741,7 @@
   "html": "web/35-01-page-client-training-c.html",
   "png": "web/35-01-page-client-training-c.png",
   "w": 1440,
-  "h": 900
+  "h": 1570
  },
  {
   "html": "web/35-02-page-client-training-empty-c.html",
@@ -750,50 +750,140 @@
   "h": 900
  },
  {
-  "html": "web/35-03-page-client-training-blank-c.html",
-  "png": "web/35-03-page-client-training-blank-c.png",
+  "html": "web/35-03-page-client-training-copy-c.html",
+  "png": "web/35-03-page-client-training-copy-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-04-page-client-training-editor-c.html",
-  "png": "web/35-04-page-client-training-editor-c.png",
+  "html": "web/35-04-page-client-training-blank-c.html",
+  "png": "web/35-04-page-client-training-blank-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-05-page-client-training-day-c.html",
-  "png": "web/35-05-page-client-training-day-c.png",
+  "html": "web/35-05-page-client-training-editor-c.html",
+  "png": "web/35-05-page-client-training-editor-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-06-page-client-training-info-c.html",
-  "png": "web/35-06-page-client-training-info-c.png",
+  "html": "web/35-06-page-client-training-session-popup-c.html",
+  "png": "web/35-06-page-client-training-session-popup-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-07-page-client-training-start-over-c.html",
-  "png": "web/35-07-page-client-training-start-over-c.png",
+  "html": "web/35-07-page-client-training-day-c.html",
+  "png": "web/35-07-page-client-training-day-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-08-page-client-training-week-locked-c.html",
-  "png": "web/35-08-page-client-training-week-locked-c.png",
+  "html": "web/35-08-page-client-training-info-c.html",
+  "png": "web/35-08-page-client-training-info-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-09-page-client-training-end-c.html",
-  "png": "web/35-09-page-client-training-end-c.png",
+  "html": "web/35-09-page-client-training-forms-c.html",
+  "png": "web/35-09-page-client-training-forms-c.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/35-10-page-client-training-closed-c.html",
-  "png": "web/35-10-page-client-training-closed-c.png",
+  "html": "web/35-10-page-client-training-panel-closed-c.html",
+  "png": "web/35-10-page-client-training-panel-closed-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-11-page-client-training-start-over-c.html",
+  "png": "web/35-11-page-client-training-start-over-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-12-page-client-training-week-locked-c.html",
+  "png": "web/35-12-page-client-training-week-locked-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-13-page-client-training-locked-popup-c.html",
+  "png": "web/35-13-page-client-training-locked-popup-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-14-page-client-training-day-locked-c.html",
+  "png": "web/35-14-page-client-training-day-locked-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-15-page-client-training-offline-sync-c.html",
+  "png": "web/35-15-page-client-training-offline-sync-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-16-page-client-training-day-offline-sync-c.html",
+  "png": "web/35-16-page-client-training-day-offline-sync-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-17-page-client-training-publish-menu-c.html",
+  "png": "web/35-17-page-client-training-publish-menu-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-18-page-client-training-actions-c.html",
+  "png": "web/35-18-page-client-training-actions-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-19-page-client-training-end-c.html",
+  "png": "web/35-19-page-client-training-end-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-20-page-client-training-dialogs-c.html",
+  "png": "web/35-20-page-client-training-dialogs-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-21-page-client-training-ended-c.html",
+  "png": "web/35-21-page-client-training-ended-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-22-page-client-training-closed-c.html",
+  "png": "web/35-22-page-client-training-closed-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-23-page-client-training-save-refused-c.html",
+  "png": "web/35-23-page-client-training-save-refused-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-24-page-client-training-version-conflict-c.html",
+  "png": "web/35-24-page-client-training-version-conflict-c.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/35-25-page-client-training-outside-plan-c.html",
+  "png": "web/35-25-page-client-training-outside-plan-c.png",
   "w": 1440,
   "h": 900
  },
@@ -801,7 +891,7 @@
   "html": "web/36-01-page-client-training-d.html",
   "png": "web/36-01-page-client-training-d.png",
   "w": 1440,
-  "h": 900
+  "h": 1570
  },
  {
   "html": "web/36-02-page-client-training-empty-d.html",
@@ -810,50 +900,140 @@
   "h": 900
  },
  {
-  "html": "web/36-03-page-client-training-blank-d.html",
-  "png": "web/36-03-page-client-training-blank-d.png",
+  "html": "web/36-03-page-client-training-copy-d.html",
+  "png": "web/36-03-page-client-training-copy-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-04-page-client-training-editor-d.html",
-  "png": "web/36-04-page-client-training-editor-d.png",
+  "html": "web/36-04-page-client-training-blank-d.html",
+  "png": "web/36-04-page-client-training-blank-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-05-page-client-training-day-d.html",
-  "png": "web/36-05-page-client-training-day-d.png",
+  "html": "web/36-05-page-client-training-editor-d.html",
+  "png": "web/36-05-page-client-training-editor-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-06-page-client-training-info-d.html",
-  "png": "web/36-06-page-client-training-info-d.png",
+  "html": "web/36-06-page-client-training-session-popup-d.html",
+  "png": "web/36-06-page-client-training-session-popup-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-07-page-client-training-start-over-d.html",
-  "png": "web/36-07-page-client-training-start-over-d.png",
+  "html": "web/36-07-page-client-training-day-d.html",
+  "png": "web/36-07-page-client-training-day-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-08-page-client-training-week-locked-d.html",
-  "png": "web/36-08-page-client-training-week-locked-d.png",
+  "html": "web/36-08-page-client-training-info-d.html",
+  "png": "web/36-08-page-client-training-info-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-09-page-client-training-end-d.html",
-  "png": "web/36-09-page-client-training-end-d.png",
+  "html": "web/36-09-page-client-training-forms-d.html",
+  "png": "web/36-09-page-client-training-forms-d.png",
   "w": 1440,
   "h": 900
  },
  {
-  "html": "web/36-10-page-client-training-closed-d.html",
-  "png": "web/36-10-page-client-training-closed-d.png",
+  "html": "web/36-10-page-client-training-panel-closed-d.html",
+  "png": "web/36-10-page-client-training-panel-closed-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-11-page-client-training-start-over-d.html",
+  "png": "web/36-11-page-client-training-start-over-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-12-page-client-training-week-locked-d.html",
+  "png": "web/36-12-page-client-training-week-locked-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-13-page-client-training-locked-popup-d.html",
+  "png": "web/36-13-page-client-training-locked-popup-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-14-page-client-training-day-locked-d.html",
+  "png": "web/36-14-page-client-training-day-locked-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-15-page-client-training-offline-sync-d.html",
+  "png": "web/36-15-page-client-training-offline-sync-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-16-page-client-training-day-offline-sync-d.html",
+  "png": "web/36-16-page-client-training-day-offline-sync-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-17-page-client-training-publish-menu-d.html",
+  "png": "web/36-17-page-client-training-publish-menu-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-18-page-client-training-actions-d.html",
+  "png": "web/36-18-page-client-training-actions-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-19-page-client-training-end-d.html",
+  "png": "web/36-19-page-client-training-end-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-20-page-client-training-dialogs-d.html",
+  "png": "web/36-20-page-client-training-dialogs-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-21-page-client-training-ended-d.html",
+  "png": "web/36-21-page-client-training-ended-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-22-page-client-training-closed-d.html",
+  "png": "web/36-22-page-client-training-closed-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-23-page-client-training-save-refused-d.html",
+  "png": "web/36-23-page-client-training-save-refused-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-24-page-client-training-version-conflict-d.html",
+  "png": "web/36-24-page-client-training-version-conflict-d.png",
+  "w": 1440,
+  "h": 900
+ },
+ {
+  "html": "web/36-25-page-client-training-outside-plan-d.html",
+  "png": "web/36-25-page-client-training-outside-plan-d.png",
   "w": 1440,
   "h": 900
  },
