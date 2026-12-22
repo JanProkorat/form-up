@@ -26919,13 +26919,13 @@ no boot migration is required. */
     /** Per-exercise format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
     /** EMOM minutes or Tabata rounds (1-based) this exercise runs in. Null or empty means not
-scheduled yet; a minute no exercise claims is rest. Only workout templates use it. */
+scheduled yet; a minute no exercise claims is rest. Only for EMOM and Tabata workouts. */
     slots?: number[] | undefined;
     /** Superset group number. Exercises sharing a value form one superset with no rest between
-them. Null means not in a superset. Only workout templates use it. */
+them. Null means not in a superset. Only for Standard workouts. */
     supersetGroup?: number | undefined;
     /** Free-text goal of a Tabata exercise (for example "Max calories"). Null when not set. Only
-workout templates with a Tabata default format use it. */
+for Tabata workouts. */
     goal?: string | undefined;
     /** Planned sets for this exercise. */
     sets?: ExerciseSet[];
@@ -28026,7 +28026,7 @@ export enum TrainingTemplateGoal {
     Mobility = "Mobility",
 }
 
-/** A single week within a TrainingPlanTemplate. Slim compared to TrainingWeek — no Status or DatePublished, both meaningless outside a client plan. Everything below the week — TrainingDay, TrainingSession, TrainingWorkout, SessionExercise, ExerciseSet — is reused unchanged from the client-plan shape, so copying either direction (template ↔ plan) is a straight clone of the same types. */
+/** A single week within a TrainingPlanTemplate. Like TrainingWeek but without Status and DatePublished, both meaningless outside a client plan. Everything below the week — TrainingDay, TrainingSession, TrainingWorkout, SessionExercise, ExerciseSet — is reused unchanged from the client-plan shape, so copying either direction (template ↔ plan) is a straight clone of the same types. */
 export interface TrainingTemplateWeek {
     /** Week number within the template (1-based). */
     weekNumber?: number;
@@ -28410,6 +28410,18 @@ this list is implicitly Stable.
 The web editor uses this on initial load to show the Live in-progress badge and gate
 the unlock affordance — SignalR events update this state while the page is open. */
     sessionLockStates?: SessionLockStateDto[];
+    /** Primary fitness goal of this plan period, if set. */
+    goal?: PrimaryGoal | undefined;
+    /** Target body weight in kilograms for this plan period, if set. */
+    targetWeightKg?: number | undefined;
+    /** Public id of the training plan template this plan was created from, if any. */
+    sourceTemplateId?: string | undefined;
+    /** Difficulty level of the plan, if set. */
+    difficulty?: ExerciseDifficulty | undefined;
+    /** Weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. Empty when never set. */
+    trainingDays?: number[];
+    /** Main muscles of every catalog exercise used in the plan, keyed by the exercise's public id. */
+    exerciseBodyParts?: { [key: string]: MuscleGroup[]; };
 }
 
 /** A single week within a training plan. */
@@ -28420,6 +28432,8 @@ export interface TrainingWeek {
     status?: WeekStatus;
     /** When this week was published (status changed to Published). */
     datePublished?: string | undefined;
+    /** Optional coach note for the whole week. */
+    note?: string | undefined;
     /** Days in this week. Always 7 entries (Monday through Sunday) — see
 TrainingDay. */
     days?: TrainingDay[];
@@ -28582,6 +28596,17 @@ Possible values: "Coach", "Client", or null when the session is Stable. */
     lockHolder?: string | undefined;
 }
 
+/** Primary fitness or health goal selected during onboarding. */
+export enum PrimaryGoal {
+    LoseFat = "LoseFat",
+    GainMuscle = "GainMuscle",
+    Recomposition = "Recomposition",
+    Fitness = "Fitness",
+    Health = "Health",
+    Maintain = "Maintain",
+    Performance = "Performance",
+}
+
 /** Request for a full-state update of a training plan. */
 export interface UpdateTrainingPlanRequest {
     /** Updated display name. */
@@ -28600,6 +28625,10 @@ When set, read sites prefer this value over the client's onboarding baseline. */
     /** Optional target body weight in kilograms for this plan period.
 Must be greater than zero when provided. */
     targetWeightKg?: number | undefined;
+    /** Difficulty level of the plan. Omitted clears it. */
+    difficulty?: ExerciseDifficulty | undefined;
+    /** Weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. Omitted clears them. */
+    trainingDays?: number[] | undefined;
 }
 
 /** Represents a single week submitted in a full-state training plan update. */
@@ -28610,6 +28639,8 @@ export interface UpdateTrainingWeekRequest {
     sessions?: UpdateSessionRequest[];
     /** Optional day-level notes keyed by day of week (1 = Monday … 7 = Sunday). */
     dayNotes?: { [key: string]: string; } | undefined;
+    /** Optional coach note for the whole week. Omitted clears it. */
+    note?: string | undefined;
 }
 
 /** Represents a training session submitted in a full-state plan update. */
@@ -28678,6 +28709,13 @@ Distinguishes two occurrences of the same catalog exercise within one session (#
     format?: WorkoutFormat | undefined;
     /** Per-exercise format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** EMOM minutes or Tabata rounds (1-based) the exercise runs in. Only inside an EMOM or
+Tabata workout. */
+    slots?: number[] | undefined;
+    /** Superset group number. Only inside a Standard workout. */
+    supersetGroup?: number | undefined;
+    /** Free-text goal. Only inside a Tabata workout. */
+    goal?: string | undefined;
     /** Planned sets for this exercise. */
     sets?: UpdateExerciseSetRequest[];
 }
@@ -28690,6 +28728,8 @@ export interface UpdateExerciseSetRequest {
     type?: SetType;
     /** Target number of repetitions. */
     reps?: number | undefined;
+    /** Upper bound of a rep range; needs Reps and must be greater than it. */
+    repsMax?: number | undefined;
     /** Target weight in kilograms. */
     weightKg?: number | undefined;
     /** Target duration in seconds. */
@@ -28700,17 +28740,6 @@ export interface UpdateExerciseSetRequest {
     distanceMeters?: number | undefined;
     /** Rest time after this set in seconds. */
     restSeconds?: number | undefined;
-}
-
-/** Primary fitness or health goal selected during onboarding. */
-export enum PrimaryGoal {
-    LoseFat = "LoseFat",
-    GainMuscle = "GainMuscle",
-    Recomposition = "Recomposition",
-    Fitness = "Fitness",
-    Health = "Health",
-    Maintain = "Maintain",
-    Performance = "Performance",
 }
 
 /** Request to acquire an Editing lock on a published training session. */
@@ -28837,6 +28866,10 @@ When set, read sites prefer this value over the client's onboarding baseline. */
     /** Optional target body weight in kilograms for this plan period.
 Must be greater than zero when provided. */
     targetWeightKg?: number | undefined;
+    /** Optional difficulty level of the plan. */
+    difficulty?: ExerciseDifficulty | undefined;
+    /** Optional weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. */
+    trainingDays?: number[] | undefined;
 }
 
 /** Request to mark a training plan as completed. */
