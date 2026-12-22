@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import type { TrainingTemplateWeek } from '@/api/generated';
 import DayNavigator from '@/components/plan-editor/DayNavigator';
+import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { DAYS_IN_WEEK, dayOf } from '@/components/training/templates/editor/templateEditorModel';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,7 @@ interface Props {
 /** The Day view's header: week title with previous / next and a dot per week, "+" for a new week, and the Mon-Sun pills. */
 export default function TemplateDayHeader({ weeks, weekNumber, dayOfWeek, readOnly, onGo, onAddWeek }: Props) {
   const { t } = useTranslation();
+  const { renderWeekMeta } = usePlanEditorHost();
   const weekIndex = Math.max(
     0,
     weeks.findIndex((week) => week.weekNumber === weekNumber),
@@ -48,6 +50,7 @@ export default function TemplateDayHeader({ weeks, weekNumber, dayOfWeek, readOn
             <Plus className="size-4" aria-hidden="true" />
           </Button>
         )}
+        {renderWeekMeta && <div className="text-meta text-muted-foreground">{renderWeekMeta(weekNumber)}</div>}
       </div>
       <div role="tablist" aria-label={t('trainingTemplates.editor.dayView.weekdays')} className="flex flex-wrap gap-2">
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => index + 1).map((day) => {

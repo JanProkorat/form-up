@@ -18,7 +18,14 @@ import { useInfiniteSessions } from '@/hooks/useSessionsQueries';
 import { useInfiniteWorkouts } from '@/hooks/useWorkoutsQueries';
 import { cn } from '@/lib/utils';
 
-export type TemplateLibraryTab = 'sessions' | 'workouts' | 'exercises';
+/** The built-in sub-tabs, or the id of a host's extra one. */
+export type TemplateLibraryTab = 'sessions' | 'workouts' | 'exercises' | (string & {});
+
+export interface LibraryExtraTab {
+  id: string;
+  label: string;
+  content: ReactNode;
+}
 
 const PAGE_SIZE = 20;
 
@@ -162,10 +169,12 @@ interface Props {
   onAddExercise: (ref: ExerciseRef) => void;
   /** Set while "+" has no target (Program view, no day selected): Sessions, Workouts and Exercises "+" are disabled and this is shown. */
   addDisabledHint?: string;
+  /** A host's own sub-tabs, after the three of the library. */
+  extraTabs?: LibraryExtraTab[];
 }
 
 /** The "Library" tab of the editor: Sessions, Workouts and Exercises sub-tabs. */
-export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAddSession, onAddWorkout, onAddExercise, addDisabledHint }: Props) {
+export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAddSession, onAddWorkout, onAddExercise, addDisabledHint, extraTabs = [] }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 300);
@@ -187,6 +196,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAdd
     { id: 'sessions', label: t('trainingTemplates.editor.library.sessions') },
     { id: 'workouts', label: t('trainingTemplates.editor.library.workouts') },
     { id: 'exercises', label: t('trainingTemplates.editor.library.exercises') },
+    ...extraTabs,
   ];
 
   const sessionItems = sessions.data?.pages.flatMap((page) => page.items) ?? [];
@@ -214,6 +224,8 @@ export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAdd
           );
         })}
       </div>
+
+      {extraTabs.find((extra) => extra.id === tab)?.content}
 
       {tab === 'exercises' && <ExerciseLibraryPanel readOnly={false} onAdd={onAddExercise} hint={t('trainingTemplates.editor.library.exercisesHint')} addDisabledHint={addDisabledHint} />}
 

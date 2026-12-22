@@ -1,0 +1,69 @@
+import { createContext, useContext, type ReactNode } from 'react';
+import type { PlanFields } from '@/components/training/sessions/editor/sessionEditorModel';
+import type { CapReason } from '@/components/training/templates/editor/templateEditorModel';
+
+/** The i18n keys of the editor's copy that names what is being edited. */
+export interface PlanEditorTexts {
+  backLabel: string;
+  breadcrumb: string;
+  untitled: string;
+  readOnly: string;
+  conflict: string;
+  saveFailed: string;
+  addFailed: string;
+  nameRequired: string;
+  /** Gets `max`. */
+  weeksRange: string;
+  weeksCap: string;
+  emptyWeekHint: string;
+  noOtherWeeks: string;
+}
+
+export const TEMPLATE_EDITOR_TEXTS: PlanEditorTexts = {
+  backLabel: 'trainingTemplates.editor.back',
+  breadcrumb: 'trainingTemplates.title',
+  untitled: 'trainingTemplates.editor.header.untitled',
+  readOnly: 'trainingTemplates.editor.readOnly',
+  conflict: 'trainingTemplates.editor.conflict.message',
+  saveFailed: 'trainingTemplates.editor.errors.saveFailed',
+  addFailed: 'trainingTemplates.editor.errors.addFailed',
+  nameRequired: 'trainingTemplates.editor.errors.nameRequired',
+  weeksRange: 'trainingTemplates.editor.errors.weeks',
+  weeksCap: 'trainingTemplates.editor.refused.weeks',
+  emptyWeekHint: 'trainingTemplates.editor.weekOps.emptyHint',
+  noOtherWeeks: 'trainingTemplates.editor.sessionView.copy.noWeeks',
+};
+
+/** What is locked against changes; nothing by default. */
+export interface PlanLocks {
+  session?: (sessionId: string) => boolean;
+  day?: (weekNumber: number, dayOfWeek: number) => boolean;
+}
+
+/** What a host of the shared editor supplies to the components inside it. */
+export interface PlanEditorHost {
+  texts: PlanEditorTexts;
+  planFields: PlanFields;
+  locks: PlanLocks;
+  /** Extra line of a week, shown in its grid row and in the Day view's header. */
+  renderWeekMeta?: (weekNumber: number) => ReactNode;
+}
+
+export const TEMPLATE_EDITOR_HOST: PlanEditorHost = { texts: TEMPLATE_EDITOR_TEXTS, planFields: 'drop', locks: {} };
+
+/** Defaults to the template editor, so its components also work on their own. */
+export const PlanEditorHostContext = createContext<PlanEditorHost>(TEMPLATE_EDITOR_HOST);
+
+export function usePlanEditorHost(): PlanEditorHost {
+  return useContext(PlanEditorHostContext);
+}
+
+/** A session is locked on its own or with its day. */
+export function isSessionLocked(locks: PlanLocks, sessionId: string | undefined, weekNumber: number, dayOfWeek: number): boolean {
+  return Boolean(locks.day?.(weekNumber, dayOfWeek) || (sessionId && locks.session?.(sessionId)));
+}
+
+/** The toast key of a change a validator cap refused. */
+export function refusedKey(reason: CapReason, texts: PlanEditorTexts): string {
+  return reason === 'weeks' ? texts.weeksCap : `trainingTemplates.editor.refused.${reason}`;
+}
