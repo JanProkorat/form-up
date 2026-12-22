@@ -3477,7 +3477,69 @@
       "addFailed": "Nepodařilo se to přidat do plánu.",
       "nameRequired": "Zadejte název plánu.",
       "weeks": "Plán musí mít 1 až {{max}} týdnů.",
-      "weeksCap": "Plán může mít nejvýše 52 týdnů."
+      "weeksCap": "Plán může mít nejvýše 52 týdnů.",
+      "planGone": "Tento plán už nejde otevřít. Vaše úpravy zůstaly zachované.",
+      "reloadFailed": "Nejnovější verzi se nepodařilo načíst. Vaše úpravy zůstaly zachované."
+    },
+    "today": "Dnes",
+    "legend": {
+      "published": "Publikováno: {{count}}",
+      "draft": "Koncepty: {{count}}"
+    },
+    "status": {
+      "done": "Hotovo",
+      "partly": "Částečně hotovo",
+      "partlyCount": "Hotovo {{done}}/{{total}}",
+      "missed": "Vynecháno",
+      "locked": "Uzamčeno"
+    },
+    "week": {
+      "published": "Publikovaný týden",
+      "draft": "Koncept týdne",
+      "current": "Tento týden"
+    },
+    "locks": {
+      "blocked": "Zahájené, dokončené a uplynulé tréninky ani uplynulé dny nelze měnit.",
+      "undoBlocked": "Tento krok nelze vrátit: posunul by už uzamčený týden.",
+      "nothingToClear": "Není tu co odstranit.",
+      "weeksSkipped": "Beze změny zůstaly týdny, které už uplynuly nebo obsahují uzamčený trénink: {{weeks}}.",
+      "allWeeksSkipped": "Nic se nezměnilo. Tyto týdny už uplynuly nebo obsahují uzamčený trénink: {{weeks}}.",
+      "pastWeek": "Tento týden už uplynul.",
+      "pastDay": "{{date}} už uplynul, takže jeho tréninky jsou jen pro čtení. Trénink se uzamkne, jakmile ho {{name}} zahájí nebo jeho den uplyne.",
+      "reason": {
+        "Started": "Uzamčeno · {{name}}: trénink je zahájený",
+        "Finished": "Uzamčeno · trénink je dokončený",
+        "DayPassed": "Uzamčeno · den už uplynul"
+      }
+    },
+    "results": {
+      "exercisesDone_one": "Hotovo {{done}} z {{count}} cviku",
+      "exercisesDone_few": "Hotovo {{done}} ze {{count}} cviků",
+      "exercisesDone_other": "Hotovo {{done}} z {{count}} cviků",
+      "minutesDone": "{{done}} z {{planned}} min",
+      "mood": "Nálada",
+      "moodValue": "Nálada {{value}} z 5",
+      "planned": "Plán",
+      "did": "Skutečnost · {{name}}",
+      "notDone": "Neodcvičeno",
+      "asPlanned": "podle plánu",
+      "differs": "jinak než v plánu",
+      "rounds_one": "{{count}} kolo",
+      "rounds_few": "{{count}} kola",
+      "rounds_other": "{{count}} kol",
+      "extraReps_one": "{{count}} opakování",
+      "extraReps_few": "{{count}} opakování",
+      "extraReps_other": "{{count}} opakování",
+      "failedRounds_one": "{{count}} nesplněné kolo",
+      "failedRounds_few": "{{count}} nesplněná kola",
+      "failedRounds_other": "{{count}} nesplněných kol",
+      "score": "Skóre: {{score}}",
+      "clientNote": "{{name}}: „{{note}}“",
+      "coachNote": "Vaše poznámka: {{note}}",
+      "kept": "Uloženo tak, jak trénink proběhl. Pozdější změny plánu na tom nic nemění.",
+      "finish": "Označit jako dokončený",
+      "finishFailed": "Trénink se nepodařilo označit jako dokončený.",
+      "training": "{{name}}: právě teď probíhá trénink."
     },
     "info": {
       "experience": "Zkušenosti",
@@ -4560,9 +4622,9 @@
     "SESSION_ALREADY_COMPLETED": "Tento trénink byl již dokončen.",
     "CONVERSATION_LOCKED": "Odpovědět můžete, jakmile klient vaši pozvánku přijme.",
     "SECTION_ALREADY_COMPLETED": "Tato část tréninku byla již dokončena klientem — úpravy nejsou možné.",
-    "COMPLETED_AT_IN_FUTURE": "Datum dokončení nesmí být v budoucnosti.",
-    "COMPLETED_AT_BEFORE_PLAN_START": "Datum dokončení nesmí být před začátkem plánu.",
     "session_locked": "Trénink je aktuálně uzamčen — uložení selhalo.",
+    "SESSION_NOT_STARTED": "Tento trénink zatím nebyl zahájen, takže ho nelze označit jako dokončený.",
+    "TRAINING_COMPLETION_VERSION_CONFLICT": "Trénink se mezitím změnil. Zkontrolujte ho a zkuste to znovu.",
     "social_email_conflict": "Tento e-mail je registrován s heslem. Přihlaste se emailem a heslem.",
     "APPLE_NO_EMAIL_NO_LINK": "Přihlášení přes Apple selhalo: e-mail nebyl poskytnut. Otevřete Nastavení > Apple ID a povolte sdílení e-mailu s touto aplikací.",
     "PLAN_VERSION_CONFLICT": "Plán byl mezitím upraven jiným požadavkem. Načítám aktuální verzi.",
