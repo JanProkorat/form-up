@@ -29,7 +29,7 @@ public class GetTrainingPlanEndpointTests
             mongo,
             TrainingPlanTestHelpers.CreateNoOpLockService(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
 
         await ep.HandleAsync(new GetTrainingPlanRequest { PlanId = planId }, TestContext.Current.CancellationToken);
 
@@ -49,7 +49,7 @@ public class GetTrainingPlanEndpointTests
             mongo,
             TrainingPlanTestHelpers.CreateNoOpLockService(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
 
         await ep.HandleAsync(new GetTrainingPlanRequest { PlanId = plan.ExternalId }, TestContext.Current.CancellationToken);
 
@@ -76,7 +76,7 @@ public class GetTrainingPlanEndpointTests
             mongo,
             TrainingPlanTestHelpers.CreateNoOpLockService(),
             new MockDbBuilder().Build(),
-            TrainingPlanTestHelpers.CreateDenyingLinkAuthorizationService());
+            TrainingPlanTestHelpers.CreateDenyingLinkAuthorizationService(), TimeProvider.System);
 
         await ep.HandleAsync(new GetTrainingPlanRequest { PlanId = planId }, TestContext.Current.CancellationToken);
 
@@ -104,7 +104,7 @@ public class GetTrainingPlanEndpointTests
             TrainingPlanTestHelpers.CreateNoOpLockService(),
             new MockDbBuilder().Build(),
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService(
-                canViewNutritionPlans: true, canViewTrainingPlans: false));
+                canViewNutritionPlans: true, canViewTrainingPlans: false), TimeProvider.System);
 
         await ep.HandleAsync(new GetTrainingPlanRequest { PlanId = planId }, TestContext.Current.CancellationToken);
 

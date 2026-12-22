@@ -24,7 +24,7 @@ public abstract record AcquireResult
 }
 
 /// <summary>
-/// Service for acquiring, releasing, and refreshing per-session edit/live locks.
+/// Service for acquiring, releasing, and refreshing per-session live locks.
 /// </summary>
 public interface ISessionLockService
 {
@@ -32,13 +32,14 @@ public interface ISessionLockService
     /// Acquires a lock on the given session.
     /// Uses <c>InsertOneAsync</c> under a unique index on <c>sessionId</c> so that
     /// concurrent callers obtain mutual exclusion without a read-modify-write cycle.
+    /// A leftover Coach/Editing document is removed and never causes a conflict.
     /// </summary>
     /// <param name="sessionId">The session to lock.</param>
     /// <param name="planId">The plan the session belongs to.</param>
     /// <param name="clientId">The client user id (for SignalR fan-out).</param>
     /// <param name="trainerId">The trainer user id (for SignalR fan-out).</param>
     /// <param name="holder">Which party is acquiring the lock.</param>
-    /// <param name="type">The purpose of the lock (Editing or Live).</param>
+    /// <param name="type">The purpose of the lock.</param>
     /// <param name="ttl">How long the lock should be valid before auto-expiry.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
@@ -99,7 +100,7 @@ public interface ISessionLockService
     /// <summary>
     /// Slides <c>ExpiresAt</c> forward on a still-live Client/Live lock owned by the given client.
     /// Lets a client resume its own workout after an <see cref="AcquireResult.LockConflict"/> caused by
-    /// its own earlier lock. A coach Editing lock, another client's lock or an expired lock never match.
+    /// its own earlier lock. Another client's lock or an expired lock never match.
     /// </summary>
     /// <param name="sessionId">The session whose lock should be refreshed.</param>
     /// <param name="clientId">The client user id that must own the lock.</param>
@@ -113,13 +114,13 @@ public interface ISessionLockService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Returns the set of currently active (non-expired) locks for the given session ids.
+    /// Returns the currently active (non-expired) Live locks for the given session ids.
     /// A session whose lock doc has <c>ExpiresAt &lt;= UtcNow</c> is treated as absent
     /// (i.e. <c>Stable</c>) at the query layer without waiting for the Mongo TTL reaper.
     /// </summary>
     /// <param name="sessionIds">Session ids to query.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>All active lock documents for the requested sessions.</returns>
+    /// <returns>All active Live lock documents for the requested sessions.</returns>
     Task<IReadOnlyList<SessionLock>> GetStateAsync(
         IEnumerable<Guid> sessionIds,
         CancellationToken ct = default);

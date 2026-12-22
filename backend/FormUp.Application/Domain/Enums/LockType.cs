@@ -6,7 +6,7 @@ namespace FormUp.Application.Domain.Enums;
 public enum LockType
 {
     /// <summary>
-    /// The trainer has explicitly unlocked a session for editing.
+    /// Left over from the removed coach unlock; kept so old documents deserialize, never honoured.
     /// </summary>
     Editing,
 

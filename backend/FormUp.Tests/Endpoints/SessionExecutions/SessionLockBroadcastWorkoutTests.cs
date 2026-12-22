@@ -25,7 +25,7 @@ namespace FormUp.Tests.Endpoints.SessionExecutions;
 /// Covers:
 ///   - StartWorkout: creates draft log WITHOUT any broadcast (issue #401 fix)
 ///   - GoLive: acquire Live lock → emits state=Live to BOTH clientId and trainerId
-///   - GoLive: 409 conflict (session in Editing) → emits NOTHING
+///   - GoLive: 409 conflict (session held by someone else) → emits NOTHING
 ///   - GoLive: ad-hoc log (no SessionId on log) → 200, emits NOTHING
 ///   - CompleteWorkout: plan-bound log, ReleaseAsync=true → emits state=Stable to BOTH parties
 ///   - CompleteWorkout: plan-bound log, ReleaseAsync=false (already gone) → emits NOTHING
@@ -191,7 +191,7 @@ public class SessionLockBroadcastWorkoutTests
             Arg.Any<CancellationToken>());
     }
 
-    // ── GoLive: 409 conflict (Editing lock held) → emits NOTHING ─────────────────
+    // ── GoLive: 409 conflict (lock held) → emits NOTHING ─────────────────
 
     [Fact]
     public async Task GoLive_LockConflict_Returns409_EmitsNothing()

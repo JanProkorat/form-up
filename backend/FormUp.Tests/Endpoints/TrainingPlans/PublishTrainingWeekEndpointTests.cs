@@ -98,7 +98,6 @@ public class PublishTrainingWeekEndpointTests
             new MockDbBuilder().Build(),
             Substitute.For<INotificationService>(),
             Substitute.For<IRealtimeNotifier>(),
-            StubLockService(),
             new PlanConcurrencyGuard(),
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
 
@@ -135,7 +134,6 @@ public class PublishTrainingWeekEndpointTests
             new MockDbBuilder().Build(),
             Substitute.For<INotificationService>(),
             Substitute.For<IRealtimeNotifier>(),
-            StubLockService(),
             new PlanConcurrencyGuard(),
             TrainingPlanTestHelpers.CreateDenyingLinkAuthorizationService());
 
@@ -178,7 +176,6 @@ public class PublishTrainingWeekEndpointTests
             new MockDbBuilder().Build(),
             Substitute.For<INotificationService>(),
             Substitute.For<IRealtimeNotifier>(),
-            StubLockService(),
             new PlanConcurrencyGuard(),
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService(
                 canViewNutritionPlans: true, canViewTrainingPlans: false));
@@ -222,7 +219,6 @@ public class PublishTrainingWeekEndpointTests
             new MockDbBuilder().Build(),
             Substitute.For<INotificationService>(),
             Substitute.For<IRealtimeNotifier>(),
-            StubLockService(),
             new PlanConcurrencyGuard(),
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
 
@@ -262,7 +258,6 @@ public class PublishTrainingWeekEndpointTests
             new MockDbBuilder().Build(),
             Substitute.For<INotificationService>(),
             Substitute.For<IRealtimeNotifier>(),
-            StubLockService(),
             new PlanConcurrencyGuard(),
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
 
@@ -322,7 +317,6 @@ public class PublishTrainingWeekEndpointTests
             new MockDbBuilder().Build(),
             Substitute.For<INotificationService>(),
             Substitute.For<IRealtimeNotifier>(),
-            StubLockService(),
             new PlanConcurrencyGuard(),
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
 
@@ -364,7 +358,6 @@ public class PublishTrainingWeekEndpointTests
             new MockDbBuilder().Build(),
             Substitute.For<INotificationService>(),
             Substitute.For<IRealtimeNotifier>(),
-            StubLockService(),
             new PlanConcurrencyGuard(),
             EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
 

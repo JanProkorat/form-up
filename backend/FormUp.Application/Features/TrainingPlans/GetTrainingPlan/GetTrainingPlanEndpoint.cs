@@ -15,10 +15,8 @@ namespace FormUp.Application.Features.TrainingPlans.GetTrainingPlan;
 /// Retrieves a single training plan with full detail (weeks, sessions, exercises, sets).
 /// Also returns per-session WorkoutLog execution data so the web layer can render
 /// completed / skipped / not-yet-reached indicators on each set.
-/// Also enriches each session with its current edit-lock state (Stable/Editing/Live) and
-/// holder (Coach/Client/null) via a single batch <c>GetStateAsync</c> call on the lock service.
-/// This gives the trainer plan editor the initial lock state on page load, so the Live
-/// in-progress badge and unlock affordance are correct before any SignalR events arrive.
+/// Also reports the sessions the client is training right now, the client's local today and, per
+/// session, whether the coach may still change it.
 /// </summary>
 /// <remarks>
 /// The cross-store assembly (Postgres link → Mongo plan → execution docs) that builds the
@@ -31,11 +29,13 @@ namespace FormUp.Application.Features.TrainingPlans.GetTrainingPlan;
 /// <param name="db">PostgreSQL context — resolves the client's PublicId for the response.</param>
 /// <param name="linkAuthorizationService">Resolves link capabilities — authorship identifies the
 /// plan, the caller's live link to its client decides access.</param>
+/// <param name="timeProvider">Clock used to find the client's local today.</param>
 public class GetTrainingPlanEndpoint(
     IMongoContext mongo,
     ISessionLockService lockService,
     IApplicationDbContext db,
-    IClientLinkAuthorizationService linkAuthorizationService)
+    IClientLinkAuthorizationService linkAuthorizationService,
+    TimeProvider timeProvider)
     : Endpoint<GetTrainingPlanRequest, GetTrainingPlanResponse>
 {
     /// <inheritdoc />
@@ -121,8 +121,8 @@ public class GetTrainingPlanEndpoint(
         // catalog external id and containing workout via the session definition — preserves
         // the pre-#857-phase-3b response contract. See GetTrainingPlanCompletionBuilders'
         // remarks for why this stays on its own over-report rule rather than the #938 canonical
-        // placement-exact one — CompletedExerciseInstanceIds here also feeds the web edit-lock
-        // derivation, a business gate #938 does not touch.
+        // placement-exact one — CompletedExerciseInstanceIds here also feeds the web editor's
+        // field locking, which #938 does not touch.
         response.Completions = GetTrainingPlanCompletionBuilders.BuildCompletions(executions, sessionLookup);
 
         // ── 2. Performance fold-in — builds SessionExecutionDto entries ──────────
@@ -138,8 +138,7 @@ public class GetTrainingPlanEndpoint(
         // ── 3b. Per-workout finished state fold-in ───────────────────────────────
         // For each session that has execution data, project per-workout finished state into
         // FinishedWorkouts. This feeds the web trainer portal so it can render a "Finished"
-        // label per workout and gate the edit-lock unlock affordance at workout granularity
-        // (issue #465). IsWorkoutComplete() already folds in both signals (finished Performance,
+        // label per workout. IsWorkoutComplete() already folds in both signals (finished Performance,
         // checkbox completion flags) since #841 merged them onto one document.
         GetTrainingPlanCompletionBuilders.FoldInWorkoutFinishedState(response, completions, sessionLookup);
 
@@ -151,19 +150,23 @@ public class GetTrainingPlanEndpoint(
         // Single Mongo round-trip — not one per session. Mirrors the pattern used
         // in GetFullTrainingPlanEndpoint (client read) so the shape is consistent.
         // Same set the execution filter above was scoped to — walked once.
-        if (planSessionIds.Count > 0)
-        {
-            var lockDocs = await lockService.GetStateAsync(planSessionIds, ct);
+        var lockDocs = planSessionIds.Count > 0 ? await lockService.GetStateAsync(planSessionIds, ct) : [];
 
-            response.SessionLockStates = lockDocs
-                .Select(l => new SessionLockStateDto
-                {
-                    SessionId = l.SessionId,
-                    LockState = l.Type.ToString(),
-                    LockHolder = l.Holder.ToString()
-                })
-                .ToList();
-        }
+        response.SessionLockStates = lockDocs
+            .Select(l => new SessionLockStateDto
+            {
+                SessionId = l.SessionId,
+                LockState = l.Type.ToString(),
+                LockHolder = l.Holder.ToString()
+            })
+            .ToList();
+
+        // ── 5. Which sessions the coach may still change ─────────────────────────
+        var clientToday = ClientLocalDateResolver.ResolveLocalDate(timeProvider.GetUtcNow().UtcDateTime, clientTimeZone);
+        response.ClientToday = clientToday;
+        response.SessionLocks = TrainingSessionLockResolver.Resolve(plan, executions, lockDocs, clientToday)
+            .Select(TrainingSessionLockDto.FromLock)
+            .ToList();
 
         await Send.OkAsync(response, ct);
     }

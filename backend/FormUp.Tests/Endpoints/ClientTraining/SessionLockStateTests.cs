@@ -42,7 +42,7 @@ public class SessionLockStateTests
     }
 
     private IOptions<TrainingLockOptions> DefaultLockOptions() =>
-        Options.Create(new TrainingLockOptions { LiveTtlHours = 6, EditingTtlHours = 2 });
+        Options.Create(new TrainingLockOptions { LiveTtlHours = 6 });
 
     // ── GetTodaySession lock state enrichment ─────────────────────────────────
 

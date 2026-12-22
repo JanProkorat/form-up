@@ -33,12 +33,12 @@ public static class SessionExecutionExtensions
     /// <remarks>
     /// Deliberately Performance-blind and deliberately left unchanged by #938 — it never inspects
     /// <see cref="SessionExecution.Performance"/>, only <see cref="SessionExecution.Status"/> and the
-    /// flat checkbox-driven <see cref="SessionExecution.CompletedExerciseInstanceIds"/> list. Its 8
-    /// call sites (<c>UnlockTrainingSessionEndpoint</c>, <c>ComplianceService</c>,
-    /// <c>GetTrainingPlanEndpoint</c>, <c>UpdateTrainingPlanEndpoint</c>,
+    /// flat checkbox-driven <see cref="SessionExecution.CompletedExerciseInstanceIds"/> list. Its
+    /// call sites (<c>TrainingSessionLockResolver</c>, <c>ComplianceService</c>,
+    /// <c>GetTrainingPlanEndpoint</c>,
     /// <c>TrainingProgressBroadcaster</c>, and the <c>MarkSessionComplete</c>/<c>MarkWholeDayComplete</c>
     /// idempotency checks) use it purely to decide "has this already been fully marked done" or to
-    /// gate a business rule (session-unlock, compliance percentage) that must NOT silently move when
+    /// gate a business rule (session locks, compliance percentage) that must NOT silently move when
     /// the placement-exact read model changes. Folding Performance-awareness in here would move
     /// compliance percentages — a separate, un-reviewed decision, not a refactor.
     /// </remarks>

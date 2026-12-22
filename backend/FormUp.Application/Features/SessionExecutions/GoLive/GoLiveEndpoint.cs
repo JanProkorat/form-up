@@ -23,7 +23,7 @@ namespace FormUp.Application.Features.SessionExecutions.GoLive;
 /// plan-bound (non-null PlanId + SessionId on the execution).
 ///
 /// Idempotent for the caller's own live lock: pressing Start again refreshes its TTL and returns 200.
-/// Returns 409 <c>session_locked</c> when the session is held by anyone else (e.g. Editing state).
+/// Returns 409 <c>session_locked</c> when the session is held by anyone else.
 /// Emits <c>sessioneditlockchanged</c> (state=Live) to the client unconditionally, and to the
 /// trainer only when the trainer still holds a live, training-capable link to the client
 /// (F6/F11 residual — plan authorship is permanent, the link is not).
@@ -123,7 +123,7 @@ public class GoLiveEndpoint(
         if (acquireResult is AcquireResult.LockConflict
             && !await lockService.RefreshOwnLiveAsync(log.SessionId.Value, clientUserIdGuid, liveTtl, ct))
         {
-            // Session is held by someone else (e.g. a coach Editing lock) — emit nothing; no transition occurred.
+            // Session is held by someone else — emit nothing; no transition occurred.
             await this.SendProblemAsync(409, ErrorCodes.SessionLocked,
                 "This session is locked and cannot be started right now.", ct);
             return;
