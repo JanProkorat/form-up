@@ -23,7 +23,7 @@ export function StatusChip({ status, label, compact = false }: StatusChipProps) 
     <span
       className={cn(
         'inline-flex w-fit max-w-full items-center gap-1 rounded-full px-1.5 text-meta font-semibold',
-        compact ? 'mt-1 rounded-md px-1 @min-[7rem]:rounded-full @min-[7rem]:px-1.5' : 'whitespace-nowrap',
+        compact ? 'mt-1 rounded-md px-0.5 tracking-tight @min-[7rem]:rounded-full @min-[7rem]:px-1.5 @min-[7rem]:tracking-normal' : 'whitespace-nowrap',
         tone,
       )}
     >
@@ -82,7 +82,7 @@ export function PlanLegend({ published, draft, sessions }: LegendProps) {
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1 border-l border-line pl-4">
           {(['done', 'partly', 'missed'] as const).map((status) => (
             <span key={status} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className={cn('size-2.5 rounded-sm border', SWATCH[status])} />
+              <span aria-hidden="true" className={cn('size-2.5 rounded-xs border', SWATCH[status])} />
               {t(`clientTrainingEditor.status.${status}`)}
             </span>
           ))}

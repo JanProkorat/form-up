@@ -11,6 +11,7 @@ import TemplateTimeFigure from '@/components/training/templates/editor/TemplateT
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { DAY_ACCEPTS, WEEK_DRAG, dayCellKey, dayDropId, readChipDrag, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { dayEmptyFlipKey, dayNoteFlipKey, weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
+import { useWeekGridColumns } from '@/components/training/templates/editor/useWeekGridColumns';
 import { isSessionLocked, usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { cn } from '@/lib/utils';
 
@@ -61,9 +62,6 @@ function WeekChange({ weekNumber, load, previousLoad }: { weekNumber: number; lo
     </span>
   );
 }
-
-/** One column template for the header and every week row, so the columns line up. */
-export const WEEK_GRID_COLUMNS = 'grid-cols-[7rem_repeat(7,minmax(5rem,1fr))]';
 
 interface DayCellProps {
   weekNumber: number;
@@ -290,6 +288,7 @@ export default function TemplateWeekRow({
 }: Props) {
   const { t } = useTranslation();
   const { renderWeekMeta, renderWeekAction, decor } = usePlanEditorHost();
+  const gridColumns = useWeekGridColumns();
   const weekNumber = week.weekNumber ?? 0;
   const status = decor?.week(weekNumber);
   const weekNote = week.note ?? undefined;
@@ -321,7 +320,7 @@ export default function TemplateWeekRow({
       data-drop-hint={weekHinted ? '' : undefined}
       className={cn(
         'grid items-stretch gap-x-2.5 rounded-xl border border-line px-2.5 py-2',
-        WEEK_GRID_COLUMNS,
+        gridColumns,
         DROP_HINT_BASE,
         tinted ? 'bg-muted' : 'bg-card',
         weekHinted && DROP_HINT_ON,
@@ -333,7 +332,7 @@ export default function TemplateWeekRow({
         className={cn('flex min-w-0 flex-col gap-0.5 border-r pr-1 pt-1', tinted ? 'border-raised-line' : 'border-line')}
       >
         {/* Handle, title and the "..." menu share one line, so the menu stays put however long the stats run. */}
-        <div className="flex min-w-0 items-center gap-1">
+        <div className={cn('flex min-w-0 items-center', status ? 'gap-0.5' : 'gap-1')}>
           {!closedPlan && (
             <div
               ref={handleRef}
@@ -345,7 +344,7 @@ export default function TemplateWeekRow({
             </div>
           )}
           {status && <WeekStatusDot published={status.published} label={status.label} />}
-          <span className="min-w-0 flex-1 truncate text-copy font-bold text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
+          <span className={cn('min-w-0 flex-1 truncate text-copy font-bold text-ink', status && 'pl-0.5 tracking-tight')}>{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
           {!closedPlan && (
             <div className="shrink-0">
               {menu ?? <MoreHorizontal data-testid="week-menu-placeholder" className="size-4 text-muted-foreground" aria-hidden="true" />}

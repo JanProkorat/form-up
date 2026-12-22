@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { usePopoverBoundary } from '@/components/plan-editor/PopoverBoundary';
@@ -17,16 +17,16 @@ interface Props {
 export default function RefusedMark({ label, title, titleId, open, onOpenChange, children }: Props) {
   const { t } = useTranslation();
   const boundary = usePopoverBoundary();
-  const trigger = useRef<HTMLButtonElement>(null);
-  const outlined = useRef({
-    getBoundingClientRect: () => {
-      const target = trigger.current?.closest('[data-chip-slot],[data-day-cell]') ?? trigger.current;
-      return target?.getBoundingClientRect() ?? new DOMRect();
-    },
-  });
+  // The element itself, so the popup is placed once the tile is there and follows it on scroll.
+  const [outlined, setOutlined] = useState<Element | null>(null);
+  const trigger = useCallback((button: HTMLButtonElement | null) => {
+    if (button) {
+      setOutlined(button.closest('[data-chip-slot],[data-day-cell]') ?? button);
+    }
+  }, []);
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverAnchor virtualRef={outlined} />
+    <Popover open={open && outlined !== null} onOpenChange={onOpenChange}>
+      <PopoverAnchor virtualRef={{ current: outlined }} />
       <PopoverTrigger asChild>
         <button
           ref={trigger}

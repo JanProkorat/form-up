@@ -105,9 +105,9 @@ export function SessionSummary({ session, facts }: Pick<LockedSessionProps, 'ses
       )}
       {facts.status === 'missed' && <StatusChip status="missed" label={t('clientTrainingEditor.status.missed')} />}
       <span>
-        {execution?.durationMinutes != null
+        {execution?.durationMinutes != null && planned > 0
           ? t('clientTrainingEditor.results.minutesDone', { done: execution.durationMinutes, planned })
-          : t('trainingTemplates.editor.program.minutes', { count: planned })}
+          : t('trainingTemplates.editor.program.minutes', { count: execution?.durationMinutes ?? planned })}
       </span>
       {completedAt && <span>{new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(new Date(completedAt))}</span>}
       {execution?.mood != null && (
@@ -148,7 +148,7 @@ function ExerciseLine({ exercise, muscles, recorded, columns, clientFirstName }:
         ))}
       <span className="flex min-w-32 flex-1 flex-col">
         <span className="font-semibold text-ink">{exercise.name}</span>
-        {!columns && (
+        {!columns && planned && (
           <span className="text-meta text-muted-foreground">
             {t('clientTrainingEditor.results.planned')} {planned}
           </span>

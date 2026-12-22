@@ -25,7 +25,7 @@ export default function WeekPublishButton({ weekNumber, blocker, locked, busy, o
         type="button"
         variant="outline"
         size="sm"
-        className="h-6 px-2"
+        className="h-6 gap-1 px-1.5"
         aria-label={t('clientTrainingEditor.publish.week', { week: weekNumber })}
         aria-describedby={blocker ? reasonId : undefined}
         disabled={busy || Boolean(blocker)}

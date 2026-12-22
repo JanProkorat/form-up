@@ -37,6 +37,22 @@ describe('ClientTrainingPlanEditorPage, locks and results', () => {
     expect(within(screen.getByTestId('day-2-1')).queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('leaves out planned figures a session never had', async () => {
+    const plan = lockedPlan();
+    const partly = plan.weeks![0].days!.flatMap((day) => day.sessions ?? []).find((session) => session.sessionId === 's-partly')!;
+    partly.workouts = partly.workouts?.map((workout) => ({ ...workout, exercises: workout.exercises?.map((exercise) => ({ ...exercise, sets: [] })) }));
+    partly.standaloneExercises = [];
+    serveTrainingEditorApi({ plan });
+    const { user } = renderTrainingEditor();
+    await loaded();
+
+    const popover = await openSession(user, 'Lower');
+
+    expect(popover).toHaveTextContent('31 min');
+    expect(popover).not.toHaveTextContent('of 0 min');
+    expect(within(popover).getByRole('listitem', { name: 'Press' })).not.toHaveTextContent('Planned');
+  });
+
   it('shows a locked session as planned against done', async () => {
     serveTrainingEditorApi({ plan: lockedPlan() });
     const { user } = renderTrainingEditor();
