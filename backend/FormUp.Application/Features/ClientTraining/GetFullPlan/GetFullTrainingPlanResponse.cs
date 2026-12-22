@@ -137,7 +137,7 @@ public class SessionDto
 
     /// <summary>
     /// Current lock state of this session.
-    /// Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
+    /// Possible values: "Stable" (no active lock) or
     /// "Live" (client has an in-progress workout lock).
     /// Populated via a batch <c>GetStateAsync</c> call on the session lock service.
     /// </summary>

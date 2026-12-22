@@ -403,6 +403,19 @@ public class UpdateTrainingPlanValidatorTests
     }
 
     [Theory]
+    [InlineData(500, true)]
+    [InlineData(501, false)]
+    public void Validate_DayNoteLength_IsCheckedAfterTrimming(int length, bool isValid)
+    {
+        var request = ValidRequest();
+        request.Weeks[0].DayNotes = new Dictionary<int, string> { [1] = $"  {new string('a', length)}  " };
+
+        var result = _validator.TestValidate(request);
+
+        result.Errors.Any(e => e.ErrorCode == ErrorCodes.OutOfRange).Should().Be(!isValid);
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(8)]
     [InlineData(3, 3)]

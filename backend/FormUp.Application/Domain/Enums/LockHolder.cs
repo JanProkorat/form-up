@@ -6,7 +6,7 @@ namespace FormUp.Application.Domain.Enums;
 public enum LockHolder
 {
     /// <summary>
-    /// A trainer or nutritionist holds the lock (Editing state).
+    /// A coach; only found on leftover documents of the removed unlock.
     /// </summary>
     Coach,
 

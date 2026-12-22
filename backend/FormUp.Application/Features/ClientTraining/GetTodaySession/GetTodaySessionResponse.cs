@@ -116,7 +116,7 @@ public class GetTodaySessionResponse
 
     /// <summary>
     /// Per-session lock state, keyed by SessionId.
-    /// Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
+    /// Possible values: "Stable" (no active lock) or
     /// "Live" (client has an in-progress workout lock).
     /// Missing entries are treated as "Stable".
     /// Populated via a single batch <c>GetStateAsync</c> call on the session lock service.

@@ -94,8 +94,7 @@ public class EntitlementGateEndpointTests
 
     private UpdateTrainingPlanEndpoint CreateUpdateTrainingPlanEndpoint(IMongoContext mongo, MemoryStream body) =>
         Factory.Create<UpdateTrainingPlanEndpoint>(
-            Caller(AppRoles.Trainer, body), mongo, Substitute.For<ISessionLockService>(), Substitute.For<IRealtimeNotifier>(),
-            new PlanConcurrencyGuard(), DbOnAPlanWithoutFeatures(), GrantingLinks());
+            Caller(AppRoles.Trainer, body), mongo, Substitute.For<ISessionLockService>(), new PlanConcurrencyGuard(), DbOnAPlanWithoutFeatures(), GrantingLinks(), TimeProvider.System);
 
     [Fact]
     public async Task CreatePlan_PlanWithoutCanCreatePlans_Returns403SubscriptionRequired()
@@ -200,8 +199,7 @@ public class EntitlementGateEndpointTests
         var body = new MemoryStream();
         var ep = Factory.Create<PublishTrainingWeekEndpoint>(
             Caller(AppRoles.Trainer, body), TrainingPlanTestHelpers.CreateMockMongo(plan), DbOnAPlanWithoutFeatures(),
-            Substitute.For<INotificationService>(), Substitute.For<IRealtimeNotifier>(), Substitute.For<ISessionLockService>(),
-            new PlanConcurrencyGuard(), GrantingLinks());
+            Substitute.For<INotificationService>(), Substitute.For<IRealtimeNotifier>(), new PlanConcurrencyGuard(), GrantingLinks());
 
         await ep.HandleAsync(new PublishTrainingWeekRequest { PlanId = plan.ExternalId, WeekNumber = 1 }, TestContext.Current.CancellationToken);
 

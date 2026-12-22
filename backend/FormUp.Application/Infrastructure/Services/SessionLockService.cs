@@ -39,18 +39,31 @@ public class SessionLockService(IMongoContext mongo, ILogger<SessionLockService>
             ExpiresAt  = now.Add(ttl)
         };
 
+        if (await TryInsertAsync(lockDoc, ct))
+        {
+            return new AcquireResult.Acquired(lockDoc);
+        }
+
+        // A leftover coach unlock must not block anyone: remove it and try once more.
+        return await ReleaseAsync(sessionId, LockHolder.Coach, LockType.Editing, ct) && await TryInsertAsync(lockDoc, ct)
+            ? new AcquireResult.Acquired(lockDoc)
+            : new AcquireResult.LockConflict();
+    }
+
+    private async Task<bool> TryInsertAsync(SessionLock lockDoc, CancellationToken ct)
+    {
         try
         {
             await mongo.SessionLocks.InsertOneAsync(lockDoc, cancellationToken: ct);
-            return new AcquireResult.Acquired(lockDoc);
+            return true;
         }
         catch (MongoWriteException ex) when (ex.WriteError?.Code == 11000)
         {
             // E11000 duplicate key — another party already holds the session.
             logger.LogDebug(
                 "Session lock contention on sessionId={SessionId}: {Message}",
-                sessionId, ex.WriteError.Message);
-            return new AcquireResult.LockConflict();
+                lockDoc.SessionId, ex.WriteError.Message);
+            return false;
         }
     }
 
@@ -126,10 +139,11 @@ public class SessionLockService(IMongoContext mongo, ILogger<SessionLockService>
 
         var now = DateTime.UtcNow;
 
-        // Filter: sessionId in the requested set AND expiresAt > now.
+        // Filter: sessionId in the requested set, a Live lock AND expiresAt > now.
         // The expiresAt > now guard ensures query-layer expiry is correct
         // even before the Mongo TTL reaper (~60s cycle) runs.
         var filter = Builders<SessionLock>.Filter.In(l => l.SessionId, idList)
+            & Builders<SessionLock>.Filter.Eq(l => l.Type, LockType.Live)
             & Builders<SessionLock>.Filter.Gt(l => l.ExpiresAt, now);
 
         var results = await mongo.SessionLocks

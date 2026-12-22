@@ -20,7 +20,7 @@ namespace FormUp.Application.Features.ClientTraining.GetFullPlan;
 /// and per-set completion state (derived from <see cref="SessionExecution"/> documents: the
 /// Performance side is written by the live-workout assistant, the completion flags by the
 /// lightweight mark-complete toggles on the Today card).
-/// Also enriches each session DTO with its current lock state (Stable/Editing/Live)
+/// Also enriches each session DTO with its current lock state (Stable/Live)
 /// and holder (Coach/Client/null) via a single batch <c>GetStateAsync</c> call.
 /// </summary>
 /// <remarks>

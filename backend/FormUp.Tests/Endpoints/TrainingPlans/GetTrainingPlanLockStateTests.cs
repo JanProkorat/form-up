@@ -11,13 +11,11 @@ using FormUp.Tests.Endpoints;
 namespace FormUp.Tests.Endpoints.TrainingPlans;
 
 /// <summary>
-/// Tests for the per-session edit-lock state projection added to
-/// <see cref="GetTrainingPlanEndpoint"/> as the backend prerequisite for #384.
-/// Verifies the three lock state scenarios:
+/// Tests for the per-session live-lock projection of
+/// <see cref="GetTrainingPlanEndpoint"/>.
 /// <list type="bullet">
 ///   <item><description>(a) No active lock → SessionLockStates is empty (Stable implied).</description></item>
-///   <item><description>(b) Session has an active Editing lock held by Coach → appears in SessionLockStates.</description></item>
-///   <item><description>(c) Session has an active Live lock held by Client → appears in SessionLockStates.</description></item>
+///   <item><description>(b) Session has an active Live lock held by Client → appears in SessionLockStates.</description></item>
 /// </list>
 /// </summary>
 public class GetTrainingPlanLockStateTests
@@ -85,7 +83,7 @@ public class GetTrainingPlanLockStateTests
             mongo,
             lockService,
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
 
         await ep.HandleAsync(
             new GetTrainingPlanRequest { PlanId = _planId },
@@ -110,25 +108,7 @@ public class GetTrainingPlanLockStateTests
     }
 
     /// <summary>
-    /// (b) Session has an active Editing lock held by Coach →
-    /// <c>SessionLockStates</c> contains one entry with LockState="Editing" and LockHolder="Coach".
-    /// </summary>
-    [Fact]
-    public async Task GetPlan_SessionWithEditingLock_ReturnsEditingCoach()
-    {
-        var editingLock = BuildLock(LockType.Editing, LockHolder.Coach);
-
-        var response = await ExecuteAsync(editingLock);
-
-        response.Should().NotBeNull();
-        response!.SessionLockStates.Should().ContainSingle(ls =>
-            ls.SessionId == _sessionId &&
-            ls.LockState == "Editing" &&
-            ls.LockHolder == "Coach");
-    }
-
-    /// <summary>
-    /// (c) Session has an active Live lock held by Client →
+    /// (b) Session has an active Live lock held by Client →
     /// <c>SessionLockStates</c> contains one entry with LockState="Live" and LockHolder="Client".
     /// </summary>
     [Fact]

@@ -22,7 +22,6 @@ namespace FormUp.Application.Features.TrainingPlans.PublishTrainingWeek;
 /// When the first week is published, supersedes (archives) other Active training plans for the
 /// same client ONLY if their date window overlaps this plan's window — non-overlapping Active
 /// plans (e.g. a past or future plan) are left untouched (#780).
-/// Defensively clears any stale Editing lock docs for the week's sessions on publish.
 /// </summary>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.WhilePlanInProgress)]
 public class PublishTrainingWeekEndpoint(
@@ -30,7 +29,6 @@ public class PublishTrainingWeekEndpoint(
     IApplicationDbContext db,
     INotificationService notificationService,
     IRealtimeNotifier notifier,
-    ISessionLockService lockService,
     PlanConcurrencyGuard guard,
     IClientLinkAuthorizationService linkAuthorizationService) : Endpoint<PublishTrainingWeekRequest, GetTrainingPlanResponse>
 {
@@ -42,8 +40,7 @@ public class PublishTrainingWeekEndpoint(
         Summary(s =>
         {
             s.Summary = "Publish a week of a training plan";
-            s.Description = "Sets the week's status to Published. Archives other Active training plans for the same client whose date window overlaps this plan's. " +
-                            "Clears any stale Editing lock docs for the week's sessions.";
+            s.Description = "Sets the week's status to Published. Archives other Active training plans for the same client whose date window overlaps this plan's.";
             s.Response<GetTrainingPlanResponse>(StatusCodes.Status200OK, "The plan with the week published");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest,
                 "The week is missing or already published, or the start date is unset or the week starts in the past");
@@ -243,30 +240,6 @@ public class PublishTrainingWeekEndpoint(
                     .Inc(p => p.Version, 1);
 
                 await mongo.TrainingPlans.UpdateManyAsync(archiveFilter, archiveUpdate, cancellationToken: ct);
-            }
-        }
-
-        // Defensive cleanup: clear any stale Editing lock docs for the week's sessions.
-        // This handles the edge case where a trainer had a session unlocked just before publish.
-        // ReleaseAsync is idempotent — safe to call even if no lock exists.
-        // Only emit sessioneditlockchanged when ReleaseAsync returns true — emitting Stable
-        // for a session that had no lock would be spurious fan-out.
-        var week = plan.Weeks.First(w => w.WeekNumber == req.WeekNumber);
-        var weekSessionIds = week.Days.SelectMany(d => d.Sessions).Select(s => s.SessionId).ToList();
-        foreach (var sessionId in weekSessionIds)
-        {
-            var released = await lockService.ReleaseAsync(sessionId, LockHolder.Coach, LockType.Editing, ct);
-
-            if (released)
-            {
-                var lockPayload = new SessionLockChangedPayload(
-                    plan.ExternalId,
-                    sessionId,
-                    "Stable",
-                    "Coach");
-
-                await notifier.NotifyAsync(plan.ClientId, "sessioneditlockchanged", lockPayload, ct);
-                await notifier.NotifyAsync(trainerId, "sessioneditlockchanged", lockPayload, ct);
             }
         }
 

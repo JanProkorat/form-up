@@ -42,10 +42,9 @@ public class UpdateTrainingPlanFormatTests
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
             mongo,
             CreateNoOpLockService(),
-            Substitute.For<IRealtimeNotifier>(),
             new PlanConcurrencyGuard(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
 
     /// <summary>Builds a minimal single-section request for a given session.</summary>
     private static UpdateTrainingWorkoutRequest DefaultSection(List<UpdateSessionExerciseRequest>? exercises = null) =>

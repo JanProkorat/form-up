@@ -190,7 +190,7 @@ public class GetTrainingPlanSectionKeyingTests
             mongo,
             TrainingPlanTestHelpers.CreateNoOpLockService(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System);
 
         await ep.HandleAsync(
             new GetTrainingPlanRequest { PlanId = _planId },

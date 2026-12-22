@@ -5,8 +5,7 @@ namespace FormUp.Application.Infrastructure.Services;
 /// Bind from <c>appsettings.json</c> section <c>"TrainingLock"</c>:
 /// <code>
 /// "TrainingLock": {
-///   "LiveTtlHours": 6,
-///   "EditingTtlHours": 2
+///   "LiveTtlHours": 6
 /// }
 /// </code>
 /// </summary>
@@ -23,10 +22,4 @@ public class TrainingLockOptions
     /// Default: 6 hours (covers a typical training session with buffer).
     /// </summary>
     public int LiveTtlHours { get; set; } = 6;
-
-    /// <summary>
-    /// How many hours a trainer <em>editing</em> lock remains valid.
-    /// Default: 2 hours (shorter — editing is expected to be a short, intentional action).
-    /// </summary>
-    public int EditingTtlHours { get; set; } = 2;
 }
