@@ -4,7 +4,7 @@
  */
 import { Link, Outlet } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
-import { QuestionnaireType, type QuestionnaireDto } from '@/api/questionnaires';
+import { QuestionnaireType, type QuestionnaireDto, type UpdateQuestionDto } from '@/api/questionnaires';
 import FormBuilderPage from '@/pages/FormBuilderPage';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
@@ -40,6 +40,28 @@ export function onboardingForm(overrides: Partial<QuestionnaireDto> = {}): Quest
 
 export function serveForm(form: QuestionnaireDto): void {
   server.use(http.get(apiUrl(`/trainer/questionnaires/${form.publicId}`), () => HttpResponse.json(form)));
+}
+
+interface SavedFormBody {
+  title: string;
+  questions: UpdateQuestionDto[];
+}
+
+/** Accepts saves of `form`, echoes them back the way the server does and records every body sent. */
+export function serveFormSaves(form: QuestionnaireDto): SavedFormBody[] {
+  const saves: SavedFormBody[] = [];
+  server.use(
+    http.put(apiUrl(`/trainer/questionnaires/${form.publicId}`), async ({ request }) => {
+      const body = (await request.json()) as SavedFormBody;
+      saves.push(body);
+      const questions = body.questions.map((question, index) => ({
+        ...question,
+        publicId: question.publicId ?? `eeeeeeee-0000-0000-0000-00000000000${index}`,
+      }));
+      return HttpResponse.json({ ...form, title: body.title, questions });
+    }),
+  );
+  return saves;
 }
 
 /** Mounts the builder with a link to `/clients` standing in for the sidebar, plus `/forms` and `/clients` targets. */
