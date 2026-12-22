@@ -100,6 +100,11 @@ describe('ClientTrainingPlanEditorPage, a refused save', () => {
 
     const popup = await screen.findByRole('dialog', { name: 'This day can no longer be changed.' });
     expect(within(popup).getByRole('button', { name: 'Restore what Eva did' })).toBeDisabled();
+
+    // Undone by hand, nothing is left to mark.
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.queryByRole('button', { name: 'Why Pull can’t be saved' })).not.toBeInTheDocument();
   });
 
   it('removes a session added to a day that has since passed', async () => {
@@ -152,6 +157,44 @@ describe('ClientTrainingPlanEditorPage, a refused save', () => {
     expect(popup).toHaveAttribute('data-side', 'right');
     await user.click(within(popup).getByRole('button', { name: 'Restore what Eva did' }));
 
+    expect(screen.queryByRole('button', { name: 'Why Pull can’t be saved' })).not.toBeInTheDocument();
+  });
+
+  it('drops the mark on restore when the refetch after a refused save brings nothing new', async () => {
+    let plan = lockedPlan();
+    let fetches = 0;
+    serveTrainingEditorApi({
+      planResponder: () => {
+        fetches += 1;
+        return HttpResponse.json(plan);
+      },
+    });
+    server.use(
+      http.put(apiUrl(`/training/plans/${PLAN_ID}`), () =>
+        HttpResponse.json(
+          { status: 409, errorCode: 'TRAINING_SESSIONS_LOCKED', sessions: [pull] },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    );
+    const { user, realtime } = renderTrainingEditor();
+    await loaded();
+    await user.click(screen.getByRole('button', { name: 'Open Pull' }));
+    await user.type(within(screen.getByTestId('session-popover')).getByRole('textbox', { name: /note/i }), '!');
+    await user.keyboard('{Escape}');
+    plan = startedPlan();
+    act(() => realtime.emit('sessioneditlockchanged', { planId: PLAN_ID, sessionId: 's-open', state: 'Live', holder: 'Client' }));
+    await screen.findByRole('button', { name: 'Why Pull can’t be saved' });
+    const seen = fetches;
+
+    await save(user);
+    const popup = await screen.findByRole('dialog');
+    await waitFor(() => expect(fetches).toBeGreaterThan(seen));
+    await user.click(within(popup).getByRole('button', { name: 'Restore what Eva did' }));
+
+    expect(screen.queryByRole('button', { name: 'Why Pull can’t be saved' })).not.toBeInTheDocument();
+    // Undo cannot rewrite a locked session, so no conflict and no mark come back.
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.queryByRole('button', { name: 'Why Pull can’t be saved' })).not.toBeInTheDocument();
   });
 
