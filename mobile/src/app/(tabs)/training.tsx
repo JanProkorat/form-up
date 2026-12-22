@@ -28,6 +28,7 @@ import {
 } from '@/components/training/model';
 import type { PlannedSession } from '@/components/training/model';
 import { useFullTrainingPlan } from '@/hooks/useFullTrainingPlan';
+import { useLocalDayChange } from '@/hooks/useLocalDayChange';
 import { useTodayTrainingSession } from '@/hooks/useTodayTrainingSession';
 import { isOfflineEmpty, showsError } from '@/lib/queryState';
 import { useTheme } from '@/theme';
@@ -39,7 +40,7 @@ function todaysSessions(today: GetTodaySessionResponse, plan: GetFullTrainingPla
     const fromPlan = findSession(plan, session.sessionId ?? '');
     return fromPlan
       ? fromSessionDto(fromPlan)
-      : fromTrainingSession(session, today.lockStateBySession?.[session.sessionId ?? ''], false);
+      : fromTrainingSession(session, false);
   });
 }
 
@@ -52,6 +53,7 @@ export default function TrainingScreen() {
   const today = useTodayTrainingSession();
   const planId = today.data?.planId;
   const plan = useFullTrainingPlan(planId);
+  const day = useLocalDayChange();
 
   if (today.isPending) {
     return (
@@ -91,7 +93,8 @@ export default function TrainingScreen() {
   const week = currentWeekOf(plan.data);
   const weekItems = weekSessions(week);
   const doneCount = weekItems.filter(isSessionDone).length;
-  const weekday = isoWeekday();
+  // From the tracked day, with a time so it parses as local midnight and not as UTC.
+  const weekday = isoWeekday(new Date(`${day}T00:00:00`));
   const openSession = (sessionId: string) =>
     router.push({ pathname: '/training/session/[sessionId]', params: { sessionId, planId } });
 
