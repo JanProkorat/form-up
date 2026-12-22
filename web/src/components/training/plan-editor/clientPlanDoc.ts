@@ -69,7 +69,7 @@ export function buildPlanUpdateRequest(doc: ClientPlanDoc, version: number): Upd
   };
 }
 
-/** Where Back leads. One place, so it can move to the client's Training tab once that exists. */
+/** Where Back leads: the client's Training tab. */
 export function clientTrainingBackPath(clientId: string): string {
-  return `/clients/${clientId}`;
+  return `/clients/${clientId}/training`;
 }

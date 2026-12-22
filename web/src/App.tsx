@@ -140,6 +140,7 @@ const router = createBrowserRouter(
           </Route>
           <Route path="/clients" element={<ClientsPage />} />
           <Route path="/clients/:clientId" element={<ClientDetailPage />}>
+            <Route path="training" element={null} />
             <Route path="nutrition" element={null} />
             <Route path="photos" element={null} />
             <Route path="payment" element={null} />

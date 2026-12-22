@@ -6329,6 +6329,190 @@
         "pick": "Foto vom {{date}} auswählen"
       }
     },
+    "training": {
+      "current": {
+        "label": "Aktueller Trainingsplan",
+        "openEditor": "Editor öffnen",
+        "notScheduled": "Nicht terminiert",
+        "weekOf": "Woche {{week}} von {{total}}",
+        "starts": "Beginnt am {{date}}",
+        "started": "gestartet am {{date}}",
+        "minutes": "~{{minutes}} Min.",
+        "madeFromTemplate": "aus einer Vorlage erstellt",
+        "detailError": "Die Wochen dieses Plans konnten nicht geladen werden.",
+        "stripLabel": "Wochen des Plans ({{total}})",
+        "segment": {
+          "done": "Woche {{week}}: erledigt",
+          "current": "Woche {{week}}: diese Woche",
+          "upcoming": "Woche {{week}}: veröffentlicht, kommend",
+          "draft": "Woche {{week}}: Entwurf"
+        },
+        "legend": {
+          "done": "Erledigt",
+          "current": "Diese Woche",
+          "upcoming": "Veröffentlicht, kommend",
+          "draft": "Entwurf – für den Klienten noch nicht sichtbar"
+        },
+        "needsPublishing": "Woche {{week}} muss bis Sonntag veröffentlicht werden",
+        "days_one": "{{count}} Tag",
+        "days_other": "{{count}} Tage"
+      },
+      "timeline": {
+        "heading": "Plan-Zeitleiste",
+        "hint": "Klicken Sie auf einen Plan, um ihn zu öffnen",
+        "earlier": "Frühere Monate",
+        "later": "Spätere Monate",
+        "todayAction": "Heute",
+        "empty": "Noch keine Pläne mit Termin.",
+        "today": "Heute",
+        "noPlan": "Kein Plan",
+        "starts": "beginnt am {{date}}",
+        "range_one": "{{range}} · {{count}} Wo.",
+        "range_other": "{{range}} · {{count}} Wo.",
+        "activeRange": "{{range}} · Woche {{week}} von {{total}}"
+      },
+      "thisWeek": {
+        "heading": "Diese Woche",
+        "week": "Woche {{week}}",
+        "weekDone": "Woche {{week}} · {{days}} abgeschlossen",
+        "doneSoFar": "bisher erledigt · {{percent}} %",
+        "nothingDue": "Noch keine Einheiten zu zählen.",
+        "daysLabel": "Einheiten nach Tagen",
+        "rest": "frei",
+        "today": "heute",
+        "dayTile": "{{day}}: {{state}}",
+        "state": {
+          "done": "erledigt",
+          "partly": "teilweise erledigt",
+          "missed": "verpasst",
+          "today": "heute",
+          "future": "steht noch an",
+          "rest": "Ruhetag"
+        },
+        "byFormat": "Nach Format",
+        "notActive": "Dieser Plan ist noch nicht aktiv.",
+        "notStarted": "Der Plan beginnt am {{date}}.",
+        "notScheduled": "Der Plan hat noch kein Startdatum.",
+        "ended": "Dieser Plan ist beendet.",
+        "unpublished": "Woche {{week}} ist noch nicht veröffentlicht.",
+        "empty": "Für diese Woche ist nichts geplant.",
+        "ofSessions_one": "von {{count}} Einheit",
+        "ofSessions_other": "von {{count}} Einheiten"
+      },
+      "progress": {
+        "heading": "Wirkt es?",
+        "subtitle": "Letzte 5 Wochen",
+        "delta": "{{value}} kg",
+        "notEnough": "Noch nicht genug Daten",
+        "exercise": "{{name}}",
+        "exerciseScheme": "{{name}}, {{sets}} × {{reps}}",
+        "planned": "Geplante kg",
+        "logged": "Erfasste kg",
+        "week": "W{{week}}",
+        "weekValues": "Woche {{week}}: geplant {{planned}}, erfasst {{logged}}",
+        "kg": "{{value}} kg",
+        "none": "nichts",
+        "empty": "Noch keine Gewichte erfasst."
+      },
+      "past": {
+        "heading": "Frühere Pläne",
+        "none": "noch keine",
+        "percent": "{{value}} %",
+        "sessionsDone": "Einheiten erledigt",
+        "rowMenu": "Aktionen für {{name}}",
+        "open": "Öffnen",
+        "duplicate": "Für {{name}} duplizieren",
+        "saveAsTemplate": "Als Vorlage speichern",
+        "emptyHint": "Abgeschlossene Pläne erscheinen hier, samt der Quote, wie gut {{name}} sie befolgt hat.",
+        "showAll": "Alle anzeigen ({{total}})",
+        "count_one": "{{count}} Plan",
+        "count_other": "{{count}} Pläne",
+        "weeks_one": "{{count}} Woche",
+        "weeks_other": "{{count}} Wochen"
+      },
+      "profile": {
+        "heading": "Trainingsprofil – {{name}}",
+        "currentFrequency": "Trainiert derzeit: {{value}}",
+        "none": "Keine",
+        "empty": "Noch keine Onboarding-Antworten",
+        "source": "Aus dem Onboarding",
+        "sourceUpdated": "Aus dem Onboarding · aktualisiert am {{date}}",
+        "availability": "Verfügbarkeit"
+      },
+      "notes": {
+        "heading": "Notizen – {{name}}",
+        "subtitle": "Nach den letzten Einheiten",
+        "empty": "Noch keine Notizen. Was {{name}} nach einer Einheit schreibt, erscheint hier.",
+        "done": "Erledigt",
+        "partly": "{{done}}/{{total}} erledigt",
+        "partlyUnknown": "Teilweise erledigt",
+        "mood": "Stimmung",
+        "moodValue": "Stimmung {{value}} von 5",
+        "quote": "„{{note}}“"
+      },
+      "empty": {
+        "label": "Training",
+        "heading": "{{name}} hat noch keinen Trainingsplan",
+        "body": "Starten Sie mit einer Vorlage, die zum Ziel von {{name}} passt, kopieren Sie einen Plan von einem anderen Klienten oder bauen Sie einen von Grund auf. {{name}} sieht nichts, bis Sie eine Woche veröffentlichen.",
+        "matchedTo": "Passend für {{name}}",
+        "matchGoal": "Ziel {{goal}}",
+        "templatesLabel": "Passende Vorlagen",
+        "templatesError": "Ihre Vorlagen konnten nicht geladen werden.",
+        "noTemplates": "Sie haben noch keine Trainingsvorlagen. Erstellen Sie eine unter Trainingsvorlagen und kommen Sie zurück.",
+        "recommended": "Empfohlen",
+        "scrollPrevious": "Vorherige Vorlagen",
+        "scrollNext": "Weitere Vorlagen",
+        "minutes": "~{{minutes}} Min.",
+        "nearDays": "{{days}} von {{wanted}} Tagen",
+        "use": "„{{name}}“ verwenden",
+        "copyFromClient": "Von anderem Klienten kopieren",
+        "startBlank": "Leer starten",
+        "browseAll": "Alle Vorlagen durchsuchen",
+        "useSuccess": "Entwurf erstellt. Er beginnt am nächsten Montag.",
+        "useError": "Der Plan konnte nicht aus der Vorlage erstellt werden.",
+        "blankPlanName": "Neuer Trainingsplan",
+        "blankError": "Der Plan konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+        "weeks_one": "{{count}} Woche",
+        "weeks_other": "{{count}} Wochen",
+        "days_one": "{{count}} Tag",
+        "days_other": "{{count}} Tage"
+      },
+      "copy": {
+        "success": "Plan als neuer Entwurf kopiert.",
+        "error": "Der Plan konnte nicht kopiert werden. Bitte versuchen Sie es erneut."
+      },
+      "copyDialog": {
+        "title": "Plan eines anderen Klienten kopieren",
+        "description": "Wählen Sie einen Klienten und dann einen seiner Trainingspläne. Er wird hier als neuer Entwurf kopiert.",
+        "plansDescription": "Trainingspläne von {{name}}. Die Kopie erscheint hier als neuer Entwurf. Absolvierte Einheiten und Termine werden nicht kopiert.",
+        "search": "Klienten durchsuchen",
+        "noClients": "Keine weiteren Klienten gefunden.",
+        "clientsError": "Ihre Klienten konnten nicht geladen werden.",
+        "changeClient": "Anderen Klienten wählen",
+        "noPlans": "Dieser Klient hat keine Trainingspläne zum Kopieren.",
+        "plansError": "Die Pläne dieses Klienten konnten nicht geladen werden.",
+        "copy": "Kopieren",
+        "weeks_one": "{{count}} Woche",
+        "weeks_other": "{{count}} Wochen",
+        "noDates": "ohne Termine",
+        "status": {
+          "Draft": "Entwurf",
+          "Active": "Aktiv",
+          "Completed": "Abgeschlossen",
+          "Archived": "Archiviert"
+        }
+      },
+      "saveTemplate": {
+        "title": "Als Vorlage speichern",
+        "description": "Die Vorlage wird in Ihren Trainingsvorlagen gespeichert und ist nur für Sie sichtbar.",
+        "name": "Name der Vorlage",
+        "nameInvalid": "Geben Sie einen Namen mit höchstens {{max}} Zeichen ein.",
+        "submit": "Vorlage speichern",
+        "success": "Vorlage in Ihrer Bibliothek gespeichert.",
+        "error": "Die Vorlage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+        "planGone": "Diesen Plan gibt es nicht mehr."
+      }
+    },
     "nutrition": {
       "current": {
         "label": "Aktueller Ernährungsplan",
@@ -6811,6 +6995,7 @@
       },
       "tabs": {
         "overview": "Übersicht",
+        "training": "Training",
         "nutrition": "Ernährung",
         "storage": "Fotos",
         "payment": "Zahlung",

@@ -1,3 +1,4 @@
+import type { CopyTrainingPlanRequest, CopyTrainingPlanResponse } from '@/api/generated';
 import api from '@/lib/api';
 import type {
   RawTrainingPlanDetail,
@@ -26,6 +27,18 @@ export async function getTrainingPlan(planId: string): Promise<RawTrainingPlanDe
 /** Create a new training plan. */
 export async function createTrainingPlan(request: CreateTrainingPlanRequest): Promise<RawTrainingPlanDetail> {
   const { data } = await api.post<RawTrainingPlanDetail>('/training/plans', request);
+  return data;
+}
+
+/** Copies a plan to a client as a new Draft. Answers 201. */
+export async function copyTrainingPlan(
+  planId: string,
+  request: CopyTrainingPlanRequest,
+): Promise<CopyTrainingPlanResponse> {
+  const { data } = await api.post<CopyTrainingPlanResponse>(
+    `/training/plans/${encodeURIComponent(planId)}/copy`,
+    request,
+  );
   return data;
 }
 

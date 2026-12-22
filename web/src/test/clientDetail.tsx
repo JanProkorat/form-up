@@ -16,12 +16,15 @@ import type {
   GetMeasurementsResponse,
   GetMySubscriptionResponse,
   GetPlanResponse,
+  GetTrainingPlanResponse,
   ListClientPlansResponse,
   SubscriptionFeaturesDto,
 } from '@/api/generated';
+import { RealtimeContext } from '@/hooks/useSignalR';
 import { Toaster } from '@/components/ui/toast';
 import ClientDetailPage from '@/pages/ClientDetailPage';
 import { useToastStore } from '@/stores/toast';
+import { createFakeRealtime } from '@/test/adminCoach';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
@@ -182,4 +185,73 @@ export function renderOverviewTab(roles: string[] = ['Nutritionist']) {
     initialEntries: [`/clients/${CLIENT_ID}`],
     auth: { roles },
   });
+}
+
+/** A plan as GET /training/plans/{id} returns it; `weeks` and `sessionExecutions` are the parts tests care about. */
+export function trainingPlan(planId: string, overrides: GetTrainingPlanResponse = {}): GetTrainingPlanResponse {
+  return {
+    planId,
+    clientId: CLIENT_ID,
+    name: 'Plan',
+    status: 'Active',
+    weeks: [],
+    version: 1,
+    dateCreated: '2026-01-01T00:00:00Z',
+    sessionExecutions: [],
+    ...overrides,
+  };
+}
+
+/**
+ * Lists a training plan and serves its detail. `detail` is read per request (a number answers that status); the
+ * returned array grows by one per detail request.
+ */
+export function addTrainingPlan(
+  state: ClientDetailState,
+  item: ClientPlanItem,
+  detail?: () => GetTrainingPlanResponse | number,
+): string[] {
+  state.plans = [...state.plans, { planType: 'Training', ...item }];
+  const requests: string[] = [];
+  if (item.planId && detail) {
+    server.use(
+      http.get(apiUrl(`/training/plans/${item.planId}`), () => {
+        requests.push(item.planId ?? '');
+        const result = detail();
+        return typeof result === 'number'
+          ? HttpResponse.json({ status: result }, { status: result, headers: { 'Content-Type': 'application/problem+json' } })
+          : HttpResponse.json(result);
+      }),
+    );
+  }
+  return requests;
+}
+
+/**
+ * Mounts ClientDetailPage on the Training tab; the plan editor and template library are stand-ins. `realtime` fires
+ * the hub events the page subscribes to.
+ */
+export function renderTrainingTab() {
+  useToastStore.setState({ toasts: [] });
+  const realtime = createFakeRealtime();
+  const routes: RouteObject[] = [
+    {
+      element: (
+        <RealtimeContext.Provider value={realtime.api}>
+          <Outlet />
+          <Toaster />
+        </RealtimeContext.Provider>
+      ),
+      children: [
+        { path: '/clients/:clientId/training/:planId', element: <div data-testid="plan-editor" /> },
+        { path: '/clients/:clientId/*', element: <ClientDetailPage /> },
+        { path: '/training-templates', element: <div data-testid="template-library" /> },
+      ],
+    },
+  ];
+  const rendered = renderWithProviders(routes, {
+    initialEntries: [`/clients/${CLIENT_ID}/training`],
+    auth: { roles: ['Trainer'] },
+  });
+  return { ...rendered, realtime };
 }

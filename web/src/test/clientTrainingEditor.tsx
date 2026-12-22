@@ -171,7 +171,7 @@ export function renderTrainingEditor() {
   return renderWithProviders(
     [
       { path: '/clients/:clientId/training/:planId', element: <ClientTrainingPlanEditorPage /> },
-      { path: '/clients/:clientId', element: <div data-testid="client-route" /> },
+      { path: '/clients/:clientId/training', element: <div data-testid="client-route" /> },
     ],
     { auth: { roles: ['Trainer'] }, initialEntries: [`/clients/${CLIENT_ID}/training/${PLAN_ID}`] },
   );
