@@ -110,7 +110,8 @@ internal sealed class FinishSessionFixture
         SessionExecutionPerformance? performance = null,
         IEnumerable<Guid>? ticked = null,
         SessionExecutionStatus status = SessionExecutionStatus.Partial,
-        Guid? sessionId = null)
+        Guid? sessionId = null,
+        DateTime? updated = null)
     {
         var execution = new SessionExecution
         {
@@ -122,7 +123,8 @@ internal sealed class FinishSessionFixture
             Status = status,
             CompletedExerciseInstanceIds = ticked?.ToList() ?? [],
             Performance = performance,
-            DateCreated = created ?? date
+            DateCreated = created ?? date,
+            DateUpdated = updated
         };
 
         await _factory.Services.GetRequiredService<IMongoContext>().SessionExecutions

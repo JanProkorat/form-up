@@ -61,7 +61,8 @@ public class FinishSessionEndpointTests(FitnessApiFactory factory)
         var draft = Log(world, FinishSessionFixture.Logged(world.Bench, 45, Day.AddHours(11), null));
         draft.Mood = 4;
         draft.Notes = "Shoulder felt tight";
-        await world.SeedAsync(Day, performance: draft);
+        // A stored DateUpdated (millisecond precision in Mongo) must still satisfy the write guard.
+        await world.SeedAsync(Day, performance: draft, updated: DateTime.UtcNow);
 
         var response = await world.FinishAsync();
 
