@@ -1,41 +1,66 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import type { GetTrainingPlanResponse } from '@/api/generated';
 import { buildPlanUpdateRequest, docFromPlan, publishedWeeksOf, type ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
 
 /**
- * Saving and the server-side facts of one loaded plan; the document itself belongs to the editor. A save response
- * updates only what is listed here, so facts it leaves empty stay with the loaded plan.
+ * Saving, plan actions and the server-side facts of one loaded plan; the document itself belongs to the editor. An
+ * answer updates only what is listed here, so facts it leaves empty stay with the loaded plan.
  */
 export function useClientTrainingPlanEditor(plan: GetTrainingPlanResponse, clientId: string) {
   const queryClient = useQueryClient();
   const planId = plan.planId ?? '';
   const [initial] = useState(() => docFromPlan(plan));
-  const [version, setVersion] = useState(plan.version ?? 0);
+  // A ref, so an action right after a save sends the version that save returned.
+  const version = useRef(plan.version ?? 0);
   const [published, setPublished] = useState(() => publishedWeeksOf(plan));
   const [savedStartDate, setSavedStartDate] = useState(initial.startDate);
   const [bodyParts, setBodyParts] = useState(plan.exerciseBodyParts);
 
+  const invalidate = (...keys: string[][]) => {
+    for (const queryKey of keys) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  };
+  const elsewhere = [['client-plans', clientId], ['client-dashboard', clientId], ['training-plan-detail', planId]];
+  /** The answers carry no locks or results, so the editor's plan is reloaded rather than written from one. */
+  const reload = () => invalidate(...elsewhere, ['training-plan-editor', planId]);
+
+  function adopt(answer: GetTrainingPlanResponse) {
+    version.current = answer.version ?? version.current + 1;
+    setPublished(publishedWeeksOf(answer));
+    reload();
+  }
+
   const mutation = useMutation({
-    mutationFn: (doc: ClientPlanDoc) => apiClient.updateTrainingPlanEndpoint(planId, buildPlanUpdateRequest(doc, version)),
-    onSuccess: () => {
-      // The answer carries no locks or results, so the editor's plan is reloaded rather than written from it.
-      for (const queryKey of [['client-plans', clientId], ['client-dashboard', clientId], ['training-plan-detail', planId], ['training-plan-editor', planId]]) {
-        void queryClient.invalidateQueries({ queryKey });
-      }
-    },
+    mutationFn: (doc: ClientPlanDoc) => apiClient.updateTrainingPlanEndpoint(planId, buildPlanUpdateRequest(doc, version.current)),
   });
 
   async function save(doc: ClientPlanDoc): Promise<ClientPlanDoc> {
     const saved = await mutation.mutateAsync(doc);
     const next = docFromPlan(saved);
-    setVersion(saved.version ?? version + 1);
-    setPublished(publishedWeeksOf(saved));
+    adopt(saved);
     setSavedStartDate(next.startDate);
     setBodyParts(saved.exerciseBodyParts);
     return next;
   }
 
-  return { initial, published, savedStartDate, bodyParts, save, saving: mutation.isPending };
+  const actions = {
+    publish: async (weekNumber: number) => adopt(await apiClient.publishTrainingWeekEndpoint(planId, weekNumber)),
+    unpublish: async (weekNumber: number) => adopt(await apiClient.unpublishTrainingWeekEndpoint(planId, weekNumber)),
+    complete: () => apiClient.completeTrainingPlanEndpoint(planId, { version: version.current }),
+    remove: () => apiClient.deleteTrainingPlanEndpoint(planId),
+    /** Fetches the plan again after a refused action. */
+    reload,
+    /** For a plan that was finished or deleted and left behind: its own query must not refetch a deleted plan. */
+    forget: () => {
+      queryClient.removeQueries({ queryKey: ['training-plan-editor', planId] });
+      invalidate(...elsewhere);
+    },
+  };
+
+  return { initial, published, savedStartDate, bodyParts, save, saving: mutation.isPending, actions };
 }
+
+export type TrainingPlanActions = ReturnType<typeof useClientTrainingPlanEditor>['actions'];

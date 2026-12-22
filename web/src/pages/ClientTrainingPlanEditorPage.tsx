@@ -108,6 +108,7 @@ export default function ClientTrainingPlanEditorPage() {
       firstName={dashboard?.firstName}
       lastName={dashboard?.lastName}
       onboarding={dashboard?.onboarding}
+      isOutsidePlan={dashboard?.isOutsidePlan === true}
       onReload={() => {
         // A failed reload must not throw the edits away.
         void planQuery.refetch().then((result) => {

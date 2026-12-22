@@ -1,13 +1,14 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Info } from 'lucide-react';
-import type { GetTrainingPlanResponse, OnboardingDataDto } from '@/api/generated';
+import { FileText, Info, Lock } from 'lucide-react';
+import { TrainingPlanStatus, type GetTrainingPlanResponse, type OnboardingDataDto } from '@/api/generated';
 import { useClientForms } from '@/components/client-forms/useClientForms';
 import OutsidePlanPaywallDialog from '@/components/client-detail/OutsidePlanPaywallDialog';
-import { formatWeekRange } from '@/components/client-plan-editor/clientPlanDates';
+import { formatWeekRange, planEndDate } from '@/components/client-plan-editor/clientPlanDates';
 import PlanEditorFormsTab from '@/components/client-plan-editor/forms/PlanEditorFormsTab';
 import { selectPlanEditorForms } from '@/components/client-plan-editor/forms/planEditorForms';
+import PlanEndedBanner from '@/components/client-plan-editor/PlanEndedBanner';
 import ClientAvatar from '@/components/clients/ClientAvatar';
 import BlankPlanCard from '@/components/training/plan-editor/BlankPlanCard';
 import { clientTrainingBackPath, isClosedTrainingPlan, type ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
@@ -18,13 +19,20 @@ import { useClientPlanLocks } from '@/components/training/plan-editor/useClientP
 import TrainingPlanEditorShell, { type PlanEditorContext } from '@/components/training/plan-editor/TrainingPlanEditorShell';
 import { trainingCriteria } from '@/components/training/plan-editor/trainingTemplateMatching';
 import TrainingTemplatesTab from '@/components/training/plan-editor/TrainingTemplatesTab';
+import { useRefusedSave } from '@/components/training/plan-editor/useRefusedSave';
+import { useTrainingPlanActions } from '@/components/training/plan-editor/useTrainingPlanActions';
 import { changesPublishedWeek } from '@/components/training/plan-editor/weekGuard';
 import { weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
+import { Button } from '@/components/ui/button';
 import { useClientTrainingPlanEditor } from '@/hooks/useClientTrainingPlanEditor';
+import { getErrorCode, getProblemBody } from '@/lib/api-errors';
 import { isClientOverPlanLimit } from '@/lib/subscriptionErrors';
+import { useToastStore } from '@/stores/toast';
 
 /** The server's code for a save that lost to a newer version; its other 409s keep their own message. */
 const VERSION_CONFLICT_CODE = 'PLAN_VERSION_CONFLICT';
+/** A save refused because it changes something the client has started, finished or whose day has passed. */
+const SESSIONS_LOCKED_CODE = 'TRAINING_SESSIONS_LOCKED';
 
 interface Props {
   plan: GetTrainingPlanResponse;
@@ -32,6 +40,8 @@ interface Props {
   firstName?: string;
   lastName?: string;
   onboarding?: OnboardingDataDto;
+  /** The client is over the coach's subscription plan: the plan can be looked at, not changed. */
+  isOutsidePlan: boolean;
   onReload: () => void;
 }
 
@@ -40,18 +50,20 @@ function isBlank(doc: ClientPlanDoc): boolean {
 }
 
 /** The editor for one loaded client training plan. Mounted once per load, so edits stay local. */
-export default function ClientTrainingPlanEditor({ plan, clientId, firstName, lastName, onboarding, onReload }: Props) {
+export default function ClientTrainingPlanEditor({ plan, clientId, firstName, lastName, onboarding, isOutsidePlan, onReload }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { initial, published, savedStartDate, bodyParts, save, saving } = useClientTrainingPlanEditor(plan, clientId);
+  const { initial, published, savedStartDate, bodyParts, save, saving, actions } = useClientTrainingPlanEditor(plan, clientId);
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const openPaywall = useCallback(() => setPaywallOpen(true), []);
   const readOnly = isClosedTrainingPlan(plan);
+  const outsidePlan = isOutsidePlan && !readOnly;
   const backPath = clientTrainingBackPath(clientId);
   const clientName = [firstName, lastName].filter(Boolean).join(' ') || t('clientPlanEditor.clientFallback');
   const clientFirstName = firstName || clientName;
   const formsQuery = useClientForms(clientId);
   const hasNewForm = selectPlanEditorForms(formsQuery.data?.current).some((item) => item.isNew);
-  const [startTab] = useState(() => (isBlank(initial) ? 'info' : 'library'));
+  const [startTab] = useState(() => (isBlank(initial) || isClosedTrainingPlan(plan) ? 'info' : 'library'));
 
   const weekGuard = useCallback(
     (before: ClientPlanDoc, after: ClientPlanDoc) =>
@@ -60,16 +72,55 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
   );
   // Locks and results come from the loaded plan, which a refetch replaces while the document stays.
   const { model, rules, locks, decorFor } = useClientPlanLocks(plan, published, clientFirstName);
+  const refused = useRefusedSave(plan, model, clientFirstName, !readOnly);
+  const planActions = useTrainingPlanActions({
+    plan,
+    model,
+    published,
+    actions,
+    clientFirstName,
+    backPath,
+    outsidePlan,
+    onPaywall: openPaywall,
+  });
   const renderWeekMeta = useCallback(
     (weekNumber: number, doc: ClientPlanDoc) => (doc.startDate ? formatWeekRange(doc.startDate, weekNumber, i18n.language) : null),
     [i18n.language],
   );
 
+  function decorate(doc: ClientPlanDoc, replace: (next: ClientPlanDoc) => void) {
+    const base = decorFor(doc);
+    const marks = refused.marks(doc, replace);
+    return {
+      ...base,
+      session: (sessionId: string) => ({ ...base.session(sessionId), conflict: marks.session(sessionId) }),
+      dayConflict: marks.day,
+      dayBanner: (weekNumber: number, dayOfWeek: number) => (
+        <>
+          {!readOnly && base.dayBanner(weekNumber, dayOfWeek)}
+          {marks.alerts(weekNumber, dayOfWeek)}
+        </>
+      ),
+    };
+  }
+
+  async function saveAndClear(doc: ClientPlanDoc) {
+    const saved = await save(doc);
+    refused.clear();
+    return saved;
+  }
+
   function handleSaveError(error: unknown): boolean {
+    if (getErrorCode(error) === SESSIONS_LOCKED_CODE) {
+      refused.refuse(getProblemBody(error)?.sessions);
+      useToastStore.getState().addToast(t('clientTrainingEditor.refused.toast'), 'error');
+      actions.reload();
+      return true;
+    }
     if (!isClientOverPlanLimit(error)) {
       return false;
     }
-    setPaywallOpen(true);
+    openPaywall();
     return true;
   }
 
@@ -92,6 +143,8 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
     ];
   }
 
+  const ended = plan.status === TrainingPlanStatus.Active && model.today !== undefined;
+
   return (
     <>
       <TrainingPlanEditorShell
@@ -102,14 +155,38 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
         weekGuard={weekGuard}
         locks={locks}
         lockRules={rules}
-        decorate={decorFor}
-        aboveGrid={({ doc }) => {
+        decorate={decorate}
+        frozen={outsidePlan ? openPaywall : undefined}
+        secondarySave
+        weekTools={{ isDraft: (weekNumber) => !published.has(weekNumber) }}
+        renderWeekAction={planActions.weekAction}
+        headerActions={(context) => (readOnly ? null : planActions.headerActions(context))}
+        readOnlyStatus={
+          <span className="flex shrink-0 items-center gap-1.5 text-body text-muted-foreground">
+            <Lock className="size-4" aria-hidden="true" />
+            {t('clientTrainingEditor.closed.status')}
+          </span>
+        }
+        readOnlyNotice={
+          <div role="note" data-testid="plan-closed" className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
+            <Lock className="size-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1">{t('clientTrainingEditor.closed.notice', { name: clientFirstName })}</span>
+            {/* The plan's duplicate and save-as-template buttons go here. */}
+          </div>
+        }
+        aboveGrid={({ doc, readOnly: closed }) => {
           const publishedCount = doc.weeks.filter((week) => published.has(week.weekNumber ?? 0)).length;
-          return <PlanLegend published={publishedCount} draft={doc.weeks.length - publishedCount} sessions={model.hasLocks} />;
+          const over = ended && doc.startDate !== undefined && planEndDate(doc.startDate.slice(0, 10), doc.weeks.length) < (model.today ?? '');
+          return (
+            <>
+              {!closed && over && <PlanEndedBanner neutral disabled={planActions.busy} onFinish={planActions.askToFinish} />}
+              <PlanLegend published={publishedCount} draft={doc.weeks.length - publishedCount} sessions={model.hasLocks} />
+            </>
+          );
         }}
         renderWeekMeta={renderWeekMeta}
         backTo={backPath}
-        onSave={save}
+        onSave={saveAndClear}
         saving={saving}
         versionConflictCode={VERSION_CONFLICT_CODE}
         handleSaveError={handleSaveError}
@@ -138,15 +215,27 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
             label: t('clientPlanEditor.info.tab'),
             icon: Info,
             content: (
-              <ClientTrainingInfoPanel
-                doc={doc}
-                edit={edit}
-                readOnly={readOnly}
-                clientFirstName={clientFirstName}
-                onboarding={onboarding}
-                savedStartDate={savedStartDate}
-                sourceTemplateId={plan.sourceTemplateId ?? undefined}
-              />
+              <>
+                {outsidePlan && (
+                  <div className="mb-3 flex flex-col items-start gap-2 rounded-xl border border-line bg-muted p-3 text-body text-foreground">
+                    <Lock className="size-4" aria-hidden="true" />
+                    <p className="font-semibold text-ink">{t('clientTrainingEditor.outsidePlan.title', { name: clientFirstName })}</p>
+                    <p>{t('clientTrainingEditor.outsidePlan.body')}</p>
+                    <Button type="button" size="sm" onClick={openPaywall}>
+                      {t('clientTrainingEditor.outsidePlan.action')}
+                    </Button>
+                  </div>
+                )}
+                <ClientTrainingInfoPanel
+                  doc={doc}
+                  edit={edit}
+                  readOnly={readOnly}
+                  clientFirstName={clientFirstName}
+                  onboarding={onboarding}
+                  savedStartDate={savedStartDate}
+                  sourceTemplateId={plan.sourceTemplateId ?? undefined}
+                />
+              </>
             ),
           },
           ...(library ? [library] : []),
