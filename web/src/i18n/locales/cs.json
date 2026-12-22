@@ -4532,7 +4532,7 @@
     "WEEK_START_IN_PAST": "Datum zahájení tohoto týdne je v minulosti a nelze jej publikovat.",
     "WEEK_HAS_MEAL_LOGS": "Klient už v tomto týdnu zapsal jídla, publikování proto nelze zrušit.",
     "WEEK_ALREADY_STARTED": "Tento týden už začal, publikování proto nelze zrušit.",
-    "PLAN_OVERLAP": "Zvolené období se překrývá s existujícím plánem tohoto klienta.",
+    "PLAN_OVERLAP": "Týdny plánu se překrývají s jiným plánem, který už klient má.",
     "PLAN_ALREADY_STARTED": "Plán nelze smazat, protože publikovaný týden už začal.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "Tento klient zatím nemá výživové cíle ani odpovědi z dotazníku, které by šlo upravit.",
     "INVITE_EMAIL_MISMATCH": "Tento e-mail neodpovídá pozvánce.",

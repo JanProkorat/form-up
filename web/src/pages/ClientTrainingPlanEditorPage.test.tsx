@@ -312,7 +312,6 @@ describe('ClientTrainingPlanEditorPage', () => {
 
   it.each([
     [409, 'TRAINING_SESSIONS_LOCKED', 'Some sessions are already started, finished or past'],
-    [409, 'PLAN_OVERLAP', ''],
     [400, 'START_DATE_LOCKED', ''],
     [400, 'START_DATE_NOT_MONDAY', ''],
     [400, 'START_DATE_IN_PAST', ''],
@@ -331,6 +330,40 @@ describe('ClientTrainingPlanEditorPage', () => {
     expect(screen.queryByRole('button', { name: 'Load the latest version' })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Plan name/ })).toHaveValue('Mine');
     expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
+  });
+
+  it.each([
+    [
+      'a new start date',
+      async (user: User) => {
+        await user.click(screen.getByRole('tab', { name: 'Plan info' }));
+        await user.click(screen.getByTestId('plan-start-date'));
+        await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Mon, Jan 14' }));
+      },
+      () => expect(screen.getByTestId('week-2')).toHaveTextContent('Jan 21 – 27'),
+    ],
+    [
+      'an added week',
+      async (user: User) => {
+        await user.click(screen.getByRole('button', { name: 'Add week' }));
+        await user.click(await screen.findByRole('menuitem', { name: /^Copy last week/ }));
+      },
+      () => expect(screen.getByTestId('week-3')).toBeInTheDocument(),
+    ],
+  ])('says %s runs into another plan and keeps the edit', async (_, edit, expectKept) => {
+    pinDate('2029-12-20T12:00:00Z');
+    const api = serveTrainingEditorApi({ updateResponder: () => planProblem(409, 'PLAN_OVERLAP') });
+    const { user } = renderTrainingEditor();
+    await loaded();
+
+    await edit(user);
+    await save(user);
+
+    await waitFor(() => expect(toastMessages()).toEqual(['The plan’s weeks overlap another plan this client already has.']));
+    expect(api.updates).toHaveLength(1);
+    expectKept();
+    expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
+    expect(screen.queryByRole('button', { name: 'Load the latest version' })).not.toBeInTheDocument();
   });
 
   it('opens the upgrade dialog when the client is over the plan limit', async () => {

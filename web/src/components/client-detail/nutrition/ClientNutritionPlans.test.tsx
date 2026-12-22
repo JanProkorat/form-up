@@ -255,7 +255,7 @@ describe('Nutrition tab: past plans and templates', () => {
     // 409 PLAN_OVERLAP: an error toast, the empty state stays.
     await user.click(useButton);
     expect(
-      await screen.findByText('The selected date range overlaps an existing plan for this client.', { exact: true }),
+      await screen.findByText('The plan’s weeks overlap another plan this client already has.', { exact: true }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /has no meal plan yet/ })).toBeInTheDocument();
 

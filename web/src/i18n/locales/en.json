@@ -4344,7 +4344,7 @@
     "WEEK_START_IN_PAST": "This week's start date is in the past and cannot be published.",
     "WEEK_HAS_MEAL_LOGS": "The client has already logged meals in this week, so it can't be unpublished.",
     "WEEK_ALREADY_STARTED": "This week has already started, so it can't be unpublished.",
-    "PLAN_OVERLAP": "The selected date range overlaps an existing plan for this client.",
+    "PLAN_OVERLAP": "The plan’s weeks overlap another plan this client already has.",
     "PLAN_ALREADY_STARTED": "This plan can't be deleted because a published week has already started.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "This client has no nutrition targets or onboarding answers to edit yet.",
     "INVITE_EMAIL_MISMATCH": "This email does not match the invitation.",
