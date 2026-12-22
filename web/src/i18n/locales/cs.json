@@ -6558,6 +6558,45 @@
         "pick": "Vybrat fotku z {{date}}"
       }
     },
+    "training": {
+      "copy": {
+        "success": "Plán byl zkopírován jako nový koncept.",
+        "error": "Plán se nepodařilo zkopírovat. Zkuste to prosím znovu."
+      },
+      "copyDialog": {
+        "title": "Zkopírovat plán od jiného klienta",
+        "description": "Vyberte klienta a potom jeden z jeho tréninkových plánů. Zkopíruje se sem jako nový koncept.",
+        "plansDescription": "Tréninkové plány klienta {{name}}. Kopie se sem uloží jako nový koncept. Odcvičené tréninky ani data se nekopírují.",
+        "search": "Hledat mezi klienty",
+        "noClients": "Žádní další klienti nenalezeni.",
+        "clientsError": "Klienty se nepodařilo načíst.",
+        "changeClient": "Vybrat jiného klienta",
+        "noPlans": "Tento klient nemá žádné tréninkové plány ke zkopírování.",
+        "plansError": "Plány tohoto klienta se nepodařilo načíst.",
+        "copy": "Zkopírovat",
+        "weeks_one": "{{count}} týden",
+        "weeks_few": "{{count}} týdny",
+        "weeks_many": "{{count}} týdne",
+        "weeks_other": "{{count}} týdnů",
+        "noDates": "bez termínu",
+        "status": {
+          "Draft": "Koncept",
+          "Active": "Aktivní",
+          "Completed": "Dokončený",
+          "Archived": "Archivovaný"
+        }
+      },
+      "saveTemplate": {
+        "title": "Uložit jako šablonu",
+        "description": "Šablona se uloží mezi vaše tréninkové šablony a uvidíte ji jen vy.",
+        "name": "Název šablony",
+        "nameInvalid": "Zadejte název o délce nejvýše {{max}} znaků.",
+        "submit": "Uložit šablonu",
+        "success": "Šablona byla uložena do vaší knihovny.",
+        "error": "Šablonu se nepodařilo uložit. Zkuste to prosím znovu.",
+        "planGone": "Tento plán už neexistuje."
+      }
+    },
     "nutrition": {
       "current": {
         "label": "Aktuální jídelníček",

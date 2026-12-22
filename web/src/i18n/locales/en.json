@@ -6330,6 +6330,43 @@
         "pick": "Select photo from {{date}}"
       }
     },
+    "training": {
+      "copy": {
+        "success": "Plan copied as a new draft.",
+        "error": "Couldn’t copy the plan. Please try again."
+      },
+      "copyDialog": {
+        "title": "Copy a plan from another client",
+        "description": "Pick a client, then one of their training plans. It is copied here as a new draft.",
+        "plansDescription": "Training plans of {{name}}. The copy lands here as a new draft. What {{firstName}} did and the dates are not copied.",
+        "search": "Search your clients",
+        "noClients": "No other clients found.",
+        "clientsError": "Couldn’t load your clients.",
+        "changeClient": "Pick another client",
+        "noPlans": "This client has no training plans to copy.",
+        "plansError": "Couldn’t load this client’s plans.",
+        "copy": "Copy",
+        "weeks_one": "{{count}} week",
+        "weeks_other": "{{count}} weeks",
+        "noDates": "no dates",
+        "status": {
+          "Draft": "Draft",
+          "Active": "Active",
+          "Completed": "Completed",
+          "Archived": "Archived"
+        }
+      },
+      "saveTemplate": {
+        "title": "Save as template",
+        "description": "The template goes to your training templates and stays private to you.",
+        "name": "Template name",
+        "nameInvalid": "Enter a name of up to {{max}} characters.",
+        "submit": "Save template",
+        "success": "Template saved to your library.",
+        "error": "Couldn’t save the template. Please try again.",
+        "planGone": "This plan no longer exists."
+      }
+    },
     "nutrition": {
       "current": {
         "label": "Current meal plan",
