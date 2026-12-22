@@ -3334,6 +3334,56 @@
     "emptyWeekHint": "Training days from Plan info, nothing in them",
     "noOtherWeeks": "This plan has no other weeks yet.",
     "leaveBody": "You have unsaved changes to this plan. If you leave now, they will be lost.",
+    "publish": {
+      "button": "Publish",
+      "week": "Publish week {{week}}",
+      "menuTitle": "Which week should {{name}} see?",
+      "nextWeek": "Next week",
+      "success": "Week {{week}} is published.",
+      "failed": "Couldn’t publish the week. Please try again.",
+      "blocked": {
+        "noStartDate": "Set the start date first.",
+        "passed": "This week’s Monday has passed.",
+        "noSessions": "Add a session first."
+      }
+    },
+    "unpublishBody": "Unsaved changes are saved first. {{name}} no longer sees this week until you publish it again.",
+    "finishWarning_one": "It is week {{week}} of {{weeks}}. {{name}} has {{count}} published session left this week and won’t see it any more.",
+    "finishWarning_other": "It is week {{week}} of {{weeks}}. {{name}} has {{count}} published sessions left this week and won’t see them any more.",
+    "removeWeek": {
+      "item": "Remove week {{number}}",
+      "title": "Remove week {{number}}?",
+      "body": "Week {{number}} was never published. It is removed from the plan and the plan is saved."
+    },
+    "copyWeek": "Copy to another week",
+    "closed": {
+      "status": "Finished",
+      "notice": "This plan is closed and can’t be edited. You can still open each session to see what {{name}} did."
+    },
+    "outsidePlan": {
+      "title": "{{name}} is outside your plan.",
+      "body": "Editing and publishing unlock on a higher plan.",
+      "action": "See higher plans"
+    },
+    "refused": {
+      "toast": "The plan wasn’t saved. A session was done or locked while you were editing. Your edits are still here. Fix the outlined session and save again.",
+      "why": "Why {{name}} can’t be saved",
+      "sessionTitle": "This session can no longer be saved.",
+      "dayTitle": "This day can no longer be changed.",
+      "restore": "Restore what {{name}} did",
+      "remove": "Remove it",
+      "weekGone": "Its week is no longer in the plan.",
+      "session": {
+        "Started": "{{name}} started this session before you saved your changes.",
+        "Finished": "{{name}} did this session before you saved your changes.",
+        "DayPassed": "This day passed before you saved your changes."
+      },
+      "day": {
+        "Started": "{{name}} started a session here before you saved your changes.",
+        "Finished": "{{name}} did a session here before you saved your changes.",
+        "DayPassed": "This day passed before you saved your changes."
+      }
+    },
     "errors": {
       "saveFailed": "Couldn't save the plan. Try again.",
       "addFailed": "Couldn't add it to the plan.",
@@ -3371,7 +3421,8 @@
       "reason": {
         "Started": "Locked · {{name}} has started it",
         "Finished": "Locked · it is finished",
-        "DayPassed": "Locked · this day is in the past"
+        "DayPassed": "Locked · this day is in the past",
+        "Closed": "Locked · the plan is closed"
       }
     },
     "results": {
@@ -4402,6 +4453,8 @@
     "WEEK_START_IN_PAST": "This week's start date is in the past and cannot be published.",
     "WEEK_HAS_MEAL_LOGS": "The client has already logged meals in this week, so it can't be unpublished.",
     "WEEK_ALREADY_STARTED": "This week has already started, so it can't be unpublished.",
+    "WEEK_HAS_STARTED_SESSIONS": "A session in this week is already started, so the week stays published.",
+    "PLAN_NOT_ACTIVE": "This plan isn’t active any more.",
     "PLAN_OVERLAP": "The plan’s weeks overlap another plan this client already has.",
     "PLAN_ALREADY_STARTED": "This plan can't be deleted because a published week has already started.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "This client has no nutrition targets or onboarding answers to edit yet.",

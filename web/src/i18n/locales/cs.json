@@ -3472,6 +3472,58 @@
     "emptyWeekHint": "Tréninkové dny z Informací o plánu, zatím prázdné",
     "noOtherWeeks": "Tento plán zatím nemá další týdny.",
     "leaveBody": "Tento plán má neuložené změny. Když teď odejdete, přijdete o ně.",
+    "publish": {
+      "button": "Publikovat",
+      "week": "Publikovat týden {{week}}",
+      "menuTitle": "Který týden má {{name}} vidět?",
+      "nextWeek": "Příští týden",
+      "success": "Týden {{week}} je publikovaný.",
+      "failed": "Týden se nepodařilo publikovat. Zkuste to znovu.",
+      "blocked": {
+        "noStartDate": "Nejprve nastavte datum začátku.",
+        "passed": "Pondělí tohoto týdne už uplynulo.",
+        "noSessions": "Nejprve přidejte trénink."
+      }
+    },
+    "unpublishBody": "Neuložené změny se nejprve uloží. {{name}} tento týden neuvidí, dokud ho znovu nepublikujete.",
+    "finishWarning_one": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývá {{count}} publikovaný trénink, který už nebude vidět.",
+    "finishWarning_few": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývají {{count}} publikované tréninky, které už nebudou vidět.",
+    "finishWarning_many": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývá {{count}} publikovaného tréninku, který už nebude vidět.",
+    "finishWarning_other": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývá {{count}} publikovaných tréninků, které už nebudou vidět.",
+    "removeWeek": {
+      "item": "Odstranit týden {{number}}",
+      "title": "Odstranit týden {{number}}?",
+      "body": "Týden {{number}} nebyl nikdy publikovaný. Odstraní se z plánu a plán se uloží."
+    },
+    "copyWeek": "Zkopírovat do jiného týdne",
+    "closed": {
+      "status": "Dokončený",
+      "notice": "Tento plán je uzavřený a nelze ho upravovat. Jednotlivé tréninky si stále můžete otevřít a podívat se, co klient {{name}} odcvičil."
+    },
+    "outsidePlan": {
+      "title": "{{name}} je mimo váš tarif.",
+      "body": "Úpravy a publikování se odemknou s vyšším tarifem.",
+      "action": "Zobrazit vyšší tarify"
+    },
+    "refused": {
+      "toast": "Plán se neuložil. Během vašich úprav byl některý trénink odcvičen nebo uzamčen. Vaše úpravy zůstaly zachované. Opravte zvýrazněný trénink a uložte znovu.",
+      "why": "Proč nelze uložit {{name}}",
+      "sessionTitle": "Tento trénink už nelze uložit.",
+      "dayTitle": "Tento den už nelze měnit.",
+      "restore": "Obnovit, co odcvičil klient {{name}}",
+      "remove": "Odstranit",
+      "weekGone": "Jeho týden už v plánu není.",
+      "session": {
+        "Started": "{{name}}: tento trénink byl zahájen dřív, než jste uložili změny.",
+        "Finished": "{{name}}: tento trénink byl odcvičen dřív, než jste uložili změny.",
+        "DayPassed": "Tento den uplynul dřív, než jste uložili změny."
+      },
+      "day": {
+        "Started": "{{name}}: trénink v tento den byl zahájen dřív, než jste uložili změny.",
+        "Finished": "{{name}}: trénink v tento den byl odcvičen dřív, než jste uložili změny.",
+        "DayPassed": "Tento den uplynul dřív, než jste uložili změny."
+      }
+    },
     "errors": {
       "saveFailed": "Plán se nepodařilo uložit. Zkuste to znovu.",
       "addFailed": "Nepodařilo se to přidat do plánu.",
@@ -3509,7 +3561,8 @@
       "reason": {
         "Started": "Uzamčeno · {{name}}: trénink je zahájený",
         "Finished": "Uzamčeno · trénink je dokončený",
-        "DayPassed": "Uzamčeno · den už uplynul"
+        "DayPassed": "Uzamčeno · den už uplynul",
+        "Closed": "Uzamčeno · plán je uzavřený"
       }
     },
     "results": {
@@ -4594,6 +4647,8 @@
     "WEEK_START_IN_PAST": "Datum zahájení tohoto týdne je v minulosti a nelze jej publikovat.",
     "WEEK_HAS_MEAL_LOGS": "Klient už v tomto týdnu zapsal jídla, publikování proto nelze zrušit.",
     "WEEK_ALREADY_STARTED": "Tento týden už začal, publikování proto nelze zrušit.",
+    "WEEK_HAS_STARTED_SESSIONS": "Některý trénink v tomto týdnu už začal, týden proto zůstane publikovaný.",
+    "PLAN_NOT_ACTIVE": "Tento plán už není aktivní.",
     "PLAN_OVERLAP": "Týdny plánu se překrývají s jiným plánem, který už klient má.",
     "PLAN_ALREADY_STARTED": "Plán nelze smazat, protože publikovaný týden už začal.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "Tento klient zatím nemá výživové cíle ani odpovědi z dotazníku, které by šlo upravit.",

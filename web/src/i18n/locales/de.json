@@ -3333,6 +3333,56 @@
     "emptyWeekHint": "Trainingstage aus den Plan-Infos, noch leer",
     "noOtherWeeks": "Dieser Plan hat noch keine weiteren Wochen.",
     "leaveBody": "Dieser Plan enthält nicht gespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren.",
+    "publish": {
+      "button": "Veröffentlichen",
+      "week": "Woche {{week}} veröffentlichen",
+      "menuTitle": "Welche Woche soll {{name}} sehen?",
+      "nextWeek": "Nächste Woche",
+      "success": "Woche {{week}} ist veröffentlicht.",
+      "failed": "Die Woche konnte nicht veröffentlicht werden. Bitte versuchen Sie es erneut.",
+      "blocked": {
+        "noStartDate": "Legen Sie zuerst das Startdatum fest.",
+        "passed": "Der Montag dieser Woche ist vorbei.",
+        "noSessions": "Fügen Sie zuerst eine Einheit hinzu."
+      }
+    },
+    "unpublishBody": "Nicht gespeicherte Änderungen werden zuerst gespeichert. {{name}} sieht diese Woche erst wieder, wenn Sie sie erneut veröffentlichen.",
+    "finishWarning_one": "Es ist Woche {{week}} von {{weeks}}. {{name}} hat diese Woche noch {{count}} veröffentlichte Einheit und sieht sie dann nicht mehr.",
+    "finishWarning_other": "Es ist Woche {{week}} von {{weeks}}. {{name}} hat diese Woche noch {{count}} veröffentlichte Einheiten und sieht sie dann nicht mehr.",
+    "removeWeek": {
+      "item": "Woche {{number}} entfernen",
+      "title": "Woche {{number}} entfernen?",
+      "body": "Woche {{number}} wurde nie veröffentlicht. Sie wird aus dem Plan entfernt und der Plan wird gespeichert."
+    },
+    "copyWeek": "In eine andere Woche kopieren",
+    "closed": {
+      "status": "Abgeschlossen",
+      "notice": "Dieser Plan ist geschlossen und kann nicht bearbeitet werden. Sie können weiterhin jede Einheit öffnen und sehen, was {{name}} gemacht hat."
+    },
+    "outsidePlan": {
+      "title": "{{name}} liegt außerhalb Ihres Tarifs.",
+      "body": "Bearbeiten und Veröffentlichen sind in einem höheren Tarif möglich.",
+      "action": "Höhere Tarife ansehen"
+    },
+    "refused": {
+      "toast": "Der Plan wurde nicht gespeichert. Während Ihrer Bearbeitung wurde eine Einheit absolviert oder gesperrt. Ihre Änderungen sind noch da. Korrigieren Sie die markierte Einheit und speichern Sie erneut.",
+      "why": "Warum {{name}} nicht gespeichert werden kann",
+      "sessionTitle": "Diese Einheit kann nicht mehr gespeichert werden.",
+      "dayTitle": "Dieser Tag kann nicht mehr geändert werden.",
+      "restore": "Stand von {{name}} wiederherstellen",
+      "remove": "Entfernen",
+      "weekGone": "Die zugehörige Woche ist nicht mehr im Plan.",
+      "session": {
+        "Started": "{{name}} hat diese Einheit begonnen, bevor Sie Ihre Änderungen gespeichert haben.",
+        "Finished": "{{name}} hat diese Einheit absolviert, bevor Sie Ihre Änderungen gespeichert haben.",
+        "DayPassed": "Dieser Tag ist vergangen, bevor Sie Ihre Änderungen gespeichert haben."
+      },
+      "day": {
+        "Started": "{{name}} hat hier eine Einheit begonnen, bevor Sie Ihre Änderungen gespeichert haben.",
+        "Finished": "{{name}} hat hier eine Einheit absolviert, bevor Sie Ihre Änderungen gespeichert haben.",
+        "DayPassed": "Dieser Tag ist vergangen, bevor Sie Ihre Änderungen gespeichert haben."
+      }
+    },
     "errors": {
       "saveFailed": "Der Plan konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
       "addFailed": "Das konnte nicht zum Plan hinzugefügt werden.",
@@ -3370,7 +3420,8 @@
       "reason": {
         "Started": "Gesperrt · {{name}} hat die Einheit begonnen",
         "Finished": "Gesperrt · die Einheit ist abgeschlossen",
-        "DayPassed": "Gesperrt · dieser Tag ist vergangen"
+        "DayPassed": "Gesperrt · dieser Tag ist vergangen",
+        "Closed": "Gesperrt · der Plan ist geschlossen"
       }
     },
     "results": {
@@ -4401,6 +4452,8 @@
     "WEEK_START_IN_PAST": "Das Startdatum dieser Woche liegt in der Vergangenheit und kann nicht veröffentlicht werden.",
     "WEEK_HAS_MEAL_LOGS": "Der Klient hat in dieser Woche bereits Mahlzeiten erfasst, daher kann die Veröffentlichung nicht zurückgezogen werden.",
     "WEEK_ALREADY_STARTED": "Diese Woche hat bereits begonnen, daher kann die Veröffentlichung nicht zurückgezogen werden.",
+    "WEEK_HAS_STARTED_SESSIONS": "Eine Einheit dieser Woche wurde bereits begonnen, daher bleibt die Woche veröffentlicht.",
+    "PLAN_NOT_ACTIVE": "Dieser Plan ist nicht mehr aktiv.",
     "PLAN_OVERLAP": "Die Wochen des Plans überschneiden sich mit einem anderen Plan dieses Klienten.",
     "PLAN_ALREADY_STARTED": "Der Plan kann nicht gelöscht werden, weil eine veröffentlichte Woche bereits begonnen hat.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "Dieser Klient hat noch keine Ernährungsziele oder Fragebogenantworten, die sich bearbeiten ließen.",
