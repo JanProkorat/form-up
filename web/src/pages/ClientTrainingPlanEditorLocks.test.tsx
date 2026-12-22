@@ -60,6 +60,22 @@ describe('ClientTrainingPlanEditorPage, locks and results', () => {
     expect(within(popover).queryByRole('textbox')).not.toBeInTheDocument();
   });
 
+  it('keeps a locked tile out of dragging without announcing it as disabled', async () => {
+    serveTrainingEditorApi({ plan: lockedPlan() });
+    const { user } = renderTrainingEditor();
+    await loaded();
+    const open = screen.getByRole('button', { name: 'Open Pull' });
+    // The drag library writes its attributes after mounting.
+    await waitFor(() => expect(open.parentElement).toHaveAttribute('aria-roledescription', 'draggable'));
+
+    const locked = screen.getByRole('button', { name: 'Open Upper, Done, Locked' });
+
+    expect(locked.closest('[aria-disabled]')).toBeNull();
+    expect(locked.parentElement).not.toHaveAttribute('aria-roledescription');
+    await user.click(locked);
+    expect(screen.getByTestId('session-popover')).toHaveTextContent('Upper');
+  });
+
   it('shows a missed session with nothing done and no finish button', async () => {
     serveTrainingEditorApi({ plan: lockedPlan() });
     const { user } = renderTrainingEditor();

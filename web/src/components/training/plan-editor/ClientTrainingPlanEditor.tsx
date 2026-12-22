@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Info, Lock } from 'lucide-react';
+import { BookOpen, FileText, Info, Lock, Repeat } from 'lucide-react';
 import { TrainingPlanStatus, type GetTrainingPlanResponse, type OnboardingDataDto } from '@/api/generated';
 import { useClientForms } from '@/components/client-forms/useClientForms';
 import OutsidePlanPaywallDialog from '@/components/client-detail/OutsidePlanPaywallDialog';
+import SaveTrainingAsTemplateDialog from '@/components/client-detail/training/SaveTrainingAsTemplateDialog';
 import { formatWeekRange, planEndDate } from '@/components/client-plan-editor/clientPlanDates';
 import PlanEditorFormsTab from '@/components/client-plan-editor/forms/PlanEditorFormsTab';
 import { selectPlanEditorForms } from '@/components/client-plan-editor/forms/planEditorForms';
@@ -25,6 +26,7 @@ import { changesPublishedWeek } from '@/components/training/plan-editor/weekGuar
 import { weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
 import { Button } from '@/components/ui/button';
 import { useClientTrainingPlanEditor } from '@/hooks/useClientTrainingPlanEditor';
+import { useCopyTrainingPlan } from '@/hooks/useCopyTrainingPlan';
 import { getErrorCode, getProblemBody } from '@/lib/api-errors';
 import { isClientOverPlanLimit } from '@/lib/subscriptionErrors';
 import { useToastStore } from '@/stores/toast';
@@ -61,6 +63,8 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
   const backPath = clientTrainingBackPath(clientId);
   const clientName = [firstName, lastName].filter(Boolean).join(' ') || t('clientPlanEditor.clientFallback');
   const clientFirstName = firstName || clientName;
+  const duplicate = useCopyTrainingPlan(clientId, { onOverPlanLimit: openPaywall });
+  const [templateSource, setTemplateSource] = useState<{ planId: string; name: string }>();
   const formsQuery = useClientForms(clientId);
   const hasNewForm = selectPlanEditorForms(formsQuery.data?.current).some((item) => item.isNew);
   const [startTab] = useState(() => (isBlank(initial) || isClosedTrainingPlan(plan) ? 'info' : 'library'));
@@ -84,7 +88,7 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
     onPaywall: openPaywall,
   });
   const renderWeekMeta = useCallback(
-    (weekNumber: number, doc: ClientPlanDoc) => (doc.startDate ? formatWeekRange(doc.startDate, weekNumber, i18n.language) : null),
+    (weekNumber: number, doc: ClientPlanDoc) => (doc.startDate ? formatWeekRange(doc.startDate, weekNumber, i18n.language, { omitYears: true }) : null),
     [i18n.language],
   );
 
@@ -171,7 +175,23 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
           <div role="note" data-testid="plan-closed" className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
             <Lock className="size-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1">{t('clientTrainingEditor.closed.notice', { name: clientFirstName })}</span>
-            {/* The plan's duplicate and save-as-template buttons go here. */}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={duplicate.isPending}
+                // Outside the coach's plan the server would refuse, so the paywall says why right away.
+                onClick={() => (isOutsidePlan ? openPaywall() : duplicate.mutate(plan.planId ?? ''))}
+              >
+                <Repeat className="size-4" aria-hidden="true" />
+                {t('clientDetail.training.past.duplicate', { name: clientFirstName })}
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setTemplateSource({ planId: plan.planId ?? '', name: plan.name ?? '' })}>
+                <BookOpen className="size-4" aria-hidden="true" />
+                {t('clientDetail.training.past.saveAsTemplate')}
+              </Button>
+            </div>
           </div>
         }
         aboveGrid={({ doc, readOnly: closed }) => {
@@ -180,7 +200,7 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
           return (
             <>
               {!closed && over && <PlanEndedBanner neutral disabled={planActions.busy} onFinish={planActions.askToFinish} />}
-              <PlanLegend published={publishedCount} draft={doc.weeks.length - publishedCount} sessions={model.hasLocks} />
+              <PlanLegend published={publishedCount} draft={closed && publishedCount === doc.weeks.length ? undefined : doc.weeks.length - publishedCount} sessions={model.hasLocks} />
             </>
           );
         }}
@@ -217,10 +237,14 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
             content: (
               <>
                 {outsidePlan && (
-                  <div className="mb-3 flex flex-col items-start gap-2 rounded-xl border border-line bg-muted p-3 text-body text-foreground">
-                    <Lock className="size-4" aria-hidden="true" />
-                    <p className="font-semibold text-ink">{t('clientTrainingEditor.outsidePlan.title', { name: clientFirstName })}</p>
-                    <p>{t('clientTrainingEditor.outsidePlan.body')}</p>
+                  <div className="mx-4 mt-3 flex flex-col items-start gap-2 rounded-xl border border-line bg-card p-3 text-body text-foreground">
+                    <p className="flex gap-2">
+                      <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        <strong className="font-semibold text-ink">{t('clientTrainingEditor.outsidePlan.title', { name: clientFirstName })}</strong>{' '}
+                        {t('clientTrainingEditor.outsidePlan.body')}
+                      </span>
+                    </p>
                     <Button type="button" size="sm" onClick={openPaywall}>
                       {t('clientTrainingEditor.outsidePlan.action')}
                     </Button>
@@ -261,6 +285,7 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
           ) : null
         }
       />
+      <SaveTrainingAsTemplateDialog clientId={clientId} plan={templateSource} onClose={() => setTemplateSource(undefined)} />
       <OutsidePlanPaywallDialog open={paywallOpen} onOpenChange={setPaywallOpen} firstName={clientFirstName} />
     </>
   );

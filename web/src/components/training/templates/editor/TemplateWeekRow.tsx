@@ -198,7 +198,8 @@ function DayCell({
             {t('trainingTemplates.editor.program.rest')}
           </div>
         ) : closed ? (
-          <div className={cn('flex-1 rounded-xl', tinted ? 'bg-card' : 'bg-muted/50')} />
+          // A client plan leaves a day it can't add to empty.
+          <div className={cn('flex-1 rounded-xl', !decor && (tinted ? 'bg-card' : 'bg-muted/50'))} />
         ) : (
           <div data-flip-key={dayEmptyFlipKey(weekNumber, dayOfWeek)} className="pointer-events-none flex flex-1 items-center justify-center">
             <button
@@ -295,6 +296,8 @@ export default function TemplateWeekRow({
   const count = weekSessionCount(week);
   const load = weekLoad(week);
   const tinted = weekNumber % 2 === 0;
+  // A closed client plan has no grip, no menu and nothing to drag.
+  const closedPlan = readOnly && decor !== undefined;
 
   const {
     ref: dragRef,
@@ -311,7 +314,7 @@ export default function TemplateWeekRow({
 
   return (
     <div
-      ref={dragRef}
+      ref={closedPlan ? undefined : dragRef}
       role="row"
       data-testid={`week-${weekNumber}`}
       data-week-row={weekNumber}
@@ -331,21 +334,32 @@ export default function TemplateWeekRow({
       >
         {/* Handle, title and the "..." menu share one line, so the menu stays put however long the stats run. */}
         <div className="flex min-w-0 items-center gap-1">
-          <div
-            ref={handleRef}
-            aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
-            className={cn('shrink-0', !readOnly && 'cursor-grab active:cursor-grabbing')}
-          >
-            <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
-          </div>
+          {!closedPlan && (
+            <div
+              ref={handleRef}
+              data-testid="week-grip"
+              aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
+              className={cn('shrink-0', !readOnly && 'cursor-grab active:cursor-grabbing')}
+            >
+              <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            </div>
+          )}
           {status && <WeekStatusDot published={status.published} label={status.label} />}
           <span className="min-w-0 flex-1 truncate text-copy font-bold text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
-          <div className="shrink-0">{menu ?? <MoreHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />}</div>
+          {!closedPlan && (
+            <div className="shrink-0">
+              {menu ?? <MoreHorizontal data-testid="week-menu-placeholder" className="size-4 text-muted-foreground" aria-hidden="true" />}
+            </div>
+          )}
         </div>
         {/* The stats line up under the title, past the handle (size-3.5 + gap-1). */}
-        <div className="flex min-w-0 flex-col pl-4.5">
+        <div className={cn('flex min-w-0 flex-col', !closedPlan && 'pl-4.5')}>
           {renderWeekMeta && <div className="truncate text-meta text-muted-foreground">{renderWeekMeta(weekNumber)}</div>}
-          {status?.currentLabel && <DarkPill>{status.currentLabel}</DarkPill>}
+          {status?.currentLabel && (
+            <span className="mt-1 flex">
+              <DarkPill>{status.currentLabel}</DarkPill>
+            </span>
+          )}
           {load > 0 && <TemplateTimeFigure total={load} testId={`load-${weekNumber}`} className="mt-1" />}
           {load > 0 && <WeekChange weekNumber={weekNumber} load={load} previousLoad={previousLoad} />}
           <span className={cn('truncate text-meta text-muted-foreground', load > 0 && 'mt-1.5')}>

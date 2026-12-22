@@ -126,7 +126,7 @@ export default function ClientTrainingInfoPanel({
             </div>
           </div>
           {!readOnly && <p className="text-meta text-muted-foreground">{t('clientTrainingEditor.info.datesHint', { count: weekCount })}</p>}
-          {startLocked && <p className="text-meta text-muted-foreground">{t('apiErrors.START_DATE_LOCKED')}</p>}
+          {startLocked && !readOnly && <p className="text-meta text-muted-foreground">{t('apiErrors.START_DATE_LOCKED')}</p>}
           {finished && <p className="text-meta text-muted-foreground">{finished}</p>}
         </div>
 

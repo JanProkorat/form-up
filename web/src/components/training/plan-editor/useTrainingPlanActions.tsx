@@ -198,14 +198,20 @@ export function useTrainingPlanActions({ plan, model, published, actions, client
               {drafts.map((week) => {
                 const blocker = publishBlocker(doc, week);
                 return (
-                  <DropdownMenuItem key={week} disabled={Boolean(blocker)} onSelect={() => publish(context, week)} className="flex-wrap">
+                  <DropdownMenuItem key={week} disabled={Boolean(blocker)} onSelect={() => publish(context, week)}>
                     <WeekStatusDot published={false} label={t('clientTrainingEditor.week.draft')} />
-                    <span className="font-bold">{t('trainingTemplates.editor.program.week', { number: week })}</span>
-                    {doc.startDate && <span className="text-muted-foreground">{formatWeekRange(doc.startDate, week, i18n.language)}</span>}
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="font-bold">{t('trainingTemplates.editor.program.week', { number: week })}</span>
+                      {doc.startDate && (
+                        <span className="text-meta text-muted-foreground">
+                          {formatWeekRange(doc.startDate, week, i18n.language, { omitYears: true })}
+                        </span>
+                      )}
+                      {blocker && <span className="text-meta text-muted-foreground">{t(`clientTrainingEditor.publish.blocked.${blocker}`)}</span>}
+                    </span>
                     {nextMonday && model.date(week, 1) === nextMonday && (
-                      <span className="ml-auto rounded-full bg-muted px-2 text-meta font-semibold text-ink">{t('clientTrainingEditor.publish.nextWeek')}</span>
+                      <span className="shrink-0 rounded-full bg-muted px-2 text-meta font-semibold text-ink">{t('clientTrainingEditor.publish.nextWeek')}</span>
                     )}
-                    {blocker && <span className="w-full text-meta text-muted-foreground">{t(`clientTrainingEditor.publish.blocked.${blocker}`)}</span>}
                   </DropdownMenuItem>
                 );
               })}

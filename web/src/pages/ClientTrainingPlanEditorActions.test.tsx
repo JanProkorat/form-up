@@ -12,6 +12,7 @@ import {
   serveTrainingEditorApi,
   supersetSession,
 } from '@/test/clientTrainingEditor';
+import { CLIENT_ID } from '@/test/clientDetail';
 import { useToastStore } from '@/stores/toast';
 
 const toastMessages = () => useToastStore.getState().toasts.map((toast) => toast.message);
@@ -355,6 +356,27 @@ describe('ClientTrainingPlanEditorPage, ended, closed and outside the plan', () 
     expect(screen.getByTestId('client-training-info')).not.toHaveTextContent('Finished on');
   });
 
+  it('gives a closed plan no drag grips, inert week rows or an empty draft count', async () => {
+    const plan = lockedPlan({ status: 'Completed' });
+    await open({ ...plan, weeks: plan.weeks!.slice(0, 2) });
+
+    const week = screen.getByTestId('week-1');
+    expect(within(week).queryByTestId('week-grip')).not.toBeInTheDocument();
+    expect(within(week).queryByTestId('week-menu-placeholder')).not.toBeInTheDocument();
+    expect(week.closest('[aria-disabled]')).toBeNull();
+    expect(screen.getByTestId('plan-legend')).toHaveTextContent('2 published');
+    expect(screen.getByTestId('plan-legend')).not.toHaveTextContent('draft');
+    expect(screen.getByTestId('client-training-info')).not.toHaveTextContent('Start date cannot be changed');
+  });
+
+  it('leaves the years out of a week that crosses one', async () => {
+    await open(lockedPlan({ startDate: '2029-12-24', clientToday: '2029-12-25' }));
+
+    const week = screen.getByTestId('week-2');
+    expect(week).toHaveTextContent(/Dec 31\s–\sJan 6/);
+    expect(week).not.toHaveTextContent(/20[23]\d/);
+  });
+
   it('locks editing, saving and publishing for a client outside the plan', async () => {
     serveTrainingEditorApi({ plan: draftPlan(), client: { isOutsidePlan: true } });
     const { user } = renderTrainingEditor();
@@ -378,5 +400,59 @@ describe('ClientTrainingPlanEditorPage, ended, closed and outside the plan', () 
     expect(screen.getByText('Eva is outside your plan.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'See higher plans' }));
     expect(paywall()).toBeInTheDocument();
+  });
+});
+
+describe('ClientTrainingPlanEditorPage, reusing a closed plan', () => {
+  const COPY_ID = 'a1000000-0000-4000-8000-0000000000c0';
+
+  async function openClosed({ outside = false } = {}) {
+    const plan = lockedPlan({ status: 'Completed' });
+    const copies: { clientId?: string }[] = [];
+    serveTrainingEditorApi({ plan, client: { isOutsidePlan: outside } });
+    server.use(
+      http.post(apiUrl(`/training/plans/${PLAN_ID}/copy`), async ({ request }) => {
+        copies.push((await request.json()) as { clientId?: string });
+        return HttpResponse.json({ ...plan, planId: COPY_ID, status: 'Draft', name: 'The copy' });
+      }),
+      http.get(apiUrl(`/training/plans/${COPY_ID}`), () => HttpResponse.json({ ...plan, planId: COPY_ID, status: 'Draft', name: 'The copy' })),
+    );
+    const rendered = renderTrainingEditor();
+    await loaded();
+    return { copies, ...rendered };
+  }
+
+  it('duplicates the plan for the client and opens the copy', async () => {
+    const { user, copies } = await openClosed();
+
+    await user.click(screen.getByRole('button', { name: 'Duplicate for Eva' }));
+
+    expect(await screen.findByRole('heading', { name: 'The copy' })).toBeInTheDocument();
+    expect(copies).toEqual([{ clientId: CLIENT_ID }]);
+  });
+
+  it('opens the paywall instead of copying for a client outside the plan', async () => {
+    const { user, copies } = await openClosed({ outside: true });
+
+    await user.click(screen.getByRole('button', { name: 'Duplicate for Eva' }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(copies).toEqual([]);
+  });
+
+  it('opens save as template with this plan', async () => {
+    const { user } = await openClosed();
+
+    await user.click(screen.getByRole('button', { name: 'Save as template' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Save as template' });
+    expect(within(dialog).getByRole('textbox', { name: 'Template name' })).toHaveValue('Base block');
+  });
+
+  it('offers neither on a running plan', async () => {
+    await open(lockedPlan());
+
+    expect(screen.queryByRole('button', { name: 'Duplicate for Eva' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save as template' })).not.toBeInTheDocument();
   });
 });

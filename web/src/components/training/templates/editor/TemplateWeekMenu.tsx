@@ -154,7 +154,7 @@ export default function TemplateWeekMenu({
           )}
           {copyTargets && (
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger disabled={copyTargets.length === 0 || sessionCount === 0}>
+              <DropdownMenuSubTrigger className="gap-2 [&>svg]:size-4 [&>svg]:shrink-0" disabled={copyTargets.length === 0 || sessionCount === 0}>
                 <CopyPlus aria-hidden="true" />
                 {t('clientTrainingEditor.copyWeek')}
               </DropdownMenuSubTrigger>

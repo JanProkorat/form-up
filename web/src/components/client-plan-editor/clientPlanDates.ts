@@ -47,9 +47,14 @@ function weekFirstDay(startDate: string, weekNumber: number): string {
 }
 
 /** A week's Monday to Sunday, as "2 – 8 Nov" in the locale's own order. */
-export function formatWeekRange(startDate: string, weekNumber: number, locale: string): string {
+export function formatWeekRange(startDate: string, weekNumber: number, locale: string, { omitYears = false } = {}): string {
   const first = Date.parse(`${weekFirstDay(startDate.slice(0, 10), weekNumber)}T00:00:00Z`);
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatRange(first, first + 6 * DAY_MS);
+  const last = first + 6 * DAY_MS;
+  const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  // A range across New Year gets both years from the formatter; narrow columns can't take them.
+  return omitYears && new Date(first).getUTCFullYear() !== new Date(last).getUTCFullYear()
+    ? `${format.format(first)} – ${format.format(last)}`
+    : format.formatRange(first, last);
 }
 
 /**

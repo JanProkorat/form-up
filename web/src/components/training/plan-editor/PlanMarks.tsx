@@ -10,12 +10,25 @@ const STATUS = {
   missed: { icon: X, className: 'bg-error-soft text-error' },
 } as const;
 
-export function StatusChip({ status, label, className }: { status: SessionStatus; label: string; className?: string }) {
+interface StatusChipProps {
+  status: SessionStatus;
+  label: string;
+  /** In a session tile: a narrow one drops the icon and lets the label wrap, so it is never cut off. */
+  compact?: boolean;
+}
+
+export function StatusChip({ status, label, compact = false }: StatusChipProps) {
   const { icon: Icon, className: tone } = STATUS[status];
   return (
-    <span className={cn('inline-flex w-fit max-w-full items-center gap-1 rounded-full px-1.5 text-meta font-semibold whitespace-nowrap', tone, className)}>
-      <Icon className="size-3 shrink-0" aria-hidden="true" />
-      <span className="truncate">{label}</span>
+    <span
+      className={cn(
+        'inline-flex w-fit max-w-full items-center gap-1 rounded-full px-1.5 text-meta font-semibold',
+        compact ? 'mt-1 rounded-md px-1 @min-[7rem]:rounded-full @min-[7rem]:px-1.5' : 'whitespace-nowrap',
+        tone,
+      )}
+    >
+      <Icon className={cn('size-3 shrink-0', compact && 'hidden @min-[7rem]:block')} aria-hidden="true" />
+      <span className={compact ? 'min-w-0 break-words' : 'truncate'}>{label}</span>
     </span>
   );
 }
@@ -36,8 +49,22 @@ export function DarkPill({ children }: { children: string }) {
   return <span className="w-fit rounded-full bg-ink px-2 text-meta font-semibold text-primary-foreground">{children}</span>;
 }
 
+/** The legend's square per status, in the tile's own tint. */
+const SWATCH = {
+  done: 'border-success/25 bg-success-soft',
+  partly: 'border-caution-ink/30 bg-caution-soft',
+  missed: 'border-line bg-muted',
+} as const;
+
+interface LegendProps {
+  published: number;
+  /** Left out when undefined. */
+  draft: number | undefined;
+  sessions: boolean;
+}
+
 /** What the marks above the grid mean; the session marks show once something is locked. */
-export function PlanLegend({ published, draft, sessions }: { published: number; draft: number; sessions: boolean }) {
+export function PlanLegend({ published, draft, sessions }: LegendProps) {
   const { t } = useTranslation();
   return (
     <div data-testid="plan-legend" className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-meta text-muted-foreground">
@@ -45,14 +72,19 @@ export function PlanLegend({ published, draft, sessions }: { published: number; 
         <span aria-hidden="true" className="size-2 rounded-full bg-success" />
         {t('clientTrainingEditor.legend.published', { count: published })}
       </span>
-      <span className="flex items-center gap-1.5">
-        <span aria-hidden="true" className="size-2 rounded-full border-2 border-training" />
-        {t('clientTrainingEditor.legend.draft', { count: draft })}
-      </span>
+      {draft !== undefined && (
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-2 rounded-full border-2 border-training" />
+          {t('clientTrainingEditor.legend.draft', { count: draft })}
+        </span>
+      )}
       {sessions && (
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1 border-l border-line pl-4">
           {(['done', 'partly', 'missed'] as const).map((status) => (
-            <StatusChip key={status} status={status} label={t(`clientTrainingEditor.status.${status}`)} />
+            <span key={status} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className={cn('size-2.5 rounded-sm border', SWATCH[status])} />
+              {t(`clientTrainingEditor.status.${status}`)}
+            </span>
           ))}
           <span className="flex items-center gap-1">
             <Lock className="size-3" aria-hidden="true" />

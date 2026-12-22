@@ -108,7 +108,8 @@ export default function TemplateEditorHeader({
           </span>
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-3">
+      {/* The client editor has two more buttons, so there the controls wrap instead of running off a narrow column. */}
+      <div className={cn('flex items-center gap-3', secondarySave ? 'max-w-full min-w-0 flex-wrap justify-end' : 'shrink-0')}>
         <div role="group" aria-label={t('trainingTemplates.editor.view.label')} className="inline-flex rounded-full bg-muted p-0.5">
           {views.map((candidate) => (
             <button
