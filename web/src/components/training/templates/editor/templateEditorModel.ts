@@ -1118,6 +1118,27 @@ export function initialState<D extends WeeksDoc>(doc: D): EditorState<D> {
   return { doc, past: [], future: [], baselineSignature: docSignature(doc), coalesceKey: null };
 }
 
+type WeekDays = TrainingTemplateWeek['days'];
+
+// A save swaps in the server's copy, whose day lists are new objects; this remembers which week each one continues.
+const weekOrigins = new WeakMap<object, WeekDays>();
+
+/** What tells a week apart while it is renumbered or saved: the day list it started with. */
+export function weekIdentity(week: TrainingTemplateWeek): WeekDays {
+  return (week.days && weekOrigins.get(week.days)) ?? week.days;
+}
+
+/** `saved` is `sent` as the server returned it, so its weeks are the same ones, matched by number. */
+function carryWeekIdentity(sent: WeeksDoc, saved: WeeksDoc): void {
+  for (const week of saved.weeks) {
+    const before = sent.weeks.find((candidate) => candidate.weekNumber === week.weekNumber);
+    const origin = before && weekIdentity(before);
+    if (week.days && origin) {
+      weekOrigins.set(week.days, origin);
+    }
+  }
+}
+
 export function editorReducer<D extends WeeksDoc>(state: EditorState<D>, action: EditorAction<D>): EditorState<D> {
   switch (action.type) {
     case 'edit': {
@@ -1149,6 +1170,7 @@ export function editorReducer<D extends WeeksDoc>(state: EditorState<D>, action:
       return { ...state, doc: action.to, past: state.past.slice(0, index), future: [], coalesceKey: null };
     }
     case 'saved':
+      carryWeekIdentity(action.sent, action.baseline);
       // The server's copy is the new baseline; edits made while the save was in flight stay as unsaved changes.
       return {
         ...state,

@@ -7,6 +7,8 @@ import {
   deleteWeek,
   docFromDetail,
   duplicateWeek,
+  editorReducer,
+  initialState,
   insertWeek,
   moveDay,
   moveWeek,
@@ -62,5 +64,23 @@ describe('changesPublishedWeek', () => {
     ['any change with nothing published', [1, 2, 3], [], (d) => moveWeek(d, 1, 3)],
   ])('allows: %s', (_, numbers, published, run) => {
     expect(refused(doc(...numbers), published, run)).toBe(false);
+  });
+});
+
+describe('changesPublishedWeek after a save', () => {
+  /** An insert that was saved: the server's copy replaced the document, so every week list is a new one. */
+  function savedInsert() {
+    const inserted = editorReducer(initialState(doc(1, 2)), { type: 'edit', update: withInsert, coalesceKey: null });
+    return editorReducer(inserted, { type: 'saved', baseline: structuredClone(inserted.doc), sent: inserted.doc });
+  }
+
+  function withInsert(d: TemplateDoc): TemplateDoc {
+    const result = insertWeek(d, 0);
+    return result.ok ? result.doc : d;
+  }
+
+  it('still refuses an undo that would renumber a published week', () => {
+    const state = savedInsert();
+    expect(changesPublishedWeek(state.doc, state.past.at(-1)!, new Set([2]))).toBe(true);
   });
 });
