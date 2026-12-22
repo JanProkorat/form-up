@@ -1,7 +1,8 @@
 /** A locked session, read-only: what was planned next to what the client did. */
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Check, Circle, Flag, Lock, MessageSquare, StickyNote, X } from 'lucide-react';
-import type { SessionExecutionDto, TrainingSession, WodResult } from '@/api/generated';
+import type { SessionExecutionDto, SessionExerciseCopyDto, TrainingSession, WodResult } from '@/api/generated';
 import {
   sessionResult,
   setFigure,
@@ -10,10 +11,13 @@ import {
   type BlockResult,
   type ExerciseResult,
 } from '@/components/training/plan-editor/sessionResults';
-import { StatusChip } from '@/components/training/plan-editor/PlanMarks';
+import { StatusBadge, StatusChip } from '@/components/training/plan-editor/PlanMarks';
 import type { SessionFacts } from '@/components/training/plan-editor/trainingLocks';
-import { blockLetter } from '@/components/training/sessions/editor/sessionEditorModel';
+import RowMuscles from '@/components/training/sessions/editor/RowMuscles';
+import { blockLetter, type MuscleSet } from '@/components/training/sessions/editor/sessionEditorModel';
+import { useExerciseMuscles } from '@/components/training/sessions/editor/useSessionBodyParts';
 import { sessionMinutes } from '@/components/training/templates/editor/templateEditorModel';
+import { draftFromSession } from '@/components/training/templates/editor/templateSessionAdapter';
 import WorkoutFormatChip from '@/components/training/workouts/WorkoutFormatChip';
 import { Button } from '@/components/ui/button';
 import { useFinishClientSession } from '@/hooks/useFinishClientSession';
@@ -27,6 +31,11 @@ export interface LockedSessionProps {
 }
 
 const MOODS = [1, 2, 3, 4, 5];
+/** A client's plan keeps no exercise copies: muscles come from the library. */
+const NO_COPIES: SessionExerciseCopyDto[] = [];
+/** Widths shared by the Day view's column headings and its rows. */
+const PLANNED_COLUMN = 'w-36 shrink-0';
+const DONE_COLUMN = 'w-52 shrink-0';
 
 function useFigures() {
   const { t } = useTranslation();
@@ -115,59 +124,83 @@ export function SessionSummary({ session, facts }: Pick<LockedSessionProps, 'ses
   );
 }
 
-function ExerciseLine({ exercise, recorded, clientFirstName }: { exercise: ExerciseResult; recorded: boolean; clientFirstName: string }) {
+interface LineProps {
+  exercise: ExerciseResult;
+  muscles: MuscleSet | undefined;
+  recorded: boolean;
+  /** The Day view's layout: planned and done in their own columns. */
+  columns: boolean;
+  clientFirstName: string;
+}
+
+function ExerciseLine({ exercise, muscles, recorded, columns, clientFirstName }: LineProps) {
   const { t } = useTranslation();
   const figures = useFigures();
   const logged = figures.logged(exercise);
+  const planned = figures.planned(exercise);
   return (
-    <li aria-label={exercise.name} className="flex items-start gap-2.5 border-t border-line py-2 first:border-t-0">
+    <li aria-label={exercise.name} className="flex flex-wrap items-start gap-2.5 border-t border-line py-2 first:border-t-0">
       {recorded &&
         (exercise.done ? (
           <Check role="img" aria-label={t('clientTrainingEditor.status.done')} className="mt-0.5 size-4 shrink-0 text-success-ink" />
         ) : (
           <Circle role="img" aria-label={t('clientTrainingEditor.results.notDone')} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         ))}
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-32 flex-1 flex-col">
         <span className="font-semibold text-ink">{exercise.name}</span>
-        <span className="text-meta text-muted-foreground">
-          {t('clientTrainingEditor.results.planned')} {figures.planned(exercise)}
-        </span>
+        {!columns && (
+          <span className="text-meta text-muted-foreground">
+            {t('clientTrainingEditor.results.planned')} {planned}
+          </span>
+        )}
       </span>
+      {muscles && <RowMuscles muscles={muscles} className="max-w-1/3 justify-end" />}
+      {columns && (
+        <span className={cn(PLANNED_COLUMN, 'text-meta text-ink tabular-nums')}>
+          <span className="sr-only">{t('clientTrainingEditor.results.planned')} </span>
+          {planned}
+        </span>
+      )}
       {recorded && (
-        <span className="flex max-w-1/2 flex-col items-end gap-1">
+        <span className={cn('flex flex-col gap-1', columns ? DONE_COLUMN : 'max-w-1/3 items-end')}>
           <span className="sr-only">{t('clientTrainingEditor.results.did', { name: clientFirstName })}</span>
-          {logged.sets.length > 0 ? (
-            <span className="flex flex-wrap justify-end gap-1">
-              {logged.sets.map((set, index) => (
-                <span
-                  key={index}
-                  title={t(set.asPlanned ? 'clientTrainingEditor.results.asPlanned' : 'clientTrainingEditor.results.differs')}
-                  className={cn(
-                    'rounded-md px-1.5 text-meta font-semibold tabular-nums',
-                    set.asPlanned ? 'bg-success-soft text-success-ink' : 'bg-caution-soft text-caution-ink underline decoration-dotted',
-                  )}
-                >
-                  {set.figure}
-                  <span className="sr-only">
-                    {' '}
-                    {t(set.asPlanned ? 'clientTrainingEditor.results.asPlanned' : 'clientTrainingEditor.results.differs')}
-                  </span>
+          <span className={cn('flex flex-wrap items-center gap-1', !columns && 'justify-end')}>
+            {logged.sets.map((set, index) => (
+              <span
+                key={index}
+                title={t(set.asPlanned ? 'clientTrainingEditor.results.asPlanned' : 'clientTrainingEditor.results.differs')}
+                className={cn(
+                  'min-w-6 rounded-md px-1.5 text-center text-meta font-semibold tabular-nums',
+                  set.asPlanned ? 'bg-success-soft text-success-ink' : 'bg-caution-soft text-caution-ink underline decoration-dotted',
+                )}
+              >
+                {set.figure}
+                <span className="sr-only">
+                  {' '}
+                  {t(set.asPlanned ? 'clientTrainingEditor.results.asPlanned' : 'clientTrainingEditor.results.differs')}
                 </span>
-              ))}
-            </span>
-          ) : (
-            <span className="text-meta font-semibold text-muted-foreground">
-              {t(exercise.done ? 'clientTrainingEditor.status.done' : 'clientTrainingEditor.results.notDone')}
-            </span>
-          )}
-          {logged.weight && <span className="text-meta text-muted-foreground">{logged.weight}</span>}
+              </span>
+            ))}
+            {logged.sets.length === 0 && (
+              <span className="text-meta font-semibold text-muted-foreground">
+                {t(exercise.done ? 'clientTrainingEditor.status.done' : 'clientTrainingEditor.results.notDone')}
+              </span>
+            )}
+            {logged.weight && <span className="text-meta text-muted-foreground">{logged.weight}</span>}
+          </span>
         </span>
       )}
     </li>
   );
 }
 
-function Block({ block, index, recorded, clientFirstName }: { block: BlockResult; index: number; recorded: boolean; clientFirstName: string }) {
+interface BlockProps extends Omit<LineProps, 'exercise' | 'muscles'> {
+  block: BlockResult;
+  index: number;
+  muscles: ReadonlyMap<string, MuscleSet>;
+}
+
+function Block({ block, index, muscles, recorded, columns, clientFirstName }: BlockProps) {
   const { t } = useTranslation();
   const score = useScore();
   const scored = block.score ? score(block.score) : undefined;
@@ -182,25 +215,47 @@ function Block({ block, index, recorded, clientFirstName }: { block: BlockResult
         <WorkoutFormatChip workout={{ format: block.format, formatConfig: block.formatConfig }} />
         {scored && <span className="text-copy font-semibold text-ink">{t('clientTrainingEditor.results.score', { score: scored })}</span>}
       </div>
+      {columns && (
+        <div aria-hidden="true" className="flex gap-2.5 border-b border-line py-1 text-label font-bold tracking-label text-muted-foreground uppercase">
+          <span className="flex-1" />
+          <span data-column="" className={PLANNED_COLUMN}>
+            {t('clientTrainingEditor.results.planned')}
+          </span>
+          {recorded && (
+            <span data-column="" className={DONE_COLUMN}>
+              {t('clientTrainingEditor.results.did', { name: clientFirstName })}
+            </span>
+          )}
+        </div>
+      )}
       <ul className="flex flex-col text-copy">
         {block.exercises.map((exercise) => (
-          <ExerciseLine key={exercise.key} exercise={exercise} recorded={recorded} clientFirstName={clientFirstName} />
+          <ExerciseLine
+            key={exercise.key}
+            exercise={exercise}
+            muscles={muscles.get(exercise.externalId)}
+            recorded={recorded}
+            columns={columns}
+            clientFirstName={clientFirstName}
+          />
         ))}
       </ul>
     </li>
   );
 }
 
-/** The blocks and both notes. Done columns show once there is something recorded, or the session was missed. */
-export function SessionResults({ session, facts, clientFirstName }: Omit<LockedSessionProps, 'planId'>) {
+/** The blocks and both notes. Done figures show once there is something recorded, or the session was missed. */
+export function SessionResults({ session, facts, clientFirstName, columns = false }: Omit<LockedSessionProps, 'planId'> & { columns?: boolean }) {
   const { t } = useTranslation();
   const { blocks } = sessionResult(session, facts.execution);
   const recorded = facts.execution !== undefined || facts.status === 'missed';
+  const draft = useMemo(() => draftFromSession(session, new Map()), [session]);
+  const muscles = useExerciseMuscles(draft, NO_COPIES);
   return (
     <div className="flex flex-col gap-3">
       <ol className="flex flex-col gap-2">
         {blocks.map((block, index) => (
-          <Block key={block.key} block={block} index={index} recorded={recorded} clientFirstName={clientFirstName} />
+          <Block key={block.key} block={block} index={index} muscles={muscles} recorded={recorded} columns={columns} clientFirstName={clientFirstName} />
         ))}
       </ol>
       {facts.execution?.notes && (
@@ -254,7 +309,8 @@ export function LockedSessionPopup({ dateLabel, dayName, onClose, onOpenDay, ...
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <StatusBadge status={props.facts.status} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="font-display text-panel-title font-semibold text-ink">
             {props.session.name} · {dateLabel}
           </h2>
@@ -278,14 +334,10 @@ export function LockedSessionPopup({ dateLabel, dayName, onClose, onOpenDay, ...
         {props.facts.execution && <p className="min-w-0 flex-1 text-meta text-muted-foreground">{t('clientTrainingEditor.results.kept')}</p>}
         <div className="ml-auto flex items-center gap-2">
           <FinishButton {...props} />
-          <button
-            type="button"
-            onClick={onOpenDay}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-copy font-semibold text-ink outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={onOpenDay}>
             {t('trainingTemplates.editor.popover.openDay', { day: dayName })}
             <ArrowRight className="size-4" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -306,7 +358,7 @@ export function LockedSessionPanel(props: LockedSessionProps) {
           <FinishButton {...props} />
         </div>
       </header>
-      <SessionResults session={props.session} facts={props.facts} clientFirstName={props.clientFirstName} />
+      <SessionResults session={props.session} facts={props.facts} clientFirstName={props.clientFirstName} columns />
     </section>
   );
 }

@@ -96,6 +96,23 @@ export function useClientPlanLocks(plan: GetTrainingPlanResponse, published: Rea
           <LockedSessionPanel planId={planId} session={where.session} facts={facts} clientFirstName={clientFirstName} />
         ) : undefined;
       },
+      dayResults: (weekNumber, dayOfWeek) => {
+        const week = doc.weeks.find((candidate) => candidate.weekNumber === weekNumber);
+        const sessions = (week && dayOf(week, dayOfWeek)?.sessions) || [];
+        const executions = sessions.map((session) => model.session(session.sessionId ?? '').execution);
+        if (executions.every((execution) => execution === undefined)) {
+          return undefined;
+        }
+        const results = sessions.map((session, index) => sessionResult(session, executions[index]));
+        const minutes = executions.flatMap((execution) => (execution?.durationMinutes != null ? [execution.durationMinutes] : []));
+        return {
+          minutes: minutes.length > 0 ? minutes.reduce((total, value) => total + value, 0) : undefined,
+          exercises: t('clientTrainingEditor.results.exercisesDone', {
+            done: results.reduce((total, result) => total + result.done, 0),
+            count: results.reduce((total, result) => total + result.total, 0),
+          }),
+        };
+      },
       dayBanner: (weekNumber, dayOfWeek) =>
         model.isPast(weekNumber, dayOfWeek) && (
           <p role="note" className="flex items-center gap-2 rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">

@@ -92,6 +92,7 @@ export default function TemplateDayView<D extends WeeksDoc>({ state, readOnly, r
       {decor?.dayBanner(weekNumber, dayOfWeek)}
       <TemplateDayTotalCard
         minutes={minutes}
+        done={decor?.dayResults(weekNumber, dayOfWeek)}
         sessions={sessions.length}
         blocks={dayDraft.blocks.length}
         exercises={exercises}

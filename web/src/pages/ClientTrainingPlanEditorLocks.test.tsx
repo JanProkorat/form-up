@@ -87,6 +87,60 @@ describe('ClientTrainingPlanEditorPage, locks and results', () => {
     expect(within(view).getByRole('tab', { name: /Mon.*Done/ })).toBeInTheDocument();
   });
 
+  it('gives each exercise its muscles, and the popup a status mark and an outlined day button', async () => {
+    serveTrainingEditorApi({ plan: lockedPlan() });
+    server.use(http.get(apiUrl('/exercises/e-Press'), () => HttpResponse.json({ mainMuscles: ['Chest'], alsoWorkedMuscles: ['Triceps'] })));
+    const { user } = renderTrainingEditor();
+    await loaded();
+
+    const popover = await openSession(user, 'Lower');
+
+    const press = within(popover).getByRole('listitem', { name: 'Press' });
+    expect(await within(press).findByText('Chest')).toBeInTheDocument();
+    expect(within(press).getByText('Triceps')).toBeInTheDocument();
+    expect(within(popover).getByTestId('popup-status')).toHaveAttribute('data-status', 'partly');
+    expect(within(popover).getByRole('button', { name: /Open Tuesday/ })).toHaveAttribute('data-variant', 'outline');
+  });
+
+  it('lays a past day out as planned and done columns and totals what was done', async () => {
+    serveTrainingEditorApi({ plan: lockedPlan() });
+    server.use(http.get(apiUrl('/exercises/e-Press'), () => HttpResponse.json({ mainMuscles: ['Chest'] })));
+    const { user } = renderTrainingEditor();
+    await loaded();
+    await user.click(within(await openSession(user, 'Lower')).getByRole('button', { name: /Open Tuesday/ }));
+
+    const panel = within(screen.getByTestId('template-day-view')).getByRole('region', { name: 'Lower' });
+
+    expect(within(panel).getAllByText('Planned', { selector: '[data-column]' }).length).toBeGreaterThan(0);
+    expect(within(panel).getAllByText('Eva did', { selector: '[data-column]' }).length).toBeGreaterThan(0);
+    const press = within(panel).getByRole('listitem', { name: 'Press' });
+    expect(press).toHaveTextContent('1 × 6–8 · 40 kg');
+    expect(press).toHaveTextContent('7 as planned');
+    expect(await within(press).findByText('Chest')).toBeInTheDocument();
+    const total = screen.getByTestId('day-total');
+    expect(total).toHaveTextContent(/31 of \d+ min/);
+    expect(total).toHaveTextContent('2 of 3 exercises done');
+  });
+
+  it('keeps the planned total on a day with nothing recorded', async () => {
+    serveTrainingEditorApi({ plan: lockedPlan() });
+    const { user } = renderTrainingEditor();
+    await loaded();
+    await user.click(within(await openSession(user, 'Full body')).getByRole('button', { name: /Open Thursday/ }));
+
+    expect(screen.getByTestId('day-total')).not.toHaveTextContent(/exercises done| of \d+ min/);
+  });
+
+  it('offers no finish button on a fully done session', async () => {
+    serveTrainingEditorApi({ plan: lockedPlan() });
+    const { user } = renderTrainingEditor();
+    await loaded();
+
+    const popover = await openSession(user, 'Upper');
+
+    expect(within(popover).queryByRole('button', { name: 'Mark as finished' })).not.toBeInTheDocument();
+  });
+
   it('marks a partly done session finished and reloads the plan', async () => {
     let plan: GetTrainingPlanResponse = lockedPlan();
     let finished = 0;

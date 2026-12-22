@@ -63,3 +63,13 @@ export function PlanLegend({ published, draft, sessions }: { published: number; 
     </div>
   );
 }
+
+/** The round mark beside a locked session's title: its status, or a lock when there is none. */
+export function StatusBadge({ status }: { status: SessionStatus | undefined }) {
+  const { icon: Icon, className } = status ? STATUS[status] : { icon: Lock, className: 'bg-muted text-muted-foreground' };
+  return (
+    <span aria-hidden="true" data-testid="popup-status" data-status={status ?? 'locked'} className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', className)}>
+      <Icon className="size-4.5" />
+    </span>
+  );
+}

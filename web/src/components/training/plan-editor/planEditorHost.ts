@@ -60,6 +60,13 @@ export interface PlanLocks {
 
 export type DayMark = 'done' | 'partly' | 'missed';
 
+export interface DayResults {
+  /** Minutes the client logged, when any were. */
+  minutes: number | undefined;
+  /** "7 of 8 exercises done". */
+  exercises: string;
+}
+
 /** What a host shows on top of the plan: lock icons, statuses and its own view of a locked session. */
 export interface PlanDecorations {
   session: (sessionId: string) => { locked: boolean; status?: DayMark; label?: string };
@@ -72,6 +79,8 @@ export interface PlanDecorations {
   popup: (sessionId: string, close: () => void, openDay: () => void) => ReactNode | undefined;
   /** Replaces the Day view panel of a locked session. */
   panel: (sessionId: string) => ReactNode | undefined;
+  /** What was done on a day with recorded results, for its total card. */
+  dayResults: (weekNumber: number, dayOfWeek: number) => DayResults | undefined;
   /** Why the shown day is read-only. */
   dayBanner: (weekNumber: number, dayOfWeek: number) => ReactNode;
 }
