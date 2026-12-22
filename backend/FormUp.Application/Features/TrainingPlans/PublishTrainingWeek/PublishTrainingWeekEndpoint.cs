@@ -297,6 +297,7 @@ public class PublishTrainingWeekEndpoint(
         // Response ClientId must stay the client-facing ClientProfile.PublicId (pre-#840
         // contract) — reuse the profile already resolved above instead of a second lookup.
         var clientPublicId = clientProfile?.PublicId ?? plan.ClientId;
-        await Send.OkAsync(GetTrainingPlanResponse.FromDocument(plan, clientPublicId), ct);
+        var bodyParts = await ExerciseBodyPartsLoader.LoadAsync(mongo, plan.Weeks.SelectMany(w => w.Days), ct);
+        await Send.OkAsync(GetTrainingPlanResponse.FromDocument(plan, clientPublicId, bodyParts), ct);
     }
 }

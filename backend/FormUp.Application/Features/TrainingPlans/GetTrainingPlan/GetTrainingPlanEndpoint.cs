@@ -4,6 +4,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Extensions;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using MongoDB.Driver;
@@ -76,7 +77,8 @@ public class GetTrainingPlanEndpoint(
         // ClientId must stay the client-facing ClientProfile.PublicId (pre-#840 contract) since
         // web/mobile feed it into /trainer/clients/{clientId}/... routes.
         var clientPublicId = await db.ResolveClientPublicIdAsync(plan.ClientId, ct);
-        var response = GetTrainingPlanResponse.FromDocument(plan, clientPublicId);
+        var bodyParts = await ExerciseBodyPartsLoader.LoadAsync(mongo, plan.Weeks.SelectMany(w => w.Days), ct);
+        var response = GetTrainingPlanResponse.FromDocument(plan, clientPublicId, bodyParts);
 
         // ── 1. SessionExecution fold-in (#841 unified the former TrainingCompletion +
         // WorkoutLog fold-ins into a single query) ───────────────────────────────────

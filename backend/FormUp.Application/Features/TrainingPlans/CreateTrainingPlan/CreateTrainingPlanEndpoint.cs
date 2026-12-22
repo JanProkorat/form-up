@@ -162,6 +162,8 @@ public class CreateTrainingPlanEndpoint(
             QuestionnaireResponseId = req.QuestionnaireResponseId,
             Goal = req.Goal,
             TargetWeightKg = req.TargetWeightKg,
+            Difficulty = req.Difficulty,
+            TrainingDays = req.TrainingDays?.Order().ToList() ?? [],
             Weeks = Enumerable.Range(1, req.WeekCount).Select(w => new TrainingWeek
             {
                 WeekNumber = w,
