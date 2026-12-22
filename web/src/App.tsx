@@ -189,7 +189,7 @@ const router = createBrowserRouter(
             <Route path="/workouts/:templateId" element={<WorkoutEditorPage />} />
             <Route path="/sessions/:templateId" element={<SessionEditorPage />} />
             <Route path="/clients/:clientId/training/:planId" element={<ClientTrainingPlanEditorPage />} />
-                <Route path="/training-templates/:templateId" element={<TrainingTemplateEditorPage />} />
+            <Route path="/training-templates/:templateId" element={<TrainingTemplateEditorPage />} />
           </Route>
           <Route element={<RoleGuard allowedRoles={['Nutritionist']} />}>
             <Route path="/plan-templates/:templateId" element={<PlanTemplateEditorPage />} />
