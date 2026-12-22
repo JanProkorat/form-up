@@ -1,745 +1,292 @@
+using System.Net;
+using System.Net.Http.Json;
 using System.Security.Claims;
+using System.Text.Json;
 using FastEndpoints;
 using FluentAssertions;
-using FormUp.Application.Domain.Common;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Features.TrainingPlans.FinishSession;
 using FormUp.Application.Infrastructure.Data;
-using FormUp.Application.Infrastructure.Data.MongoDb;
-using FormUp.Application.Infrastructure.Services;
 using FormUp.Tests.Builders;
-using Microsoft.Extensions.Logging;
-using MongoDB.Driver;
+using FormUp.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
-using NSubstitute.ExceptionExtensions;
 
 namespace FormUp.Tests.Endpoints.TrainingPlans;
 
 /// <summary>
-/// Tests for <see cref="FinishSessionEndpoint"/>.
-/// #841: the endpoint now reads/writes exclusively <see cref="IMongoContext.SessionExecutions"/> —
-/// fixtures here build <see cref="SessionExecution"/> documents instead of the retired
-/// <c>WorkoutLog</c>.
+/// The coach finish keeps only what the client did, on the day the client did it.
 /// </summary>
-public class FinishSessionEndpointTests
+[Collection(TestCollection.Name)]
+public class FinishSessionEndpointTests(FitnessApiFactory factory)
 {
-    private readonly Guid _trainerId = Guid.NewGuid();
+    private static readonly DateTime Day = DateTime.UtcNow.Date.AddDays(-4);
 
-    // ── helpers ──────────────────────────────────────────────────────────────────
-
-    /// <summary>
-    /// FinishSessionEndpoint takes IApplicationDbContext since #935, to resolve the CLIENT's
-    /// (not the trainer's) persisted time zone for the SessionExecution.Date calendar-day key.
-    /// No ApplicationUser row is seeded, so resolution falls back to UTC — identical to this
-    /// suite's pre-#935 behaviour (every fixture already anchors dates in UTC).
-    /// </summary>
-    private static IApplicationDbContext CreateMockDb() => new MockDbBuilder().Build();
-
-    private IWorkoutCompletionService StubCompletionService()
+    [Fact]
+    public async Task Finish_TicksOnly_AddsNoSetsAndLeavesUndoneExercisesUndone()
     {
-        var svc = Substitute.For<IWorkoutCompletionService>();
-        svc.CompleteAsync(Arg.Any<SessionExecution>(), Arg.Any<DateTime>(), Arg.Any<TimeZoneInfo>(), Arg.Any<CancellationToken>())
-            .Returns(new List<string>());
-        return svc;
+        var world = await FinishSessionFixture.CreateAsync(factory);
+        await world.SeedAsync(Day, created: Day.AddHours(9), ticked: [world.Bench.ExerciseId]);
+
+        var response = await world.FinishAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = (await world.LoadExecutionsAsync()).Should().ContainSingle().Subject;
+        stored.Status.Should().Be(SessionExecutionStatus.Completed);
+        stored.Date.Should().Be(Day);
+        stored.Performance!.Workouts.Should().BeEmpty();
+        stored.Performance.StartedAt.Should().Be(Day.AddHours(9));
+        stored.Performance.CompletedAt.Should().Be(Day.AddHours(9));
+        stored.CompletedExerciseInstanceIds.Should().Equal(world.Bench.ExerciseId);
+        stored.CompletedWorkoutIds.Should().BeNull();
     }
 
-    private static TrainingPlan CreatePlanWithSession(
-        Guid trainerId,
-        Guid sessionId,
-        Guid? clientId = null,
-        DateTime? startDate = null)
+    [Fact]
+    public async Task Finish_DraftLog_KeepsOnlyLoggedSetsAndGivesNoRecordForUnloggedOnes()
     {
-        var sectionId = Guid.NewGuid();
-        return new TrainingPlan
+        var world = await FinishSessionFixture.CreateAsync(factory);
+        // A heavy set in history that was never completed must not hide the new record.
+        await world.SeedAsync(
+            Day.AddDays(-7),
+            sessionId: Guid.NewGuid(),
+            status: SessionExecutionStatus.Completed,
+            performance: Log(
+                world,
+                FinishSessionFixture.Logged(world.Bench, 40, Day.AddDays(-7)),
+                FinishSessionFixture.Logged(world.Bench, 200, [null])));
+        var draft = Log(world, FinishSessionFixture.Logged(world.Bench, 45, Day.AddHours(11), null));
+        draft.Mood = 4;
+        draft.Notes = "Shoulder felt tight";
+        await world.SeedAsync(Day, performance: draft);
+
+        var response = await world.FinishAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = (await world.LoadExecutionsAsync()).Single();
+        var sets = stored.Performance!.Workouts.Should().ContainSingle().Subject
+            .Exercises.Should().ContainSingle().Subject.Sets;
+        sets.Select(s => s.CompletedAt).Should().Equal(Day.AddHours(11), null);
+        sets.Select(s => s.IsPR).Should().Equal(true, false);
+        stored.Performance.CompletedAt.Should().Be(Day.AddHours(11));
+        stored.Performance.Mood.Should().Be(4);
+        stored.Performance.Notes.Should().Be("Shoulder felt tight");
+        stored.CompletedExerciseInstanceIds.Should().BeEmpty();
+        (await CountRecordNotificationsAsync(world)).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Finish_SessionDoneDaysAgoInNonUtcZone_KeepsTheClientsDay()
+    {
+        var world = await FinishSessionFixture.CreateAsync(factory, clientTimeZone: "Pacific/Auckland");
+        // The morning of Day in Auckland is still the previous day in UTC.
+        var setAt = Day.AddHours(-4);
+        await world.SeedAsync(
+            Day, created: setAt, performance: Log(world, FinishSessionFixture.Logged(world.Bench, 45, setAt)));
+
+        var response = await world.FinishAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = (await world.LoadExecutionsAsync()).Should().ContainSingle().Subject;
+        stored.Date.Should().Be(Day);
+        stored.Performance!.CompletedAt.Should().Be(setAt);
+    }
+
+    [Fact]
+    public async Task Finish_WorkoutCrossingLocalMidnight_UsesTheLastSetOfTheRecordsDay()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague");
+        DateTime Local(double hours) => TimeZoneInfo.ConvertTimeToUtc(
+            DateTime.SpecifyKind(Day.AddHours(hours), DateTimeKind.Unspecified), zone);
+        var world = await FinishSessionFixture.CreateAsync(factory, clientTimeZone: "Europe/Prague");
+        await world.SeedAsync(
+            Day, performance: Log(world, FinishSessionFixture.Logged(world.Bench, 45, Local(23.75), Local(24.25))));
+
+        var response = await world.FinishAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stored = (await world.LoadExecutionsAsync()).Single();
+        stored.Date.Should().Be(Day);
+        stored.Performance!.CompletedAt.Should().Be(Local(23.75));
+    }
+
+    [Fact]
+    public async Task Finish_OldClientSendingCompletedAt_IgnoresItAndReturns200()
+    {
+        var world = await FinishSessionFixture.CreateAsync(factory);
+        await world.SeedAsync(Day, created: Day.AddHours(9), ticked: [world.Bench.ExerciseId]);
+
+        var response = await world.FinishAsync(new { completedAt = DateTime.UtcNow.AddDays(3) });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await world.LoadExecutionsAsync()).Single().Performance!.CompletedAt.Should().Be(Day.AddHours(9));
+    }
+
+    [Theory]
+    [InlineData("all-ticked", ErrorCodes.SessionAlreadyCompleted)]
+    [InlineData("no-record", ErrorCodes.SessionNotStarted)]
+    [InlineData("opened-only", ErrorCodes.SessionNotStarted)]
+    [InlineData("live-lock", ErrorCodes.SessionLocked)]
+    public async Task Finish_SessionNotFinishable_Returns409(string state, string expectedCode)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var world = await FinishSessionFixture.CreateAsync(factory);
+
+        if (state == "all-ticked")
         {
-            ExternalId = Guid.NewGuid(),
-            ClientId = clientId ?? Guid.NewGuid(),
-            TrainerId = trainerId,
-            Name = "Test Plan",
-            Status = TrainingPlanStatus.Active,
-            StartDate = startDate ?? DateTime.UtcNow.Date.AddDays(-30),
-            Weeks =
-            [
-                new TrainingWeek
+            await world.SeedAsync(Day, ticked: world.Session.AllExercises.Select(e => e.ExerciseId));
+        }
+        else if (state == "opened-only")
+        {
+            await world.SeedAsync(Day, performance: Log(world, FinishSessionFixture.Logged(world.Bench, 45, [null])));
+        }
+        else if (state == "live-lock")
+        {
+            await world.SeedAsync(Day, ticked: [world.Bench.ExerciseId]);
+            using var scope = factory.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<ISessionLockService>().AcquireAsync(
+                world.Session.SessionId, world.Plan.ExternalId, world.Client.UserId, world.Trainer.UserId,
+                LockHolder.Client, LockType.Live, TimeSpan.FromHours(1), ct);
+        }
+
+        var response = await world.FinishAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+        problem.GetProperty("errorCode").GetString().Should().Be(expectedCode);
+        (await world.LoadExecutionsAsync()).Should().OnlyContain(e => e.Status == SessionExecutionStatus.Partial);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FinishAndRead_CallerWithoutAccess_Returns404(bool otherCoach)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var world = await FinishSessionFixture.CreateAsync(factory, canViewTrainingPlans: otherCoach);
+        await world.SeedAsync(Day, ticked: [world.Bench.ExerciseId]);
+        var caller = world.Trainer;
+
+        if (otherCoach)
+        {
+            caller = await TestActors.Trainer(factory).CreateAsync(ct);
+            await TestActors.Link(factory, caller, world.Client).CreateAsync(ct);
+        }
+
+        var finish = await caller.Http.PostAsJsonAsync(world.FinishRoute, new { }, ct);
+        var read = await caller.Http.GetAsync($"/training/plans/{world.Plan.ExternalId}", ct);
+
+        finish.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        read.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Finish_SessionNotInPlan_Returns404()
+    {
+        var world = await FinishSessionFixture.CreateAsync(factory);
+
+        var response = await world.Trainer.Http.PostAsJsonAsync(
+            $"/trainer/training/plans/{world.Plan.ExternalId}/sessions/{Guid.NewGuid()}/finish",
+            new { },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Complete_ClientSavedASetAfterTheRead_WritesNothingAndSendsNoRecordNotice()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var world = await FinishSessionFixture.CreateAsync(factory);
+        await world.SeedAsync(
+            Day, performance: Log(world, FinishSessionFixture.Logged(world.Bench, 45, Day.AddHours(10))));
+        var stale = (await world.LoadExecutionsAsync()).Single();
+
+        var save = await world.Client.Http.PutAsJsonAsync(
+            $"/client/training/logs/{stale.ExternalId}",
+            new
+            {
+                exercises = new[]
                 {
-                    WeekNumber = 1,
-                    Status = WeekStatus.Published,
-                    Days = TrainingPlanTestHelpers.MaterializeDays((1, new TrainingSession
+                    new
                     {
-                        SessionId = sessionId,
-                        Name = "Push Day",
-                        Order = 1,
-                        Workouts =
-                        [
-                            new TrainingWorkout
-                            {
-                                WorkoutId = sectionId,
-                                Order = 0,
-                                Name = "Hlavní",
-                                Exercises =
-                                [
-                                    new SessionExercise
-                                    {
-                                        ExerciseExternalId = Guid.NewGuid(),
-                                        ExerciseName = "Bench Press",
-                                        Order = 1,
-                                        Sets =
-                                        [
-                                            new ExerciseSet { SetNumber = 1, Reps = 10, WeightKg = 100 },
-                                            new ExerciseSet { SetNumber = 2, Reps = 10, WeightKg = 100 }
-                                        ]
-                                    }
-                                ]
-                            }
-                        ]
-                    }))
+                        workoutId = world.Strength.WorkoutId,
+                        exerciseExternalId = world.Bench.ExerciseExternalId,
+                        exerciseName = world.Bench.ExerciseName,
+                        sets = new[]
+                        {
+                            new { setNumber = 1, reps = 5, weightKg = 45, completedAt = Day.AddHours(10) },
+                            new { setNumber = 2, reps = 5, weightKg = 50, completedAt = Day.AddHours(11) }
+                        }
+                    }
                 }
-            ],
-            Version = 1,
-            DateCreated = DateTime.UtcNow.AddDays(-30)
-        };
+            },
+            ct);
+        save.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var scope = factory.Services.CreateScope();
+        var written = await scope.ServiceProvider.GetRequiredService<IWorkoutCompletionService>()
+            .CompleteKeepingRecordedWorkAsync(stale, Day.AddHours(10), ct);
+
+        written.Should().BeFalse();
+        var stored = (await world.LoadExecutionsAsync()).Single();
+        stored.Status.Should().Be(SessionExecutionStatus.Partial);
+        stored.Performance!.Workouts.Single().Exercises.Single().Sets.Should().HaveCount(2);
+        (await CountRecordNotificationsAsync(world)).Should().Be(0);
     }
 
-    private static SessionExecution CreateIncompleteExecution(TrainingPlan plan, Guid sessionId, DateTime? startedAt = null)
+    [Fact]
+    public async Task HandleAsync_RecordChangedMeanwhile_Returns409()
     {
-        var started = startedAt ?? DateTime.UtcNow.AddDays(-3);
-        return new SessionExecution
+        var trainerId = Guid.NewGuid();
+        var sessionId = Guid.NewGuid();
+        var instanceId = Guid.NewGuid();
+        var plan = TrainingPlanTestHelpers.CreatePlanWithSession(
+            new TrainingSession
+            {
+                SessionId = sessionId,
+                StandaloneExercises = [new SessionExercise { ExerciseId = instanceId }, new SessionExercise()]
+            },
+            trainerId: trainerId);
+        var record = new SessionExecution
         {
-            ExternalId = Guid.NewGuid(),
             ClientId = plan.ClientId,
-            PlanId = plan.ExternalId,
             SessionId = sessionId,
-            Date = SessionExecution.ToCompletionDateUtc(started),
-            Status = SessionExecutionStatus.Partial,
-            Performance = new SessionExecutionPerformance { StartedAt = started, Workouts = [] },
-            DateCreated = started,
-            Version = 1
+            Date = Day,
+            CompletedExerciseInstanceIds = [instanceId]
         };
-    }
-
-    private static SessionExecution CreateCompletedExecution(TrainingPlan plan, Guid sessionId, DateTime? startedAt = null)
-    {
-        var started = startedAt ?? DateTime.UtcNow.AddDays(-1);
-        var completedAt = started.AddHours(1);
-        return new SessionExecution
-        {
-            ExternalId = Guid.NewGuid(),
-            ClientId = plan.ClientId,
-            PlanId = plan.ExternalId,
-            SessionId = sessionId,
-            Date = SessionExecution.ToCompletionDateUtc(completedAt),
-            Status = SessionExecutionStatus.Completed,
-            Performance = new SessionExecutionPerformance { StartedAt = started, CompletedAt = completedAt, Workouts = [] },
-            DateCreated = started,
-            Version = 1
-        };
-    }
-
-    private static (IMongoContext Mongo, IMongoCollection<SessionExecution> ExecutionCollection) CreateMockMongoWithInsert(
-        TrainingPlan plan,
-        IReadOnlyList<SessionExecution> existingExecutions)
-    {
-        var mongo = Substitute.For<IMongoContext>();
-
-        // Plans collection
-        var planCollection = TrainingPlanTestHelpers.CreateMockCollection([plan]);
-        mongo.TrainingPlans.Returns(planCollection);
-
-        // SessionExecutions collection with FindAsync + InsertOneAsync + ReplaceOneAsync
-        var executionCollection = TrainingPlanTestHelpers.CreateMockSessionExecutionCollection(existingExecutions.ToList());
-        mongo.SessionExecutions.Returns(executionCollection);
-
-        return (mongo, executionCollection);
-    }
-
-    // ── happy path: session has an incomplete execution (skipped) ────────────────
-
-    [Fact]
-    public async Task HandleAsync_SkippedSession_CompletesExistingLog_Returns200()
-    {
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-        var incompleteExecution = CreateIncompleteExecution(plan, sessionId);
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, [incompleteExecution]);
-        var completionService = StubCompletionService();
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
+        var endpoint = Factory.Create<FinishSessionEndpoint>(
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, completionService,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
+                new ClaimsIdentity(EndpointTestHelpers.FakeUserClaims(trainerId, AppRoles.Trainer))),
+            TrainingPlanTestHelpers.CreateMockMongoWithExecutions([plan], [record]),
+            Substitute.For<IWorkoutCompletionService>(),
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(),
+            new MockDbBuilder().Build(),
+            TrainingPlanTestHelpers.CreateNoOpLockService());
 
-        await ep.HandleAsync(
+        await endpoint.HandleAsync(
             new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
             TestContext.Current.CancellationToken);
 
-        ep.HttpContext.Response.StatusCode.Should().Be(200);
-
-        // The existing incomplete execution must be passed to the service — no InsertOneAsync.
-        await completionService.Received(1).CompleteAsync(
-            Arg.Is<SessionExecution>(l => l.ExternalId == incompleteExecution.ExternalId),
-            Arg.Any<DateTime>(),
-            Arg.Any<TimeZoneInfo>(),
-            Arg.Any<CancellationToken>());
+        endpoint.HttpContext.Response.StatusCode.Should().Be(409);
     }
 
-    // ── happy path: no prior execution (untouched) — materializes from template ──
-
-    [Fact]
-    public async Task HandleAsync_UntouchedSession_MaterializesLogFromTemplate_Returns200()
+    private static SessionExecutionPerformance Log(FinishSessionFixture world, params WorkoutExercise[] exercises) => new()
     {
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
+        StartedAt = DateTime.UnixEpoch,
+        Workouts = [new LoggedWorkout { WorkoutId = world.Strength.WorkoutId, Exercises = exercises.ToList() }]
+    };
 
-        var (mongo, executionCollection) = CreateMockMongoWithInsert(plan, []);
-        var completionService = StubCompletionService();
+    private async Task<int> CountRecordNotificationsAsync(FinishSessionFixture world)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, completionService,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
+        return await db.Notifications.CountAsync(
+            n => n.RecipientUserId == world.Trainer.UserId && n.Type == NotificationType.PersonalRecord,
             TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(200);
-
-        // A new execution must be inserted, keyed on plan.ClientId directly — TrainingPlan.ClientId
-        // is ApplicationUser.Id since #840, the same convention SessionExecution.ClientId has
-        // always used, so no ClientProfile translation happens anymore.
-        await executionCollection.Received(1).InsertOneAsync(
-            Arg.Is<SessionExecution>(l =>
-                l.PlanId == plan.ExternalId &&
-                l.SessionId == sessionId &&
-                l.ClientId == plan.ClientId &&
-                l.Status == SessionExecutionStatus.Partial &&
-                l.Performance!.Workouts.Count > 0),
-            Arg.Any<InsertOneOptions>(),
-            Arg.Any<CancellationToken>());
-
-        // Workout structure must be preserved (not flat list).
-        await completionService.Received(1).CompleteAsync(
-            Arg.Is<SessionExecution>(l =>
-                l.PlanId == plan.ExternalId &&
-                l.SessionId == sessionId &&
-                l.Performance!.Workouts.Count > 0 &&
-                l.Performance!.Workouts[0].Exercises.Count > 0),
-            Arg.Any<DateTime>(),
-            Arg.Any<TimeZoneInfo>(),
-            Arg.Any<CancellationToken>());
-    }
-
-    // ── WorkoutSet planned fields are mapped from ExerciseSet ────────────────────
-
-    [Fact]
-    public async Task HandleAsync_UntouchedSession_MapsPlannedSetsFromTemplate()
-    {
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-        var completionService = StubCompletionService();
-
-        SessionExecution? capturedLog = null;
-        completionService.CompleteAsync(
-                Arg.Do<SessionExecution>(l => capturedLog = l),
-                Arg.Any<DateTime>(),
-                Arg.Any<TimeZoneInfo>(),
-                Arg.Any<CancellationToken>())
-            .Returns(new List<string>());
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, completionService,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
-            TestContext.Current.CancellationToken);
-
-        capturedLog.Should().NotBeNull();
-        var sets = capturedLog!.Performance!.Workouts[0].Exercises[0].Sets;
-        sets.Should().HaveCount(2);
-        sets[0].SetNumber.Should().Be(1);
-        sets[0].Reps.Should().Be(10);
-        sets[0].WeightKg.Should().Be(100);
-        sets[0].CompletedAt.Should().NotBeNull();
-        sets[0].IsPR.Should().BeFalse(); // PR detection is left to the service
-    }
-
-    // ── backdated finish: SessionExecution.Date must use completedAt's day ──────
-
-    [Fact]
-    public async Task HandleAsync_BackdatedFinish_PassesBackdatedInstantToService()
-    {
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-        var backdated = DateTime.UtcNow.Date.AddDays(-7).AddHours(14); // last week
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-        var completionService = StubCompletionService();
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, completionService,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest
-            {
-                PlanId = plan.ExternalId,
-                SessionId = sessionId,
-                CompletedAt = backdated
-            },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(200);
-
-        // The service must receive exactly the backdated instant (not UtcNow).
-        await completionService.Received(1).CompleteAsync(
-            Arg.Any<SessionExecution>(),
-            Arg.Is<DateTime>(d => d == backdated),
-            Arg.Any<TimeZoneInfo>(),
-            Arg.Any<CancellationToken>());
-    }
-
-    // ── parity with client live-finish: same service, same pipeline ──────────────
-
-    [Fact]
-    public async Task HandleAsync_CallsCompletionServiceWithCorrectLog()
-    {
-        // This test proves the trainer path uses the SAME completion pipeline as the client.
-        // Both endpoints call IWorkoutCompletionService.CompleteAsync; the AC "doc parity"
-        // is structural — PR detection, completion-flag population, and notification all
-        // happen inside the same service regardless of who triggers the finish.
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-        var incompleteExecution = CreateIncompleteExecution(plan, sessionId, DateTime.UtcNow.AddDays(-2));
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, [incompleteExecution]);
-        var completionService = StubCompletionService();
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, completionService,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
-            TestContext.Current.CancellationToken);
-
-        // The service is called once — meaning the same pipeline runs.
-        await completionService.Received(1).CompleteAsync(
-            Arg.Any<SessionExecution>(), Arg.Any<DateTime>(), Arg.Any<TimeZoneInfo>(), Arg.Any<CancellationToken>());
-    }
-
-    // ── ownership guard: trainer doesn't own the plan ────────────────────────────
-
-    [Fact]
-    public async Task HandleAsync_PlanOwnedByOtherTrainer_Returns404()
-    {
-        var sessionId = Guid.NewGuid();
-        var otherTrainerId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(otherTrainerId, sessionId);
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubCompletionService(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(404);
-    }
-
-    /// <summary>
-    /// Deny-path test for the link-authorization guard itself (not authorship). The plan is
-    /// owned by the calling trainer, but the trainer's link to the plan's client no longer grants
-    /// training access — this must still 404, distinct from
-    /// <see cref="HandleAsync_PlanOwnedByOtherTrainer_Returns404"/> which denies on authorship.
-    /// </summary>
-    [Fact]
-    public async Task HandleAsync_NotLinkedToClient_Returns404()
-    {
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubCompletionService(),
-            TrainingPlanTestHelpers.CreateDenyingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(404);
-    }
-
-    /// <summary>
-    /// Flag-inversion deny test: the link is active and exists, but grants only the nutrition
-    /// domain. A "no link" deny test cannot detect a guard that checks the wrong flag, since
-    /// both flags are absent either way — this pins the guard to
-    /// <c>CanViewTrainingPlans</c> specifically.
-    /// </summary>
-    [Fact]
-    public async Task HandleAsync_LinkGrantsOnlyNutrition_Returns404()
-    {
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubCompletionService(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(
-                canViewNutritionPlans: true, canViewTrainingPlans: false), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(404);
-    }
-
-    [Fact]
-    public async Task HandleAsync_PlanNotFound_Returns404()
-    {
-        var mongo = Substitute.For<IMongoContext>();
-        var emptyPlanCollection = TrainingPlanTestHelpers.CreateMockCollection([]);
-        mongo.TrainingPlans.Returns(emptyPlanCollection);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubCompletionService(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = Guid.NewGuid(), SessionId = Guid.NewGuid() },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(404);
-    }
-
-    [Fact]
-    public async Task HandleAsync_SessionNotFoundInPlan_Returns404()
-    {
-        var plan = CreatePlanWithSession(_trainerId, Guid.NewGuid());
-        var wrongSessionId = Guid.NewGuid(); // not in the plan
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubCompletionService(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = wrongSessionId },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(404);
-    }
-
-    // ── already-completed reject ─────────────────────────────────────────────────
-
-    [Fact]
-    public async Task HandleAsync_AlreadyCompleted_Returns409()
-    {
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-        var completedExecution = CreateCompletedExecution(plan, sessionId);
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, [completedExecution]);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubCompletionService(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(409);
-    }
-
-    // ── future-date reject ───────────────────────────────────────────────────────
-
-    [Fact]
-    public async Task HandleAsync_FutureCompletedAt_Returns400()
-    {
-        // The validator rejects future dates; FastEndpoints returns 400 before HandleAsync runs.
-        // This test drives via the validator directly.
-        var futureDate = DateTime.UtcNow.AddHours(1);
-        var validator = new FinishSessionValidator();
-        var req = new FinishSessionRequest
-        {
-            PlanId = Guid.NewGuid(),
-            SessionId = Guid.NewGuid(),
-            CompletedAt = futureDate
-        };
-
-        var result = await validator.ValidateAsync(req, TestContext.Current.CancellationToken);
-
-        result.IsValid.Should().BeFalse();
-        result.Errors.Should().ContainSingle(e => e.ErrorCode == "COMPLETED_AT_IN_FUTURE");
-    }
-
-    // ── completedAt before plan start date ───────────────────────────────────────
-
-    [Fact]
-    public async Task HandleAsync_CompletedAtBeforePlanStart_Returns422()
-    {
-        var sessionId = Guid.NewGuid();
-        var planStart = DateTime.UtcNow.Date.AddDays(-7);
-        var plan = CreatePlanWithSession(_trainerId, sessionId, startDate: planStart);
-
-        var completedAtBeforeStart = planStart.AddDays(-1); // one day before plan started
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubCompletionService(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest
-            {
-                PlanId = plan.ExternalId,
-                SessionId = sessionId,
-                CompletedAt = completedAtBeforeStart
-            },
-            TestContext.Current.CancellationToken);
-
-        // ThrowErrorWithCode maps to 422 Unprocessable Entity in FastEndpoints.
-        ep.HttpContext.Response.StatusCode.Should().Be(422);
-    }
-
-    // ── MINOR-1: null StartDate floor falls back to DateCreated ──────────────────
-
-    [Fact]
-    public async Task HandleAsync_NullStartDate_CompletedAtBeforeDateCreated_Returns422()
-    {
-        // Arrange: plan has no StartDate (not yet started). completedAt is before DateCreated —
-        // the plan didn't exist yet, so the write would fabricate impossible history.
-        var sessionId = Guid.NewGuid();
-        var dateCreated = DateTime.UtcNow.AddDays(-14);
-
-        // Pass startDate: null explicitly by using the overload that leaves StartDate as its default.
-        var planWithNullStart = new TrainingPlan
-        {
-            ExternalId = Guid.NewGuid(),
-            ClientId = Guid.NewGuid(),
-            TrainerId = _trainerId,
-            Name = "Plan Without Start",
-            Status = TrainingPlanStatus.Active,
-            StartDate = null, // explicitly no start date
-            Weeks =
-            [
-                new TrainingWeek
-                {
-                    WeekNumber = 1,
-                    Status = WeekStatus.Published,
-                    Days = TrainingPlanTestHelpers.MaterializeDays((1, new TrainingSession
-                    {
-                        SessionId = sessionId,
-                        Name = "Push Day",
-                        Order = 1,
-                        Workouts = []
-                    }))
-                }
-            ],
-            Version = 1,
-            DateCreated = dateCreated
-        };
-
-        var (mongo, _) = CreateMockMongoWithInsert(planWithNullStart, []);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubCompletionService(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        // completedAt is one day before the plan was created — must be rejected
-        var tooEarly = dateCreated.AddDays(-1);
-
-        await ep.HandleAsync(
-            new FinishSessionRequest
-            {
-                PlanId = planWithNullStart.ExternalId,
-                SessionId = sessionId,
-                CompletedAt = tooEarly
-            },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(422);
-    }
-
-    // ── TOCTOU backstop: WorkoutAlreadyCompletedException → 409 ─────────────────
-
-    [Fact]
-    public async Task HandleAsync_WorkoutAlreadyCompleted_Returns409()
-    {
-        // When the in-process guard passed (no existing completed execution) but the index
-        // rejected the write (TOCTOU race — two concurrent requests), the endpoint must
-        // map WorkoutAlreadyCompletedException to 409, not 500.
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-
-        var completionService = Substitute.For<IWorkoutCompletionService>();
-        completionService
-            .CompleteAsync(Arg.Any<SessionExecution>(), Arg.Any<DateTime>(), Arg.Any<TimeZoneInfo>(), Arg.Any<CancellationToken>())
-            .Throws(new WorkoutAlreadyCompletedException());
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, completionService,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(409,
-            "WorkoutAlreadyCompletedException from the TOCTOU backstop must be surfaced as 409, not 500");
-    }
-
-    // ── MINOR-2: non-UTC completedAt is normalized before validation ──────────────
-
-    [Fact]
-    public async Task HandleAsync_UnspecifiedKindCompletedAt_NormalizedToUtc_Returns200()
-    {
-        // Arrange: completedAt arrives with DateTimeKind.Unspecified (as JSON binders produce).
-        // The endpoint must normalize via ToUniversalTime() so the completion lands on the
-        // correct calendar day. This test verifies that a value within a valid range still
-        // succeeds — the normalization must not corrupt the value.
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-
-        var (mongo, _) = CreateMockMongoWithInsert(plan, []);
-        var completionService = StubCompletionService();
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, completionService,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        // Simulate JSON-bound DateTime with Unspecified kind (equivalent to a UTC instant one week ago)
-        var rawFromJson = DateTime.SpecifyKind(DateTime.UtcNow.AddDays(-5), DateTimeKind.Unspecified);
-
-        await ep.HandleAsync(
-            new FinishSessionRequest
-            {
-                PlanId = plan.ExternalId,
-                SessionId = sessionId,
-                CompletedAt = rawFromJson
-            },
-            TestContext.Current.CancellationToken);
-
-        // Should succeed — value is valid once normalized
-        ep.HttpContext.Response.StatusCode.Should().Be(200);
-
-        // The service must receive a UTC-kind DateTime
-        await completionService.Received(1).CompleteAsync(
-            Arg.Any<SessionExecution>(),
-            Arg.Is<DateTime>(d => d.Kind == DateTimeKind.Utc),
-            Arg.Any<TimeZoneInfo>(),
-            Arg.Any<CancellationToken>());
-    }
-
-    // ── #841: completion flags land on the SAME SessionExecution document ────────
-
-    [Fact]
-    public async Task HandleAsync_UntouchedSession_WritesCompletionFlagsOnSessionExecution()
-    {
-        // Exercises the REAL WorkoutCompletionService (not the stub) to prove the end-to-end
-        // pipeline: plan.ClientId (ApplicationUser.Id since #840) flows straight onto the
-        // materialized SessionExecution.ClientId, and WorkoutCompletionService populates the
-        // completion flags directly on that SAME document — #841 retired the separate
-        // TrainingCompletion fan-out write, so there is no second collection to assert against.
-        var sessionId = Guid.NewGuid();
-        var plan = CreatePlanWithSession(_trainerId, sessionId);
-
-        var (mongo, executionCollection) = CreateMockMongoWithInsert(plan, []);
-
-        var prDetection = Substitute.For<IPrDetectionService>();
-        prDetection.DetectAndMarkPRsAsync(Arg.Any<SessionExecution>(), Arg.Any<CancellationToken>())
-            .Returns(new List<string>());
-        var notifications = Substitute.For<INotificationService>();
-        var logger = Substitute.For<ILogger<WorkoutCompletionService>>();
-
-        var completionService = new WorkoutCompletionService(
-            mongo, prDetection, notifications, EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), logger);
-
-        var ep = Factory.Create<FinishSessionEndpoint>(
-            ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(
-                    EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, completionService,
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), CreateMockDb());
-
-        await ep.HandleAsync(
-            new FinishSessionRequest { PlanId = plan.ExternalId, SessionId = sessionId },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(200);
-
-        // The real completion pipeline must have replaced the SessionExecution document with
-        // the completion flags populated (plan.ClientId is ApplicationUser.Id) and Status=Completed
-        // — no separate TrainingCompletion write happens any more.
-        await executionCollection.Received().ReplaceOneAsync(
-            Arg.Any<FilterDefinition<SessionExecution>>(),
-            Arg.Is<SessionExecution>(e =>
-                e.ClientId == plan.ClientId &&
-                e.SessionId == sessionId &&
-                e.Status == SessionExecutionStatus.Completed &&
-                e.CompletedWorkoutIds != null && e.CompletedWorkoutIds.Count > 0),
-            Arg.Any<ReplaceOptions>(),
-            Arg.Any<CancellationToken>());
     }
 }
