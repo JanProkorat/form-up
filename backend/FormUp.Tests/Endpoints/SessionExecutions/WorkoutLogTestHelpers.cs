@@ -93,6 +93,7 @@ public static class WorkoutLogTestHelpers
             .Returns(logs.Count);
 
         var replaceResult = Substitute.For<ReplaceOneResult>();
+        replaceResult.MatchedCount.Returns(1);
         replaceResult.ModifiedCount.Returns(1);
         collection.ReplaceOneAsync(
                 Arg.Any<FilterDefinition<SessionExecution>>(),

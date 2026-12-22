@@ -52,8 +52,9 @@ public class UpdateTrainingPlanEndpoint(
                             "Published weeks are edited directly. Sessions the client started or finished, and days " +
                             "before the client's local today, cannot be changed, moved or removed.";
             s.Response<GetTrainingPlanResponse>(StatusCodes.Status200OK, "Updated plan");
-            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request, or a published week was removed, or the start date is invalid (START_DATE_NOT_MONDAY, " +
-                "START_DATE_IN_PAST) or fixed because the plan has started (START_DATE_LOCKED)");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request, or the plan is completed or archived (PLAN_NOT_ACTIVE), or a published week was removed, " +
+                "or the start date is invalid (START_DATE_NOT_MONDAY, START_DATE_IN_PAST) or fixed because the plan has " +
+                "started (START_DATE_LOCKED)");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden,
                 "The subscription does not include plans (SUBSCRIPTION_REQUIRED), a removed coach role, or the client is over the " +
@@ -92,6 +93,13 @@ public class UpdateTrainingPlanEndpoint(
             (plan, authorizeCt) => AuthorizeAsync(plan, trainerId, authorizeCt),
             async (plan, mutateCt) =>
             {
+                // A closed plan is read-only; the status derived below would otherwise reopen it.
+                if (plan.Status is TrainingPlanStatus.Completed or TrainingPlanStatus.Archived)
+                {
+                    this.ThrowErrorWithCode(ErrorCodes.PlanNotActive, "A completed or archived plan cannot be changed.");
+                    return false;
+                }
+
                 // A client over the Free plan's cap keeps the published weeks they have: the plan stays editable
                 // until the last of them ends, but not in a way that pushes that end out.
                 var overCapAccess = await this.RespondIfClientOverPlanLimitAfterRunsUntilAsync(
