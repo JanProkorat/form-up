@@ -3004,7 +3004,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid request, or a published week was removed or the start date is invalid", status, _responseText, _headers, result400);
+            return throwException("Invalid request, or a published week was removed, or the start date is invalid (START_DATE_NOT_MONDAY, START_DATE_IN_PAST) or fixed because the plan has started (START_DATE_LOCKED)", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -3020,7 +3020,7 @@ export class ApiClient {
 
         } else if (status === 409) {
             const _responseText = response.data;
-            return throwException("PLAN_VERSION_CONFLICT, SESSION_LOCKED (a published session with content changes needs an Editing lock) or WORKOUT_ALREADY_COMPLETED", status, _responseText, _headers);
+            return throwException("PLAN_VERSION_CONFLICT, PLAN_OVERLAP (the new start date overlaps another plan of the client) or TRAINING_SESSIONS_LOCKED, which lists every offending entry as top-level sessions: sessionId (null for a new session or a day note), name, weekNumber, dayOfWeek and reason (Finished, Started or DayPassed)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -3145,160 +3145,6 @@ export class ApiClient {
         } else if (status === 403) {
             const _responseText = response.data;
             return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * Unlock a training session for editing
-     * @param planId Training plan identifier.
-     * @param sessionId Session identifier to unlock for editing.
-     * @return Editing lock acquired
-     */
-    unlockTrainingSessionEndpoint(planId: string, sessionId: string, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/training/plans/{planId}/sessions/{sessionId}/unlock";
-        if (planId === undefined || planId === null)
-            throw new globalThis.Error("The parameter 'planId' must be defined.");
-        url_ = url_.replace("{planId}", encodeURIComponent("" + planId));
-        if (sessionId === undefined || sessionId === null)
-            throw new globalThis.Error("The parameter 'sessionId' must be defined.");
-        url_ = url_.replace("{sessionId}", encodeURIComponent("" + sessionId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "POST",
-            url: url_,
-            headers: {
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processUnlockTrainingSessionEndpoint(_response);
-        });
-    }
-
-    protected processUnlockTrainingSessionEndpoint(response: AxiosResponse): Promise<void> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 204) {
-            const _responseText = response.data;
-            return Promise.resolve<void>(null as any);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = JSON.parse(resultData400);
-            return throwException("Invalid request", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("The client is over the Free plan\'s client limit and the plan\'s last published week has ended (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
-
-        } else if (status === 404) {
-            const _responseText = response.data;
-            return throwException("Plan or session not found, or not editable by the caller", status, _responseText, _headers);
-
-        } else if (status === 409) {
-            const _responseText = response.data;
-            return throwException("The session was already completed (SESSION_ALREADY_COMPLETED) or is locked (session_locked)", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * Relock a training session (release the Editing lock)
-     * @param planId Training plan identifier.
-     * @param sessionId Session identifier to relock.
-     * @return Lock released (or already released)
-     */
-    relockTrainingSessionEndpoint(planId: string, sessionId: string, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/training/plans/{planId}/sessions/{sessionId}/relock";
-        if (planId === undefined || planId === null)
-            throw new globalThis.Error("The parameter 'planId' must be defined.");
-        url_ = url_.replace("{planId}", encodeURIComponent("" + planId));
-        if (sessionId === undefined || sessionId === null)
-            throw new globalThis.Error("The parameter 'sessionId' must be defined.");
-        url_ = url_.replace("{sessionId}", encodeURIComponent("" + sessionId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "POST",
-            url: url_,
-            headers: {
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processRelockTrainingSessionEndpoint(_response);
-        });
-    }
-
-    protected processRelockTrainingSessionEndpoint(response: AxiosResponse): Promise<void> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 204) {
-            const _responseText = response.data;
-            return Promise.resolve<void>(null as any);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = JSON.parse(resultData400);
-            return throwException("Invalid request", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
-            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("The client is over the Free plan\'s client limit and the plan\'s last published week has ended (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
-
-        } else if (status === 404) {
-            const _responseText = response.data;
-            return throwException("Plan or session not found, or not editable by the caller", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -28408,12 +28254,13 @@ Sessions with no log entry are absent (equivalent to all sets being not-yet-reac
 The web layer uses this together with Completions to render per-set,
 per-exercise, and per-session completed/skipped/unreached state indicators. */
     sessionExecutions?: SessionExecutionDto[];
-    /** Per-session edit-lock state for all sessions in the plan.
-Only sessions with an active (non-expired) lock appear here; a session absent from
-this list is implicitly Stable.
-The web editor uses this on initial load to show the Live in-progress badge and gate
-the unlock affordance — SignalR events update this state while the page is open. */
+    /** Sessions the client is training right now; a session absent from this list is Stable.
+SignalR events update this state while the page is open. */
     sessionLockStates?: SessionLockStateDto[];
+    /** Today in the client's time zone. Filled by the GET only; null on save and publish responses. */
+    clientToday?: string | undefined;
+    /** One lock verdict per session. Filled by the GET only; empty on save and publish responses. */
+    sessionLocks?: TrainingSessionLockDto[];
     /** Primary fitness goal of this plan period, if set. */
     goal?: PrimaryGoal | undefined;
     /** Target body weight in kilograms for this plan period, if set. */
@@ -28634,18 +28481,41 @@ or when the TrainingCompletion document shows this workout as complete. */
     isFinished?: boolean;
 }
 
-/** Per-session edit-lock state projected into the trainer read model. A session with no active lock document reports Stable with a null holder. */
+/** Per-session live-lock state projected into the trainer read model. A session with no active lock document reports Stable with a null holder. */
 export interface SessionLockStateDto {
     /** The SessionId this lock state belongs to. */
     sessionId?: string;
     /** Current lock state of this session.
-Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
-"Live" (client has an in-progress workout lock).
+Possible values: "Stable" (no active lock) or "Live" (client has an in-progress workout lock).
 Populated via a batch GetStateAsync call on the session lock service. */
     lockState?: string;
     /** Who currently holds the lock, if any.
-Possible values: "Coach", "Client", or null when the session is Stable. */
+"Client", or null when the session is Stable. */
     lockHolder?: string | undefined;
+}
+
+/** Whether the coach may still change one session, and why not. */
+export interface TrainingSessionLockDto {
+    /** The SessionId. */
+    sessionId?: string;
+    /** Week the session sits in. */
+    weekNumber?: number;
+    /** Day of the week (1 = Monday). */
+    dayOfWeek?: number;
+    /** Calendar date of the slot; null when the plan has no start date. */
+    date?: string | undefined;
+    /** Whether the coach may not edit, move or remove the session. */
+    isLocked?: boolean;
+    /** Why the session is locked, or Open. */
+    lockState?: SessionEditLockState;
+}
+
+/** Why the coach may no longer change a training session. */
+export enum SessionEditLockState {
+    Open = "Open",
+    Started = "Started",
+    Finished = "Finished",
+    DayPassed = "DayPassed",
 }
 
 /** Primary fitness or health goal selected during onboarding. */
@@ -28669,13 +28539,13 @@ export interface UpdateTrainingPlanRequest {
     version?: number;
     /** Full week structure to persist. */
     weeks: UpdateTrainingWeekRequest[];
-    /** Updated start date. Must be a Monday and not in the past. */
+    /** Updated start date. Must be a Monday and not in the past; fixed once the plan has started. */
     startDate?: string | undefined;
     /** Optional primary fitness goal for this plan period.
-When set, read sites prefer this value over the client's onboarding baseline. */
+When set, read sites prefer this value over the client's onboarding baseline. Omitted clears it. */
     goal?: PrimaryGoal | undefined;
     /** Optional target body weight in kilograms for this plan period.
-Must be greater than zero when provided. */
+Must be greater than zero when provided. Omitted clears it. */
     targetWeightKg?: number | undefined;
     /** Difficulty level of the plan. Omitted clears it. */
     difficulty?: ExerciseDifficulty | undefined;
@@ -28792,14 +28662,6 @@ export interface UpdateExerciseSetRequest {
     distanceMeters?: number | undefined;
     /** Rest time after this set in seconds. */
     restSeconds?: number | undefined;
-}
-
-/** Request to acquire an Editing lock on a published training session. */
-export interface UnlockTrainingSessionRequest {
-}
-
-/** Request to release the Editing lock on a training session (relock it to Stable). */
-export interface RelockTrainingSessionRequest {
 }
 
 /** Request to publish a specific week of a training plan. */
@@ -34822,7 +34684,7 @@ Keeps per-set state out of the planning-document tree (Sessions) which
 represents prescription, not actuals. */
     completedSetsBySessionExercise?: { [key: string]: { [key: string]: number[]; }; };
     /** Per-session lock state, keyed by SessionId.
-Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
+Possible values: "Stable" (no active lock) or
 "Live" (client has an in-progress workout lock).
 Missing entries are treated as "Stable".
 Populated via a single batch GetStateAsync call on the session lock service. */
@@ -35011,7 +34873,7 @@ flat AllExercises view above and counted in TotalExerciseCount /
 CompletedExerciseCount. */
     standaloneExercises?: ExerciseDto[];
     /** Current lock state of this session.
-Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
+Possible values: "Stable" (no active lock) or
 "Live" (client has an in-progress workout lock).
 Populated via a batch GetStateAsync call on the session lock service. */
     lockState?: string;
