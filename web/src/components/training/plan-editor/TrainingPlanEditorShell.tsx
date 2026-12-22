@@ -108,7 +108,8 @@ interface Props<D extends WeeksDoc> {
   locks?: PlanLocks;
   /** Why a change to the weeks is not allowed, already translated, or undefined. */
   weekGuard?: (before: D, after: D) => string | undefined;
-  renderWeekMeta?: (weekNumber: number) => ReactNode;
+  /** Extra line of a week, from the document being edited. */
+  renderWeekMeta?: (weekNumber: number, doc: D) => ReactNode;
   backTo: string;
   /** Saves the document and resolves to the server's copy; rejects with the API error. */
   onSave: (doc: D) => Promise<D>;
@@ -117,6 +118,10 @@ interface Props<D extends WeeksDoc> {
   versionConflictCode: string;
   /** Toast of a version conflict, besides the banner. */
   conflictToast?: string;
+  /** True when the host has dealt with a failed save itself, so no toast is shown. */
+  handleSaveError?: (error: unknown) => boolean;
+  /** The side panel tab open at first. */
+  initialSideTab?: string;
   /** Refetches the server copy and remounts the editor on it, dropping the local edits. */
   onReload: () => void;
   /** Main muscles per exercise external id, for the session tiles. */
@@ -150,6 +155,8 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
   versionConflictCode,
   conflictToast,
   onReload,
+  handleSaveError,
+  initialSideTab = 'library',
   bodyParts,
   headerLeading,
   headerActions,
@@ -160,11 +167,10 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
 }: Props<D>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const host = useMemo(() => ({ texts, planFields, locks, renderWeekMeta }), [texts, planFields, locks, renderWeekMeta]);
 
   const [conflict, setConflict] = useState(false);
   const [panelOpen, setPanelOpen] = useState(sidePanelStartsOpen);
-  const [sideTab, setSideTab] = useState('library');
+  const [sideTab, setSideTab] = useState(initialSideTab);
   const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
   const [addingId, setAddingId] = useState<string | null>(null);
   // The week whose note strip the week menu opened, so it shows (even empty) and takes focus.
@@ -192,6 +198,10 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     onBlocked: toastBlocked,
   });
   const { doc } = state;
+  const host = useMemo(
+    () => ({ texts, planFields, locks, renderWeekMeta: renderWeekMeta && ((weekNumber: number) => renderWeekMeta(weekNumber, doc)) }),
+    [texts, planFields, locks, renderWeekMeta, doc],
+  );
   // The slide of the sessions when a weekday column or a week row moves; it plays in the commit that carries the new document.
   const flip = useGridFlip(scrollArea, doc, null);
   // Sessions keep their ids when a weekday or week moves, so each one slides from its old cell to its new one.
@@ -618,6 +628,9 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
         if (conflictToast) {
           useToastStore.getState().addToast(t(conflictToast), 'error');
         }
+        return;
+      }
+      if (handleSaveError?.(error)) {
         return;
       }
       showApiError(error, texts.saveFailed);

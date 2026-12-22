@@ -34,6 +34,21 @@ export const TEMPLATE_EDITOR_TEXTS: PlanEditorTexts = {
   noOtherWeeks: 'trainingTemplates.editor.sessionView.copy.noWeeks',
 };
 
+export const CLIENT_EDITOR_TEXTS: PlanEditorTexts = {
+  backLabel: 'clientTrainingEditor.back',
+  breadcrumb: 'clientPlanEditor.clientFallback',
+  untitled: 'clientTrainingEditor.untitled',
+  readOnly: 'clientPlanEditor.readOnly',
+  conflict: 'clientPlanEditor.conflict.message',
+  saveFailed: 'clientTrainingEditor.errors.saveFailed',
+  addFailed: 'clientTrainingEditor.errors.addFailed',
+  nameRequired: 'clientTrainingEditor.errors.nameRequired',
+  weeksRange: 'clientTrainingEditor.errors.weeks',
+  weeksCap: 'clientTrainingEditor.errors.weeksCap',
+  emptyWeekHint: 'clientTrainingEditor.emptyWeekHint',
+  noOtherWeeks: 'clientTrainingEditor.noOtherWeeks',
+};
+
 /** What is locked against changes; nothing by default. */
 export interface PlanLocks {
   session?: (sessionId: string) => boolean;

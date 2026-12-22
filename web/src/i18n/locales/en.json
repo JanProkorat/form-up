@@ -3327,6 +3327,52 @@
       "body": "This plan doesn't exist, or it isn't one of this client's plans."
     }
   },
+  "clientTrainingEditor": {
+    "back": "Back to client",
+    "untitled": "Untitled plan",
+    "publishedWeek": "A published week can’t be moved or removed. The client already sees it.",
+    "emptyWeekHint": "Training days from Plan info, nothing in them",
+    "noOtherWeeks": "This plan has no other weeks yet.",
+    "errors": {
+      "saveFailed": "Couldn't save the plan. Try again.",
+      "addFailed": "Couldn't add it to the plan.",
+      "nameRequired": "Enter a name for the plan.",
+      "weeks": "A plan needs between 1 and {{max}} weeks.",
+      "weeksCap": "A plan can have at most 52 weeks."
+    },
+    "info": {
+      "experience": "Experience",
+      "injuries": "Injuries",
+      "frequency": "Can train",
+      "datesHint_one": "Plans start on a Monday. {{count}} week — add or remove weeks in the program.",
+      "datesHint_other": "Plans start on a Monday. {{count}} weeks — add or remove weeks in the program.",
+      "trainingDays": "Training days",
+      "restHint": "The other days are rest days."
+    },
+    "blank": {
+      "title": "Which days does {{name}} train?",
+      "rest": "The other days become rest days.",
+      "wants_one": "{{name}} wants to train {{count}} day a week.",
+      "wants_other": "{{name}} wants to train {{count}} days a week.",
+      "later": "You can change it later in Plan info.",
+      "template": "Or start from a template",
+      "done_one": "Done ({{count}} day)",
+      "done_other": "Done ({{count}} days)"
+    },
+    "templates": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "daysMatch": "✓ days",
+      "daysOf": "{{days}} of {{wanted}} days",
+      "criteriaDays_one": "{{count}} day a week",
+      "criteriaDays_other": "{{count}} days a week",
+      "emptyTemplate": "This template has no sessions.",
+      "replaceBody": "This plan already has sessions. The template will replace them.",
+      "draftsGet": "<b>{{weeks}}</b> (drafts) get the template’s sessions.",
+      "keepFirst_one": "Keep {{weeks}} — use only the template’s first {{count}} week",
+      "keepFirst_other": "Keep {{weeks}} — use only the template’s first {{count}} weeks"
+    }
+  },
   "planTemplates": {
     "title": "Meal plan templates",
     "subtitle": "Reusable nutrition plans — build once, assign to any client",
@@ -4156,6 +4202,7 @@
     }
   },
   "apiErrors": {
+    "TRAINING_SESSIONS_LOCKED": "Some sessions are already started, finished or past, so they can’t be changed. Your edits are still here.",
     "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "This template was changed elsewhere. Your edits are still here — load the latest version to continue.",
     "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "You can only change your own templates.",
     "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "This template no longer exists.",

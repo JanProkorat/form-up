@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/dialog';
 import { formatWeekNumbers, previewApply } from '@/components/client-plan-editor/applyTemplate';
 import { planEndDate } from '@/components/client-plan-editor/clientPlanDates';
-import type { EditorDocument } from '@/components/plan-editor/plan-editor-types';
 import { cn } from '@/lib/utils';
 
 export interface PendingTemplate {
@@ -24,7 +23,9 @@ export interface PendingTemplate {
 
 interface Props {
   pending: PendingTemplate | null;
-  doc: EditorDocument;
+  doc: { weeks: readonly { weekNumber?: number }[]; startDate?: string };
+  /** Which kind of plan is being filled; training also offers to cut a longer template short. */
+  variant?: 'nutrition' | 'training';
   /** Week numbers the client already sees; they stay as they are. */
   publishedWeeks: readonly number[];
   clientFirstName: string;
@@ -51,14 +52,21 @@ export default function ReplaceWithTemplateDialog({
   clientFirstName,
   onConfirm,
   onCancel,
+  variant = 'nutrition',
 }: Props) {
   const { t, i18n } = useTranslation();
   const keepId = useId();
   const [keepLength, setKeepLength] = useState(false);
 
   const base = pending ? previewApply(doc, publishedWeeks, pending.weekCount, false) : null;
+  const training = variant === 'training';
+  const planLength = doc.weeks.length;
+  const draftCount = planLength - (base?.publishedWeeks.length ?? 0);
+  // A longer template can be cut to the plan's length, as long as a draft week is left to take it.
+  const cutsShort = training && base !== null && draftCount > 0 && base.resultLength > planLength;
+  const canKeep = base?.canKeepLength === true || cutsShort;
   // Without the choice on offer the default applies, even if the box was ticked for an earlier template.
-  const keeping = keepLength && base?.canKeepLength === true;
+  const keeping = keepLength && canKeep;
   const shown = pending && base ? (keeping ? previewApply(doc, publishedWeeks, pending.weekCount, true) : base) : null;
 
   function weeksLabel(weeks: readonly number[]): string {
@@ -74,7 +82,7 @@ export default function ReplaceWithTemplateDialog({
     if (!doc.startDate) {
       return '';
     }
-    const [year, month, day] = planEndDate(doc.startDate, resultLength).split('-').map(Number);
+    const [year, month, day] = planEndDate(doc.startDate.slice(0, 10), resultLength).split('-').map(Number);
     const date = new Intl.DateTimeFormat(i18n.language, {
       weekday: 'short',
       day: 'numeric',
@@ -84,24 +92,22 @@ export default function ReplaceWithTemplateDialog({
     return t('clientPlanEditor.templates.ending', { date });
   }
 
-  const planLength = doc.weeks.length;
   const lengthChanges = pending && shown && shown.resultLength !== planLength;
 
   return (
     <Dialog open={pending !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent showCloseButton={false} className="max-w-xl" data-testid="replace-with-template-dialog">
         <div className="flex items-start gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-error-soft text-error"
-          >
-            <RotateCw className="size-5" />
-          </span>
+          {!training && (
+            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-error-soft text-error">
+              <RotateCw className="size-5" />
+            </span>
+          )}
           <DialogHeader className="min-w-0 flex-1 gap-1.5">
             <DialogTitle className="text-xl leading-tight">
               {t('clientPlanEditor.templates.replaceTitle', { name: pending?.name ?? '' })}
             </DialogTitle>
-            <DialogDescription>{t('clientPlanEditor.templates.replaceBody')}</DialogDescription>
+            <DialogDescription>{t(training ? 'clientTrainingEditor.templates.replaceBody' : 'clientPlanEditor.templates.replaceBody')}</DialogDescription>
           </DialogHeader>
         </div>
 
@@ -110,7 +116,7 @@ export default function ReplaceWithTemplateDialog({
             {shown.draftWeeks.length > 0 && (
               <Line dotClass="bg-error">
                 <Trans
-                  i18nKey="clientPlanEditor.templates.draftsGet"
+                  i18nKey={training ? 'clientTrainingEditor.templates.draftsGet' : 'clientPlanEditor.templates.draftsGet'}
                   values={{ weeks: weeksLabel(shown.draftWeeks) }}
                   components={BOLD}
                 />
@@ -146,7 +152,7 @@ export default function ReplaceWithTemplateDialog({
           </ul>
         )}
 
-        {pending && base?.canKeepLength && (
+        {pending && canKeep && (
           <div className="flex items-start gap-2.5">
             <Checkbox
               id={keepId}
@@ -155,8 +161,9 @@ export default function ReplaceWithTemplateDialog({
               className="mt-0.5"
             />
             <label htmlFor={keepId} className="cursor-pointer text-body text-ink">
-              {t('clientPlanEditor.templates.keepLength', {
+              {t(cutsShort ? 'clientTrainingEditor.templates.keepFirst' : 'clientPlanEditor.templates.keepLength', {
                 weeks: t('clientPlanEditor.templates.weekCount', { count: planLength }),
+                count: draftCount,
               })}
             </label>
           </div>
@@ -168,8 +175,8 @@ export default function ReplaceWithTemplateDialog({
           </Button>
           <Button
             type="button"
-            variant="destructive"
-            className="bg-error text-on-dark hover:bg-error/90"
+            variant={training ? 'default' : 'destructive'}
+            className={training ? undefined : 'bg-error text-on-dark hover:bg-error/90'}
             onClick={() => {
               setKeepLength(false);
               onConfirm(keeping);

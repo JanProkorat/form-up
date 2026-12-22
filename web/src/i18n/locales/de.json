@@ -3326,6 +3326,52 @@
       "body": "Dieser Plan existiert nicht oder gehört nicht zu diesem Klienten."
     }
   },
+  "clientTrainingEditor": {
+    "back": "Zurück zum Klienten",
+    "untitled": "Unbenannter Plan",
+    "publishedWeek": "Eine veröffentlichte Woche kann nicht verschoben oder entfernt werden. Der Klient sieht sie bereits.",
+    "emptyWeekHint": "Trainingstage aus den Plan-Infos, noch leer",
+    "noOtherWeeks": "Dieser Plan hat noch keine weiteren Wochen.",
+    "errors": {
+      "saveFailed": "Der Plan konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "addFailed": "Das konnte nicht zum Plan hinzugefügt werden.",
+      "nameRequired": "Geben Sie einen Namen für den Plan ein.",
+      "weeks": "Ein Plan braucht zwischen 1 und {{max}} Wochen.",
+      "weeksCap": "Ein Plan kann höchstens 52 Wochen haben."
+    },
+    "info": {
+      "experience": "Erfahrung",
+      "injuries": "Verletzungen",
+      "frequency": "Kann trainieren",
+      "datesHint_one": "Pläne beginnen an einem Montag. {{count}} Woche — Wochen fügen Sie im Programm hinzu oder entfernen sie.",
+      "datesHint_other": "Pläne beginnen an einem Montag. {{count}} Wochen — Wochen fügen Sie im Programm hinzu oder entfernen sie.",
+      "trainingDays": "Trainingstage",
+      "restHint": "Die übrigen Tage sind Ruhetage."
+    },
+    "blank": {
+      "title": "An welchen Tagen trainiert {{name}}?",
+      "rest": "Die übrigen Tage werden Ruhetage.",
+      "wants_one": "{{name}} möchte {{count}} Tag pro Woche trainieren.",
+      "wants_other": "{{name}} möchte {{count}} Tage pro Woche trainieren.",
+      "later": "Sie können das später in den Plan-Infos ändern.",
+      "template": "Oder mit einer Vorlage beginnen",
+      "done_one": "Fertig ({{count}} Tag)",
+      "done_other": "Fertig ({{count}} Tage)"
+    },
+    "templates": {
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "daysMatch": "✓ Tage",
+      "daysOf": "{{days}} von {{wanted}} Tagen",
+      "criteriaDays_one": "{{count}} Tag pro Woche",
+      "criteriaDays_other": "{{count}} Tage pro Woche",
+      "emptyTemplate": "Diese Vorlage enthält keine Einheiten.",
+      "replaceBody": "Dieser Plan enthält bereits Einheiten. Die Vorlage ersetzt sie.",
+      "draftsGet": "<b>{{weeks}}</b> (Entwürfe) erhalten die Einheiten der Vorlage.",
+      "keepFirst_one": "{{weeks}} beibehalten — nur die erste Woche der Vorlage verwenden",
+      "keepFirst_other": "{{weeks}} beibehalten — nur die ersten {{count}} Wochen der Vorlage verwenden"
+    }
+  },
   "planTemplates": {
     "title": "Ernährungsplanvorlagen",
     "subtitle": "Wiederverwendbare Ernährungspläne — einmal erstellen, jedem Klienten zuweisen",
@@ -4155,6 +4201,7 @@
     }
   },
   "apiErrors": {
+    "TRAINING_SESSIONS_LOCKED": "Einige Einheiten sind bereits begonnen, abgeschlossen oder vergangen und können nicht geändert werden. Ihre Änderungen sind noch da.",
     "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "Diese Vorlage wurde zwischenzeitlich an anderer Stelle geändert. Ihre Änderungen sind noch da — laden Sie die neueste Version, um fortzufahren.",
     "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Vorlagen ändern.",
     "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "Diese Vorlage existiert nicht mehr.",
