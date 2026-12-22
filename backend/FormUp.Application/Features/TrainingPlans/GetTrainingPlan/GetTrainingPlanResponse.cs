@@ -1,4 +1,5 @@
 using FormUp.Application.Domain.Documents;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.SessionExecutions.Shared;
 
 namespace FormUp.Application.Features.TrainingPlans.GetTrainingPlan;
@@ -132,6 +133,36 @@ public class SessionExecutionDto
     /// Always false when the session has no WorkoutLog (or all logs are legacy without snapshots).
     /// </summary>
     public bool HasModifications { get; set; }
+
+    /// <summary>Null when the client has recorded nothing; the result fields below are then empty too.</summary>
+    public SessionResultStatus? Status { get; set; }
+
+    /// <summary>The client's local day the work is recorded on.</summary>
+    public DateOnly? CompletedDate { get; set; }
+
+    /// <summary><see cref="SessionExercise.ExerciseId"/> of every exercise the client did.</summary>
+    public List<Guid> DoneExerciseInstanceIds { get; set; } = [];
+
+    /// <summary>Number of exercises the client did.</summary>
+    public int? DoneExerciseCount { get; set; }
+
+    /// <summary>Number of exercises in the session.</summary>
+    public int? TotalExerciseCount { get; set; }
+
+    /// <summary>Scores of timed workouts.</summary>
+    public List<SessionWorkoutResultDto> WorkoutResults { get; set; } = [];
+
+    /// <summary>The client's mood rating (1-5).</summary>
+    public int? Mood { get; set; }
+
+    /// <summary>The client's note on the workout.</summary>
+    public string? Notes { get; set; }
+
+    /// <summary>Minutes from start to completion, when both are known.</summary>
+    public int? DurationMinutes { get; set; }
+
+    /// <summary>Completion or last activity instant (UTC); null when no real time is known.</summary>
+    public DateTime? CompletedAt { get; set; }
 
     /// <summary>
     /// Per-workout finished state for all workouts in this session.
