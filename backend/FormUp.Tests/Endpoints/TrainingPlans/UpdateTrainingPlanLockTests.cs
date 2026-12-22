@@ -6,9 +6,11 @@ using FluentAssertions;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.TrainingPlans.UpdateTrainingPlan;
+using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using FormUp.Tests.Builders;
 using FormUp.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -264,6 +266,7 @@ public class UpdateTrainingPlanLockTests(FitnessApiFactory factory)
         var coach = await TestActors.Trainer(factory).CreateAsync(Ct);
         var client = await TestActors.Client(factory).CreateAsync(Ct);
         await TestActors.Link(factory, coach, client).CreateAsync(Ct);
+        await PinToUtcAsync(client);
 
         var finished = Session("Finished", 1);
         var partial = Session("Partial", 1);
@@ -302,6 +305,16 @@ public class UpdateTrainingPlanLockTests(FitnessApiFactory factory)
         return new Scenario(
             coach, client, plan, finished.SessionId, partial.SessionId, standalone.SessionId,
             live.SessionId, open.SessionId, pastFirst.SessionId, pastSecond.SessionId);
+    }
+
+    // The dates here are built from the UTC day, while the endpoints use the client's local day.
+    private async Task PinToUtcAsync(Actor client)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Users
+            .Where(u => u.Id == client.UserId)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.TimeZone, "UTC"), Ct);
     }
 
     private static DateTime CurrentMonday()
