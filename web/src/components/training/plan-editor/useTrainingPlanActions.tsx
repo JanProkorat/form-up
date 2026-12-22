@@ -113,7 +113,9 @@ export function useTrainingPlanActions({ plan, model, published, actions, client
     void afterSaving(
       context,
       async () => {
-        await actions.publish(week);
+        if (!(await actions.publish(week))) {
+          context.reportConflict();
+        }
         showSuccess('clientTrainingEditor.publish.success', { week });
       },
       'clientTrainingEditor.publish.failed',
@@ -124,7 +126,9 @@ export function useTrainingPlanActions({ plan, model, published, actions, client
     afterSaving(
       context,
       async () => {
-        await actions.unpublish(week);
+        if (!(await actions.unpublish(week))) {
+          context.reportConflict();
+        }
         showSuccess('clientPlanEditor.unpublish.success', { week });
       },
       'clientPlanEditor.unpublish.error',

@@ -29,8 +29,25 @@ export function useClientTrainingPlanEditor(plan: GetTrainingPlanResponse, clien
 
   function adopt(answer: GetTrainingPlanResponse) {
     version.current = answer.version ?? version.current + 1;
+    showPublished(answer);
+  }
+
+  function showPublished(answer: GetTrainingPlanResponse) {
     setPublished(publishedWeeksOf(answer));
     reload();
+  }
+
+  /**
+   * Publishing and unpublishing are not version-checked and raise the version by one. A different step means someone
+   * else saved in between: the old version is kept, so the next save cannot overwrite theirs. Returns false then.
+   */
+  function adoptUnchecked(answer: GetTrainingPlanResponse): boolean {
+    const ownStepOnly = answer.version === version.current + 1;
+    if (ownStepOnly) {
+      version.current += 1;
+    }
+    showPublished(answer);
+    return ownStepOnly;
   }
 
   const mutation = useMutation({
@@ -47,8 +64,8 @@ export function useClientTrainingPlanEditor(plan: GetTrainingPlanResponse, clien
   }
 
   const actions = {
-    publish: async (weekNumber: number) => adopt(await apiClient.publishTrainingWeekEndpoint(planId, weekNumber)),
-    unpublish: async (weekNumber: number) => adopt(await apiClient.unpublishTrainingWeekEndpoint(planId, weekNumber)),
+    publish: async (weekNumber: number) => adoptUnchecked(await apiClient.publishTrainingWeekEndpoint(planId, weekNumber)),
+    unpublish: async (weekNumber: number) => adoptUnchecked(await apiClient.unpublishTrainingWeekEndpoint(planId, weekNumber)),
     complete: () => apiClient.completeTrainingPlanEndpoint(planId, { version: version.current }),
     remove: () => apiClient.deleteTrainingPlanEndpoint(planId),
     /** Fetches the plan again after a refused action. */
