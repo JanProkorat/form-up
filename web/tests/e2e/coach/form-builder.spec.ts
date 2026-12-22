@@ -1,15 +1,18 @@
 /**
- * #1342 — the form builder: build an onboarding form from the palette, edit, duplicate,
- * delete and drag-reorder questions, save, reload and see it persisted. A second case
- * covers a check-in form, which has no "default for new clients" switch.
- * Waits are on UI state only (status text, counts, values), never fixed timeouts.
+ * #1342 — the form builder against the real backend: build an onboarding form, drag-reorder
+ * questions, save, reload and see it persisted, then drag one in from the palette. Further cases cover
+ * sections and a check-in form, which has no "default for new clients" switch.
+ * Editing details, duplicate/delete and the leave prompt are in FormBuilderPage.test.tsx.
+ * Waits are on UI state only (status text, counts, values), never fixed timeouts. Each full page
+ * load takes seconds on CI, so forms are cleaned up through the API.
  */
 import { trainerTest, expect } from '../fixtures/auth';
-import type { Locator, Page } from '@playwright/test';
+import { request as apiRequest, type Locator, type Page } from '@playwright/test';
 
 trainerTest.use({ viewport: { width: 1440, height: 1100 } });
 
-async function createForm(page: Page, name: string, typeLabel: 'Form' | 'Check-in') {
+/** Creates a form through the New form dialog, lands in its builder and returns the form's id. */
+async function createForm(page: Page, name: string, typeLabel: 'Form' | 'Check-in'): Promise<string> {
   await page.goto('/forms');
   await page.getByRole('button', { name: 'New form' }).first().click();
   const dialog = page.getByRole('dialog');
@@ -19,19 +22,24 @@ async function createForm(page: Page, name: string, typeLabel: 'Form' | 'Check-i
   await expect(page).toHaveURL(/\/forms\/[0-9a-f-]{36}$/);
   await expect(page.getByLabel('Form name')).toHaveValue(name);
   await expect(page.getByTestId('save-status')).toHaveText('Saved');
+  return new URL(page.url()).pathname.split('/').pop() ?? '';
 }
 
-async function deleteForm(page: Page, name: string) {
-  await page.goto('/forms');
-  await page.getByRole('searchbox', { name: 'Search forms…' }).fill(name);
-  // The debounced search lands in the URL, then the list refetches to the one matching row.
-  await expect(page).toHaveURL(/[?&]q=/);
-  await expect(page.getByRole('row')).toHaveCount(2);
-  await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(1);
-  await page.getByRole('button', { name: `Actions for ${name}` }).click();
-  await page.getByRole('menuitem', { name: 'Delete' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0);
+/** Removes a test's form through the API; deleting in the UI is covered by forms.role-nav.spec.ts. */
+async function deleteForm(baseURL: string | undefined, formId: string) {
+  const api = await apiRequest.newContext({ baseURL });
+  try {
+    const login = await api.post('/auth/login', {
+      data: { email: 'qa.trainer@formup.test', password: process.env['QA_SEED_PASSWORD'] },
+    });
+    const { accessToken } = (await login.json()) as { accessToken: string };
+    const response = await api.delete(`/trainer/questionnaires/${formId}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    expect(response.ok(), `DELETE form returned ${response.status()}`).toBe(true);
+  } finally {
+    await api.dispose();
+  }
 }
 
 /** Presses on the centre of `from`, moves in small steps (dnd-kit's pointer sensor needs them) and releases over `to`. */
@@ -59,46 +67,19 @@ async function expectTitles(page: Page, titles: string[]) {
 }
 
 trainerTest.describe('form builder', () => {
-  trainerTest('builds, edits, reorders and saves an onboarding form', async ({ page }) => {
+  trainerTest('builds, reorders and saves an onboarding form', async ({ page, baseURL }) => {
     const name = `E2E builder ${Date.now().toString(36)}`;
-    await createForm(page, name, 'Form');
+    const formId = await createForm(page, name, 'Form');
 
     try {
-      await expect(page.getByText('No questions yet')).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
-
-      // Forms can be made the default for new clients (not toggled here: it is a shared setting).
-      await page.getByRole('tab', { name: 'Info' }).click();
-      await expect(page.getByTestId('form-info').getByLabel('Default for new clients')).toBeVisible();
-      await page.getByRole('tab', { name: 'Library' }).click();
-      await expect(page.getByTestId('form-info')).toBeHidden();
-
-      // Multiple choice via the palette: title, two default choices, a third, Allow "Other".
       await page.getByRole('button', { name: 'Add Multiple choice' }).click();
-      await expect(page.getByTestId('question-card')).toHaveCount(1);
-      await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes');
       await page.getByLabel('Question 1 title').fill('Primary goals');
       await page.getByLabel('Choice 1', { exact: true }).fill('Weight loss');
-      await page.getByRole('button', { name: 'Add choice' }).click();
-      await page.getByLabel('Choice 3', { exact: true }).fill('Strength');
-      await page.getByRole('switch', { name: 'Allow “Other”' }).click();
-
-      // Number with a range and a unit.
       await page.getByRole('button', { name: 'Add Number' }).click();
       await page.getByLabel('Question 2 title').fill('Training days');
-      await page.getByLabel('Min', { exact: true }).fill('0');
       await page.getByLabel('Max', { exact: true }).fill('7');
-      await page.getByLabel('Unit', { exact: true }).fill('days');
-
-      // Text, then duplicate the number question, retitle the copy and delete it again.
       await page.getByRole('button', { name: 'Add Text' }).click();
       await page.getByLabel('Question 3 title').fill('Injuries');
-      await page.getByRole('button', { name: 'Duplicate question 2' }).click();
-      await expectTitles(page, ['Primary goals', 'Training days', 'Training days', 'Injuries']);
-      await page.getByLabel('Question 3 title').fill('Copy to remove');
-      await page.getByRole('button', { name: 'Delete question 3' }).click();
-      await expectTitles(page, ['Primary goals', 'Training days', 'Injuries']);
-      await expect(page.getByTestId('question-count')).toHaveText('3 questions');
 
       // Reorder: select the last card so the layout is stable, then drag its handle onto the first card.
       await page.getByLabel('Question 3 title').click();
@@ -106,42 +87,29 @@ trainerTest.describe('form builder', () => {
       await expectTitles(page, ['Injuries', 'Primary goals', 'Training days']);
 
       // Save and reload: order and contents persist.
-      await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes');
       await page.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByTestId('save-status')).toHaveText('Saved');
       await page.reload();
       await expect(page.getByLabel('Form name')).toHaveValue(name);
       await expectTitles(page, ['Injuries', 'Primary goals', 'Training days']);
-
       await page.getByLabel('Question 2 title').click();
       await expect(page.getByLabel('Choice 1', { exact: true })).toHaveValue('Weight loss');
-      await expect(page.getByLabel('Choice 2', { exact: true })).toHaveValue('Option 2');
-      await expect(page.getByLabel('Choice 3', { exact: true })).toHaveValue('Strength');
-      await expect(page.getByRole('switch', { name: 'Allow “Other”' })).toBeChecked();
       await page.getByLabel('Question 3 title').click();
-      await expect(page.getByLabel('Min', { exact: true })).toHaveValue('0');
       await expect(page.getByLabel('Max', { exact: true })).toHaveValue('7');
-      await expect(page.getByLabel('Unit', { exact: true })).toHaveValue('days');
 
       // Drag a palette tile into the form: it lands above the card it is dropped on.
+      // Not straight after the reorder: dnd-kit still holds the old card positions for a moment and picks the wrong card.
       await dragTo(page, page.getByRole('button', { name: 'Add Star rating' }), page.getByTestId('question-card').first());
       await expect(page.getByTestId('question-card')).toHaveCount(4);
       await expect(page.getByTestId('question-card').first()).toHaveAttribute('data-kind', 'star_rating');
-      await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes');
-
-      // Leaving with unsaved changes asks first; leaving anyway goes back to the list.
-      await page.getByRole('button', { name: 'Back to forms' }).click();
-      await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible();
-      await page.getByRole('button', { name: 'Leave', exact: true }).click();
-      await expect(page).toHaveURL(/\/forms$/);
     } finally {
-      await deleteForm(page, name);
+      await deleteForm(baseURL, formId);
     }
   });
 
-  trainerTest('a section with a description sits between questions and survives a reload', async ({ page }) => {
+  trainerTest('a section with a description sits between questions and survives a reload', async ({ page, baseURL }) => {
     const name = `E2E section builder ${Date.now().toString(36)}`;
-    await createForm(page, name, 'Form');
+    const formId = await createForm(page, name, 'Form');
 
     try {
       await page.getByRole('button', { name: 'Add Text' }).click();
@@ -166,13 +134,13 @@ trainerTest.describe('form builder', () => {
       await expectTitles(page, ['Injuries', 'Sleep hours']);
       await expect(page.getByTestId('question-count')).toHaveText('2 questions');
     } finally {
-      await deleteForm(page, name);
+      await deleteForm(baseURL, formId);
     }
   });
 
-  trainerTest('check-in form has no default switch and saves', async ({ page }) => {
+  trainerTest('check-in form has no default switch and saves', async ({ page, baseURL }) => {
     const name = `E2E check-in builder ${Date.now().toString(36)}`;
-    await createForm(page, name, 'Check-in');
+    const formId = await createForm(page, name, 'Check-in');
 
     try {
       // The check-in board lists the rating types first.
@@ -203,7 +171,7 @@ trainerTest.describe('form builder', () => {
       await expect(page.getByTestId('question-card').first()).toHaveAttribute('data-kind', 'smiley_rating');
       await expect(page.getByLabel('Lowest face label')).toHaveValue('Very low');
     } finally {
-      await deleteForm(page, name);
+      await deleteForm(baseURL, formId);
     }
   });
 });
