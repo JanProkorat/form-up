@@ -3639,9 +3639,9 @@ export class ApiClient {
      * Finish a session on behalf of a client
      * @param planId The training plan ExternalId (route parameter).
      * @param sessionId The session identifier within the plan's weeks (route parameter).
-     * @return Success
+     * @return Session finished
      */
-    finishSessionEndpoint(planId: string, sessionId: string, finishSessionRequest: FinishSessionRequest, signal?: AbortSignal): Promise<FinishSessionResponse> {
+    finishSessionEndpoint(planId: string, sessionId: string, signal?: AbortSignal): Promise<FinishSessionResponse> {
         let url_ = this.baseUrl + "/trainer/training/plans/{planId}/sessions/{sessionId}/finish";
         if (planId === undefined || planId === null)
             throw new globalThis.Error("The parameter 'planId' must be defined.");
@@ -3651,14 +3651,10 @@ export class ApiClient {
         url_ = url_.replace("{sessionId}", encodeURIComponent("" + sessionId));
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(finishSessionRequest);
-
         let options_: AxiosRequestConfig = {
-            data: content_,
             method: "POST",
             url: url_,
             headers: {
-                "Content-Type": "application/json",
                 "Accept": "application/json"
             },
             signal
@@ -3697,15 +3693,23 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
+            return throwException("Invalid request", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("The caller may not finish sessions", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Plan or session not found, or not editable by the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("Already completed (SESSION_ALREADY_COMPLETED), nothing recorded (SESSION_NOT_STARTED), client training now (session_locked) or record changed meanwhile (TRAINING_COMPLETION_VERSION_CONFLICT)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -28532,6 +28536,26 @@ Use this in preference to LoggedSetsByExercise for multi-workout sessions. */
 The web layer uses this to show the upraveno badge at the session-header level.
 Always false when the session has no WorkoutLog (or all logs are legacy without snapshots). */
     hasModifications?: boolean;
+    /** Null when the client has recorded nothing; the result fields below are then empty too. */
+    status?: SessionResultStatus | undefined;
+    /** The client's local day the work is recorded on. */
+    completedDate?: string | undefined;
+    /** ExerciseId of every exercise the client did. */
+    doneExerciseInstanceIds?: string[];
+    /** Number of exercises the client did. */
+    doneExerciseCount?: number | undefined;
+    /** Number of exercises in the session. */
+    totalExerciseCount?: number | undefined;
+    /** Scores of timed workouts. */
+    workoutResults?: SessionWorkoutResultDto[];
+    /** The client's mood rating (1-5). */
+    mood?: number | undefined;
+    /** The client's note on the workout. */
+    notes?: string | undefined;
+    /** Minutes from start to completion, when both are known. */
+    durationMinutes?: number | undefined;
+    /** Completion or last activity instant (UTC); null when no real time is known. */
+    completedAt?: string | undefined;
     /** Per-workout finished state for all workouts in this session.
 Populated by the endpoint from both WorkoutLog and TrainingCompletion signals.
 A workout is finished when IsSessionFinished is true (session-level completion
@@ -28570,6 +28594,34 @@ export interface LoggedSetDto {
     /** Backend-computed flag: true when any actual field differs from its snapshot-planned counterpart.
 Always false for legacy sets (no snapshot → treated as planned == actual). */
     isModified?: boolean;
+}
+
+/** How much of a session with recorded work the client got through. */
+export enum SessionResultStatus {
+    Done = "Done",
+    PartlyDone = "PartlyDone",
+}
+
+/** A score the client recorded in a session. */
+export interface SessionWorkoutResultDto {
+    /** The plan workout the score belongs to, or null when it cannot be told. */
+    workoutId?: string | undefined;
+    /** The recorded score. */
+    wodResult?: WodResult;
+}
+
+/** Records the outcome of a WOD (Workout Of the Day) format session or exercise. Which fields are meaningful depends on the WorkoutFormat. All fields are nullable — only those relevant to the actual result need to be set. */
+export interface WodResult {
+    /** Number of complete rounds completed (AMRAP, Tabata). */
+    roundsCompleted?: number | undefined;
+    /** Extra reps accumulated after the last complete round (AMRAP). */
+    extraReps?: number | undefined;
+    /** Total time taken to complete the workout in seconds (ForTime). */
+    totalTimeSeconds?: number | undefined;
+    /** List of round numbers that were not completed (Tabata, EMOM). */
+    failedRounds?: number[] | undefined;
+    /** Reps completed per round, indexed 1-based (Tabata, EMOM, AMRAP). */
+    repsByRound?: number[] | undefined;
 }
 
 /** Per-workout finished state for a training session. A workout is "finished" when the client has completed it via either the WorkoutLog path (session-level completion) or the TrainingCompletion path (home-checkbox / workout-complete). */
@@ -28823,22 +28875,18 @@ export interface GetTrainingPlanRequest {
 
 /** Response after a trainer successfully finishes a session. */
 export interface FinishSessionResponse {
-    /** The workout log ExternalId that was created or completed. */
+    /** The ExternalId of the completed record. */
     workoutLogId?: string;
     /** The plan ExternalId. */
     planId?: string;
     /** The session identifier within the plan. */
     sessionId?: string;
-    /** The instant the session was marked as completed (the effective completedAt value used). */
+    /** The completion instant, on the day the client trained. */
     completedAt?: string;
 }
 
-/** Request for the trainer to retroactively finish a skipped or untouched session. */
+/** Request for the trainer to finish a partly done session. */
 export interface FinishSessionRequest {
-    /** Optional backdated completion instant.
-When omitted the server uses UtcNow.
-Must be in the past (or present) and not before the plan's start date. */
-    completedAt?: string | undefined;
 }
 
 /** Request to delete a training plan. */
@@ -30921,20 +30969,6 @@ Null for Standard exercises or when not yet recorded. */
     wodResult?: WodResult | undefined;
     /** Actual sets performed. */
     sets?: WorkoutSet[];
-}
-
-/** Records the outcome of a WOD (Workout Of the Day) format session or exercise. Which fields are meaningful depends on the WorkoutFormat. All fields are nullable — only those relevant to the actual result need to be set. */
-export interface WodResult {
-    /** Number of complete rounds completed (AMRAP, Tabata). */
-    roundsCompleted?: number | undefined;
-    /** Extra reps accumulated after the last complete round (AMRAP). */
-    extraReps?: number | undefined;
-    /** Total time taken to complete the workout in seconds (ForTime). */
-    totalTimeSeconds?: number | undefined;
-    /** List of round numbers that were not completed (Tabata, EMOM). */
-    failedRounds?: number[] | undefined;
-    /** Reps completed per round, indexed 1-based (Tabata, EMOM, AMRAP). */
-    repsByRound?: number[] | undefined;
 }
 
 /** A single set actually performed during a workout with recorded values. Snapshot-planned fields capture the prescribed values at the time the set was first logged; they are immutable after initial persistence so later plan edits do not affect them. */
