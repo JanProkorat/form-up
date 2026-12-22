@@ -563,6 +563,47 @@ public class InstantiateTemplateEndpointTests(FitnessApiFactory factory)
         plan.Goal.Should().BeNull("Mobility has no PrimaryGoal equivalent");
     }
 
+    [Fact]
+    public async Task Instantiate_PlanSettingsAndExerciseStructure_AreCopied()
+    {
+        var (trainer, trainerId) = await RegisterTrainerAsync("structure");
+        var (clientPublicId, clientProfileId, _) = await RegisterClientAsync("structure");
+        var professionalProfileId = await GetProfessionalProfileIdAsync(trainerId);
+        await LinkAsync(professionalProfileId, clientProfileId);
+
+        var template = BuildTemplateWithSessionContent(trainerId);
+        template.Description = "Eight weeks of strength";
+        template.Difficulty = ExerciseDifficulty.Intermediate;
+        template.TrainingDays = [2, 5];
+        template.Weeks[0].Note = "Start light";
+        var source = template.Weeks[0].Days[0].Sessions[0].Workouts[0].Exercises[0];
+        source.Slots = [1, 3];
+        source.SupersetGroup = 1;
+        source.Goal = "Max reps";
+        source.Sets = [new ExerciseSet { SetNumber = 1, Reps = 8, RepsMax = 10 }];
+        await SeedTemplateAsync(template);
+
+        var response = await trainer.PostAsJsonAsync(
+            $"/training/plan-templates/{template.ExternalId}/instantiate",
+            new { ClientId = clientPublicId, Name = "Structured Plan" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var body = await response.Content.ReadFromJsonAsync<InstantiateResponseDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+        var plan = await FetchPlanAsync(body!.PlanId);
+
+        plan.Description.Should().Be("Eight weeks of strength");
+        plan.Difficulty.Should().Be(ExerciseDifficulty.Intermediate);
+        plan.TrainingDays.Should().Equal(2, 5);
+        plan.Weeks[0].Note.Should().Be("Start light");
+
+        var copied = plan.Weeks[0].Days[0].Sessions[0].Workouts[0].Exercises[0];
+        copied.Slots.Should().Equal(1, 3);
+        copied.SupersetGroup.Should().Be(1);
+        copied.Goal.Should().Be("Max reps");
+        copied.Sets.Should().ContainSingle().Which.RepsMax.Should().Be(10);
+    }
+
     private sealed class InstantiateResponseDto
     {
         public Guid PlanId { get; set; }

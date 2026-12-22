@@ -22,6 +22,11 @@ public class UpdateTrainingWeekRequest
     /// Optional day-level notes keyed by day of week (1 = Monday … 7 = Sunday).
     /// </summary>
     public Dictionary<int, string>? DayNotes { get; set; }
+
+    /// <summary>
+    /// Optional coach note for the whole week. Omitted clears it.
+    /// </summary>
+    public string? Note { get; set; }
 }
 
 /// <summary>
@@ -176,6 +181,22 @@ public class UpdateSessionExerciseRequest
     public WodConfig? FormatConfig { get; set; }
 
     /// <summary>
+    /// EMOM minutes or Tabata rounds (1-based) the exercise runs in. Only inside an EMOM or
+    /// Tabata workout.
+    /// </summary>
+    public List<int>? Slots { get; set; }
+
+    /// <summary>
+    /// Superset group number. Only inside a Standard workout.
+    /// </summary>
+    public int? SupersetGroup { get; set; }
+
+    /// <summary>
+    /// Free-text goal. Only inside a Tabata workout.
+    /// </summary>
+    public string? Goal { get; set; }
+
+    /// <summary>
     /// Planned sets for this exercise.
     /// </summary>
     public List<UpdateExerciseSetRequest> Sets { get; set; } = [];
@@ -200,6 +221,11 @@ public class UpdateExerciseSetRequest
     /// Target number of repetitions.
     /// </summary>
     public int? Reps { get; set; }
+
+    /// <summary>
+    /// Upper bound of a rep range; needs <see cref="Reps"/> and must be greater than it.
+    /// </summary>
+    public int? RepsMax { get; set; }
 
     /// <summary>
     /// Target weight in kilograms.

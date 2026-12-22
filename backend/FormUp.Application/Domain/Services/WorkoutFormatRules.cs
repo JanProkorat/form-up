@@ -3,11 +3,11 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 
-namespace FormUp.Application.Features.WorkoutTemplates.Shared;
+namespace FormUp.Application.Domain.Services;
 
 /// <summary>
-/// Format-specific rules for workout templates: EMOM/Tabata slots, supersets, rep ranges and the
-/// rest defaults. Used by both the create and the update validator. Cross-exercise rules are
+/// Format-specific workout rules: EMOM/Tabata slots, supersets, rep ranges and rest defaults.
+/// Shared by the workout template validators and the training plan update validator. Cross-exercise rules are
 /// whole-object <c>Must</c> with a pinned name, like <c>TrainingContentRuleSet.ApplyFormatConfigRules</c>.
 /// </summary>
 public static class WorkoutFormatRules

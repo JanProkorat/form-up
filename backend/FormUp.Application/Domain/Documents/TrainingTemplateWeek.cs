@@ -3,9 +3,9 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace FormUp.Application.Domain.Documents;
 
 /// <summary>
-/// A single week within a <see cref="TrainingPlanTemplate"/>. Slim compared to
-/// <see cref="TrainingWeek"/> — no <c>Status</c> or <c>DatePublished</c>, both meaningless
-/// outside a client plan. Everything below the week — <see cref="TrainingDay"/>,
+/// A single week within a <see cref="TrainingPlanTemplate"/>. Like <see cref="TrainingWeek"/> but
+/// without <c>Status</c> and <c>DatePublished</c>, both meaningless outside a client plan.
+/// Everything below the week — <see cref="TrainingDay"/>,
 /// <see cref="TrainingSession"/>, <see cref="TrainingWorkout"/>, <see cref="SessionExercise"/>,
 /// <see cref="ExerciseSet"/> — is reused unchanged from the client-plan shape, so copying either
 /// direction (template ↔ plan) is a straight clone of the same types.

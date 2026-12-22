@@ -1,5 +1,6 @@
 using FastEndpoints;
 using FluentValidation;
+using FormUp.Application.Domain.Services;
 
 namespace FormUp.Application.Features.TrainingPlans.CreateTrainingPlan;
 
@@ -48,5 +49,12 @@ public class CreateTrainingPlanValidator : Validator<CreateTrainingPlanRequest>
             .IsInEnum()
             .WithMessage("Goal must be a valid PrimaryGoal value.")
             .When(x => x.Goal.HasValue);
+
+        RuleFor(x => x.Difficulty)
+            .IsInEnum()
+            .WithErrorCode(Domain.Constants.ErrorCodes.OutOfRange)
+            .When(x => x.Difficulty.HasValue);
+
+        TrainingContentRuleSet.ApplyTrainingDaysRules(this, x => x.TrainingDays);
     }
 }

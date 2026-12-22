@@ -17,7 +17,8 @@ namespace FormUp.Application.Features.SessionTemplates.SaveSessionTemplateFromPl
 /// <summary>
 /// Saves a new session template from an existing training plan's session. The caller must own
 /// the source plan; the copied session's standalone exercises, workouts, exercises, sets,
-/// formats and format configs are taken verbatim from the plan.
+/// formats and format configs are taken from the plan, without slots, supersets, goals and rep
+/// ranges, which a session template does not hold.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
 /// <param name="timeProvider">Injected system clock.</param>
@@ -39,7 +40,7 @@ internal sealed class SaveSessionTemplateFromPlanEndpoint(
         Summary(s =>
         {
             s.Summary = "Save session template from plan";
-            s.Description = "Copies the addressed TrainingSession's standalone exercises, workouts, exercises, sets, formats and format configs into a new session template owned by the caller. The plan and week/day/session must all resolve and the plan must belong to the caller.";
+            s.Description = "Copies the addressed TrainingSession's standalone exercises, workouts, exercises, sets, formats and format configs into a new session template owned by the caller. Slots, superset groups, goals and rep range maximums are not copied. The plan and week/day/session must all resolve and the plan must belong to the caller.";
             s.Response<SessionTemplateDetailResponse>(StatusCodes.Status201Created, "Session template created from the plan session");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request body");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or invalid credentials");
@@ -88,6 +89,8 @@ internal sealed class SaveSessionTemplateFromPlanEndpoint(
             return;
         }
 
+        RemovePlanOnlyFields(sourceSession);
+
         var template = new SessionTemplate
         {
             ExternalId = Guid.NewGuid(),
@@ -117,6 +120,25 @@ internal sealed class SaveSessionTemplateFromPlanEndpoint(
             new { TemplateId = template.ExternalId },
             SessionTemplateDetailResponse.FromDocument(template, trainerId, 0),
             cancellation: ct);
+    }
+
+    /// <summary>
+    /// Clears the exercise fields <see cref="SessionTemplateRuleSet"/> refuses. The loaded plan is
+    /// only read and never saved, so it is safe to clear them in place.
+    /// </summary>
+    private static void RemovePlanOnlyFields(TrainingSession session)
+    {
+        foreach (var exercise in session.AllExercises)
+        {
+            exercise.Slots = null;
+            exercise.SupersetGroup = null;
+            exercise.Goal = null;
+
+            foreach (var set in exercise.Sets)
+            {
+                set.RepsMax = null;
+            }
+        }
     }
 
     /// <summary>

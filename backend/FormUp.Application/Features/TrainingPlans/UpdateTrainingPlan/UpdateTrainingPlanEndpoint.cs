@@ -16,7 +16,8 @@ using MongoDB.Driver;
 namespace FormUp.Application.Features.TrainingPlans.UpdateTrainingPlan;
 
 /// <summary>
-/// Full-state update of a training plan: replaces name, description, and all weeks/sessions/exercises/sets.
+/// Full-state update of a training plan: replaces name, description, difficulty, training days and all
+/// weeks/sessions/exercises/sets.
 /// Preserves per-week Status and DatePublished. Uses optimistic concurrency.
 /// For published sessions with content changes, an active Editing lock held by this trainer is required.
 /// Draft-week sessions are always editable without a lock.
@@ -370,6 +371,8 @@ public class UpdateTrainingPlanEndpoint(
                 // Explicit clear-to-null will be supported once regen-api ships the updated contract.
                 if (req.Goal.HasValue) plan.Goal = req.Goal;
                 if (req.TargetWeightKg.HasValue) plan.TargetWeightKg = req.TargetWeightKg;
+                plan.Difficulty = req.Difficulty;
+                plan.TrainingDays = req.TrainingDays?.Order().ToList() ?? [];
                 plan.Weeks = req.Weeks.Select(rw =>
                 {
                     var existing = existingWeeks.GetValueOrDefault(rw.WeekNumber);
@@ -390,6 +393,7 @@ public class UpdateTrainingPlanEndpoint(
                         WeekNumber = rw.WeekNumber,
                         Status = existing?.Status ?? WeekStatus.Draft,
                         DatePublished = existing?.DatePublished,
+                        Note = NormalizeText(rw.Note),
                         Days = Enumerable.Range(1, 7).Select(dayOfWeek => new TrainingDay
                         {
                             DayOfWeek = dayOfWeek,
@@ -479,7 +483,8 @@ public class UpdateTrainingPlanEndpoint(
         // Response ClientId must stay the client-facing ClientProfile.PublicId (pre-#840
         // contract) — plan.ClientId is the internal ApplicationUser.Id storage key.
         var clientPublicId = await db.ResolveClientPublicIdAsync(plan.ClientId, ct);
-        await Send.OkAsync(GetTrainingPlanResponse.FromDocument(plan, clientPublicId), ct);
+        var bodyParts = await ExerciseBodyPartsLoader.LoadAsync(mongo, plan.Weeks.SelectMany(w => w.Days), ct);
+        await Send.OkAsync(GetTrainingPlanResponse.FromDocument(plan, clientPublicId, bodyParts), ct);
     }
 
     /// <summary>
@@ -578,6 +583,9 @@ public class UpdateTrainingPlanEndpoint(
             if (se.MovementType != re.MovementType) return true;
             if (se.Format != re.Format) return true;
             if (!FormatConfigEqual(se.FormatConfig, re.FormatConfig)) return true;
+            if (!(se.Slots ?? []).Order().SequenceEqual((re.Slots ?? []).Order())) return true;
+            if (se.SupersetGroup != re.SupersetGroup) return true;
+            if (NormalizeText(se.Goal) != NormalizeText(re.Goal)) return true;
 
             // Compare sets.
             var storedSets = se.Sets.OrderBy(s => s.SetNumber).ToList();
@@ -593,6 +601,7 @@ public class UpdateTrainingPlanEndpoint(
                 if (storedSet.SetNumber != incomingSet.SetNumber) return true;
                 if (storedSet.Type != incomingSet.Type) return true;
                 if (storedSet.Reps != incomingSet.Reps) return true;
+                if (storedSet.RepsMax != incomingSet.RepsMax) return true;
                 if (storedSet.WeightKg != incomingSet.WeightKg) return true;
                 if (storedSet.DurationSeconds != incomingSet.DurationSeconds) return true;
                 if (storedSet.Rpe != incomingSet.Rpe) return true;
@@ -639,11 +648,15 @@ public class UpdateTrainingPlanEndpoint(
         MovementType = re.MovementType,
         Format = re.Format,
         FormatConfig = re.FormatConfig,
+        Slots = re.Slots is { Count: > 0 } ? re.Slots.Order().ToList() : null,
+        SupersetGroup = re.SupersetGroup,
+        Goal = NormalizeText(re.Goal),
         Sets = re.Sets.Select(rset => new ExerciseSet
         {
             SetNumber = rset.SetNumber,
             Type = rset.Type,
             Reps = rset.Reps,
+            RepsMax = rset.RepsMax,
             WeightKg = rset.WeightKg,
             DurationSeconds = rset.DurationSeconds,
             Rpe = rset.Rpe,
@@ -651,6 +664,12 @@ public class UpdateTrainingPlanEndpoint(
             RestSeconds = rset.RestSeconds
         }).ToList()
     };
+
+    /// <summary>
+    /// Stored form of optional free text: trimmed, with blank as null.
+    /// </summary>
+    private static string? NormalizeText(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <summary>
     /// Resolves a client-supplied identifier for a session/workout/exercise instance, minting a

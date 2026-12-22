@@ -15,9 +15,9 @@ namespace FormUp.Application.Features.TrainingPlanTemplates.CreateTemplateFromPl
 /// <summary>
 /// Saves an existing training plan as a new template owned by the caller, stripping every
 /// client-only field (<c>ClientId</c>, <c>Status</c>, <c>StartDate</c>, publish/complete dates,
-/// <c>QuestionnaireResponseId</c>, <c>TargetWeightKg</c>). <see cref="TrainingPlan"/> carries no
-/// <c>Difficulty</c> field, so the new template's <c>Difficulty</c> is left <c>null</c> — the
-/// caller sets it later via <c>PUT</c>.
+/// <c>QuestionnaireResponseId</c>, <c>TargetWeightKg</c>). <c>Difficulty</c> and
+/// <c>TrainingDays</c> come from the plan; a plan without training days falls back to the days
+/// that have sessions.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
 /// <param name="timeProvider">Injected time source for audit timestamps.</param>
@@ -84,7 +84,9 @@ public class CreateTrainingPlanTemplateFromPlanEndpoint(
 
         var weeks = TemplateContentCloner.CloneWeeksFromPlan(plan.Weeks);
 
-        var trainingDays = TrainingPlanTemplateStats.DaysWithSessions(weeks);
+        var trainingDays = plan.TrainingDays.Count > 0
+            ? [.. plan.TrainingDays]
+            : TrainingPlanTemplateStats.DaysWithSessions(weeks);
 
         var template = new TrainingPlanTemplate
         {
@@ -93,6 +95,7 @@ public class CreateTrainingPlanTemplateFromPlanEndpoint(
             Name = req.Name,
             Description = req.Description,
             Goal = TrainingTemplateGoalMapping.FromPrimaryGoal(plan.Goal),
+            Difficulty = plan.Difficulty,
             Weeks = weeks,
             WeekCount = weeks.Count,
             TrainingDays = trainingDays,
