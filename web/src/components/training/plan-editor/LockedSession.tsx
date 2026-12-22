@@ -278,7 +278,7 @@ export function SessionResults({ session, facts, clientFirstName, columns = fals
 export function FinishButton({ planId, session, facts, clientFirstName }: LockedSessionProps) {
   const { t } = useTranslation();
   const finish = useFinishClientSession(planId, session.sessionId ?? '', clientFirstName);
-  if (facts.status !== 'partly') {
+  if (facts.status !== 'partly' || facts.reason === 'Closed') {
     return null;
   }
   return (

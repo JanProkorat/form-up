@@ -14,13 +14,13 @@ import {
   type TrainingTemplateWeek,
   type WodConfig,
 } from '@/api/generated';
-import { docFromPlan, type ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
+import { docFromPlan, isClosedTrainingPlan, type ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
 import { changesPublishedWeek } from '@/components/training/plan-editor/weekGuard';
 import { DAYS_IN_WEEK, dayOf, type WeeksDoc } from '@/components/training/templates/editor/templateEditorModel';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type LockReason = 'Started' | 'Finished' | 'DayPassed';
+export type LockReason = 'Started' | 'Finished' | 'DayPassed' | 'Closed';
 export type SessionStatus = 'done' | 'partly' | 'missed';
 
 export interface SessionFacts {
@@ -77,6 +77,8 @@ export function buildLockModel(plan: GetTrainingPlanResponse): TrainingLockModel
   };
   const isToday = (weekNumber: number, dayOfWeek: number) => today !== undefined && date(weekNumber, dayOfWeek) === today;
 
+  // Nothing in a finished or archived plan can change.
+  const closed = isClosedTrainingPlan(plan);
   const places = placesOf(stored);
   const locks = new Map((plan.sessionLocks ?? []).map((lock) => [lock.sessionId ?? '', lock]));
   const executions = new Map((plan.sessionExecutions ?? []).map((execution) => [execution.sessionId ?? '', execution]));
@@ -87,13 +89,14 @@ export function buildLockModel(plan: GetTrainingPlanResponse): TrainingLockModel
     const past = place !== undefined && isPast(place.weekNumber, place.dayOfWeek);
     const lock = locks.get(sessionId);
     const execution = executions.get(sessionId);
-    const locked = Boolean(lock?.isLocked) || past;
+    const locked = closed || Boolean(lock?.isLocked) || past;
     const lockState = lock?.lockState;
-    const reason: LockReason | undefined = !locked
-      ? undefined
-      : lockState && lockState !== SessionEditLockState.Open
-        ? lockState
-        : 'DayPassed';
+    let reason: LockReason | undefined;
+    if (closed) {
+      reason = 'Closed';
+    } else if (locked) {
+      reason = lockState && lockState !== SessionEditLockState.Open ? lockState : 'DayPassed';
+    }
     let status: SessionStatus | undefined;
     if (execution?.status === SessionResultStatus.Done) {
       status = 'done';
@@ -394,4 +397,62 @@ export function pinLocked<D extends WeeksDoc>(model: TrainingLockModel, current:
     return changed ? { ...week, days: next } : week;
   });
   return weeks.every((week, index) => week === target.weeks[index]) ? target : { ...target, weeks };
+}
+
+// --- Restoring ----------------------------------------------------------------------------------------------
+
+function withDay<D extends WeeksDoc>(doc: D, weekNumber: number, dayOfWeek: number, change: (day: TrainingDay) => TrainingDay): D {
+  return {
+    ...doc,
+    weeks: doc.weeks.map((week) =>
+      week.weekNumber === weekNumber ? { ...week, days: (week.days ?? []).map((day) => (day.dayOfWeek === dayOfWeek ? change(day) : day)) } : week,
+    ),
+  };
+}
+
+function without<D extends WeeksDoc>(doc: D, sessionId: string): D {
+  const place = placesOf(doc).get(sessionId);
+  return place
+    ? withDay(doc, place.weekNumber, place.dayOfWeek, (day) => ({
+        ...day,
+        sessions: renumbered((day.sessions ?? []).filter((session) => session.sessionId !== sessionId)),
+      }))
+    : doc;
+}
+
+/**
+ * `doc` with one refused item put back as the server holds it, or removed when the server never had it. Undefined
+ * when the week it belongs to is no longer in the document.
+ */
+export function restoreConflict<D extends WeeksDoc>(model: TrainingLockModel, doc: D, conflict: LockConflict): D | undefined {
+  const { kind, sessionId = '' } = conflict;
+  const stored = placesOf(model.stored).get(sessionId);
+  if (kind === 'session' && !stored) {
+    return without(doc, sessionId);
+  }
+  // A session goes back to its stored slot, which is not the one a refusal names for a moved session.
+  const { weekNumber, dayOfWeek } = kind === 'session' && stored ? stored : conflict;
+  if (!dayAt(doc, weekNumber, dayOfWeek)) {
+    return undefined;
+  }
+  const storedDay = dayAt(model.stored, weekNumber, dayOfWeek);
+  if (kind === 'note') {
+    return withDay(doc, weekNumber, dayOfWeek, (day) => ({ ...day, note: storedDay?.note }));
+  }
+  if (kind === 'order') {
+    const rank = new Map((storedDay?.sessions ?? []).map((session, index) => [session.sessionId, index]));
+    return withDay(doc, weekNumber, dayOfWeek, (day) => ({
+      ...day,
+      sessions: renumbered([...(day.sessions ?? [])].sort((a, b) => (rank.get(a.sessionId) ?? Infinity) - (rank.get(b.sessionId) ?? Infinity))),
+    }));
+  }
+  // A locked session comes back as stored; an open one keeps the coach's changes and only goes back to its slot.
+  const current = placesOf(doc).get(sessionId)?.session;
+  const session = model.isLockedSession(sessionId) || !current ? stored!.session : current;
+  const index = (storedDay?.sessions ?? []).findIndex((candidate) => candidate.sessionId === sessionId);
+  return withDay(without(doc, sessionId), weekNumber, dayOfWeek, (day) => {
+    const sessions = [...(day.sessions ?? [])];
+    sessions.splice(Math.min(index, sessions.length), 0, session);
+    return { ...day, sessions: renumbered(sessions) };
+  });
 }

@@ -8,6 +8,7 @@ import {
   changesFrozenWeek,
   findLockConflicts,
   pinLocked,
+  restoreConflict,
   sessionContent,
 } from '@/components/training/plan-editor/trainingLocks';
 import {
@@ -203,5 +204,47 @@ describe('the week cap around a locked session', () => {
     full.weeks[1]!.days![4]!.sessions = [extra('kept')];
     const locked = { ...skips, session: (sessionId: string) => sessionId === 'kept' };
     expect(copyWeek(full, 3, 2, 'replace', 'keep', locked)).toEqual({ ok: false, reason: 'weekSessions' });
+  });
+});
+
+describe('restoring a refused item', () => {
+  // s-up is open on Friday of week 2; a second past session and a past note give the order and note cases something to hold.
+  const plan = lockedPlan();
+  plan.weeks![0]!.days![0]!.sessions!.push({ ...extra('s-second'), order: 2 });
+  plan.weeks![0]!.days![0]!.note = 'Stored note';
+  const stored = buildLockModel(plan);
+  const base = () => docFromPlan(plan);
+
+  it.each<[string, (doc: ClientPlanDoc) => ClientPlanDoc, string]>([
+    ['a changed locked session', (doc) => renamed(doc, 's-done', 'Changed'), 'session|s-done'],
+    ['a moved locked session', (doc) => ok(moveSession(doc, 's-partly', 3, 1)), 'session|s-partly'],
+    ['a deleted locked session', (doc) => removeSession(doc, 's-missed'), 'session|s-missed'],
+    ['a new session on a past day', (doc) => ok(addSession(doc, 2, 1, extra('new'))), 'session|new'],
+    ['an open session moved onto a past day', (doc) => ok(moveSession(doc, 's-open', 2, 2)), 'session|s-open'],
+    ['a past day note', (doc) => setDayNote(doc, 1, 1, 'Mine'), 'note|1|1'],
+    ['a reordered past day', (doc) => ok(moveSession(doc, 's-second', 1, 1, 0)), 'order|1|1'],
+  ])('undoes %s, and undo and redo keep it that way', (_, change, key) => {
+    const refused = change(base());
+    const conflicts = findLockConflicts(stored, refused);
+    expect(conflicts.map((conflict) => conflict.key)).toContain(key);
+
+    const restored = restoreConflict(stored, refused, conflicts.find((conflict) => conflict.key === key)!)!;
+
+    expect(findLockConflicts(stored, restored)).toEqual([]);
+    expect(breaksLocks(stored, refused, restored)).toBe(false);
+    const undone = pinLocked(stored, restored, base());
+    expect(findLockConflicts(stored, undone)).toEqual([]);
+    const redone = pinLocked(stored, undone, restored);
+    expect(findLockConflicts(stored, redone)).toEqual([]);
+    const ids = (doc: ClientPlanDoc) => doc.weeks.flatMap((week) => week.days!.flatMap((day) => (day.sessions ?? []).map((s) => s.sessionId)));
+    expect(new Set(ids(redone)).size).toBe(ids(redone).length);
+    expect(ids(redone).sort()).toEqual(ids(restored).sort());
+  });
+
+  it('has nothing to restore into once the stored week is gone', () => {
+    const current = docFromPlan(plan);
+    const gone = { ...current, weeks: current.weeks.slice(1) };
+    const conflict = findLockConflicts(stored, gone).find((candidate) => candidate.key === 'session|s-done')!;
+    expect(restoreConflict(stored, gone, conflict)).toBeUndefined();
   });
 });
