@@ -254,6 +254,11 @@ public static class TrainingPlanTestHelpers
                 Arg.Any<CancellationToken>())
             .Returns(updateResult);
 
+        var deleteResult = Substitute.For<DeleteResult>();
+        deleteResult.DeletedCount.Returns(1);
+        collection.DeleteOneAsync(Arg.Any<FilterDefinition<TrainingPlan>>(), Arg.Any<CancellationToken>())
+            .Returns(deleteResult);
+
         // FindOneAndUpdateAsync — default stub for the #839 targeted-$set publish path.
         // Tests exercising the write path (success / genuine-race-conflict) override this with an
         // explicit .Returns() for the specific plan/null they expect; this default is only reached

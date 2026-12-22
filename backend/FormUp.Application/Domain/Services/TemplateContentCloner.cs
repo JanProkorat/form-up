@@ -1,7 +1,7 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 
-namespace FormUp.Application.Features.TrainingPlanTemplates.Shared;
+namespace FormUp.Application.Domain.Services;
 
 /// <summary>
 /// Deep-clones the training plan/template content tree (weeks → days → sessions → workouts/
@@ -73,6 +73,19 @@ internal static class TemplateContentCloner
     /// remarks for why that is required.
     /// </summary>
     public static List<TrainingWeek> CloneWeeksAsPlan(List<TrainingTemplateWeek> source) =>
+        source.Select(week => new TrainingWeek
+        {
+            WeekNumber = week.WeekNumber,
+            Status = WeekStatus.Draft,
+            Note = week.Note,
+            Days = CloneDays(week.Days, mintFreshIds: true)
+        }).ToList();
+
+    /// <summary>
+    /// Clones a client plan's week tree into another plan (the plan <c>copy</c> endpoint): every week
+    /// Draft and unpublished, with fresh instance ids so no result or lock follows the copy.
+    /// </summary>
+    public static List<TrainingWeek> CloneWeeksPlanToPlan(List<TrainingWeek> source) =>
         source.Select(week => new TrainingWeek
         {
             WeekNumber = week.WeekNumber,

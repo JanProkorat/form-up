@@ -27,6 +27,7 @@ namespace FormUp.Application.Features.TrainingPlans.UpdateTrainingPlan;
 /// <param name="linkAuthorizationService">Resolves link capabilities — authorship identifies the
 /// plan, the caller's live link to its client decides access.</param>
 /// <param name="timeProvider">Clock used to find the client's local today.</param>
+/// <param name="notifier">Tells the client's app that a published plan changed.</param>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.WhilePlanInProgress)]
 public class UpdateTrainingPlanEndpoint(
     IMongoContext mongo,
@@ -34,7 +35,8 @@ public class UpdateTrainingPlanEndpoint(
     PlanConcurrencyGuard guard,
     IApplicationDbContext db,
     IClientLinkAuthorizationService linkAuthorizationService,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IRealtimeNotifier notifier)
     : Endpoint<UpdateTrainingPlanRequest, GetTrainingPlanResponse>
 {
     /// <inheritdoc />
@@ -58,7 +60,7 @@ public class UpdateTrainingPlanEndpoint(
                 "Free plan's client limit and the plan's last published week has ended or the start date changed (CLIENT_OVER_PLAN_LIMIT)");
             s.Response(StatusCodes.Status404NotFound, "Plan not found, or not editable by the caller");
             s.Response(StatusCodes.Status409Conflict,
-                "PLAN_VERSION_CONFLICT, PLAN_OVERLAP (the new start date overlaps another plan of the client) or " +
+                "PLAN_VERSION_CONFLICT, PLAN_OVERLAP (the new start date, or the added weeks, overlap another plan of the client) or " +
                 "TRAINING_SESSIONS_LOCKED, which lists every offending entry as top-level sessions: sessionId (null for a " +
                 "new session or a day note), name, weekNumber, dayOfWeek and reason (Finished, Started or DayPassed)");
         });
@@ -130,7 +132,7 @@ public class UpdateTrainingPlanEndpoint(
 
                 // Lock rule: judged on the stored plan, before any other refusal, so a locked session is always named.
                 var clientToday = await ResolveClientTodayAsync(plan, mutateCt);
-                var locks = await ResolveLocksAsync(plan, clientToday, mutateCt);
+                var locks = await TrainingSessionLockLoader.LoadAsync(mongo, lockService, plan, clientToday, mutateCt);
                 var violations = FindLockViolations(plan, req, locks, clientToday);
 
                 if (violations.Count > 0)
@@ -199,7 +201,15 @@ public class UpdateTrainingPlanEndpoint(
                         return false;
                     }
 
-                    if (isStartDateChanged && await OverlapsAnotherPlanAsync(plan, req.StartDate.Value, req.Weeks.Count, mutateCt))
+                    // A new start date moves the whole window. With the same start only the added weeks
+                    // are new, so a plan that already overlaps another one can still be saved.
+                    var keptWeekCount = isStartDateChanged ? 0 : plan.Weeks.Count;
+
+                    if (req.Weeks.Count > keptWeekCount && await OverlapsAnotherPlanAsync(
+                            plan,
+                            req.StartDate.Value.AddDays(keptWeekCount * 7),
+                            req.Weeks.Count - keptWeekCount,
+                            mutateCt))
                     {
                         await this.SendProblemAsync(StatusCodes.Status409Conflict, ErrorCodes.PlanOverlap,
                             "The selected date range overlaps an existing plan for this client.", mutateCt);
@@ -309,6 +319,11 @@ public class UpdateTrainingPlanEndpoint(
 
         var plan = guardResult.Document!;
 
+        if (plan.Weeks.Any(w => w.Status == WeekStatus.Published))
+        {
+            await notifier.NotifyAsync(plan.ClientId, "trainingplanupdated", new { PlanId = plan.ExternalId }, ct);
+        }
+
         // Response ClientId must stay the client-facing ClientProfile.PublicId (pre-#840
         // contract) — plan.ClientId is the internal ApplicationUser.Id storage key.
         var clientPublicId = await db.ResolveClientPublicIdAsync(plan.ClientId, ct);
@@ -344,22 +359,6 @@ public class UpdateTrainingPlanEndpoint(
         var timeZone = await db.ResolveClientTimeZoneAsync(plan.ClientId, ct);
 
         return ClientLocalDateResolver.ResolveLocalDate(timeProvider.GetUtcNow().UtcDateTime, timeZone);
-    }
-
-    private async Task<List<TrainingSessionLock>> ResolveLocksAsync(TrainingPlan plan, DateOnly clientToday, CancellationToken ct)
-    {
-        var sessionIds = plan.Weeks
-            .SelectMany(w => w.Days)
-            .SelectMany(d => d.Sessions)
-            .Select(s => s.SessionId)
-            .ToList();
-        var filter = Builders<SessionExecution>.Filter.Eq(e => e.ClientId, plan.ClientId)
-                     & Builders<SessionExecution>.Filter.In(e => e.SessionId, sessionIds.Cast<Guid?>());
-        using var cursor = await mongo.SessionExecutions.FindAsync(filter, cancellationToken: ct);
-        var executions = await cursor.ToListAsync(ct);
-
-        return TrainingSessionLockResolver.Resolve(
-            plan, executions, await lockService.GetStateAsync(sessionIds, ct), clientToday);
     }
 
     private async Task<bool> OverlapsAnotherPlanAsync(TrainingPlan plan, DateTime startDate, int weekCount, CancellationToken ct)

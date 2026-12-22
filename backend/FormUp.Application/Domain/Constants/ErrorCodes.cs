@@ -225,6 +225,9 @@ public static class ErrorCodes
     /// <summary>The week has meal logs from the client, so it can no longer be unpublished.</summary>
     public const string WeekHasMealLogs = "WEEK_HAS_MEAL_LOGS";
 
+    /// <summary>The client started a session in the week, so it can no longer be unpublished.</summary>
+    public const string WeekHasStartedSessions = "WEEK_HAS_STARTED_SESSIONS";
+
     /// <summary>
     /// The new plan's date window ([StartDate, StartDate + WeekCount * 7)) overlaps an existing
     /// Draft or Active same-type plan for the client (#780 — multiple sequential plans per client

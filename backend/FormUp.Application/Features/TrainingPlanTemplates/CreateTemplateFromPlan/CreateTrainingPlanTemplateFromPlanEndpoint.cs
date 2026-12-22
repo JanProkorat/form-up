@@ -6,6 +6,7 @@ using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Extensions;
 using FormUp.Application.Domain.Interfaces;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.TrainingPlanTemplates.Shared;
 using FormUp.Application.Infrastructure.Data.MongoDb;
 using MongoDB.Driver;
