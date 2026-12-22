@@ -12,7 +12,7 @@ namespace FormUp.Application.Domain.Services;
 /// <param name="CanUseWeeklyCheckIns">Whether the subscription allows using weekly check-ins.</param>
 /// <param name="CanUsePerClientCheckInConfig">Whether the subscription allows per-client check-in configuration.</param>
 /// <param name="CanUsePayments">Whether the subscription allows client payments.</param>
-/// <param name="CanUsePlanTemplates">Whether the subscription allows nutrition plan templates.</param>
+/// <param name="CanUsePlanTemplates">Whether the subscription allows nutrition and training plan templates.</param>
 /// <param name="CanUseRecipes">Whether the subscription allows the coach's own recipes.</param>
 /// <param name="CanUseIngredients">Whether the subscription allows the coach's own ingredients.</param>
 /// <param name="CanUseProgressPhotos">Whether the subscription allows the coach side of progress photos.</param>
