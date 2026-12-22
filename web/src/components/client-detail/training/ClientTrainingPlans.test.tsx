@@ -167,7 +167,7 @@ describe('Training tab: a plan finished after its last week', () => {
     const late = '2026-10-20T12:00:00Z';
     addTrainingPlan(
       state,
-      { planId: PAST_ID, name: 'Onboarding block', status: 'Completed', periodStart: '2026-09-07', periodEnd: late },
+      { planId: PAST_ID, name: 'Onboarding block', status: 'Completed', periodStart: '2026-09-07', periodEnd: '2026-09-20T00:00:00Z' },
       () => ({ ...finishedPlan(), dateCompleted: late }),
     );
     addTrainingPlan(state, { planId: NEW_PLAN_ID, name: 'Current', status: 'Active', periodStart: '2026-11-02' }, () =>
