@@ -58,6 +58,24 @@ export interface PlanLocks {
   day?: (weekNumber: number, dayOfWeek: number) => boolean;
 }
 
+export type DayMark = 'done' | 'partly' | 'missed';
+
+/** What a host shows on top of the plan: lock icons, statuses and its own view of a locked session. */
+export interface PlanDecorations {
+  session: (sessionId: string) => { locked: boolean; status?: DayMark; label?: string };
+  week: (weekNumber: number) => { published: boolean; label: string; currentLabel?: string };
+  /** The "Today" text on today's day, else undefined. */
+  today: (weekNumber: number, dayOfWeek: number) => string | undefined;
+  /** The weakest status among a day's sessions. */
+  day: (weekNumber: number, dayOfWeek: number) => { status: DayMark; label: string } | undefined;
+  /** Replaces the popover body of a locked session. */
+  popup: (sessionId: string, close: () => void, openDay: () => void) => ReactNode | undefined;
+  /** Replaces the Day view panel of a locked session. */
+  panel: (sessionId: string) => ReactNode | undefined;
+  /** Why the shown day is read-only. */
+  dayBanner: (weekNumber: number, dayOfWeek: number) => ReactNode;
+}
+
 /** What a host of the shared editor supplies to the components inside it. */
 export interface PlanEditorHost {
   texts: PlanEditorTexts;
@@ -65,6 +83,7 @@ export interface PlanEditorHost {
   locks: PlanLocks;
   /** Extra line of a week, shown in its grid row and in the Day view's header. */
   renderWeekMeta?: (weekNumber: number) => ReactNode;
+  decor?: PlanDecorations;
 }
 
 export const TEMPLATE_EDITOR_HOST: PlanEditorHost = { texts: TEMPLATE_EDITOR_TEXTS, planFields: 'drop', locks: {} };

@@ -348,8 +348,16 @@ interface Props<D extends WeeksDoc> {
   onClose: () => void;
 }
 
+/** The host's view of a locked session, else the editable popover. */
+export default function TemplateSessionPopover<D extends WeeksDoc>(props: Props<D>) {
+  const { decor } = usePlanEditorHost();
+  const sessionId = props.session.sessionId ?? '';
+  const locked = decor?.popup(sessionId, props.onClose, () => props.state.openDayOf(sessionId));
+  return locked ?? <EditablePopover {...props} />;
+}
+
 /** The body of the session popover on the Program grid: blocks as text, a drop zone, a summary, the client note, copy to weeks and links. */
-export default function TemplateSessionPopover<D extends WeeksDoc>({
+function EditablePopover<D extends WeeksDoc>({
   session,
   weekNumber,
   dayOfWeek,

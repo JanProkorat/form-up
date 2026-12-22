@@ -14,7 +14,7 @@ import {
   type MatchedTemplate,
 } from '@/components/training/plan-editor/trainingTemplateMatching';
 import { changesPublishedWeek } from '@/components/training/plan-editor/weekGuard';
-import { weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
+import { MAX_SESSIONS_PER_WEEK, weekSessionCount, type LockSkips } from '@/components/training/templates/editor/templateEditorModel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,9 +27,11 @@ const PAGE_SIZE = 50;
 
 interface Props {
   doc: ClientPlanDoc;
-  edit: (update: (doc: ClientPlanDoc) => ClientPlanDoc) => void;
+  edit: (update: (doc: ClientPlanDoc) => ClientPlanDoc) => boolean;
   /** Week numbers the client already sees. */
   published: ReadonlySet<number>;
+  /** Past days and locked sessions the template leaves in place. */
+  skips?: LockSkips;
   onboarding?: OnboardingDataDto;
   clientFirstName: string;
 }
@@ -100,7 +102,7 @@ function TemplateCard({ item, best, wantedDays, hasGoal, busy, onUse }: CardProp
 }
 
 /** The client editor's "Templates" library tab: the coach's templates matched to the client, each with Use. */
-export default function TrainingTemplatesTab({ doc, edit, published, onboarding, clientFirstName }: Props) {
+export default function TrainingTemplatesTab({ doc, edit, published, skips, onboarding, clientFirstName }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
@@ -118,16 +120,20 @@ export default function TrainingTemplatesTab({ doc, edit, published, onboarding,
       }),
   });
   // The plan can change while the template loads: apply to what is there then.
-  const latest = useRef({ doc, published });
+  const latest = useRef({ doc, published, skips });
   useEffect(() => {
-    latest.current = { doc, published };
+    latest.current = { doc, published, skips };
   });
 
   function apply(template: TrainingPlanTemplateDetailDto, keepLength: boolean) {
     setPending(null);
     const content = { weeks: template.weeks ?? [], trainingDays: template.trainingDays ?? [] };
     const current = latest.current;
-    const next = applyTrainingTemplate(current.doc, content, current.published, keepLength);
+    const next = applyTrainingTemplate(current.doc, content, current.published, keepLength, current.skips);
+    if (next.weeks.some((week) => weekSessionCount(week) > MAX_SESSIONS_PER_WEEK)) {
+      showError('trainingTemplates.editor.refused.weekSessions');
+      return;
+    }
     // `edit` is not guarded by the shell, so the published weeks are checked here.
     if (changesPublishedWeek(current.doc, next, current.published)) {
       useToastStore.getState().addToast(t('clientTrainingEditor.publishedWeek'), 'error');

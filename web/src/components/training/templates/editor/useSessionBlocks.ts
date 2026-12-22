@@ -99,10 +99,13 @@ export function useSessionBlocks<D extends WeeksDoc>({ session, edit, readOnly, 
 
   function write(nextSession: TrainingSession, nextDraft: SessionDraft, coalesceKey?: string) {
     const next: Local = { ...localRef.current, draft: nextDraft, source: nextSession };
+    const sessionId = nextSession.sessionId ?? '';
+    // A refused write leaves the draft showing what the document still holds.
+    if (!edit((doc) => replaceSession(doc, sessionId, nextSession), coalesceKey)) {
+      return;
+    }
     localRef.current = next;
     setLocal(next);
-    const sessionId = nextSession.sessionId ?? '';
-    edit((doc) => replaceSession(doc, sessionId, nextSession), coalesceKey);
   }
 
   function editDraft(update: (draft: SessionDraft) => SessionDraft, coalesceKey?: string) {

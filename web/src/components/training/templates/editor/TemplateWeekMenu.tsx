@@ -50,6 +50,8 @@ interface Props {
   hasNote?: boolean;
   /** Opens the week's note strip; without it the item is not shown. */
   onNote?: () => void;
+  /** Why clearing is off: nothing in the week can be removed. */
+  clearDisabledReason?: string;
 }
 
 /** The "..." menu of a week row. Deleting a week that holds sessions asks first. */
@@ -65,6 +67,7 @@ export default function TemplateWeekMenu({
   onDelete,
   hasNote = false,
   onNote,
+  clearDisabledReason,
 }: Props) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -109,10 +112,10 @@ export default function TemplateWeekMenu({
             <ArrowDownToLine aria-hidden="true" />
             {t(`${base}.insertBelow`)}
           </GuardedItem>
-          <DropdownMenuItem onSelect={onClear}>
+          <GuardedItem blocked={() => clearDisabledReason} onSelect={onClear}>
             <X aria-hidden="true" />
             {t(`${base}.clear`)}
-          </DropdownMenuItem>
+          </GuardedItem>
           {onNote && (
             <DropdownMenuItem
               onSelect={() => {

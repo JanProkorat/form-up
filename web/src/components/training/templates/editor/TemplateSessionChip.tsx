@@ -1,7 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
+import { Lock } from 'lucide-react';
 import type { MuscleGroup, TrainingSession } from '@/api/generated';
+import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
+import { StatusChip } from '@/components/training/plan-editor/PlanMarks';
 import { CHIP_ACCEPTS, CHIP_DRAG, chipDropId } from '@/components/training/templates/editor/template-editor-drag';
 import {
   sessionBarSegments,
@@ -104,6 +107,7 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
   const muscles = useMemo(() => sessionBodyParts(segments), [segments]);
   const sessionId = session.sessionId ?? '';
   const name = session.name ?? '';
+  const mark = usePlanEditorHost().decor?.session(sessionId);
   const { ref: dragRef, isDragging } = useDraggable({
     id: `chip:${sessionId}`,
     type: CHIP_DRAG,
@@ -136,6 +140,9 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
           className={cn(
             'rounded-lg border border-line border-t-4 border-t-training bg-card shadow-panel',
             isDragging && 'opacity-50',
+            mark?.status === 'done' && 'bg-success-soft',
+            mark?.status === 'partly' && 'bg-caution-soft',
+            mark?.status === 'missed' && 'bg-muted',
             (joinedByDrop || selected) && 'border-ink border-t-ink ring-2 ring-ink',
           )}
         >
@@ -143,14 +150,19 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
             type="button"
             data-testid="template-session-chip"
             aria-expanded={popover !== undefined ? selected : undefined}
-            aria-label={t('trainingTemplates.editor.program.openSession', { name })}
+            aria-label={[t('trainingTemplates.editor.program.openSession', { name }), mark?.label, mark?.locked ? t('clientTrainingEditor.status.locked') : undefined]
+              .filter(Boolean)
+              .join(', ')}
             onClick={() => onOpen(sessionId)}
             className={cn(
               'flex w-full min-w-0 flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
               !readOnly && 'cursor-grab active:cursor-grabbing',
             )}
           >
-            <span className="truncate text-copy font-bold text-ink">{name}</span>
+            <span className="flex min-w-0 items-center gap-1">
+              <span className="min-w-0 flex-1 truncate text-copy font-bold text-ink">{name}</span>
+              {mark?.locked && <Lock data-testid="chip-lock" className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            </span>
             {segments.length > 0 && (
               <span data-testid="session-bar" className="flex h-1.5 w-full gap-0.5" onPointerLeave={() => setHovered(null)}>
                 {segments.map((segment, index) => (
@@ -178,7 +190,8 @@ export default function TemplateSessionChip({ session, selected, readOnly, onOpe
                 <span className="whitespace-nowrap">· {t('trainingTemplates.editor.popover.blockCount', { count: segments.length })}</span>
               )}
             </span>
-            {muscles.length > 0 && (
+            {mark?.status && mark.label && <StatusChip status={mark.status} label={mark.label} />}
+            {!mark?.status && muscles.length > 0 && (
               <span aria-label={t('trainingTemplates.editor.info.bodyParts')} className="flex min-w-0 flex-wrap gap-1">
                 {muscles.slice(0, VISIBLE_MUSCLES).map((muscle) => (
                   <BodyPartChip key={muscle}>{t(`enums.muscleGroup.${muscle}`)}</BodyPartChip>

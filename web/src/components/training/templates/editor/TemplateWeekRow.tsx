@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
-import { GripVertical, Minus, MoreHorizontal, Moon, Plus, TrendingDown, TrendingUp } from 'lucide-react';
+import { GripVertical, Lock, Minus, MoreHorizontal, Moon, Plus, TrendingDown, TrendingUp } from 'lucide-react';
 import type { MuscleGroup, TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
+import { DarkPill, WeekStatusDot } from '@/components/training/plan-editor/PlanMarks';
 import { DayNote, WeekNoteStrip } from '@/components/training/templates/editor/TemplateNotes';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
 import TemplateTimeFigure from '@/components/training/templates/editor/TemplateTimeFigure';
@@ -108,8 +109,9 @@ function DayCell({
   onNoteChange,
 }: DayCellProps) {
   const { t } = useTranslation();
-  const { locks } = usePlanEditorHost();
+  const { locks, decor } = usePlanEditorHost();
   const dayOfWeek = day.dayOfWeek ?? 0;
+  const todayLabel = decor?.today(weekNumber, dayOfWeek);
   // A locked day takes nothing new; its notes and sessions can only be looked at.
   const locked = Boolean(locks.day?.(weekNumber, dayOfWeek));
   const closed = readOnly || locked;
@@ -146,6 +148,11 @@ function DayCell({
           className="absolute inset-0 cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
       )}
+      {todayLabel && (
+        <span className="pointer-events-none flex justify-center">
+          <DarkPill>{todayLabel}</DarkPill>
+        </span>
+      )}
       {sessions.map((session) => {
         const position = others.indexOf(session);
         const lineBefore = dropIndex !== null && position !== -1 && position === dropIndex;
@@ -176,7 +183,11 @@ function DayCell({
           <div
             data-flip-key={dayEmptyFlipKey(weekNumber, dayOfWeek)}
             className="pointer-events-none flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line text-body text-muted-foreground">
-            <Moon className="size-3.5" aria-hidden="true" />
+            {locked ? (
+              <Lock role="img" aria-label={t('clientTrainingEditor.status.locked')} className="size-3.5" />
+            ) : (
+              <Moon className="size-3.5" aria-hidden="true" />
+            )}
             {t('trainingTemplates.editor.program.rest')}
           </div>
         ) : closed ? (
@@ -270,8 +281,9 @@ export default function TemplateWeekRow({
   onWeekNoteDone,
 }: Props) {
   const { t } = useTranslation();
-  const { renderWeekMeta } = usePlanEditorHost();
+  const { renderWeekMeta, decor } = usePlanEditorHost();
   const weekNumber = week.weekNumber ?? 0;
+  const status = decor?.week(weekNumber);
   const weekNote = week.note ?? undefined;
   const count = weekSessionCount(week);
   const load = weekLoad(week);
@@ -319,12 +331,14 @@ export default function TemplateWeekRow({
           >
             <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
           </div>
+          {status && <WeekStatusDot published={status.published} label={status.label} />}
           <span className="min-w-0 flex-1 truncate text-copy font-bold text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
           <div className="shrink-0">{menu ?? <MoreHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />}</div>
         </div>
         {/* The stats line up under the title, past the handle (size-3.5 + gap-1). */}
         <div className="flex min-w-0 flex-col pl-4.5">
           {renderWeekMeta && <div className="truncate text-meta text-muted-foreground">{renderWeekMeta(weekNumber)}</div>}
+          {status?.currentLabel && <DarkPill>{status.currentLabel}</DarkPill>}
           {load > 0 && <TemplateTimeFigure total={load} testId={`load-${weekNumber}`} className="mt-1" />}
           {load > 0 && <WeekChange weekNumber={weekNumber} load={load} previousLoad={previousLoad} />}
           <span className={cn('truncate text-meta text-muted-foreground', load > 0 && 'mt-1.5')}>

@@ -5,6 +5,8 @@
 import {
   ExerciseDifficulty,
   PrimaryGoal,
+  SessionEditLockState,
+  SessionResultStatus,
   SetType,
   WeekStatus,
   WorkoutFormat,
@@ -12,13 +14,16 @@ import {
   type GetClientFormsResponse,
   type GetTrainingPlanResponse,
   type OnboardingDataDto,
+  type SessionExecutionDto,
   type SessionExercise,
   type TrainingSession,
   type TrainingWeek,
   type UpdateTrainingPlanRequest,
 } from '@/api/generated';
+import { RealtimeContext } from '@/hooks/useSignalR';
 import ClientTrainingPlanEditorPage from '@/pages/ClientTrainingPlanEditorPage';
 import { useToastStore } from '@/stores/toast';
+import { createFakeRealtime } from '@/test/adminCoach';
 import { CLIENT_ID, COACH_USER_ID, clientDashboard, newClientDetailState, serveClientDetail } from '@/test/clientDetail';
 import { serveExercisesApi } from '@/test/exercises';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
@@ -167,12 +172,67 @@ export function planProblem(status: number, errorCode: string): Response {
 }
 
 export function renderTrainingEditor() {
+  const realtime = createFakeRealtime();
   useToastStore.setState({ toasts: [] });
-  return renderWithProviders(
+  const rendered = renderWithProviders(
     [
-      { path: '/clients/:clientId/training/:planId', element: <ClientTrainingPlanEditorPage /> },
+      {
+        path: '/clients/:clientId/training/:planId',
+        element: (
+          <RealtimeContext.Provider value={realtime.api}>
+            <ClientTrainingPlanEditorPage />
+          </RealtimeContext.Provider>
+        ),
+      },
       { path: '/clients/:clientId', element: <div data-testid="client-route" /> },
     ],
     { auth: { roles: ['Trainer'] }, initialEntries: [`/clients/${CLIENT_ID}/training/${PLAN_ID}`] },
   );
+  return { ...rendered, realtime };
+}
+
+/** Wednesday of week 2 of a plan starting on {@link START}. */
+export const CLIENT_TODAY = '2030-01-16';
+
+const named = (sessionId: string, name: string): TrainingSession => ({ ...supersetSession(sessionId), name, notes: 'Warm up first' });
+
+/** Press and Row done, the standalone Curl left out. */
+export const partlyExecution = (sessionId: string): SessionExecutionDto => ({
+  sessionId,
+  status: SessionResultStatus.PartlyDone,
+  doneExerciseInstanceIds: ['i-Press', 'i-Row'],
+  doneExerciseCount: 2,
+  totalExerciseCount: 3,
+  loggedSetsByWorkoutAndExercise: {
+    [`${sessionId}-w:e-Press`]: [{ setNumber: 1, actualReps: 7, actualWeightKg: 40 }],
+    [`${sessionId}-w:e-Row`]: [{ setNumber: 1, actualReps: 5, actualWeightKg: 40 }],
+  },
+  workoutResults: [{ workoutId: `${sessionId}-w`, wodResult: { roundsCompleted: 5, extraReps: 4 } }],
+  mood: 3,
+  notes: 'Shoulder felt tight',
+  durationMinutes: 31,
+  completedAt: '2030-01-08T18:42:00Z',
+});
+
+/**
+ * Two published weeks and a draft one, seen on {@link CLIENT_TODAY}: week 1 holds a done session on Monday, a partly
+ * done one on Tuesday and a missed one on Thursday; week 2 has a past empty Monday and an open session on Friday.
+ */
+export function lockedPlan(overrides: Partial<GetTrainingPlanResponse> = {}): GetTrainingPlanResponse {
+  return trainingPlan({
+    status: 'Active',
+    clientToday: CLIENT_TODAY,
+    weeks: [
+      planWeek(
+        1,
+        { 1: [named('s-done', 'Upper')], 2: [named('s-partly', 'Lower')], 4: [named('s-missed', 'Full body')] },
+        { status: WeekStatus.Published },
+      ),
+      planWeek(2, { 5: [named('s-open', 'Pull')] }, { status: WeekStatus.Published }),
+      planWeek(3),
+    ],
+    sessionExecutions: [{ sessionId: 's-done', status: SessionResultStatus.Done }, partlyExecution('s-partly')],
+    sessionLocks: [{ sessionId: 's-done', isLocked: true, lockState: SessionEditLockState.Finished }],
+    ...overrides,
+  });
 }

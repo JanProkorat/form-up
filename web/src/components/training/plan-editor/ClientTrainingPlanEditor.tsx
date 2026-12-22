@@ -13,6 +13,8 @@ import BlankPlanCard from '@/components/training/plan-editor/BlankPlanCard';
 import { clientTrainingBackPath, isClosedTrainingPlan, type ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
 import ClientTrainingInfoPanel from '@/components/training/plan-editor/ClientTrainingInfoPanel';
 import { CLIENT_EDITOR_TEXTS } from '@/components/training/plan-editor/planEditorHost';
+import { PlanLegend } from '@/components/training/plan-editor/PlanMarks';
+import { useClientPlanLocks } from '@/components/training/plan-editor/useClientPlanLocks';
 import TrainingPlanEditorShell, { type PlanEditorContext } from '@/components/training/plan-editor/TrainingPlanEditorShell';
 import { trainingCriteria } from '@/components/training/plan-editor/trainingTemplateMatching';
 import TrainingTemplatesTab from '@/components/training/plan-editor/TrainingTemplatesTab';
@@ -56,6 +58,8 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
       changesPublishedWeek(before, after, published) ? t('clientTrainingEditor.publishedWeek') : undefined,
     [published, t],
   );
+  // Locks and results come from the loaded plan, which a refetch replaces while the document stays.
+  const { model, rules, locks, decorFor } = useClientPlanLocks(plan, published, clientFirstName);
   const renderWeekMeta = useCallback(
     (weekNumber: number, doc: ClientPlanDoc) => (doc.startDate ? formatWeekRange(doc.startDate, weekNumber, i18n.language) : null),
     [i18n.language],
@@ -79,6 +83,7 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
             doc={doc}
             edit={edit}
             published={published}
+            skips={rules.skips}
             onboarding={onboarding}
             clientFirstName={clientFirstName}
           />
@@ -95,6 +100,13 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
         planFields="keep"
         texts={CLIENT_EDITOR_TEXTS}
         weekGuard={weekGuard}
+        locks={locks}
+        lockRules={rules}
+        decorate={decorFor}
+        aboveGrid={({ doc }) => {
+          const publishedCount = doc.weeks.filter((week) => published.has(week.weekNumber ?? 0)).length;
+          return <PlanLegend published={publishedCount} draft={doc.weeks.length - publishedCount} sessions={model.hasLocks} />;
+        }}
         renderWeekMeta={renderWeekMeta}
         backTo={backPath}
         onSave={save}
