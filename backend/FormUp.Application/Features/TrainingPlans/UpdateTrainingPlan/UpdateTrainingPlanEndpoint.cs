@@ -514,14 +514,18 @@ public class UpdateTrainingPlanEndpoint(
     private sealed record LockViolation(Guid? SessionId, string? Name, int WeekNumber, int DayOfWeek, string Reason);
 
     /// <summary>
-    /// Whether the session's content differs, ignoring its slot, order, instance ids and source template.
+    /// Whether the session's content differs, ignoring its slot, instance ids and source template. Order numbers
+    /// count only through the sequence they give, so a renumbered but otherwise equal session is unchanged.
     /// </summary>
     private static bool HasContentChanged(TrainingSession stored, UpdateSessionRequest incoming)
     {
         if (stored.Name != incoming.Name
             || NormalizeText(stored.Notes) != NormalizeText(incoming.Notes)
             || stored.Format != incoming.Format
-            || !FormatConfigEqual(stored.FormatConfig, incoming.FormatConfig))
+            || !FormatConfigEqual(stored.FormatConfig, incoming.FormatConfig)
+            || !BlockSequence(stored.Workouts.Select(w => w.Order), stored.StandaloneExercises.Select(e => e.Order))
+                .SequenceEqual(BlockSequence(
+                    incoming.Workouts.Select(w => w.Order), incoming.StandaloneExercises.Select(e => e.Order))))
         {
             return true;
         }
@@ -537,6 +541,15 @@ public class UpdateTrainingPlanEndpoint(
 
         return HasExercisesChanged(stored.StandaloneExercises, incoming.StandaloneExercises);
     }
+
+    /// <summary>
+    /// How workouts (true) and standalone exercises (false) alternate; they share one order within a session.
+    /// </summary>
+    private static IEnumerable<bool> BlockSequence(IEnumerable<int> workoutOrders, IEnumerable<int> standaloneOrders) =>
+        workoutOrders.Select(order => (Order: order, IsWorkout: true))
+            .Concat(standaloneOrders.Select(order => (Order: order, IsWorkout: false)))
+            .OrderBy(block => block.Order)
+            .Select(block => block.IsWorkout);
 
     /// <summary>
     /// Returns true when a stored list of <see cref="SessionExercise"/> differs in content from an
@@ -558,7 +571,6 @@ public class UpdateTrainingPlanEndpoint(
 
             if (se.ExerciseExternalId != re.ExerciseExternalId) return true;
             if (se.ExerciseName != re.ExerciseName) return true;
-            if (se.Order != re.Order) return true;
             if (NormalizeText(se.Notes) != NormalizeText(re.Notes)) return true;
             if (se.RestSeconds != re.RestSeconds) return true;
             if (se.MovementType != re.MovementType) return true;
@@ -595,8 +607,7 @@ public class UpdateTrainingPlanEndpoint(
     }
 
     private static bool HasWorkoutContentChanged(TrainingWorkout stored, UpdateTrainingWorkoutRequest incoming) =>
-        stored.Order != incoming.Order
-        || NormalizeText(stored.Name) != NormalizeText(incoming.Name)
+        NormalizeText(stored.Name) != NormalizeText(incoming.Name)
         || stored.Format != incoming.Format
         || NormalizeText(stored.Notes) != NormalizeText(incoming.Notes)
         || !FormatConfigEqual(stored.FormatConfig, incoming.FormatConfig)

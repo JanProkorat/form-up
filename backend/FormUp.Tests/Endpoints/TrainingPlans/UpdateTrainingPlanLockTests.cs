@@ -85,6 +85,8 @@ public class UpdateTrainingPlanLockTests(FitnessApiFactory factory)
         finished.Workouts[0].WorkoutId = Guid.NewGuid();
         finished.Workouts[0].Notes = "";
         finished.Workouts[0].Exercises[0].ExerciseId = null;
+        finished.Workouts[0].Order = 4;
+        finished.Workouts[0].Exercises[0].Order = 3;
         finished.SourceSessionTemplateId = Guid.NewGuid();
         finished.Order = 2;
         var added = NewSession(1, "Before the finished one");
@@ -106,6 +108,7 @@ public class UpdateTrainingPlanLockTests(FitnessApiFactory factory)
         storedFinished.Order.Should().Be(2);
         storedFinished.SourceSessionTemplateId.Should().BeNull();
         storedFinished.Workouts[0].WorkoutId.Should().Be(seeded.Workouts[0].WorkoutId);
+        storedFinished.Workouts[0].Order.Should().Be(1);
         storedFinished.Workouts[0].Exercises[0].ExerciseId.Should().Be(seeded.Workouts[0].Exercises[0].ExerciseId);
         sessions.Single(s => s.SessionId == scenario.PastSecond).Order.Should().Be(3);
         sessions.Single(s => s.SessionId == scenario.Open).Name.Should().Be("Edited open");
@@ -137,6 +140,21 @@ public class UpdateTrainingPlanLockTests(FitnessApiFactory factory)
 
         status.Should().Be(HttpStatusCode.Conflict, body);
         body.Should().Contain("DayPassed").And.Contain(scenario.PastSecond.ToString());
+    }
+
+    [Fact]
+    public async Task Save_SwappingAWorkoutAndAStandaloneExerciseInALockedSession_IsRefused()
+    {
+        var scenario = await SeedAsync();
+        var request = ToRequest(scenario.Plan);
+        var session = Find(request.Weeks[2], scenario.Standalone);
+        session.Workouts[0].Order = 2;
+        session.StandaloneExercises[0].Order = 1;
+
+        var (status, body) = await PutAsync(scenario, request);
+
+        status.Should().Be(HttpStatusCode.Conflict, body);
+        body.Should().Contain("Started").And.Contain(scenario.Standalone.ToString());
     }
 
     [Fact]
