@@ -1,5 +1,6 @@
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Services;
 
 namespace FormUp.Application.Domain.Extensions;
 
@@ -216,4 +217,62 @@ public static class SessionExecutionExtensions
             .Where(e => e.ExerciseExternalId == catalogExerciseExternalId)
             .ToList();
     }
+
+    /// <summary>
+    /// Whether the log holds a completed set or a score.
+    /// </summary>
+    public static bool HasLoggedEvidence(this SessionExecution execution) =>
+        execution.Performance is { } performance
+        && (performance.WodResult is not null
+            || performance.Workouts.Any(w => w.WodResult is not null
+                || w.Exercises.Any(e => e.WodResult is not null || e.Sets.Any(s => s.CompletedAt is not null))));
+
+    /// <summary>
+    /// Whether the client ticked or logged anything; an opened but untouched record has not.
+    /// </summary>
+    public static bool HasRecordedWork(this SessionExecution execution) =>
+        execution.CompletedExerciseInstanceIds.Count > 0
+        || execution.CompletedWorkoutIds is { Count: > 0 }
+        || execution.HasLoggedEvidence();
+
+    /// <summary>
+    /// The record that stands for a session: a complete one first, else the latest day with recorded work.
+    /// </summary>
+    public static SessionExecution? SelectSessionRecord(
+        this IEnumerable<SessionExecution> executions, TrainingSession session) =>
+        executions
+            .Select(e => (Execution: e, IsComplete: e.IsSessionComplete(session)))
+            .Where(x => x.IsComplete || x.Execution.HasRecordedWork())
+            .OrderByDescending(x => x.IsComplete)
+            .ThenByDescending(x => x.Execution.Date)
+            .ThenByDescending(x => x.Execution.DateUpdated ?? x.Execution.DateCreated)
+            .Select(x => x.Execution)
+            .FirstOrDefault();
+
+    /// <summary>
+    /// The latest known activity on the record's own client-local day, or null when there is none.
+    /// </summary>
+    public static DateTime? ResolveLastActivityOnRecordDay(this SessionExecution execution, TimeZoneInfo timeZone)
+    {
+        var day = DateOnly.FromDateTime(execution.Date);
+        bool IsOnRecordDay(DateTime? instant) =>
+            instant is { } value && ClientLocalDateResolver.ResolveLocalDate(value, timeZone) == day;
+
+        var latestSet = execution.Exercises
+            .SelectMany(e => e.Sets)
+            .Select(s => s.CompletedAt)
+            .Where(IsOnRecordDay)
+            .Max();
+
+        return latestSet
+               ?? new[] { execution.Performance?.StartedAt, execution.DateUpdated, execution.DateCreated }
+                   .FirstOrDefault(IsOnRecordDay);
+    }
+
+    /// <summary>
+    /// Local noon of the record's day in UTC: the stand-in instant when no real one falls on that day.
+    /// </summary>
+    public static DateTime ResolveRecordDayNoonUtc(this SessionExecution execution, TimeZoneInfo timeZone) =>
+        TimeZoneInfo.ConvertTimeToUtc(
+            DateOnly.FromDateTime(execution.Date).ToDateTime(new TimeOnly(12, 0)), timeZone);
 }

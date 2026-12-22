@@ -434,11 +434,8 @@ public static class ErrorCodes
     /// </summary>
     public const string WorkoutAlreadyCompleted = "WORKOUT_ALREADY_COMPLETED";
 
-    /// <summary>completedAt is in the future; backdating to the future is not allowed.</summary>
-    public const string CompletedAtInFuture = "COMPLETED_AT_IN_FUTURE";
-
-    /// <summary>completedAt is before the plan's start date; history cannot be written before the plan began.</summary>
-    public const string CompletedAtBeforePlanStart = "COMPLETED_AT_BEFORE_PLAN_START";
+    /// <summary>The client has ticked and logged nothing in the session, so there is nothing to finish.</summary>
+    public const string SessionNotStarted = "SESSION_NOT_STARTED";
 
     // ── Trainer Notes ─────────────────────────────────────────────────
     /// <summary>Trainer note not found or belongs to a different trainer/client.</summary>

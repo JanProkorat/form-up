@@ -40,7 +40,7 @@ public class PrDetectionService(IMongoContext mongo) : IPrDetectionService
 
                 if (prevExercise is null) continue;
 
-                foreach (var set in prevExercise.Sets)
+                foreach (var set in prevExercise.Sets.Where(s => s.CompletedAt.HasValue))
                 {
                     if (set.WeightKg.HasValue && (bestWeight is null || set.WeightKg.Value > bestWeight.Value))
                         bestWeight = set.WeightKg.Value;
@@ -53,8 +53,8 @@ public class PrDetectionService(IMongoContext mongo) : IPrDetectionService
                 }
             }
 
-            // Check current sets for PRs
-            foreach (var set in exercise.Sets)
+            // Check current sets for PRs — a set the client never completed cannot be a record.
+            foreach (var set in exercise.Sets.Where(s => s.CompletedAt.HasValue))
             {
                 var isPR = false;
 
