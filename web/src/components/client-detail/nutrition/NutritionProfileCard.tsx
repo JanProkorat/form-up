@@ -1,8 +1,9 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { OnboardingDataDto } from '@/api/generated';
 import EditNutritionProfileDialog from '@/components/client-detail/nutrition/EditNutritionProfileDialog';
 import { splitAllergies } from '@/components/client-detail/nutrition/nutritionProfile';
+import ProfileCard, { ALERT_CHIP_CLASS, ChipList, ProfileSection } from '@/components/client-detail/plan-tab/ProfileCard';
 
 interface Props {
   clientId: string;
@@ -11,37 +12,9 @@ interface Props {
   onboarding?: OnboardingDataDto;
 }
 
-const CHIP_CLASS = 'rounded-full border border-border bg-card px-3 py-1 text-body font-medium text-ink';
-const ALLERGY_CHIP_CLASS = 'rounded-full border border-error bg-card px-3 py-1 text-body font-medium text-error';
-
-function Section({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-label font-bold tracking-label text-muted-foreground uppercase">{label}</h3>
-      {children}
-    </div>
-  );
-}
-
-function ChipList({ items, className = CHIP_CLASS, emptyLabel }: { items: string[]; className?: string; emptyLabel: string }) {
-  if (items.length === 0) {
-    return <p className="text-body text-muted-foreground">{emptyLabel}</p>;
-  }
-  return (
-    <ul className="flex flex-wrap gap-1.5">
-      {items.map((item, index) => (
-        <li key={`${index}-${item}`} className={className}>
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** "Nutrition profile" card: targets, allergies, dislikes and habits taken from the client's onboarding. */
 export default function NutritionProfileCard({ clientId, clientFirstName, onboarding }: Props) {
   const { t, i18n } = useTranslation();
-  const headingId = useId();
   const [editing, setEditing] = useState(false);
   const locale = i18n.language;
 
@@ -80,15 +53,10 @@ export default function NutritionProfileCard({ clientId, clientFirstName, onboar
   const none = t('clientDetail.nutrition.profile.none');
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-panel"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id={headingId} className="text-body font-semibold text-ink">
-          {t('clientDetail.nutrition.profile.heading', { name: clientFirstName })}
-        </h2>
-        {onboarding && (
+    <ProfileCard
+      heading={t('clientDetail.nutrition.profile.heading', { name: clientFirstName })}
+      action={
+        onboarding && (
           <button
             type="button"
             onClick={() => setEditing(true)}
@@ -96,25 +64,25 @@ export default function NutritionProfileCard({ clientId, clientFirstName, onboar
           >
             {t('clientDetail.nutrition.profile.edit.open')}
           </button>
-        )}
-      </div>
-
+        )
+      }
+    >
       {!onboarding && <p className="text-body text-muted-foreground">{t('clientDetail.nutrition.profile.empty')}</p>}
 
       {onboarding && (
         <>
-          <Section label={t('clientDetail.nutrition.profile.targets')}>
+          <ProfileSection label={t('clientDetail.nutrition.profile.targets')}>
             <ChipList items={targets} emptyLabel={t('clientDetail.nutrition.profile.noTargets')} />
-          </Section>
-          <Section label={t('clientDetail.nutrition.profile.allergies')}>
-            <ChipList items={allergies} className={ALLERGY_CHIP_CLASS} emptyLabel={none} />
-          </Section>
-          <Section label={t('clientDetail.nutrition.profile.dislikes')}>
+          </ProfileSection>
+          <ProfileSection label={t('clientDetail.nutrition.profile.allergies')}>
+            <ChipList items={allergies} className={ALERT_CHIP_CLASS} emptyLabel={none} />
+          </ProfileSection>
+          <ProfileSection label={t('clientDetail.nutrition.profile.dislikes')}>
             <ChipList items={onboarding.dislikes ?? []} emptyLabel={none} />
-          </Section>
-          <Section label={t('clientDetail.nutrition.profile.habits')}>
+          </ProfileSection>
+          <ProfileSection label={t('clientDetail.nutrition.profile.habits')}>
             <ChipList items={onboarding.habits ?? []} emptyLabel={none} />
-          </Section>
+          </ProfileSection>
           <p data-testid="nutrition-profile-source" className="text-caption text-muted-foreground">
             {footer}
           </p>
@@ -126,6 +94,6 @@ export default function NutritionProfileCard({ clientId, clientFirstName, onboar
           />
         </>
       )}
-    </section>
+    </ProfileCard>
   );
 }
