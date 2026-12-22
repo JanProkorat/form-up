@@ -226,3 +226,54 @@ describe('validateDoc with rep ranges', () => {
     expect(validateDoc(docWithSet(8, 6))).toEqual([]);
   });
 });
+
+describe('editing a single-set block that holds several sets', () => {
+  const sets = [1, 2, 3].map((setNumber) => ({ setNumber, type: SetType.Normal, reps: 5 }));
+
+  /** Sets sent back after a note is changed on a block of `format`. */
+  function setsAfterEdit(format: WorkoutFormat, planFields: 'keep' | 'drop') {
+    const session: TrainingSession = {
+      sessionId: 's',
+      name: 'S',
+      order: 1,
+      workouts: [{ workoutId: 'w', order: 1, name: 'A', format, exercises: [planExercise('Press', 1, { sets })] }],
+      standaloneExercises: [],
+    };
+    const ids: ExerciseIds = new Map();
+    const draft = draftFromSession(session, ids, planFields);
+    const block = draft.blocks[0];
+    const next = editBlockRows(draft, block?.key ?? '', (view) => patchExercise(view, block?.exercises[0]?.key ?? '', { notes: 'x' }), planFields);
+    return sessionFromBlocks(session, next.blocks, ids, planFields).workouts?.[0]?.exercises?.[0]?.sets;
+  }
+
+  it.each([WorkoutFormat.EMOM, WorkoutFormat.Tabata])('keeps them all for %s in keep mode', (format) => {
+    expect(setsAfterEdit(format, 'keep')).toHaveLength(3);
+  });
+
+  it('keeps one in drop mode, as before', () => {
+    expect(setsAfterEdit(WorkoutFormat.EMOM, 'drop')).toHaveLength(1);
+  });
+
+  it('keeps one for a circuit, which the server limits to one', () => {
+    const circuit: TrainingSession = {
+      sessionId: 's',
+      name: 'S',
+      order: 1,
+      workouts: [
+        {
+          workoutId: 'w',
+          order: 1,
+          name: 'A',
+          format: WorkoutFormat.Standard,
+          formatConfig: { totalRounds: 3 },
+          exercises: [planExercise('Press', 1, { sets })],
+        },
+      ],
+      standaloneExercises: [],
+    };
+    const ids: ExerciseIds = new Map();
+    const draft = draftFromSession(circuit, ids, 'keep');
+    const written = sessionFromBlocks(circuit, draft.blocks, ids, 'keep');
+    expect(written.workouts?.[0]?.exercises?.[0]?.sets).toHaveLength(1);
+  });
+});

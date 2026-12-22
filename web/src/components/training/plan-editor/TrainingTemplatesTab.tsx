@@ -22,7 +22,7 @@ import { getErrorStatus, showApiError, showError } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toast';
 
-/** The server's largest page; the tab shows one page and searches on the server. */
+/** The tab shows one page; searching runs on the server. */
 const PAGE_SIZE = 50;
 
 interface Props {
