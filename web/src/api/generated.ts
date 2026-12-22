@@ -2799,7 +2799,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The subscription does not include plans (SUBSCRIPTION_REQUIRED), or the client is over the Free plan\'s client limit (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
+            return throwException("The subscription does not include plan templates or plans (SUBSCRIPTION_REQUIRED), or the client is over the Free plan\'s client limit (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
 
         } else if (status === 404) {
             const _responseText = response.data;
@@ -3020,7 +3020,7 @@ export class ApiClient {
 
         } else if (status === 409) {
             const _responseText = response.data;
-            return throwException("PLAN_VERSION_CONFLICT, PLAN_OVERLAP (the new start date overlaps another plan of the client) or TRAINING_SESSIONS_LOCKED, which lists every offending entry as top-level sessions: sessionId (null for a new session or a day note), name, weekNumber, dayOfWeek and reason (Finished, Started or DayPassed)", status, _responseText, _headers);
+            return throwException("PLAN_VERSION_CONFLICT, PLAN_OVERLAP (the new start date, or the added weeks, overlap another plan of the client) or TRAINING_SESSIONS_LOCKED, which lists every offending entry as top-level sessions: sessionId (null for a new session or a day note), name, weekNumber, dayOfWeek and reason (Finished, Started or DayPassed)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -3096,7 +3096,7 @@ export class ApiClient {
     /**
      * Delete a training plan
      * @param planId The plan's public identifier.
-     * @return No Content
+     * @return Plan deleted
      */
     deleteTrainingPlanEndpoint(planId: string, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/training/plans/{planId}";
@@ -3140,17 +3140,108 @@ export class ApiClient {
 
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("The caller\'s coach role was removed (COACH_ROLE_REMOVED)", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Plan not found, or not accessible to the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("PLAN_ALREADY_STARTED (a published week or a session has started) or PLAN_VERSION_CONFLICT (modified concurrently)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * Unpublish a week of a training plan
+     * @param planId Public id of the plan.
+     * @param weekNumber Week number within the plan.
+     * @return The plan with the week unpublished
+     */
+    unpublishTrainingWeekEndpoint(planId: string, weekNumber: number, signal?: AbortSignal): Promise<GetTrainingPlanResponse> {
+        let url_ = this.baseUrl + "/training/plans/{planId}/weeks/{weekNumber}/unpublish";
+        if (planId === undefined || planId === null)
+            throw new globalThis.Error("The parameter 'planId' must be defined.");
+        url_ = url_.replace("{planId}", encodeURIComponent("" + planId));
+        if (weekNumber === undefined || weekNumber === null)
+            throw new globalThis.Error("The parameter 'weekNumber' must be defined.");
+        url_ = url_.replace("{weekNumber}", encodeURIComponent("" + weekNumber));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "POST",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processUnpublishTrainingWeekEndpoint(_response);
+        });
+    }
+
+    protected processUnpublishTrainingWeekEndpoint(response: AxiosResponse): Promise<GetTrainingPlanResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<GetTrainingPlanResponse>(result200);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("The week is missing or not published, or the plan is not Active (PLAN_NOT_ACTIVE)", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("The caller\'s coach role was removed (COACH_ROLE_REMOVED)", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Plan not found, or not editable by the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("The week has already started (WEEK_ALREADY_STARTED), the client started a session in it (WEEK_HAS_STARTED_SESSIONS), or the plan was changed concurrently (PLAN_VERSION_CONFLICT)", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<GetTrainingPlanResponse>(null as any);
     }
 
     /**
@@ -3562,6 +3653,89 @@ export class ApiClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<FinishSessionResponse>(null as any);
+    }
+
+    /**
+     * Copy a training plan to a client
+     * @param planId Public id of the source plan.
+     * @return The new Draft plan
+     */
+    copyTrainingPlanEndpoint(planId: string, copyTrainingPlanRequest: CopyTrainingPlanRequest, signal?: AbortSignal): Promise<CopyTrainingPlanResponse> {
+        let url_ = this.baseUrl + "/training/plans/{planId}/copy";
+        if (planId === undefined || planId === null)
+            throw new globalThis.Error("The parameter 'planId' must be defined.");
+        url_ = url_.replace("{planId}", encodeURIComponent("" + planId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(copyTrainingPlanRequest);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "POST",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processCopyTrainingPlanEndpoint(_response);
+        });
+    }
+
+    protected processCopyTrainingPlanEndpoint(response: AxiosResponse): Promise<CopyTrainingPlanResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 201) {
+            const _responseText = response.data;
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<CopyTrainingPlanResponse>(result201);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("The subscription does not include plans (SUBSCRIPTION_REQUIRED), or the target client is over the Free plan\'s client limit (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Source plan or target client not found, or not accessible to the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("The start date window overlaps another plan of the target client (PLAN_OVERLAP)", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<CopyTrainingPlanResponse>(null as any);
     }
 
     /**
@@ -28664,6 +28838,10 @@ export interface UpdateExerciseSetRequest {
     restSeconds?: number | undefined;
 }
 
+/** Request for unpublishing a week of a training plan. */
+export interface UnpublishTrainingWeekRequest {
+}
+
 /** Request to publish a specific week of a training plan. */
 export interface PublishTrainingWeekRequest {
 }
@@ -28780,6 +28958,30 @@ Must be greater than zero when provided. */
     difficulty?: ExerciseDifficulty | undefined;
     /** Optional weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. */
     trainingDays?: number[] | undefined;
+}
+
+/** The plan created by a copy. */
+export interface CopyTrainingPlanResponse {
+    /** Public id of the new plan. */
+    planId?: string;
+    /** Public id of the client profile the plan belongs to. */
+    clientId?: string;
+    /** Plan name. */
+    name?: string;
+    /** Plan status. */
+    status?: string;
+    /** When the plan was created (UTC). */
+    dateCreated?: string;
+}
+
+/** Request for copying a training plan to a client. */
+export interface CopyTrainingPlanRequest {
+    /** Public id of the target client profile. */
+    clientId: string;
+    /** Name of the copy; the source name when omitted. */
+    name?: string | undefined;
+    /** Monday of week 1 of the copy, or none. */
+    startDate?: string | undefined;
 }
 
 /** Request to mark a training plan as completed. */
