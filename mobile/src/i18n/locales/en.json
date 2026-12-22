@@ -1792,7 +1792,6 @@
     },
     "session": {
       "exercises": "Exercises",
-      "locked": "Your trainer is editing this session. You can start once they're done.",
       "readOnly": "This plan has ended, so you can look but not start.",
       "start": "Start workout"
     },
