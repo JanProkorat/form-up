@@ -179,6 +179,9 @@ describe('Training tab: live progress', () => {
   const event = (clientId: string) => ({
     clientId,
     sessionId: null,
+    // The server sends both for every event; the id is null unless a single workout changed.
+    workoutId: null,
+    workoutComplete: false,
     date: '2026-11-19',
     completedExerciseCount: 1,
     totalExerciseCount: 1,

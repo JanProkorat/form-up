@@ -57,13 +57,13 @@ export interface TrainingProgressUpdatedEvent {
 
   /**
    * The workout (superset / circuit) that was mutated, if the operation was
-   * workout-scoped.  Absent when the operation targeted a whole session or day.
+   * workout-scoped.  null when the operation targeted a whole session or day.
    */
-  workoutId?: string;
+  workoutId?: string | null;
 
   /**
    * Whether every exercise in the workout is now complete.
-   * Only present when `workoutId` is also present.
+   * Always false when `workoutId` is null.
    */
   workoutComplete?: boolean;
 }
@@ -91,7 +91,7 @@ export function isTrainingProgressUpdatedEvent(
     typeof p.sessionsCompletedToday === 'number' &&
     typeof p.sessionsPlannedToday === 'number' &&
     // Optional workout-level fields — validate only when present
-    (p.workoutId === undefined || typeof p.workoutId === 'string') &&
+    (p.workoutId == null || typeof p.workoutId === 'string') &&
     (p.workoutComplete === undefined || typeof p.workoutComplete === 'boolean')
   );
 }
