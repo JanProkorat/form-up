@@ -8,7 +8,7 @@ import { clientTrainingBackPath } from '@/components/training/plan-editor/client
 import ClientTrainingPlanEditor from '@/components/training/plan-editor/ClientTrainingPlanEditor';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useClientTrainingRealtime } from '@/hooks/useClientTrainingRealtime';
+import { useTrainingEditorRealtime } from '@/hooks/useTrainingEditorRealtime';
 import { getErrorStatus, showError } from '@/lib/api-errors';
 
 function NotFound({ clientId }: { clientId: string }) {
@@ -35,7 +35,7 @@ export default function ClientTrainingPlanEditorPage() {
   const { clientId = '', planId = '' } = useParams<{ clientId: string; planId: string }>();
   const [reloadCount, setReloadCount] = useState(0);
 
-  useClientTrainingRealtime(planId);
+  useTrainingEditorRealtime(planId);
 
   const planQuery = useQuery({
     queryKey: ['training-plan-editor', planId],

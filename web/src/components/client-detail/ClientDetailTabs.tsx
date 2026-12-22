@@ -3,10 +3,10 @@ import { Lock } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSubscription } from '@/hooks/useSubscriptionQueries';
 
-export type ClientDetailTab = 'overview' | 'nutrition' | 'photos' | 'payment' | 'automations' | 'forms';
+export type ClientDetailTab = 'overview' | 'training' | 'nutrition' | 'photos' | 'payment' | 'automations' | 'forms';
 
 /** The `storage` label key now names the Photos tab; its route value is `photos`. */
-const TAB_KEYS = ['overview', 'nutrition', 'storage', 'payment', 'automations', 'forms'] as const;
+const TAB_KEYS = ['overview', 'training', 'nutrition', 'storage', 'payment', 'automations', 'forms'] as const;
 
 function tabValue(key: (typeof TAB_KEYS)[number]): string {
   return key === 'storage' ? 'photos' : key;
@@ -16,6 +16,8 @@ interface Props {
   /** The tab the current URL selects. */
   activeTab: ClientDetailTab;
   onTabChange: (tab: ClientDetailTab) => void;
+  /** The coach's link grants the training domain; false hides the Training tab. */
+  canViewTrainingPlans?: boolean;
   /** The coach's link grants the nutrition domain; false hides the Nutrition tab. */
   canViewNutritionPlans: boolean;
   /** Any form of the current collaboration is submitted and not yet opened; shows a dot on the Forms tab. */
@@ -25,13 +27,14 @@ interface Props {
 /**
  * The tab row on the client-detail page — ClientsPage's underline Tabs
  * treatment, minus the row hairline (the header draws it). The active tab comes from the
- * URL (`/clients/:clientId`, `.../nutrition`, `.../photos`, `.../payment`, `.../automations` or `.../forms`).
- * Nutrition shows only for a link that grants the nutrition domain.
+ * URL (`/clients/:clientId`, `.../training`, `.../nutrition`, `.../photos`, `.../payment`, `.../automations` or `.../forms`).
+ * Training and Nutrition show only for a link that grants that domain.
  */
 export default function ClientDetailTabs({
   activeTab,
   onTabChange,
   canViewNutritionPlans,
+  canViewTrainingPlans = false,
   hasNewForms = false,
 }: Props) {
   const { t } = useTranslation();
@@ -40,6 +43,9 @@ export default function ClientDetailTabs({
   const subscription = useSubscription();
   const formsLocked = !subscription.isEntitled('canSendQuestionnaires') && !subscription.isEntitled('canUseWeeklyCheckIns');
   const tabKeys = TAB_KEYS.filter((key) => {
+    if (key === 'training') {
+      return canViewTrainingPlans;
+    }
     if (key === 'nutrition') {
       return canViewNutritionPlans;
     }
@@ -50,6 +56,7 @@ export default function ClientDetailTabs({
     <Tabs value={activeTab} onValueChange={(value) => {
         if (
           value === 'overview' ||
+          value === 'training' ||
           value === 'nutrition' ||
           value === 'photos' ||
           value === 'payment' ||

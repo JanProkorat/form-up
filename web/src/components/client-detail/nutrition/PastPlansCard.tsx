@@ -1,15 +1,10 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { MoreHorizontal, Utensils } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Utensils } from 'lucide-react';
+import PastPlanRow from '@/components/client-detail/plan-tab/PastPlanRow';
+import PastPlansSection from '@/components/client-detail/plan-tab/PastPlansSection';
 import SaveAsTemplateDialog from '@/components/client-detail/nutrition/SaveAsTemplateDialog';
 import { copyNutritionPlan } from '@/api/plans';
 import { showApiError, showSuccess } from '@/lib/api-errors';
@@ -31,7 +26,7 @@ interface Props {
 
 const DAYS_PER_WEEK = 7;
 
-function PastPlanRow({
+function NutritionPastPlanRow({
   plan,
   clientFirstName,
   duplicating,
@@ -69,14 +64,22 @@ function PastPlanRow({
   const weightDelta = plan.resultSummary?.weightDeltaKg;
 
   return (
-    <li className="flex items-center gap-3 py-3">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-nutrition-soft">
-        <Utensils className="size-4 text-nutrition-ink" aria-hidden="true" />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-copy font-semibold text-ink">{plan.name}</span>
-        <span className="truncate text-body text-muted-foreground">{detail || '—'}</span>
-      </div>
+    <PastPlanRow
+      name={plan.name}
+      detail={detail || '—'}
+      icon={Utensils}
+      tone={{ iconBox: 'bg-nutrition-soft', icon: 'text-nutrition-ink' }}
+      menuLabel={t('clientDetail.nutrition.past.rowMenu', { name: plan.name })}
+      actions={[
+        { label: t('clientDetail.nutrition.past.open'), onSelect: onOpen },
+        {
+          label: t('clientDetail.nutrition.past.duplicate', { name: clientFirstName }),
+          disabled: duplicating,
+          onSelect: onDuplicate,
+        },
+        { label: t('clientDetail.nutrition.past.saveAsTemplate'), onSelect: onSaveAsTemplate },
+      ]}
+    >
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         <span className="text-copy font-semibold text-ink">
           {compliance != null ? t('clientDetail.nutrition.past.percent', { value: Math.round(compliance) }) : '—'}
@@ -89,33 +92,13 @@ function PastPlanRow({
         </span>
         <span className="text-body text-muted-foreground">{t('clientDetail.nutrition.past.weight')}</span>
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t('clientDetail.nutrition.past.rowMenu', { name: plan.name })}
-          >
-            <MoreHorizontal className="size-4" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={onOpen}>{t('clientDetail.nutrition.past.open')}</DropdownMenuItem>
-          <DropdownMenuItem disabled={duplicating} onSelect={onDuplicate}>
-            {t('clientDetail.nutrition.past.duplicate', { name: clientFirstName })}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onSaveAsTemplate}>{t('clientDetail.nutrition.past.saveAsTemplate')}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </li>
+    </PastPlanRow>
   );
 }
 
 /** "Past plans" card: finished plans with how well the client followed them, and a row menu to reuse one. */
 export default function PastPlansCard({ clientId, clientFirstName, plans }: Props) {
   const { t } = useTranslation();
-  const headingId = useId();
   const [templateSource, setTemplateSource] = useState<{ planId: string; name: string } | undefined>();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -139,45 +122,32 @@ export default function PastPlansCard({ clientId, clientFirstName, plans }: Prop
   });
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-panel"
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id={headingId} className="text-card-title font-bold text-ink">
-          {t('clientDetail.nutrition.past.heading')}
-        </h2>
-        <span className="text-body text-muted-foreground">
-          {plans.length === 0
+    <>
+      <PastPlansSection
+        title={t('clientDetail.nutrition.past.heading')}
+        countLabel={
+          plans.length === 0
             ? t('clientDetail.nutrition.past.none')
-            : t('clientDetail.nutrition.past.count', { count: plans.length })}
-        </span>
-      </div>
-
-      {plans.length === 0 ? (
-        <p className="text-copy text-muted-foreground">
-          {t('clientDetail.nutrition.past.emptyHint', { name: clientFirstName })}
-        </p>
-      ) : (
-        <>
-          <ul className="divide-y divide-border border-t border-border">
-            {plans.map((plan) => (
-              <PastPlanRow
-                key={plan.planId}
-                plan={plan}
-                clientFirstName={clientFirstName}
-                duplicating={duplicateMutation.isPending}
-                onOpen={() => plan.planId && navigate(`/clients/${clientId}/nutrition/plans/${plan.planId}`)}
-                onSaveAsTemplate={() => plan.planId && setTemplateSource({ planId: plan.planId, name: plan.name ?? '' })}
-                onDuplicate={() => plan.planId && duplicateMutation.mutate(plan.planId)}
-              />
-            ))}
-          </ul>
-          <p className="text-body text-muted-foreground">{t('clientDetail.nutrition.past.hint')}</p>
-        </>
-      )}
+            : t('clientDetail.nutrition.past.count', { count: plans.length })
+        }
+        isEmpty={plans.length === 0}
+        emptyHint={t('clientDetail.nutrition.past.emptyHint', { name: clientFirstName })}
+        footer={<p className="text-body text-muted-foreground">{t('clientDetail.nutrition.past.hint')}</p>}
+      >
+        {plans.map((plan) => (
+          <NutritionPastPlanRow
+            key={plan.planId}
+            plan={plan}
+            clientFirstName={clientFirstName}
+            duplicating={duplicateMutation.isPending}
+            onOpen={() => plan.planId && navigate(`/clients/${clientId}/nutrition/plans/${plan.planId}`)}
+            onSaveAsTemplate={() => plan.planId && setTemplateSource({ planId: plan.planId, name: plan.name ?? '' })}
+            onDuplicate={() => plan.planId && duplicateMutation.mutate(plan.planId)}
+          />
+        ))}
+      </PastPlansSection>
 
       <SaveAsTemplateDialog clientId={clientId} plan={templateSource} onClose={() => setTemplateSource(undefined)} />
-    </section>
+    </>
   );
 }

@@ -310,7 +310,7 @@ describe('ClientTrainingPlanEditorPage, locks and results', () => {
     const { router } = renderTrainingEditor();
     await loaded();
     const planPath = router.state.location.pathname;
-    await act(() => router.navigate('/clients/elsewhere'));
+    await act(() => router.navigate('/clients/elsewhere/training'));
 
     fail = true;
     await act(() => router.navigate(planPath));

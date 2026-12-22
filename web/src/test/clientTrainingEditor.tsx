@@ -184,7 +184,7 @@ export function renderTrainingEditor() {
           </RealtimeContext.Provider>
         ),
       },
-      { path: '/clients/:clientId', element: <div data-testid="client-route" /> },
+      { path: '/clients/:clientId/training', element: <div data-testid="client-route" /> },
     ],
     { auth: { roles: ['Trainer'] }, initialEntries: [`/clients/${CLIENT_ID}/training/${PLAN_ID}`] },
   );
