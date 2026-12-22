@@ -17,7 +17,7 @@ namespace FormUp.Application.Features.ClientTraining.GetTodaySession;
 
 /// <summary>
 /// Returns today's planned training session based on the client's active training plan.
-/// Enriches each session in the response with its current lock state (Stable/Editing/Live)
+/// Enriches each session in the response with its current lock state (Stable/Live)
 /// and lock holder (Coach/Client/null) via a single batch <c>GetStateAsync</c> call.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>

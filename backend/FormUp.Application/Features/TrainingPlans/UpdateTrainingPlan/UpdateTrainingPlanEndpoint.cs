@@ -16,29 +16,25 @@ using MongoDB.Driver;
 namespace FormUp.Application.Features.TrainingPlans.UpdateTrainingPlan;
 
 /// <summary>
-/// Full-state update of a training plan: replaces name, description, difficulty, training days and all
-/// weeks/sessions/exercises/sets.
-/// Preserves per-week Status and DatePublished. Uses optimistic concurrency.
-/// For published sessions with content changes, an active Editing lock held by this trainer is required.
-/// Draft-week sessions are always editable without a lock.
-/// Emits <c>sessioneditlockchanged</c> (state=Stable) to both client and trainer for each diff-gated
-/// session whose Editing lock is auto-released after a successful save.
+/// Full-state update of a training plan: replaces name, settings and all weeks/sessions/exercises/sets.
+/// Preserves per-week Status and DatePublished. Published weeks are edited directly; sessions the client
+/// started or finished and days before the client's today are locked. Uses optimistic concurrency.
 /// </summary>
 /// <param name="mongo">MongoDB context.</param>
-/// <param name="lockService">Session lock service for diff-gate enforcement.</param>
-/// <param name="notifier">Realtime notifier for SignalR fan-out.</param>
+/// <param name="lockService">Session lock service — reports the sessions the client is training right now.</param>
 /// <param name="guard">Shared version-gated fetch-check-replace-409 skeleton.</param>
-/// <param name="db">PostgreSQL context — resolves the client's PublicId for the response.</param>
+/// <param name="db">PostgreSQL context — client time zone and PublicId.</param>
 /// <param name="linkAuthorizationService">Resolves link capabilities — authorship identifies the
 /// plan, the caller's live link to its client decides access.</param>
+/// <param name="timeProvider">Clock used to find the client's local today.</param>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.WhilePlanInProgress)]
 public class UpdateTrainingPlanEndpoint(
     IMongoContext mongo,
     ISessionLockService lockService,
-    IRealtimeNotifier notifier,
     PlanConcurrencyGuard guard,
     IApplicationDbContext db,
-    IClientLinkAuthorizationService linkAuthorizationService)
+    IClientLinkAuthorizationService linkAuthorizationService,
+    TimeProvider timeProvider)
     : Endpoint<UpdateTrainingPlanRequest, GetTrainingPlanResponse>
 {
     /// <inheritdoc />
@@ -51,16 +47,20 @@ public class UpdateTrainingPlanEndpoint(
             s.Summary = "Full-state update of a training plan";
             s.Description = "Replaces the plan's name, description, and all weeks/sessions/exercises/sets. " +
                             "Per-week publish status is preserved. Uses optimistic concurrency via version field. " +
-                            "Published sessions with content changes require an active Editing lock.";
+                            "Published weeks are edited directly. Sessions the client started or finished, and days " +
+                            "before the client's local today, cannot be changed, moved or removed.";
             s.Response<GetTrainingPlanResponse>(StatusCodes.Status200OK, "Updated plan");
-            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request, or a published week was removed or the start date is invalid");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request, or a published week was removed, or the start date is invalid (START_DATE_NOT_MONDAY, " +
+                "START_DATE_IN_PAST) or fixed because the plan has started (START_DATE_LOCKED)");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden,
                 "The subscription does not include plans (SUBSCRIPTION_REQUIRED), a removed coach role, or the client is over the " +
                 "Free plan's client limit and the plan's last published week has ended or the start date changed (CLIENT_OVER_PLAN_LIMIT)");
             s.Response(StatusCodes.Status404NotFound, "Plan not found, or not editable by the caller");
             s.Response(StatusCodes.Status409Conflict,
-                "PLAN_VERSION_CONFLICT, SESSION_LOCKED (a published session with content changes needs an Editing lock) or WORKOUT_ALREADY_COMPLETED");
+                "PLAN_VERSION_CONFLICT, PLAN_OVERLAP (the new start date overlaps another plan of the client) or " +
+                "TRAINING_SESSIONS_LOCKED, which lists every offending entry as top-level sessions: sessionId (null for a " +
+                "new session or a day note), name, weekNumber, dayOfWeek and reason (Finished, Started or DayPassed)");
         });
     }
 
@@ -80,10 +80,6 @@ public class UpdateTrainingPlanEndpoint(
                      & Builders<TrainingPlan>.Filter.Eq(p => p.TrainerId, trainerId);
         var replaceFilter = Builders<TrainingPlan>.Filter.Eq(p => p.ExternalId, req.PlanId)
                             & Builders<TrainingPlan>.Filter.Eq(p => p.Version, req.Version);
-
-        // Populated inside the mutate delegate (diff-gate), consumed after a confirmed
-        // successful replace to auto-release Editing locks.
-        var changedSessionIds = new List<Guid>();
 
         var guardResult = await guard.ReplaceWithVersionGuardAsync(
             mongo.TrainingPlans,
@@ -132,6 +128,22 @@ public class UpdateTrainingPlanEndpoint(
                     return false;
                 }
 
+                // Lock rule: judged on the stored plan, before any other refusal, so a locked session is always named.
+                var clientToday = await ResolveClientTodayAsync(plan, mutateCt);
+                var locks = await ResolveLocksAsync(plan, clientToday, mutateCt);
+                var violations = FindLockViolations(plan, req, locks, clientToday);
+
+                if (violations.Count > 0)
+                {
+                    await this.SendProblemAsync(
+                        StatusCodes.Status409Conflict,
+                        ErrorCodes.TrainingSessionsLocked,
+                        "Sessions the client started or finished, and days that have passed, cannot be changed.",
+                        mutateCt,
+                        new Dictionary<string, object?> { ["sessions"] = violations });
+                    return false;
+                }
+
                 // Build lookup of existing week statuses
                 var existingWeeks = plan.Weeks.ToDictionary(w => w.WeekNumber);
 
@@ -148,19 +160,23 @@ public class UpdateTrainingPlanEndpoint(
                 }
 
                 // Start date validation
-                var today = DateOnly.FromDateTime(DateTime.UtcNow);
+                var isStartDateChanged = req.StartDate?.Date != plan.StartDate?.Date;
 
-                if (plan.StartDate.HasValue && req.StartDate?.Date != plan.StartDate.Value.Date)
+                if (plan.StartDate.HasValue && isStartDateChanged)
                 {
-                    // Trying to change or clear an existing start date
-                    if (DateOnly.FromDateTime(plan.StartDate.Value) < today)
+                    var storedStart = DateOnly.FromDateTime(plan.StartDate.Value);
+                    var hasPublishedWeek = plan.Weeks.Any(w => w.Status == WeekStatus.Published);
+
+                    if (storedStart < clientToday
+                        || (storedStart <= clientToday && hasPublishedWeek)
+                        || locks.Any(sessionLock => sessionLock.HasClientActivity))
                     {
-                        ThrowError(ErrorCodes.StartDateLocked, "Start date cannot be changed after it has arrived.");
+                        ThrowError(ErrorCodes.StartDateLocked, "Start date cannot be changed once the plan has started.");
                         return false;
                     }
 
                     // Clearing: only allowed if no weeks are published
-                    if (!req.StartDate.HasValue && plan.Weeks.Any(w => w.Status == WeekStatus.Published))
+                    if (!req.StartDate.HasValue && hasPublishedWeek)
                     {
                         ThrowError(ErrorCodes.StartDateLocked, "Start date cannot be cleared when weeks are published.");
                         return false;
@@ -175,202 +191,36 @@ public class UpdateTrainingPlanEndpoint(
                         return false;
                     }
 
-                    // Only enforce "not in past" when the start date is being set or changed.
-                    // A plan that has already started naturally has a past start date in every
-                    // subsequent save — that must not block editing of other fields.
-                    var isStartDateNewOrChanged = !plan.StartDate.HasValue
-                        || req.StartDate.Value.Date != plan.StartDate.Value.Date;
-                    if (isStartDateNewOrChanged && DateOnly.FromDateTime(req.StartDate.Value) < today)
+                    // Only enforced when the start date is being set or changed: a plan that has already
+                    // started keeps its past start date on every later save.
+                    if (isStartDateChanged && DateOnly.FromDateTime(req.StartDate.Value) < clientToday)
                     {
                         ThrowError(ErrorCodes.StartDateInPast, "Start date cannot be in the past.");
                         return false;
                     }
-                }
 
-                // ── Diff-gate: check published sessions for content changes ──────────
-                //
-                // Ordering per spec §6 and design-review directives:
-                //   1. After the Version check (guard, above).
-                //   2. Before ReplaceOneAsync (guard, below).
-                //   3. Auto-release Editing locks only after ModifiedCount > 0 (post-guard, below).
-                //
-                // Key change-detection on stable SessionId; do NOT diff on freshly-assigned
-                // WorkoutId Guids (they are minted at map time and are not stable).
-                //
-                // Draft weeks are never gated.
-
-                // Build a map of stored published sessions keyed by SessionId. Captures the
-                // owning day's DayOfWeek alongside the session — TrainingSession itself no
-                // longer carries DayOfWeek (the parent TrainingDay owns it, #857 phase 2).
-                var storedPublishedSessions = plan.Weeks
-                    .Where(w => w.Status == WeekStatus.Published)
-                    .SelectMany(w => w.Days.SelectMany(d => d.Sessions.Select(s => (DayOfWeek: d.DayOfWeek, Session: s))))
-                    .ToDictionary(x => x.Session.SessionId, x => x);
-
-                // Pre-flight: every session in a published week must carry a non-null SessionId.
-                // A null SessionId in a published week would create a new session while silently
-                // dropping the stored published session — bypassing the diff-gate entirely (M1).
-                var publishedWeekNumbersSet = existingWeeks
-                    .Where(kv => kv.Value.Status == WeekStatus.Published)
-                    .Select(kv => kv.Key)
-                    .ToHashSet();
-
-                var publishedWeekSessionsMissingId = req.Weeks
-                    .Where(rw => publishedWeekNumbersSet.Contains(rw.WeekNumber))
-                    .SelectMany(rw => rw.Sessions)
-                    .Any(rs => !rs.SessionId.HasValue);
-
-                if (publishedWeekSessionsMissingId)
-                {
-                    ThrowError(
-                        "Every session in a published week must include a SessionId. " +
-                        "Omitting or nulling a SessionId in a published week is not allowed.");
-                    return false;
-                }
-
-                // Build a map of incoming sessions for published weeks keyed by SessionId.
-                // The pre-flight above guarantees all sessions in published weeks have a non-null
-                // SessionId, so the .Where(HasValue) filter here is now a defensive no-op.
-                var incomingPublishedSessions = req.Weeks
-                    .Where(rw => publishedWeekNumbersSet.Contains(rw.WeekNumber))
-                    .SelectMany(rw => rw.Sessions)
-                    .Where(rs => rs.SessionId.HasValue)
-                    .ToDictionary(rs => rs.SessionId!.Value);
-
-                // Identify which stored published sessions have content changes OR have been removed/replaced.
-                // A stored published session that is absent from the incoming map is treated the same as a
-                // changed session — removing or replacing a published session requires an Editing lock (M1).
-                foreach (var (sessionId, stored) in storedPublishedSessions)
-                {
-                    if (!incomingPublishedSessions.TryGetValue(sessionId, out var incomingSession))
+                    if (isStartDateChanged && await OverlapsAnotherPlanAsync(plan, req.StartDate.Value, req.Weeks.Count, mutateCt))
                     {
-                        // Session removed or replaced — gate it; removing a published session is a
-                        // structural change that requires an Editing lock.
-                        changedSessionIds.Add(sessionId);
-                        continue;
-                    }
-
-                    if (HasContentChanged(stored.DayOfWeek, stored.Session, incomingSession))
-                        changedSessionIds.Add(sessionId);
-                }
-
-                if (changedSessionIds.Count > 0)
-                {
-                    // Load active Editing locks for the changed sessions.
-                    var activeLocks = await lockService.GetStateAsync(changedSessionIds, mutateCt);
-                    var editingLocksBySession = activeLocks
-                        .Where(l => l.Type == LockType.Editing
-                                 && l.Holder == LockHolder.Coach
-                                 && l.TrainerId == trainerId)
-                        .Select(l => l.SessionId)
-                        .ToHashSet();
-
-                    // Any changed published session not currently in Editing by THIS trainer → 409.
-                    var ungatedSessions = changedSessionIds
-                        .Where(sid => !editingLocksBySession.Contains(sid))
-                        .ToList();
-
-                    if (ungatedSessions.Count > 0)
-                    {
-                        await this.SendProblemAsync(
-                            409,
-                            ErrorCodes.SessionLocked,
-                            $"Published sessions must be unlocked for editing before saving changes. " +
-                            $"Offending session IDs: {string.Join(", ", ungatedSessions)}",
-                            mutateCt);
+                        await this.SendProblemAsync(StatusCodes.Status409Conflict, ErrorCodes.PlanOverlap,
+                            "The selected date range overlaps an existing plan for this client.", mutateCt);
                         return false;
                     }
-
-                    // ── Workout-finished guard (issue #465) ───────────────────────────────
-                    // For each locked session, check whether any changed workout has already been
-                    // completed by the client. #841: both signals (finished live workout, home-
-                    // checkbox completion) now live on the SAME SessionExecution document — one
-                    // query covers both. If any changed workout is finished → 409 WORKOUT_ALREADY_COMPLETED.
-                    //
-                    // Only runs for sessions that have an Editing lock (editingLocksBySession).
-                    // Sessions without a lock have already been rejected above.
-
-                    var lockedChangedSessionIds = changedSessionIds
-                        .Where(sid => editingLocksBySession.Contains(sid))
-                        .ToList();
-
-                    if (lockedChangedSessionIds.Count > 0)
-                    {
-                        var clientId = plan.ClientId;
-
-                        var executionFilter = Builders<SessionExecution>.Filter.Eq(c => c.ClientId, clientId)
-                                               & Builders<SessionExecution>.Filter.In(c => c.SessionId, lockedChangedSessionIds.Cast<Guid?>());
-                        using var executionCursor = await mongo.SessionExecutions.FindAsync(executionFilter, cancellationToken: mutateCt);
-                        var executionDocs = await executionCursor.ToListAsync(mutateCt);
-                        var bestExecutionBySession = executionDocs
-                            .GroupBy(c => c.SessionId)
-                            .ToDictionary(g => g.Key!.Value,
-                                g => g.OrderByDescending(c => c.DateUpdated ?? c.DateCreated).First());
-
-                        // Check each locked session for workout-level completions.
-                        foreach (var sessionId in lockedChangedSessionIds)
-                        {
-                            if (!storedPublishedSessions.TryGetValue(sessionId, out var stored))
-                                continue;
-                            if (!incomingPublishedSessions.TryGetValue(sessionId, out var incomingSession))
-                                continue;
-
-                            bestExecutionBySession.TryGetValue(sessionId, out var bestExecution);
-
-                            // Skip sessions with no completion data (nothing to guard).
-                            if (bestExecution is null) continue;
-
-                            // Build a lookup of incoming workouts by WorkoutId (only those with a non-null WorkoutId).
-                            var incomingWorkoutsByWorkoutId = incomingSession.Workouts
-                                .Where(rw => rw.WorkoutId.HasValue)
-                                .ToDictionary(rw => rw.WorkoutId!.Value);
-
-                            foreach (var storedWorkout in stored.Session.Workouts)
-                            {
-                                // Determine whether this workout's content has changed.
-                                bool workoutChanged;
-                                if (!incomingWorkoutsByWorkoutId.TryGetValue(storedWorkout.WorkoutId, out var incomingWorkoutValue))
-                                {
-                                    // Workout removed from incoming request — counts as changed.
-                                    workoutChanged = true;
-                                }
-                                else
-                                {
-                                    workoutChanged = HasWorkoutContentChanged(storedWorkout, incomingWorkoutValue);
-                                }
-
-                                if (!workoutChanged) continue;
-
-                                // Workout content changed — check if it's already completed.
-                                var workoutIsCompleted = bestExecution.IsWorkoutComplete(stored.Session, storedWorkout);
-
-                                if (workoutIsCompleted)
-                                {
-                                    await this.SendProblemAsync(
-                                        409,
-                                        ErrorCodes.WorkoutAlreadyCompleted,
-                                        $"Workout {storedWorkout.WorkoutId} in session {sessionId} has already been completed by the client and cannot be edited.",
-                                        mutateCt);
-                                    return false;
-                                }
-                            }
-                        }
-                    }
-                    // ── End workout-finished guard ────────────────────────────────────────
                 }
-                // ── End diff-gate ─────────────────────────────────────────────────────
+
+                var lockedSessions = locks
+                    .Where(sessionLock => sessionLock.IsLocked)
+                    .ToDictionary(sessionLock => sessionLock.Session.SessionId);
+                var storedStartDate = plan.StartDate;
+                var storedDayNotes = plan.Weeks
+                    .SelectMany(w => w.Days.Select(d => (Slot: (w.WeekNumber, d.DayOfWeek), d.Note)))
+                    .ToDictionary(x => x.Slot, x => x.Note);
 
                 // Map request to domain
                 plan.Name = req.Name;
                 plan.StartDate = req.StartDate.HasValue ? DateTime.SpecifyKind(req.StartDate.Value.Date, DateTimeKind.Utc) : null;
                 plan.Description = req.Description?.Trim();
-                // Transitional guard: web/mobile clients built against the pre-#493 Swagger do not
-                // yet send Goal/TargetWeightKg in their update payloads, so the fields arrive as
-                // null. Blindly assigning would clobber a goal set at create-time or via the
-                // backfill migration. Preserve the stored value whenever the caller omits the field.
-                // Explicit clear-to-null will be supported once regen-api ships the updated contract.
-                if (req.Goal.HasValue) plan.Goal = req.Goal;
-                if (req.TargetWeightKg.HasValue) plan.TargetWeightKg = req.TargetWeightKg;
+                plan.Goal = req.Goal;
+                plan.TargetWeightKg = req.TargetWeightKg;
                 plan.Difficulty = req.Difficulty;
                 plan.TrainingDays = req.TrainingDays?.Order().ToList() ?? [];
                 plan.Weeks = req.Weeks.Select(rw =>
@@ -425,12 +275,14 @@ public class UpdateTrainingPlanEndpoint(
                     };
                 }).ToList();
 
+                KeepLockedContent(plan, lockedSessions, storedDayNotes, storedStartDate, clientToday);
+
                 // Derive plan-level status from week statuses
                 plan.Status = plan.Weeks.Any(w => w.Status == WeekStatus.Published)
                     ? TrainingPlanStatus.Active
                     : TrainingPlanStatus.Draft;
 
-                plan.DateUpdated = DateTime.UtcNow;
+                plan.DateUpdated = timeProvider.GetUtcNow().UtcDateTime;
                 plan.Version += 1;
 
                 return true;
@@ -451,34 +303,11 @@ public class UpdateTrainingPlanEndpoint(
                     "Version conflict. The plan was modified by another request.", ct);
                 return;
             case PlanConcurrencyOutcome.HandledByMutator:
-                // Response already written directly — either the authorize delegate's client-link
-                // 404, or the mutate delegate's SessionLocked / WorkoutAlreadyCompleted 409s.
+                // The authorize or mutate delegate already wrote its refusal.
                 return;
         }
 
         var plan = guardResult.Document!;
-
-        // Auto-release Editing locks for the changed sessions — ONLY after a successful save
-        // (ModifiedCount > 0). A version-conflict loss must NOT release the lock.
-        // Only emit sessioneditlockchanged when ReleaseAsync returns true — emitting Stable
-        // for a session that had no lock would be spurious fan-out (the session may have been
-        // unlocked, saved, and already auto-released by a previous request).
-        foreach (var sessionId in changedSessionIds)
-        {
-            var released = await lockService.ReleaseAsync(sessionId, LockHolder.Coach, LockType.Editing, ct);
-
-            if (released)
-            {
-                var payload = new SessionLockChangedPayload(
-                    plan.ExternalId,
-                    sessionId,
-                    "Stable",
-                    "Coach");
-
-                await notifier.NotifyAsync(plan.ClientId, "sessioneditlockchanged", payload, ct);
-                await notifier.NotifyAsync(trainerId, "sessioneditlockchanged", payload, ct);
-            }
-        }
 
         // Response ClientId must stay the client-facing ClientProfile.PublicId (pre-#840
         // contract) — plan.ClientId is the internal ApplicationUser.Id storage key.
@@ -510,51 +339,203 @@ public class UpdateTrainingPlanEndpoint(
             "The current subscription does not include editing plans.", ct);
     }
 
-    /// <summary>
-    /// Computes a normalized content projection for a stored session and an incoming request
-    /// session (both already backfilled to workout view) and returns true if the content differs.
-    /// Keys on workout order/name/format/notes and exercise content; does NOT key on WorkoutId Guids
-    /// (they are freshly-assigned at map time and are not stable identifiers). <paramref name="storedDayOfWeek"/>
-    /// is the owning <see cref="TrainingDay.DayOfWeek"/> — <see cref="TrainingSession"/> itself no longer
-    /// carries a DayOfWeek (#857 phase 2), so the caller supplies it from the day the session was found under.
-    /// </summary>
-    private static bool HasContentChanged(int storedDayOfWeek, TrainingSession stored, UpdateSessionRequest incoming)
+    private async Task<DateOnly> ResolveClientTodayAsync(TrainingPlan plan, CancellationToken ct)
     {
-        // Compare session-level content fields.
-        if (storedDayOfWeek != incoming.DayOfWeek) return true;
-        if (stored.Name != incoming.Name) return true;
-        if (stored.Order != incoming.Order) return true;
-        if (stored.Notes?.Trim() != incoming.Notes?.Trim()) return true;
-        if (stored.Format != incoming.Format) return true;
-        if (!FormatConfigEqual(stored.FormatConfig, incoming.FormatConfig)) return true;
+        var timeZone = await db.ResolveClientTimeZoneAsync(plan.ClientId, ct);
 
-        // Compare workouts by structural content (order, name, format, notes, exercises).
-        // Do NOT compare WorkoutId — incoming workouts may have newly-assigned Guids.
+        return ClientLocalDateResolver.ResolveLocalDate(timeProvider.GetUtcNow().UtcDateTime, timeZone);
+    }
+
+    private async Task<List<TrainingSessionLock>> ResolveLocksAsync(TrainingPlan plan, DateOnly clientToday, CancellationToken ct)
+    {
+        var sessionIds = plan.Weeks
+            .SelectMany(w => w.Days)
+            .SelectMany(d => d.Sessions)
+            .Select(s => s.SessionId)
+            .ToList();
+        var filter = Builders<SessionExecution>.Filter.Eq(e => e.ClientId, plan.ClientId)
+                     & Builders<SessionExecution>.Filter.In(e => e.SessionId, sessionIds.Cast<Guid?>());
+        using var cursor = await mongo.SessionExecutions.FindAsync(filter, cancellationToken: ct);
+        var executions = await cursor.ToListAsync(ct);
+
+        return TrainingSessionLockResolver.Resolve(
+            plan, executions, await lockService.GetStateAsync(sessionIds, ct), clientToday);
+    }
+
+    private async Task<bool> OverlapsAnotherPlanAsync(TrainingPlan plan, DateTime startDate, int weekCount, CancellationToken ct)
+    {
+        var filter = Builders<TrainingPlan>.Filter.Eq(p => p.ClientId, plan.ClientId)
+                     & Builders<TrainingPlan>.Filter.Ne(p => p.ExternalId, plan.ExternalId)
+                     & Builders<TrainingPlan>.Filter.Ne(p => p.Status, TrainingPlanStatus.Archived)
+                     & Builders<TrainingPlan>.Filter.Ne(p => p.Status, TrainingPlanStatus.Completed)
+                     & Builders<TrainingPlan>.Filter.Ne(p => p.StartDate, null);
+        using var cursor = await mongo.TrainingPlans.FindAsync(filter, cancellationToken: ct);
+        var otherPlans = await cursor.ToListAsync(ct);
+        var candidateStart = DateTime.SpecifyKind(startDate.Date, DateTimeKind.Utc);
+
+        return otherPlans.Any(p => p.ExternalId != plan.ExternalId
+            && PlanWindowResolver.WindowsOverlap(candidateStart, weekCount, p.StartDate!.Value, p.Weeks.Count));
+    }
+
+    /// <summary>
+    /// Every way the request breaks a lock: a locked session that is missing, moved or changed, any other
+    /// session placed on a past day, and a reordered or re-noted past day.
+    /// </summary>
+    private static List<LockViolation> FindLockViolations(
+        TrainingPlan plan,
+        UpdateTrainingPlanRequest req,
+        List<TrainingSessionLock> locks,
+        DateOnly clientToday)
+    {
+        var incoming = req.Weeks
+            .SelectMany(w => w.Sessions.Select(s => (w.WeekNumber, Session: s)))
+            .ToList();
+        var incomingById = incoming
+            .Where(x => x.Session.SessionId.HasValue)
+            .ToDictionary(x => x.Session.SessionId!.Value);
+        var violations = new List<LockViolation>();
+        var lockedIds = new HashSet<Guid>();
+
+        foreach (var sessionLock in locks.Where(l => l.IsLocked))
+        {
+            var sessionId = sessionLock.Session.SessionId;
+            lockedIds.Add(sessionId);
+
+            if (!incomingById.TryGetValue(sessionId, out var entry)
+                || entry.WeekNumber != sessionLock.WeekNumber
+                || entry.Session.DayOfWeek != sessionLock.DayOfWeek
+                || HasContentChanged(sessionLock.Session, entry.Session))
+            {
+                violations.Add(new LockViolation(
+                    sessionId, sessionLock.Session.Name, sessionLock.WeekNumber, sessionLock.DayOfWeek,
+                    sessionLock.State.ToString()));
+            }
+        }
+
+        violations.AddRange(incoming
+            .Where(x => x.Session.SessionId is not { } id || !lockedIds.Contains(id))
+            .Where(x => PlanMealLockResolver.IsPastDay(plan.StartDate, x.WeekNumber, x.Session.DayOfWeek, clientToday))
+            .Select(x => new LockViolation(
+                x.Session.SessionId == Guid.Empty ? null : x.Session.SessionId,
+                x.Session.Name, x.WeekNumber, x.Session.DayOfWeek, nameof(SessionEditLockState.DayPassed))));
+
+        var reportedIds = violations.Select(v => v.SessionId).ToHashSet();
+
+        foreach (var week in plan.Weeks)
+        {
+            foreach (var day in week.Days.Where(d =>
+                         PlanMealLockResolver.IsPastDay(plan.StartDate, week.WeekNumber, d.DayOfWeek, clientToday)))
+            {
+                var storedIds = day.Sessions.Select(s => s.SessionId).ToHashSet();
+                var newSequence = incoming
+                    .Where(x => x.WeekNumber == week.WeekNumber && x.Session.DayOfWeek == day.DayOfWeek
+                        && x.Session.SessionId is { } id && storedIds.Contains(id))
+                    .OrderBy(x => x.Session.Order)
+                    .Select(x => x.Session.SessionId!.Value)
+                    .ToList();
+                var moved = day.Sessions
+                    .OrderBy(s => s.Order)
+                    .Where(s => newSequence.Contains(s.SessionId))
+                    .Zip(newSequence)
+                    .Where(pair => pair.First.SessionId != pair.Second && !reportedIds.Contains(pair.First.SessionId));
+
+                violations.AddRange(moved.Select(pair => new LockViolation(
+                    pair.First.SessionId, pair.First.Name, week.WeekNumber, day.DayOfWeek,
+                    nameof(SessionEditLockState.DayPassed))));
+            }
+        }
+
+        violations.AddRange(FindPastDayNoteChanges(plan, req, clientToday));
+
+        return violations.OrderBy(v => v.WeekNumber).ThenBy(v => v.DayOfWeek).ToList();
+    }
+
+    /// <summary>A note added to, changed on or removed from a past day.</summary>
+    private static IEnumerable<LockViolation> FindPastDayNoteChanges(
+        TrainingPlan plan, UpdateTrainingPlanRequest req, DateOnly clientToday)
+    {
+        var stored = plan.Weeks
+            .SelectMany(w => w.Days.Select(d => (Slot: (w.WeekNumber, d.DayOfWeek), Note: NormalizeText(d.Note))))
+            .ToDictionary(x => x.Slot, x => x.Note);
+        var incoming = req.Weeks
+            .SelectMany(w => (w.DayNotes ?? []).Select(n => (Slot: (w.WeekNumber, DayOfWeek: n.Key), Note: NormalizeText(n.Value))))
+            .Where(x => x.Slot.DayOfWeek is >= 1 and <= 7)
+            .ToDictionary(x => x.Slot, x => x.Note);
+
+        return stored.Keys
+            .Union(incoming.Keys)
+            .Where(slot => PlanMealLockResolver.IsPastDay(plan.StartDate, slot.WeekNumber, slot.DayOfWeek, clientToday)
+                && stored.GetValueOrDefault(slot) != incoming.GetValueOrDefault(slot))
+            .Select(slot => new LockViolation(
+                null, null, slot.WeekNumber, slot.DayOfWeek, nameof(SessionEditLockState.DayPassed)));
+    }
+
+    /// <summary>
+    /// Puts the stored instance of every locked session and the stored past-day notes back into the mapped
+    /// weeks, so completion references survive. Only today's and future sessions take the incoming order.
+    /// </summary>
+    private static void KeepLockedContent(
+        TrainingPlan plan,
+        Dictionary<Guid, TrainingSessionLock> lockedSessions,
+        Dictionary<(int WeekNumber, int DayOfWeek), string?> storedDayNotes,
+        DateTime? storedStartDate,
+        DateOnly clientToday)
+    {
+        foreach (var week in plan.Weeks)
+        {
+            foreach (var day in week.Days)
+            {
+                var isPast = PlanMealLockResolver.IsPastDay(storedStartDate, week.WeekNumber, day.DayOfWeek, clientToday);
+
+                if (isPast)
+                {
+                    day.Note = storedDayNotes.GetValueOrDefault((week.WeekNumber, day.DayOfWeek));
+                }
+
+                for (var index = 0; index < day.Sessions.Count; index++)
+                {
+                    if (!lockedSessions.TryGetValue(day.Sessions[index].SessionId, out var sessionLock))
+                    {
+                        continue;
+                    }
+
+                    if (!isPast)
+                    {
+                        sessionLock.Session.Order = day.Sessions[index].Order;
+                    }
+
+                    day.Sessions[index] = sessionLock.Session;
+                }
+            }
+        }
+    }
+
+    /// <summary>One entry of the refusal's <c>sessions</c> list.</summary>
+    private sealed record LockViolation(Guid? SessionId, string? Name, int WeekNumber, int DayOfWeek, string Reason);
+
+    /// <summary>
+    /// Whether the session's content differs, ignoring its slot, order, instance ids and source template.
+    /// </summary>
+    private static bool HasContentChanged(TrainingSession stored, UpdateSessionRequest incoming)
+    {
+        if (stored.Name != incoming.Name
+            || NormalizeText(stored.Notes) != NormalizeText(incoming.Notes)
+            || stored.Format != incoming.Format
+            || !FormatConfigEqual(stored.FormatConfig, incoming.FormatConfig))
+        {
+            return true;
+        }
+
         var storedWorkouts = stored.Workouts.OrderBy(s => s.Order).ToList();
         var incomingWorkouts = incoming.Workouts.OrderBy(s => s.Order).ToList();
 
-        if (storedWorkouts.Count != incomingWorkouts.Count) return true;
-
-        for (var i = 0; i < storedWorkouts.Count; i++)
+        if (storedWorkouts.Count != incomingWorkouts.Count
+            || storedWorkouts.Zip(incomingWorkouts).Any(pair => HasWorkoutContentChanged(pair.First, pair.Second)))
         {
-            var ss = storedWorkouts[i];
-            var rs = incomingWorkouts[i];
-
-            if (ss.Order != rs.Order) return true;
-            if (ss.Name != rs.Name) return true;
-            if (ss.Format != rs.Format) return true;
-            if (ss.Notes?.Trim() != rs.Notes?.Trim()) return true;
-            if (!FormatConfigEqual(ss.FormatConfig, rs.FormatConfig)) return true;
-
-            if (HasExercisesChanged(ss.Exercises, rs.Exercises)) return true;
+            return true;
         }
 
-        // #857 phase 3a: standalone exercises directly on the session are session content too —
-        // omitting them here would let a coach stealth-edit a published, locked session via the
-        // standalone list without tripping the Editing-lock/workout-finished guards above.
-        if (HasExercisesChanged(stored.StandaloneExercises, incoming.StandaloneExercises)) return true;
-
-        return false;
+        return HasExercisesChanged(stored.StandaloneExercises, incoming.StandaloneExercises);
     }
 
     /// <summary>
@@ -578,7 +559,7 @@ public class UpdateTrainingPlanEndpoint(
             if (se.ExerciseExternalId != re.ExerciseExternalId) return true;
             if (se.ExerciseName != re.ExerciseName) return true;
             if (se.Order != re.Order) return true;
-            if (se.Notes?.Trim() != re.Notes?.Trim()) return true;
+            if (NormalizeText(se.Notes) != NormalizeText(re.Notes)) return true;
             if (se.RestSeconds != re.RestSeconds) return true;
             if (se.MovementType != re.MovementType) return true;
             if (se.Format != re.Format) return true;
@@ -613,22 +594,13 @@ public class UpdateTrainingPlanEndpoint(
         return false;
     }
 
-    /// <summary>
-    /// Returns true when the content of a single stored workout differs from the incoming
-    /// update request workout. Keyed on <see cref="TrainingWorkout.WorkoutId"/> (caller's
-    /// responsibility). Compares Order, Name, Format, Notes, FormatConfig, and all exercises
-    /// and their sets (by positional order within the workout).
-    /// </summary>
-    private static bool HasWorkoutContentChanged(TrainingWorkout stored, UpdateTrainingWorkoutRequest incoming)
-    {
-        if (stored.Order != incoming.Order) return true;
-        if (stored.Name != incoming.Name) return true;
-        if (stored.Format != incoming.Format) return true;
-        if (stored.Notes?.Trim() != incoming.Notes?.Trim()) return true;
-        if (!FormatConfigEqual(stored.FormatConfig, incoming.FormatConfig)) return true;
-
-        return HasExercisesChanged(stored.Exercises, incoming.Exercises);
-    }
+    private static bool HasWorkoutContentChanged(TrainingWorkout stored, UpdateTrainingWorkoutRequest incoming) =>
+        stored.Order != incoming.Order
+        || NormalizeText(stored.Name) != NormalizeText(incoming.Name)
+        || stored.Format != incoming.Format
+        || NormalizeText(stored.Notes) != NormalizeText(incoming.Notes)
+        || !FormatConfigEqual(stored.FormatConfig, incoming.FormatConfig)
+        || HasExercisesChanged(stored.Exercises, incoming.Exercises);
 
     /// <summary>
     /// Maps an <see cref="UpdateSessionExerciseRequest"/> to a <see cref="SessionExercise"/> —

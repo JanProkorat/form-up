@@ -85,6 +85,12 @@ public class UpdateTrainingPlanValidator : Validator<UpdateTrainingPlanRequest>
             week.RuleFor(w => w.Note)
                 .MaximumLength(TrainingContentRuleSet.MaxNoteLength).WithErrorCode(ErrorCodes.OutOfRange);
 
+            week.RuleFor(w => w.DayNotes)
+                .Must(notes => notes is null || notes.Values.All(
+                    note => note is null || note.Trim().Length <= TrainingContentRuleSet.MaxNoteLength))
+                .WithErrorCode(ErrorCodes.OutOfRange)
+                .WithMessage($"A day note may not exceed {TrainingContentRuleSet.MaxNoteLength} characters.");
+
             week.RuleFor(w => w.Sessions)
                 .Must(sessions => sessions.Count <= 14).WithMessage("A week may not have more than 14 sessions.");
 

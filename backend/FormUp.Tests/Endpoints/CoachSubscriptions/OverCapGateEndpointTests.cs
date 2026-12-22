@@ -14,7 +14,6 @@ using FormUp.Application.Features.NutritionPlans.PublishWeek;
 using FormUp.Application.Features.NutritionPlans.UpdatePlan;
 using FormUp.Application.Features.TrainingPlans.CreateTrainingPlan;
 using FormUp.Application.Features.TrainingPlans.PublishTrainingWeek;
-using FormUp.Application.Features.TrainingPlans.UnlockTrainingSession;
 using FormUp.Application.Features.TrainingPlans.UpdateTrainingPlan;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
@@ -168,7 +167,7 @@ public class OverCapGateEndpointTests
     private UpdateTrainingPlanEndpoint CreateUpdateTrainingPlanEndpoint(TrainingPlan plan, MemoryStream body) =>
         Factory.Create<UpdateTrainingPlanEndpoint>(
             Caller(AppRoles.Trainer, body), TrainingPlanTestHelpers.CreateMockMongo(plan), Substitute.For<ISessionLockService>(),
-            Substitute.For<IRealtimeNotifier>(), new PlanConcurrencyGuard(), LapsedCoachDb(), GrantingLinks());
+            new PlanConcurrencyGuard(), LapsedCoachDb(), GrantingLinks(), TimeProvider.System);
 
     [Fact]
     public async Task PublishWeek_ClientOverCap_Returns403()
@@ -191,8 +190,7 @@ public class OverCapGateEndpointTests
         var body = new MemoryStream();
         var ep = Factory.Create<PublishTrainingWeekEndpoint>(
             Caller(AppRoles.Trainer, body), TrainingPlanTestHelpers.CreateMockMongo(plan), LapsedCoachDb(),
-            Substitute.For<INotificationService>(), Substitute.For<IRealtimeNotifier>(), Substitute.For<ISessionLockService>(),
-            new PlanConcurrencyGuard(), GrantingLinks());
+            Substitute.For<INotificationService>(), Substitute.For<IRealtimeNotifier>(), new PlanConcurrencyGuard(), GrantingLinks());
 
         await ep.HandleAsync(new PublishTrainingWeekRequest { PlanId = plan.ExternalId, WeekNumber = 1 }, TestContext.Current.CancellationToken);
 
@@ -343,23 +341,6 @@ public class OverCapGateEndpointTests
 
         await ep.HandleAsync(
             new LinkNutritionQuestionnaireRequest { PlanId = plan.ExternalId, Version = plan.Version },
-            TestContext.Current.CancellationToken);
-
-        await AssertOverCapAsync(ep, body);
-    }
-
-    [Fact]
-    public async Task UnlockTrainingSession_OverCapClientAfterTheLastPublishedWeekEnded_Returns403()
-    {
-        var plan = TrainingPlanFor(OverCapClientUserId, ThisMonday().AddDays(-28), published: true);
-        var body = new MemoryStream();
-        var ep = Factory.Create<UnlockTrainingSessionEndpoint>(
-            Caller(AppRoles.Trainer, body), LapsedCoachDb(), TrainingPlanTestHelpers.CreateMockMongo(plan),
-            Substitute.For<ISessionLockService>(), Options.Create(new TrainingLockOptions()), Substitute.For<IRealtimeNotifier>(),
-            GrantingLinks());
-
-        await ep.HandleAsync(
-            new UnlockTrainingSessionRequest { PlanId = plan.ExternalId, SessionId = Guid.NewGuid() },
             TestContext.Current.CancellationToken);
 
         await AssertOverCapAsync(ep, body);

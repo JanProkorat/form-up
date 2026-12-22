@@ -618,6 +618,24 @@ public class TrainingPlanRoundTripContractTests(FitnessApiFactory factory)
         return (plan, session.SessionId);
     }
 
+    private async Task FinishSessionAsync(TrainingPlan plan, Guid sessionId)
+    {
+        var mongo = factory.Services.GetRequiredService<IMongoContext>();
+        await mongo.SessionExecutions.InsertOneAsync(
+            new SessionExecution
+            {
+                ExternalId = Guid.NewGuid(),
+                ClientId = plan.ClientId,
+                PlanId = plan.ExternalId,
+                SessionId = sessionId,
+                Date = SessionExecution.ToCompletionDateUtc(DateTime.UtcNow),
+                Status = SessionExecutionStatus.Completed,
+                DateCreated = DateTime.UtcNow,
+                Version = 1
+            },
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
     private static async Task<string> GetPlanBodyAsync(HttpClient httpClient, Guid planId) =>
         await httpClient.GetStringAsync($"/training/plans/{planId}", TestContext.Current.CancellationToken);
 
@@ -634,10 +652,11 @@ public class TrainingPlanRoundTripContractTests(FitnessApiFactory factory)
     }
 
     [Fact]
-    public async Task RoundTrip_PlanSettingsAndExerciseStructure_SurvivesUnchangedSaveWithoutLock()
+    public async Task RoundTrip_PlanSettingsAndExerciseStructure_SurvivesUnchangedSaveOfAFinishedSession()
     {
         var (httpClient, accessToken, trainerUserId) = await RegisterTrainerAsync();
-        var (plan, _) = await SeedStructuredPlanAsync(trainerUserId);
+        var (plan, sessionId) = await SeedStructuredPlanAsync(trainerUserId);
+        await FinishSessionAsync(plan, sessionId);
         var benchId = plan.Weeks[0].Days[0].Sessions[0].Workouts[1].Exercises[0].ExerciseExternalId;
 
         using (var scope = factory.Services.CreateScope())
@@ -665,7 +684,7 @@ public class TrainingPlanRoundTripContractTests(FitnessApiFactory factory)
 
         var response = await PutPlanAsync(httpClient, BuildUpdateRequestFromReadResponse(getBody, plan.ExternalId));
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        response.StatusCode.Should().Be(HttpStatusCode.OK, $"an unchanged save needs no lock. Body: {body}");
+        response.StatusCode.Should().Be(HttpStatusCode.OK, $"an unchanged finished session is not a change. Body: {body}");
         body.Should().Contain(benchId.ToString()).And.Contain("exerciseBodyParts");
 
         var stored = await FetchPlanAsync(plan.ExternalId);
@@ -708,10 +727,11 @@ public class TrainingPlanRoundTripContractTests(FitnessApiFactory factory)
 
     [Theory]
     [MemberData(nameof(StructureChanges))]
-    public async Task Update_PublishedSessionStructureChangedWithoutLock_Returns409SessionLocked(string change)
+    public async Task Update_FinishedSessionStructureChanged_Returns409SessionsLocked(string change)
     {
         var (httpClient, accessToken, trainerUserId) = await RegisterTrainerAsync();
-        var (plan, _) = await SeedStructuredPlanAsync(trainerUserId);
+        var (plan, sessionId) = await SeedStructuredPlanAsync(trainerUserId);
+        await FinishSessionAsync(plan, sessionId);
         TestHelpers.SetBearerToken(httpClient, accessToken);
 
         var request = BuildUpdateRequestFromReadResponse(
@@ -722,80 +742,7 @@ public class TrainingPlanRoundTripContractTests(FitnessApiFactory factory)
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict, $"Body: {body}");
-        body.Should().Contain(ErrorCodes.SessionLocked);
-    }
-
-    [Fact]
-    public async Task Update_RepsMaxChangedInFinishedWorkoutWithLock_Returns409WorkoutAlreadyCompleted()
-    {
-        var (httpClient, accessToken, trainerUserId) = await RegisterTrainerAsync();
-        var (plan, sessionId) = await SeedStructuredPlanAsync(trainerUserId);
-        var workout = plan.Weeks[0].Days[0].Sessions[0].Workouts[1];
-
-        using (var scope = factory.Services.CreateScope())
-        {
-            var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
-            var startedAt = DateTime.UtcNow.AddHours(-1);
-
-            await mongo.SessionExecutions.InsertOneAsync(
-                new SessionExecution
-                {
-                    ExternalId = Guid.NewGuid(),
-                    ClientId = plan.ClientId,
-                    PlanId = plan.ExternalId,
-                    SessionId = sessionId,
-                    Date = SessionExecution.ToCompletionDateUtc(startedAt),
-                    Status = SessionExecutionStatus.Completed,
-                    Performance = new SessionExecutionPerformance
-                    {
-                        StartedAt = startedAt,
-                        CompletedAt = DateTime.UtcNow,
-                        Workouts =
-                        [
-                            new LoggedWorkout
-                            {
-                                WorkoutId = workout.WorkoutId,
-                                Order = workout.Order,
-                                Name = workout.Name,
-                                Exercises = workout.Exercises.Select(exercise => new WorkoutExercise
-                                {
-                                    ExerciseExternalId = exercise.ExerciseExternalId,
-                                    ExerciseName = exercise.ExerciseName,
-                                    Sets = [new WorkoutSet { SetNumber = 1, Reps = 8, CompletedAt = DateTime.UtcNow }]
-                                }).ToList()
-                            }
-                        ]
-                    },
-                    DateCreated = startedAt,
-                    Version = 1
-                },
-                cancellationToken: TestContext.Current.CancellationToken);
-
-            await mongo.SessionLocks.InsertOneAsync(
-                new SessionLock
-                {
-                    SessionId = sessionId,
-                    PlanId = plan.ExternalId,
-                    ClientId = plan.ClientId,
-                    TrainerId = trainerUserId,
-                    Type = LockType.Editing,
-                    Holder = LockHolder.Coach,
-                    AcquiredAt = DateTime.UtcNow,
-                    ExpiresAt = DateTime.UtcNow.AddHours(2)
-                },
-                cancellationToken: TestContext.Current.CancellationToken);
-        }
-
-        TestHelpers.SetBearerToken(httpClient, accessToken);
-        var request = BuildUpdateRequestFromReadResponse(
-            await GetPlanBodyAsync(httpClient, plan.ExternalId), plan.ExternalId);
-        ChangeStructure(request, "repsMax");
-
-        var response = await PutPlanAsync(httpClient, request);
-        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict, $"Body: {body}");
-        body.Should().Contain(ErrorCodes.WorkoutAlreadyCompleted);
+        body.Should().Contain(ErrorCodes.TrainingSessionsLocked);
     }
 
     [Fact]
@@ -837,6 +784,11 @@ public class TrainingPlanRoundTripContractTests(FitnessApiFactory factory)
     {
         var (httpClient, accessToken, trainerUserId) = await RegisterTrainerAsync();
         var (plan, _, _, _, _) = await SeedMixedSessionPlanAsync(trainerUserId, published: false);
+        // Days that have passed are locked in draft weeks too.
+        await factory.Services.GetRequiredService<IMongoContext>().TrainingPlans.UpdateOneAsync(
+            p => p.ExternalId == plan.ExternalId,
+            Builders<TrainingPlan>.Update.Set(p => p.StartDate, TrainingPlanTestHelpers.LastMonday().AddDays(21)),
+            cancellationToken: TestContext.Current.CancellationToken);
         TestHelpers.SetBearerToken(httpClient, accessToken);
 
         var request = BuildUpdateRequestFromReadResponse(
