@@ -853,7 +853,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
         </div>
 
         <TemplateCopyDropDialog drop={copyRequest()} onChoose={resolveCopy} onCancel={() => setPendingCopy(null)} />
-        <WorkoutLeaveDialog blocker={blocker} />
+        <WorkoutLeaveDialog blocker={blocker} body={t(texts.leaveBody)} />
       </DragDropProvider>
       </PlanEditorHostContext.Provider>
     </PopoverBoundaryContext.Provider>

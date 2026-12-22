@@ -15,6 +15,7 @@ export function useClientTrainingPlanEditor(plan: GetTrainingPlanResponse, clien
   const [version, setVersion] = useState(plan.version ?? 0);
   const [published, setPublished] = useState(() => publishedWeeksOf(plan));
   const [savedStartDate, setSavedStartDate] = useState(initial.startDate);
+  const [bodyParts, setBodyParts] = useState(plan.exerciseBodyParts);
 
   const mutation = useMutation({
     mutationFn: (doc: ClientPlanDoc) => apiClient.updateTrainingPlanEndpoint(planId, buildPlanUpdateRequest(doc, version)),
@@ -31,8 +32,9 @@ export function useClientTrainingPlanEditor(plan: GetTrainingPlanResponse, clien
     setVersion(saved.version ?? version + 1);
     setPublished(publishedWeeksOf(saved));
     setSavedStartDate(next.startDate);
+    setBodyParts(saved.exerciseBodyParts);
     return next;
   }
 
-  return { initial, published, savedStartDate, save, saving: mutation.isPending };
+  return { initial, published, savedStartDate, bodyParts, save, saving: mutation.isPending };
 }

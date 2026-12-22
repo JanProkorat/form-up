@@ -3333,6 +3333,7 @@
     "publishedWeek": "A published week can’t be moved or removed. The client already sees it.",
     "emptyWeekHint": "Training days from Plan info, nothing in them",
     "noOtherWeeks": "This plan has no other weeks yet.",
+    "leaveBody": "You have unsaved changes to this plan. If you leave now, they will be lost.",
     "errors": {
       "saveFailed": "Couldn't save the plan. Try again.",
       "addFailed": "Couldn't add it to the plan.",

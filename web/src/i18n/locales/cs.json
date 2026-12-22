@@ -3471,6 +3471,7 @@
     "publishedWeek": "Publikovaný týden nelze přesunout ani odstranit. Klient ho už vidí.",
     "emptyWeekHint": "Tréninkové dny z Informací o plánu, zatím prázdné",
     "noOtherWeeks": "Tento plán zatím nemá další týdny.",
+    "leaveBody": "Tento plán má neuložené změny. Když teď odejdete, přijdete o ně.",
     "errors": {
       "saveFailed": "Plán se nepodařilo uložit. Zkuste to znovu.",
       "addFailed": "Nepodařilo se to přidat do plánu.",

@@ -204,7 +204,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAdd
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pt-3">
-      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className="flex flex-wrap justify-center gap-1.5 px-4">
+      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className={cn('flex flex-wrap justify-center', extraTabs.length > 0 ? 'gap-1 px-3' : 'gap-1.5 px-4')}>
         {tabs.map(({ id, label }) => {
           const selected = tab === id;
           return (
@@ -215,7 +215,9 @@ export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAdd
               aria-selected={selected}
               onClick={() => switchTab(id)}
               className={cn(
-                'inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-body font-semibold whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
+                'inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border font-semibold whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
+                // A fourth tab only fits the drawer's row with tighter pills.
+                extraTabs.length > 0 ? 'px-1.5 text-meta' : 'px-3.5 text-body',
                 selected ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-card text-ink hover:bg-muted',
               )}
             >

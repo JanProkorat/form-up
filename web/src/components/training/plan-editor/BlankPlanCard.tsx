@@ -29,30 +29,36 @@ export default function BlankPlanCard({ clientFirstName, wantedDays, onDone, onU
     <section
       aria-labelledby={titleId}
       data-testid="blank-plan-card"
-      className="mx-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-2xl border border-line bg-card p-6 text-center shadow-panel"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-line bg-card p-7 shadow-panel"
     >
-      <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-xl bg-training-soft text-training">
-        <CalendarDays className="size-5" />
-      </span>
-      <h2 id={titleId} className="font-display text-auth-title font-semibold text-ink">
-        {t('clientTrainingEditor.blank.title', { name: clientFirstName })}
-      </h2>
-      <p className="text-copy text-muted-foreground">
-        {t('clientTrainingEditor.blank.rest')}{' '}
-        {wantedDays !== undefined && `${t('clientTrainingEditor.blank.wants', { name: clientFirstName, count: wantedDays })} `}
-        {t('clientTrainingEditor.blank.later')}
-      </p>
+      <div className="flex items-start gap-3.5">
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-training-soft text-training">
+          <CalendarDays className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id={titleId} className="font-display text-auth-title font-semibold text-ink">
+            {t('clientTrainingEditor.blank.title', { name: clientFirstName })}
+          </h2>
+          <p className="text-copy text-muted-foreground">
+            {t('clientTrainingEditor.blank.rest')}{' '}
+            {wantedDays !== undefined && `${t('clientTrainingEditor.blank.wants', { name: clientFirstName, count: wantedDays })} `}
+            {t('clientTrainingEditor.blank.later')}
+          </p>
+        </div>
+      </div>
       <TrainingDayPicker labelledBy={titleId} selected={days} variant="pills" onToggle={toggle} />
-      <button
-        type="button"
-        onClick={onUseTemplate}
-        className="cursor-pointer rounded-xs text-body font-semibold text-ink underline underline-offset-2 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        {t('clientTrainingEditor.blank.template')}
-      </button>
-      <Button type="button" disabled={days.length === 0} onClick={() => onDone(days)}>
-        {t('clientTrainingEditor.blank.done', { count: days.length })}
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <button
+          type="button"
+          onClick={onUseTemplate}
+          className="cursor-pointer rounded-xs text-copy font-semibold text-ink underline underline-offset-2 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {t('clientTrainingEditor.blank.template')}
+        </button>
+        <Button type="button" size="lg" disabled={days.length === 0} onClick={() => onDone(days)}>
+          {t('clientTrainingEditor.blank.done', { count: days.length })}
+        </Button>
+      </div>
     </section>
   );
 }

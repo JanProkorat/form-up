@@ -3332,6 +3332,7 @@
     "publishedWeek": "Eine veröffentlichte Woche kann nicht verschoben oder entfernt werden. Der Klient sieht sie bereits.",
     "emptyWeekHint": "Trainingstage aus den Plan-Infos, noch leer",
     "noOtherWeeks": "Dieser Plan hat noch keine weiteren Wochen.",
+    "leaveBody": "Dieser Plan enthält nicht gespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren.",
     "errors": {
       "saveFailed": "Der Plan konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
       "addFailed": "Das konnte nicht zum Plan hinzugefügt werden.",

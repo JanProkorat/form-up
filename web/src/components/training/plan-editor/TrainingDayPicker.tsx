@@ -21,7 +21,7 @@ export default function TrainingDayPicker({ labelledBy, selected, disabled = fal
   const { t } = useTranslation();
   const tiles = variant === 'tiles';
   return (
-    <div role="group" aria-labelledby={labelledBy} className={cn('flex gap-1.5', !tiles && 'flex-wrap justify-center')}>
+    <div role="group" aria-labelledby={labelledBy} className={cn('flex gap-1.5', !tiles && 'flex-wrap')}>
       {WEEKDAYS.map((day) => {
         const active = selected.includes(day);
         return (

@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import {
   ExerciseDifficulty,
   FormResponseState,
+  MuscleGroup,
   PrimaryGoal,
   QuestionnaireResponseKind,
   SetType,
@@ -344,6 +345,20 @@ describe('ClientTrainingPlanEditorPage', () => {
     expect(toastMessages()).toEqual([]);
   });
 
+  it('shows the body parts a save brings back', async () => {
+    serveTrainingEditorApi({
+      updateResponder: () => HttpResponse.json(trainingPlan({ version: 8, exerciseBodyParts: { 'e-Press': [MuscleGroup.Chest] } })),
+    });
+    const { user } = renderTrainingEditor();
+    const week = await loaded();
+    expect(within(week).queryByText('Chest')).not.toBeInTheDocument();
+
+    await rename(user, 'Mine');
+    await save(user);
+
+    expect(await within(week).findByText('Chest')).toBeInTheDocument();
+  });
+
   it('asks before leaving with unsaved edits', async () => {
     serveTrainingEditorApi();
     const { user } = renderTrainingEditor();
@@ -352,7 +367,7 @@ describe('ClientTrainingPlanEditorPage', () => {
     await rename(user, 'Mine');
     await user.click(screen.getByRole('button', { name: 'Eva Novak' }));
 
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toHaveTextContent('You have unsaved changes to this plan.');
     expect(screen.queryByTestId('client-route')).not.toBeInTheDocument();
   });
 

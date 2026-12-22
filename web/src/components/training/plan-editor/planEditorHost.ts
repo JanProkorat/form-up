@@ -17,6 +17,7 @@ export interface PlanEditorTexts {
   weeksCap: string;
   emptyWeekHint: string;
   noOtherWeeks: string;
+  leaveBody: string;
 }
 
 export const TEMPLATE_EDITOR_TEXTS: PlanEditorTexts = {
@@ -32,6 +33,7 @@ export const TEMPLATE_EDITOR_TEXTS: PlanEditorTexts = {
   weeksCap: 'trainingTemplates.editor.refused.weeks',
   emptyWeekHint: 'trainingTemplates.editor.weekOps.emptyHint',
   noOtherWeeks: 'trainingTemplates.editor.sessionView.copy.noWeeks',
+  leaveBody: 'workoutsPage.editor.leave.body',
 };
 
 export const CLIENT_EDITOR_TEXTS: PlanEditorTexts = {
@@ -47,6 +49,7 @@ export const CLIENT_EDITOR_TEXTS: PlanEditorTexts = {
   weeksCap: 'clientTrainingEditor.errors.weeksCap',
   emptyWeekHint: 'clientTrainingEditor.emptyWeekHint',
   noOtherWeeks: 'clientTrainingEditor.noOtherWeeks',
+  leaveBody: 'clientTrainingEditor.leaveBody',
 };
 
 /** What is locked against changes; nothing by default. */

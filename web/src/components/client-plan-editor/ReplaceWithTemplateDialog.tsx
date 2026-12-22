@@ -114,7 +114,7 @@ export default function ReplaceWithTemplateDialog({
         {pending && shown && (
           <ul className="flex flex-col gap-2.5 rounded-xl border border-line p-4 text-body text-ink">
             {shown.draftWeeks.length > 0 && (
-              <Line dotClass="bg-error">
+              <Line dotClass={training ? 'bg-training' : 'bg-error'}>
                 <Trans
                   i18nKey={training ? 'clientTrainingEditor.templates.draftsGet' : 'clientPlanEditor.templates.draftsGet'}
                   values={{ weeks: weeksLabel(shown.draftWeeks) }}

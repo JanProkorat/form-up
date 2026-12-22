@@ -41,7 +41,7 @@ function isBlank(doc: ClientPlanDoc): boolean {
 export default function ClientTrainingPlanEditor({ plan, clientId, firstName, lastName, onboarding, onReload }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { initial, published, savedStartDate, save, saving } = useClientTrainingPlanEditor(plan, clientId);
+  const { initial, published, savedStartDate, bodyParts, save, saving } = useClientTrainingPlanEditor(plan, clientId);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const readOnly = isClosedTrainingPlan(plan);
   const backPath = clientTrainingBackPath(clientId);
@@ -102,7 +102,7 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
         versionConflictCode={VERSION_CONFLICT_CODE}
         handleSaveError={handleSaveError}
         onReload={onReload}
-        bodyParts={plan.exerciseBodyParts}
+        bodyParts={bodyParts}
         initialSideTab={startTab}
         headerLeading={
           <>
