@@ -3726,6 +3726,7 @@
         "addFailed": "Couldn't add it to the template.",
         "nameRequired": "Enter a name for the template.",
         "weeks": "A template needs between 1 and {{max}} weeks.",
+        "repRange": "\"{{name}}\" in week {{week}}: a rep range needs whole numbers, with the upper one above the lower one.",
         "weekNumbers": "Two weeks have the same number.",
         "days": "Week {{week}} has a duplicate day.",
         "weekSessions": "Week {{week}} has more than {{max}} sessions.",

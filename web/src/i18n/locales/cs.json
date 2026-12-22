@@ -3886,6 +3886,7 @@
         "addFailed": "Do šablony se to nepodařilo přidat.",
         "nameRequired": "Zadejte název šablony.",
         "weeks": "Šablona musí mít 1 až {{max}} týdnů.",
+        "repRange": "„{{name}}“ v týdnu {{week}}: rozsah opakování musí být v celých číslech a horní hodnota vyšší než dolní.",
         "weekNumbers": "Dva týdny mají stejné číslo.",
         "days": "Týden {{week}} má zdvojený den.",
         "weekSessions": "Týden {{week}} má víc než {{max}} tréninků.",

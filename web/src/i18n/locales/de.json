@@ -3725,6 +3725,7 @@
         "addFailed": "Es konnte nicht zur Vorlage hinzugefügt werden.",
         "nameRequired": "Geben Sie einen Namen für die Vorlage ein.",
         "weeks": "Eine Vorlage braucht 1 bis {{max}} Wochen.",
+        "repRange": "„{{name}}“ in Woche {{week}}: Ein Wiederholungsbereich braucht ganze Zahlen, und der obere Wert muss über dem unteren liegen.",
         "weekNumbers": "Zwei Wochen haben dieselbe Nummer.",
         "days": "Woche {{week}} enthält einen doppelten Tag.",
         "weekSessions": "Woche {{week}} hat mehr als {{max}} Einheiten.",
