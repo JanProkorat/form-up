@@ -143,6 +143,17 @@ describe('FormBuilderPage questions', () => {
       },
       { orderIndex: 1, type: 'number', label: 'Training days', config: { min: 0, max: 7, unit: 'days' } },
     ]);
+
+    // The saved copy from the server replaces the draft, so these fields are read back from its config.
+    await user.click(screen.getByLabelText('Question 1 title'));
+    expect(screen.getByLabelText('Choice 1')).toHaveValue('Weight loss');
+    expect(screen.getByLabelText('Choice 2')).toHaveValue('Option 2');
+    expect(screen.getByLabelText('Choice 3')).toHaveValue('Strength');
+    expect(screen.getByRole('switch', { name: 'Allow “Other”' })).toBeChecked();
+    await user.click(screen.getByLabelText('Question 2 title'));
+    expect(screen.getByLabelText('Min')).toHaveValue('0');
+    expect(screen.getByLabelText('Max')).toHaveValue('7');
+    expect(screen.getByLabelText('Unit')).toHaveValue('days');
   });
 
   it('duplicates a question below itself and deletes only the copy', async () => {

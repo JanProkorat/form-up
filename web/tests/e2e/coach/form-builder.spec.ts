@@ -32,6 +32,7 @@ async function deleteForm(baseURL: string | undefined, formId: string) {
     const login = await api.post('/auth/login', {
       data: { email: 'qa.trainer@formup.test', password: process.env['QA_SEED_PASSWORD'] },
     });
+    expect(login.ok(), `POST /auth/login returned ${login.status()}`).toBe(true);
     const { accessToken } = (await login.json()) as { accessToken: string };
     const response = await api.delete(`/trainer/questionnaires/${formId}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
