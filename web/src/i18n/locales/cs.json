@@ -3498,7 +3498,7 @@
     "copyWeek": "Zkopírovat do jiného týdne",
     "closed": {
       "status": "Dokončený",
-      "notice": "Tento plán je uzavřený a nelze ho upravovat. Jednotlivé tréninky si stále můžete otevřít a podívat se, co klient {{name}} odcvičil."
+      "notice": "Tento plán je uzavřený a nelze ho upravovat. Jednotlivé tréninky si stále můžete otevřít a zobrazit jejich výsledky ({{name}})."
     },
     "outsidePlan": {
       "title": "{{name}} je mimo váš tarif.",
@@ -3510,7 +3510,7 @@
       "why": "Proč nelze uložit {{name}}",
       "sessionTitle": "Tento trénink už nelze uložit.",
       "dayTitle": "Tento den už nelze měnit.",
-      "restore": "Obnovit, co odcvičil klient {{name}}",
+      "restore": "Obnovit odcvičenou verzi ({{name}})",
       "remove": "Odstranit",
       "weekGone": "Jeho týden už v plánu není.",
       "session": {
