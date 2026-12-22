@@ -6,7 +6,7 @@ namespace FormUp.Application.Features.TrainingPlans.FinishSession;
 public class FinishSessionResponse
 {
     /// <summary>
-    /// The workout log ExternalId that was created or completed.
+    /// The ExternalId of the completed record.
     /// </summary>
     public Guid WorkoutLogId { get; set; }
 
@@ -21,7 +21,7 @@ public class FinishSessionResponse
     public Guid SessionId { get; set; }
 
     /// <summary>
-    /// The instant the session was marked as completed (the effective completedAt value used).
+    /// The completion instant, on the day the client trained.
     /// </summary>
     public DateTime CompletedAt { get; set; }
 }

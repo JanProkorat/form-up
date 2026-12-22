@@ -1,5 +1,4 @@
 using FastEndpoints;
-using FormUp.Application.Domain.Constants;
 using FluentValidation;
 
 namespace FormUp.Application.Features.TrainingPlans.FinishSession;
@@ -16,13 +15,5 @@ public class FinishSessionValidator : Validator<FinishSessionRequest>
 
         RuleFor(x => x.SessionId)
             .NotEmpty();
-
-        // CompletedAt is optional; when supplied it must not be in the future.
-        // The "before plan start" check requires plan data and is done in HandleAsync.
-        RuleFor(x => x.CompletedAt)
-            .Must(d => d == null || d.Value <= DateTime.UtcNow)
-            .WithErrorCode(ErrorCodes.CompletedAtInFuture)
-            .WithMessage("completedAt must not be in the future")
-            .When(x => x.CompletedAt.HasValue);
     }
 }

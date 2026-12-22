@@ -38,4 +38,11 @@ public interface IWorkoutCompletionService
     /// <returns>The list of human-readable PR descriptions (may be empty).</returns>
     Task<List<string>> CompleteAsync(
         SessionExecution execution, DateTime completedAtUtc, TimeZoneInfo clientTimeZone, CancellationToken ct);
+
+    /// <summary>
+    /// Completes a record on a coach's behalf, keeping only what the client did: ticks, sets and day stay.
+    /// </summary>
+    /// <returns><c>false</c> when the record changed since it was read; nothing is written then.</returns>
+    Task<bool> CompleteKeepingRecordedWorkAsync(
+        SessionExecution execution, DateTime completedAtUtc, CancellationToken ct);
 }

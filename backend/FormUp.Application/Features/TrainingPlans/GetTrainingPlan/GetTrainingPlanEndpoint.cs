@@ -143,6 +143,10 @@ public class GetTrainingPlanEndpoint(
         // checkbox completion flags) since #841 merged them onto one document.
         GetTrainingPlanCompletionBuilders.FoldInWorkoutFinishedState(response, completions, sessionLookup);
 
+        // ── 3c. What the client did in each session ──────────────────────────────
+        var clientTimeZone = await db.ResolveClientTimeZoneAsync(plan.ClientId, ct);
+        GetTrainingPlanSessionResultBuilders.FoldInSessionResults(response, completions, sessionLookup, clientTimeZone);
+
         // ── 4. Batch-fetch session lock state ────────────────────────────────────
         // Single Mongo round-trip — not one per session. Mirrors the pattern used
         // in GetFullTrainingPlanEndpoint (client read) so the shape is consistent.
