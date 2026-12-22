@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutTemplate } from 'lucide-react';
 import type { OnboardingDataDto } from '@/api/generated';
-import { formatCalendarDate, planEndDate, startHasArrived } from '@/components/client-plan-editor/clientPlanDates';
+import { formatCalendarDate, planEndDate, planPositionOfDate, startHasArrived, toIso } from '@/components/client-plan-editor/clientPlanDates';
 import StartDatePicker from '@/components/client-plan-editor/StartDatePicker';
 import type { ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
 import ClientTrainingAboutCard from '@/components/training/plan-editor/ClientTrainingAboutCard';
@@ -26,6 +26,8 @@ interface Props {
   /** The start date as last saved; the server locks it once it has arrived. */
   savedStartDate: string | undefined;
   sourceTemplateId: string | undefined;
+  /** When the plan was closed, as the server stamped it. */
+  dateCompleted: string | undefined;
 }
 
 /** The "Plan info" tab: name, the client's answers, dates, training days and the template the plan came from. */
@@ -37,6 +39,7 @@ export default function ClientTrainingInfoPanel({
   onboarding,
   savedStartDate,
   sourceTemplateId,
+  dateCompleted,
 }: Props) {
   const { t, i18n } = useTranslation();
   const baseId = useId();
@@ -49,6 +52,23 @@ export default function ClientTrainingInfoPanel({
   const wantedDays = trainingCriteria(onboarding).daysPerWeek;
   // A removed or hidden template just leaves the footer out.
   const templateName = useTrainingTemplate(sourceTemplateId).data?.name;
+
+  /** "Finished on …", with how far the plan got when its start is known. */
+  function finishedLine(): string | undefined {
+    if (!dateCompleted) {
+      return undefined;
+    }
+    const day = toIso(new Date(dateCompleted));
+    const date = formatCalendarDate(day, i18n.language);
+    const position = startDate && weekCount > 0 ? planPositionOfDate(startDate, day) : null;
+    if (!startDate || !position) {
+      return t('clientTrainingEditor.info.finished', { date });
+    }
+    return day >= planEndDate(startDate, weekCount)
+      ? t('clientTrainingEditor.info.finishedAll', { date, count: weekCount })
+      : t('clientTrainingEditor.info.finishedEarly', { date, week: position.weekIndex + 1, weeks: weekCount });
+  }
+  const finished = finishedLine();
 
   return (
     <div data-testid="client-training-info" className="flex min-h-0 flex-1 flex-col">
@@ -107,6 +127,7 @@ export default function ClientTrainingInfoPanel({
           </div>
           {!readOnly && <p className="text-meta text-muted-foreground">{t('clientTrainingEditor.info.datesHint', { count: weekCount })}</p>}
           {startLocked && <p className="text-meta text-muted-foreground">{t('apiErrors.START_DATE_LOCKED')}</p>}
+          {finished && <p className="text-meta text-muted-foreground">{finished}</p>}
         </div>
 
         <div className="flex flex-col gap-2">

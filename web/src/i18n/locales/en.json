@@ -3353,7 +3353,7 @@
     "removeWeek": {
       "item": "Remove week {{number}}",
       "title": "Remove week {{number}}?",
-      "body": "Week {{number}} was never published. It is removed from the plan and the plan is saved."
+      "body": "{{name}} can’t see week {{number}}. It is removed from the plan and the plan is saved."
     },
     "copyWeek": "Copy to another week",
     "closed": {
@@ -3373,6 +3373,18 @@
       "restore": "Restore what {{name}} did",
       "remove": "Remove it",
       "weekGone": "Its week is no longer in the plan.",
+      "live": {
+        "session": {
+          "Started": "{{name}} started this session while you were editing. Your changes to it can’t be saved.",
+          "Finished": "{{name}} did this session while you were editing. Your changes to it can’t be saved.",
+          "DayPassed": "This day passed while you were editing. Your changes to it can’t be saved."
+        },
+        "day": {
+          "Started": "{{name}} started a session here while you were editing. Your changes to this day can’t be saved.",
+          "Finished": "{{name}} did a session here while you were editing. Your changes to this day can’t be saved.",
+          "DayPassed": "This day passed while you were editing. Your changes to it can’t be saved."
+        }
+      },
       "session": {
         "Started": "{{name}} started this session before you saved your changes.",
         "Finished": "{{name}} did this session before you saved your changes.",
@@ -3454,6 +3466,10 @@
       "experience": "Experience",
       "injuries": "Injuries",
       "frequency": "Can train",
+      "finished": "Finished on {{date}}.",
+      "finishedAll_one": "Finished on {{date}}, after its only week.",
+      "finishedAll_other": "Finished on {{date}}, after all {{count}} weeks.",
+      "finishedEarly": "Finished on {{date}}, after week {{week}} of {{weeks}}.",
       "datesHint_one": "Plans start on a Monday. {{count}} week — add or remove weeks in the program.",
       "datesHint_other": "Plans start on a Monday. {{count}} weeks — add or remove weeks in the program.",
       "trainingDays": "Training days",

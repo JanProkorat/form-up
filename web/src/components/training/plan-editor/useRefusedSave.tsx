@@ -62,17 +62,24 @@ export function useRefusedSave(plan: GetTrainingPlanResponse, model: TrainingLoc
         isNew: Boolean(sessionId) && !stored,
       };
     };
+    const wasRefused = (sessionId: string | undefined, weekNumber: number, dayOfWeek: number) =>
+      refused?.violations.some((violation) =>
+        violation.sessionId
+          ? violation.sessionId === sessionId
+          : violation.weekNumber === weekNumber && violation.dayOfWeek === dayOfWeek,
+      ) ?? false;
     const items: Item[] = findLockConflicts(model, doc).map((conflict) => ({
       ...item(conflict.sessionId, conflict.key, conflict.weekNumber, conflict.dayOfWeek),
       reason: (conflict.sessionId && model.session(conflict.sessionId).reason) || 'DayPassed',
       conflict,
+      refusedOnSave: wasRefused(conflict.sessionId, conflict.weekNumber, conflict.dayOfWeek),
     }));
     if (refused?.plan === plan) {
       for (const violation of refused.violations) {
         const sessionId = violation.sessionId ?? undefined;
         const key = sessionId ? `session|${sessionId}` : `note|${violation.weekNumber}|${violation.dayOfWeek}`;
         if (!items.some((existing) => existing.key === key)) {
-          items.push({ ...item(sessionId, key, violation.weekNumber, violation.dayOfWeek), reason: violation.reason, conflict: undefined });
+          items.push({ ...item(sessionId, key, violation.weekNumber, violation.dayOfWeek), reason: violation.reason, conflict: undefined, refusedOnSave: true });
         }
       }
     }

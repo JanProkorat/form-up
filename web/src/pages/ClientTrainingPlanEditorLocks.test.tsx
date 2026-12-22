@@ -102,6 +102,23 @@ describe('ClientTrainingPlanEditorPage, locks and results', () => {
     expect(within(popover).getByRole('button', { name: /Open Tuesday/ })).toHaveAttribute('data-variant', 'outline');
   });
 
+  it('writes the popup\'s done sets as a line of figures, the differing ones underlined', async () => {
+    serveTrainingEditorApi({ plan: lockedPlan() });
+    const { user } = renderTrainingEditor();
+    await loaded();
+
+    const popover = await openSession(user, 'Lower');
+
+    const press = within(popover).getByRole('listitem', { name: 'Press' });
+    const met = within(press).getByTitle('as planned');
+    expect(met).not.toHaveClass('underline', 'bg-success-soft');
+    expect(press).toHaveTextContent('40 kg');
+    const short = within(within(popover).getByRole('listitem', { name: 'Row' })).getByTitle('differs from plan');
+    expect(short).toHaveTextContent('5');
+    expect(short).toHaveClass('underline');
+    expect(short).not.toHaveClass('bg-caution-soft');
+  });
+
   it('lays a past day out as planned and done columns and totals what was done', async () => {
     serveTrainingEditorApi({ plan: lockedPlan() });
     server.use(http.get(apiUrl('/exercises/e-Press'), () => HttpResponse.json({ mainMuscles: ['Chest'] })));

@@ -17,6 +17,8 @@ export interface RefusedItem {
   conflict: LockConflict | undefined;
   /** The server never held it, so restoring removes it. */
   isNew: boolean;
+  /** A save was refused over it; otherwise the lock arrived while editing. */
+  refusedOnSave: boolean;
 }
 
 interface Props {
@@ -36,7 +38,7 @@ export default function RefusedExplanation({ item, doc, model, clientFirstName, 
   return (
     <div className="flex flex-col gap-2">
       <p className="text-body text-foreground">
-        {t(`clientTrainingEditor.refused.${item.tile ? 'session' : 'day'}.${reason}`, { name: clientFirstName })}
+        {t(`clientTrainingEditor.refused.${item.refusedOnSave ? '' : 'live.'}${item.tile ? 'session' : 'day'}.${reason}`, { name: clientFirstName })}
       </p>
       {gone ? (
         <p className="text-meta text-muted-foreground">{t('clientTrainingEditor.refused.weekGone')}</p>

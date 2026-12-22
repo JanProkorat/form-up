@@ -59,7 +59,7 @@ interface Props {
   copyTargets?: number[];
   onCopyTo?: (weekNumber: number) => void;
   /** A client's never-published week: removing it always asks, and says the plan is saved. */
-  removal?: boolean;
+  removal?: { clientFirstName: string };
 }
 
 /** The "..." menu of a week row. Deleting a week that holds sessions asks first. */
@@ -78,7 +78,7 @@ export default function TemplateWeekMenu({
   clearDisabledReason,
   copyTargets,
   onCopyTo,
-  removal = false,
+  removal,
 }: Props) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -90,7 +90,7 @@ export default function TemplateWeekMenu({
     ? {
         item: t('clientTrainingEditor.removeWeek.item', { number }),
         title: t('clientTrainingEditor.removeWeek.title', { number }),
-        body: t('clientTrainingEditor.removeWeek.body', { number }),
+        body: t('clientTrainingEditor.removeWeek.body', { number, name: removal.clientFirstName }),
         confirm: t('clientTrainingEditor.removeWeek.item', { number }),
       }
     : {

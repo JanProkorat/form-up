@@ -156,7 +156,7 @@ interface Props<D extends WeeksDoc> {
   readOnlyStatus?: ReactNode;
   renderWeekAction?: (weekNumber: number, context: PlanEditorContext<D>) => ReactNode;
   /** Set for a client plan: weeks copy onto another from their menu, and a draft week is removed and saved at once. */
-  weekTools?: { isDraft: (weekNumber: number) => boolean };
+  weekTools?: { isDraft: (weekNumber: number) => boolean; clientFirstName: string };
 }
 
 const NO_LOCKS: PlanLocks = {};
@@ -943,7 +943,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
                             .filter((target) => target !== week.weekNumber && !skips?.day?.(target, 7))
                         }
                         onCopyTo={(target) => void runPlan({ kind: 'copyWeek', fromWeekNumber: week.weekNumber ?? 0, toWeekNumber: target })}
-                        removal={Boolean(weekTools?.isDraft(week.weekNumber ?? 0))}
+                        removal={weekTools?.isDraft(week.weekNumber ?? 0) ? weekTools : undefined}
                         onDelete={() =>
                           unlessBlocked(
                             (current) => deleteWeek(current, week.weekNumber ?? 0),

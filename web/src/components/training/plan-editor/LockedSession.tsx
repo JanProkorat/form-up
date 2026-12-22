@@ -1,5 +1,5 @@
 /** A locked session, read-only: what was planned next to what the client did. */
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Check, Circle, Flag, Lock, MessageSquare, StickyNote, X } from 'lucide-react';
 import type { SessionExecutionDto, SessionExerciseCopyDto, TrainingSession, WodResult } from '@/api/generated';
@@ -164,23 +164,37 @@ function ExerciseLine({ exercise, muscles, recorded, columns, clientFirstName }:
       {recorded && (
         <span className={cn('flex flex-col gap-1', columns ? DONE_COLUMN : 'max-w-1/3 items-end')}>
           <span className="sr-only">{t('clientTrainingEditor.results.did', { name: clientFirstName })}</span>
-          <span className={cn('flex flex-wrap items-center gap-1', !columns && 'justify-end')}>
-            {logged.sets.map((set, index) => (
-              <span
-                key={index}
-                title={t(set.asPlanned ? 'clientTrainingEditor.results.asPlanned' : 'clientTrainingEditor.results.differs')}
-                className={cn(
-                  'min-w-6 rounded-md px-1.5 text-center text-meta font-semibold tabular-nums',
-                  set.asPlanned ? 'bg-success-soft text-success-ink' : 'bg-caution-soft text-caution-ink underline decoration-dotted',
-                )}
-              >
-                {set.figure}
-                <span className="sr-only">
-                  {' '}
-                  {t(set.asPlanned ? 'clientTrainingEditor.results.asPlanned' : 'clientTrainingEditor.results.differs')}
-                </span>
+          {/* Chips in the Day view's column, a line of figures with the weight below in the popup. */}
+          <span className={cn('flex flex-wrap items-center gap-1', !columns && 'flex-col items-end gap-0')}>
+            {logged.sets.length > 0 && (
+              <span className={cn('flex flex-wrap items-center gap-1', !columns && 'justify-end')}>
+                {logged.sets.map((set, index) => {
+                  const verdict = t(set.asPlanned ? 'clientTrainingEditor.results.asPlanned' : 'clientTrainingEditor.results.differs');
+                  return (
+                    <Fragment key={index}>
+                      {!columns && index > 0 && (
+                        <span aria-hidden="true" className="text-muted-foreground">
+                          ·
+                        </span>
+                      )}
+                      <span
+                        title={verdict}
+                        className={cn(
+                          'font-semibold tabular-nums',
+                          columns && 'min-w-6 rounded-md px-1.5 text-center text-meta',
+                          columns && (set.asPlanned ? 'bg-success-soft text-success-ink' : 'bg-caution-soft text-caution-ink'),
+                          !columns && (set.asPlanned ? 'text-ink' : 'text-caution-ink'),
+                          !set.asPlanned && 'underline decoration-dotted underline-offset-2',
+                        )}
+                      >
+                        {set.figure}
+                        <span className="sr-only"> {verdict}</span>
+                      </span>
+                    </Fragment>
+                  );
+                })}
               </span>
-            ))}
+            )}
             {logged.sets.length === 0 && (
               <span className="text-meta font-semibold text-muted-foreground">
                 {t(exercise.done ? 'clientTrainingEditor.status.done' : 'clientTrainingEditor.results.notDone')}

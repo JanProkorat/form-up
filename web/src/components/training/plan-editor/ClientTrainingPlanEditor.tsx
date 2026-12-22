@@ -158,7 +158,7 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
         decorate={decorate}
         frozen={outsidePlan ? openPaywall : undefined}
         secondarySave
-        weekTools={{ isDraft: (weekNumber) => !published.has(weekNumber) }}
+        weekTools={{ isDraft: (weekNumber) => !published.has(weekNumber), clientFirstName }}
         renderWeekAction={planActions.weekAction}
         headerActions={(context) => (readOnly ? null : planActions.headerActions(context))}
         readOnlyStatus={
@@ -234,6 +234,7 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
                   onboarding={onboarding}
                   savedStartDate={savedStartDate}
                   sourceTemplateId={plan.sourceTemplateId ?? undefined}
+                  dateCompleted={readOnly ? (plan.dateCompleted ?? undefined) : undefined}
                 />
               </>
             ),

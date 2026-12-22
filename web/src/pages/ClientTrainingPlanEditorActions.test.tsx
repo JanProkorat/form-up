@@ -294,7 +294,7 @@ describe('ClientTrainingPlanEditorPage, week menu', () => {
     await user.click(screen.getByRole('button', { name: 'Week 3 menu' }));
     await user.click(screen.getByRole('menuitem', { name: 'Remove week 3' }));
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent('Week 3 was never published. It is removed from the plan and the plan is saved.');
+    expect(dialog).toHaveTextContent('Eva can’t see week 3. It is removed from the plan and the plan is saved.');
     await user.click(within(dialog).getByRole('button', { name: 'Remove week 3' }));
 
     await waitFor(() => expect(sent.updates).toHaveLength(1));
@@ -338,6 +338,21 @@ describe('ClientTrainingPlanEditorPage, ended, closed and outside the plan', () 
     await user.click(screen.getByRole('button', { name: 'Open Pull, Locked' }));
     expect(screen.getByTestId('session-popover')).toHaveTextContent('Locked · the plan is closed');
     expect(within(screen.getByTestId('session-popover')).queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['2030-01-27T12:00:00Z', 'Finished on Sun, Jan 27, after all 3 weeks.'],
+    ['2030-01-16T12:00:00Z', 'Finished on Wed, Jan 16, after week 2 of 3.'],
+  ])('says when a closed plan finished (%s)', async (dateCompleted, line) => {
+    await open(lockedPlan({ status: 'Completed', dateCompleted }));
+
+    expect(screen.getByTestId('client-training-info')).toHaveTextContent(line);
+  });
+
+  it('says nothing about finishing without a completion date', async () => {
+    await open(lockedPlan({ status: 'Completed' }));
+
+    expect(screen.getByTestId('client-training-info')).not.toHaveTextContent('Finished on');
   });
 
   it('locks editing, saving and publishing for a client outside the plan', async () => {

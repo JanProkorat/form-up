@@ -3352,7 +3352,7 @@
     "removeWeek": {
       "item": "Woche {{number}} entfernen",
       "title": "Woche {{number}} entfernen?",
-      "body": "Woche {{number}} wurde nie veröffentlicht. Sie wird aus dem Plan entfernt und der Plan wird gespeichert."
+      "body": "{{name}} kann Woche {{number}} nicht sehen. Sie wird aus dem Plan entfernt und der Plan wird gespeichert."
     },
     "copyWeek": "In eine andere Woche kopieren",
     "closed": {
@@ -3372,6 +3372,18 @@
       "restore": "Stand von {{name}} wiederherstellen",
       "remove": "Entfernen",
       "weekGone": "Die zugehörige Woche ist nicht mehr im Plan.",
+      "live": {
+        "session": {
+          "Started": "{{name}} hat diese Einheit während Ihrer Bearbeitung begonnen. Ihre Änderungen daran können nicht gespeichert werden.",
+          "Finished": "{{name}} hat diese Einheit während Ihrer Bearbeitung absolviert. Ihre Änderungen daran können nicht gespeichert werden.",
+          "DayPassed": "Dieser Tag ist während Ihrer Bearbeitung vergangen. Ihre Änderungen daran können nicht gespeichert werden."
+        },
+        "day": {
+          "Started": "{{name}} hat hier während Ihrer Bearbeitung eine Einheit begonnen. Ihre Änderungen an diesem Tag können nicht gespeichert werden.",
+          "Finished": "{{name}} hat hier während Ihrer Bearbeitung eine Einheit absolviert. Ihre Änderungen an diesem Tag können nicht gespeichert werden.",
+          "DayPassed": "Dieser Tag ist während Ihrer Bearbeitung vergangen. Ihre Änderungen daran können nicht gespeichert werden."
+        }
+      },
       "session": {
         "Started": "{{name}} hat diese Einheit begonnen, bevor Sie Ihre Änderungen gespeichert haben.",
         "Finished": "{{name}} hat diese Einheit absolviert, bevor Sie Ihre Änderungen gespeichert haben.",
@@ -3453,6 +3465,10 @@
       "experience": "Erfahrung",
       "injuries": "Verletzungen",
       "frequency": "Kann trainieren",
+      "finished": "Abgeschlossen am {{date}}.",
+      "finishedAll_one": "Abgeschlossen am {{date}}, nach der einzigen Woche.",
+      "finishedAll_other": "Abgeschlossen am {{date}}, nach allen {{count}} Wochen.",
+      "finishedEarly": "Abgeschlossen am {{date}}, nach Woche {{week}} von {{weeks}}.",
       "datesHint_one": "Pläne beginnen an einem Montag. {{count}} Woche — Wochen fügen Sie im Programm hinzu oder entfernen sie.",
       "datesHint_other": "Pläne beginnen an einem Montag. {{count}} Wochen — Wochen fügen Sie im Programm hinzu oder entfernen sie.",
       "trainingDays": "Trainingstage",

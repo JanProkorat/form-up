@@ -145,9 +145,28 @@ describe('ClientTrainingPlanEditorPage, a refused save', () => {
     const mark = await screen.findByRole('button', { name: 'Why Pull can’t be saved' });
     expect(toastMessages()).toEqual([]);
     await user.click(mark);
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Restore what Eva did' }));
+    const popup = screen.getByRole('dialog');
+    expect(popup).toHaveTextContent('Eva started this session while you were editing. Your changes to it can’t be saved.');
+    expect(popup).not.toHaveTextContent('before you saved');
+    await user.click(within(popup).getByRole('button', { name: 'Restore what Eva did' }));
 
     expect(screen.queryByRole('button', { name: 'Why Pull can’t be saved' })).not.toBeInTheDocument();
+  });
+
+  it('says a day passed while editing, without claiming a save', async () => {
+    let plan = lockedPlan();
+    serveTrainingEditorApi({ planResponder: () => HttpResponse.json(plan) });
+    const { user, realtime } = renderTrainingEditor();
+    await loaded();
+    await user.click(screen.getByRole('button', { name: 'Open Pull' }));
+    await user.type(within(screen.getByTestId('session-popover')).getByRole('textbox', { name: /note/i }), '!');
+    await user.keyboard('{Escape}');
+
+    plan = lockedPlan({ clientToday: '2030-01-28' });
+    act(() => realtime.emit('sessioneditlockchanged', { planId: PLAN_ID, sessionId: 's-open', state: 'Live', holder: 'Client' }));
+    await user.click(await screen.findByRole('button', { name: 'Why Pull can’t be saved' }));
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('This day passed while you were editing. Your changes to it can’t be saved.');
   });
 
   it('offers the same restore on the Day view', async () => {

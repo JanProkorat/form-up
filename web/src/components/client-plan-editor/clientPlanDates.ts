@@ -5,7 +5,7 @@ const MONDAY_COUNT = 12;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A local calendar date as `YYYY-MM-DD`. */
-function toIso(date: Date): string {
+export function toIso(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
