@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 const CHIP_CLASS = 'rounded-full border border-border bg-card px-3 py-1 text-body font-medium text-ink';
 export const ALERT_CHIP_CLASS = 'rounded-full border border-error bg-card px-3 py-1 text-body font-medium text-error';
@@ -32,18 +33,28 @@ interface Props {
   /** Shown beside the heading. */
   action?: ReactNode;
   children: ReactNode;
+  /** `flat`: the smaller sans heading and no shadow, to sit among a tab's other cards. */
+  appearance?: 'panel' | 'flat';
 }
 
 /** The frame of a tab's client profile card: a heading over labelled chip sections. */
-export default function ProfileCard({ heading, action, children }: Props) {
+export default function ProfileCard({ heading, action, children, appearance = 'panel' }: Props) {
   const headingId = useId();
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-panel"
+      className={cn(
+        'flex flex-col gap-4 rounded-2xl border border-border bg-card p-5',
+        appearance === 'panel' && 'shadow-panel',
+      )}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id={headingId} className="text-body font-semibold text-ink">
+        <h2
+          id={headingId}
+          className={
+            appearance === 'panel' ? 'text-body font-semibold text-ink' : 'font-sans text-subhead font-semibold text-ink'
+          }
+        >
           {heading}
         </h2>
         {action}

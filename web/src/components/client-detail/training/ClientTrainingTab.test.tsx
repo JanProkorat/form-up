@@ -170,7 +170,7 @@ describe('Training tab: notes', () => {
     expect(rows[0]).toHaveTextContent('1/2 done');
     expect(rows[0]).not.toHaveTextContent('Mood');
     expect(rows[1]).toHaveTextContent('Upper push');
-    expect(rows[1]).toHaveTextContent('Squats felt light <b>today</b>.');
+    expect(rows[1]).toHaveTextContent('“Squats & lunges felt light <b>today</b>.”');
     expect(within(rows[1]).getByRole('img', { name: 'Mood 4 of 5' })).toBeInTheDocument();
   });
 });

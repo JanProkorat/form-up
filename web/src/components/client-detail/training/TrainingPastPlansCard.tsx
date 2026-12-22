@@ -52,6 +52,7 @@ export default function TrainingPastPlansCard({ clientId, clientFirstName, plans
   return (
     <>
       <PastPlansSection
+        appearance="flat"
         title={t('clientDetail.training.past.heading')}
         countLabel={
           plans.length === 0

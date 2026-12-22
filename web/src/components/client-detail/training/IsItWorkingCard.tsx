@@ -3,6 +3,7 @@ import TrainingCard from '@/components/client-detail/training/TrainingCard';
 import { buildProgress, type Progress } from '@/components/client-detail/training/progressModel';
 import { planToday, type TrainingPlanState } from '@/components/client-detail/training/trainingPlanView';
 import { formatSignedNumber } from '@/lib/client-metrics';
+import { cn } from '@/lib/utils';
 
 function ProgressChart({ progress }: { progress: Progress }) {
   const { t, i18n } = useTranslation();
@@ -24,7 +25,14 @@ function ProgressChart({ progress }: { progress: Progress }) {
             ? t('clientDetail.training.progress.notEnough')
             : t('clientDetail.training.progress.delta', { value: formatSignedNumber(progress.delta) })}
         </span>
-        <span className="text-body text-muted-foreground">
+        <span
+          className={cn(
+            'text-body',
+            progress.delta !== undefined && progress.delta > 0
+              ? 'font-semibold text-success-ink'
+              : 'text-muted-foreground',
+          )}
+        >
           {progress.scheme
             ? t('clientDetail.training.progress.exerciseScheme', { name: progress.name, ...progress.scheme })
             : t('clientDetail.training.progress.exercise', { name: progress.name })}

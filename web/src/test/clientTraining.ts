@@ -109,7 +109,7 @@ function executions(): SessionExecutionDto[] {
       loggedSetsByWorkoutAndExercise: {
         'w3-wo:ex-squat': [...upper.logged['w3-wo:ex-squat'], { setNumber: 3, actualReps: 1, actualWeightKg: 200 }],
       },
-      notes: 'Squats felt light <b>today</b>.',
+      notes: 'Squats & lunges felt light <b>today</b>.',
       mood: 4,
     },
     {

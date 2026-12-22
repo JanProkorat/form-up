@@ -6686,7 +6686,8 @@
         "partly": "hotovo {{done}}/{{total}}",
         "partlyUnknown": "Částečně hotovo",
         "mood": "Nálada",
-        "moodValue": "Nálada {{value}} z 5"
+        "moodValue": "Nálada {{value}} z 5",
+        "quote": "„{{note}}“"
       },
       "empty": {
         "label": "Trénink",

@@ -6447,7 +6447,8 @@
         "partly": "{{done}}/{{total}} erledigt",
         "partlyUnknown": "Teilweise erledigt",
         "mood": "Stimmung",
-        "moodValue": "Stimmung {{value}} von 5"
+        "moodValue": "Stimmung {{value}} von 5",
+        "quote": "„{{note}}“"
       },
       "empty": {
         "label": "Training",

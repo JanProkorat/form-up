@@ -31,7 +31,7 @@ export default function TrainingProfileCard({ clientFirstName, onboarding }: Pro
   const availability = onboarding?.desiredTrainingFrequency ? [value(onboarding.desiredTrainingFrequency)] : [];
 
   return (
-    <ProfileCard heading={t('clientDetail.training.profile.heading', { name: clientFirstName })}>
+    <ProfileCard appearance="flat" heading={t('clientDetail.training.profile.heading', { name: clientFirstName })}>
       {!onboarding ? (
         <p className="text-body text-muted-foreground">{t('clientDetail.training.profile.empty')}</p>
       ) : (

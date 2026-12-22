@@ -6448,7 +6448,8 @@
         "partly": "{{done}}/{{total}} done",
         "partlyUnknown": "Partly done",
         "mood": "Mood",
-        "moodValue": "Mood {{value}} of 5"
+        "moodValue": "Mood {{value}} of 5",
+        "quote": "“{{note}}”"
       },
       "empty": {
         "label": "Training",

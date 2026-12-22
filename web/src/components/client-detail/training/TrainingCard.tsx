@@ -24,7 +24,7 @@ export default function TrainingCard({ title, subtitle, detail, onRetry, childre
       aria-labelledby={headingId}
       className="flex h-full flex-col gap-3.5 rounded-2xl border border-border bg-card p-5"
     >
-      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2.5 gap-y-1">
         <h2 id={headingId} className="font-sans text-subhead font-semibold text-ink">
           {title}
         </h2>

@@ -197,10 +197,10 @@ export default function PlanTimelineCard({ plans, details, barTone, editorHref, 
               <div
                 aria-hidden="true"
                 data-testid="plan-timeline-today-marker"
-                className="absolute top-0 flex flex-col items-center"
+                className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
                 style={{ left: `${model.todayPct}%` }}
               >
-                <span className="-translate-x-1/2 text-label font-bold uppercase tracking-wider text-error">
+                <span className="text-label font-bold uppercase tracking-wider text-error">
                   {t(`${copyKey}.today`)}
                 </span>
                 <span className="h-2 w-0.5 bg-error" />
@@ -217,7 +217,7 @@ export default function PlanTimelineCard({ plans, details, barTone, editorHref, 
               {model.todayPct !== undefined && (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-2.5 h-2 w-0.5 bg-error"
+                  className="absolute -top-2.5 h-2 w-0.5 -translate-x-1/2 bg-error"
                   style={{ left: `${model.todayPct}%` }}
                 />
               )}
