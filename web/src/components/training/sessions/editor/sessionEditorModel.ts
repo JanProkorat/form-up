@@ -502,7 +502,9 @@ function buildExercise(
   const note = exercise.notes.trim();
   // A Sets & reps circuit (2+ rounds) plans one target per exercise, so only its first set goes.
   const circuit = format === WorkoutFormat.Standard && (config?.totalRounds ?? 0) >= 2;
-  const sets = FORMAT_CAPABILITIES[format].multiSet && !circuit ? exercise.sets : exercise.sets.slice(0, 1);
+  // A client's plan can hold several sets in a single-set format (EMOM, Tabata): editing one must not drop the rest.
+  const allSets = !circuit && (planFields === 'keep' || FORMAT_CAPABILITIES[format].multiSet);
+  const sets = allSets ? exercise.sets : exercise.sets.slice(0, 1);
   const kept: Pick<SessionExercise, 'slots' | 'supersetGroup' | 'goal'> =
     planFields === 'keep'
       ? {
