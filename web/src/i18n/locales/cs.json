@@ -3465,6 +3465,65 @@
       "body": "Tento plán neexistuje nebo nepatří tomuto klientovi."
     }
   },
+  "clientTrainingEditor": {
+    "back": "Zpět na klienta",
+    "untitled": "Plán bez názvu",
+    "publishedWeek": "Publikovaný týden nelze přesunout ani odstranit. Klient ho už vidí.",
+    "emptyWeekHint": "Tréninkové dny z Informací o plánu, zatím prázdné",
+    "noOtherWeeks": "Tento plán zatím nemá další týdny.",
+    "leaveBody": "Tento plán má neuložené změny. Když teď odejdete, přijdete o ně.",
+    "errors": {
+      "saveFailed": "Plán se nepodařilo uložit. Zkuste to znovu.",
+      "addFailed": "Nepodařilo se to přidat do plánu.",
+      "nameRequired": "Zadejte název plánu.",
+      "weeks": "Plán musí mít 1 až {{max}} týdnů.",
+      "weeksCap": "Plán může mít nejvýše 52 týdnů."
+    },
+    "info": {
+      "experience": "Zkušenosti",
+      "injuries": "Zranění",
+      "frequency": "Může trénovat",
+      "datesHint_one": "Plány začínají v pondělí. {{count}} týden — týdny přidáte nebo odeberete v programu.",
+      "datesHint_few": "Plány začínají v pondělí. {{count}} týdny — týdny přidáte nebo odeberete v programu.",
+      "datesHint_many": "Plány začínají v pondělí. {{count}} týdne — týdny přidáte nebo odeberete v programu.",
+      "datesHint_other": "Plány začínají v pondělí. {{count}} týdnů — týdny přidáte nebo odeberete v programu.",
+      "trainingDays": "Tréninkové dny",
+      "restHint": "Ostatní dny jsou odpočinkové."
+    },
+    "blank": {
+      "title": "Ve které dny trénuje {{name}}?",
+      "rest": "Z ostatních dnů budou odpočinkové.",
+      "wants_one": "{{name}} chce trénovat {{count}} den v týdnu.",
+      "wants_few": "{{name}} chce trénovat {{count}} dny v týdnu.",
+      "wants_many": "{{name}} chce trénovat {{count}} dne v týdnu.",
+      "wants_other": "{{name}} chce trénovat {{count}} dní v týdnu.",
+      "later": "Později to změníte v Informacích o plánu.",
+      "template": "Nebo začněte ze šablony",
+      "done_one": "Hotovo ({{count}} den)",
+      "done_few": "Hotovo ({{count}} dny)",
+      "done_many": "Hotovo ({{count}} dne)",
+      "done_other": "Hotovo ({{count}} dní)"
+    },
+    "templates": {
+      "days_one": "{{count}} den",
+      "days_few": "{{count}} dny",
+      "days_many": "{{count}} dne",
+      "days_other": "{{count}} dní",
+      "daysMatch": "✓ dny",
+      "daysOf": "{{days}} z {{wanted}} dní",
+      "criteriaDays_one": "{{count}} den v týdnu",
+      "criteriaDays_few": "{{count}} dny v týdnu",
+      "criteriaDays_many": "{{count}} dne v týdnu",
+      "criteriaDays_other": "{{count}} dní v týdnu",
+      "emptyTemplate": "Tato šablona nemá žádné tréninky.",
+      "replaceBody": "Tento plán už tréninky obsahuje. Šablona je nahradí.",
+      "draftsGet": "<b>{{weeks}}</b> (koncepty) dostanou tréninky ze šablony.",
+      "keepFirst_one": "Zachovat {{weeks}} — použít jen první {{count}} týden šablony",
+      "keepFirst_few": "Zachovat {{weeks}} — použít jen první {{count}} týdny šablony",
+      "keepFirst_many": "Zachovat {{weeks}} — použít jen první {{count}} týdne šablony",
+      "keepFirst_other": "Zachovat {{weeks}} — použít jen prvních {{count}} týdnů šablony"
+    }
+  },
   "planTemplates": {
     "title": "Šablony jídelníčků",
     "subtitle": "Znovupoužitelné jídelníčky — vytvořte jednou, přiřaďte kterémukoli klientovi",
@@ -3886,6 +3945,7 @@
         "addFailed": "Do šablony se to nepodařilo přidat.",
         "nameRequired": "Zadejte název šablony.",
         "weeks": "Šablona musí mít 1 až {{max}} týdnů.",
+        "repRange": "„{{name}}“ v týdnu {{week}}: rozsah opakování musí být v celých číslech a horní hodnota vyšší než dolní.",
         "weekNumbers": "Dva týdny mají stejné číslo.",
         "days": "Týden {{week}} má zdvojený den.",
         "weekSessions": "Týden {{week}} má víc než {{max}} tréninků.",
@@ -4331,6 +4391,7 @@
     }
   },
   "apiErrors": {
+    "TRAINING_SESSIONS_LOCKED": "Některé tréninky už začaly, jsou dokončené nebo jejich den uplynul, takže je nelze měnit. Vaše úpravy zůstaly zachované.",
     "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "Tato šablona se mezitím změnila jinde. Vaše úpravy tu zůstaly — pro pokračování načtěte nejnovější verzi.",
     "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní šablony.",
     "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "Tato šablona už neexistuje.",
@@ -4471,7 +4532,7 @@
     "WEEK_START_IN_PAST": "Datum zahájení tohoto týdne je v minulosti a nelze jej publikovat.",
     "WEEK_HAS_MEAL_LOGS": "Klient už v tomto týdnu zapsal jídla, publikování proto nelze zrušit.",
     "WEEK_ALREADY_STARTED": "Tento týden už začal, publikování proto nelze zrušit.",
-    "PLAN_OVERLAP": "Zvolené období se překrývá s existujícím plánem tohoto klienta.",
+    "PLAN_OVERLAP": "Týdny plánu se překrývají s jiným plánem, který už klient má.",
     "PLAN_ALREADY_STARTED": "Plán nelze smazat, protože publikovaný týden už začal.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "Tento klient zatím nemá výživové cíle ani odpovědi z dotazníku, které by šlo upravit.",
     "INVITE_EMAIL_MISMATCH": "Tento e-mail neodpovídá pozvánce.",

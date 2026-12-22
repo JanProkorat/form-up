@@ -26,9 +26,14 @@ export function needsConfirmation(doc: EditorDocument, publishedWeeks: readonly 
   return publishedWeeks.length > 0 || doc.weeks.some(weekHasItems);
 }
 
+/** All the week arithmetic reads of a document, so training plans share it. */
+interface NumberedWeeks {
+  weeks: readonly { weekNumber?: number }[];
+}
+
 /** The published week numbers that exist in the document, ascending. */
-function existingPublished(doc: EditorDocument, publishedWeeks: readonly number[]): number[] {
-  const numbers = new Set(doc.weeks.map((week) => week.weekNumber));
+function existingPublished(doc: NumberedWeeks, publishedWeeks: readonly number[]): number[] {
+  const numbers = new Set<number | undefined>(doc.weeks.map((week) => week.weekNumber));
   return [...new Set(publishedWeeks)].filter((number) => numbers.has(number)).sort((left, right) => left - right);
 }
 
@@ -44,7 +49,7 @@ function resultLengthFor(planLength: number, published: readonly number[], templ
 
 /** Describes the outcome without changing the document, for the replace dialog. */
 export function previewApply(
-  doc: EditorDocument,
+  doc: NumberedWeeks,
   publishedWeeks: readonly number[],
   templateLength: number,
   keepLength: boolean,

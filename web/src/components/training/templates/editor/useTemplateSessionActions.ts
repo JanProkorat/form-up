@@ -1,21 +1,23 @@
 import { useTranslation } from 'react-i18next';
 import type { TrainingSession } from '@/api/generated';
-import { removeSession } from '@/components/training/templates/editor/templateEditorModel';
+import { refusedKey, usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
+import { removeSession, type WeeksDoc } from '@/components/training/templates/editor/templateEditorModel';
 import { buildCreateSessionRequest, copySessionToWeeks, linkSessionSource } from '@/components/training/templates/editor/templateSessionAdapter';
-import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
+import type { PlanEditorState } from '@/components/training/templates/editor/usePlanEditorState';
 import { useCreateSession } from '@/hooks/useSessionsQueries';
 import { showApiError } from '@/lib/api-errors';
 import { useToastStore } from '@/stores/toast';
 
 /** The session-level actions of the popover and the Day view panel: copy to weeks, save to my sessions, remove. */
-export function useTemplateSessionActions(state: Pick<TemplateEditorState, 'doc' | 'edit'>, session: TrainingSession) {
+export function useTemplateSessionActions<D extends WeeksDoc>(state: Pick<PlanEditorState<D>, 'doc' | 'edit'>, session: TrainingSession) {
   const { t } = useTranslation();
+  const { planFields, texts } = usePlanEditorHost();
   const createSession = useCreateSession();
   const sessionId = session.sessionId ?? '';
   const sessionName = session.name ?? '';
 
   function copyToWeeks(weekNumbers: readonly number[]) {
-    const result = copySessionToWeeks(state.doc, sessionId, weekNumbers);
+    const result = copySessionToWeeks(state.doc, sessionId, weekNumbers, planFields);
     if (result.copied.length > 0) {
       state.edit(() => result.doc);
       useToastStore.getState().addToast(t('trainingTemplates.editor.sessionView.copy.done', { count: result.copied.length }), 'success');
@@ -23,7 +25,7 @@ export function useTemplateSessionActions(state: Pick<TemplateEditorState, 'doc'
     for (const refused of result.refused) {
       useToastStore
         .getState()
-        .addToast(`${t('trainingTemplates.editor.program.week', { number: refused.weekNumber })}: ${t(`trainingTemplates.editor.refused.${refused.reason}`)}`, 'error');
+        .addToast(`${t('trainingTemplates.editor.program.week', { number: refused.weekNumber })}: ${t(refusedKey(refused.reason, texts))}`, 'error');
     }
   }
 

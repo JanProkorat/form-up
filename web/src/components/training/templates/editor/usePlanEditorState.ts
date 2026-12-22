@@ -27,7 +27,9 @@ import {
   type OpResult,
   type SessionDraftTarget,
   type TemplateDoc,
+  type WeeksDoc,
 } from '@/components/training/templates/editor/templateEditorModel';
+import type { PlanFields } from '@/components/training/sessions/editor/sessionEditorModel';
 import { replaceSession } from '@/components/training/templates/editor/templateSessionAdapter';
 
 export type EditorView = 'program' | 'day';
@@ -38,20 +40,20 @@ export interface SelectedDay {
   dayOfWeek: number;
 }
 
-export interface TemplateEditorState {
-  doc: TemplateDoc;
+export interface PlanEditorState<D extends WeeksDoc = TemplateDoc> {
+  doc: D;
   /** The week tree, for convenience: `doc.weeks`. */
-  weeks: TemplateDoc['weeks'];
+  weeks: D['weeks'];
   /** True when the document differs from the last saved version. */
   dirty: boolean;
   canUndo: boolean;
   canRedo: boolean;
   /** Applies a change as one undo step, or merges it into the previous step when `coalesceKey` repeats. */
-  edit: (update: (doc: TemplateDoc) => TemplateDoc, coalesceKey?: string) => void;
+  edit: (update: (doc: D) => D, coalesceKey?: string) => void;
   undo: () => void;
   redo: () => void;
   /** Records a successful save: `saved` is the server's copy, `sent` the document that was sent. */
-  markSaved: (saved: TemplateDoc, sent: TemplateDoc) => void;
+  markSaved: (saved: D, sent: D) => void;
 
   /** Program grid or Day view. View state is not part of undo. */
   view: EditorView;
@@ -112,20 +114,27 @@ export interface TemplateEditorState {
   /** Copies a week onto another. */
   copyWeek: (fromWeekNumber: number, toWeekNumber: number, mode: CopyMode) => boolean;
   /** The latest document, also while a fetch started before an edit is still pending. */
-  getDoc: () => TemplateDoc;
+  getDoc: () => D;
+  /** Why the week guard refuses this change, or undefined. Ask before animating it. */
+  blockedReason: (change: (doc: D) => OpResult<D>) => string | undefined;
   /** The day library "+" adds to, or null. Editor-local: not in undo. Cleared when its week goes away. */
   selectedDay: SelectedDay | null;
   /** Selects a day, or clears the selection when it is the selected one. */
   toggleDay: (weekNumber: number, dayOfWeek: number) => void;
 }
 
-interface Options {
+interface Options<D extends WeeksDoc> {
   /** Called when a change would break a validator cap and was not applied. */
   onRefused?: (reason: CapReason) => void;
+  /** What copies of a session carry; a template drops the plan fields. */
+  planFields?: PlanFields;
+  /** Why a change to the weeks is not allowed, or undefined; applies to edits, undo and redo. */
+  guard?: (before: D, after: D) => string | undefined;
+  onBlocked?: (reason: string) => void;
 }
 
 /** The first day that holds a session, else Monday of the first week. */
-function firstShownDay(doc: TemplateDoc): SelectedDay {
+function firstShownDay(doc: WeeksDoc): SelectedDay {
   for (const week of doc.weeks) {
     const day = (week.days ?? []).find((candidate) => (candidate.sessions?.length ?? 0) > 0);
     if (day) {
@@ -135,107 +144,138 @@ function firstShownDay(doc: TemplateDoc): SelectedDay {
   return { weekNumber: doc.weeks[0]?.weekNumber ?? 1, dayOfWeek: 1 };
 }
 
-/** Local editing state for a training template: a capped snapshot undo stack, the saved baseline and the view state. */
-export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Options = {}): TemplateEditorState {
-  const [state, dispatch] = useReducer(editorReducer, initial, initialState);
+/** Local editing state of an editable document: a capped snapshot undo stack, the saved baseline and the view state. */
+export function usePlanEditorState<D extends WeeksDoc>(
+  initial: D,
+  { onRefused, planFields = 'drop', guard, onBlocked }: Options<D> = {},
+): PlanEditorState<D> {
+  const [state, dispatch] = useReducer(editorReducer<D>, initial, initialState<D>);
   const [view, setViewState] = useState<EditorView>('program');
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [draft, setDraft] = useState<SessionDraftTarget | null>(null);
   const [pickedDay, setPickedDay] = useState<SelectedDay | null>(null);
   const [shownDay, setShownDay] = useState<SelectedDay>(() => firstShownDay(initial));
-  const [pendingEdit, setPendingEdit] = useState<TemplateEditorState['pendingEdit']>(null);
+  const [pendingEdit, setPendingEdit] = useState<PlanEditorState<D>['pendingEdit']>(null);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   // The unnamed session and the document before its drop, to go back to when it is left without a name.
-  const [naming, setNaming] = useState<{ sessionId: string; before: TemplateDoc } | null>(null);
+  const [naming, setNaming] = useState<{ sessionId: string; before: D } | null>(null);
   const dirty = useMemo(() => docSignature(state.doc) !== state.baselineSignature, [state.doc, state.baselineSignature]);
 
   // Library drops resolve after a fetch: the latest document is read here, not from the render that started the drop.
   const docRef = useRef(state.doc);
+  const historyRef = useRef(state);
   const refusedRef = useRef(onRefused);
+  const guardRef = useRef({ guard, onBlocked });
   useEffect(() => {
     docRef.current = state.doc;
+    historyRef.current = state;
     refusedRef.current = onRefused;
+    guardRef.current = { guard, onBlocked };
   });
 
-  const edit = useCallback<TemplateEditorState['edit']>((update, coalesceKey) => {
+  /** True when the week guard refuses going from the current document to `next`; says why. */
+  const stopped = useCallback((next: D | undefined): boolean => {
+    const reason = next && guardRef.current.guard?.(docRef.current, next);
+    if (reason) {
+      guardRef.current.onBlocked?.(reason);
+    }
+    return Boolean(reason);
+  }, []);
+
+  const edit = useCallback<PlanEditorState<D>['edit']>((update, coalesceKey) => {
     dispatch({ type: 'edit', update, coalesceKey: coalesceKey ?? null });
   }, []);
   // A week can change its number or vanish under an undo, redo or week operation, so those clear the pick.
   const undo = useCallback(() => {
+    if (stopped(historyRef.current.past.at(-1))) {
+      return;
+    }
     setPickedDay(null);
     dispatch({ type: 'undo' });
-  }, []);
+  }, [stopped]);
   const redo = useCallback(() => {
+    if (stopped(historyRef.current.future[0])) {
+      return;
+    }
     setPickedDay(null);
     dispatch({ type: 'redo' });
-  }, []);
-  const markSaved = useCallback<TemplateEditorState['markSaved']>((saved, sent) => dispatch({ type: 'saved', baseline: saved, sent }), []);
+  }, [stopped]);
+  const markSaved = useCallback<PlanEditorState<D>['markSaved']>((saved, sent) => dispatch({ type: 'saved', baseline: saved, sent }), []);
 
-  const apply = useCallback((run: (doc: TemplateDoc) => OpResult, coalesceKey: string | null = null): boolean => {
+  const apply = useCallback((run: (doc: D) => OpResult<D>, coalesceKey: string | null = null): boolean => {
     const result = run(docRef.current);
     if (!result.ok) {
       refusedRef.current?.(result.reason);
       return false;
     }
-    if (result.doc === docRef.current) {
+    if (result.doc === docRef.current || stopped(result.doc)) {
       return false;
     }
     docRef.current = result.doc;
     dispatch({ type: 'edit', update: () => result.doc, coalesceKey });
     return true;
+  }, [stopped]);
+
+  const blockedReason = useCallback<PlanEditorState<D>['blockedReason']>((change) => {
+    // Without a guard nothing is refused, so the change is not even worked out.
+    if (!guardRef.current.guard) {
+      return undefined;
+    }
+    const result = change(docRef.current);
+    return result.ok ? guardRef.current.guard?.(docRef.current, result.doc) : undefined;
   }, []);
 
-  const addSession = useCallback<TemplateEditorState['addSession']>(
+  const addSession = useCallback<PlanEditorState<D>['addSession']>(
     (weekNumber, dayOfWeek, session, at) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session, at)),
     [apply],
   );
-  const moveSession = useCallback<TemplateEditorState['moveSession']>(
+  const moveSession = useCallback<PlanEditorState<D>['moveSession']>(
     (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => moveSessionOp(doc, sessionId, weekNumber, dayOfWeek, at)),
     [apply],
   );
-  const copySession = useCallback<TemplateEditorState['copySession']>(
-    (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek, at)),
-    [apply],
+  const copySession = useCallback<PlanEditorState<D>['copySession']>(
+    (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek, at, planFields)),
+    [apply, planFields],
   );
-  const addWorkoutToSession = useCallback<TemplateEditorState['addWorkoutToSession']>(
+  const addWorkoutToSession = useCallback<PlanEditorState<D>['addWorkoutToSession']>(
     (sessionId, workout) => apply((doc) => addWorkoutOp(doc, sessionId, workout)),
     [apply],
   );
   const addWeek = useCallback(() => apply(addWeekOp), [apply]);
-  const copyLastWeek = useCallback<TemplateEditorState['copyLastWeek']>((progression) => apply((doc) => copyLastWeekOp(doc, progression)), [apply]);
-  const insertWeek = useCallback<TemplateEditorState['insertWeek']>(
+  const copyLastWeek = useCallback<PlanEditorState<D>['copyLastWeek']>((progression) => apply((doc) => copyLastWeekOp(doc, progression, planFields)), [apply, planFields]);
+  const insertWeek = useCallback<PlanEditorState<D>['insertWeek']>(
     (at) => {
       setPickedDay(null);
       return apply((doc) => insertWeekOp(doc, at));
     },
     [apply],
   );
-  const duplicateWeek = useCallback<TemplateEditorState['duplicateWeek']>((weekNumber) => apply((doc) => duplicateWeekOp(doc, weekNumber)), [apply]);
-  const clearWeek = useCallback<TemplateEditorState['clearWeek']>((weekNumber) => apply((doc) => clearWeekOp(doc, weekNumber)), [apply]);
-  const deleteWeek = useCallback<TemplateEditorState['deleteWeek']>(
+  const duplicateWeek = useCallback<PlanEditorState<D>['duplicateWeek']>((weekNumber) => apply((doc) => duplicateWeekOp(doc, weekNumber, planFields)), [apply, planFields]);
+  const clearWeek = useCallback<PlanEditorState<D>['clearWeek']>((weekNumber) => apply((doc) => clearWeekOp(doc, weekNumber)), [apply]);
+  const deleteWeek = useCallback<PlanEditorState<D>['deleteWeek']>(
     (weekNumber) => {
       setPickedDay(null);
       return apply((doc) => deleteWeekOp(doc, weekNumber));
     },
     [apply],
   );
-  const moveWeek = useCallback<TemplateEditorState['moveWeek']>(
+  const moveWeek = useCallback<PlanEditorState<D>['moveWeek']>(
     (from, to) => {
       setPickedDay(null);
       return apply((doc) => moveWeekOp(doc, from, to));
     },
     [apply],
   );
-  const moveDay = useCallback<TemplateEditorState['moveDay']>((from, to) => apply((doc) => moveDayOp(doc, from, to)), [apply]);
-  const copyDay = useCallback<TemplateEditorState['copyDay']>(
+  const moveDay = useCallback<PlanEditorState<D>['moveDay']>((from, to) => apply((doc) => moveDayOp(doc, from, to)), [apply]);
+  const copyDay = useCallback<PlanEditorState<D>['copyDay']>(
     (from, to, mode) => {
-      const result = copyDayOp(docRef.current, from, to, mode);
+      const result = copyDayOp(docRef.current, from, to, mode, planFields);
       apply(() => ({ ok: true, doc: result.doc }));
       return result.skipped;
     },
-    [apply],
+    [apply, planFields],
   );
-  const copyWeek = useCallback<TemplateEditorState['copyWeek']>((from, to, mode) => apply((doc) => copyWeekOp(doc, from, to, mode)), [apply]);
+  const copyWeek = useCallback<PlanEditorState<D>['copyWeek']>((from, to, mode) => apply((doc) => copyWeekOp(doc, from, to, mode, planFields)), [apply, planFields]);
   const getDoc = useCallback(() => docRef.current, []);
   const toggleDay = useCallback((weekNumber: number, dayOfWeek: number) => {
     setPickedDay((current) => (current?.weekNumber === weekNumber && current.dayOfWeek === dayOfWeek ? null : { weekNumber, dayOfWeek }));
@@ -259,7 +299,7 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
       dispatch({ type: 'rollback', to: naming.before, fallback: (doc) => removeSessionOp(doc, naming.sessionId) });
     }
   }, [naming]);
-  const addUnnamedSession = useCallback<TemplateEditorState['addUnnamedSession']>(
+  const addUnnamedSession = useCallback<PlanEditorState<D>['addUnnamedSession']>(
     (weekNumber, dayOfWeek, session, at) => {
       finishNaming();
       const before = docRef.current;
@@ -278,7 +318,7 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     },
     [apply, finishNaming, view],
   );
-  const renameSession = useCallback<TemplateEditorState['renameSession']>(
+  const renameSession = useCallback<PlanEditorState<D>['renameSession']>(
     (sessionId, name) => {
       const found = locateSession(docRef.current, sessionId);
       if (!found) {
@@ -358,7 +398,7 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     },
     [draft, addSession],
   );
-  const reorderSession = useCallback<TemplateEditorState['reorderSession']>(
+  const reorderSession = useCallback<PlanEditorState<D>['reorderSession']>(
     (sessionId, beforeSessionId) => {
       apply((doc) => ({ ok: true, doc: reorderSessionOp(doc, sessionId, beforeSessionId) }));
     },
@@ -409,6 +449,7 @@ export function useTemplateEditorState(initial: TemplateDoc, { onRefused }: Opti
     copyDay,
     copyWeek,
     getDoc,
+    blockedReason,
     selectedDay,
     toggleDay,
   };

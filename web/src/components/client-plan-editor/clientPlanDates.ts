@@ -46,6 +46,12 @@ function weekFirstDay(startDate: string, weekNumber: number): string {
   return new Date(Date.UTC(year, month - 1, day) + (weekNumber - 1) * DAYS_PER_WEEK * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** A week's Monday to Sunday, as "2 – 8 Nov" in the locale's own order. */
+export function formatWeekRange(startDate: string, weekNumber: number, locale: string): string {
+  const first = Date.parse(`${weekFirstDay(startDate.slice(0, 10), weekNumber)}T00:00:00Z`);
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatRange(first, first + 6 * DAY_MS);
+}
+
 /**
  * The week (0-based) and weekday (1 = Monday) a calendar date falls on in a plan starting on `startDate`,
  * or null when the date is before the plan or not a valid `YYYY-MM-DD`.

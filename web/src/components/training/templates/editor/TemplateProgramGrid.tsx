@@ -34,6 +34,8 @@ interface Props {
   onAddWeek: () => void;
   onCopyLastWeek: () => void;
   onCopyWeekWithProgression: () => void;
+  /** Why the week guard refuses copying the last week, if it does. */
+  copyLastBlocked?: () => string | undefined;
   /** The "..." menu of one week. */
   renderWeekMenu?: (week: TrainingTemplateWeek) => ReactNode;
   /** The body of the popover of a session tile; it opens beside the tile that is `selectedSessionId`. */
@@ -129,6 +131,7 @@ export default function TemplateProgramGrid({
   onAddWeek,
   onCopyLastWeek,
   onCopyWeekWithProgression,
+  copyLastBlocked,
   renderWeekMenu,
   renderSessionPopover,
   onCloseSession,
@@ -205,6 +208,7 @@ export default function TemplateProgramGrid({
           onCopyLast={onCopyLastWeek}
           onCopyWithProgression={onCopyWeekWithProgression}
           onEmpty={onAddWeek}
+          copyBlocked={copyLastBlocked}
         >
           <button
             type="button"

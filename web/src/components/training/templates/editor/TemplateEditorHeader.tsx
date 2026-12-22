@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronLeft, Loader2, Redo2, Undo2 } from 'lucide-react';
-import type { EditorView } from '@/components/training/templates/editor/useTemplateEditorState';
+import type { EditorView } from '@/components/training/templates/editor/usePlanEditorState';
+import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -20,6 +22,10 @@ interface Props {
   onUndo: () => void;
   onRedo: () => void;
   onSave: () => void;
+  /** Replaces the breadcrumb before the name. */
+  leading?: ReactNode;
+  /** Extra buttons after Save. */
+  actions?: ReactNode;
 }
 
 /** Back button, breadcrumb and name, save status, the Program | Day toggle, undo / redo and Save. */
@@ -37,8 +43,11 @@ export default function TemplateEditorHeader({
   onUndo,
   onRedo,
   onSave,
+  leading,
+  actions,
 }: Props) {
   const { t } = useTranslation();
+  const { texts } = usePlanEditorHost();
   const views: EditorView[] = ['program', 'day'];
   return (
     <header className="@container min-h-editor-header flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-6 py-2.5">
@@ -48,24 +57,28 @@ export default function TemplateEditorHeader({
             type="button"
             variant="outline"
             className="size-7.5 shrink-0"
-            aria-label={t('trainingTemplates.editor.back')}
-            title={t('trainingTemplates.editor.back')}
+            aria-label={t(texts.backLabel)}
+            title={t(texts.backLabel)}
             onClick={onBack}
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </Button>
-          <button
-            type="button"
-            onClick={onBack}
-            className="hidden shrink-0 text-copy text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 @min-[44rem]:inline"
-          >
-            {t('trainingTemplates.title')}
-          </button>
-          <span className="hidden text-copy text-muted-foreground @min-[44rem]:inline" aria-hidden="true">
-            /
-          </span>
+          {leading ?? (
+            <>
+              <button
+                type="button"
+                onClick={onBack}
+                className="hidden shrink-0 text-copy text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 @min-[44rem]:inline"
+              >
+                {t(texts.breadcrumb)}
+              </button>
+              <span className="hidden text-copy text-muted-foreground @min-[44rem]:inline" aria-hidden="true">
+                /
+              </span>
+            </>
+          )}
           <h1 className="min-w-24 flex-1 truncate font-display text-auth-title font-semibold text-ink" title={name}>
-            {name.trim() === '' ? t('trainingTemplates.editor.header.untitled') : name}
+            {name.trim() === '' ? t(texts.untitled) : name}
           </h1>
         </div>
         {!readOnly && (
@@ -135,6 +148,7 @@ export default function TemplateEditorHeader({
             </Button>
           </>
         )}
+        {actions}
       </div>
     </header>
   );

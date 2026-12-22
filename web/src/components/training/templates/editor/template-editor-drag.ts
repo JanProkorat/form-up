@@ -1,6 +1,6 @@
 import { WORKOUT_DRAG, readWorkoutDrag } from '@/components/training/sessions/editor/session-editor-drag';
 import { LIBRARY_DRAG, readLibraryDrag } from '@/components/training/workouts/editor/workout-editor-drag';
-import { DAYS_IN_WEEK, locateSession, type TemplateDoc } from '@/components/training/templates/editor/templateEditorModel';
+import { DAYS_IN_WEEK, locateSession, type WeeksDoc } from '@/components/training/templates/editor/templateEditorModel';
 
 /** `type` of a library session's drag. */
 export const LIBRARY_SESSION_DRAG = 'library-session';
@@ -159,7 +159,7 @@ export function readChipRects(weekNumber: number, dayOfWeek: number): ChipRect[]
  * and week drags are `none` here.
  * `index` is where a placed session lands among the day's sessions, not counting a dragged chip; none means the end.
  */
-export function planDrop(doc: TemplateDoc, sourceData: unknown, targetId: unknown, alt: boolean, index?: number): DropPlan {
+export function planDrop(doc: WeeksDoc, sourceData: unknown, targetId: unknown, alt: boolean, index?: number): DropPlan {
   const target = readDropTarget(targetId);
   if (!target) {
     return NONE;

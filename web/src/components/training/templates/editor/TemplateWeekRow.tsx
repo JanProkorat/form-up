@@ -10,6 +10,7 @@ import TemplateTimeFigure from '@/components/training/templates/editor/TemplateT
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { DAY_ACCEPTS, WEEK_DRAG, dayCellKey, dayDropId, readChipDrag, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { dayEmptyFlipKey, dayNoteFlipKey, weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
+import { isSessionLocked, usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { cn } from '@/lib/utils';
 
 /** Minutes as "45 min", "1 h" or "1 h 20 min". */
@@ -107,9 +108,13 @@ function DayCell({
   onNoteChange,
 }: DayCellProps) {
   const { t } = useTranslation();
+  const { locks } = usePlanEditorHost();
   const dayOfWeek = day.dayOfWeek ?? 0;
+  // A locked day takes nothing new; its notes and sessions can only be looked at.
+  const locked = Boolean(locks.day?.(weekNumber, dayOfWeek));
+  const closed = readOnly || locked;
   const sessions = day.sessions ?? [];
-  const { ref, isDropTarget } = useDroppable({ id: dayDropId(weekNumber, dayOfWeek), accept: DAY_ACCEPTS, disabled: readOnly });
+  const { ref, isDropTarget } = useDroppable({ id: dayDropId(weekNumber, dayOfWeek), accept: DAY_ACCEPTS, disabled: closed });
   const dayName = t(`trainingTemplates.editor.days.${dayOfWeek}`);
   const { source } = useDragOperation();
   const draggedId = readChipDrag(source?.data)?.sessionId;
@@ -131,7 +136,7 @@ function DayCell({
       )}
     >
       {/* The empty area of the cell selects the day; chips and "+" sit above it. */}
-      {!readOnly && (
+      {!closed && (
         <button
           type="button"
           aria-pressed={daySelected}
@@ -157,7 +162,7 @@ function DayCell({
           <TemplateSessionChip
             session={session}
             selected={session.sessionId === selectedSessionId}
-            readOnly={readOnly}
+            readOnly={readOnly || isSessionLocked(locks, session.sessionId, weekNumber, dayOfWeek)}
             onOpen={onOpenSession}
             popover={renderSessionPopover?.(session, weekNumber, dayOfWeek)}
             onClosePopover={onCloseSession}
@@ -174,7 +179,7 @@ function DayCell({
             <Moon className="size-3.5" aria-hidden="true" />
             {t('trainingTemplates.editor.program.rest')}
           </div>
-        ) : readOnly ? (
+        ) : closed ? (
           <div className={cn('flex-1 rounded-xl', tinted ? 'bg-card' : 'bg-muted/50')} />
         ) : (
           <div data-flip-key={dayEmptyFlipKey(weekNumber, dayOfWeek)} className="pointer-events-none flex flex-1 items-center justify-center">
@@ -193,13 +198,13 @@ function DayCell({
           </div>
         ))}
       {/* With a note this is a line at the bottom; without, an absolutely placed hover button that takes no room. */}
-      {(day.note || (!readOnly && onNoteChange)) && (
+      {(day.note || (!closed && onNoteChange)) && (
         <DayNote
           weekNumber={weekNumber}
           dayName={dayName}
           note={day.note ?? undefined}
           flipKey={dayNoteFlipKey(weekNumber, dayOfWeek)}
-          readOnly={readOnly || !onNoteChange}
+          readOnly={closed || !onNoteChange}
           onChange={(note) => onNoteChange?.(note)}
         />
       )}
@@ -265,6 +270,7 @@ export default function TemplateWeekRow({
   onWeekNoteDone,
 }: Props) {
   const { t } = useTranslation();
+  const { renderWeekMeta } = usePlanEditorHost();
   const weekNumber = week.weekNumber ?? 0;
   const weekNote = week.note ?? undefined;
   const count = weekSessionCount(week);
@@ -318,6 +324,7 @@ export default function TemplateWeekRow({
         </div>
         {/* The stats line up under the title, past the handle (size-3.5 + gap-1). */}
         <div className="flex min-w-0 flex-col pl-4.5">
+          {renderWeekMeta && <div className="truncate text-meta text-muted-foreground">{renderWeekMeta(weekNumber)}</div>}
           {load > 0 && <TemplateTimeFigure total={load} testId={`load-${weekNumber}`} className="mt-1" />}
           {load > 0 && <WeekChange weekNumber={weekNumber} load={load} previousLoad={previousLoad} />}
           <span className={cn('truncate text-meta text-muted-foreground', load > 0 && 'mt-1.5')}>

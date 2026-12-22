@@ -14,8 +14,10 @@ import {
 } from '@/components/training/templates/editor/template-session-drag';
 import {
   MAX_SESSION_NAME_LENGTH,
+  repRangeIssuePaths,
   sessionFromLibrary,
   type SessionDraftTarget,
+  type WeeksDoc,
 } from '@/components/training/templates/editor/templateEditorModel';
 import {
   newBlockFromExercise,
@@ -23,13 +25,14 @@ import {
   sessionFromBlocks,
   type ExerciseIds,
 } from '@/components/training/templates/editor/templateSessionAdapter';
-import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
+import type { PlanEditorState } from '@/components/training/templates/editor/usePlanEditorState';
 import { useRegisterActions, useSessionBlocks } from '@/components/training/templates/editor/useSessionBlocks';
 import type { ExerciseRef } from '@/components/training/workouts/editor/workoutEditorModel';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useLibrarySessionLoader, useLibraryWorkoutDetailLoader } from '@/hooks/useTrainingTemplatesQueries';
+import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { showApiError } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toast';
@@ -38,9 +41,9 @@ const NO_INVALID: ReadonlySet<string> = new Set<string>();
 const NO_COPIES: never[] = [];
 const MAX_NOTE_LENGTH = 1000;
 
-interface OpenProps {
+interface OpenProps<D extends WeeksDoc> {
   session: TrainingSession;
-  edit: TemplateEditorState['edit'];
+  edit: PlanEditorState<D>['edit'];
   readOnly: boolean;
   registry: SessionActionsRegistry;
   onBrowse: (tab: 'workouts' | 'exercises') => void;
@@ -50,10 +53,13 @@ interface OpenProps {
 }
 
 /** The blocks and note of a session of the week tree, as one panel of the Day view shows them. */
-export function OpenSessionBody({ session, edit, readOnly, registry, onBrowse, autoEditIndex, onAutoEditDone }: OpenProps) {
+export function OpenSessionBody<D extends WeeksDoc>({ session, edit, readOnly, registry, onBrowse, autoEditIndex, onAutoEditDone }: OpenProps<D>) {
   const { t } = useTranslation();
+  const { planFields } = usePlanEditorHost();
   const { draft, editDraft, setNote } = useSessionBlocks({ session, edit, readOnly, registry });
   const muscles = useExerciseMuscles(draft, NO_COPIES);
+  // Only a kept rep range can be edited, and so be wrong.
+  const invalid = planFields === 'keep' ? new Set(draft.blocks.flatMap(repRangeIssuePaths)) : NO_INVALID;
   // The popover's edit icon opens its block in edit mode once, on mount.
   const [editingKey, setEditingKey] = useState<string | null>(() => (autoEditIndex === undefined ? null : (draft.blocks[autoEditIndex]?.key ?? null)));
   useEffect(() => {
@@ -68,7 +74,8 @@ export function OpenSessionBody({ session, edit, readOnly, registry, onBrowse, a
       <SessionBlocks
         draft={draft}
         readOnly={readOnly}
-        invalid={NO_INVALID}
+        invalid={invalid}
+        planFields={planFields}
         editingKey={editingKey}
         onEditingChange={setEditingKey}
         edit={editDraft}
@@ -99,16 +106,17 @@ export function OpenSessionBody({ session, edit, readOnly, registry, onBrowse, a
   );
 }
 
-interface CustomProps {
+interface CustomProps<D extends WeeksDoc> {
   target: SessionDraftTarget;
-  state: TemplateEditorState;
+  state: PlanEditorState<D>;
   registry: SessionActionsRegistry;
   onBrowse: (tab: 'workouts' | 'exercises') => void;
 }
 
 /** The Day view's "new session": a required name and an empty drop zone. The first block puts the session into the week. */
-export function CustomSessionBody({ target, state, registry, onBrowse }: CustomProps) {
+export function CustomSessionBody<D extends WeeksDoc>({ target, state, registry, onBrowse }: CustomProps<D>) {
   const { t } = useTranslation();
+  const { planFields, texts } = usePlanEditorHost();
   const loadWorkout = useLibraryWorkoutDetailLoader();
   const loadSession = useLibrarySessionLoader();
   const [name, setName] = useState('');
@@ -137,7 +145,7 @@ export function CustomSessionBody({ target, state, registry, onBrowse }: CustomP
     if (trimmed === undefined) {
       return;
     }
-    state.commitDraft(sessionFromBlocks({ sessionId: target.sessionId, name: trimmed, order: 1, workouts: [], standaloneExercises: [] }, [block], ids));
+    state.commitDraft(sessionFromBlocks({ sessionId: target.sessionId, name: trimmed, order: 1, workouts: [], standaloneExercises: [] }, [block], ids, planFields));
   }
 
   async function addWorkout(workoutId: string) {
@@ -146,9 +154,9 @@ export function CustomSessionBody({ target, state, registry, onBrowse }: CustomP
     }
     try {
       const ids: ExerciseIds = new Map();
-      place(newBlockFromWorkout(await loadWorkout(workoutId), ids), ids);
+      place(newBlockFromWorkout(await loadWorkout(workoutId), ids, planFields), ids);
     } catch (error) {
-      showApiError(error, 'trainingTemplates.editor.errors.addFailed');
+      showApiError(error, texts.addFailed);
     }
   }
 
@@ -161,9 +169,9 @@ export function CustomSessionBody({ target, state, registry, onBrowse }: CustomP
   async function replaceWithSession(templateId: string) {
     try {
       const detail = await loadSession(templateId);
-      state.commitDraft(sessionFromLibrary(detail));
+      state.commitDraft(sessionFromLibrary(detail, planFields));
     } catch (error) {
-      showApiError(error, 'trainingTemplates.editor.errors.addFailed');
+      showApiError(error, texts.addFailed);
     }
   }
 

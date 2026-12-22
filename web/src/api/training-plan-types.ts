@@ -526,15 +526,6 @@ export interface CreateTrainingPlanRequest {
   questionnaireResponseId?: string | null;
 }
 
-/** Request to update a training plan (full state). */
-export interface UpdateTrainingPlanRequest {
-  name: string;
-  description?: string | null;
-  weeks: UpdateTrainingWeekRequest[];
-  version: number;
-  startDate?: string | null;
-}
-
 /**
  * Week data within a full-state plan update. Stays FLAT on the wire — unlike
  * the nested read shape (`TrainingWeek.days[].sessions[]`), the write DTO

@@ -18,7 +18,14 @@ import { useInfiniteSessions } from '@/hooks/useSessionsQueries';
 import { useInfiniteWorkouts } from '@/hooks/useWorkoutsQueries';
 import { cn } from '@/lib/utils';
 
-export type TemplateLibraryTab = 'sessions' | 'workouts' | 'exercises';
+/** The built-in sub-tabs, or the id of a host's extra one. */
+export type TemplateLibraryTab = 'sessions' | 'workouts' | 'exercises' | (string & {});
+
+export interface LibraryExtraTab {
+  id: string;
+  label: string;
+  content: ReactNode;
+}
 
 const PAGE_SIZE = 20;
 
@@ -162,10 +169,12 @@ interface Props {
   onAddExercise: (ref: ExerciseRef) => void;
   /** Set while "+" has no target (Program view, no day selected): Sessions, Workouts and Exercises "+" are disabled and this is shown. */
   addDisabledHint?: string;
+  /** A host's own sub-tabs, after the three of the library. */
+  extraTabs?: LibraryExtraTab[];
 }
 
 /** The "Library" tab of the editor: Sessions, Workouts and Exercises sub-tabs. */
-export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAddSession, onAddWorkout, onAddExercise, addDisabledHint }: Props) {
+export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAddSession, onAddWorkout, onAddExercise, addDisabledHint, extraTabs = [] }: Props) {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 300);
@@ -187,6 +196,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAdd
     { id: 'sessions', label: t('trainingTemplates.editor.library.sessions') },
     { id: 'workouts', label: t('trainingTemplates.editor.library.workouts') },
     { id: 'exercises', label: t('trainingTemplates.editor.library.exercises') },
+    ...extraTabs,
   ];
 
   const sessionItems = sessions.data?.pages.flatMap((page) => page.items) ?? [];
@@ -194,7 +204,7 @@ export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAdd
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pt-3">
-      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className="flex flex-wrap justify-center gap-1.5 px-4">
+      <div role="tablist" aria-label={t('trainingTemplates.editor.library.tabs')} className={cn('flex flex-wrap justify-center', extraTabs.length > 0 ? 'gap-1 px-3' : 'gap-1.5 px-4')}>
         {tabs.map(({ id, label }) => {
           const selected = tab === id;
           return (
@@ -205,7 +215,9 @@ export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAdd
               aria-selected={selected}
               onClick={() => switchTab(id)}
               className={cn(
-                'inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-body font-semibold whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
+                'inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border font-semibold whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
+                // A fourth tab only fits the drawer's row with tighter pills.
+                extraTabs.length > 0 ? 'px-1.5 text-meta' : 'px-3.5 text-body',
                 selected ? 'border-ink bg-ink text-primary-foreground' : 'border-line bg-card text-ink hover:bg-muted',
               )}
             >
@@ -214,6 +226,8 @@ export default function TemplateLibraryPanel({ tab, onTabChange, addingId, onAdd
           );
         })}
       </div>
+
+      {extraTabs.find((extra) => extra.id === tab)?.content}
 
       {tab === 'exercises' && <ExerciseLibraryPanel readOnly={false} onAdd={onAddExercise} hint={t('trainingTemplates.editor.library.exercisesHint')} addDisabledHint={addDisabledHint} />}
 

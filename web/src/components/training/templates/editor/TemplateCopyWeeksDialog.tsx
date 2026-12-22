@@ -1,3 +1,4 @@
+import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ interface Props {
 /** Picks the weeks a session is copied to (the same weekday in each). */
 export default function TemplateCopyWeeksDialog({ open, currentWeek, weekNumbers, dayName, sessionName, onCancel, onConfirm }: Props) {
   const { t } = useTranslation();
+  const { texts } = usePlanEditorHost();
   const [chosen, setChosen] = useState<number[]>([]);
   const others = weekNumbers.filter((week) => week !== currentWeek);
 
@@ -44,7 +46,7 @@ export default function TemplateCopyWeeksDialog({ open, currentWeek, weekNumbers
         </DialogHeader>
 
         {others.length === 0 ? (
-          <p className="text-body text-muted-foreground">{t('trainingTemplates.editor.sessionView.copy.noWeeks')}</p>
+          <p className="text-body text-muted-foreground">{t(texts.noOtherWeeks)}</p>
         ) : (
           <fieldset className="flex flex-col gap-2">
             <legend className="sr-only">{t('trainingTemplates.editor.sessionView.copy.weeks')}</legend>

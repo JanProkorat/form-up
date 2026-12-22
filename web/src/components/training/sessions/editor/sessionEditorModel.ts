@@ -40,6 +40,12 @@ const DEFAULT_REST_SECONDS = 60;
 
 export type BlockKind = 'workout' | 'exercise';
 
+/**
+ * What happens to `slots`, `supersetGroup`, `goal` and `repsMax`. Sessions of the library and of a template refuse them,
+ * so they are dropped; a client's plan accepts them, so its editor keeps them.
+ */
+export type PlanFields = 'keep' | 'drop';
+
 /** The library workout a block was copied from. */
 export interface BlockSource {
   sourceWorkoutId: string;
@@ -110,16 +116,13 @@ export function newGuid(): string {
 
 // --- Building blocks ---------------------------------------------------------------------------------------
 
-/**
- * A draft set. `repsMax` is always empty: sessions refuse rep ranges, so a copied range is dropped here and the
- * lower bound stays as the single target.
- */
-function draftSetFrom(set: ExerciseSet): DraftSet {
+/** A draft set. A dropped rep range leaves the lower bound as the single target. */
+function draftSetFrom(set: ExerciseSet, planFields: PlanFields): DraftSet {
   return {
     key: newKey('s'),
     type: toEnum(SetType, set.type, SetType.Normal),
     reps: text(set.reps),
-    repsMax: '',
+    repsMax: planFields === 'keep' ? text(set.repsMax) : '',
     weightKg: text(set.weightKg),
     rpe: text(set.rpe),
     restSeconds: text(set.restSeconds),
@@ -128,21 +131,19 @@ function draftSetFrom(set: ExerciseSet): DraftSet {
   };
 }
 
-/**
- * A draft exercise from a saved one. `slots`, `goal` and `supersetGroup` are always cleared: the backend refuses them
- * on a session (400 `WORKOUT_FORMAT_FIELD_NOT_ALLOWED`), so a copy from a workout must not carry them.
- */
-export function draftExerciseFrom(exercise: SessionExercise): DraftExercise {
+/** A draft exercise from a saved one; see {@link PlanFields} for what a copy from a workout carries. */
+export function draftExerciseFrom(exercise: SessionExercise, planFields: PlanFields = 'drop'): DraftExercise {
+  const keep = planFields === 'keep';
   return {
     key: newKey('x'),
     exerciseExternalId: exercise.exerciseExternalId ?? '',
     exerciseName: exercise.exerciseName ?? '',
     notes: exercise.notes ?? '',
     movementType: toEnum(MovementType, exercise.movementType, MovementType.Reps),
-    slots: [],
-    supersetGroup: null,
-    goal: '',
-    sets: (exercise.sets ?? []).map(draftSetFrom),
+    slots: keep ? [...(exercise.slots ?? [])] : [],
+    supersetGroup: keep ? (exercise.supersetGroup ?? null) : null,
+    goal: keep ? (exercise.goal ?? '') : '',
+    sets: (exercise.sets ?? []).map((set) => draftSetFrom(set, planFields)),
     restSeconds: exercise.restSeconds ?? undefined,
     format: toWorkoutFormat(exercise.format),
     formatConfig: exercise.formatConfig ?? undefined,
@@ -169,7 +170,7 @@ function blockFromTrainingWorkout(
     format: own ?? sessionFormat,
     formatConfig: own ? (workout.formatConfig ?? undefined) : sessionConfig,
     source,
-    exercises: byOrder(workout.exercises).map(draftExerciseFrom),
+    exercises: byOrder(workout.exercises).map((exercise) => draftExerciseFrom(exercise)),
   };
 }
 
@@ -239,7 +240,7 @@ export function blockFromWorkout(workout: WorkoutTemplateResponse): SessionBlock
     // The config of a format name this app does not know is dropped with the name.
     formatConfig: known ? (workout.defaultFormatConfig ?? undefined) : undefined,
     source: sourceWorkoutId ? { sourceWorkoutId, sourceWorkoutName: workout.name ?? '', isChanged: false } : null,
-    exercises: byOrder(workout.defaultExercises).map(draftExerciseFrom),
+    exercises: byOrder(workout.defaultExercises).map((exercise) => draftExerciseFrom(exercise)),
   };
 }
 
@@ -330,9 +331,14 @@ export function blockView(block: SessionBlock): WorkoutDraft {
 
 /**
  * Applies a workout-draft edit to one block's rows. A standalone-exercise block whose exercise is removed goes with it.
- * Slots, supersets and goals stay empty whatever the edit did, so a save can never send them.
+ * With `planFields` 'drop', slots, supersets and goals stay empty whatever the edit did, so a save can never send them.
  */
-export function editBlockRows(draft: SessionDraft, blockKey: string, update: (view: WorkoutDraft) => WorkoutDraft): SessionDraft {
+export function editBlockRows(
+  draft: SessionDraft,
+  blockKey: string,
+  update: (view: WorkoutDraft) => WorkoutDraft,
+  planFields: PlanFields = 'drop',
+): SessionDraft {
   const block = draft.blocks.find((candidate) => candidate.key === blockKey);
   if (!block) {
     return draft;
@@ -345,7 +351,8 @@ export function editBlockRows(draft: SessionDraft, blockKey: string, update: (vi
   if (block.kind === 'exercise' && next.exercises.length === 0) {
     return removeBlock(draft, blockKey);
   }
-  const exercises = next.exercises.map((exercise) => ({ ...exercise, slots: [], supersetGroup: null, goal: '' }));
+  const exercises =
+    planFields === 'keep' ? next.exercises : next.exercises.map((exercise) => ({ ...exercise, slots: [], supersetGroup: null, goal: '' }));
   return { ...draft, blocks: draft.blocks.map((candidate) => (candidate.key === blockKey ? { ...candidate, exercises } : candidate)) };
 }
 
@@ -470,12 +477,13 @@ export function validateSession(draft: SessionDraft): DraftIssue[] {
 
 // --- Request -----------------------------------------------------------------------------------------------
 
-function buildSet(set: DraftSet, index: number, movementType: MovementType) {
+function buildSet(set: DraftSet, index: number, movementType: MovementType, planFields: PlanFields) {
   const target = MEASURE_TARGET[movementType];
   return {
     setNumber: index + 1,
     type: set.type,
     reps: target === 'reps' ? numberOrUndefined(set.reps) : undefined,
+    ...(planFields === 'keep' && target === 'reps' ? { repsMax: numberOrUndefined(set.repsMax) } : {}),
     weightKg: numberOrUndefined(set.weightKg),
     durationSeconds: target === 'durationSeconds' ? numberOrUndefined(set.durationSeconds) : undefined,
     rpe: numberOrUndefined(set.rpe),
@@ -484,12 +492,29 @@ function buildSet(set: DraftSet, index: number, movementType: MovementType) {
   } satisfies ExerciseSet;
 }
 
-function buildExercise(exercise: DraftExercise, order: number, format: WorkoutFormat, config: WodConfig | undefined): SessionExercise {
+function buildExercise(
+  exercise: DraftExercise,
+  order: number,
+  format: WorkoutFormat,
+  config: WodConfig | undefined,
+  planFields: PlanFields,
+): SessionExercise {
   const note = exercise.notes.trim();
   // A Sets & reps circuit (2+ rounds) plans one target per exercise, so only its first set goes.
   const circuit = format === WorkoutFormat.Standard && (config?.totalRounds ?? 0) >= 2;
-  const sets = FORMAT_CAPABILITIES[format].multiSet && !circuit ? exercise.sets : exercise.sets.slice(0, 1);
+  // A client's plan can hold several sets in a single-set format (EMOM, Tabata): editing one must not drop the rest.
+  const allSets = !circuit && (planFields === 'keep' || FORMAT_CAPABILITIES[format].multiSet);
+  const sets = allSets ? exercise.sets : exercise.sets.slice(0, 1);
+  const kept: Pick<SessionExercise, 'slots' | 'supersetGroup' | 'goal'> =
+    planFields === 'keep'
+      ? {
+          slots: exercise.slots.length > 0 ? exercise.slots : undefined,
+          supersetGroup: exercise.supersetGroup ?? undefined,
+          goal: exercise.goal === '' ? undefined : exercise.goal,
+        }
+      : {};
   return {
+    ...kept,
     exerciseExternalId: exercise.exerciseExternalId,
     exerciseName: exercise.exerciseName,
     order,
@@ -498,7 +523,7 @@ function buildExercise(exercise: DraftExercise, order: number, format: WorkoutFo
     movementType: exercise.movementType,
     format: exercise.format,
     formatConfig: exercise.formatConfig,
-    sets: sets.map((set, index) => buildSet(set, index, exercise.movementType)),
+    sets: sets.map((set, index) => buildSet(set, index, exercise.movementType, planFields)),
   };
 }
 
@@ -506,9 +531,9 @@ function buildExercise(exercise: DraftExercise, order: number, format: WorkoutFo
  * The update request for a valid draft. The save replaces the whole session, so everything the editor does not edit
  * goes back as it came: visibility, localized names, the session format and the rows that point at exercise copies.
  * Blocks are numbered 1..n in one sequence over workouts and standalone exercises; `slots`, `goal`, `supersetGroup`
- * and `repsMax` are never sent. `allExercises` is read-only and never sent.
+ * and `repsMax` are sent only with `planFields` 'keep'. `allExercises` is read-only and never sent.
  */
-export function buildUpdateRequest(draft: SessionDraft, version: number): UpdateSessionTemplateRequest {
+export function buildUpdateRequest(draft: SessionDraft, version: number, planFields: PlanFields = 'drop'): UpdateSessionTemplateRequest {
   const workouts: TrainingWorkout[] = [];
   const standaloneExercises: SessionExercise[] = [];
   const workoutSources: NonNullable<UpdateSessionTemplateRequest['workoutSources']> = [];
@@ -517,7 +542,7 @@ export function buildUpdateRequest(draft: SessionDraft, version: number): Update
     if (block.kind === 'exercise') {
       const [exercise] = block.exercises;
       if (exercise) {
-        standaloneExercises.push(buildExercise(exercise, order, block.format, block.formatConfig));
+        standaloneExercises.push(buildExercise(exercise, order, block.format, block.formatConfig, planFields));
       }
       return;
     }
@@ -529,7 +554,7 @@ export function buildUpdateRequest(draft: SessionDraft, version: number): Update
       format: block.format,
       formatConfig: block.formatConfig,
       notes: note === '' ? undefined : note,
-      exercises: block.exercises.map((exercise, rowIndex) => buildExercise(exercise, rowIndex + 1, block.format, block.formatConfig)),
+      exercises: block.exercises.map((exercise, rowIndex) => buildExercise(exercise, rowIndex + 1, block.format, block.formatConfig, planFields)),
     });
     if (block.source) {
       workoutSources.push({ workoutId: block.workoutId, sourceWorkoutId: block.source.sourceWorkoutId });

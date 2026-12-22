@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownToLine, ArrowUpToLine, Copy, MoreHorizontal, StickyNote, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,31 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
+/** The week operations a week guard can refuse. */
+export type GuardedWeekItem = 'duplicate' | 'insertAbove' | 'insertBelow' | 'delete';
+
+interface GuardedItemProps {
+  blocked: () => string | undefined;
+  disabled?: boolean;
+  variant?: 'destructive';
+  onSelect: () => void;
+  children: ReactNode;
+}
+
+/** A menu item that is off, with the reason under it, when the week guard refuses it. Rendered only while open. */
+function GuardedItem({ blocked, disabled = false, variant, onSelect, children }: GuardedItemProps) {
+  const reason = blocked();
+  return (
+    <DropdownMenuItem variant={variant} disabled={disabled || Boolean(reason)} onSelect={onSelect} className={reason ? 'flex-wrap' : undefined}>
+      {children}
+      {reason && <span className="w-full text-meta text-muted-foreground">{reason}</span>}
+    </DropdownMenuItem>
+  );
+}
+
 interface Props {
+  /** Why the week guard refuses an item, if it does. */
+  blockedReason?: (item: GuardedWeekItem) => string | undefined;
   weekNumber: number;
   sessionCount: number;
   /** The only week cannot be deleted: a template needs one. */
@@ -33,6 +57,7 @@ export default function TemplateWeekMenu({
   weekNumber,
   sessionCount,
   onlyWeek,
+  blockedReason,
   onDuplicate,
   onInsertAbove,
   onInsertBelow,
@@ -72,18 +97,18 @@ export default function TemplateWeekMenu({
           <DropdownMenuLabel className="text-meta font-bold tracking-wider text-muted-foreground uppercase">
             {t(`${base}.menuEyebrow`, { number: weekNumber })}
           </DropdownMenuLabel>
-          <DropdownMenuItem onSelect={onDuplicate}>
+          <GuardedItem blocked={() => blockedReason?.('duplicate')} onSelect={onDuplicate}>
             <Copy aria-hidden="true" />
             {t(`${base}.duplicate`)}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onInsertAbove}>
+          </GuardedItem>
+          <GuardedItem blocked={() => blockedReason?.('insertAbove')} onSelect={onInsertAbove}>
             <ArrowUpToLine aria-hidden="true" />
             {t(`${base}.insertAbove`)}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onInsertBelow}>
+          </GuardedItem>
+          <GuardedItem blocked={() => blockedReason?.('insertBelow')} onSelect={onInsertBelow}>
             <ArrowDownToLine aria-hidden="true" />
             {t(`${base}.insertBelow`)}
-          </DropdownMenuItem>
+          </GuardedItem>
           <DropdownMenuItem onSelect={onClear}>
             <X aria-hidden="true" />
             {t(`${base}.clear`)}
@@ -100,7 +125,8 @@ export default function TemplateWeekMenu({
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem
+          <GuardedItem
+            blocked={() => blockedReason?.('delete')}
             variant="destructive"
             disabled={onlyWeek}
             onSelect={() => {
@@ -113,7 +139,7 @@ export default function TemplateWeekMenu({
           >
             <Trash2 aria-hidden="true" />
             {t(`${base}.delete`)}
-          </DropdownMenuItem>
+          </GuardedItem>
         </DropdownMenuContent>
       </DropdownMenu>
 

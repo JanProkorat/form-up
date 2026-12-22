@@ -12,10 +12,12 @@ interface Props {
   /** Why the picker is disabled, shown as the tooltip. */
   disabledTitle?: string;
   onChange: (value: string) => void;
+  /** Colours of the picked Monday, for the area the plan belongs to. */
+  selectedClassName?: string;
 }
 
 /** A popover listing the upcoming Mondays; the server only accepts a Monday that is not in the past. */
-export default function StartDatePicker({ id, value, disabled, disabledTitle, onChange }: Props) {
+export default function StartDatePicker({ id, value, disabled, disabledTitle, onChange, selectedClassName = 'bg-nutrition-soft font-semibold text-nutrition-ink' }: Props) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const mondays = useMemo(() => {
@@ -63,7 +65,7 @@ export default function StartDatePicker({ id, value, disabled, disabledTitle, on
               }}
               className={cn(
                 'flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-body outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
-                selected ? 'bg-nutrition-soft font-semibold text-nutrition-ink' : 'text-ink hover:bg-muted',
+                selected ? selectedClassName : 'text-ink hover:bg-muted',
               )}
             >
               <span className="min-w-0 flex-1 truncate">{formatCalendarDate(monday, i18n.language)}</span>

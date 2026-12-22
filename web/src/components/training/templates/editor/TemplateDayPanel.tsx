@@ -7,8 +7,9 @@ import TemplateCopyWeeksDialog from '@/components/training/templates/editor/Temp
 import { OpenSessionBody } from '@/components/training/templates/editor/TemplateSessionBody';
 import { CHIP_ACCEPTS, CHIP_DRAG, chipDropId } from '@/components/training/templates/editor/template-editor-drag';
 import type { SessionActionsRegistry } from '@/components/training/templates/editor/template-session-drag';
-import { sessionMinutes } from '@/components/training/templates/editor/templateEditorModel';
-import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
+import { isSessionLocked, usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
+import { sessionMinutes, type WeeksDoc } from '@/components/training/templates/editor/templateEditorModel';
+import type { PlanEditorState } from '@/components/training/templates/editor/usePlanEditorState';
 import TemplateSessionNameField from '@/components/training/templates/editor/TemplateSessionNameField';
 import { useTemplateSessionActions } from '@/components/training/templates/editor/useTemplateSessionActions';
 import { LIBRARY_DRAG, LIBRARY_SENSORS } from '@/components/training/workouts/editor/workout-editor-drag';
@@ -24,19 +25,29 @@ const CARD_STYLE =
 const ACTION_CLASS =
   'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-body font-medium whitespace-nowrap text-ink outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50';
 
-interface Props {
+interface Props<D extends WeeksDoc> {
   session: TrainingSession;
   weekNumber: number;
   dayOfWeek: number;
-  state: TemplateEditorState;
+  state: PlanEditorState<D>;
   readOnly: boolean;
   registry: SessionActionsRegistry;
   onBrowse: (tab: 'workouts' | 'exercises') => void;
 }
 
 /** One session of the day in its own tinted panel: header row with the session's actions, its block cards and its note. */
-export default function TemplateDayPanel({ session, weekNumber, dayOfWeek, state, readOnly, registry, onBrowse }: Props) {
+export default function TemplateDayPanel<D extends WeeksDoc>({
+  session,
+  weekNumber,
+  dayOfWeek,
+  state,
+  readOnly: editorReadOnly,
+  registry,
+  onBrowse,
+}: Props<D>) {
   const { t } = useTranslation();
+  const { locks } = usePlanEditorHost();
+  const readOnly = editorReadOnly || isSessionLocked(locks, session.sessionId, weekNumber, dayOfWeek);
   const sessionId = session.sessionId ?? '';
   const [copyOpen, setCopyOpen] = useState(false);
   const actions = useTemplateSessionActions(state, session);
@@ -140,7 +151,7 @@ export default function TemplateDayPanel({ session, weekNumber, dayOfWeek, state
       <TemplateCopyWeeksDialog
         open={copyOpen}
         currentWeek={weekNumber}
-        weekNumbers={state.doc.weeks.map((week) => week.weekNumber ?? 0)}
+        weekNumbers={state.doc.weeks.map((week) => week.weekNumber ?? 0).filter((number) => !locks.day?.(number, dayOfWeek))}
         dayName={dayName}
         sessionName={session.name ?? ''}
         onCancel={() => setCopyOpen(false)}
