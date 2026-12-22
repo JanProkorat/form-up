@@ -174,7 +174,7 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
         readOnlyNotice={
           <div role="note" data-testid="plan-closed" className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">
             <Lock className="size-4 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 flex-1">{t('clientTrainingEditor.closed.notice', { name: clientFirstName })}</span>
+            <span className="min-w-0 flex-1 basis-64">{t('clientTrainingEditor.closed.notice', { name: clientFirstName })}</span>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <Button
                 type="button"

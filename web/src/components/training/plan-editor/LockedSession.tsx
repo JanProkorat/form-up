@@ -345,7 +345,7 @@ export function LockedSessionPopup({ dateLabel, dayName, onClose, onOpenDay, ...
       <SessionSummary session={props.session} facts={props.facts} />
       <SessionResults session={props.session} facts={props.facts} clientFirstName={props.clientFirstName} />
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
-        {props.facts.execution && <p className="min-w-0 flex-1 text-meta text-muted-foreground">{t('clientTrainingEditor.results.kept')}</p>}
+        {props.facts.execution && <p className="min-w-0 flex-1 basis-40 text-meta text-muted-foreground">{t('clientTrainingEditor.results.kept')}</p>}
         <div className="ml-auto flex items-center gap-2">
           <FinishButton {...props} />
           <Button type="button" variant="outline" size="sm" onClick={onOpenDay}>
