@@ -118,7 +118,6 @@ const byOrder = <T extends { order: number }>(items: T[]): T[] => [...items].sor
 
 /** A session of the full plan. */
 export function fromSessionDto(session: SessionDto): PlannedSession {
-  const total = session.totalExerciseCount ?? 0;
   return {
     id: session.sessionId ?? '',
     name: session.name ?? '',
@@ -127,7 +126,7 @@ export function fromSessionDto(session: SessionDto): PlannedSession {
     dayOfWeek: session.dayOfWeek,
     // Null while unknown and 0 for an empty session: both hide the duration.
     durationMinutes: session.estimatedDurationMinutes ? session.estimatedDurationMinutes : undefined,
-    done: total > 0 && (session.completedExerciseCount ?? 0) >= total,
+    done: isSessionDone(session),
     workouts: (session.workouts ?? []).map((workout: WorkoutDto) => ({
       id: workout.workoutId ?? '',
       order: workout.order ?? 0,
@@ -304,8 +303,8 @@ export function weekSessions(week: WeekDto | undefined): SessionDto[] {
   );
 }
 
-export const isSessionDone = (session: SessionDto): boolean =>
-  (session.totalExerciseCount ?? 0) > 0 && (session.completedExerciseCount ?? 0) >= (session.totalExerciseCount ?? 0);
+/** The server's flag: it also covers a session finished with exercises skipped. */
+export const isSessionDone = (session: SessionDto): boolean => session.isCompleted === true;
 
 /** The week the plan is in now. */
 export const currentWeekOf = (plan: GetFullTrainingPlanResponse | undefined): WeekDto | undefined =>

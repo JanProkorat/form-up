@@ -43,6 +43,13 @@ public class FinishSessionEndpointTests(FitnessApiFactory factory)
         stored.Performance.CompletedAt.Should().Be(Day.AddHours(9));
         stored.CompletedExerciseInstanceIds.Should().Equal(world.Bench.ExerciseId);
         stored.CompletedWorkoutIds.Should().BeNull();
+
+        var clientPlan = await world.Client.Http.GetFromJsonAsync<JsonElement>(
+            $"/client/training/plans/{world.Plan.ExternalId}", TestContext.Current.CancellationToken);
+        var session = clientPlan.GetProperty("weeks")[0].GetProperty("sessions")[0];
+        session.GetProperty("isCompleted").GetBoolean().Should().BeTrue();
+        session.GetProperty("completedExerciseCount").GetInt32().Should().Be(1);
+        session.GetProperty("totalExerciseCount").GetInt32().Should().Be(4);
     }
 
     [Fact]
