@@ -28226,6 +28226,13 @@ null or empty. */
     format?: WorkoutFormat | undefined;
     /** Per-exercise format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** EMOM minutes or Tabata rounds (1-based) the exercise runs in. Only inside an EMOM or
+Tabata workout. */
+    slots?: number[] | undefined;
+    /** Superset group number. Only inside a Standard workout. */
+    supersetGroup?: number | undefined;
+    /** Free-text goal. Only inside a Tabata workout. */
+    goal?: string | undefined;
     /** Planned sets for this exercise. */
     sets?: TemplateExerciseSetRequest[];
 }
@@ -28238,6 +28245,8 @@ export interface TemplateExerciseSetRequest {
     type?: SetType;
     /** Target number of repetitions. */
     reps?: number | undefined;
+    /** Upper bound of a rep range; needs Reps and must be greater than it. */
+    repsMax?: number | undefined;
     /** Target weight in kilograms. */
     weightKg?: number | undefined;
     /** Target duration in seconds. */
