@@ -3004,7 +3004,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid request, or a published week was removed, or the start date is invalid (START_DATE_NOT_MONDAY, START_DATE_IN_PAST) or fixed because the plan has started (START_DATE_LOCKED)", status, _responseText, _headers, result400);
+            return throwException("Invalid request, or the plan is completed or archived (PLAN_NOT_ACTIVE), or a published week was removed, or the start date is invalid (START_DATE_NOT_MONDAY, START_DATE_IN_PAST) or fixed because the plan has started (START_DATE_LOCKED)", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -3302,7 +3302,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("The week is missing or already published, or the start date is unset or the week starts in the past", status, _responseText, _headers, result400);
+            return throwException("The plan is completed or archived (PLAN_NOT_ACTIVE), the week is missing or already published, or the start date is unset or the week starts in the past", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -27196,27 +27196,20 @@ export enum PublicSessionResolution {
     RemoveFromSessions = "RemoveFromSessions",
 }
 
-/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
-    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
-/** the error details object */
 export interface ProblemDetails_Error {
-    /** the name of the error or property of the dto that caused the error */
     name?: string;
-    /** the reason for the error */
     reason?: string;
-    /** the code of the error */
     code?: string | undefined;
-    /** the severity of the error */
     severity?: string | undefined;
 }
 
@@ -29221,7 +29214,8 @@ export interface ClientPlanItem {
     name?: string;
     /** The Monday when Week 1 begins (UTC). Null for plans where StartDate has not been set. */
     periodStart?: string | undefined;
-    /** When the plan was marked completed (UTC). Null for active/draft plans and open-ended plans. */
+    /** When the plan was marked completed (UTC); for a training plan never later than its last planned day.
+Null for active/draft plans and open-ended plans. */
     periodEnd?: string | undefined;
     /** Current plan status as a string: "Draft", "Active", "Completed", "Archived". */
     status?: string;
@@ -35055,6 +35049,8 @@ export interface SessionDto {
     completedExerciseCount?: number;
     /** Total number of exercises in this session. */
     totalExerciseCount?: number;
+    /** Finished as a whole, also when exercises were skipped. */
+    isCompleted?: boolean;
     /** Estimated session duration in minutes.
 Currently null — a reliable heuristic requires product-defined set-duration
 assumptions that haven't been finalised. Will be added as an additive change. */
