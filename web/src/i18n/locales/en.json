@@ -3327,6 +3327,178 @@
       "body": "This plan doesn't exist, or it isn't one of this client's plans."
     }
   },
+  "clientTrainingEditor": {
+    "back": "Back to client",
+    "untitled": "Untitled plan",
+    "publishedWeek": "A published week can’t be moved or removed. The client already sees it.",
+    "emptyWeekHint": "Training days from Plan info, nothing in them",
+    "noOtherWeeks": "This plan has no other weeks yet.",
+    "leaveBody": "You have unsaved changes to this plan. If you leave now, they will be lost.",
+    "publish": {
+      "button": "Publish",
+      "week": "Publish week {{week}}",
+      "menuTitle": "Which week should {{name}} see?",
+      "nextWeek": "Next week",
+      "success": "Week {{week}} is published.",
+      "failed": "Couldn’t publish the week. Please try again.",
+      "blocked": {
+        "noStartDate": "Set the start date first.",
+        "passed": "This week’s Monday has passed.",
+        "noSessions": "Add a session first."
+      }
+    },
+    "unpublishBody": "Unsaved changes are saved first. {{name}} no longer sees this week until you publish it again.",
+    "finishWarning_one": "It is week {{week}} of {{weeks}}. {{name}} has {{count}} published session left this week and won’t see it any more.",
+    "finishWarning_other": "It is week {{week}} of {{weeks}}. {{name}} has {{count}} published sessions left this week and won’t see them any more.",
+    "removeWeek": {
+      "item": "Remove week {{number}}",
+      "title": "Remove week {{number}}?",
+      "body": "{{name}} can’t see week {{number}}. It is removed from the plan and the plan is saved."
+    },
+    "copyWeek": "Copy to another week",
+    "closed": {
+      "status": "Finished",
+      "notice": "This plan is closed and can’t be edited. You can still open each session to see what {{name}} did."
+    },
+    "outsidePlan": {
+      "title": "{{name}} is outside your plan.",
+      "body": "Editing and publishing unlock on a higher plan.",
+      "action": "See higher plans"
+    },
+    "refused": {
+      "toast": "The plan wasn’t saved. A session was done or locked while you were editing. Your edits are still here. Fix the outlined session and save again.",
+      "why": "Why {{name}} can’t be saved",
+      "sessionTitle": "This session can no longer be saved.",
+      "dayTitle": "This day can no longer be changed.",
+      "restore": "Restore what {{name}} did",
+      "remove": "Remove it",
+      "weekGone": "Its week is no longer in the plan.",
+      "live": {
+        "session": {
+          "Started": "{{name}} started this session while you were editing. Your changes to it can’t be saved.",
+          "Finished": "{{name}} did this session while you were editing. Your changes to it can’t be saved.",
+          "DayPassed": "This day passed while you were editing. Your changes to it can’t be saved."
+        },
+        "day": {
+          "Started": "{{name}} started a session here while you were editing. Your changes to this day can’t be saved.",
+          "Finished": "{{name}} did a session here while you were editing. Your changes to this day can’t be saved.",
+          "DayPassed": "This day passed while you were editing. Your changes to it can’t be saved."
+        }
+      },
+      "session": {
+        "Started": "{{name}} started this session before you saved your changes.",
+        "Finished": "{{name}} did this session before you saved your changes.",
+        "DayPassed": "This day passed before you saved your changes."
+      },
+      "day": {
+        "Started": "{{name}} started a session here before you saved your changes.",
+        "Finished": "{{name}} did a session here before you saved your changes.",
+        "DayPassed": "This day passed before you saved your changes."
+      }
+    },
+    "errors": {
+      "saveFailed": "Couldn't save the plan. Try again.",
+      "addFailed": "Couldn't add it to the plan.",
+      "nameRequired": "Enter a name for the plan.",
+      "weeks": "A plan needs between 1 and {{max}} weeks.",
+      "weeksCap": "A plan can have at most 52 weeks.",
+      "planGone": "This plan can no longer be opened. Your edits are still here.",
+      "reloadFailed": "Couldn't load the latest version. Your edits are still here."
+    },
+    "today": "Today",
+    "legend": {
+      "published": "{{count}} published",
+      "draft": "{{count}} draft"
+    },
+    "status": {
+      "done": "Done",
+      "partly": "Partly done",
+      "partlyCount": "{{done}}/{{total}} done",
+      "missed": "Missed",
+      "locked": "Locked"
+    },
+    "week": {
+      "published": "Published week",
+      "draft": "Draft week",
+      "current": "This week"
+    },
+    "locks": {
+      "blocked": "Started, finished and past sessions and past days can’t be changed.",
+      "undoBlocked": "This step can’t be taken back: it would move a week that is already locked.",
+      "nothingToClear": "Nothing here can be removed.",
+      "weeksSkipped": "Left as they were, because they are past or hold a locked session: {{weeks}}.",
+      "allWeeksSkipped": "Nothing changed. These weeks are past or hold a locked session: {{weeks}}.",
+      "pastWeek": "That week is in the past.",
+      "pastDay": "{{date}} is in the past, so its sessions are read-only. Sessions lock once {{name}} starts them or their day has passed.",
+      "reason": {
+        "Started": "Locked · {{name}} has started it",
+        "Finished": "Locked · it is finished",
+        "DayPassed": "Locked · this day is in the past",
+        "Closed": "Locked · the plan is closed"
+      }
+    },
+    "results": {
+      "exercisesDone_one": "{{done}} of {{count}} exercise done",
+      "exercisesDone_other": "{{done}} of {{count}} exercises done",
+      "minutesDone": "{{done}} of {{planned}} min",
+      "mood": "Mood",
+      "moodValue": "Mood {{value}} out of 5",
+      "planned": "Planned",
+      "did": "{{name}} did",
+      "notDone": "Not done",
+      "asPlanned": "as planned",
+      "differs": "differs from plan",
+      "rounds_one": "{{count}} round",
+      "rounds_other": "{{count}} rounds",
+      "extraReps_one": "{{count}} rep",
+      "extraReps_other": "{{count}} reps",
+      "failedRounds_one": "{{count}} failed round",
+      "failedRounds_other": "{{count}} failed rounds",
+      "score": "Score: {{score}}",
+      "clientNote": "{{name}}: “{{note}}”",
+      "coachNote": "Your note: {{note}}",
+      "kept": "Saved as it was done. Later plan changes don’t change it.",
+      "finish": "Mark as finished",
+      "finishFailed": "Couldn't mark the session as finished.",
+      "training": "{{name}} is training right now."
+    },
+    "info": {
+      "experience": "Experience",
+      "injuries": "Injuries",
+      "frequency": "Can train",
+      "finished": "Finished on {{date}}.",
+      "finishedAll_one": "Finished on {{date}}, after its only week.",
+      "finishedAll_other": "Finished on {{date}}, after all {{count}} weeks.",
+      "finishedEarly": "Finished on {{date}}, after week {{week}} of {{weeks}}.",
+      "datesHint_one": "Plans start on a Monday. {{count}} week — add or remove weeks in the program.",
+      "datesHint_other": "Plans start on a Monday. {{count}} weeks — add or remove weeks in the program.",
+      "trainingDays": "Training days",
+      "restHint": "The other days are rest days."
+    },
+    "blank": {
+      "title": "Which days does {{name}} train?",
+      "rest": "The other days become rest days.",
+      "wants_one": "{{name}} wants to train {{count}} day a week.",
+      "wants_other": "{{name}} wants to train {{count}} days a week.",
+      "later": "You can change it later in Plan info.",
+      "template": "Or start from a template",
+      "done_one": "Done ({{count}} day)",
+      "done_other": "Done ({{count}} days)"
+    },
+    "templates": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "daysMatch": "✓ days",
+      "daysOf": "{{days}} of {{wanted}} days",
+      "criteriaDays_one": "{{count}} day a week",
+      "criteriaDays_other": "{{count}} days a week",
+      "emptyTemplate": "This template has no sessions.",
+      "replaceBody": "This plan already has sessions. The template will replace them.",
+      "draftsGet": "<b>{{weeks}}</b> (drafts) get the template’s sessions.",
+      "keepFirst_one": "Keep {{weeks}} — use only the template’s first {{count}} week",
+      "keepFirst_other": "Keep {{weeks}} — use only the template’s first {{count}} weeks"
+    }
+  },
   "planTemplates": {
     "title": "Meal plan templates",
     "subtitle": "Reusable nutrition plans — build once, assign to any client",
@@ -3726,6 +3898,7 @@
         "addFailed": "Couldn't add it to the template.",
         "nameRequired": "Enter a name for the template.",
         "weeks": "A template needs between 1 and {{max}} weeks.",
+        "repRange": "\"{{name}}\" in week {{week}}: a rep range needs whole numbers, with the upper one above the lower one.",
         "weekNumbers": "Two weeks have the same number.",
         "days": "Week {{week}} has a duplicate day.",
         "weekSessions": "Week {{week}} has more than {{max}} sessions.",
@@ -4155,6 +4328,7 @@
     }
   },
   "apiErrors": {
+    "TRAINING_SESSIONS_LOCKED": "Some sessions are already started, finished or past, so they can’t be changed. Your edits are still here.",
     "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "This template was changed elsewhere. Your edits are still here — load the latest version to continue.",
     "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "You can only change your own templates.",
     "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "This template no longer exists.",
@@ -4295,7 +4469,9 @@
     "WEEK_START_IN_PAST": "This week's start date is in the past and cannot be published.",
     "WEEK_HAS_MEAL_LOGS": "The client has already logged meals in this week, so it can't be unpublished.",
     "WEEK_ALREADY_STARTED": "This week has already started, so it can't be unpublished.",
-    "PLAN_OVERLAP": "The selected date range overlaps an existing plan for this client.",
+    "WEEK_HAS_STARTED_SESSIONS": "A session in this week is already started, so the week stays published.",
+    "PLAN_NOT_ACTIVE": "This plan isn’t active any more.",
+    "PLAN_OVERLAP": "The plan’s weeks overlap another plan this client already has.",
     "PLAN_ALREADY_STARTED": "This plan can't be deleted because a published week has already started.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "This client has no nutrition targets or onboarding answers to edit yet.",
     "INVITE_EMAIL_MISMATCH": "This email does not match the invitation.",
@@ -4323,9 +4499,9 @@
     "SESSION_ALREADY_COMPLETED": "This session has already been completed.",
     "CONVERSATION_LOCKED": "You can reply once the client accepts your invitation.",
     "SECTION_ALREADY_COMPLETED": "This section has already been completed by the client and cannot be edited.",
-    "COMPLETED_AT_IN_FUTURE": "Completion date cannot be in the future.",
-    "COMPLETED_AT_BEFORE_PLAN_START": "Completion date cannot be before the plan's start date.",
     "session_locked": "Session is currently locked — save failed.",
+    "SESSION_NOT_STARTED": "This session hasn’t been started, so it can’t be marked as finished.",
+    "TRAINING_COMPLETION_VERSION_CONFLICT": "The session changed in the meantime. Check it and try again.",
     "social_email_conflict": "This email is registered with a password. Please sign in with your email and password.",
     "APPLE_NO_EMAIL_NO_LINK": "Apple sign-in failed: no email was provided. Open Settings > Apple ID and allow email sharing with this app.",
     "PLAN_VERSION_CONFLICT": "The plan was modified by another request in the meantime. Loading the current version.",
@@ -6281,6 +6457,190 @@
         "pick": "Select photo from {{date}}"
       }
     },
+    "training": {
+      "current": {
+        "label": "Current training plan",
+        "openEditor": "Open editor",
+        "notScheduled": "Not scheduled",
+        "weekOf": "Week {{week}} of {{total}}",
+        "starts": "Starts {{date}}",
+        "started": "started {{date}}",
+        "minutes": "~{{minutes}} min",
+        "madeFromTemplate": "made from a template",
+        "detailError": "Couldn't load the weeks of this plan.",
+        "stripLabel": "Weeks of the plan ({{total}})",
+        "segment": {
+          "done": "Week {{week}}: done",
+          "current": "Week {{week}}: this week",
+          "upcoming": "Week {{week}}: published, upcoming",
+          "draft": "Week {{week}}: draft"
+        },
+        "legend": {
+          "done": "Done",
+          "current": "This week",
+          "upcoming": "Published, upcoming",
+          "draft": "Draft — client can't see it yet"
+        },
+        "needsPublishing": "Week {{week}} needs publishing by Sunday",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days"
+      },
+      "timeline": {
+        "heading": "Plan timeline",
+        "hint": "Click a plan to open it",
+        "earlier": "Earlier months",
+        "later": "Later months",
+        "todayAction": "Today",
+        "empty": "No dated plans to show yet.",
+        "today": "Today",
+        "noPlan": "No plan",
+        "starts": "starts {{date}}",
+        "range_one": "{{range}} · {{count}} wk",
+        "range_other": "{{range}} · {{count}} wks",
+        "activeRange": "{{range}} · week {{week}} of {{total}}"
+      },
+      "thisWeek": {
+        "heading": "This week",
+        "week": "Week {{week}}",
+        "weekDone": "Week {{week}} · {{days}} done",
+        "doneSoFar": "done so far · {{percent}} %",
+        "nothingDue": "No sessions to count yet.",
+        "daysLabel": "Sessions by day",
+        "rest": "rest",
+        "today": "today",
+        "dayTile": "{{day}}: {{state}}",
+        "state": {
+          "done": "done",
+          "partly": "partly done",
+          "missed": "missed",
+          "today": "today",
+          "future": "coming up",
+          "rest": "rest day"
+        },
+        "byFormat": "By format",
+        "notActive": "This plan isn't active yet.",
+        "notStarted": "The plan starts on {{date}}.",
+        "notScheduled": "The plan has no start date yet.",
+        "ended": "This plan has ended.",
+        "unpublished": "Week {{week}} isn't published yet.",
+        "empty": "Nothing is planned this week.",
+        "ofSessions_one": "of {{count}} session",
+        "ofSessions_other": "of {{count}} sessions"
+      },
+      "progress": {
+        "heading": "Is it working?",
+        "subtitle": "Last 5 weeks",
+        "delta": "{{value}} kg",
+        "notEnough": "Not enough data yet",
+        "exercise": "{{name}}",
+        "exerciseScheme": "{{name}}, {{sets}} × {{reps}}",
+        "planned": "Planned kg",
+        "logged": "Logged kg",
+        "week": "W{{week}}",
+        "weekValues": "Week {{week}}: planned {{planned}}, logged {{logged}}",
+        "kg": "{{value}} kg",
+        "none": "nothing",
+        "empty": "No weights logged yet."
+      },
+      "past": {
+        "heading": "Past plans",
+        "none": "none yet",
+        "percent": "{{value}} %",
+        "sessionsDone": "sessions done",
+        "rowMenu": "Actions for {{name}}",
+        "open": "Open",
+        "duplicate": "Duplicate for {{name}}",
+        "saveAsTemplate": "Save as template",
+        "emptyHint": "Finished plans land here, with how well {{name}} followed them.",
+        "showAll": "Show all ({{total}})",
+        "count_one": "{{count}} plan",
+        "count_other": "{{count}} plans",
+        "weeks_one": "{{count}} week",
+        "weeks_other": "{{count}} weeks"
+      },
+      "profile": {
+        "heading": "{{name}}'s training profile",
+        "currentFrequency": "Trains now: {{value}}",
+        "none": "None",
+        "empty": "No onboarding answers yet",
+        "source": "From onboarding",
+        "sourceUpdated": "From onboarding · updated {{date}}",
+        "availability": "Availability"
+      },
+      "notes": {
+        "heading": "Notes from {{name}}",
+        "subtitle": "After the last sessions",
+        "empty": "No notes yet. What {{name}} writes after a session lands here.",
+        "done": "Done",
+        "partly": "{{done}}/{{total}} done",
+        "partlyUnknown": "Partly done",
+        "mood": "Mood",
+        "moodValue": "Mood {{value}} of 5",
+        "quote": "“{{note}}”"
+      },
+      "empty": {
+        "label": "Training",
+        "heading": "{{name}} has no training plan yet",
+        "body": "Start from a template that fits {{name}}’s goal, copy a plan from another client, or build one from scratch. Nothing is visible to {{name}} until you publish a week.",
+        "matchedTo": "Matched to {{name}}",
+        "matchGoal": "goal {{goal}}",
+        "templatesLabel": "Matching templates",
+        "templatesError": "Couldn't load your templates.",
+        "noTemplates": "You have no training templates yet. Create one under Training templates, then come back.",
+        "recommended": "Recommended",
+        "scrollPrevious": "Previous templates",
+        "scrollNext": "Next templates",
+        "minutes": "~{{minutes}} min",
+        "nearDays": "{{days}} of {{wanted}} days",
+        "use": "Use “{{name}}”",
+        "copyFromClient": "Copy from another client",
+        "startBlank": "Start blank",
+        "browseAll": "Browse all templates",
+        "useSuccess": "Draft plan created. It starts next Monday.",
+        "useError": "Couldn't create the plan from this template.",
+        "blankPlanName": "New training plan",
+        "blankError": "Couldn't create the plan. Please try again.",
+        "weeks_one": "{{count}} week",
+        "weeks_other": "{{count}} weeks",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days"
+      },
+      "copy": {
+        "success": "Plan copied as a new draft.",
+        "error": "Couldn’t copy the plan. Please try again."
+      },
+      "copyDialog": {
+        "title": "Copy a plan from another client",
+        "description": "Pick a client, then one of their training plans. It is copied here as a new draft.",
+        "plansDescription": "Training plans of {{name}}. The copy lands here as a new draft. What {{firstName}} did and the dates are not copied.",
+        "search": "Search your clients",
+        "noClients": "No other clients found.",
+        "clientsError": "Couldn’t load your clients.",
+        "changeClient": "Pick another client",
+        "noPlans": "This client has no training plans to copy.",
+        "plansError": "Couldn’t load this client’s plans.",
+        "copy": "Copy",
+        "weeks_one": "{{count}} week",
+        "weeks_other": "{{count}} weeks",
+        "noDates": "no dates",
+        "status": {
+          "Draft": "Draft",
+          "Active": "Active",
+          "Completed": "Completed",
+          "Archived": "Archived"
+        }
+      },
+      "saveTemplate": {
+        "title": "Save as template",
+        "description": "The template goes to your training templates and stays private to you.",
+        "name": "Template name",
+        "nameInvalid": "Enter a name of up to {{max}} characters.",
+        "submit": "Save template",
+        "success": "Template saved to your library.",
+        "error": "Couldn’t save the template. Please try again.",
+        "planGone": "This plan no longer exists."
+      }
+    },
     "nutrition": {
       "current": {
         "label": "Current meal plan",
@@ -6763,6 +7123,7 @@
       },
       "tabs": {
         "overview": "Overview",
+        "training": "Training",
         "nutrition": "Nutrition",
         "storage": "Photos",
         "payment": "Payment",

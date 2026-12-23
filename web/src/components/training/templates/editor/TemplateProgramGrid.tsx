@@ -4,7 +4,8 @@ import { Plus } from 'lucide-react';
 import type { MuscleGroup, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import { WeekdayNoteButton } from '@/components/training/templates/editor/TemplateNotes';
-import TemplateWeekRow, { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/TemplateWeekRow';
+import TemplateWeekRow from '@/components/training/templates/editor/TemplateWeekRow';
+import { useWeekGridColumns } from '@/components/training/templates/editor/useWeekGridColumns';
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDraggable } from '@dnd-kit/react';
@@ -34,6 +35,8 @@ interface Props {
   onAddWeek: () => void;
   onCopyLastWeek: () => void;
   onCopyWeekWithProgression: () => void;
+  /** Why the week guard refuses copying the last week, if it does. */
+  copyLastBlocked?: () => string | undefined;
   /** The "..." menu of one week. */
   renderWeekMenu?: (week: TrainingTemplateWeek) => ReactNode;
   /** The body of the popover of a session tile; it opens beside the tile that is `selectedSessionId`. */
@@ -129,6 +132,7 @@ export default function TemplateProgramGrid({
   onAddWeek,
   onCopyLastWeek,
   onCopyWeekWithProgression,
+  copyLastBlocked,
   renderWeekMenu,
   renderSessionPopover,
   onCloseSession,
@@ -136,6 +140,7 @@ export default function TemplateProgramGrid({
   notes,
 }: Props) {
   const { t } = useTranslation();
+  const gridColumns = useWeekGridColumns();
   // The line stays on the page once shown, so it fades out where it was and glides to the next gap.
   const [lastLine, setLastLine] = useState(moveLine);
   if (moveLine && moveLine !== lastLine) {
@@ -159,7 +164,7 @@ export default function TemplateProgramGrid({
           style={line.axis === 'day' ? { left: line.offset } : { top: line.offset }}
         />
       )}
-      <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>
+      <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', gridColumns)}>
         <span />
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => (
           <DayColumnHeader
@@ -205,6 +210,7 @@ export default function TemplateProgramGrid({
           onCopyLast={onCopyLastWeek}
           onCopyWithProgression={onCopyWeekWithProgression}
           onEmpty={onAddWeek}
+          copyBlocked={copyLastBlocked}
         >
           <button
             type="button"

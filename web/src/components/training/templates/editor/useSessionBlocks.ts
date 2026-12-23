@@ -20,13 +20,16 @@ import {
   sessionFromBlocks,
   type ExerciseIds,
 } from '@/components/training/templates/editor/templateSessionAdapter';
-import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
+import type { PlanEditorState } from '@/components/training/templates/editor/usePlanEditorState';
 import {
   addExercise as addExerciseToWorkout,
   moveExercise,
   type ExerciseRef,
 } from '@/components/training/workouts/editor/workoutEditorModel';
 import { useLibraryWorkoutDetailLoader } from '@/hooks/useTrainingTemplatesQueries';
+import { refusedKey, usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
+import type { PlanFields } from '@/components/training/sessions/editor/sessionEditorModel';
+import type { WeeksDoc } from '@/components/training/templates/editor/templateEditorModel';
 import { showApiError } from '@/lib/api-errors';
 import { useToastStore } from '@/stores/toast';
 
@@ -48,7 +51,8 @@ export function useRegisterActions(registry: SessionActionsRegistry, sessionId: 
 
 function useRefuse() {
   const { t } = useTranslation();
-  return (reason: CapReason) => useToastStore.getState().addToast(t(`trainingTemplates.editor.refused.${reason}`), 'error');
+  const { texts } = usePlanEditorHost();
+  return (reason: CapReason) => useToastStore.getState().addToast(t(refusedKey(reason, texts)), 'error');
 }
 
 interface Local {
@@ -59,14 +63,14 @@ interface Local {
   source: TrainingSession;
 }
 
-function deriveLocal(session: TrainingSession): Local {
+function deriveLocal(session: TrainingSession, planFields: PlanFields): Local {
   const ids: ExerciseIds = new Map();
-  return { draft: draftFromSession(session, ids), ids, source: session };
+  return { draft: draftFromSession(session, ids, planFields), ids, source: session };
 }
 
-interface BlocksOptions {
+interface BlocksOptions<D extends WeeksDoc> {
   session: TrainingSession;
-  edit: TemplateEditorState['edit'];
+  edit: PlanEditorState<D>['edit'];
   readOnly: boolean;
   registry: SessionActionsRegistry;
   /** The block a library exercise joins instead of becoming a block of its own (the popup's block in edit mode). */
@@ -78,10 +82,11 @@ interface BlocksOptions {
  * is written back to the document; it is re-derived only when the document's session is not the one last written
  * (undo, redo, another operation). Also registers the session's library actions with the editor shell.
  */
-export function useSessionBlocks({ session, edit, readOnly, registry, exerciseTarget }: BlocksOptions) {
+export function useSessionBlocks<D extends WeeksDoc>({ session, edit, readOnly, registry, exerciseTarget }: BlocksOptions<D>) {
+  const { planFields, texts } = usePlanEditorHost();
   const refuse = useRefuse();
   const loadWorkout = useLibraryWorkoutDetailLoader();
-  const [local, setLocal] = useState<Local>(() => deriveLocal(session));
+  const [local, setLocal] = useState<Local>(() => deriveLocal(session, planFields));
   const localRef = useRef(local);
   useEffect(() => {
     localRef.current = local;
@@ -89,15 +94,18 @@ export function useSessionBlocks({ session, edit, readOnly, registry, exerciseTa
 
   if (session !== local.source) {
     // Not written by this view: rebuild the draft from the document.
-    setLocal(deriveLocal(session));
+    setLocal(deriveLocal(session, planFields));
   }
 
   function write(nextSession: TrainingSession, nextDraft: SessionDraft, coalesceKey?: string) {
     const next: Local = { ...localRef.current, draft: nextDraft, source: nextSession };
+    const sessionId = nextSession.sessionId ?? '';
+    // A refused write leaves the draft showing what the document still holds.
+    if (!edit((doc) => replaceSession(doc, sessionId, nextSession), coalesceKey)) {
+      return;
+    }
     localRef.current = next;
     setLocal(next);
-    const sessionId = nextSession.sessionId ?? '';
-    edit((doc) => replaceSession(doc, sessionId, nextSession), coalesceKey);
   }
 
   function editDraft(update: (draft: SessionDraft) => SessionDraft, coalesceKey?: string) {
@@ -106,13 +114,13 @@ export function useSessionBlocks({ session, edit, readOnly, registry, exerciseTa
     if (nextDraft === current.draft) {
       return;
     }
-    write(sessionFromBlocks(current.source, nextDraft.blocks, current.ids), nextDraft, coalesceKey === undefined ? undefined : `blocks:${coalesceKey}`);
+    write(sessionFromBlocks(current.source, nextDraft.blocks, current.ids, planFields), nextDraft, coalesceKey === undefined ? undefined : `blocks:${coalesceKey}`);
   }
 
   async function addWorkout(workoutId: string, at?: number) {
     try {
       const workout = await loadWorkout(workoutId);
-      const block = newBlockFromWorkout(workout, localRef.current.ids);
+      const block = newBlockFromWorkout(workout, localRef.current.ids, planFields);
       const { draft } = localRef.current;
       if (draft.blocks.filter((candidate) => candidate.kind === 'workout').length >= MAX_WORKOUTS_PER_SESSION) {
         refuse('sessionWorkouts');
@@ -124,7 +132,7 @@ export function useSessionBlocks({ session, edit, readOnly, registry, exerciseTa
       }
       editDraft((current) => addBlock(current, block, at));
     } catch (error) {
-      showApiError(error, 'trainingTemplates.editor.errors.addFailed');
+      showApiError(error, texts.addFailed);
     }
   }
 
@@ -137,7 +145,7 @@ export function useSessionBlocks({ session, edit, readOnly, registry, exerciseTa
         return;
       }
       // Joins the edited block at its end, whatever block or row the drop landed on.
-      editDraft((current) => editBlockRows(current, target.key, (view) => addExerciseToWorkout(view, ref)));
+      editDraft((current) => editBlockRows(current, target.key, (view) => addExerciseToWorkout(view, ref), planFields));
       return;
     }
     const block = newBlockFromExercise(ref, localRef.current.ids);
@@ -157,7 +165,7 @@ export function useSessionBlocks({ session, edit, readOnly, registry, exerciseTa
         editDraft((current) => moveBlock(current, plan.from, plan.to));
         return;
       case 'moveRow':
-        editDraft((current) => editBlockRows(current, plan.blockKey, (view) => moveExercise(view, plan.from, plan.to)));
+        editDraft((current) => editBlockRows(current, plan.blockKey, (view) => moveExercise(view, plan.from, plan.to), planFields));
         return;
       case 'replaceWithLibrarySession':
       case 'none':

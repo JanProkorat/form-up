@@ -103,6 +103,8 @@ interface Props {
   group?: string;
   /** The row lives in a session block: no supersets, minute / round slots, Tabata goal or rep ranges. */
   sessionRules?: boolean;
+  /** With `sessionRules`, still offers the rep-max input: a client's plan accepts rep ranges. */
+  repRanges?: boolean;
 }
 
 interface SortableState {
@@ -117,7 +119,7 @@ interface BodyProps extends Props {
   sortable: SortableState | null;
 }
 
-function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, copies, sessionRules = false, sortable }: BodyProps) {
+function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, copies, sessionRules = false, repRanges = false, sortable }: BodyProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(true);
   const ref = sortable?.ref;
@@ -318,7 +320,7 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
       )}
       {format === WorkoutFormat.Standard && !circuit && expanded && (
         <div className="pl-7">
-          <SetTable exercise={exercise} readOnly={readOnly} invalid={invalid} edit={edit} hideRepsMax={sessionRules} />
+          <SetTable exercise={exercise} readOnly={readOnly} invalid={invalid} edit={edit} hideRepsMax={sessionRules && !repRanges} />
         </div>
       )}
     </li>

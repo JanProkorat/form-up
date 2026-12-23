@@ -24,7 +24,7 @@ internal static class GetTrainingPlanCompletionBuilders
     /// <b>Deliberately NOT routed through <see cref="SessionExecutionExtensions.ResolveCompletedInstanceIds"/>
     /// (#938 scope boundary).</b> Per this file's class-level remarks and
     /// <c>GetTrainingPlanStandaloneCompletionTests</c>, <c>CompletedExerciseInstanceIds</c> here
-    /// also feeds the web trainer-portal's edit-lock derivation fallback (which side of a
+    /// also feeds the web trainer-portal's field-locking fallback (which side of a
     /// dual-placement catalog exercise to lock) — a business gate, not just a display tick, so it
     /// stays on the pre-#938 "carry raw ids verbatim, then fan Performance out to EVERY sibling
     /// sharing the catalog id" over-report rule. Over-locking is the intentionally-preserved
@@ -279,7 +279,7 @@ internal static class GetTrainingPlanCompletionBuilders
             else
             {
                 // No Performance entry for this session — emit a synthetic entry so the trainer
-                // portal renders the session as finished and hides the unlock affordance.
+                // portal renders the session as finished.
                 response.SessionExecutions.Add(new SessionExecutionDto
                 {
                     SessionId = sessionId,
@@ -292,8 +292,7 @@ internal static class GetTrainingPlanCompletionBuilders
 
     /// <summary>
     /// Projects per-workout finished state into <c>FinishedWorkouts</c> so the web trainer portal
-    /// can render a "Finished" label per workout and gate the edit-lock unlock affordance at
-    /// workout granularity (issue #465). <see cref="SessionExecutionExtensions.IsWorkoutComplete"/>
+    /// can render a "Finished" label per workout. <see cref="SessionExecutionExtensions.IsWorkoutComplete"/>
     /// already folds in both signals (finished Performance, checkbox completion flags) since #841
     /// merged them onto one document — deliberately unchanged by #938. Mutates
     /// <paramref name="response"/> in place.

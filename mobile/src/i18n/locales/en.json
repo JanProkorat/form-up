@@ -1747,7 +1747,7 @@
       "title": "Couldn't continue",
       "notFound": "This session isn't in your plan any more.",
       "forbidden": "You can't start this session. The plan may have ended.",
-      "locked": "Your trainer is editing this session. Try again in a moment.",
+      "locked": "This session can't be started right now. Try again in a moment.",
       "alreadyCompleted": "This workout is already finished.",
       "other": "Something went wrong. Check your connection and try again."
     },
@@ -1792,7 +1792,6 @@
     },
     "session": {
       "exercises": "Exercises",
-      "locked": "Your trainer is editing this session. You can start once they're done.",
       "readOnly": "This plan has ended, so you can look but not start.",
       "start": "Start workout"
     },

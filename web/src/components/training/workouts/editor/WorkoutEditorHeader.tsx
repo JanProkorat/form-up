@@ -99,10 +99,12 @@ export default function WorkoutEditorHeader({
 
 interface LeaveProps {
   blocker: Blocker;
+  /** Replaces the text that names a workout. */
+  body?: string;
 }
 
 /** Asks whether to leave the editor with unsaved edits; shown while the router holds the navigation. */
-export function WorkoutLeaveDialog({ blocker }: LeaveProps) {
+export function WorkoutLeaveDialog({ blocker, body }: LeaveProps) {
   const { t } = useTranslation();
   return (
     <Dialog
@@ -116,7 +118,7 @@ export function WorkoutLeaveDialog({ blocker }: LeaveProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('workoutsPage.editor.leave.title')}</DialogTitle>
-          <DialogDescription>{t('workoutsPage.editor.leave.body')}</DialogDescription>
+          <DialogDescription>{body ?? t('workoutsPage.editor.leave.body')}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => blocker.state === 'blocked' && blocker.reset()}>

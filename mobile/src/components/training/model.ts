@@ -49,8 +49,6 @@ export type PlannedWorkout = {
   exercises: PlannedExercise[];
 };
 
-export type LockState = 'Stable' | 'Editing' | 'Live';
-
 /** One session in the shape both the today call and the full plan are reduced to. */
 export type PlannedSession = {
   id: string;
@@ -61,7 +59,6 @@ export type PlannedSession = {
   dayOfWeek?: number;
   /** The server's estimate; absent while the backend has none. */
   durationMinutes?: number;
-  lock: LockState;
   done: boolean;
   workouts: PlannedWorkout[];
   standalone: PlannedExercise[];
@@ -82,9 +79,6 @@ export function parseFormat(value: string | undefined): WorkoutFormat {
 
 const measureOf = (movementType: string | undefined): Measure =>
   movementType === 'Time' ? 'seconds' : movementType === 'Distance' ? 'meters' : 'reps';
-
-const toLock = (value: string | undefined): LockState =>
-  value === 'Editing' || value === 'Live' ? value : 'Stable';
 
 const toSets = (sets: (SetDto | ExerciseSet)[] | undefined): PlannedSet[] =>
   (sets ?? []).map((set, index) => ({
@@ -124,7 +118,6 @@ const byOrder = <T extends { order: number }>(items: T[]): T[] => [...items].sor
 
 /** A session of the full plan. */
 export function fromSessionDto(session: SessionDto): PlannedSession {
-  const total = session.totalExerciseCount ?? 0;
   return {
     id: session.sessionId ?? '',
     name: session.name ?? '',
@@ -133,8 +126,7 @@ export function fromSessionDto(session: SessionDto): PlannedSession {
     dayOfWeek: session.dayOfWeek,
     // Null while unknown and 0 for an empty session: both hide the duration.
     durationMinutes: session.estimatedDurationMinutes ? session.estimatedDurationMinutes : undefined,
-    lock: toLock(session.lockState),
-    done: total > 0 && (session.completedExerciseCount ?? 0) >= total,
+    done: isSessionDone(session),
     workouts: (session.workouts ?? []).map((workout: WorkoutDto) => ({
       id: workout.workoutId ?? '',
       order: workout.order ?? 0,
@@ -148,14 +140,13 @@ export function fromSessionDto(session: SessionDto): PlannedSession {
   };
 }
 
-/** A session of today's call; `lock` and `done` come from the per-session maps of that call. */
-export function fromTrainingSession(session: TrainingSession, lock: string | undefined, done: boolean): PlannedSession {
+/** A session of today's call, which carries no done state of its own; the caller passes it. */
+export function fromTrainingSession(session: TrainingSession, done: boolean): PlannedSession {
   return {
     id: session.sessionId ?? '',
     name: session.name ?? '',
     notes: session.notes,
     order: session.order ?? 0,
-    lock: toLock(lock),
     done,
     workouts: (session.workouts ?? []).map((workout: TrainingWorkout) => ({
       id: workout.workoutId ?? '',
@@ -312,8 +303,8 @@ export function weekSessions(week: WeekDto | undefined): SessionDto[] {
   );
 }
 
-export const isSessionDone = (session: SessionDto): boolean =>
-  (session.totalExerciseCount ?? 0) > 0 && (session.completedExerciseCount ?? 0) >= (session.totalExerciseCount ?? 0);
+/** The server's flag: it also covers a session finished with exercises skipped. */
+export const isSessionDone = (session: SessionDto): boolean => session.isCompleted === true;
 
 /** The week the plan is in now. */
 export const currentWeekOf = (plan: GetFullTrainingPlanResponse | undefined): WeekDto | undefined =>

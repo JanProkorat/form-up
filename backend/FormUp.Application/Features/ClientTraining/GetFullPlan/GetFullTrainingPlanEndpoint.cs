@@ -20,7 +20,7 @@ namespace FormUp.Application.Features.ClientTraining.GetFullPlan;
 /// and per-set completion state (derived from <see cref="SessionExecution"/> documents: the
 /// Performance side is written by the live-workout assistant, the completion flags by the
 /// lightweight mark-complete toggles on the Today card).
-/// Also enriches each session DTO with its current lock state (Stable/Editing/Live)
+/// Also enriches each session DTO with its current lock state (Stable/Live)
 /// and holder (Coach/Client/null) via a single batch <c>GetStateAsync</c> call.
 /// </summary>
 /// <remarks>
@@ -150,6 +150,10 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
             .ToListAsync(ct);
 
         var executionsWithPerformance = executions.Where(e => e.Performance is not null).ToList();
+
+        var executionsBySession = executions
+            .Where(e => e.SessionId.HasValue)
+            .ToLookup(e => e.SessionId!.Value);
 
         // Every placement of every exercise across the plan's sessions, paired with the WorkoutId
         // of its containing TrainingWorkout (null for a standalone placement). The live-log write
@@ -509,6 +513,12 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                 var completedExerciseCount = exerciseDtos.Count(e => e.IsCompleted);
                 var sessionHasModifications = exerciseDtos.Any(e => e.HasModifications);
 
+                // IsSessionComplete ignores logged sets, so fully logged content counts as finished too.
+                var sessionIsCompleted = executionsBySession[session.SessionId].Any(e => e.IsSessionComplete(session))
+                    || ((workoutDtos.Count > 0 || standaloneExerciseDtos.Count > 0)
+                        && workoutDtos.All(w => w.IsCompleted)
+                        && standaloneExerciseDtos.All(e => e.IsCompleted));
+
                 // Resolve lock state for this session (Stable if no active lock doc).
                 var sessionLockState = "Stable";
                 string? sessionLockHolder = null;
@@ -527,6 +537,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                     Notes = session.Notes,
                     CompletedExerciseCount = completedExerciseCount,
                     TotalExerciseCount = exerciseDtos.Count,
+                    IsCompleted = sessionIsCompleted,
                     EstimatedDurationMinutes = SessionDurationEstimator.EstimateMinutes(session),
                     Workouts = workoutDtos,
                     AllExercises = exerciseDtos,

@@ -135,4 +135,19 @@ public class TrainingPlan
     [BsonElement("sourceTemplateId")]
     [BsonIgnoreIfNull]
     public Guid? SourceTemplateId { get; set; }
+
+    /// <summary>
+    /// Difficulty level of the plan. Null when the coach never set it.
+    /// </summary>
+    [BsonElement("difficulty")]
+    [BsonIgnoreIfNull]
+    [BsonRepresentation(BsonType.String)]
+    public ExerciseDifficulty? Difficulty { get; set; }
+
+    /// <summary>
+    /// Weekdays (1 = Monday … 7 = Sunday) the coach intends the client to train on; distinct and
+    /// sorted. Empty when the coach never set them.
+    /// </summary>
+    [BsonElement("trainingDays")]
+    public List<int> TrainingDays { get; set; } = [];
 }

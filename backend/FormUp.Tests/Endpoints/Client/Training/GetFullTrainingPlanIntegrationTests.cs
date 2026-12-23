@@ -1424,7 +1424,7 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
             PlanId = planId,
             Date = SessionExecution.ToCompletionDateUtc(DateTime.UtcNow),
             SessionId = sessionId,
-            Status = SessionExecutionStatus.Completed,
+            Status = SessionExecutionStatus.Partial,
             CompletedExerciseInstanceIds = [ex1Id, ex2Id],
             DateCreated = DateTime.UtcNow,
             Version = 1
@@ -1459,6 +1459,7 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         var workout = body!.Weeks[0].Sessions[0].Workouts[0];
         workout.Exercises.Should().HaveCount(2);
         workout.IsCompleted.Should().BeTrue("both exercises are marked complete via TrainingCompletion");
+        body.Weeks[0].Sessions[0].IsCompleted.Should().BeTrue("everything is done, even though the record is still Partial");
     }
 
     /// <summary>
@@ -1614,6 +1615,7 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         var workout = body!.Weeks[0].Sessions[0].Workouts[0];
         workout.Exercises.Should().HaveCount(2);
         workout.IsCompleted.Should().BeFalse("only one of two exercises is done — partial completion");
+        body.Weeks[0].Sessions[0].IsCompleted.Should().BeFalse();
     }
 
     /// <summary>
@@ -1746,6 +1748,7 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
 
         var nonEmptyWorkout = workouts.First(w => w.WorkoutId == nonEmptySectionId);
         nonEmptyWorkout.IsCompleted.Should().BeFalse("no TrainingCompletion exists — non-empty section must be false");
+        body.Weeks[0].Sessions[0].IsCompleted.Should().BeFalse();
     }
 
     // ── #877: instance-resolved IsCompleted ──────────────────────────────────────
@@ -2176,6 +2179,7 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         workout.Exercises.Single().IsCompleted.Should().Be(expectedCompleted, $"raw: {rawBody}");
         workout.IsCompleted.Should().Be(expectedCompleted, $"raw: {rawBody}");
         session.CompletedExerciseCount.Should().Be(expectedCompleted ? 1 : 0, $"raw: {rawBody}");
+        session.IsCompleted.Should().Be(expectedCompleted, "logged sets alone finish the session");
     }
 
     // ── Local response DTOs (per slice rules — not shared across features) ────────
@@ -2212,7 +2216,8 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         int? EstimatedDurationMinutes,
         List<WorkoutResponse> Workouts,
         List<ExerciseResponse> AllExercises,
-        List<ExerciseResponse> StandaloneExercises);
+        List<ExerciseResponse> StandaloneExercises,
+        bool IsCompleted);
 
     private record WorkoutResponse(
         Guid WorkoutId,

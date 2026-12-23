@@ -373,6 +373,28 @@ public class SessionExecutionExtensionsTests
         execution.ResolveCompletedInstanceIds(session).Contains(instanceId).Should().Be(expectedComplete);
     }
 
+    [Fact]
+    public void SelectSessionRecord_PrefersACompleteRecordThenTheLatestDayWithWork()
+    {
+        var instanceId = Guid.NewGuid();
+        var session = new TrainingSession
+        {
+            StandaloneExercises =
+            [
+                new SessionExercise { ExerciseId = instanceId },
+                new SessionExercise { ExerciseId = Guid.NewGuid() }
+            ]
+        };
+        var today = DateTime.UtcNow.Date;
+        var complete = new SessionExecution { Date = today.AddDays(-9), Status = SessionExecutionStatus.Completed };
+        var worked = new SessionExecution { Date = today.AddDays(-5), CompletedExerciseInstanceIds = [instanceId] };
+        var untouched = new SessionExecution { Date = today, Performance = new SessionExecutionPerformance() };
+
+        new[] { untouched, worked, complete }.SelectSessionRecord(session).Should().BeSameAs(complete);
+        new[] { untouched, worked }.SelectSessionRecord(session).Should().BeSameAs(worked);
+        new[] { untouched }.SelectSessionRecord(session).Should().BeNull();
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData(WorkoutFormat.Standard, null)]

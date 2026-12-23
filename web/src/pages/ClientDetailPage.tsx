@@ -12,6 +12,7 @@ import ClientAutomationsTab from '@/components/client-detail/automations/ClientA
 import ClientDetailTabs,{ type ClientDetailTab } from '@/components/client-detail/ClientDetailTabs';
 import ClientOverviewTab from '@/components/client-detail/ClientOverviewTab';
 import ClientNutritionTab from '@/components/client-detail/nutrition/ClientNutritionTab';
+import ClientTrainingTab from '@/components/client-detail/training/ClientTrainingTab';
 import ClientPaymentTab from '@/components/client-detail/payment/ClientPaymentTab';
 import EndedClientPaymentView from '@/components/client-detail/payment/EndedClientPaymentView';
 import { getErrorStatus } from '@/lib/api-errors';
@@ -32,8 +33,8 @@ const MEASUREMENTS_PAGE_SIZE = 50;
 
 /**
  * Client-detail page: header + URL-driven tab row. `/clients/:clientId` is the
- * Overview tab, `/clients/:clientId/nutrition` the Nutrition tab (a link
- * without the nutrition capability is redirected to Overview) and
+ * Overview tab, `/clients/:clientId/training` the Training tab, `/clients/:clientId/nutrition` the Nutrition tab (a link
+ * without the matching capability is redirected to Overview from either) and
  * `/clients/:clientId/photos` the Photos tab, `/clients/:clientId/payment` the Payment tab
  * `/clients/:clientId/automations` the Automations tab and `/clients/:clientId/forms` the Forms tab.
  */
@@ -42,12 +43,15 @@ export default function ClientDetailPage() {
   const { clientId = '' } = useParams<{ clientId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const isTrainingRoute = useMatch('/clients/:clientId/training') !== null;
   const isNutritionRoute = useMatch('/clients/:clientId/nutrition') !== null;
   const isPhotosRoute = useMatch('/clients/:clientId/photos') !== null;
   const isPaymentRoute = useMatch('/clients/:clientId/payment') !== null;
   const isAutomationsRoute = useMatch('/clients/:clientId/automations') !== null;
   const isFormsRoute = useMatch('/clients/:clientId/forms') !== null;
-  const activeTab: ClientDetailTab = isNutritionRoute
+  const activeTab: ClientDetailTab = isTrainingRoute
+    ? 'training'
+    : isNutritionRoute
     ? 'nutrition'
     : isPhotosRoute
       ? 'photos'
@@ -133,6 +137,12 @@ export default function ClientDetailPage() {
     return <Navigate to={`/clients/${clientId}`} replace state={location.state} />;
   }
 
+  // The link's own flag: the resolved role is not enough to open a client's training data.
+  const canViewTrainingPlans = dashboard.canViewTrainingPlans === true;
+  if (activeTab === 'training' && !canViewTrainingPlans) {
+    return <Navigate to={`/clients/${clientId}`} replace state={location.state} />;
+  }
+
   function handleTabChange(tab: ClientDetailTab) {
     const suffix = tab === 'overview' ? '' : `/${tab}`;
     navigate(`/clients/${clientId}${suffix}`, { state: location.state });
@@ -159,12 +169,15 @@ export default function ClientDetailPage() {
             activeTab={activeTab}
             onTabChange={handleTabChange}
             canViewNutritionPlans={role !== 'trainer'}
+            canViewTrainingPlans={canViewTrainingPlans}
             hasNewForms={hasNewFormAnswers}
           />
         }
       />
 
-      {activeTab === 'nutrition' ? (
+      {activeTab === 'training' ? (
+        <ClientTrainingTab clientId={clientId} dashboard={dashboard} />
+      ) : activeTab === 'nutrition' ? (
         <ClientNutritionTab clientId={clientId} dashboard={dashboard} />
       ) : activeTab === 'photos' ? (
         // The tab's queries live in the child, so a locked plan never sends them.

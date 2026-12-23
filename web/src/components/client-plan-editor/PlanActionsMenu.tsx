@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { MoreHorizontal } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { EyeOff, Flag, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -27,6 +28,10 @@ interface MenuProps {
   onDelete: () => void;
   onFinish: () => void;
   onUnpublish: () => void;
+  /** Offers several weeks at once instead of the selected one. */
+  unpublishWeeks?: number[];
+  onUnpublishWeek?: (week: number) => void;
+  withIcons?: boolean;
 }
 
 /** The "⋯" menu in the client plan editor header. Renders nothing when no action applies. */
@@ -38,9 +43,12 @@ export default function PlanActionsMenu({
   onDelete,
   onFinish,
   onUnpublish,
+  unpublishWeeks = [],
+  onUnpublishWeek,
+  withIcons = false,
 }: MenuProps) {
   const { t } = useTranslation();
-  if (!canDelete && !canFinish && unpublishWeek === undefined) {
+  if (!canDelete && !canFinish && unpublishWeek === undefined && unpublishWeeks.length === 0) {
     return null;
   }
   return (
@@ -59,7 +67,18 @@ export default function PlanActionsMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {canFinish && <DropdownMenuItem onSelect={onFinish}>{t('clientPlanEditor.actions.finish')}</DropdownMenuItem>}
+        {canFinish && (
+          <DropdownMenuItem onSelect={onFinish}>
+            {withIcons && <Flag aria-hidden="true" />}
+            {t('clientPlanEditor.actions.finish')}
+          </DropdownMenuItem>
+        )}
+        {unpublishWeeks.map((week) => (
+          <DropdownMenuItem key={week} onSelect={() => onUnpublishWeek?.(week)}>
+            {withIcons && <EyeOff aria-hidden="true" />}
+            {t('clientPlanEditor.actions.unpublish', { week })}
+          </DropdownMenuItem>
+        ))}
         {unpublishWeek !== undefined && (
           <DropdownMenuItem onSelect={onUnpublish}>
             {t('clientPlanEditor.actions.unpublish', { week: unpublishWeek })}
@@ -67,6 +86,7 @@ export default function PlanActionsMenu({
         )}
         {canDelete && (
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+            {withIcons && <Trash2 aria-hidden="true" />}
             {t('clientPlanEditor.actions.delete')}
           </DropdownMenuItem>
         )}
@@ -106,7 +126,7 @@ export function DeletePlanDialog({ open, busy, onConfirm, onCancel }: DialogProp
 }
 
 /** Asks before the plan is finished; pending edits are saved first. Escape and Cancel change nothing. */
-export function FinishPlanDialog({ open, busy, onConfirm, onCancel }: DialogProps) {
+export function FinishPlanDialog({ open, busy, onConfirm, onCancel, warning }: DialogProps & { warning?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !busy && onCancel()}>
@@ -115,6 +135,7 @@ export function FinishPlanDialog({ open, busy, onConfirm, onCancel }: DialogProp
           <DialogTitle>{t('clientPlanEditor.finish.title')}</DialogTitle>
           <DialogDescription>{t('clientPlanEditor.finish.body')}</DialogDescription>
         </DialogHeader>
+        {warning && <p className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">{warning}</p>}
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
             {t('common.cancel')}
@@ -130,17 +151,18 @@ export function FinishPlanDialog({ open, busy, onConfirm, onCancel }: DialogProp
 
 interface UnpublishDialogProps extends DialogProps {
   week: number;
+  body?: string;
 }
 
 /** Asks before a published week goes back to draft; pending edits are saved first. Escape and Cancel change nothing. */
-export function UnpublishWeekDialog({ open, busy, week, onConfirm, onCancel }: UnpublishDialogProps) {
+export function UnpublishWeekDialog({ open, busy, week, body, onConfirm, onCancel }: UnpublishDialogProps) {
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !busy && onCancel()}>
       <DialogContent role="alertdialog" showCloseButton={false} className="max-w-115" data-testid="unpublish-week-dialog">
         <DialogHeader>
           <DialogTitle>{t('clientPlanEditor.unpublish.title', { week })}</DialogTitle>
-          <DialogDescription>{t('clientPlanEditor.unpublish.body', { week })}</DialogDescription>
+          <DialogDescription>{body ?? t('clientPlanEditor.unpublish.body', { week })}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>

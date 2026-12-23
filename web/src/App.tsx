@@ -45,6 +45,7 @@ import IngredientsPage from '@/pages/IngredientsPage';
 import ExercisesPage from '@/pages/ExercisesPage';
 import SessionEditorPage from '@/pages/SessionEditorPage';
 import SessionsPage from '@/pages/SessionsPage';
+import ClientTrainingPlanEditorPage from '@/pages/ClientTrainingPlanEditorPage';
 import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
 import TrainingTemplatesPage from '@/pages/TrainingTemplatesPage';
 import WorkoutEditorPage from '@/pages/WorkoutEditorPage';
@@ -139,6 +140,7 @@ const router = createBrowserRouter(
           </Route>
           <Route path="/clients" element={<ClientsPage />} />
           <Route path="/clients/:clientId" element={<ClientDetailPage />}>
+            <Route path="training" element={null} />
             <Route path="nutrition" element={null} />
             <Route path="photos" element={null} />
             <Route path="payment" element={null} />
@@ -187,6 +189,7 @@ const router = createBrowserRouter(
           <Route element={<RoleGuard allowedRoles={['Trainer']} />}>
             <Route path="/workouts/:templateId" element={<WorkoutEditorPage />} />
             <Route path="/sessions/:templateId" element={<SessionEditorPage />} />
+            <Route path="/clients/:clientId/training/:planId" element={<ClientTrainingPlanEditorPage />} />
             <Route path="/training-templates/:templateId" element={<TrainingTemplateEditorPage />} />
           </Route>
           <Route element={<RoleGuard allowedRoles={['Nutritionist']} />}>

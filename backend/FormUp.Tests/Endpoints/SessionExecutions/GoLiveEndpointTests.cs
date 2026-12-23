@@ -216,9 +216,9 @@ public class GoLiveEndpointTests
     }
 
     [Fact]
-    public async Task GoLive_SessionInEditingState_Returns409_EmitsNothing()
+    public async Task GoLive_SessionHeldBySomeoneElse_Returns409_EmitsNothing()
     {
-        // Session is currently Editing-locked by the trainer — go-live is blocked
+        // Someone else holds the session — go-live is blocked
         var logId = Guid.NewGuid();
         var log = WorkoutLogTestHelpers.CreateLog(
             externalId: logId, clientId: _clientId, planId: _planId, sessionId: _sessionId);

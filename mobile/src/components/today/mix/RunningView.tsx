@@ -67,7 +67,8 @@ function RunningLayout({ training, nutrition, trainingBlock, nutritionBlock, mis
   const router = useRouter();
   const theme = useTheme();
   const styles = makeStyles(theme);
-  const weekday = isoWeekday();
+  // From `today`, with a time so it parses as local midnight and not as UTC.
+  const weekday = isoWeekday(new Date(`${today}T00:00:00`));
 
   const trainingReady = training.status === 'ready';
   const nutritionReady = nutrition.status === 'ready';

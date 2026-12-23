@@ -104,6 +104,9 @@ public class SessionDto
     /// <summary>Total number of exercises in this session.</summary>
     public int TotalExerciseCount { get; set; }
 
+    /// <summary>Finished as a whole, also when exercises were skipped.</summary>
+    public bool IsCompleted { get; set; }
+
     /// <summary>
     /// Estimated session duration in minutes.
     /// Currently null — a reliable heuristic requires product-defined set-duration
@@ -137,7 +140,7 @@ public class SessionDto
 
     /// <summary>
     /// Current lock state of this session.
-    /// Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
+    /// Possible values: "Stable" (no active lock) or
     /// "Live" (client has an in-progress workout lock).
     /// Populated via a batch <c>GetStateAsync</c> call on the session lock service.
     /// </summary>

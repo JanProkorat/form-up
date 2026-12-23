@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Services;
 
@@ -50,6 +51,12 @@ public class UpdateTrainingPlanValidator : Validator<UpdateTrainingPlanRequest>
             .WithMessage("Goal must be a valid PrimaryGoal value.")
             .When(x => x.Goal.HasValue);
 
+        RuleFor(x => x.Difficulty)
+            .IsInEnum().WithErrorCode(ErrorCodes.OutOfRange)
+            .When(x => x.Difficulty.HasValue);
+
+        TrainingContentRuleSet.ApplyTrainingDaysRules(this, x => x.TrainingDays);
+
         RuleFor(x => x.Weeks)
             .NotEmpty().WithMessage("At least one week is required.")
             .Must(weeks => weeks.Count <= 52).WithMessage("A plan may not exceed 52 weeks.")
@@ -74,6 +81,15 @@ public class UpdateTrainingPlanValidator : Validator<UpdateTrainingPlanRequest>
         {
             week.RuleFor(w => w.WeekNumber)
                 .GreaterThanOrEqualTo(1).WithMessage("WeekNumber must be >= 1.");
+
+            week.RuleFor(w => w.Note)
+                .MaximumLength(TrainingContentRuleSet.MaxNoteLength).WithErrorCode(ErrorCodes.OutOfRange);
+
+            week.RuleFor(w => w.DayNotes)
+                .Must(notes => notes is null || notes.Values.All(
+                    note => note is null || note.Trim().Length <= TrainingContentRuleSet.MaxNoteLength))
+                .WithErrorCode(ErrorCodes.OutOfRange)
+                .WithMessage($"A day note may not exceed {TrainingContentRuleSet.MaxNoteLength} characters.");
 
             week.RuleFor(w => w.Sessions)
                 .Must(sessions => sessions.Count <= 14).WithMessage("A week may not have more than 14 sessions.");
@@ -133,8 +149,26 @@ public class UpdateTrainingPlanValidator : Validator<UpdateTrainingPlanRequest>
                 TrainingContentRuleSet.ApplyFormatConfigRules(session, s => s.Format, s => s.FormatConfig, "Session");
 
                 session.RuleForEach(s => s.Workouts).ChildRules(workout =>
+                {
                     TrainingContentRuleSet.ApplyWorkoutRules(
-                        workout, w => w.Name, w => w.Format, w => w.FormatConfig, w => w.Exercises, ExerciseAccessors));
+                        workout, w => w.Name, w => w.Format, w => w.FormatConfig, w => w.Exercises, ExerciseAccessors);
+
+                    workout.RuleForEach(w => w.Exercises).ChildRules(ApplyRepRangeRules);
+                });
+
+                // Slots, supersets and goals depend on the format a workout runs, which may come
+                // from the session, so they are checked from here.
+                session.RuleForEach(s => s.Workouts.Select(workout => ToEffectiveWorkout(s, workout)))
+                    .ChildRules(effective => WorkoutFormatRules.Apply(
+                        effective,
+                        w => w.Format,
+                        w => w.FormatConfig,
+                        _ => null,
+                        _ => null,
+                        // SetCount 0: ApplyWorkoutRules already reports the circuit's one-set rule.
+                        w => w.Exercises.Select(e => new WorkoutFormatExercise(
+                            e.Order, e.Format, e.Slots, e.SupersetGroup, e.Goal, SetCount: 0))))
+                    .OverridePropertyName("Workouts");
 
                 // #857 phase 3a: standalone exercises directly on the session — same shape and
                 // limits as a section's nested exercises, shared via TrainingContentRuleSet (#892)
@@ -143,8 +177,40 @@ public class UpdateTrainingPlanValidator : Validator<UpdateTrainingPlanRequest>
                     .Must(exercises => exercises.Count <= 30).WithMessage("A session may not have more than 30 standalone exercises.");
 
                 session.RuleForEach(s => s.StandaloneExercises).ChildRules(exercise =>
-                    TrainingContentRuleSet.ApplyExerciseChildRules(exercise, ExerciseAccessors));
+                {
+                    TrainingContentRuleSet.ApplyExerciseChildRules(exercise, ExerciseAccessors);
+                    ApplyRepRangeRules(exercise);
+
+                    exercise.RuleFor(e => e.Slots)
+                        .Must(slots => slots is not { Count: > 0 })
+                        .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+                        .WithMessage("Slots are only allowed inside EMOM and Tabata workouts.");
+
+                    exercise.RuleFor(e => e.SupersetGroup)
+                        .Null()
+                        .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+                        .WithMessage("Supersets are only allowed inside Standard workouts.");
+
+                    exercise.RuleFor(e => e.Goal)
+                        .Must(string.IsNullOrWhiteSpace)
+                        .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+                        .WithMessage("Goal is only allowed inside Tabata workouts.");
+                });
             });
         });
     }
+
+    private static void ApplyRepRangeRules(InlineValidator<UpdateSessionExerciseRequest> exercise) =>
+        exercise.RuleForEach(e => e.Sets).ChildRules(set =>
+            WorkoutFormatRules.ApplyRepRangeRules(set, s => s.Reps, s => s.RepsMax));
+
+    // The config follows the format: a workout without its own format runs the session's pair.
+    private static EffectiveWorkout ToEffectiveWorkout(
+        UpdateSessionRequest session, UpdateTrainingWorkoutRequest workout) => new(
+        workout.Format ?? session.Format,
+        workout.Format is null ? session.FormatConfig : workout.FormatConfig,
+        workout.Exercises);
+
+    private sealed record EffectiveWorkout(
+        WorkoutFormat? Format, WodConfig? FormatConfig, List<UpdateSessionExerciseRequest> Exercises);
 }

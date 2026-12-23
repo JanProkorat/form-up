@@ -3326,6 +3326,178 @@
       "body": "Dieser Plan existiert nicht oder gehört nicht zu diesem Klienten."
     }
   },
+  "clientTrainingEditor": {
+    "back": "Zurück zum Klienten",
+    "untitled": "Unbenannter Plan",
+    "publishedWeek": "Eine veröffentlichte Woche kann nicht verschoben oder entfernt werden. Der Klient sieht sie bereits.",
+    "emptyWeekHint": "Trainingstage aus den Plan-Infos, noch leer",
+    "noOtherWeeks": "Dieser Plan hat noch keine weiteren Wochen.",
+    "leaveBody": "Dieser Plan enthält nicht gespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren.",
+    "publish": {
+      "button": "Veröffentlichen",
+      "week": "Woche {{week}} veröffentlichen",
+      "menuTitle": "Welche Woche soll {{name}} sehen?",
+      "nextWeek": "Nächste Woche",
+      "success": "Woche {{week}} ist veröffentlicht.",
+      "failed": "Die Woche konnte nicht veröffentlicht werden. Bitte versuchen Sie es erneut.",
+      "blocked": {
+        "noStartDate": "Legen Sie zuerst das Startdatum fest.",
+        "passed": "Der Montag dieser Woche ist vorbei.",
+        "noSessions": "Fügen Sie zuerst eine Einheit hinzu."
+      }
+    },
+    "unpublishBody": "Nicht gespeicherte Änderungen werden zuerst gespeichert. {{name}} sieht diese Woche erst wieder, wenn Sie sie erneut veröffentlichen.",
+    "finishWarning_one": "Es ist Woche {{week}} von {{weeks}}. {{name}} hat diese Woche noch {{count}} veröffentlichte Einheit und sieht sie dann nicht mehr.",
+    "finishWarning_other": "Es ist Woche {{week}} von {{weeks}}. {{name}} hat diese Woche noch {{count}} veröffentlichte Einheiten und sieht sie dann nicht mehr.",
+    "removeWeek": {
+      "item": "Woche {{number}} entfernen",
+      "title": "Woche {{number}} entfernen?",
+      "body": "{{name}} kann Woche {{number}} nicht sehen. Sie wird aus dem Plan entfernt und der Plan wird gespeichert."
+    },
+    "copyWeek": "In eine andere Woche kopieren",
+    "closed": {
+      "status": "Abgeschlossen",
+      "notice": "Dieser Plan ist geschlossen und kann nicht bearbeitet werden. Sie können weiterhin jede Einheit öffnen und sehen, was {{name}} gemacht hat."
+    },
+    "outsidePlan": {
+      "title": "{{name}} liegt außerhalb Ihres Tarifs.",
+      "body": "Bearbeiten und Veröffentlichen sind in einem höheren Tarif möglich.",
+      "action": "Höhere Tarife ansehen"
+    },
+    "refused": {
+      "toast": "Der Plan wurde nicht gespeichert. Während Ihrer Bearbeitung wurde eine Einheit absolviert oder gesperrt. Ihre Änderungen sind noch da. Korrigieren Sie die markierte Einheit und speichern Sie erneut.",
+      "why": "Warum {{name}} nicht gespeichert werden kann",
+      "sessionTitle": "Diese Einheit kann nicht mehr gespeichert werden.",
+      "dayTitle": "Dieser Tag kann nicht mehr geändert werden.",
+      "restore": "Stand von {{name}} wiederherstellen",
+      "remove": "Entfernen",
+      "weekGone": "Die zugehörige Woche ist nicht mehr im Plan.",
+      "live": {
+        "session": {
+          "Started": "{{name}} hat diese Einheit während Ihrer Bearbeitung begonnen. Ihre Änderungen daran können nicht gespeichert werden.",
+          "Finished": "{{name}} hat diese Einheit während Ihrer Bearbeitung absolviert. Ihre Änderungen daran können nicht gespeichert werden.",
+          "DayPassed": "Dieser Tag ist während Ihrer Bearbeitung vergangen. Ihre Änderungen daran können nicht gespeichert werden."
+        },
+        "day": {
+          "Started": "{{name}} hat hier während Ihrer Bearbeitung eine Einheit begonnen. Ihre Änderungen an diesem Tag können nicht gespeichert werden.",
+          "Finished": "{{name}} hat hier während Ihrer Bearbeitung eine Einheit absolviert. Ihre Änderungen an diesem Tag können nicht gespeichert werden.",
+          "DayPassed": "Dieser Tag ist während Ihrer Bearbeitung vergangen. Ihre Änderungen daran können nicht gespeichert werden."
+        }
+      },
+      "session": {
+        "Started": "{{name}} hat diese Einheit begonnen, bevor Sie Ihre Änderungen gespeichert haben.",
+        "Finished": "{{name}} hat diese Einheit absolviert, bevor Sie Ihre Änderungen gespeichert haben.",
+        "DayPassed": "Dieser Tag ist vergangen, bevor Sie Ihre Änderungen gespeichert haben."
+      },
+      "day": {
+        "Started": "{{name}} hat hier eine Einheit begonnen, bevor Sie Ihre Änderungen gespeichert haben.",
+        "Finished": "{{name}} hat hier eine Einheit absolviert, bevor Sie Ihre Änderungen gespeichert haben.",
+        "DayPassed": "Dieser Tag ist vergangen, bevor Sie Ihre Änderungen gespeichert haben."
+      }
+    },
+    "errors": {
+      "saveFailed": "Der Plan konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "addFailed": "Das konnte nicht zum Plan hinzugefügt werden.",
+      "nameRequired": "Geben Sie einen Namen für den Plan ein.",
+      "weeks": "Ein Plan braucht zwischen 1 und {{max}} Wochen.",
+      "weeksCap": "Ein Plan kann höchstens 52 Wochen haben.",
+      "planGone": "Dieser Plan kann nicht mehr geöffnet werden. Ihre Änderungen sind noch da.",
+      "reloadFailed": "Die neueste Version konnte nicht geladen werden. Ihre Änderungen sind noch da."
+    },
+    "today": "Heute",
+    "legend": {
+      "published": "{{count}} veröffentlicht",
+      "draft": "{{count}} im Entwurf"
+    },
+    "status": {
+      "done": "Erledigt",
+      "partly": "Teilweise erledigt",
+      "partlyCount": "{{done}}/{{total}} erledigt",
+      "missed": "Verpasst",
+      "locked": "Gesperrt"
+    },
+    "week": {
+      "published": "Veröffentlichte Woche",
+      "draft": "Wochenentwurf",
+      "current": "Diese Woche"
+    },
+    "locks": {
+      "blocked": "Begonnene, abgeschlossene und vergangene Einheiten sowie vergangene Tage können nicht geändert werden.",
+      "undoBlocked": "Dieser Schritt kann nicht zurückgenommen werden: Er würde eine bereits gesperrte Woche verschieben.",
+      "nothingToClear": "Hier kann nichts entfernt werden.",
+      "weeksSkipped": "Unverändert, weil sie vergangen sind oder eine gesperrte Einheit enthalten: {{weeks}}.",
+      "allWeeksSkipped": "Nichts geändert. Diese Wochen sind vergangen oder enthalten eine gesperrte Einheit: {{weeks}}.",
+      "pastWeek": "Diese Woche ist vergangen.",
+      "pastDay": "{{date}} ist vergangen, daher sind die Einheiten schreibgeschützt. Einheiten werden gesperrt, sobald {{name}} sie beginnt oder ihr Tag vergangen ist.",
+      "reason": {
+        "Started": "Gesperrt · {{name}} hat die Einheit begonnen",
+        "Finished": "Gesperrt · die Einheit ist abgeschlossen",
+        "DayPassed": "Gesperrt · dieser Tag ist vergangen",
+        "Closed": "Gesperrt · der Plan ist geschlossen"
+      }
+    },
+    "results": {
+      "exercisesDone_one": "{{done}} von {{count}} Übung erledigt",
+      "exercisesDone_other": "{{done}} von {{count}} Übungen erledigt",
+      "minutesDone": "{{done}} von {{planned}} Min.",
+      "mood": "Stimmung",
+      "moodValue": "Stimmung {{value}} von 5",
+      "planned": "Geplant",
+      "did": "Ist · {{name}}",
+      "notDone": "Nicht erledigt",
+      "asPlanned": "wie geplant",
+      "differs": "weicht vom Plan ab",
+      "rounds_one": "{{count}} Runde",
+      "rounds_other": "{{count}} Runden",
+      "extraReps_one": "{{count}} Wiederholung",
+      "extraReps_other": "{{count}} Wiederholungen",
+      "failedRounds_one": "{{count}} nicht geschaffte Runde",
+      "failedRounds_other": "{{count}} nicht geschaffte Runden",
+      "score": "Ergebnis: {{score}}",
+      "clientNote": "{{name}}: „{{note}}“",
+      "coachNote": "Ihre Notiz: {{note}}",
+      "kept": "So gespeichert, wie trainiert wurde. Spätere Planänderungen ändern daran nichts.",
+      "finish": "Als abgeschlossen markieren",
+      "finishFailed": "Die Einheit konnte nicht als abgeschlossen markiert werden.",
+      "training": "{{name}} trainiert gerade."
+    },
+    "info": {
+      "experience": "Erfahrung",
+      "injuries": "Verletzungen",
+      "frequency": "Kann trainieren",
+      "finished": "Abgeschlossen am {{date}}.",
+      "finishedAll_one": "Abgeschlossen am {{date}}, nach der einzigen Woche.",
+      "finishedAll_other": "Abgeschlossen am {{date}}, nach allen {{count}} Wochen.",
+      "finishedEarly": "Abgeschlossen am {{date}}, nach Woche {{week}} von {{weeks}}.",
+      "datesHint_one": "Pläne beginnen an einem Montag. {{count}} Woche — Wochen fügen Sie im Programm hinzu oder entfernen sie.",
+      "datesHint_other": "Pläne beginnen an einem Montag. {{count}} Wochen — Wochen fügen Sie im Programm hinzu oder entfernen sie.",
+      "trainingDays": "Trainingstage",
+      "restHint": "Die übrigen Tage sind Ruhetage."
+    },
+    "blank": {
+      "title": "An welchen Tagen trainiert {{name}}?",
+      "rest": "Die übrigen Tage werden Ruhetage.",
+      "wants_one": "{{name}} möchte {{count}} Tag pro Woche trainieren.",
+      "wants_other": "{{name}} möchte {{count}} Tage pro Woche trainieren.",
+      "later": "Sie können das später in den Plan-Infos ändern.",
+      "template": "Oder mit einer Vorlage beginnen",
+      "done_one": "Fertig ({{count}} Tag)",
+      "done_other": "Fertig ({{count}} Tage)"
+    },
+    "templates": {
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "daysMatch": "✓ Tage",
+      "daysOf": "{{days}} von {{wanted}} Tagen",
+      "criteriaDays_one": "{{count}} Tag pro Woche",
+      "criteriaDays_other": "{{count}} Tage pro Woche",
+      "emptyTemplate": "Diese Vorlage enthält keine Einheiten.",
+      "replaceBody": "Dieser Plan enthält bereits Einheiten. Die Vorlage ersetzt sie.",
+      "draftsGet": "<b>{{weeks}}</b> (Entwürfe) erhalten die Einheiten der Vorlage.",
+      "keepFirst_one": "{{weeks}} beibehalten — nur die erste Woche der Vorlage verwenden",
+      "keepFirst_other": "{{weeks}} beibehalten — nur die ersten {{count}} Wochen der Vorlage verwenden"
+    }
+  },
   "planTemplates": {
     "title": "Ernährungsplanvorlagen",
     "subtitle": "Wiederverwendbare Ernährungspläne — einmal erstellen, jedem Klienten zuweisen",
@@ -3725,6 +3897,7 @@
         "addFailed": "Es konnte nicht zur Vorlage hinzugefügt werden.",
         "nameRequired": "Geben Sie einen Namen für die Vorlage ein.",
         "weeks": "Eine Vorlage braucht 1 bis {{max}} Wochen.",
+        "repRange": "„{{name}}“ in Woche {{week}}: Ein Wiederholungsbereich braucht ganze Zahlen, und der obere Wert muss über dem unteren liegen.",
         "weekNumbers": "Zwei Wochen haben dieselbe Nummer.",
         "days": "Woche {{week}} enthält einen doppelten Tag.",
         "weekSessions": "Woche {{week}} hat mehr als {{max}} Einheiten.",
@@ -4154,6 +4327,7 @@
     }
   },
   "apiErrors": {
+    "TRAINING_SESSIONS_LOCKED": "Einige Einheiten sind bereits begonnen, abgeschlossen oder vergangen und können nicht geändert werden. Ihre Änderungen sind noch da.",
     "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "Diese Vorlage wurde zwischenzeitlich an anderer Stelle geändert. Ihre Änderungen sind noch da — laden Sie die neueste Version, um fortzufahren.",
     "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "Sie können nur Ihre eigenen Vorlagen ändern.",
     "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "Diese Vorlage existiert nicht mehr.",
@@ -4294,7 +4468,9 @@
     "WEEK_START_IN_PAST": "Das Startdatum dieser Woche liegt in der Vergangenheit und kann nicht veröffentlicht werden.",
     "WEEK_HAS_MEAL_LOGS": "Der Klient hat in dieser Woche bereits Mahlzeiten erfasst, daher kann die Veröffentlichung nicht zurückgezogen werden.",
     "WEEK_ALREADY_STARTED": "Diese Woche hat bereits begonnen, daher kann die Veröffentlichung nicht zurückgezogen werden.",
-    "PLAN_OVERLAP": "Der gewählte Zeitraum überschneidet sich mit einem bestehenden Plan dieses Klienten.",
+    "WEEK_HAS_STARTED_SESSIONS": "Eine Einheit dieser Woche wurde bereits begonnen, daher bleibt die Woche veröffentlicht.",
+    "PLAN_NOT_ACTIVE": "Dieser Plan ist nicht mehr aktiv.",
+    "PLAN_OVERLAP": "Die Wochen des Plans überschneiden sich mit einem anderen Plan dieses Klienten.",
     "PLAN_ALREADY_STARTED": "Der Plan kann nicht gelöscht werden, weil eine veröffentlichte Woche bereits begonnen hat.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "Dieser Klient hat noch keine Ernährungsziele oder Fragebogenantworten, die sich bearbeiten ließen.",
     "INVITE_EMAIL_MISMATCH": "Diese E-Mail-Adresse passt nicht zur Einladung.",
@@ -4322,9 +4498,9 @@
     "SESSION_ALREADY_COMPLETED": "Diese Einheit wurde bereits abgeschlossen.",
     "CONVERSATION_LOCKED": "Sie können antworten, sobald der Klient Ihre Einladung annimmt.",
     "SECTION_ALREADY_COMPLETED": "Dieser Abschnitt wurde bereits vom Klienten abgeschlossen und kann nicht bearbeitet werden.",
-    "COMPLETED_AT_IN_FUTURE": "Das Abschlussdatum darf nicht in der Zukunft liegen.",
-    "COMPLETED_AT_BEFORE_PLAN_START": "Das Abschlussdatum darf nicht vor dem Startdatum des Plans liegen.",
     "session_locked": "Einheit ist derzeit gesperrt — Speichern fehlgeschlagen.",
+    "SESSION_NOT_STARTED": "Diese Einheit wurde noch nicht begonnen und kann nicht als abgeschlossen markiert werden.",
+    "TRAINING_COMPLETION_VERSION_CONFLICT": "Die Einheit wurde inzwischen geändert. Bitte prüfen Sie sie und versuchen Sie es erneut.",
     "social_email_conflict": "Diese E-Mail ist mit einem Passwort registriert. Bitte melden Sie sich mit E-Mail und Passwort an.",
     "APPLE_NO_EMAIL_NO_LINK": "Apple-Anmeldung fehlgeschlagen: Es wurde keine E-Mail angegeben. Öffnen Sie Einstellungen > Apple-ID und erlauben Sie das Teilen der E-Mail mit dieser App.",
     "PLAN_VERSION_CONFLICT": "Der Plan wurde inzwischen von einer anderen Anfrage geändert. Aktuelle Version wird geladen.",
@@ -6280,6 +6456,190 @@
         "pick": "Foto vom {{date}} auswählen"
       }
     },
+    "training": {
+      "current": {
+        "label": "Aktueller Trainingsplan",
+        "openEditor": "Editor öffnen",
+        "notScheduled": "Nicht terminiert",
+        "weekOf": "Woche {{week}} von {{total}}",
+        "starts": "Beginnt am {{date}}",
+        "started": "gestartet am {{date}}",
+        "minutes": "~{{minutes}} Min.",
+        "madeFromTemplate": "aus einer Vorlage erstellt",
+        "detailError": "Die Wochen dieses Plans konnten nicht geladen werden.",
+        "stripLabel": "Wochen des Plans ({{total}})",
+        "segment": {
+          "done": "Woche {{week}}: erledigt",
+          "current": "Woche {{week}}: diese Woche",
+          "upcoming": "Woche {{week}}: veröffentlicht, kommend",
+          "draft": "Woche {{week}}: Entwurf"
+        },
+        "legend": {
+          "done": "Erledigt",
+          "current": "Diese Woche",
+          "upcoming": "Veröffentlicht, kommend",
+          "draft": "Entwurf – für den Klienten noch nicht sichtbar"
+        },
+        "needsPublishing": "Woche {{week}} muss bis Sonntag veröffentlicht werden",
+        "days_one": "{{count}} Tag",
+        "days_other": "{{count}} Tage"
+      },
+      "timeline": {
+        "heading": "Plan-Zeitleiste",
+        "hint": "Klicken Sie auf einen Plan, um ihn zu öffnen",
+        "earlier": "Frühere Monate",
+        "later": "Spätere Monate",
+        "todayAction": "Heute",
+        "empty": "Noch keine Pläne mit Termin.",
+        "today": "Heute",
+        "noPlan": "Kein Plan",
+        "starts": "beginnt am {{date}}",
+        "range_one": "{{range}} · {{count}} Wo.",
+        "range_other": "{{range}} · {{count}} Wo.",
+        "activeRange": "{{range}} · Woche {{week}} von {{total}}"
+      },
+      "thisWeek": {
+        "heading": "Diese Woche",
+        "week": "Woche {{week}}",
+        "weekDone": "Woche {{week}} · {{days}} abgeschlossen",
+        "doneSoFar": "bisher erledigt · {{percent}} %",
+        "nothingDue": "Noch keine Einheiten zu zählen.",
+        "daysLabel": "Einheiten nach Tagen",
+        "rest": "frei",
+        "today": "heute",
+        "dayTile": "{{day}}: {{state}}",
+        "state": {
+          "done": "erledigt",
+          "partly": "teilweise erledigt",
+          "missed": "verpasst",
+          "today": "heute",
+          "future": "steht noch an",
+          "rest": "Ruhetag"
+        },
+        "byFormat": "Nach Format",
+        "notActive": "Dieser Plan ist noch nicht aktiv.",
+        "notStarted": "Der Plan beginnt am {{date}}.",
+        "notScheduled": "Der Plan hat noch kein Startdatum.",
+        "ended": "Dieser Plan ist beendet.",
+        "unpublished": "Woche {{week}} ist noch nicht veröffentlicht.",
+        "empty": "Für diese Woche ist nichts geplant.",
+        "ofSessions_one": "von {{count}} Einheit",
+        "ofSessions_other": "von {{count}} Einheiten"
+      },
+      "progress": {
+        "heading": "Wirkt es?",
+        "subtitle": "Letzte 5 Wochen",
+        "delta": "{{value}} kg",
+        "notEnough": "Noch nicht genug Daten",
+        "exercise": "{{name}}",
+        "exerciseScheme": "{{name}}, {{sets}} × {{reps}}",
+        "planned": "Geplante kg",
+        "logged": "Erfasste kg",
+        "week": "W{{week}}",
+        "weekValues": "Woche {{week}}: geplant {{planned}}, erfasst {{logged}}",
+        "kg": "{{value}} kg",
+        "none": "nichts",
+        "empty": "Noch keine Gewichte erfasst."
+      },
+      "past": {
+        "heading": "Frühere Pläne",
+        "none": "noch keine",
+        "percent": "{{value}} %",
+        "sessionsDone": "Einheiten erledigt",
+        "rowMenu": "Aktionen für {{name}}",
+        "open": "Öffnen",
+        "duplicate": "Für {{name}} duplizieren",
+        "saveAsTemplate": "Als Vorlage speichern",
+        "emptyHint": "Abgeschlossene Pläne erscheinen hier, samt der Quote, wie gut {{name}} sie befolgt hat.",
+        "showAll": "Alle anzeigen ({{total}})",
+        "count_one": "{{count}} Plan",
+        "count_other": "{{count}} Pläne",
+        "weeks_one": "{{count}} Woche",
+        "weeks_other": "{{count}} Wochen"
+      },
+      "profile": {
+        "heading": "Trainingsprofil – {{name}}",
+        "currentFrequency": "Trainiert derzeit: {{value}}",
+        "none": "Keine",
+        "empty": "Noch keine Onboarding-Antworten",
+        "source": "Aus dem Onboarding",
+        "sourceUpdated": "Aus dem Onboarding · aktualisiert am {{date}}",
+        "availability": "Verfügbarkeit"
+      },
+      "notes": {
+        "heading": "Notizen – {{name}}",
+        "subtitle": "Nach den letzten Einheiten",
+        "empty": "Noch keine Notizen. Was {{name}} nach einer Einheit schreibt, erscheint hier.",
+        "done": "Erledigt",
+        "partly": "{{done}}/{{total}} erledigt",
+        "partlyUnknown": "Teilweise erledigt",
+        "mood": "Stimmung",
+        "moodValue": "Stimmung {{value}} von 5",
+        "quote": "„{{note}}“"
+      },
+      "empty": {
+        "label": "Training",
+        "heading": "{{name}} hat noch keinen Trainingsplan",
+        "body": "Starten Sie mit einer Vorlage, die zum Ziel von {{name}} passt, kopieren Sie einen Plan von einem anderen Klienten oder bauen Sie einen von Grund auf. {{name}} sieht nichts, bis Sie eine Woche veröffentlichen.",
+        "matchedTo": "Passend für {{name}}",
+        "matchGoal": "Ziel {{goal}}",
+        "templatesLabel": "Passende Vorlagen",
+        "templatesError": "Ihre Vorlagen konnten nicht geladen werden.",
+        "noTemplates": "Sie haben noch keine Trainingsvorlagen. Erstellen Sie eine unter Trainingsvorlagen und kommen Sie zurück.",
+        "recommended": "Empfohlen",
+        "scrollPrevious": "Vorherige Vorlagen",
+        "scrollNext": "Weitere Vorlagen",
+        "minutes": "~{{minutes}} Min.",
+        "nearDays": "{{days}} von {{wanted}} Tagen",
+        "use": "„{{name}}“ verwenden",
+        "copyFromClient": "Von anderem Klienten kopieren",
+        "startBlank": "Leer starten",
+        "browseAll": "Alle Vorlagen durchsuchen",
+        "useSuccess": "Entwurf erstellt. Er beginnt am nächsten Montag.",
+        "useError": "Der Plan konnte nicht aus der Vorlage erstellt werden.",
+        "blankPlanName": "Neuer Trainingsplan",
+        "blankError": "Der Plan konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+        "weeks_one": "{{count}} Woche",
+        "weeks_other": "{{count}} Wochen",
+        "days_one": "{{count}} Tag",
+        "days_other": "{{count}} Tage"
+      },
+      "copy": {
+        "success": "Plan als neuer Entwurf kopiert.",
+        "error": "Der Plan konnte nicht kopiert werden. Bitte versuchen Sie es erneut."
+      },
+      "copyDialog": {
+        "title": "Plan eines anderen Klienten kopieren",
+        "description": "Wählen Sie einen Klienten und dann einen seiner Trainingspläne. Er wird hier als neuer Entwurf kopiert.",
+        "plansDescription": "Trainingspläne von {{name}}. Die Kopie erscheint hier als neuer Entwurf. Absolvierte Einheiten und Termine werden nicht kopiert.",
+        "search": "Klienten durchsuchen",
+        "noClients": "Keine weiteren Klienten gefunden.",
+        "clientsError": "Ihre Klienten konnten nicht geladen werden.",
+        "changeClient": "Anderen Klienten wählen",
+        "noPlans": "Dieser Klient hat keine Trainingspläne zum Kopieren.",
+        "plansError": "Die Pläne dieses Klienten konnten nicht geladen werden.",
+        "copy": "Kopieren",
+        "weeks_one": "{{count}} Woche",
+        "weeks_other": "{{count}} Wochen",
+        "noDates": "ohne Termine",
+        "status": {
+          "Draft": "Entwurf",
+          "Active": "Aktiv",
+          "Completed": "Abgeschlossen",
+          "Archived": "Archiviert"
+        }
+      },
+      "saveTemplate": {
+        "title": "Als Vorlage speichern",
+        "description": "Die Vorlage wird in Ihren Trainingsvorlagen gespeichert und ist nur für Sie sichtbar.",
+        "name": "Name der Vorlage",
+        "nameInvalid": "Geben Sie einen Namen mit höchstens {{max}} Zeichen ein.",
+        "submit": "Vorlage speichern",
+        "success": "Vorlage in Ihrer Bibliothek gespeichert.",
+        "error": "Die Vorlage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+        "planGone": "Diesen Plan gibt es nicht mehr."
+      }
+    },
     "nutrition": {
       "current": {
         "label": "Aktueller Ernährungsplan",
@@ -6762,6 +7122,7 @@
       },
       "tabs": {
         "overview": "Übersicht",
+        "training": "Training",
         "nutrition": "Ernährung",
         "storage": "Fotos",
         "payment": "Zahlung",

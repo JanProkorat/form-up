@@ -73,42 +73,83 @@ public class WorkoutCompletionService(
         }
 
         // 4. Notify trainer when PRs were detected (throttled: max 1 per workout).
-        if (prDescriptions.Count > 0 && execution.PlanId.HasValue)
-        {
-            var planFilter = Builders<TrainingPlan>.Filter.Eq(p => p.ExternalId, execution.PlanId.Value);
-            using var planCursor = await mongo.TrainingPlans.FindAsync(planFilter, cancellationToken: ct);
-            var plan = await planCursor.FirstOrDefaultAsync(ct);
-
-            // Gate on the trainer's current link, not the plan's permanent author field —
-            // authorship survives a collaboration ending, so without this check a revoked
-            // trainer would keep receiving a persisted notification + device push for the
-            // client's PRs (F6). Personal records are training-domain data.
-            // plan.TrainerId / execution.ClientId are both ApplicationUser.Id (#840) — the
-            // UserId-addressed overload; the trainer here is the plan's permanent author, not
-            // the caller.
-            var capabilities = plan is null
-                ? null
-                : await linkAuthorizationService.GetCapabilitiesByClientUserIdAsync(
-                    plan.TrainerId, execution.ClientId, ct);
-
-            if (plan is not null && capabilities is { CanViewTrainingPlans: true })
-            {
-                var prSummary = string.Join(", ", prDescriptions.Take(3));
-
-                await notifications.CreateAsync(
-                    plan.TrainerId,
-                    NotificationType.PersonalRecord,
-                    new Dictionary<string, string>
-                    {
-                        ["summary"] = prSummary,
-                        ["workoutLogId"] = execution.ExternalId.ToString(),
-                        ["clientId"] = execution.ClientId.ToString(),
-                    },
-                    ct: ct);
-            }
-        }
+        await NotifyTrainerOfPersonalRecordsAsync(execution, prDescriptions, ct);
 
         return prDescriptions;
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> CompleteKeepingRecordedWorkAsync(
+        SessionExecution execution, DateTime completedAtUtc, CancellationToken ct)
+    {
+        // The client's UpdateWorkout replaces the document without bumping Version, so DateUpdated guards too.
+        var filter = Builders<SessionExecution>.Filter.Eq(e => e.ExternalId, execution.ExternalId)
+                     & Builders<SessionExecution>.Filter.Eq(e => e.Status, SessionExecutionStatus.Partial)
+                     & Builders<SessionExecution>.Filter.Eq(e => e.Version, execution.Version)
+                     & Builders<SessionExecution>.Filter.Eq(e => e.DateUpdated, execution.DateUpdated);
+
+        execution.Performance ??= new SessionExecutionPerformance { StartedAt = completedAtUtc };
+        execution.Performance.CompletedAt = completedAtUtc;
+
+        var prDescriptions = await prDetection.DetectAndMarkPRsAsync(execution, ct);
+
+        execution.Status = SessionExecutionStatus.Completed;
+        execution.DateUpdated = DateTime.UtcNow;
+        execution.Version++;
+
+        var result = await mongo.SessionExecutions.ReplaceOneAsync(filter, execution, cancellationToken: ct);
+
+        if (result.MatchedCount == 0)
+        {
+            return false;
+        }
+
+        await NotifyTrainerOfPersonalRecordsAsync(execution, prDescriptions, ct);
+        return true;
+    }
+
+    private async Task NotifyTrainerOfPersonalRecordsAsync(
+        SessionExecution execution, List<string> prDescriptions, CancellationToken ct)
+    {
+        if (prDescriptions.Count == 0 || !execution.PlanId.HasValue)
+        {
+            return;
+        }
+
+        var planFilter = Builders<TrainingPlan>.Filter.Eq(p => p.ExternalId, execution.PlanId.Value);
+        using var planCursor = await mongo.TrainingPlans.FindAsync(planFilter, cancellationToken: ct);
+        var plan = await planCursor.FirstOrDefaultAsync(ct);
+
+        if (plan is null)
+        {
+            return;
+        }
+
+        // Gate on the trainer's current link, not the plan's permanent author field —
+        // authorship survives a collaboration ending, so without this check a revoked
+        // trainer would keep receiving a persisted notification + device push for the
+        // client's PRs (F6). Personal records are training-domain data.
+        // plan.TrainerId / execution.ClientId are both ApplicationUser.Id (#840) — the
+        // UserId-addressed overload; the trainer here is the plan's permanent author, not
+        // the caller.
+        var capabilities = await linkAuthorizationService.GetCapabilitiesByClientUserIdAsync(
+            plan.TrainerId, execution.ClientId, ct);
+
+        if (capabilities is not { CanViewTrainingPlans: true })
+        {
+            return;
+        }
+
+        await notifications.CreateAsync(
+            plan.TrainerId,
+            NotificationType.PersonalRecord,
+            new Dictionary<string, string>
+            {
+                ["summary"] = string.Join(", ", prDescriptions.Take(3)),
+                ["workoutLogId"] = execution.ExternalId.ToString(),
+                ["clientId"] = execution.ClientId.ToString(),
+            },
+            ct: ct);
     }
 
     // ── Checkbox completion-flag population (single-write replacement for the retired

@@ -225,6 +225,9 @@ public static class ErrorCodes
     /// <summary>The week has meal logs from the client, so it can no longer be unpublished.</summary>
     public const string WeekHasMealLogs = "WEEK_HAS_MEAL_LOGS";
 
+    /// <summary>The client started a session in the week, so it can no longer be unpublished.</summary>
+    public const string WeekHasStartedSessions = "WEEK_HAS_STARTED_SESSIONS";
+
     /// <summary>
     /// The new plan's date window ([StartDate, StartDate + WeekCount * 7)) overlaps an existing
     /// Draft or Active same-type plan for the client (#780 — multiple sequential plans per client
@@ -422,23 +425,20 @@ public static class ErrorCodes
     public const string WorkoutOrderDuplicate = "WORKOUT_ORDER_DUPLICATE";
 
     // ── Trainer Finish Session ───────────────────────────────────────
-    /// <summary>The session is currently locked by another party (live or editing lock conflict).</summary>
+    /// <summary>The session is currently locked by another party.</summary>
     public const string SessionLocked = "session_locked";
 
     /// <summary>The session already has a completed workout log; cannot finish again.</summary>
     public const string SessionAlreadyCompleted = "SESSION_ALREADY_COMPLETED";
 
     /// <summary>
-    /// Attempt to edit a training plan section whose content has already been completed
-    /// by the client (via a finished WorkoutLog or a TrainingCompletion record).
+    /// A plan save would change a session the client started or finished, or a day that has passed.
+    /// The response lists every offending entry as top-level <c>sessions</c>.
     /// </summary>
-    public const string WorkoutAlreadyCompleted = "WORKOUT_ALREADY_COMPLETED";
+    public const string TrainingSessionsLocked = "TRAINING_SESSIONS_LOCKED";
 
-    /// <summary>completedAt is in the future; backdating to the future is not allowed.</summary>
-    public const string CompletedAtInFuture = "COMPLETED_AT_IN_FUTURE";
-
-    /// <summary>completedAt is before the plan's start date; history cannot be written before the plan began.</summary>
-    public const string CompletedAtBeforePlanStart = "COMPLETED_AT_BEFORE_PLAN_START";
+    /// <summary>The client has ticked and logged nothing in the session, so there is nothing to finish.</summary>
+    public const string SessionNotStarted = "SESSION_NOT_STARTED";
 
     // ── Trainer Notes ─────────────────────────────────────────────────
     /// <summary>Trainer note not found or belongs to a different trainer/client.</summary>

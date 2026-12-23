@@ -4,6 +4,7 @@ using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
+using FormUp.Tests.Endpoints.TrainingPlans;
 using FormUp.Tests.Infrastructure;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -139,7 +140,8 @@ public class CreateTemplateFromPlanEndpointTests(FitnessApiFactory factory)
 
         var template = await FetchTemplateAsync(body!.TemplateId);
         template.Goal.Should().Be(TrainingTemplateGoal.LoseFat, "Goal copies through from the plan");
-        template.Difficulty.Should().BeNull("TrainingPlan carries no Difficulty field to copy from");
+        template.Difficulty.Should().BeNull("the source plan has no difficulty");
+        template.TrainingDays.Should().Equal([1], "a plan without training days falls back to the days with sessions");
         template.Weeks.Should().HaveCount(1);
 
         var day = template.Weeks[0].Days.Should().ContainSingle().Subject;
@@ -163,6 +165,54 @@ public class CreateTemplateFromPlanEndpointTests(FitnessApiFactory factory)
         var standaloneExercise = session.StandaloneExercises.Should().ContainSingle().Subject;
         standaloneExercise.ExerciseId.Should().NotBe(sourceStandaloneExerciseId);
         standaloneExercise.ExerciseName.Should().Be("Plank");
+    }
+
+    [Fact]
+    public async Task FromPlan_PlanSettingsAndExerciseStructure_AreCopied()
+    {
+        var (trainer, trainerId) = await RegisterTrainerAsync("structure");
+        var exercise = new SessionExercise
+        {
+            ExerciseId = Guid.NewGuid(),
+            ExerciseName = "Rowing",
+            Order = 1,
+            Slots = [1, 3],
+            SupersetGroup = 2,
+            Goal = "Max calories",
+            Sets = [new ExerciseSet { SetNumber = 1, Reps = 8, RepsMax = 10 }]
+        };
+        var session = new TrainingSession
+        {
+            SessionId = Guid.NewGuid(),
+            Name = "Pull Day",
+            Order = 1,
+            StandaloneExercises = [exercise]
+        };
+        var plan = TrainingPlanTestHelpers.CreatePlan(
+            trainerId: trainerId,
+            clientId: await TestHelpers.RegisterLinkedClientAsync(
+                factory, trainerId, TestContext.Current.CancellationToken));
+        plan.Difficulty = ExerciseDifficulty.Advanced;
+        plan.TrainingDays = [2, 6];
+        plan.Weeks[0].Note = "Deload";
+        plan.Weeks[0].Days = TrainingPlanTestHelpers.MaterializeDays((1, session));
+        await SeedPlanAsync(plan);
+
+        var response = await trainer.PostAsJsonAsync(
+            "/training/plan-templates/from-plan",
+            new { PlanId = plan.ExternalId, Name = "Structured Template" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var body = await response.Content.ReadFromJsonAsync<TemplateSummaryDto>(
+            cancellationToken: TestContext.Current.CancellationToken);
+        var template = await FetchTemplateAsync(body!.TemplateId);
+
+        template.Difficulty.Should().Be(ExerciseDifficulty.Advanced);
+        template.TrainingDays.Should().Equal(2, 6);
+        template.DaysPerWeek.Should().Be(2);
+        template.Weeks[0].Note.Should().Be("Deload");
+        template.Weeks[0].Days[0].Sessions[0].StandaloneExercises.Should().ContainSingle()
+            .Which.Should().BeEquivalentTo(exercise, options => options.Excluding(e => e.ExerciseId));
     }
 
     [Fact]

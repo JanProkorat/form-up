@@ -2,14 +2,17 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
-import { GripVertical, Minus, MoreHorizontal, Moon, Plus, TrendingDown, TrendingUp } from 'lucide-react';
+import { GripVertical, Lock, Minus, MoreHorizontal, Moon, Plus, TrendingDown, TrendingUp } from 'lucide-react';
 import type { MuscleGroup, TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
+import { DarkPill, WeekStatusDot } from '@/components/training/plan-editor/PlanMarks';
 import { DayNote, WeekNoteStrip } from '@/components/training/templates/editor/TemplateNotes';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
 import TemplateTimeFigure from '@/components/training/templates/editor/TemplateTimeFigure';
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { DAY_ACCEPTS, WEEK_DRAG, dayCellKey, dayDropId, readChipDrag, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
 import { dayEmptyFlipKey, dayNoteFlipKey, weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
+import { useWeekGridColumns } from '@/components/training/templates/editor/useWeekGridColumns';
+import { isSessionLocked, usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { cn } from '@/lib/utils';
 
 /** Minutes as "45 min", "1 h" or "1 h 20 min". */
@@ -60,9 +63,6 @@ function WeekChange({ weekNumber, load, previousLoad }: { weekNumber: number; lo
   );
 }
 
-/** One column template for the header and every week row, so the columns line up. */
-export const WEEK_GRID_COLUMNS = 'grid-cols-[7rem_repeat(7,minmax(5rem,1fr))]';
-
 interface DayCellProps {
   weekNumber: number;
   day: TrainingDay;
@@ -107,10 +107,16 @@ function DayCell({
   onNoteChange,
 }: DayCellProps) {
   const { t } = useTranslation();
+  const { locks, decor } = usePlanEditorHost();
   const dayOfWeek = day.dayOfWeek ?? 0;
+  const todayLabel = decor?.today(weekNumber, dayOfWeek);
+  // A locked day takes nothing new; its notes and sessions can only be looked at.
+  const locked = Boolean(locks.day?.(weekNumber, dayOfWeek));
+  const closed = readOnly || locked;
   const sessions = day.sessions ?? [];
-  const { ref, isDropTarget } = useDroppable({ id: dayDropId(weekNumber, dayOfWeek), accept: DAY_ACCEPTS, disabled: readOnly });
+  const { ref, isDropTarget } = useDroppable({ id: dayDropId(weekNumber, dayOfWeek), accept: DAY_ACCEPTS, disabled: closed });
   const dayName = t(`trainingTemplates.editor.days.${dayOfWeek}`);
+  const conflict = decor?.dayConflict?.(weekNumber, dayOfWeek);
   const { source } = useDragOperation();
   const draggedId = readChipDrag(source?.data)?.sessionId;
   const hinted = dropIndex !== null;
@@ -123,15 +129,18 @@ function DayCell({
       data-testid={`day-${weekNumber}-${dayOfWeek}`}
       data-day-cell={dayCellKey(weekNumber, dayOfWeek)}
       data-drop-hint={isDropTarget || hinted || columnHinted ? '' : undefined}
+      data-conflict={conflict ? '' : undefined}
       className={cn(
         'group/day relative flex min-h-14 min-w-0 flex-col gap-1.5 rounded-xl',
         DROP_HINT_BASE,
         daySelected && 'bg-training-soft outline-solid outline-training',
         (isDropTarget || hinted || columnHinted) && DROP_HINT_ON,
+        conflict && 'outline-2 outline-destructive outline-solid',
       )}
     >
+      {conflict?.mark && <span className="absolute -top-1.5 -right-1.5 z-20 flex">{conflict.mark}</span>}
       {/* The empty area of the cell selects the day; chips and "+" sit above it. */}
-      {!readOnly && (
+      {!closed && (
         <button
           type="button"
           aria-pressed={daySelected}
@@ -140,6 +149,11 @@ function DayCell({
           onClick={() => onSelectDay(weekNumber, dayOfWeek)}
           className="absolute inset-0 cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
+      )}
+      {todayLabel && (
+        <span className="pointer-events-none flex justify-center">
+          <DarkPill>{todayLabel}</DarkPill>
+        </span>
       )}
       {sessions.map((session) => {
         const position = others.indexOf(session);
@@ -157,12 +171,15 @@ function DayCell({
           <TemplateSessionChip
             session={session}
             selected={session.sessionId === selectedSessionId}
-            readOnly={readOnly}
+            readOnly={readOnly || isSessionLocked(locks, session.sessionId, weekNumber, dayOfWeek)}
             onOpen={onOpenSession}
             popover={renderSessionPopover?.(session, weekNumber, dayOfWeek)}
             onClosePopover={onCloseSession}
             bodyParts={bodyParts}
           />
+          {decor?.session(session.sessionId ?? '').conflict && (
+            <span className="absolute -top-1.5 -right-1.5 z-20 flex">{decor.session(session.sessionId ?? '').conflict}</span>
+          )}
         </div>
         );
       })}
@@ -171,11 +188,16 @@ function DayCell({
           <div
             data-flip-key={dayEmptyFlipKey(weekNumber, dayOfWeek)}
             className="pointer-events-none flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line text-body text-muted-foreground">
-            <Moon className="size-3.5" aria-hidden="true" />
+            {locked ? (
+              <Lock role="img" aria-label={t('clientTrainingEditor.status.locked')} className="size-3.5" />
+            ) : (
+              <Moon className="size-3.5" aria-hidden="true" />
+            )}
             {t('trainingTemplates.editor.program.rest')}
           </div>
-        ) : readOnly ? (
-          <div className={cn('flex-1 rounded-xl', tinted ? 'bg-card' : 'bg-muted/50')} />
+        ) : closed ? (
+          // A client plan leaves a day it can't add to empty.
+          <div className={cn('flex-1 rounded-xl', !decor && (tinted ? 'bg-card' : 'bg-muted/50'))} />
         ) : (
           <div data-flip-key={dayEmptyFlipKey(weekNumber, dayOfWeek)} className="pointer-events-none flex flex-1 items-center justify-center">
             <button
@@ -193,13 +215,13 @@ function DayCell({
           </div>
         ))}
       {/* With a note this is a line at the bottom; without, an absolutely placed hover button that takes no room. */}
-      {(day.note || (!readOnly && onNoteChange)) && (
+      {(day.note || (!closed && onNoteChange)) && (
         <DayNote
           weekNumber={weekNumber}
           dayName={dayName}
           note={day.note ?? undefined}
           flipKey={dayNoteFlipKey(weekNumber, dayOfWeek)}
-          readOnly={readOnly || !onNoteChange}
+          readOnly={closed || !onNoteChange}
           onChange={(note) => onNoteChange?.(note)}
         />
       )}
@@ -265,11 +287,16 @@ export default function TemplateWeekRow({
   onWeekNoteDone,
 }: Props) {
   const { t } = useTranslation();
+  const { renderWeekMeta, renderWeekAction, decor } = usePlanEditorHost();
+  const gridColumns = useWeekGridColumns();
   const weekNumber = week.weekNumber ?? 0;
+  const status = decor?.week(weekNumber);
   const weekNote = week.note ?? undefined;
   const count = weekSessionCount(week);
   const load = weekLoad(week);
   const tinted = weekNumber % 2 === 0;
+  // A closed client plan has no grip, no menu and nothing to drag.
+  const closedPlan = readOnly && decor !== undefined;
 
   const {
     ref: dragRef,
@@ -286,14 +313,14 @@ export default function TemplateWeekRow({
 
   return (
     <div
-      ref={dragRef}
+      ref={closedPlan ? undefined : dragRef}
       role="row"
       data-testid={`week-${weekNumber}`}
       data-week-row={weekNumber}
       data-drop-hint={weekHinted ? '' : undefined}
       className={cn(
         'grid items-stretch gap-x-2.5 rounded-xl border border-line px-2.5 py-2',
-        WEEK_GRID_COLUMNS,
+        gridColumns,
         DROP_HINT_BASE,
         tinted ? 'bg-muted' : 'bg-card',
         weekHinted && DROP_HINT_ON,
@@ -305,24 +332,39 @@ export default function TemplateWeekRow({
         className={cn('flex min-w-0 flex-col gap-0.5 border-r pr-1 pt-1', tinted ? 'border-raised-line' : 'border-line')}
       >
         {/* Handle, title and the "..." menu share one line, so the menu stays put however long the stats run. */}
-        <div className="flex min-w-0 items-center gap-1">
-          <div
-            ref={handleRef}
-            aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
-            className={cn('shrink-0', !readOnly && 'cursor-grab active:cursor-grabbing')}
-          >
-            <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
-          </div>
-          <span className="min-w-0 flex-1 truncate text-copy font-bold text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
-          <div className="shrink-0">{menu ?? <MoreHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />}</div>
+        <div className={cn('flex min-w-0 items-center', status ? 'gap-0.5' : 'gap-1')}>
+          {!closedPlan && (
+            <div
+              ref={handleRef}
+              data-testid="week-grip"
+              aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
+              className={cn('shrink-0', !readOnly && 'cursor-grab active:cursor-grabbing')}
+            >
+              <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            </div>
+          )}
+          {status && <WeekStatusDot published={status.published} label={status.label} />}
+          <span className={cn('min-w-0 flex-1 truncate text-copy font-bold text-ink', status && 'pl-0.5 tracking-tight')}>{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
+          {!closedPlan && (
+            <div className="shrink-0">
+              {menu ?? <MoreHorizontal data-testid="week-menu-placeholder" className="size-4 text-muted-foreground" aria-hidden="true" />}
+            </div>
+          )}
         </div>
         {/* The stats line up under the title, past the handle (size-3.5 + gap-1). */}
-        <div className="flex min-w-0 flex-col pl-4.5">
+        <div className={cn('flex min-w-0 flex-col', !closedPlan && 'pl-4.5')}>
+          {renderWeekMeta && <div className="truncate text-meta text-muted-foreground">{renderWeekMeta(weekNumber)}</div>}
+          {status?.currentLabel && (
+            <span className="mt-1 flex">
+              <DarkPill>{status.currentLabel}</DarkPill>
+            </span>
+          )}
           {load > 0 && <TemplateTimeFigure total={load} testId={`load-${weekNumber}`} className="mt-1" />}
           {load > 0 && <WeekChange weekNumber={weekNumber} load={load} previousLoad={previousLoad} />}
           <span className={cn('truncate text-meta text-muted-foreground', load > 0 && 'mt-1.5')}>
             {t('trainingTemplates.editor.program.sessions', { count })}
           </span>
+          {renderWeekAction?.(weekNumber)}
         </div>
       </div>
       {(week.days ?? []).map((day) => (

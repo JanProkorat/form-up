@@ -1,11 +1,14 @@
 /**
- * Training plan templates API module. Search, get and delete use the NSwag client; create and copy go through
- * `api.post` because the server answers them 201 and the generated client only accepts 200/204 for these two.
+ * Training plan templates API module. Search, get and delete use the NSwag client; the requests the server answers
+ * 201 (create, copy, instantiate, save from a plan) go through `api.post`.
  */
 import { apiClient } from '@/api/client';
 import type {
+  CreateTrainingPlanTemplateFromPlanRequest,
   CreateTrainingPlanTemplateRequest,
   ExerciseDifficulty,
+  InstantiateTrainingPlanTemplateRequest,
+  InstantiateTrainingPlanTemplateResponse,
   TrainingTemplateGoal,
   TrainingTemplateLengthRange,
   TrainingTemplateUsage,
@@ -81,6 +84,26 @@ export async function copyTrainingTemplate(templateId: string): Promise<Training
   const { data } = await api.post<TrainingPlanTemplateSummaryDto>(
     `/training/plan-templates/${encodeURIComponent(templateId)}/copy`,
   );
+  return data;
+}
+
+/** Creates a Draft client plan from a template. Answers 201. */
+export async function instantiateTrainingTemplate(
+  templateId: string,
+  request: InstantiateTrainingPlanTemplateRequest,
+): Promise<InstantiateTrainingPlanTemplateResponse> {
+  const { data } = await api.post<InstantiateTrainingPlanTemplateResponse>(
+    `/training/plan-templates/${encodeURIComponent(templateId)}/instantiate`,
+    request,
+  );
+  return data;
+}
+
+/** Saves a client plan as a new template of the caller. Answers 201 with its summary. */
+export async function createTrainingTemplateFromPlan(
+  request: CreateTrainingPlanTemplateFromPlanRequest,
+): Promise<TrainingPlanTemplateSummaryDto> {
+  const { data } = await api.post<TrainingPlanTemplateSummaryDto>('/training/plan-templates/from-plan', request);
   return data;
 }
 

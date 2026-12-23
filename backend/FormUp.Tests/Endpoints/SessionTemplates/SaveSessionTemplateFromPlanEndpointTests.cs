@@ -187,6 +187,42 @@ public class SaveSessionTemplateFromPlanEndpointTests(FitnessApiFactory factory)
         }).IsValid.Should().BeTrue();
     }
 
+    [Fact]
+    public async Task SaveSessionTemplateFromPlan_PlanOnlyExerciseFields_AreDroppedAndPlanIsUnchanged()
+    {
+        var (client, trainerId) = await RegisterTrainerAsync();
+        var (plan, session) = await InsertPlanWithSessionAsync(trainerId);
+        using var scope = factory.Services.CreateScope();
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+
+        foreach (var exercise in session.AllExercises)
+        {
+            exercise.Slots = [1];
+            exercise.SupersetGroup = 1;
+            exercise.Goal = "Max reps";
+            exercise.Sets = [new ExerciseSet { SetNumber = 1, Reps = 8, RepsMax = 10 }];
+        }
+
+        await mongo.TrainingPlans.ReplaceOneAsync(
+            p => p.ExternalId == plan.ExternalId, plan, cancellationToken: TestContext.Current.CancellationToken);
+
+        var body = await SaveFromPlanAsync(client, plan, session);
+
+        var template = await mongo.SessionTemplates
+            .Find(t => t.ExternalId == body.TemplateId)
+            .FirstAsync(TestContext.Current.CancellationToken);
+        template.Workouts.SelectMany(w => w.Exercises).Concat(template.StandaloneExercises)
+            .Should().HaveCount(2)
+            .And.OnlyContain(e => e.Slots == null && e.SupersetGroup == null && e.Goal == null
+                && e.Sets.Single().RepsMax == null && e.Sets.Single().Reps == 8);
+
+        var storedPlan = await mongo.TrainingPlans
+            .Find(p => p.ExternalId == plan.ExternalId)
+            .FirstAsync(TestContext.Current.CancellationToken);
+        storedPlan.Weeks[0].Days[0].Sessions[0].AllExercises.Should()
+            .OnlyContain(e => e.Goal == "Max reps" && e.Sets.Single().RepsMax == 10);
+    }
+
     private static async Task<SessionTemplateDetailResponse> SaveFromPlanAsync(
         HttpClient client, TrainingPlan plan, TrainingSession session)
     {

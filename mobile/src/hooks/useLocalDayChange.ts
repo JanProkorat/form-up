@@ -3,12 +3,13 @@ import { AppState } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { PLANS_QUERY_KEY } from '@/api/plans';
+import { TRAINING_KEY } from '@/api/queryKeys';
 import { localToday } from '@/components/nutrition/plan/model';
 
 /**
  * The device's calendar day, kept current while the app stays open (at midnight and when it returns to the
- * foreground). When the day rolls over, nutrition and plan queries are refetched so a plan that starts today
- * moves from "starts soon" to the day view without a manual refresh.
+ * foreground). When the day rolls over, nutrition, training and plan queries are refetched so a plan that
+ * starts today moves from "starts soon" to the day view without a manual refresh.
  */
 export function useLocalDayChange(): string {
   const queryClient = useQueryClient();
@@ -49,6 +50,7 @@ export function useLocalDayChange(): string {
     if (previous.current === day) return;
     previous.current = day;
     void queryClient.invalidateQueries({ queryKey: ['nutrition'] });
+    void queryClient.invalidateQueries({ queryKey: TRAINING_KEY });
     void queryClient.invalidateQueries({ queryKey: PLANS_QUERY_KEY });
   }, [day, queryClient]);
 

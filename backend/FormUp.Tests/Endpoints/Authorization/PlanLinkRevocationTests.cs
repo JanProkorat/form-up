@@ -185,7 +185,7 @@ public class PlanLinkRevocationTests(FitnessApiFactory factory)
 
     /// <summary>
     /// Seeds a training plan carrying one published week with a single real session, and returns
-    /// both ids. The session must actually exist for an unlock attempt to be able to succeed —
+    /// both ids. The session must actually exist for a session-level request to be able to succeed —
     /// with a fabricated session id the endpoint's session-existence guard returns the same 404
     /// the plan-level guard does, and the test cannot tell which one denied it.
     /// </summary>
@@ -433,31 +433,6 @@ public class PlanLinkRevocationTests(FitnessApiFactory factory)
         fabricatedPlan.StatusCode.Should().Be(
             staleVersion.StatusCode,
             "a plan the caller lost access to must be indistinguishable from one that never existed");
-    }
-
-    [Fact]
-    public async Task RevokedLink_UnlockTrainingSession_Returns404()
-    {
-        var (professional, professionalProfileId, professionalUserId) = await RegisterProfessionalAsync(
-            "revoked-trn-unlock", "Trainer");
-        var (_, clientProfileId, clientUserId) = await RegisterClientAsync("revoked-trn-unlock");
-        var linkPublicId = await LinkAsync(professionalProfileId, clientProfileId);
-
-        var (planId, sessionId) = await SeedTrainingPlanWithSessionAsync(clientUserId, professionalUserId);
-
-        var beforeRevocation = await professional.PostAsJsonAsync(
-            $"/training/plans/{planId}/sessions/{sessionId}/unlock", new { });
-        beforeRevocation.StatusCode.Should().Be(
-            HttpStatusCode.NoContent, "the professional is still linked at this point");
-
-        await DeactivateLinkAsync(linkPublicId);
-
-        var afterRevocation = await professional.PostAsJsonAsync(
-            $"/training/plans/{planId}/sessions/{sessionId}/unlock", new { });
-        afterRevocation.StatusCode.Should().Be(
-            HttpStatusCode.NotFound,
-            "ending the collaboration must deny the unlock even though the session exists and " +
-            "plan.TrainerId still names the caller");
     }
 
     [Fact]

@@ -16,6 +16,7 @@ import {
   blockView,
   editBlockRows,
   type MuscleSet,
+  type PlanFields,
   type SessionBlock,
   type SessionDraft,
 } from '@/components/training/sessions/editor/sessionEditorModel';
@@ -152,10 +153,12 @@ interface EditRowsProps {
   block: SessionBlock;
   invalid: ReadonlySet<string>;
   editRows: EditRows;
+  /** Shows the rep-max input of a set table. */
+  repRanges: boolean;
 }
 
-/** Inline editing of a block: the workout editor's rows and set tables, without supersets, slots, goals or rep ranges. */
-function EditableRows({ block, invalid, editRows }: EditRowsProps) {
+/** Inline editing of a block: the workout editor's rows and set tables, without supersets, slots or goals. */
+function EditableRows({ block, invalid, editRows, repRanges }: EditRowsProps) {
   const view = blockView(block);
   return (
     <ol className="flex flex-col">
@@ -170,6 +173,7 @@ function EditableRows({ block, invalid, editRows }: EditRowsProps) {
           superset={null}
           group={`${ROW_DRAG}:${block.key}`}
           sessionRules
+          repRanges={repRanges}
           edit={(update) => editRows(block.key, update)}
         />
       ))}
@@ -195,6 +199,7 @@ interface CardProps {
   onNoteChange: (notes: string) => void;
   editRows: EditRows;
   muscles?: ReadonlyMap<string, MuscleSet>;
+  repRanges: boolean;
 }
 
 function BlockCardBody({
@@ -208,6 +213,7 @@ function BlockCardBody({
   onNoteChange,
   editRows,
   muscles,
+  repRanges,
   sortable,
 }: CardProps & { sortable: SortableState | null }) {
   const { t } = useTranslation();
@@ -294,7 +300,7 @@ function BlockCardBody({
       <div className="flex flex-col gap-2 pl-0 @min-[44rem]:pl-10">
         {block.kind === 'workout' && <NoteLine name={block.name} notes={block.notes} readOnly={readOnly} onChange={onNoteChange} />}
         {editing && !readOnly ? (
-          <EditableRows block={block} invalid={invalid} editRows={editRows} />
+          <EditableRows block={block} invalid={invalid} editRows={editRows} repRanges={repRanges} />
         ) : (
           <SummaryRows block={block} readOnly={readOnly} editRows={editRows} muscles={muscles} />
         )}
@@ -330,17 +336,19 @@ interface ListProps {
   onBrowse: (tab: 'workouts' | 'exercises') => void;
   /** Each exercise id's muscles, to name a row's body parts beside it (the template Day view). */
   muscles?: ReadonlyMap<string, MuscleSet>;
+  /** 'keep' for a client's plan: rows keep their plan fields and offer rep ranges. */
+  planFields?: PlanFields;
 }
 
 /** The lettered block list; also catches a library drop below the last block or into an empty session. */
-export default function SessionBlocks({ draft, readOnly, invalid, editingKey, onEditingChange, edit, onBrowse, muscles }: ListProps) {
+export default function SessionBlocks({ draft, readOnly, invalid, editingKey, onEditingChange, edit, onBrowse, muscles, planFields = 'drop' }: ListProps) {
   const { t } = useTranslation();
   const { ref, isDropTarget } = useDroppable({
     id: BLOCKS_LIST_ID,
     accept: BLOCK_ACCEPTS.filter((type) => type !== ROW_DRAG),
     disabled: readOnly,
   });
-  const editRows: EditRows = (blockKey, update) => edit((current) => editBlockRows(current, blockKey, update));
+  const editRows: EditRows = (blockKey, update) => edit((current) => editBlockRows(current, blockKey, update, planFields));
   const empty = draft.blocks.length === 0;
 
   return (
@@ -373,6 +381,7 @@ export default function SessionBlocks({ draft, readOnly, invalid, editingKey, on
               }
               editRows={editRows}
               muscles={muscles}
+              repRanges={planFields === 'keep'}
             />
           ))}
         </ol>

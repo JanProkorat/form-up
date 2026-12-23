@@ -90,8 +90,8 @@ public class SessionLockServiceTests(SessionLockServiceContainerFixture containe
             var task1 = Task.Run(async () =>
             {
                 barrier.SignalAndWait(ct);
-                return await _sut.AcquireAsync(sessionId, planId, clientId, trainerId,
-                    LockHolder.Coach, LockType.Editing, ttl, ct);
+                return await _sut.AcquireAsync(sessionId, planId, Guid.NewGuid(), trainerId,
+                    LockHolder.Client, LockType.Live, ttl, ct);
             }, ct);
 
             var task2 = Task.Run(async () =>
@@ -152,7 +152,7 @@ public class SessionLockServiceTests(SessionLockServiceContainerFixture containe
         // to simulate a TTL doc that hasn't been reaped yet.
         var acquireResult = await _sut.AcquireAsync(
             sessionId, planId, clientId, trainerId,
-            LockHolder.Coach, LockType.Editing,
+            LockHolder.Client, LockType.Live,
             TimeSpan.FromHours(2), ct);
 
         acquireResult.Should().BeOfType<AcquireResult.Acquired>();
@@ -272,8 +272,8 @@ public class SessionLockServiceTests(SessionLockServiceContainerFixture containe
             PlanId     = planId,
             ClientId   = clientId,
             TrainerId  = trainerId,
-            Holder     = LockHolder.Coach,
-            Type       = LockType.Editing,
+            Holder     = LockHolder.Client,
+            Type       = LockType.Live,
             AcquiredAt = DateTime.UtcNow.AddHours(-3),
             ExpiresAt  = DateTime.UtcNow.AddHours(-1)   // already expired
         };
@@ -300,11 +300,11 @@ public class SessionLockServiceTests(SessionLockServiceContainerFixture containe
         // Acquire the lock.
         var firstAcquire = await _sut.AcquireAsync(
             sessionId, planId, clientId, trainerId,
-            LockHolder.Coach, LockType.Editing, ttl, ct);
+            LockHolder.Client, LockType.Live, ttl, ct);
         firstAcquire.Should().BeOfType<AcquireResult.Acquired>("initial acquire must succeed");
 
         // Release — must return true (a document was deleted).
-        var released = await _sut.ReleaseAsync(sessionId, LockHolder.Coach, LockType.Editing, ct);
+        var released = await _sut.ReleaseAsync(sessionId, LockHolder.Client, LockType.Live, ct);
         released.Should().BeTrue("a matching lock was present and must have been deleted");
 
         // Re-acquire — must succeed now that the lock is gone.
@@ -328,21 +328,21 @@ public class SessionLockServiceTests(SessionLockServiceContainerFixture containe
         var (sessionId, planId, clientId, trainerId) = NewIds();
         var ttl = TimeSpan.FromHours(2);
 
-        // Acquire a Coach/Editing lock.
+        // Acquire a Client/Live lock.
         var acquireResult = await _sut.AcquireAsync(
             sessionId, planId, clientId, trainerId,
-            LockHolder.Coach, LockType.Editing, ttl, ct);
+            LockHolder.Client, LockType.Live, ttl, ct);
         acquireResult.Should().BeOfType<AcquireResult.Acquired>();
 
-        // Attempt to release using the wrong holder (Client instead of Coach).
-        var released = await _sut.ReleaseAsync(sessionId, LockHolder.Client, LockType.Editing, ct);
+        // Attempt to release using the wrong holder (Coach instead of Client).
+        var released = await _sut.ReleaseAsync(sessionId, LockHolder.Coach, LockType.Live, ct);
         released.Should().BeFalse(
             "the wrong holder must not be able to release someone else's lock (ownership guard)");
 
         // The original lock must still exist and be visible to GetStateAsync.
         var state = await _sut.GetStateAsync([sessionId], ct);
-        state.Should().HaveCount(1, "the lock held by Coach must not have been deleted");
-        state[0].Holder.Should().Be(LockHolder.Coach);
+        state.Should().HaveCount(1, "the lock held by Client must not have been deleted");
+        state[0].Holder.Should().Be(LockHolder.Client);
     }
 
     /// <summary>
@@ -375,5 +375,26 @@ public class SessionLockServiceTests(SessionLockServiceContainerFixture containe
         // GetStateAsync must still treat the lock as absent.
         var state = await _sut.GetStateAsync([sessionId], ct);
         state.Should().BeEmpty("the lock remains expired even after a failed refresh attempt");
+    }
+
+    /// <summary>
+    /// A lock left over from the removed coach unlock is not reported and does not stop the client
+    /// from acquiring the session.
+    /// </summary>
+    [Fact]
+    public async Task LeftoverCoachEditingLock_IsNotReported_AndIsReplacedOnAcquire()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (sessionId, planId, clientId, trainerId) = NewIds();
+        var ttl = TimeSpan.FromHours(2);
+        await _sut.AcquireAsync(sessionId, planId, clientId, trainerId, LockHolder.Coach, LockType.Editing, ttl, ct);
+
+        var reported = await _sut.GetStateAsync([sessionId], ct);
+        var acquired = await _sut.AcquireAsync(
+            sessionId, planId, clientId, trainerId, LockHolder.Client, LockType.Live, ttl, ct);
+
+        reported.Should().BeEmpty();
+        acquired.Should().BeOfType<AcquireResult.Acquired>();
+        (await _sut.GetStateAsync([sessionId], ct)).Should().ContainSingle(l => l.Holder == LockHolder.Client);
     }
 }

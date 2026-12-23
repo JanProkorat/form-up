@@ -1,6 +1,8 @@
 using FluentAssertions;
 using FluentValidation.TestHelper;
 using FormUp.Application.Domain.Constants;
+using FormUp.Application.Domain.Documents;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.TrainingPlans.UpdateTrainingPlan;
 
 namespace FormUp.Tests.Validators;
@@ -227,5 +229,210 @@ public class UpdateTrainingPlanValidatorTests
         var result = _validator.TestValidate(BuildRequestWithTwoWorkouts(firstWorkoutOrder: 0, secondWorkoutOrder: 1));
 
         result.Errors.Should().NotContain(error => error.ErrorCode == ErrorCodes.WorkoutOrderDuplicate);
+    }
+
+    // ── Plan settings, week note and exercise structure ──────────────────────
+
+    private static UpdateTrainingPlanRequest ValidRequest() => BuildRequest(workoutOrder: 0, standaloneExerciseOrder: 1);
+
+    private static UpdateSessionExerciseRequest Exercise(int order, params int[] slots) => new()
+    {
+        ExerciseExternalId = Guid.NewGuid(),
+        ExerciseName = "Exercise",
+        Order = order,
+        Slots = slots.Length > 0 ? [.. slots] : null
+    };
+
+    private static WodConfig Emom(int totalRounds) => new() { IntervalSeconds = 60, TotalRounds = totalRounds };
+
+    /// <summary>
+    /// A request whose session is an EMOM of <paramref name="sessionRounds"/> rounds and whose one
+    /// workout has no format of its own.
+    /// </summary>
+    private static UpdateTrainingPlanRequest InheritingRequest(
+        int sessionRounds, params UpdateSessionExerciseRequest[] exercises)
+    {
+        var request = ValidRequest();
+        var session = request.Weeks[0].Sessions[0];
+        session.Format = WorkoutFormat.EMOM;
+        session.FormatConfig = Emom(sessionRounds);
+        session.Workouts[0].Exercises = [.. exercises];
+        session.StandaloneExercises = [];
+        return request;
+    }
+
+    private void ShouldFailWith(UpdateTrainingPlanRequest request, string errorCode)
+    {
+        _validator.TestValidate(request).Errors.Should().ContainSingle()
+            .Which.ErrorCode.Should().Be(errorCode);
+    }
+
+    [Fact]
+    public void Validate_SlotsOnWorkoutInheritingSessionEmom_Passes()
+    {
+        var request = InheritingRequest(10, Exercise(1, 1, 5), Exercise(2, 2));
+
+        _validator.TestValidate(request).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
+    public void Validate_WorkoutWithoutFormatButOwnConfig_IsCheckedAgainstSessionConfig()
+    {
+        var request = InheritingRequest(10, Exercise(1, 5));
+        request.Weeks[0].Sessions[0].Workouts[0].FormatConfig = new WodConfig { TotalRounds = 3 };
+
+        _validator.TestValidate(request).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
+    public void Validate_SlotAboveInheritedTotalRounds_Fails()
+    {
+        var request = InheritingRequest(4, Exercise(1, 5));
+
+        ShouldFailWith(request, ErrorCodes.WorkoutSlotsInvalid);
+        _validator.TestValidate(request).Errors[0].PropertyName.ToUpperInvariant().Should().Contain("WORKOUTS[0]");
+    }
+
+    [Fact]
+    public void Validate_TwoExercisesInOneSlot_Fails()
+    {
+        ShouldFailWith(InheritingRequest(4, Exercise(1, 2), Exercise(2, 2)), ErrorCodes.WorkoutSlotConflict);
+    }
+
+    [Theory]
+    [InlineData("slots")]
+    [InlineData("goal")]
+    public void Validate_FieldNotAllowedByStandardWorkout_Fails(string field)
+    {
+        var request = ValidRequest();
+        var exercise = request.Weeks[0].Sessions[0].Workouts[0].Exercises[0];
+        exercise.Slots = field == "slots" ? [1] : null;
+        exercise.Goal = field == "goal" ? "Max reps" : null;
+
+        ShouldFailWith(request, ErrorCodes.WorkoutFormatFieldNotAllowed);
+    }
+
+    [Fact]
+    public void Validate_SupersetOnInheritedEmom_Fails()
+    {
+        var first = Exercise(1);
+        first.SupersetGroup = 1;
+        var second = Exercise(2);
+        second.SupersetGroup = 1;
+
+        ShouldFailWith(InheritingRequest(4, first, second), ErrorCodes.WorkoutFormatFieldNotAllowed);
+    }
+
+    [Theory]
+    [InlineData(1, null, null)]
+    [InlineData(1, null, 1)]
+    public void Validate_BrokenSuperset_Fails(int? first, int? second, int? third)
+    {
+        var request = ValidRequest();
+        var exercises = new[] { Exercise(1), Exercise(2), Exercise(3) };
+        exercises[0].SupersetGroup = first;
+        exercises[1].SupersetGroup = second;
+        exercises[2].SupersetGroup = third;
+        request.Weeks[0].Sessions[0].Workouts[0].Exercises = [.. exercises];
+        request.Weeks[0].Sessions[0].StandaloneExercises = [];
+
+        ShouldFailWith(request, ErrorCodes.WorkoutSupersetInvalid);
+    }
+
+    [Fact]
+    public void Validate_CircuitWithTwoSets_ReportsTheRuleOnce()
+    {
+        var request = ValidRequest();
+        var workout = request.Weeks[0].Sessions[0].Workouts[0];
+        workout.Format = WorkoutFormat.Standard;
+        workout.FormatConfig = new WodConfig { TotalRounds = 3 };
+        workout.Exercises[0].Sets = [new UpdateExerciseSetRequest { SetNumber = 1 }, new UpdateExerciseSetRequest { SetNumber = 2 }];
+
+        ShouldFailWith(request, ErrorCodes.WorkoutFormatFieldNotAllowed);
+    }
+
+    [Theory]
+    [InlineData("slots")]
+    [InlineData("superset")]
+    [InlineData("goal")]
+    public void Validate_StandaloneExerciseWithWorkoutOnlyField_Fails(string field)
+    {
+        var request = ValidRequest();
+        var exercise = request.Weeks[0].Sessions[0].StandaloneExercises[0];
+        exercise.Slots = field == "slots" ? [1] : null;
+        exercise.SupersetGroup = field == "superset" ? 1 : null;
+        exercise.Goal = field == "goal" ? "Max reps" : null;
+
+        ShouldFailWith(request, ErrorCodes.WorkoutFormatFieldNotAllowed);
+    }
+
+    private static UpdateTrainingPlanRequest RequestWithRepRange(bool standalone, int? reps, int repsMax)
+    {
+        var request = ValidRequest();
+        var session = request.Weeks[0].Sessions[0];
+        var exercise = standalone ? session.StandaloneExercises[0] : session.Workouts[0].Exercises[0];
+        exercise.Sets = [new UpdateExerciseSetRequest { SetNumber = 1, Reps = reps, RepsMax = repsMax }];
+        return request;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Validate_RepRange_IsAccepted(bool standalone)
+    {
+        _validator.TestValidate(RequestWithRepRange(standalone, 8, 10)).ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Theory]
+    [InlineData(false, null)]
+    [InlineData(false, 10)]
+    [InlineData(true, null)]
+    [InlineData(true, 10)]
+    public void Validate_InvalidRepRange_FailsWithOutOfRange(bool standalone, int? reps)
+    {
+        ShouldFailWith(RequestWithRepRange(standalone, reps, 10), ErrorCodes.OutOfRange);
+    }
+
+    [Fact]
+    public void Validate_WeekNoteOver500Characters_FailsWithOutOfRange()
+    {
+        var request = ValidRequest();
+        request.Weeks[0].Note = new string('n', 501);
+
+        ShouldFailWith(request, ErrorCodes.OutOfRange);
+    }
+
+    [Theory]
+    [InlineData(500, true)]
+    [InlineData(501, false)]
+    public void Validate_DayNoteLength_IsCheckedAfterTrimming(int length, bool isValid)
+    {
+        var request = ValidRequest();
+        request.Weeks[0].DayNotes = new Dictionary<int, string> { [1] = $"  {new string('a', length)}  " };
+
+        var result = _validator.TestValidate(request);
+
+        result.Errors.Any(e => e.ErrorCode == ErrorCodes.OutOfRange).Should().Be(!isValid);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(8)]
+    [InlineData(3, 3)]
+    public void Validate_InvalidTrainingDays_FailsWithOutOfRange(params int[] days)
+    {
+        var request = ValidRequest();
+        request.TrainingDays = [.. days];
+
+        ShouldFailWith(request, ErrorCodes.OutOfRange);
+    }
+
+    [Fact]
+    public void Validate_UndefinedDifficulty_FailsWithOutOfRange()
+    {
+        var request = ValidRequest();
+        request.Difficulty = (ExerciseDifficulty)99;
+
+        ShouldFailWith(request, ErrorCodes.OutOfRange);
     }
 }

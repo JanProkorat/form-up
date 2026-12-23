@@ -1,9 +1,9 @@
+import type { CopyTrainingPlanRequest, CopyTrainingPlanResponse } from '@/api/generated';
 import api from '@/lib/api';
 import type {
   RawTrainingPlanDetail,
   GetTrainingPlansResponse,
   CreateTrainingPlanRequest,
-  UpdateTrainingPlanRequest,
   ExerciseProgressResponse,
 } from './training-plan-types';
 
@@ -30,12 +30,15 @@ export async function createTrainingPlan(request: CreateTrainingPlanRequest): Pr
   return data;
 }
 
-/** Full-state update of a training plan. */
-export async function updateTrainingPlan(
+/** Copies a plan to a client as a new Draft. Answers 201. */
+export async function copyTrainingPlan(
   planId: string,
-  request: UpdateTrainingPlanRequest,
-): Promise<RawTrainingPlanDetail> {
-  const { data } = await api.put<RawTrainingPlanDetail>(`/training/plans/${planId}`, request);
+  request: CopyTrainingPlanRequest,
+): Promise<CopyTrainingPlanResponse> {
+  const { data } = await api.post<CopyTrainingPlanResponse>(
+    `/training/plans/${encodeURIComponent(planId)}/copy`,
+    request,
+  );
   return data;
 }
 
@@ -78,25 +81,19 @@ export interface FinishSessionResponse {
 }
 
 /**
- * Retroactively mark a past unfinished session as completed on behalf of the
- * client. Only applicable to sessions the client skipped or never started.
- * The caller must supply `completedAt` as the session's scheduled calendar
- * date in UTC ISO-8601 so history attributes to the correct historical day.
+ * Marks a past unfinished session as completed on behalf of the client.
  *
  * Errors:
- *   404 — plan not found / not owned, or session not in plan
- *   409 — SESSION_ALREADY_COMPLETED
- *   400 — COMPLETED_AT_IN_FUTURE
- *   422 — COMPLETED_AT_BEFORE_PLAN_START
+ *   404: plan not found or not owned, or the session is not in it
+ *   409: SESSION_ALREADY_COMPLETED, SESSION_NOT_STARTED, session_locked, TRAINING_COMPLETION_VERSION_CONFLICT
  */
 export async function finishSession(
   planId: string,
   sessionId: string,
-  completedAt: string,
 ): Promise<FinishSessionResponse> {
   const { data } = await api.post<FinishSessionResponse>(
     `/trainer/training/plans/${planId}/sessions/${sessionId}/finish`,
-    { completedAt },
+    {},
   );
   return data;
 }
@@ -110,30 +107,4 @@ export async function getExerciseProgress(
     `/training/clients/${clientId}/progress/${exerciseId}`,
   );
   return data;
-}
-
-/**
- * Acquires an Editing lock on a published training session, allowing the trainer to edit it.
- *
- * Returns 204 on success.
- * Returns 409 (errorCode: "session_locked") when the session is Live (client is
- * training) or already locked by another party.
- */
-export async function unlockTrainingSession(
-  planId: string,
-  sessionId: string,
-): Promise<void> {
-  await api.post(`/training/plans/${planId}/sessions/${sessionId}/unlock`);
-}
-
-/**
- * Releases the Editing lock on a training session, returning it to Stable state.
- *
- * Idempotent: succeeds (204) even when the lock was already released or expired.
- */
-export async function relockTrainingSession(
-  planId: string,
-  sessionId: string,
-): Promise<void> {
-  await api.post(`/training/plans/${planId}/sessions/${sessionId}/relock`);
 }

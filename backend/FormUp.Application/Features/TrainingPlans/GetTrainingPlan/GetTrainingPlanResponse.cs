@@ -1,4 +1,6 @@
 using FormUp.Application.Domain.Documents;
+using FormUp.Application.Domain.Enums;
+using FormUp.Application.Domain.Services;
 using FormUp.Application.Features.SessionExecutions.Shared;
 
 namespace FormUp.Application.Features.TrainingPlans.GetTrainingPlan;
@@ -24,7 +26,7 @@ public class WorkoutFinishedStateDto
 }
 
 /// <summary>
-/// Per-session edit-lock state projected into the trainer read model.
+/// Per-session live-lock state projected into the trainer read model.
 /// A session with no active lock document reports <c>Stable</c> with a null holder.
 /// </summary>
 public class SessionLockStateDto
@@ -36,17 +38,51 @@ public class SessionLockStateDto
 
     /// <summary>
     /// Current lock state of this session.
-    /// Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
-    /// "Live" (client has an in-progress workout lock).
+    /// Possible values: "Stable" (no active lock) or "Live" (client has an in-progress workout lock).
     /// Populated via a batch <c>GetStateAsync</c> call on the session lock service.
     /// </summary>
     public string LockState { get; set; } = "Stable";
 
     /// <summary>
     /// Who currently holds the lock, if any.
-    /// Possible values: "Coach", "Client", or null when the session is Stable.
+    /// "Client", or null when the session is Stable.
     /// </summary>
     public string? LockHolder { get; set; }
+}
+
+/// <summary>
+/// Whether the coach may still change one session, and why not.
+/// </summary>
+public class TrainingSessionLockDto
+{
+    /// <summary>The <see cref="TrainingSession.SessionId"/>.</summary>
+    public Guid SessionId { get; set; }
+
+    /// <summary>Week the session sits in.</summary>
+    public int WeekNumber { get; set; }
+
+    /// <summary>Day of the week (1 = Monday).</summary>
+    public int DayOfWeek { get; set; }
+
+    /// <summary>Calendar date of the slot; null when the plan has no start date.</summary>
+    public DateOnly? Date { get; set; }
+
+    /// <summary>Whether the coach may not edit, move or remove the session.</summary>
+    public bool IsLocked { get; set; }
+
+    /// <summary>Why the session is locked, or Open.</summary>
+    public SessionEditLockState LockState { get; set; }
+
+    /// <summary>Maps a resolver verdict.</summary>
+    public static TrainingSessionLockDto FromLock(TrainingSessionLock sessionLock) => new()
+    {
+        SessionId = sessionLock.Session.SessionId,
+        WeekNumber = sessionLock.WeekNumber,
+        DayOfWeek = sessionLock.DayOfWeek,
+        Date = sessionLock.Date,
+        IsLocked = sessionLock.IsLocked,
+        LockState = sessionLock.State
+    };
 }
 
 /// <summary>
@@ -132,6 +168,36 @@ public class SessionExecutionDto
     /// Always false when the session has no WorkoutLog (or all logs are legacy without snapshots).
     /// </summary>
     public bool HasModifications { get; set; }
+
+    /// <summary>Null when the client has recorded nothing; the result fields below are then empty too.</summary>
+    public SessionResultStatus? Status { get; set; }
+
+    /// <summary>The client's local day the work is recorded on.</summary>
+    public DateOnly? CompletedDate { get; set; }
+
+    /// <summary><see cref="SessionExercise.ExerciseId"/> of every exercise the client did.</summary>
+    public List<Guid> DoneExerciseInstanceIds { get; set; } = [];
+
+    /// <summary>Number of exercises the client did.</summary>
+    public int? DoneExerciseCount { get; set; }
+
+    /// <summary>Number of exercises in the session.</summary>
+    public int? TotalExerciseCount { get; set; }
+
+    /// <summary>Scores of timed workouts.</summary>
+    public List<SessionWorkoutResultDto> WorkoutResults { get; set; } = [];
+
+    /// <summary>The client's mood rating (1-5).</summary>
+    public int? Mood { get; set; }
+
+    /// <summary>The client's note on the workout.</summary>
+    public string? Notes { get; set; }
+
+    /// <summary>Minutes from start to completion, when both are known.</summary>
+    public int? DurationMinutes { get; set; }
+
+    /// <summary>Completion or last activity instant (UTC); null when no real time is known.</summary>
+    public DateTime? CompletedAt { get; set; }
 
     /// <summary>
     /// Per-workout finished state for all workouts in this session.
@@ -312,13 +378,50 @@ public class GetTrainingPlanResponse
     public List<SessionExecutionDto> SessionExecutions { get; set; } = [];
 
     /// <summary>
-    /// Per-session edit-lock state for all sessions in the plan.
-    /// Only sessions with an active (non-expired) lock appear here; a session absent from
-    /// this list is implicitly <c>Stable</c>.
-    /// The web editor uses this on initial load to show the Live in-progress badge and gate
-    /// the unlock affordance — SignalR events update this state while the page is open.
+    /// Sessions the client is training right now; a session absent from this list is <c>Stable</c>.
+    /// SignalR events update this state while the page is open.
     /// </summary>
     public List<SessionLockStateDto> SessionLockStates { get; set; } = [];
+
+    /// <summary>
+    /// Today in the client's time zone. Filled by the GET only; null on save and publish responses.
+    /// </summary>
+    public DateOnly? ClientToday { get; set; }
+
+    /// <summary>
+    /// One lock verdict per session. Filled by the GET only; empty on save and publish responses.
+    /// </summary>
+    public List<TrainingSessionLockDto> SessionLocks { get; set; } = [];
+
+    /// <summary>
+    /// Primary fitness goal of this plan period, if set.
+    /// </summary>
+    public PrimaryGoal? Goal { get; set; }
+
+    /// <summary>
+    /// Target body weight in kilograms for this plan period, if set.
+    /// </summary>
+    public decimal? TargetWeightKg { get; set; }
+
+    /// <summary>
+    /// Public id of the training plan template this plan was created from, if any.
+    /// </summary>
+    public Guid? SourceTemplateId { get; set; }
+
+    /// <summary>
+    /// Difficulty level of the plan, if set.
+    /// </summary>
+    public ExerciseDifficulty? Difficulty { get; set; }
+
+    /// <summary>
+    /// Weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. Empty when never set.
+    /// </summary>
+    public List<int> TrainingDays { get; set; } = [];
+
+    /// <summary>
+    /// Main muscles of every catalog exercise used in the plan, keyed by the exercise's public id.
+    /// </summary>
+    public Dictionary<Guid, List<MuscleGroup>> ExerciseBodyParts { get; set; } = [];
 
     /// <summary>
     /// Maps a <see cref="TrainingPlan"/> document to a detailed response DTO.
@@ -331,7 +434,11 @@ public class GetTrainingPlanResponse
     /// <see cref="FormUp.Application.Domain.Extensions.ClientProfileLookupExtensions.ResolveClientPublicIdAsync"/>
     /// (or the batch variant for list endpoints) before calling this factory.
     /// </param>
-    public static GetTrainingPlanResponse FromDocument(TrainingPlan plan, Guid clientPublicId)
+    /// <param name="exerciseBodyParts">
+    /// Main muscles per exercise, from <see cref="Domain.Services.ExerciseBodyPartsLoader"/>.
+    /// </param>
+    public static GetTrainingPlanResponse FromDocument(
+        TrainingPlan plan, Guid clientPublicId, Dictionary<Guid, List<MuscleGroup>> exerciseBodyParts)
     {
         return new GetTrainingPlanResponse
         {
@@ -347,7 +454,13 @@ public class GetTrainingPlanResponse
             DateUpdated = plan.DateUpdated,
             StartDate = plan.StartDate,
             DateCompleted = plan.DateCompleted,
-            QuestionnaireResponseId = plan.QuestionnaireResponseId
+            QuestionnaireResponseId = plan.QuestionnaireResponseId,
+            Goal = plan.Goal,
+            TargetWeightKg = plan.TargetWeightKg,
+            SourceTemplateId = plan.SourceTemplateId,
+            Difficulty = plan.Difficulty,
+            TrainingDays = plan.TrainingDays,
+            ExerciseBodyParts = exerciseBodyParts
         };
     }
 }

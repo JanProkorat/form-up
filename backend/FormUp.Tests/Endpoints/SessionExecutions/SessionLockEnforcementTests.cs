@@ -66,9 +66,9 @@ public class SessionLockEnforcementTests
 
     // ── StartWorkout tests ────────────────────────────────────────────────────
     // StartWorkout creates the draft log only; it does NOT interact with ISessionLockService.
-    // Lock acquisition (Live lock) and the 409-on-Editing enforcement live in GoLiveEndpoint
+    // Lock acquisition (Live lock) and the 409-on-held-session enforcement live in GoLiveEndpoint
     // (see GoLiveEndpointTests.GoLive_ValidPlanBoundLog_Returns200_AcquiresLock_BroadcastsLive
-    //  and GoLiveEndpointTests.GoLive_SessionInEditingState_Returns409_EmitsNothing).
+    //  and GoLiveEndpointTests.GoLive_SessionHeldBySomeoneElse_Returns409_EmitsNothing).
 
     [Fact]
     public async Task StartWorkout_PlanBoundSession_CreatesDraftLogAndReturns201()

@@ -38,7 +38,9 @@ import {
   SESSION_POPOVER_DROP_ID,
   type SessionActionsRegistry,
 } from '@/components/training/templates/editor/template-session-drag';
-import type { TemplateEditorState } from '@/components/training/templates/editor/useTemplateEditorState';
+import type { PlanEditorState } from '@/components/training/templates/editor/usePlanEditorState';
+import { isSessionLocked, usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
+import type { WeeksDoc } from '@/components/training/templates/editor/templateEditorModel';
 import { useSessionBlocks } from '@/components/training/templates/editor/useSessionBlocks';
 import TemplateTimeFigure from '@/components/training/templates/editor/TemplateTimeFigure';
 import TemplateSessionNameField from '@/components/training/templates/editor/TemplateSessionNameField';
@@ -336,18 +338,36 @@ function BlockRow(props: RowProps) {
   return props.readOnly ? <BlockRowBody {...props} sortable={null} /> : <SortableBlockRow {...props} />;
 }
 
-interface Props {
+interface Props<D extends WeeksDoc> {
   session: TrainingSession;
   weekNumber: number;
   dayOfWeek: number;
-  state: TemplateEditorState;
+  state: PlanEditorState<D>;
   readOnly: boolean;
   registry: SessionActionsRegistry;
   onClose: () => void;
 }
 
+/** The host's view of a locked session, else the editable popover. */
+export default function TemplateSessionPopover<D extends WeeksDoc>(props: Props<D>) {
+  const { decor } = usePlanEditorHost();
+  const sessionId = props.session.sessionId ?? '';
+  const locked = decor?.popup(sessionId, props.onClose, () => props.state.openDayOf(sessionId));
+  return locked ?? <EditablePopover {...props} />;
+}
+
 /** The body of the session popover on the Program grid: blocks as text, a drop zone, a summary, the client note, copy to weeks and links. */
-export default function TemplateSessionPopover({ session, weekNumber, dayOfWeek, state, readOnly, registry, onClose }: Props) {
+function EditablePopover<D extends WeeksDoc>({
+  session,
+  weekNumber,
+  dayOfWeek,
+  state,
+  readOnly: editorReadOnly,
+  registry,
+  onClose,
+}: Props<D>) {
+  const { planFields, locks } = usePlanEditorHost();
+  const readOnly = editorReadOnly || isSessionLocked(locks, session.sessionId, weekNumber, dayOfWeek);
   const { t } = useTranslation();
   const sessionId = session.sessionId ?? '';
   // The block whose rows are open for editing; library exercises join it meanwhile.
@@ -367,7 +387,7 @@ export default function TemplateSessionPopover({ session, weekNumber, dayOfWeek,
   const minutes = estimateMinutes(draft.blocks);
   const shortDay = t(`trainingTemplates.editor.days.${dayOfWeek}`);
   const longDay = t(`trainingTemplates.editor.sessionView.dayLong.${dayOfWeek}`);
-  const weekNumbers = state.doc.weeks.map((week) => week.weekNumber ?? 0);
+  const weekNumbers = state.doc.weeks.map((week) => week.weekNumber ?? 0).filter((number) => !locks.day?.(number, dayOfWeek));
   const noteId = `popover-note-${sessionId}`;
 
   function toggleWeek(week: number) {
@@ -415,7 +435,7 @@ export default function TemplateSessionPopover({ session, weekNumber, dayOfWeek,
               onEdit={() => setEditingKey((current) => (current === block.key ? null : block.key))}
               onRemove={() => editDraft((current) => ({ ...current, blocks: current.blocks.filter((candidate) => candidate.key !== block.key) }))}
               editRows={(update, coalesceKey) =>
-                editDraft((current) => editBlockRows(current, block.key, update), coalesceKey === undefined ? undefined : `rows:${coalesceKey}`)
+                editDraft((current) => editBlockRows(current, block.key, update, planFields), coalesceKey === undefined ? undefined : `rows:${coalesceKey}`)
               }
               onOpenDay={() => state.openDayOf(sessionId, index)}
             />

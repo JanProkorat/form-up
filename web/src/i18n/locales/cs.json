@@ -3465,6 +3465,198 @@
       "body": "Tento plán neexistuje nebo nepatří tomuto klientovi."
     }
   },
+  "clientTrainingEditor": {
+    "back": "Zpět na klienta",
+    "untitled": "Plán bez názvu",
+    "publishedWeek": "Publikovaný týden nelze přesunout ani odstranit. Klient ho už vidí.",
+    "emptyWeekHint": "Tréninkové dny z Informací o plánu, zatím prázdné",
+    "noOtherWeeks": "Tento plán zatím nemá další týdny.",
+    "leaveBody": "Tento plán má neuložené změny. Když teď odejdete, přijdete o ně.",
+    "publish": {
+      "button": "Publikovat",
+      "week": "Publikovat týden {{week}}",
+      "menuTitle": "Který týden má {{name}} vidět?",
+      "nextWeek": "Příští týden",
+      "success": "Týden {{week}} je publikovaný.",
+      "failed": "Týden se nepodařilo publikovat. Zkuste to znovu.",
+      "blocked": {
+        "noStartDate": "Nejprve nastavte datum začátku.",
+        "passed": "Pondělí tohoto týdne už uplynulo.",
+        "noSessions": "Nejprve přidejte trénink."
+      }
+    },
+    "unpublishBody": "Neuložené změny se nejprve uloží. {{name}} tento týden neuvidí, dokud ho znovu nepublikujete.",
+    "finishWarning_one": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývá {{count}} publikovaný trénink, který už nebude vidět.",
+    "finishWarning_few": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývají {{count}} publikované tréninky, které už nebudou vidět.",
+    "finishWarning_many": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývá {{count}} publikovaného tréninku, který už nebude vidět.",
+    "finishWarning_other": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývá {{count}} publikovaných tréninků, které už nebudou vidět.",
+    "removeWeek": {
+      "item": "Odstranit týden {{number}}",
+      "title": "Odstranit týden {{number}}?",
+      "body": "{{name}} týden {{number}} nevidí. Odstraní se z plánu a plán se uloží."
+    },
+    "copyWeek": "Zkopírovat do jiného týdne",
+    "closed": {
+      "status": "Dokončený",
+      "notice": "Tento plán je uzavřený a nelze ho upravovat. Jednotlivé tréninky si stále můžete otevřít a zobrazit jejich výsledky ({{name}})."
+    },
+    "outsidePlan": {
+      "title": "{{name}} je mimo váš tarif.",
+      "body": "Úpravy a publikování se odemknou s vyšším tarifem.",
+      "action": "Zobrazit vyšší tarify"
+    },
+    "refused": {
+      "toast": "Plán se neuložil. Během vašich úprav byl některý trénink odcvičen nebo uzamčen. Vaše úpravy zůstaly zachované. Opravte zvýrazněný trénink a uložte znovu.",
+      "why": "Proč nelze uložit {{name}}",
+      "sessionTitle": "Tento trénink už nelze uložit.",
+      "dayTitle": "Tento den už nelze měnit.",
+      "restore": "Obnovit odcvičenou verzi ({{name}})",
+      "remove": "Odstranit",
+      "weekGone": "Jeho týden už v plánu není.",
+      "live": {
+        "session": {
+          "Started": "{{name}}: tento trénink byl zahájen během vašich úprav. Vaše změny v něm nelze uložit.",
+          "Finished": "{{name}}: tento trénink byl odcvičen během vašich úprav. Vaše změny v něm nelze uložit.",
+          "DayPassed": "Tento den uplynul během vašich úprav. Vaše změny v něm nelze uložit."
+        },
+        "day": {
+          "Started": "{{name}}: trénink v tento den byl zahájen během vašich úprav. Vaše změny v tomto dni nelze uložit.",
+          "Finished": "{{name}}: trénink v tento den byl odcvičen během vašich úprav. Vaše změny v tomto dni nelze uložit.",
+          "DayPassed": "Tento den uplynul během vašich úprav. Vaše změny v něm nelze uložit."
+        }
+      },
+      "session": {
+        "Started": "{{name}}: tento trénink byl zahájen dřív, než jste uložili změny.",
+        "Finished": "{{name}}: tento trénink byl odcvičen dřív, než jste uložili změny.",
+        "DayPassed": "Tento den uplynul dřív, než jste uložili změny."
+      },
+      "day": {
+        "Started": "{{name}}: trénink v tento den byl zahájen dřív, než jste uložili změny.",
+        "Finished": "{{name}}: trénink v tento den byl odcvičen dřív, než jste uložili změny.",
+        "DayPassed": "Tento den uplynul dřív, než jste uložili změny."
+      }
+    },
+    "errors": {
+      "saveFailed": "Plán se nepodařilo uložit. Zkuste to znovu.",
+      "addFailed": "Nepodařilo se to přidat do plánu.",
+      "nameRequired": "Zadejte název plánu.",
+      "weeks": "Plán musí mít 1 až {{max}} týdnů.",
+      "weeksCap": "Plán může mít nejvýše 52 týdnů.",
+      "planGone": "Tento plán už nejde otevřít. Vaše úpravy zůstaly zachované.",
+      "reloadFailed": "Nejnovější verzi se nepodařilo načíst. Vaše úpravy zůstaly zachované."
+    },
+    "today": "Dnes",
+    "legend": {
+      "published": "Publikováno: {{count}}",
+      "draft": "Koncepty: {{count}}"
+    },
+    "status": {
+      "done": "Hotovo",
+      "partly": "Částečně hotovo",
+      "partlyCount": "Hotovo {{done}}/{{total}}",
+      "missed": "Vynecháno",
+      "locked": "Uzamčeno"
+    },
+    "week": {
+      "published": "Publikovaný týden",
+      "draft": "Koncept týdne",
+      "current": "Tento týden"
+    },
+    "locks": {
+      "blocked": "Zahájené, dokončené a uplynulé tréninky ani uplynulé dny nelze měnit.",
+      "undoBlocked": "Tento krok nelze vrátit: posunul by už uzamčený týden.",
+      "nothingToClear": "Není tu co odstranit.",
+      "weeksSkipped": "Beze změny zůstaly týdny, které už uplynuly nebo obsahují uzamčený trénink: {{weeks}}.",
+      "allWeeksSkipped": "Nic se nezměnilo. Tyto týdny už uplynuly nebo obsahují uzamčený trénink: {{weeks}}.",
+      "pastWeek": "Tento týden už uplynul.",
+      "pastDay": "{{date}} už uplynul, takže jeho tréninky jsou jen pro čtení. Trénink se uzamkne, jakmile ho {{name}} zahájí nebo jeho den uplyne.",
+      "reason": {
+        "Started": "Uzamčeno · {{name}}: trénink je zahájený",
+        "Finished": "Uzamčeno · trénink je dokončený",
+        "DayPassed": "Uzamčeno · den už uplynul",
+        "Closed": "Uzamčeno · plán je uzavřený"
+      }
+    },
+    "results": {
+      "exercisesDone_one": "Hotovo {{done}} z {{count}} cviku",
+      "exercisesDone_few": "Hotovo {{done}} ze {{count}} cviků",
+      "exercisesDone_other": "Hotovo {{done}} z {{count}} cviků",
+      "minutesDone": "{{done}} z {{planned}} min",
+      "mood": "Nálada",
+      "moodValue": "Nálada {{value}} z 5",
+      "planned": "Plán",
+      "did": "Skutečnost · {{name}}",
+      "notDone": "Neodcvičeno",
+      "asPlanned": "podle plánu",
+      "differs": "jinak než v plánu",
+      "rounds_one": "{{count}} kolo",
+      "rounds_few": "{{count}} kola",
+      "rounds_other": "{{count}} kol",
+      "extraReps_one": "{{count}} opakování",
+      "extraReps_few": "{{count}} opakování",
+      "extraReps_other": "{{count}} opakování",
+      "failedRounds_one": "{{count}} nesplněné kolo",
+      "failedRounds_few": "{{count}} nesplněná kola",
+      "failedRounds_other": "{{count}} nesplněných kol",
+      "score": "Skóre: {{score}}",
+      "clientNote": "{{name}}: „{{note}}“",
+      "coachNote": "Vaše poznámka: {{note}}",
+      "kept": "Uloženo tak, jak trénink proběhl. Pozdější změny plánu na tom nic nemění.",
+      "finish": "Označit jako dokončený",
+      "finishFailed": "Trénink se nepodařilo označit jako dokončený.",
+      "training": "{{name}}: právě teď probíhá trénink."
+    },
+    "info": {
+      "experience": "Zkušenosti",
+      "injuries": "Zranění",
+      "frequency": "Může trénovat",
+      "finished": "Dokončeno {{date}}.",
+      "finishedAll_one": "Dokončeno {{date}}, po jediném týdnu.",
+      "finishedAll_few": "Dokončeno {{date}}, po všech {{count}} týdnech.",
+      "finishedAll_many": "Dokončeno {{date}}, po všech {{count}} týdnech.",
+      "finishedAll_other": "Dokončeno {{date}}, po všech {{count}} týdnech.",
+      "finishedEarly": "Dokončeno {{date}}, po týdnu {{week}} z {{weeks}}.",
+      "datesHint_one": "Plány začínají v pondělí. {{count}} týden — týdny přidáte nebo odeberete v programu.",
+      "datesHint_few": "Plány začínají v pondělí. {{count}} týdny — týdny přidáte nebo odeberete v programu.",
+      "datesHint_many": "Plány začínají v pondělí. {{count}} týdne — týdny přidáte nebo odeberete v programu.",
+      "datesHint_other": "Plány začínají v pondělí. {{count}} týdnů — týdny přidáte nebo odeberete v programu.",
+      "trainingDays": "Tréninkové dny",
+      "restHint": "Ostatní dny jsou odpočinkové."
+    },
+    "blank": {
+      "title": "Ve které dny trénuje {{name}}?",
+      "rest": "Z ostatních dnů budou odpočinkové.",
+      "wants_one": "{{name}} chce trénovat {{count}} den v týdnu.",
+      "wants_few": "{{name}} chce trénovat {{count}} dny v týdnu.",
+      "wants_many": "{{name}} chce trénovat {{count}} dne v týdnu.",
+      "wants_other": "{{name}} chce trénovat {{count}} dní v týdnu.",
+      "later": "Později to změníte v Informacích o plánu.",
+      "template": "Nebo začněte ze šablony",
+      "done_one": "Hotovo ({{count}} den)",
+      "done_few": "Hotovo ({{count}} dny)",
+      "done_many": "Hotovo ({{count}} dne)",
+      "done_other": "Hotovo ({{count}} dní)"
+    },
+    "templates": {
+      "days_one": "{{count}} den",
+      "days_few": "{{count}} dny",
+      "days_many": "{{count}} dne",
+      "days_other": "{{count}} dní",
+      "daysMatch": "✓ dny",
+      "daysOf": "{{days}} z {{wanted}} dní",
+      "criteriaDays_one": "{{count}} den v týdnu",
+      "criteriaDays_few": "{{count}} dny v týdnu",
+      "criteriaDays_many": "{{count}} dne v týdnu",
+      "criteriaDays_other": "{{count}} dní v týdnu",
+      "emptyTemplate": "Tato šablona nemá žádné tréninky.",
+      "replaceBody": "Tento plán už tréninky obsahuje. Šablona je nahradí.",
+      "draftsGet": "<b>{{weeks}}</b> (koncepty) dostanou tréninky ze šablony.",
+      "keepFirst_one": "Zachovat {{weeks}} — použít jen první {{count}} týden šablony",
+      "keepFirst_few": "Zachovat {{weeks}} — použít jen první {{count}} týdny šablony",
+      "keepFirst_many": "Zachovat {{weeks}} — použít jen první {{count}} týdne šablony",
+      "keepFirst_other": "Zachovat {{weeks}} — použít jen prvních {{count}} týdnů šablony"
+    }
+  },
   "planTemplates": {
     "title": "Šablony jídelníčků",
     "subtitle": "Znovupoužitelné jídelníčky — vytvořte jednou, přiřaďte kterémukoli klientovi",
@@ -3886,6 +4078,7 @@
         "addFailed": "Do šablony se to nepodařilo přidat.",
         "nameRequired": "Zadejte název šablony.",
         "weeks": "Šablona musí mít 1 až {{max}} týdnů.",
+        "repRange": "„{{name}}“ v týdnu {{week}}: rozsah opakování musí být v celých číslech a horní hodnota vyšší než dolní.",
         "weekNumbers": "Dva týdny mají stejné číslo.",
         "days": "Týden {{week}} má zdvojený den.",
         "weekSessions": "Týden {{week}} má víc než {{max}} tréninků.",
@@ -4331,6 +4524,7 @@
     }
   },
   "apiErrors": {
+    "TRAINING_SESSIONS_LOCKED": "Některé tréninky už začaly, jsou dokončené nebo jejich den uplynul, takže je nelze měnit. Vaše úpravy zůstaly zachované.",
     "TRAINING_PLAN_TEMPLATE_VERSION_CONFLICT": "Tato šablona se mezitím změnila jinde. Vaše úpravy tu zůstaly — pro pokračování načtěte nejnovější verzi.",
     "TRAINING_PLAN_TEMPLATE_NOT_OWNED": "Měnit můžete jen své vlastní šablony.",
     "TRAINING_PLAN_TEMPLATE_NOT_FOUND": "Tato šablona už neexistuje.",
@@ -4471,7 +4665,9 @@
     "WEEK_START_IN_PAST": "Datum zahájení tohoto týdne je v minulosti a nelze jej publikovat.",
     "WEEK_HAS_MEAL_LOGS": "Klient už v tomto týdnu zapsal jídla, publikování proto nelze zrušit.",
     "WEEK_ALREADY_STARTED": "Tento týden už začal, publikování proto nelze zrušit.",
-    "PLAN_OVERLAP": "Zvolené období se překrývá s existujícím plánem tohoto klienta.",
+    "WEEK_HAS_STARTED_SESSIONS": "Některý trénink v tomto týdnu už začal, týden proto zůstane publikovaný.",
+    "PLAN_NOT_ACTIVE": "Tento plán už není aktivní.",
+    "PLAN_OVERLAP": "Týdny plánu se překrývají s jiným plánem, který už klient má.",
     "PLAN_ALREADY_STARTED": "Plán nelze smazat, protože publikovaný týden už začal.",
     "CLIENT_NUTRITION_PROFILE_MISSING": "Tento klient zatím nemá výživové cíle ani odpovědi z dotazníku, které by šlo upravit.",
     "INVITE_EMAIL_MISMATCH": "Tento e-mail neodpovídá pozvánce.",
@@ -4499,9 +4695,9 @@
     "SESSION_ALREADY_COMPLETED": "Tento trénink byl již dokončen.",
     "CONVERSATION_LOCKED": "Odpovědět můžete, jakmile klient vaši pozvánku přijme.",
     "SECTION_ALREADY_COMPLETED": "Tato část tréninku byla již dokončena klientem — úpravy nejsou možné.",
-    "COMPLETED_AT_IN_FUTURE": "Datum dokončení nesmí být v budoucnosti.",
-    "COMPLETED_AT_BEFORE_PLAN_START": "Datum dokončení nesmí být před začátkem plánu.",
     "session_locked": "Trénink je aktuálně uzamčen — uložení selhalo.",
+    "SESSION_NOT_STARTED": "Tento trénink zatím nebyl zahájen, takže ho nelze označit jako dokončený.",
+    "TRAINING_COMPLETION_VERSION_CONFLICT": "Trénink se mezitím změnil. Zkontrolujte ho a zkuste to znovu.",
     "social_email_conflict": "Tento e-mail je registrován s heslem. Přihlaste se emailem a heslem.",
     "APPLE_NO_EMAIL_NO_LINK": "Přihlášení přes Apple selhalo: e-mail nebyl poskytnut. Otevřete Nastavení > Apple ID a povolte sdílení e-mailu s touto aplikací.",
     "PLAN_VERSION_CONFLICT": "Plán byl mezitím upraven jiným požadavkem. Načítám aktuální verzi.",
@@ -6497,6 +6693,206 @@
         "pick": "Vybrat fotku z {{date}}"
       }
     },
+    "training": {
+      "current": {
+        "label": "Aktuální tréninkový plán",
+        "openEditor": "Otevřít editor",
+        "notScheduled": "Bez termínu",
+        "weekOf": "{{week}}. týden z {{total}}",
+        "starts": "Začíná {{date}}",
+        "started": "začátek {{date}}",
+        "minutes": "~{{minutes}} min",
+        "madeFromTemplate": "vytvořeno ze šablony",
+        "detailError": "Týdny tohoto plánu se nepodařilo načíst.",
+        "stripLabel": "Týdny plánu ({{total}})",
+        "segment": {
+          "done": "{{week}}. týden: hotovo",
+          "current": "{{week}}. týden: tento týden",
+          "upcoming": "{{week}}. týden: zveřejněno, nadcházející",
+          "draft": "{{week}}. týden: koncept"
+        },
+        "legend": {
+          "done": "Hotovo",
+          "current": "Tento týden",
+          "upcoming": "Zveřejněno, nadcházející",
+          "draft": "Koncept – klient ho zatím nevidí"
+        },
+        "needsPublishing": "{{week}}. týden je potřeba zveřejnit do neděle",
+        "days_one": "{{count}} den",
+        "days_few": "{{count}} dny",
+        "days_many": "{{count}} dne",
+        "days_other": "{{count}} dní"
+      },
+      "timeline": {
+        "heading": "Časová osa plánů",
+        "hint": "Kliknutím na plán ho otevřete",
+        "earlier": "Dřívější měsíce",
+        "later": "Pozdější měsíce",
+        "todayAction": "Dnes",
+        "empty": "Zatím tu nejsou žádné plány s termínem.",
+        "today": "Dnes",
+        "noPlan": "Bez plánu",
+        "starts": "začíná {{date}}",
+        "range_one": "{{range}} · {{count}} týd.",
+        "range_few": "{{range}} · {{count}} týd.",
+        "range_many": "{{range}} · {{count}} týd.",
+        "range_other": "{{range}} · {{count}} týd.",
+        "activeRange": "{{range}} · {{week}}. týden z {{total}}"
+      },
+      "thisWeek": {
+        "heading": "Tento týden",
+        "week": "{{week}}. týden",
+        "weekDone": "{{week}}. týden · {{days}} hotovo",
+        "doneSoFar": "zatím hotovo · {{percent}} %",
+        "nothingDue": "Zatím není co počítat.",
+        "daysLabel": "Tréninky po dnech",
+        "rest": "volno",
+        "today": "dnes",
+        "dayTile": "{{day}}: {{state}}",
+        "state": {
+          "done": "hotovo",
+          "partly": "částečně hotovo",
+          "missed": "vynecháno",
+          "today": "dnes",
+          "future": "teprve přijde",
+          "rest": "den volna"
+        },
+        "byFormat": "Podle formátu",
+        "notActive": "Tento plán zatím není aktivní.",
+        "notStarted": "Plán začíná {{date}}.",
+        "notScheduled": "Plán zatím nemá datum začátku.",
+        "ended": "Tento plán už skončil.",
+        "unpublished": "{{week}}. týden zatím není zveřejněný.",
+        "empty": "Na tento týden není nic naplánováno.",
+        "ofSessions_one": "z {{count}} tréninku",
+        "ofSessions_few": "ze {{count}} tréninků",
+        "ofSessions_many": "z {{count}} tréninku",
+        "ofSessions_other": "z {{count}} tréninků"
+      },
+      "progress": {
+        "heading": "Funguje to?",
+        "subtitle": "Posledních 5 týdnů",
+        "delta": "{{value}} kg",
+        "notEnough": "Zatím málo dat",
+        "exercise": "{{name}}",
+        "exerciseScheme": "{{name}}, {{sets}} × {{reps}}",
+        "planned": "Plánované kg",
+        "logged": "Zapsané kg",
+        "week": "{{week}}. t.",
+        "weekValues": "{{week}}. týden: plán {{planned}}, zapsáno {{logged}}",
+        "kg": "{{value}} kg",
+        "none": "nic",
+        "empty": "Zatím nejsou zapsané žádné váhy."
+      },
+      "past": {
+        "heading": "Dřívější plány",
+        "none": "zatím žádné",
+        "percent": "{{value}} %",
+        "sessionsDone": "tréninků hotovo",
+        "rowMenu": "Akce pro {{name}}",
+        "open": "Otevřít",
+        "duplicate": "Duplikovat pro {{name}}",
+        "saveAsTemplate": "Uložit jako šablonu",
+        "emptyHint": "Dokončené plány se objeví tady, včetně toho, jak se jimi {{name}} řídil(a).",
+        "showAll": "Zobrazit vše ({{total}})",
+        "count_one": "{{count}} plán",
+        "count_few": "{{count}} plány",
+        "count_many": "{{count}} plánu",
+        "count_other": "{{count}} plánů",
+        "weeks_one": "{{count}} týden",
+        "weeks_few": "{{count}} týdny",
+        "weeks_many": "{{count}} týdne",
+        "weeks_other": "{{count}} týdnů"
+      },
+      "profile": {
+        "heading": "Tréninkový profil – {{name}}",
+        "currentFrequency": "Teď trénuje: {{value}}",
+        "none": "Žádné",
+        "empty": "Zatím žádné odpovědi z dotazníku",
+        "source": "Z úvodního dotazníku",
+        "sourceUpdated": "Z úvodního dotazníku · upraveno {{date}}",
+        "availability": "Časové možnosti"
+      },
+      "notes": {
+        "heading": "Poznámky – {{name}}",
+        "subtitle": "Po posledních trénincích",
+        "empty": "Zatím žádné poznámky. Co {{name}} napíše po tréninku, objeví se tady.",
+        "done": "Hotovo",
+        "partly": "hotovo {{done}}/{{total}}",
+        "partlyUnknown": "Částečně hotovo",
+        "mood": "Nálada",
+        "moodValue": "Nálada {{value}} z 5",
+        "quote": "„{{note}}“"
+      },
+      "empty": {
+        "label": "Trénink",
+        "heading": "{{name}} zatím nemá tréninkový plán",
+        "body": "Začněte od šablony, která odpovídá cíli klienta {{name}}, zkopírujte plán od jiného klienta nebo si ho postavte od nuly. {{name}} nic neuvidí, dokud nezveřejníte týden.",
+        "matchedTo": "Vybráno pro klienta {{name}}",
+        "matchGoal": "cíl {{goal}}",
+        "templatesLabel": "Odpovídající šablony",
+        "templatesError": "Vaše šablony se nepodařilo načíst.",
+        "noTemplates": "Zatím nemáte žádné tréninkové šablony. Vytvořte jednu v části Tréninkové šablony a vraťte se sem.",
+        "recommended": "Doporučeno",
+        "scrollPrevious": "Předchozí šablony",
+        "scrollNext": "Další šablony",
+        "minutes": "~{{minutes}} min",
+        "nearDays": "{{days}} z {{wanted}} dnů",
+        "use": "Použít „{{name}}“",
+        "copyFromClient": "Zkopírovat od jiného klienta",
+        "startBlank": "Začít od nuly",
+        "browseAll": "Procházet všechny šablony",
+        "useSuccess": "Koncept plánu je vytvořený. Začíná příští pondělí.",
+        "useError": "Plán se ze šablony nepodařilo vytvořit.",
+        "blankPlanName": "Nový tréninkový plán",
+        "blankError": "Plán se nepodařilo vytvořit. Zkuste to prosím znovu.",
+        "weeks_one": "{{count}} týden",
+        "weeks_few": "{{count}} týdny",
+        "weeks_many": "{{count}} týdne",
+        "weeks_other": "{{count}} týdnů",
+        "days_one": "{{count}} den",
+        "days_few": "{{count}} dny",
+        "days_many": "{{count}} dne",
+        "days_other": "{{count}} dní"
+      },
+      "copy": {
+        "success": "Plán byl zkopírován jako nový koncept.",
+        "error": "Plán se nepodařilo zkopírovat. Zkuste to prosím znovu."
+      },
+      "copyDialog": {
+        "title": "Zkopírovat plán od jiného klienta",
+        "description": "Vyberte klienta a potom jeden z jeho tréninkových plánů. Zkopíruje se sem jako nový koncept.",
+        "plansDescription": "Tréninkové plány klienta {{name}}. Kopie se sem uloží jako nový koncept. Odcvičené tréninky ani data se nekopírují.",
+        "search": "Hledat mezi klienty",
+        "noClients": "Žádní další klienti nenalezeni.",
+        "clientsError": "Klienty se nepodařilo načíst.",
+        "changeClient": "Vybrat jiného klienta",
+        "noPlans": "Tento klient nemá žádné tréninkové plány ke zkopírování.",
+        "plansError": "Plány tohoto klienta se nepodařilo načíst.",
+        "copy": "Zkopírovat",
+        "weeks_one": "{{count}} týden",
+        "weeks_few": "{{count}} týdny",
+        "weeks_many": "{{count}} týdne",
+        "weeks_other": "{{count}} týdnů",
+        "noDates": "bez termínu",
+        "status": {
+          "Draft": "Koncept",
+          "Active": "Aktivní",
+          "Completed": "Dokončený",
+          "Archived": "Archivovaný"
+        }
+      },
+      "saveTemplate": {
+        "title": "Uložit jako šablonu",
+        "description": "Šablona se uloží mezi vaše tréninkové šablony a uvidíte ji jen vy.",
+        "name": "Název šablony",
+        "nameInvalid": "Zadejte název o délce nejvýše {{max}} znaků.",
+        "submit": "Uložit šablonu",
+        "success": "Šablona byla uložena do vaší knihovny.",
+        "error": "Šablonu se nepodařilo uložit. Zkuste to prosím znovu.",
+        "planGone": "Tento plán už neexistuje."
+      }
+    },
     "nutrition": {
       "current": {
         "label": "Aktuální jídelníček",
@@ -7003,6 +7399,7 @@
       },
       "tabs": {
         "overview": "Přehled",
+        "training": "Trénink",
         "nutrition": "Výživa",
         "storage": "Fotky",
         "payment": "Platby",

@@ -1747,7 +1747,7 @@
       "title": "Weiter nicht möglich",
       "notFound": "Diese Einheit gehört nicht mehr zu Ihrem Plan.",
       "forbidden": "Sie können diese Einheit nicht starten. Der Plan ist möglicherweise beendet.",
-      "locked": "Ihr Trainer bearbeitet diese Einheit gerade. Versuchen Sie es gleich noch einmal.",
+      "locked": "Diese Einheit kann gerade nicht gestartet werden. Versuchen Sie es gleich noch einmal.",
       "alreadyCompleted": "Dieses Training ist bereits abgeschlossen.",
       "other": "Etwas ist schiefgelaufen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
     },
@@ -1792,7 +1792,6 @@
     },
     "session": {
       "exercises": "Übungen",
-      "locked": "Ihr Trainer bearbeitet diese Einheit gerade. Sie können starten, sobald er fertig ist.",
       "readOnly": "Dieser Plan ist beendet, Sie können ihn nur ansehen.",
       "start": "Training starten"
     },

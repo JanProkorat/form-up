@@ -33,19 +33,29 @@ public class UpdateTrainingPlanRequest
     public List<UpdateTrainingWeekRequest> Weeks { get; set; } = [];
 
     /// <summary>
-    /// Updated start date. Must be a Monday and not in the past.
+    /// Updated start date. Must be a Monday and not in the past; fixed once the plan has started.
     /// </summary>
     public DateTime? StartDate { get; set; }
 
     /// <summary>
     /// Optional primary fitness goal for this plan period.
-    /// When set, read sites prefer this value over the client's onboarding baseline.
+    /// When set, read sites prefer this value over the client's onboarding baseline. Omitted clears it.
     /// </summary>
     public PrimaryGoal? Goal { get; set; }
 
     /// <summary>
     /// Optional target body weight in kilograms for this plan period.
-    /// Must be greater than zero when provided.
+    /// Must be greater than zero when provided. Omitted clears it.
     /// </summary>
     public decimal? TargetWeightKg { get; set; }
+
+    /// <summary>
+    /// Difficulty level of the plan. Omitted clears it.
+    /// </summary>
+    public ExerciseDifficulty? Difficulty { get; set; }
+
+    /// <summary>
+    /// Weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. Omitted clears them.
+    /// </summary>
+    public List<int>? TrainingDays { get; set; }
 }

@@ -424,14 +424,12 @@ export interface SessionLockStateDto {
   sessionId: string;
   /**
    * Current edit-lock state.
-   *   "Stable"  — no active lock; fully editable.
-   *   "Editing" — trainer holds an Editing lock (after calling Unlock).
+   *   "Stable"  — no active lock.
    *   "Live"    — client has an active workout; editing is blocked.
    */
-  lockState: 'Stable' | 'Editing' | 'Live';
+  lockState: 'Stable' | 'Live';
   /**
    * Who currently holds the lock. Null when lockState is "Stable".
-   *   "Coach" — trainer holds the Editing lock.
    *   "Client" — client holds the Live lock.
    */
   lockHolder: 'Coach' | 'Client' | null;
@@ -524,15 +522,6 @@ export interface CreateTrainingPlanRequest {
   weekCount?: number;
   startDate?: string | null;
   questionnaireResponseId?: string | null;
-}
-
-/** Request to update a training plan (full state). */
-export interface UpdateTrainingPlanRequest {
-  name: string;
-  description?: string | null;
-  weeks: UpdateTrainingWeekRequest[];
-  version: number;
-  startDate?: string | null;
 }
 
 /**

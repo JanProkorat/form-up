@@ -10,6 +10,7 @@ import { PAYMENTS_QUERY_KEY } from '@/api/payments';
 import { PLANS_QUERY_KEY } from '@/api/plans';
 import { PROFILE_QUERY_KEY, PROFILE_SUMMARY_QUERY_KEY } from '@/api/profile';
 import { PENDING_QUESTIONNAIRES_QUERY_KEY, SUBMITTED_QUESTIONNAIRES_QUERY_KEY } from '@/api/questionnaires';
+import { TRAINING_KEY } from '@/api/queryKeys';
 import { useRefetchOnRecovery } from '@/hooks/useRefetchOnRecovery';
 
 import { useRealtimeEvent, useRealtimeReconnected } from './useRealtimeEvent';
@@ -50,17 +51,20 @@ const PAYMENT_EVENTS: readonly string[] = ['newnotification'];
 /** Query key prefix of everything on the Nutrition tab. */
 const NUTRITION_QUERY_KEY = ['nutrition'] as const;
 
-/** Nutrition plan events; published and completed also create a notification. */
-const NUTRITION_EVENTS = [
-  { event: 'nutritionplanpublished', notifies: true },
-  { event: 'nutritionplanupdated', notifies: false },
-  { event: 'nutritionplancompleted', notifies: true },
+/** Plan events and the queries of their area; published and completed also create a notification. */
+const PLAN_EVENTS = [
+  { event: 'nutritionplanpublished', areaKey: NUTRITION_QUERY_KEY, notifies: true },
+  { event: 'nutritionplanupdated', areaKey: NUTRITION_QUERY_KEY, notifies: false },
+  { event: 'nutritionplancompleted', areaKey: NUTRITION_QUERY_KEY, notifies: true },
+  { event: 'trainingplanpublished', areaKey: TRAINING_KEY, notifies: true },
+  { event: 'trainingplanupdated', areaKey: TRAINING_KEY, notifies: false },
+  { event: 'trainingplancompleted', areaKey: TRAINING_KEY, notifies: true },
 ] as const;
 
-function NutritionRefresh({ event, notifies }: { event: string; notifies: boolean }) {
+function PlanRefresh({ event, areaKey, notifies }: { event: string; areaKey: readonly string[]; notifies: boolean }) {
   const queryClient = useQueryClient();
   useRealtimeEvent(event, () => {
-    void queryClient.invalidateQueries({ queryKey: NUTRITION_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: areaKey });
     void queryClient.invalidateQueries({ queryKey: PLANS_QUERY_KEY });
     if (notifies) void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
   });
@@ -93,6 +97,7 @@ function EventRefresh({ event }: { event: string }) {
       void queryClient.invalidateQueries({ queryKey: PLANS_QUERY_KEY });
       // The Nutrition tab's week plan reads the nutrition prefix and was empty before the link.
       void queryClient.invalidateQueries({ queryKey: NUTRITION_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: TRAINING_KEY });
     }
     if (PAYMENT_EVENTS.includes(event)) {
       void queryClient.invalidateQueries({ queryKey: PAYMENTS_QUERY_KEY });
@@ -119,6 +124,7 @@ export function RealtimeSync() {
     void queryClient.invalidateQueries({ queryKey: PAYMENTS_QUERY_KEY });
     void queryClient.invalidateQueries({ queryKey: COLLABORATIONS_QUERY_KEY });
     void queryClient.invalidateQueries({ queryKey: NUTRITION_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: TRAINING_KEY });
     void queryClient.invalidateQueries({ queryKey: PLANS_QUERY_KEY });
   }, [queryClient]);
   useRealtimeReconnected(refreshAll);
@@ -130,8 +136,8 @@ export function RealtimeSync() {
         <EventRefresh key={event} event={event} />
       ))}
       <QuestionnaireRefresh />
-      {NUTRITION_EVENTS.map(({ event, notifies }) => (
-        <NutritionRefresh key={event} event={event} notifies={notifies} />
+      {PLAN_EVENTS.map(({ event, areaKey, notifies }) => (
+        <PlanRefresh key={event} event={event} areaKey={areaKey} notifies={notifies} />
       ))}
     </>
   );

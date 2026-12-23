@@ -2799,7 +2799,7 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The subscription does not include plans (SUBSCRIPTION_REQUIRED), or the client is over the Free plan\'s client limit (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
+            return throwException("The subscription does not include plan templates or plans (SUBSCRIPTION_REQUIRED), or the client is over the Free plan\'s client limit (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
 
         } else if (status === 404) {
             const _responseText = response.data;
@@ -3004,7 +3004,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid request, or a published week was removed or the start date is invalid", status, _responseText, _headers, result400);
+            return throwException("Invalid request, or the plan is completed or archived (PLAN_NOT_ACTIVE), or a published week was removed, or the start date is invalid (START_DATE_NOT_MONDAY, START_DATE_IN_PAST) or fixed because the plan has started (START_DATE_LOCKED)", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -3020,7 +3020,7 @@ export class ApiClient {
 
         } else if (status === 409) {
             const _responseText = response.data;
-            return throwException("PLAN_VERSION_CONFLICT, SESSION_LOCKED (a published session with content changes needs an Editing lock) or WORKOUT_ALREADY_COMPLETED", status, _responseText, _headers);
+            return throwException("PLAN_VERSION_CONFLICT, PLAN_OVERLAP (the new start date, or the added weeks, overlap another plan of the client) or TRAINING_SESSIONS_LOCKED, which lists every offending entry as top-level sessions: sessionId (null for a new session or a day note), name, weekNumber, dayOfWeek and reason (Finished, Started or DayPassed)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -3096,7 +3096,7 @@ export class ApiClient {
     /**
      * Delete a training plan
      * @param planId The plan's public identifier.
-     * @return No Content
+     * @return Plan deleted
      */
     deleteTrainingPlanEndpoint(planId: string, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/training/plans/{planId}";
@@ -3140,90 +3140,19 @@ export class ApiClient {
 
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
-
-        } else if (status === 403) {
-            const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * Unlock a training session for editing
-     * @param planId Training plan identifier.
-     * @param sessionId Session identifier to unlock for editing.
-     * @return Editing lock acquired
-     */
-    unlockTrainingSessionEndpoint(planId: string, sessionId: string, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/training/plans/{planId}/sessions/{sessionId}/unlock";
-        if (planId === undefined || planId === null)
-            throw new globalThis.Error("The parameter 'planId' must be defined.");
-        url_ = url_.replace("{planId}", encodeURIComponent("" + planId));
-        if (sessionId === undefined || sessionId === null)
-            throw new globalThis.Error("The parameter 'sessionId' must be defined.");
-        url_ = url_.replace("{sessionId}", encodeURIComponent("" + sessionId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "POST",
-            url: url_,
-            headers: {
-            },
-            signal
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processUnlockTrainingSessionEndpoint(_response);
-        });
-    }
-
-    protected processUnlockTrainingSessionEndpoint(response: AxiosResponse): Promise<void> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 204) {
-            const _responseText = response.data;
-            return Promise.resolve<void>(null as any);
-
-        } else if (status === 400) {
-            const _responseText = response.data;
-            let result400: any = null;
-            let resultData400  = _responseText;
-            result400 = JSON.parse(resultData400);
-            return throwException("Invalid request", status, _responseText, _headers, result400);
-
-        } else if (status === 401) {
-            const _responseText = response.data;
             return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The client is over the Free plan\'s client limit and the plan\'s last published week has ended (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
+            return throwException("The caller\'s coach role was removed (COACH_ROLE_REMOVED)", status, _responseText, _headers);
 
         } else if (status === 404) {
             const _responseText = response.data;
-            return throwException("Plan or session not found, or not editable by the caller", status, _responseText, _headers);
+            return throwException("Plan not found, or not accessible to the caller", status, _responseText, _headers);
 
         } else if (status === 409) {
             const _responseText = response.data;
-            return throwException("The session was already completed (SESSION_ALREADY_COMPLETED) or is locked (session_locked)", status, _responseText, _headers);
+            return throwException("PLAN_ALREADY_STARTED (a published week or a session has started) or PLAN_VERSION_CONFLICT (modified concurrently)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
@@ -3233,25 +3162,26 @@ export class ApiClient {
     }
 
     /**
-     * Relock a training session (release the Editing lock)
-     * @param planId Training plan identifier.
-     * @param sessionId Session identifier to relock.
-     * @return Lock released (or already released)
+     * Unpublish a week of a training plan
+     * @param planId Public id of the plan.
+     * @param weekNumber Week number within the plan.
+     * @return The plan with the week unpublished
      */
-    relockTrainingSessionEndpoint(planId: string, sessionId: string, signal?: AbortSignal): Promise<void> {
-        let url_ = this.baseUrl + "/training/plans/{planId}/sessions/{sessionId}/relock";
+    unpublishTrainingWeekEndpoint(planId: string, weekNumber: number, signal?: AbortSignal): Promise<GetTrainingPlanResponse> {
+        let url_ = this.baseUrl + "/training/plans/{planId}/weeks/{weekNumber}/unpublish";
         if (planId === undefined || planId === null)
             throw new globalThis.Error("The parameter 'planId' must be defined.");
         url_ = url_.replace("{planId}", encodeURIComponent("" + planId));
-        if (sessionId === undefined || sessionId === null)
-            throw new globalThis.Error("The parameter 'sessionId' must be defined.");
-        url_ = url_.replace("{sessionId}", encodeURIComponent("" + sessionId));
+        if (weekNumber === undefined || weekNumber === null)
+            throw new globalThis.Error("The parameter 'weekNumber' must be defined.");
+        url_ = url_.replace("{weekNumber}", encodeURIComponent("" + weekNumber));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
             method: "POST",
             url: url_,
             headers: {
+                "Accept": "application/json"
             },
             signal
         };
@@ -3263,11 +3193,11 @@ export class ApiClient {
                 throw _error;
             }
         }).then((_response: AxiosResponse) => {
-            return this.processRelockTrainingSessionEndpoint(_response);
+            return this.processUnpublishTrainingWeekEndpoint(_response);
         });
     }
 
-    protected processRelockTrainingSessionEndpoint(response: AxiosResponse): Promise<void> {
+    protected processUnpublishTrainingWeekEndpoint(response: AxiosResponse): Promise<GetTrainingPlanResponse> {
         const status = response.status;
         let _headers: any = {};
         if (response.headers && typeof response.headers === "object") {
@@ -3277,16 +3207,19 @@ export class ApiClient {
                 }
             }
         }
-        if (status === 204) {
+        if (status === 200) {
             const _responseText = response.data;
-            return Promise.resolve<void>(null as any);
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = JSON.parse(resultData200);
+            return Promise.resolve<GetTrainingPlanResponse>(result200);
 
         } else if (status === 400) {
             const _responseText = response.data;
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid request", status, _responseText, _headers, result400);
+            return throwException("The week is missing or not published, or the plan is not Active (PLAN_NOT_ACTIVE)", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -3294,17 +3227,21 @@ export class ApiClient {
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("The client is over the Free plan\'s client limit and the plan\'s last published week has ended (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
+            return throwException("The caller\'s coach role was removed (COACH_ROLE_REMOVED)", status, _responseText, _headers);
 
         } else if (status === 404) {
             const _responseText = response.data;
-            return throwException("Plan or session not found, or not editable by the caller", status, _responseText, _headers);
+            return throwException("Plan not found, or not editable by the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("The week has already started (WEEK_ALREADY_STARTED), the client started a session in it (WEEK_HAS_STARTED_SESSIONS), or the plan was changed concurrently (PLAN_VERSION_CONFLICT)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
-        return Promise.resolve<void>(null as any);
+        return Promise.resolve<GetTrainingPlanResponse>(null as any);
     }
 
     /**
@@ -3365,7 +3302,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("The week is missing or already published, or the start date is unset or the week starts in the past", status, _responseText, _headers, result400);
+            return throwException("The plan is completed or archived (PLAN_NOT_ACTIVE), the week is missing or already published, or the start date is unset or the week starts in the past", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -3639,9 +3576,9 @@ export class ApiClient {
      * Finish a session on behalf of a client
      * @param planId The training plan ExternalId (route parameter).
      * @param sessionId The session identifier within the plan's weeks (route parameter).
-     * @return Success
+     * @return Session finished
      */
-    finishSessionEndpoint(planId: string, sessionId: string, finishSessionRequest: FinishSessionRequest, signal?: AbortSignal): Promise<FinishSessionResponse> {
+    finishSessionEndpoint(planId: string, sessionId: string, signal?: AbortSignal): Promise<FinishSessionResponse> {
         let url_ = this.baseUrl + "/trainer/training/plans/{planId}/sessions/{sessionId}/finish";
         if (planId === undefined || planId === null)
             throw new globalThis.Error("The parameter 'planId' must be defined.");
@@ -3651,14 +3588,10 @@ export class ApiClient {
         url_ = url_.replace("{sessionId}", encodeURIComponent("" + sessionId));
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(finishSessionRequest);
-
         let options_: AxiosRequestConfig = {
-            data: content_,
             method: "POST",
             url: url_,
             headers: {
-                "Content-Type": "application/json",
                 "Accept": "application/json"
             },
             signal
@@ -3697,21 +3630,112 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
+            return throwException("Invalid request", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
-            return throwException("Unauthorized", status, _responseText, _headers);
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
 
         } else if (status === 403) {
             const _responseText = response.data;
-            return throwException("Forbidden", status, _responseText, _headers);
+            return throwException("The caller may not finish sessions", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Plan or session not found, or not editable by the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("Already completed (SESSION_ALREADY_COMPLETED), nothing recorded (SESSION_NOT_STARTED), client training now (session_locked) or record changed meanwhile (TRAINING_COMPLETION_VERSION_CONFLICT)", status, _responseText, _headers);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
         return Promise.resolve<FinishSessionResponse>(null as any);
+    }
+
+    /**
+     * Copy a training plan to a client
+     * @param planId Public id of the source plan.
+     * @return The new Draft plan
+     */
+    copyTrainingPlanEndpoint(planId: string, copyTrainingPlanRequest: CopyTrainingPlanRequest, signal?: AbortSignal): Promise<CopyTrainingPlanResponse> {
+        let url_ = this.baseUrl + "/training/plans/{planId}/copy";
+        if (planId === undefined || planId === null)
+            throw new globalThis.Error("The parameter 'planId' must be defined.");
+        url_ = url_.replace("{planId}", encodeURIComponent("" + planId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(copyTrainingPlanRequest);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "POST",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            signal
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processCopyTrainingPlanEndpoint(_response);
+        });
+    }
+
+    protected processCopyTrainingPlanEndpoint(response: AxiosResponse): Promise<CopyTrainingPlanResponse> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 201) {
+            const _responseText = response.data;
+            let result201: any = null;
+            let resultData201  = _responseText;
+            result201 = JSON.parse(resultData201);
+            return Promise.resolve<CopyTrainingPlanResponse>(result201);
+
+        } else if (status === 400) {
+            const _responseText = response.data;
+            let result400: any = null;
+            let resultData400  = _responseText;
+            result400 = JSON.parse(resultData400);
+            return throwException("Invalid request", status, _responseText, _headers, result400);
+
+        } else if (status === 401) {
+            const _responseText = response.data;
+            return throwException("Missing or unreadable caller claim", status, _responseText, _headers);
+
+        } else if (status === 403) {
+            const _responseText = response.data;
+            return throwException("The subscription does not include plans (SUBSCRIPTION_REQUIRED), or the target client is over the Free plan\'s client limit (CLIENT_OVER_PLAN_LIMIT)", status, _responseText, _headers);
+
+        } else if (status === 404) {
+            const _responseText = response.data;
+            return throwException("Source plan or target client not found, or not accessible to the caller", status, _responseText, _headers);
+
+        } else if (status === 409) {
+            const _responseText = response.data;
+            return throwException("The start date window overlaps another plan of the target client (PLAN_OVERLAP)", status, _responseText, _headers);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<CopyTrainingPlanResponse>(null as any);
     }
 
     /**
@@ -26919,13 +26943,13 @@ no boot migration is required. */
     /** Per-exercise format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
     /** EMOM minutes or Tabata rounds (1-based) this exercise runs in. Null or empty means not
-scheduled yet; a minute no exercise claims is rest. Only workout templates use it. */
+scheduled yet; a minute no exercise claims is rest. Only for EMOM and Tabata workouts. */
     slots?: number[] | undefined;
     /** Superset group number. Exercises sharing a value form one superset with no rest between
-them. Null means not in a superset. Only workout templates use it. */
+them. Null means not in a superset. Only for Standard workouts. */
     supersetGroup?: number | undefined;
     /** Free-text goal of a Tabata exercise (for example "Max calories"). Null when not set. Only
-workout templates with a Tabata default format use it. */
+for Tabata workouts. */
     goal?: string | undefined;
     /** Planned sets for this exercise. */
     sets?: ExerciseSet[];
@@ -27172,27 +27196,20 @@ export enum PublicSessionResolution {
     RemoveFromSessions = "RemoveFromSessions",
 }
 
-/** RFC7807 compatible problem details/ error response class. this can be used by configuring startup like so: app.UseFastEndpoints(c => c.Errors.UseProblemDetails()) */
 export interface ProblemDetails {
     type?: string;
     title?: string;
     status?: number;
     instance?: string;
     traceId?: string;
-    /** the details of the error */
     detail?: string | undefined;
     errors?: ProblemDetails_Error[];
 }
 
-/** the error details object */
 export interface ProblemDetails_Error {
-    /** the name of the error or property of the dto that caused the error */
     name?: string;
-    /** the reason for the error */
     reason?: string;
-    /** the code of the error */
     code?: string | undefined;
-    /** the severity of the error */
     severity?: string | undefined;
 }
 
@@ -28026,7 +28043,7 @@ export enum TrainingTemplateGoal {
     Mobility = "Mobility",
 }
 
-/** A single week within a TrainingPlanTemplate. Slim compared to TrainingWeek — no Status or DatePublished, both meaningless outside a client plan. Everything below the week — TrainingDay, TrainingSession, TrainingWorkout, SessionExercise, ExerciseSet — is reused unchanged from the client-plan shape, so copying either direction (template ↔ plan) is a straight clone of the same types. */
+/** A single week within a TrainingPlanTemplate. Like TrainingWeek but without Status and DatePublished, both meaningless outside a client plan. Everything below the week — TrainingDay, TrainingSession, TrainingWorkout, SessionExercise, ExerciseSet — is reused unchanged from the client-plan shape, so copying either direction (template ↔ plan) is a straight clone of the same types. */
 export interface TrainingTemplateWeek {
     /** Week number within the template (1-based). */
     weekNumber?: number;
@@ -28404,12 +28421,25 @@ Sessions with no log entry are absent (equivalent to all sets being not-yet-reac
 The web layer uses this together with Completions to render per-set,
 per-exercise, and per-session completed/skipped/unreached state indicators. */
     sessionExecutions?: SessionExecutionDto[];
-    /** Per-session edit-lock state for all sessions in the plan.
-Only sessions with an active (non-expired) lock appear here; a session absent from
-this list is implicitly Stable.
-The web editor uses this on initial load to show the Live in-progress badge and gate
-the unlock affordance — SignalR events update this state while the page is open. */
+    /** Sessions the client is training right now; a session absent from this list is Stable.
+SignalR events update this state while the page is open. */
     sessionLockStates?: SessionLockStateDto[];
+    /** Today in the client's time zone. Filled by the GET only; null on save and publish responses. */
+    clientToday?: string | undefined;
+    /** One lock verdict per session. Filled by the GET only; empty on save and publish responses. */
+    sessionLocks?: TrainingSessionLockDto[];
+    /** Primary fitness goal of this plan period, if set. */
+    goal?: PrimaryGoal | undefined;
+    /** Target body weight in kilograms for this plan period, if set. */
+    targetWeightKg?: number | undefined;
+    /** Public id of the training plan template this plan was created from, if any. */
+    sourceTemplateId?: string | undefined;
+    /** Difficulty level of the plan, if set. */
+    difficulty?: ExerciseDifficulty | undefined;
+    /** Weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. Empty when never set. */
+    trainingDays?: number[];
+    /** Main muscles of every catalog exercise used in the plan, keyed by the exercise's public id. */
+    exerciseBodyParts?: { [key: string]: MuscleGroup[]; };
 }
 
 /** A single week within a training plan. */
@@ -28420,6 +28450,8 @@ export interface TrainingWeek {
     status?: WeekStatus;
     /** When this week was published (status changed to Published). */
     datePublished?: string | undefined;
+    /** Optional coach note for the whole week. */
+    note?: string | undefined;
     /** Days in this week. Always 7 entries (Monday through Sunday) — see
 TrainingDay. */
     days?: TrainingDay[];
@@ -28518,6 +28550,26 @@ Use this in preference to LoggedSetsByExercise for multi-workout sessions. */
 The web layer uses this to show the upraveno badge at the session-header level.
 Always false when the session has no WorkoutLog (or all logs are legacy without snapshots). */
     hasModifications?: boolean;
+    /** Null when the client has recorded nothing; the result fields below are then empty too. */
+    status?: SessionResultStatus | undefined;
+    /** The client's local day the work is recorded on. */
+    completedDate?: string | undefined;
+    /** ExerciseId of every exercise the client did. */
+    doneExerciseInstanceIds?: string[];
+    /** Number of exercises the client did. */
+    doneExerciseCount?: number | undefined;
+    /** Number of exercises in the session. */
+    totalExerciseCount?: number | undefined;
+    /** Scores of timed workouts. */
+    workoutResults?: SessionWorkoutResultDto[];
+    /** The client's mood rating (1-5). */
+    mood?: number | undefined;
+    /** The client's note on the workout. */
+    notes?: string | undefined;
+    /** Minutes from start to completion, when both are known. */
+    durationMinutes?: number | undefined;
+    /** Completion or last activity instant (UTC); null when no real time is known. */
+    completedAt?: string | undefined;
     /** Per-workout finished state for all workouts in this session.
 Populated by the endpoint from both WorkoutLog and TrainingCompletion signals.
 A workout is finished when IsSessionFinished is true (session-level completion
@@ -28558,6 +28610,34 @@ Always false for legacy sets (no snapshot → treated as planned == actual). */
     isModified?: boolean;
 }
 
+/** How much of a session with recorded work the client got through. */
+export enum SessionResultStatus {
+    Done = "Done",
+    PartlyDone = "PartlyDone",
+}
+
+/** A score the client recorded in a session. */
+export interface SessionWorkoutResultDto {
+    /** The plan workout the score belongs to, or null when it cannot be told. */
+    workoutId?: string | undefined;
+    /** The recorded score. */
+    wodResult?: WodResult;
+}
+
+/** Records the outcome of a WOD (Workout Of the Day) format session or exercise. Which fields are meaningful depends on the WorkoutFormat. All fields are nullable — only those relevant to the actual result need to be set. */
+export interface WodResult {
+    /** Number of complete rounds completed (AMRAP, Tabata). */
+    roundsCompleted?: number | undefined;
+    /** Extra reps accumulated after the last complete round (AMRAP). */
+    extraReps?: number | undefined;
+    /** Total time taken to complete the workout in seconds (ForTime). */
+    totalTimeSeconds?: number | undefined;
+    /** List of round numbers that were not completed (Tabata, EMOM). */
+    failedRounds?: number[] | undefined;
+    /** Reps completed per round, indexed 1-based (Tabata, EMOM, AMRAP). */
+    repsByRound?: number[] | undefined;
+}
+
 /** Per-workout finished state for a training session. A workout is "finished" when the client has completed it via either the WorkoutLog path (session-level completion) or the TrainingCompletion path (home-checkbox / workout-complete). */
 export interface WorkoutFinishedStateDto {
     /** The WorkoutId this finished state belongs to. */
@@ -28568,18 +28648,52 @@ or when the TrainingCompletion document shows this workout as complete. */
     isFinished?: boolean;
 }
 
-/** Per-session edit-lock state projected into the trainer read model. A session with no active lock document reports Stable with a null holder. */
+/** Per-session live-lock state projected into the trainer read model. A session with no active lock document reports Stable with a null holder. */
 export interface SessionLockStateDto {
     /** The SessionId this lock state belongs to. */
     sessionId?: string;
     /** Current lock state of this session.
-Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
-"Live" (client has an in-progress workout lock).
+Possible values: "Stable" (no active lock) or "Live" (client has an in-progress workout lock).
 Populated via a batch GetStateAsync call on the session lock service. */
     lockState?: string;
     /** Who currently holds the lock, if any.
-Possible values: "Coach", "Client", or null when the session is Stable. */
+"Client", or null when the session is Stable. */
     lockHolder?: string | undefined;
+}
+
+/** Whether the coach may still change one session, and why not. */
+export interface TrainingSessionLockDto {
+    /** The SessionId. */
+    sessionId?: string;
+    /** Week the session sits in. */
+    weekNumber?: number;
+    /** Day of the week (1 = Monday). */
+    dayOfWeek?: number;
+    /** Calendar date of the slot; null when the plan has no start date. */
+    date?: string | undefined;
+    /** Whether the coach may not edit, move or remove the session. */
+    isLocked?: boolean;
+    /** Why the session is locked, or Open. */
+    lockState?: SessionEditLockState;
+}
+
+/** Why the coach may no longer change a training session. */
+export enum SessionEditLockState {
+    Open = "Open",
+    Started = "Started",
+    Finished = "Finished",
+    DayPassed = "DayPassed",
+}
+
+/** Primary fitness or health goal selected during onboarding. */
+export enum PrimaryGoal {
+    LoseFat = "LoseFat",
+    GainMuscle = "GainMuscle",
+    Recomposition = "Recomposition",
+    Fitness = "Fitness",
+    Health = "Health",
+    Maintain = "Maintain",
+    Performance = "Performance",
 }
 
 /** Request for a full-state update of a training plan. */
@@ -28592,14 +28706,18 @@ export interface UpdateTrainingPlanRequest {
     version?: number;
     /** Full week structure to persist. */
     weeks: UpdateTrainingWeekRequest[];
-    /** Updated start date. Must be a Monday and not in the past. */
+    /** Updated start date. Must be a Monday and not in the past; fixed once the plan has started. */
     startDate?: string | undefined;
     /** Optional primary fitness goal for this plan period.
-When set, read sites prefer this value over the client's onboarding baseline. */
+When set, read sites prefer this value over the client's onboarding baseline. Omitted clears it. */
     goal?: PrimaryGoal | undefined;
     /** Optional target body weight in kilograms for this plan period.
-Must be greater than zero when provided. */
+Must be greater than zero when provided. Omitted clears it. */
     targetWeightKg?: number | undefined;
+    /** Difficulty level of the plan. Omitted clears it. */
+    difficulty?: ExerciseDifficulty | undefined;
+    /** Weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. Omitted clears them. */
+    trainingDays?: number[] | undefined;
 }
 
 /** Represents a single week submitted in a full-state training plan update. */
@@ -28610,6 +28728,8 @@ export interface UpdateTrainingWeekRequest {
     sessions?: UpdateSessionRequest[];
     /** Optional day-level notes keyed by day of week (1 = Monday … 7 = Sunday). */
     dayNotes?: { [key: string]: string; } | undefined;
+    /** Optional coach note for the whole week. Omitted clears it. */
+    note?: string | undefined;
 }
 
 /** Represents a training session submitted in a full-state plan update. */
@@ -28678,6 +28798,13 @@ Distinguishes two occurrences of the same catalog exercise within one session (#
     format?: WorkoutFormat | undefined;
     /** Per-exercise format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** EMOM minutes or Tabata rounds (1-based) the exercise runs in. Only inside an EMOM or
+Tabata workout. */
+    slots?: number[] | undefined;
+    /** Superset group number. Only inside a Standard workout. */
+    supersetGroup?: number | undefined;
+    /** Free-text goal. Only inside a Tabata workout. */
+    goal?: string | undefined;
     /** Planned sets for this exercise. */
     sets?: UpdateExerciseSetRequest[];
 }
@@ -28690,6 +28817,8 @@ export interface UpdateExerciseSetRequest {
     type?: SetType;
     /** Target number of repetitions. */
     reps?: number | undefined;
+    /** Upper bound of a rep range; needs Reps and must be greater than it. */
+    repsMax?: number | undefined;
     /** Target weight in kilograms. */
     weightKg?: number | undefined;
     /** Target duration in seconds. */
@@ -28702,23 +28831,8 @@ export interface UpdateExerciseSetRequest {
     restSeconds?: number | undefined;
 }
 
-/** Primary fitness or health goal selected during onboarding. */
-export enum PrimaryGoal {
-    LoseFat = "LoseFat",
-    GainMuscle = "GainMuscle",
-    Recomposition = "Recomposition",
-    Fitness = "Fitness",
-    Health = "Health",
-    Maintain = "Maintain",
-    Performance = "Performance",
-}
-
-/** Request to acquire an Editing lock on a published training session. */
-export interface UnlockTrainingSessionRequest {
-}
-
-/** Request to release the Editing lock on a training session (relock it to Stable). */
-export interface RelockTrainingSessionRequest {
+/** Request for unpublishing a week of a training plan. */
+export interface UnpublishTrainingWeekRequest {
 }
 
 /** Request to publish a specific week of a training plan. */
@@ -28794,22 +28908,18 @@ export interface GetTrainingPlanRequest {
 
 /** Response after a trainer successfully finishes a session. */
 export interface FinishSessionResponse {
-    /** The workout log ExternalId that was created or completed. */
+    /** The ExternalId of the completed record. */
     workoutLogId?: string;
     /** The plan ExternalId. */
     planId?: string;
     /** The session identifier within the plan. */
     sessionId?: string;
-    /** The instant the session was marked as completed (the effective completedAt value used). */
+    /** The completion instant, on the day the client trained. */
     completedAt?: string;
 }
 
-/** Request for the trainer to retroactively finish a skipped or untouched session. */
+/** Request for the trainer to finish a partly done session. */
 export interface FinishSessionRequest {
-    /** Optional backdated completion instant.
-When omitted the server uses UtcNow.
-Must be in the past (or present) and not before the plan's start date. */
-    completedAt?: string | undefined;
 }
 
 /** Request to delete a training plan. */
@@ -28837,6 +28947,34 @@ When set, read sites prefer this value over the client's onboarding baseline. */
     /** Optional target body weight in kilograms for this plan period.
 Must be greater than zero when provided. */
     targetWeightKg?: number | undefined;
+    /** Optional difficulty level of the plan. */
+    difficulty?: ExerciseDifficulty | undefined;
+    /** Optional weekdays (1 = Monday … 7 = Sunday) the client is meant to train on. */
+    trainingDays?: number[] | undefined;
+}
+
+/** The plan created by a copy. */
+export interface CopyTrainingPlanResponse {
+    /** Public id of the new plan. */
+    planId?: string;
+    /** Public id of the client profile the plan belongs to. */
+    clientId?: string;
+    /** Plan name. */
+    name?: string;
+    /** Plan status. */
+    status?: string;
+    /** When the plan was created (UTC). */
+    dateCreated?: string;
+}
+
+/** Request for copying a training plan to a client. */
+export interface CopyTrainingPlanRequest {
+    /** Public id of the target client profile. */
+    clientId: string;
+    /** Name of the copy; the source name when omitted. */
+    name?: string | undefined;
+    /** Monday of week 1 of the copy, or none. */
+    startDate?: string | undefined;
 }
 
 /** Request to mark a training plan as completed. */
@@ -29076,7 +29214,8 @@ export interface ClientPlanItem {
     name?: string;
     /** The Monday when Week 1 begins (UTC). Null for plans where StartDate has not been set. */
     periodStart?: string | undefined;
-    /** When the plan was marked completed (UTC). Null for active/draft plans and open-ended plans. */
+    /** When the plan was marked completed (UTC); for a training plan never later than its last planned day.
+Null for active/draft plans and open-ended plans. */
     periodEnd?: string | undefined;
     /** Current plan status as a string: "Draft", "Active", "Completed", "Archived". */
     status?: string;
@@ -30888,20 +31027,6 @@ Null for Standard exercises or when not yet recorded. */
     wodResult?: WodResult | undefined;
     /** Actual sets performed. */
     sets?: WorkoutSet[];
-}
-
-/** Records the outcome of a WOD (Workout Of the Day) format session or exercise. Which fields are meaningful depends on the WorkoutFormat. All fields are nullable — only those relevant to the actual result need to be set. */
-export interface WodResult {
-    /** Number of complete rounds completed (AMRAP, Tabata). */
-    roundsCompleted?: number | undefined;
-    /** Extra reps accumulated after the last complete round (AMRAP). */
-    extraReps?: number | undefined;
-    /** Total time taken to complete the workout in seconds (ForTime). */
-    totalTimeSeconds?: number | undefined;
-    /** List of round numbers that were not completed (Tabata, EMOM). */
-    failedRounds?: number[] | undefined;
-    /** Reps completed per round, indexed 1-based (Tabata, EMOM, AMRAP). */
-    repsByRound?: number[] | undefined;
 }
 
 /** A single set actually performed during a workout with recorded values. Snapshot-planned fields capture the prescribed values at the time the set was first logged; they are immutable after initial persistence so later plan edits do not affect them. */
@@ -34755,7 +34880,7 @@ Keeps per-set state out of the planning-document tree (Sessions) which
 represents prescription, not actuals. */
     completedSetsBySessionExercise?: { [key: string]: { [key: string]: number[]; }; };
     /** Per-session lock state, keyed by SessionId.
-Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
+Possible values: "Stable" (no active lock) or
 "Live" (client has an in-progress workout lock).
 Missing entries are treated as "Stable".
 Populated via a single batch GetStateAsync call on the session lock service. */
@@ -34924,6 +35049,8 @@ export interface SessionDto {
     completedExerciseCount?: number;
     /** Total number of exercises in this session. */
     totalExerciseCount?: number;
+    /** Finished as a whole, also when exercises were skipped. */
+    isCompleted?: boolean;
     /** Estimated session duration in minutes.
 Currently null — a reliable heuristic requires product-defined set-duration
 assumptions that haven't been finalised. Will be added as an additive change. */
@@ -34944,7 +35071,7 @@ flat AllExercises view above and counted in TotalExerciseCount /
 CompletedExerciseCount. */
     standaloneExercises?: ExerciseDto[];
     /** Current lock state of this session.
-Possible values: "Stable" (no active lock), "Editing" (trainer holds an editing lock),
+Possible values: "Stable" (no active lock) or
 "Live" (client has an in-progress workout lock).
 Populated via a batch GetStateAsync call on the session lock service. */
     lockState?: string;

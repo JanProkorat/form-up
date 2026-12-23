@@ -22,7 +22,6 @@ namespace FormUp.Application.Features.TrainingPlans.PublishTrainingWeek;
 /// When the first week is published, supersedes (archives) other Active training plans for the
 /// same client ONLY if their date window overlaps this plan's window — non-overlapping Active
 /// plans (e.g. a past or future plan) are left untouched (#780).
-/// Defensively clears any stale Editing lock docs for the week's sessions on publish.
 /// </summary>
 [RemovedCoachRole(AppRoles.Trainer, RemovedCoachRoleMode.WhilePlanInProgress)]
 public class PublishTrainingWeekEndpoint(
@@ -30,7 +29,6 @@ public class PublishTrainingWeekEndpoint(
     IApplicationDbContext db,
     INotificationService notificationService,
     IRealtimeNotifier notifier,
-    ISessionLockService lockService,
     PlanConcurrencyGuard guard,
     IClientLinkAuthorizationService linkAuthorizationService) : Endpoint<PublishTrainingWeekRequest, GetTrainingPlanResponse>
 {
@@ -42,11 +40,11 @@ public class PublishTrainingWeekEndpoint(
         Summary(s =>
         {
             s.Summary = "Publish a week of a training plan";
-            s.Description = "Sets the week's status to Published. Archives other Active training plans for the same client whose date window overlaps this plan's. " +
-                            "Clears any stale Editing lock docs for the week's sessions.";
+            s.Description = "Sets the week's status to Published. Archives other Active training plans for the same client whose date window overlaps this plan's.";
             s.Response<GetTrainingPlanResponse>(StatusCodes.Status200OK, "The plan with the week published");
             s.Response<ProblemDetails>(StatusCodes.Status400BadRequest,
-                "The week is missing or already published, or the start date is unset or the week starts in the past");
+                "The plan is completed or archived (PLAN_NOT_ACTIVE), the week is missing or already published, " +
+                "or the start date is unset or the week starts in the past");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden,
                 "The subscription does not include plans (SUBSCRIPTION_REQUIRED), or the client is over the Free plan's client limit (CLIENT_OVER_PLAN_LIMIT)");
@@ -102,6 +100,12 @@ public class PublishTrainingWeekEndpoint(
 
         Task<bool> Validate(TrainingPlan plan, CancellationToken validateCt)
         {
+            if (plan.Status is TrainingPlanStatus.Completed or TrainingPlanStatus.Archived)
+            {
+                this.ThrowErrorWithCode(ErrorCodes.PlanNotActive, "A completed or archived plan cannot be published.");
+                return Task.FromResult(false);
+            }
+
             var week = plan.Weeks.FirstOrDefault(w => w.WeekNumber == req.WeekNumber);
             if (week is null)
             {
@@ -151,10 +155,12 @@ public class PublishTrainingWeekEndpoint(
         // passed its link check microseconds before the plan was archived — by an ending
         // collaboration, or by a sibling plan superseding this one — would still match here and
         // set the plan back to Active, resurrecting a plan whose author no longer has a live
-        // link and which the client would then be served.
+        // link and which the client would then be served. Ne(Completed) covers the same race
+        // with a completion.
         var writeFilter = Builders<TrainingPlan>.Filter.Eq(p => p.ExternalId, req.PlanId)
             & Builders<TrainingPlan>.Filter.Eq(p => p.TrainerId, trainerId)
             & Builders<TrainingPlan>.Filter.Ne(p => p.Status, TrainingPlanStatus.Archived)
+            & Builders<TrainingPlan>.Filter.Ne(p => p.Status, TrainingPlanStatus.Completed)
             & Builders<TrainingPlan>.Filter.ElemMatch(p => p.Weeks,
                 w => w.WeekNumber == req.WeekNumber && w.Status != WeekStatus.Published);
 
@@ -246,30 +252,6 @@ public class PublishTrainingWeekEndpoint(
             }
         }
 
-        // Defensive cleanup: clear any stale Editing lock docs for the week's sessions.
-        // This handles the edge case where a trainer had a session unlocked just before publish.
-        // ReleaseAsync is idempotent — safe to call even if no lock exists.
-        // Only emit sessioneditlockchanged when ReleaseAsync returns true — emitting Stable
-        // for a session that had no lock would be spurious fan-out.
-        var week = plan.Weeks.First(w => w.WeekNumber == req.WeekNumber);
-        var weekSessionIds = week.Days.SelectMany(d => d.Sessions).Select(s => s.SessionId).ToList();
-        foreach (var sessionId in weekSessionIds)
-        {
-            var released = await lockService.ReleaseAsync(sessionId, LockHolder.Coach, LockType.Editing, ct);
-
-            if (released)
-            {
-                var lockPayload = new SessionLockChangedPayload(
-                    plan.ExternalId,
-                    sessionId,
-                    "Stable",
-                    "Coach");
-
-                await notifier.NotifyAsync(plan.ClientId, "sessioneditlockchanged", lockPayload, ct);
-                await notifier.NotifyAsync(trainerId, "sessioneditlockchanged", lockPayload, ct);
-            }
-        }
-
         // Notify the client about the published week — TrainingPlan.ClientId is
         // ApplicationUser.Id (#840).
         var clientProfile = await db.ClientProfiles
@@ -297,6 +279,7 @@ public class PublishTrainingWeekEndpoint(
         // Response ClientId must stay the client-facing ClientProfile.PublicId (pre-#840
         // contract) — reuse the profile already resolved above instead of a second lookup.
         var clientPublicId = clientProfile?.PublicId ?? plan.ClientId;
-        await Send.OkAsync(GetTrainingPlanResponse.FromDocument(plan, clientPublicId), ct);
+        var bodyParts = await ExerciseBodyPartsLoader.LoadAsync(mongo, plan.Weeks.SelectMany(w => w.Days), ct);
+        await Send.OkAsync(GetTrainingPlanResponse.FromDocument(plan, clientPublicId, bodyParts), ct);
     }
 }

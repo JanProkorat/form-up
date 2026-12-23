@@ -143,9 +143,9 @@ public class TrainingPlanGoalFieldsTests
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
                 new ClaimsIdentity(
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubLockService(), Substitute.For<IRealtimeNotifier>(), new PlanConcurrencyGuard(),
+            mongo, StubLockService(), new PlanConcurrencyGuard(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
         var request = new UpdateTrainingPlanRequest
         {
@@ -171,12 +171,10 @@ public class TrainingPlanGoalFieldsTests
     }
 
     /// <summary>
-    /// Regression test for #493: the pre-regen web/mobile client omits Goal and
-    /// TargetWeightKg from update payloads (both arrive as null). The endpoint must
-    /// preserve the stored values rather than clobbering them with null.
+    /// The update replaces the whole plan, so omitted Goal and TargetWeightKg clear the stored values.
     /// </summary>
     [Fact]
-    public async Task UpdateTrainingPlan_OmitsGoalAndTarget_PreservesStoredValues()
+    public async Task UpdateTrainingPlan_OmitsGoalAndTarget_ClearsStoredValues()
     {
         var planId = Guid.NewGuid();
         var plan = TrainingPlanTestHelpers.CreatePlan(
@@ -193,19 +191,15 @@ public class TrainingPlanGoalFieldsTests
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
                 new ClaimsIdentity(
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubLockService(), Substitute.For<IRealtimeNotifier>(), new PlanConcurrencyGuard(),
+            mongo, StubLockService(), new PlanConcurrencyGuard(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
-        // Simulate a legacy client payload: Goal and TargetWeightKg are null (omitted)
-        // while another field (Name) is legitimately updated.
         var request = new UpdateTrainingPlanRequest
         {
             PlanId = planId,
             Name = "Renamed Block",
             Version = 1,
-            Goal = null,           // omitted by old client — must NOT clear the stored goal
-            TargetWeightKg = null, // omitted by old client — must NOT clear the stored weight
             Weeks = [new UpdateTrainingWeekRequest { WeekNumber = 1, Sessions = [] }]
         };
 
@@ -213,12 +207,11 @@ public class TrainingPlanGoalFieldsTests
 
         ep.HttpContext.Response.StatusCode.Should().Be(200);
 
-        // The persisted document must still carry the original Goal and TargetWeightKg.
         await mongo.TrainingPlans.Received(1).ReplaceOneAsync(
             Arg.Any<FilterDefinition<TrainingPlan>>(),
             Arg.Is<TrainingPlan>(p =>
-                p.Goal == PrimaryGoal.GainMuscle &&
-                p.TargetWeightKg == 88.5m),
+                p.Goal == null &&
+                p.TargetWeightKg == null),
             Arg.Any<ReplaceOptions>(),
             Arg.Any<CancellationToken>());
     }
@@ -239,9 +232,9 @@ public class TrainingPlanGoalFieldsTests
             ctx => ctx.Request.HttpContext.User = new ClaimsPrincipal(
                 new ClaimsIdentity(
                     EndpointTestHelpers.FakeUserClaims(_trainerId, AppRoles.Trainer))),
-            mongo, StubLockService(), Substitute.For<IRealtimeNotifier>(), new PlanConcurrencyGuard(),
+            mongo, StubLockService(), new PlanConcurrencyGuard(),
             new MockDbBuilder().Build(),
-            EndpointTestHelpers.CreateGrantingLinkAuthorizationService());
+            EndpointTestHelpers.CreateGrantingLinkAuthorizationService(), TimeProvider.System, NSubstitute.Substitute.For<FormUp.Application.Domain.Interfaces.IRealtimeNotifier>());
 
         var request = new UpdateTrainingPlanRequest
         {

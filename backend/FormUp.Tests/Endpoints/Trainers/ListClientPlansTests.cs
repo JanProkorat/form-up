@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using FastEndpoints;
 using FluentAssertions;
@@ -442,6 +443,30 @@ public class ListClientPlansTests
         // NOT TaskCanceledException — which is what OnlyOnRanToCompletion produced.
         await act.Should().ThrowAsync<InvalidOperationException>()
             .WithMessage("compliance-db-error");
+    }
+
+    // A 2-week plan from Monday 2026-11-23 is planned to run through Sunday 2026-12-06.
+    [Theory]
+    [InlineData("2026-12-22T09:15:00Z", "2026-12-06T00:00:00Z")] // finished late: last planned day
+    [InlineData("2026-11-30T14:30:00Z", "2026-11-30T14:30:00Z")] // finished early: completion moment
+    public async Task List_CompletedTrainingPlan_PeriodEndNeverPassesLastPlannedDay(
+        string dateCompleted, string expectedPeriodEnd)
+    {
+        var (db, clientProfile) = BuildLinkedClientSetup();
+        var plan = CreateTrainingPlan(
+            clientProfile.PublicId,
+            startDate: new DateTime(2026, 11, 23, 0, 0, 0, DateTimeKind.Utc),
+            dateCompleted: DateTimeOffset.Parse(dateCompleted, CultureInfo.InvariantCulture).UtcDateTime,
+            status: TrainingPlanStatus.Completed);
+        plan.Weeks = [new TrainingWeek { WeekNumber = 1 }, new TrainingWeek { WeekNumber = 2 }];
+
+        var ep = CreateEndpoint(db, BuildMongo(trainingPlans: [plan]), _trainerId);
+
+        await ep.HandleAsync(new ListClientPlansRequest { ClientId = clientProfile.PublicId },
+            TestContext.Current.CancellationToken);
+
+        ep.Response.Plans.Should().ContainSingle().Which.PeriodEnd.Should().Be(
+            DateTimeOffset.Parse(expectedPeriodEnd, CultureInfo.InvariantCulture).UtcDateTime);
     }
 
     // ── Audit logging (F11) ──────────────────────────────────────────────────

@@ -1826,7 +1826,7 @@
       "title": "Nelze pokračovat",
       "notFound": "Tento trénink už není ve vašem plánu.",
       "forbidden": "Tento trénink nelze zahájit. Plán už možná skončil.",
-      "locked": "Váš trenér tento trénink právě upravuje. Zkuste to za chvíli.",
+      "locked": "Tento trénink teď nejde zahájit. Zkuste to za chvíli.",
       "alreadyCompleted": "Tento trénink je už dokončený.",
       "other": "Něco se nepovedlo. Zkontrolujte připojení a zkuste to znovu."
     },
@@ -1875,7 +1875,6 @@
     },
     "session": {
       "exercises": "Cviky",
-      "locked": "Váš trenér tento trénink právě upravuje. Zahájit ho můžete, až skončí.",
       "readOnly": "Tento plán skončil, takže si ho můžete jen prohlédnout.",
       "start": "Zahájit trénink"
     },
