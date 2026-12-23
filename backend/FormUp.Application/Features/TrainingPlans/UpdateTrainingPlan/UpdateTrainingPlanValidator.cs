@@ -158,17 +158,10 @@ public class UpdateTrainingPlanValidator : Validator<UpdateTrainingPlanRequest>
 
                 // Slots, supersets and goals depend on the format a workout runs, which may come
                 // from the session, so they are checked from here.
-                session.RuleForEach(s => s.Workouts.Select(workout => ToEffectiveWorkout(s, workout)))
-                    .ChildRules(effective => WorkoutFormatRules.Apply(
-                        effective,
-                        w => w.Format,
-                        w => w.FormatConfig,
-                        _ => null,
-                        _ => null,
-                        // SetCount 0: ApplyWorkoutRules already reports the circuit's one-set rule.
-                        w => w.Exercises.Select(e => new WorkoutFormatExercise(
-                            e.Order, e.Format, e.Slots, e.SupersetGroup, e.Goal, SetCount: 0))))
-                    .OverridePropertyName("Workouts");
+                WorkoutFormatRules.ApplyEffectiveFormatRules(
+                    session, s => s.Workouts, s => s.Format, s => s.FormatConfig,
+                    w => w.Format, w => w.FormatConfig, w => w.Exercises,
+                    e => new WorkoutFormatExercise(e.Order, e.Format, e.Slots, e.SupersetGroup, e.Goal, SetCount: 0));
 
                 // #857 phase 3a: standalone exercises directly on the session — same shape and
                 // limits as a section's nested exercises, shared via TrainingContentRuleSet (#892)
@@ -180,21 +173,8 @@ public class UpdateTrainingPlanValidator : Validator<UpdateTrainingPlanRequest>
                 {
                     TrainingContentRuleSet.ApplyExerciseChildRules(exercise, ExerciseAccessors);
                     ApplyRepRangeRules(exercise);
-
-                    exercise.RuleFor(e => e.Slots)
-                        .Must(slots => slots is not { Count: > 0 })
-                        .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
-                        .WithMessage("Slots are only allowed inside EMOM and Tabata workouts.");
-
-                    exercise.RuleFor(e => e.SupersetGroup)
-                        .Null()
-                        .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
-                        .WithMessage("Supersets are only allowed inside Standard workouts.");
-
-                    exercise.RuleFor(e => e.Goal)
-                        .Must(string.IsNullOrWhiteSpace)
-                        .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
-                        .WithMessage("Goal is only allowed inside Tabata workouts.");
+                    WorkoutFormatRules.ApplyStandaloneExerciseBans(
+                        exercise, e => e.Slots, e => e.SupersetGroup, e => e.Goal);
                 });
             });
         });
@@ -203,14 +183,4 @@ public class UpdateTrainingPlanValidator : Validator<UpdateTrainingPlanRequest>
     private static void ApplyRepRangeRules(InlineValidator<UpdateSessionExerciseRequest> exercise) =>
         exercise.RuleForEach(e => e.Sets).ChildRules(set =>
             WorkoutFormatRules.ApplyRepRangeRules(set, s => s.Reps, s => s.RepsMax));
-
-    // The config follows the format: a workout without its own format runs the session's pair.
-    private static EffectiveWorkout ToEffectiveWorkout(
-        UpdateSessionRequest session, UpdateTrainingWorkoutRequest workout) => new(
-        workout.Format ?? session.Format,
-        workout.Format is null ? session.FormatConfig : workout.FormatConfig,
-        workout.Exercises);
-
-    private sealed record EffectiveWorkout(
-        WorkoutFormat? Format, WodConfig? FormatConfig, List<UpdateSessionExerciseRequest> Exercises);
 }

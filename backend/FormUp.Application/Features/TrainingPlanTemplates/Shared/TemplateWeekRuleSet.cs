@@ -100,15 +100,33 @@ internal static class TemplateWeekRuleSet
                     .Must(workouts => workouts.Count <= 14).WithErrorCode(ErrorCodes.OutOfRange);
 
                 session.RuleForEach(s => s.Workouts).ChildRules(workout =>
+                {
                     TrainingContentRuleSet.ApplyWorkoutRules(
-                        workout, w => w.Name, w => w.Format, w => w.FormatConfig, w => w.Exercises, ExerciseAccessors));
+                        workout, w => w.Name, w => w.Format, w => w.FormatConfig, w => w.Exercises, ExerciseAccessors);
+
+                    workout.RuleForEach(w => w.Exercises).ChildRules(ApplyRepRangeRules);
+                });
+
+                WorkoutFormatRules.ApplyEffectiveFormatRules(
+                    session, s => s.Workouts, s => s.Format, s => s.FormatConfig,
+                    w => w.Format, w => w.FormatConfig, w => w.Exercises,
+                    e => new WorkoutFormatExercise(e.Order, e.Format, e.Slots, e.SupersetGroup, e.Goal, SetCount: 0));
 
                 session.RuleFor(s => s.StandaloneExercises)
                     .Must(exercises => exercises.Count <= 30).WithErrorCode(ErrorCodes.OutOfRange);
 
                 session.RuleForEach(s => s.StandaloneExercises).ChildRules(exercise =>
-                    TrainingContentRuleSet.ApplyExerciseChildRules(exercise, ExerciseAccessors));
+                {
+                    TrainingContentRuleSet.ApplyExerciseChildRules(exercise, ExerciseAccessors);
+                    ApplyRepRangeRules(exercise);
+                    WorkoutFormatRules.ApplyStandaloneExerciseBans(
+                        exercise, e => e.Slots, e => e.SupersetGroup, e => e.Goal);
+                });
             });
         });
     }
+
+    private static void ApplyRepRangeRules(InlineValidator<TemplateSessionExerciseRequest> exercise) =>
+        exercise.RuleForEach(e => e.Sets).ChildRules(set =>
+            WorkoutFormatRules.ApplyRepRangeRules(set, s => s.Reps, s => s.RepsMax));
 }

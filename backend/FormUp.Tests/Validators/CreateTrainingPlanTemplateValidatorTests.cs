@@ -3,6 +3,7 @@ using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Features.TrainingPlanTemplates.CreateTemplate;
 using FormUp.Application.Features.TrainingPlanTemplates.Shared;
+using FormUp.Application.Features.TrainingPlanTemplates.UpdateTemplate;
 using FluentAssertions;
 using FluentValidation.TestHelper;
 
@@ -111,6 +112,111 @@ public class CreateTrainingPlanTemplateValidatorTests
         }
 
         return new TrainingPlanTemplateWeekRequest { WeekNumber = 1, Days = days };
+    }
+
+    private static TemplateSessionExerciseRequest BuildExercise(int order) => new()
+    {
+        ExerciseExternalId = Guid.NewGuid(),
+        ExerciseName = $"Exercise {order}",
+        Order = order
+    };
+
+    [Theory]
+    [InlineData("repsMaxWithoutReps", ErrorCodes.OutOfRange)]
+    [InlineData("repsMaxNotAboveReps", ErrorCodes.OutOfRange)]
+    [InlineData("standaloneRepsMaxOverLimit", ErrorCodes.OutOfRange)]
+    [InlineData("slotsInStandardWorkout", ErrorCodes.WorkoutFormatFieldNotAllowed)]
+    [InlineData("goalInEmomWorkout", ErrorCodes.WorkoutFormatFieldNotAllowed)]
+    [InlineData("standaloneSlots", ErrorCodes.WorkoutFormatFieldNotAllowed)]
+    [InlineData("standaloneSupersetGroup", ErrorCodes.WorkoutFormatFieldNotAllowed)]
+    [InlineData("standaloneGoal", ErrorCodes.WorkoutFormatFieldNotAllowed)]
+    [InlineData("sharedSlot", ErrorCodes.WorkoutSlotConflict)]
+    [InlineData("supersetOfOne", ErrorCodes.WorkoutSupersetInvalid)]
+    [InlineData("supersetNotAdjacent", ErrorCodes.WorkoutSupersetInvalid)]
+    [InlineData("slotsInheritingSessionEmom", null)]
+    [InlineData("slotsAndGoalInheritingSessionTabata", null)]
+    public void Validate_ExerciseStructure_FollowsTheWorkoutsEffectiveFormat(string scenario, string? expectedCode)
+    {
+        var week = BuildValidWeek();
+        var session = week.Days[0].Sessions[0];
+        var exercises = session.Workouts[0].Exercises;
+        var first = exercises[0];
+        var standalone = BuildExercise(2);
+        session.StandaloneExercises = [standalone];
+
+        switch (scenario)
+        {
+            case "repsMaxWithoutReps":
+                first.Sets = [new TemplateExerciseSetRequest { SetNumber = 1, RepsMax = 10 }];
+                break;
+            case "repsMaxNotAboveReps":
+                first.Sets = [new TemplateExerciseSetRequest { SetNumber = 1, Reps = 8, RepsMax = 8 }];
+                break;
+            case "standaloneRepsMaxOverLimit":
+                standalone.Sets = [new TemplateExerciseSetRequest { SetNumber = 1, Reps = 8, RepsMax = 1001 }];
+                break;
+            case "slotsInStandardWorkout":
+                first.Slots = [1];
+                break;
+            case "goalInEmomWorkout":
+                session.Workouts[0].Format = WorkoutFormat.EMOM;
+                session.Workouts[0].FormatConfig = new WodConfig { IntervalSeconds = 60, TotalRounds = 4 };
+                first.Goal = "Max reps";
+                break;
+            case "standaloneSlots":
+                standalone.Slots = [1];
+                break;
+            case "standaloneSupersetGroup":
+                standalone.SupersetGroup = 1;
+                break;
+            case "standaloneGoal":
+                standalone.Goal = "Max reps";
+                break;
+            case "sharedSlot":
+                session.Format = WorkoutFormat.EMOM;
+                session.FormatConfig = new WodConfig { IntervalSeconds = 60, TotalRounds = 4 };
+                exercises.Add(BuildExercise(2));
+                first.Slots = [1];
+                exercises[1].Slots = [1];
+                standalone.Order = 3;
+                break;
+            case "supersetOfOne":
+                first.SupersetGroup = 1;
+                break;
+            case "supersetNotAdjacent":
+                exercises.AddRange([BuildExercise(2), BuildExercise(3)]);
+                first.SupersetGroup = 1;
+                exercises[2].SupersetGroup = 1;
+                standalone.Order = 4;
+                break;
+            case "slotsInheritingSessionEmom":
+                session.Format = WorkoutFormat.EMOM;
+                session.FormatConfig = new WodConfig { IntervalSeconds = 60, TotalRounds = 4 };
+                first.Slots = [1, 3];
+                break;
+            case "slotsAndGoalInheritingSessionTabata":
+                session.Format = WorkoutFormat.Tabata;
+                session.FormatConfig = new WodConfig { WorkSeconds = 20, RestSeconds = 10, TotalRounds = 4 };
+                first.Slots = [1, 3];
+                first.Goal = "Max reps";
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(scenario), scenario, null);
+        }
+
+        var createResult = _validator.TestValidate(BuildRequest(week));
+        var updateResult = new UpdateTrainingPlanTemplateValidator().TestValidate(
+            new UpdateTrainingPlanTemplateRequest
+            {
+                TemplateId = Guid.NewGuid(),
+                Name = "Template",
+                Version = 1,
+                Weeks = [week]
+            });
+
+        string[] expected = expectedCode is null ? [] : [expectedCode];
+        createResult.Errors.Select(error => error.ErrorCode).Distinct().Should().Equal(expected);
+        updateResult.Errors.Select(error => error.ErrorCode).Distinct().Should().Equal(expected);
     }
 
     [Fact]
