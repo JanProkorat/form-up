@@ -99,7 +99,7 @@ export interface PlanEditorHost {
   renderWeekAction?: (weekNumber: number) => ReactNode;
 }
 
-export const TEMPLATE_EDITOR_HOST: PlanEditorHost = { texts: TEMPLATE_EDITOR_TEXTS, planFields: 'drop', locks: {} };
+export const TEMPLATE_EDITOR_HOST: PlanEditorHost = { texts: TEMPLATE_EDITOR_TEXTS, planFields: 'keep', locks: {} };
 
 /** Defaults to the template editor, so its components also work on their own. */
 export const PlanEditorHostContext = createContext<PlanEditorHost>(TEMPLATE_EDITOR_HOST);

@@ -610,6 +610,17 @@ describe('buildUpdateRequest', () => {
     expect(JSON.stringify(request)).not.toContain('allExercises');
   });
 
+  it('sends slots, superset group, goal and the upper bound of a rep range', () => {
+    const planned = session('s1', 'One', 1);
+    const fields = { supersetGroup: 1, slots: [1], goal: 'Max reps', sets: [{ setNumber: 1, type: SetType.Normal, reps: 6, repsMax: 8 }] };
+    planned.workouts![0]!.exercises = [{ ...exercise('Press', 1), ...fields }];
+    const detail = templateDetail({ weeks: [{ weekNumber: 1, days: [{ dayOfWeek: 1, sessions: [planned] }] }] });
+
+    const sent = buildUpdateRequest(docFromDetail(detail), 4).weeks[0]?.days?.[0]?.sessions?.[0];
+
+    expect(sent?.workouts?.[0]?.exercises?.[0]).toMatchObject(fields);
+  });
+
   it('keeps an empty training-days list empty instead of dropping it', () => {
     expect(buildUpdateRequest({ ...doc(), trainingDays: [] }, 1).trainingDays).toEqual([]);
   });

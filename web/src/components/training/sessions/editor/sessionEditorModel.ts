@@ -41,8 +41,8 @@ const DEFAULT_REST_SECONDS = 60;
 export type BlockKind = 'workout' | 'exercise';
 
 /**
- * What happens to `slots`, `supersetGroup`, `goal` and `repsMax`. Sessions of the library and of a template refuse them,
- * so they are dropped; a client's plan accepts them, so its editor keeps them.
+ * What happens to `slots`, `supersetGroup`, `goal` and `repsMax`. Library sessions (session templates) refuse them,
+ * so they are dropped; client plans and training plan templates accept them, so their editors keep them.
  */
 export type PlanFields = 'keep' | 'drop';
 

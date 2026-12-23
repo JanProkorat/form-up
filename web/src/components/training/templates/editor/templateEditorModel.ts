@@ -23,8 +23,6 @@ import {
   type TrainingSession,
   type TrainingTemplateWeek,
   type TrainingWorkout,
-  type UpdateExerciseSetRequest,
-  type UpdateSessionExerciseRequest,
   type UpdateSessionRequest,
   type UpdateTrainingPlanTemplateRequest,
   type WodConfig,
@@ -302,7 +300,7 @@ function cloneExercise(exercise: SessionExercise, order: number, planFields: Pla
     ...exercise,
     exerciseId: newId(),
     order,
-    // The backend refuses slots, supersets and goals on a session (only workout templates use them).
+    // 'drop' is for library sessions: a session template refuses slots, supersets, goals and rep ranges.
     slots: undefined,
     supersetGroup: undefined,
     goal: undefined,
@@ -1078,6 +1076,7 @@ function setRequest(set: NonNullable<SessionExercise['sets']>[number]): Template
     rpe: set.rpe ?? undefined,
     distanceMeters: set.distanceMeters ?? undefined,
     restSeconds: set.restSeconds ?? undefined,
+    repsMax: set.repsMax ?? undefined,
   };
 }
 
@@ -1092,6 +1091,9 @@ function exerciseRequest(exercise: SessionExercise): TemplateSessionExerciseRequ
     movementType: exercise.movementType,
     format: exercise.format ?? undefined,
     formatConfig: (exercise.formatConfig as WodConfig | null | undefined) ?? undefined,
+    slots: exercise.slots ?? undefined,
+    supersetGroup: exercise.supersetGroup ?? undefined,
+    goal: exercise.goal ?? undefined,
     sets: (exercise.sets ?? []).map(setRequest),
   };
 }
@@ -1123,28 +1125,9 @@ function sessionRequest(session: TrainingSession): TemplateSessionRequest {
   };
 }
 
-/** A set of a client plan's update: unlike a template's, it keeps the upper bound of a rep range. */
-function planSetRequest(set: NonNullable<SessionExercise['sets']>[number]): UpdateExerciseSetRequest {
-  return { ...setRequest(set), repsMax: set.repsMax ?? undefined };
-}
-
-function planExerciseRequest(exercise: SessionExercise): UpdateSessionExerciseRequest {
-  return {
-    ...exerciseRequest(exercise),
-    slots: exercise.slots ?? undefined,
-    supersetGroup: exercise.supersetGroup ?? undefined,
-    goal: exercise.goal ?? undefined,
-    sets: (exercise.sets ?? []).map(planSetRequest),
-  };
-}
-
-/** A session of a client plan's update, with the fields a template refuses. The plan adds `dayOfWeek`. */
+/** A session of a client plan's update. The plan adds `dayOfWeek`. */
 export function planSessionRequest(session: TrainingSession): Omit<UpdateSessionRequest, 'dayOfWeek'> {
-  return {
-    ...sessionRequest(session),
-    workouts: (session.workouts ?? []).map((workout) => ({ ...workoutRequest(workout), exercises: (workout.exercises ?? []).map(planExerciseRequest) })),
-    standaloneExercises: (session.standaloneExercises ?? []).map(planExerciseRequest),
-  };
+  return sessionRequest(session);
 }
 
 /** The PUT body. It replaces everything, so the template's info and training days go with the weeks. */
