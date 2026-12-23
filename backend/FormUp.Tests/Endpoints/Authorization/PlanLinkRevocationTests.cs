@@ -726,18 +726,9 @@ public class PlanLinkRevocationTests(FitnessApiFactory factory)
     }
 
     /// <summary>
-    /// A publish must not resurrect an archived plan. The publish write filter has no version
-    /// comparison, so the Version bump an archival applies is invisible to it — only an explicit
-    /// Ne(Archived) predicate stops the unconditional <c>Status = Active</c> in that update from
-    /// taking effect.
+    /// A publish must not resurrect an archived plan, even while the caller's link is fully live.
+    /// The race with an archival is covered by <c>ClosedNutritionPlanWriteTests</c>.
     /// </summary>
-    /// <remarks>
-    /// The race this guards is narrow — a publish whose link check passed microseconds before the
-    /// client ended the collaboration — and a race is not directly testable. This asserts the
-    /// mechanism the race depends on instead: with the plan already Archived and the caller's link
-    /// fully live, the publish must still refuse to set it back to Active. Remove the predicate and
-    /// this test fails.
-    /// </remarks>
     [Fact]
     public async Task PublishWeek_OnAnArchivedPlan_DoesNotResurrectIt()
     {
@@ -749,7 +740,7 @@ public class PlanLinkRevocationTests(FitnessApiFactory factory)
         var today = DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Utc);
         var monday = today.AddDays(((int)DayOfWeek.Monday - (int)today.DayOfWeek + 7) % 7);
 
-        // Archived, but with an unpublished week — so only the status predicate can stop the write.
+        // Archived, but with an unpublished week — so only the status can stop the publish.
         var planId = await SeedNutritionPlanAsync(
             clientUserId, professionalUserId, NutritionPlanStatus.Archived, monday);
 

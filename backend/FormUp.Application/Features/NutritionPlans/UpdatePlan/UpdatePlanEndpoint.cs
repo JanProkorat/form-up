@@ -54,7 +54,7 @@ public class UpdatePlanEndpoint(
                             "past day returns 409 PAST_DAY_LOCKED. With PreserveLockedMeals the locked and past-day " +
                             "meals are kept as stored instead and the rest of the payload is applied.";
             s.Response<GetPlanResponse>(StatusCodes.Status200OK, "Updated plan");
-            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request, or a published week was removed or the start date is invalid");
+            s.Response<ProblemDetails>(StatusCodes.Status400BadRequest, "Invalid request, a completed or archived plan (PLAN_NOT_ACTIVE), a published week was removed, or the start date is invalid");
             s.Response(StatusCodes.Status401Unauthorized, "Missing or unreadable caller claim");
             s.Response(StatusCodes.Status403Forbidden,
                 "The subscription does not include plans (SUBSCRIPTION_REQUIRED), or the client is over the Free plan's client limit " +
@@ -177,6 +177,13 @@ public class UpdatePlanEndpoint(
     /// </summary>
     private async Task<bool> MutateAsync(NutritionPlan plan, Guid nutritionistId, UpdatePlanRequest req, CancellationToken ct)
     {
+        // A closed plan is read-only; the status derived below would otherwise reopen it.
+        if (plan.Status is NutritionPlanStatus.Completed or NutritionPlanStatus.Archived)
+        {
+            this.ThrowErrorWithCode(ErrorCodes.PlanNotActive, "A completed or archived plan cannot be changed.");
+            return false;
+        }
+
         // A client over the Free plan's cap keeps the published weeks they have: the plan stays editable
         // until the last of them ends, but not in a way that pushes that end out.
         var overCapAccess = await this.RespondIfClientOverPlanLimitAfterRunsUntilAsync(
