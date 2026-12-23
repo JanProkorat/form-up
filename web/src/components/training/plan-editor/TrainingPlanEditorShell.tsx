@@ -168,7 +168,7 @@ const NO_LOCKS: PlanLocks = {};
 export default function TrainingPlanEditorShell<D extends WeeksDoc>({
   initialDoc,
   readOnly,
-  planFields = 'drop',
+  planFields = 'keep',
   texts = TEMPLATE_EDITOR_TEXTS,
   locks = NO_LOCKS,
   lockRules,

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FluentValidation;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Documents;
@@ -7,7 +8,7 @@ namespace FormUp.Application.Domain.Services;
 
 /// <summary>
 /// Format-specific workout rules: EMOM/Tabata slots, supersets, rep ranges and rest defaults.
-/// Shared by the workout template validators and the training plan update validator. Cross-exercise rules are
+/// Shared by the workout template, plan template and training plan update validators. Cross-exercise rules are
 /// whole-object <c>Must</c> with a pinned name, like <c>TrainingContentRuleSet.ApplyFormatConfigRules</c>.
 /// </summary>
 public static class WorkoutFormatRules
@@ -179,6 +180,64 @@ public static class WorkoutFormatRules
     }
 
     /// <summary>
+    /// Applies the slot, superset and goal rules to each workout of a session, judged by the
+    /// format it runs: its own, else the session's. Map exercises with <c>SetCount: 0</c>;
+    /// <c>ApplyWorkoutRules</c> already reports the circuit's one-set rule.
+    /// </summary>
+    public static void ApplyEffectiveFormatRules<TSession, TWorkout, TExercise>(
+        AbstractValidator<TSession> session,
+        Func<TSession, IEnumerable<TWorkout>> workoutsSelector,
+        Func<TSession, WorkoutFormat?> sessionFormatSelector,
+        Func<TSession, WodConfig?> sessionConfigSelector,
+        Func<TWorkout, WorkoutFormat?> workoutFormatSelector,
+        Func<TWorkout, WodConfig?> workoutConfigSelector,
+        Func<TWorkout, IEnumerable<TExercise>> exercisesSelector,
+        Func<TExercise, WorkoutFormatExercise> toFormatExercise)
+    {
+        // The config follows the format: a workout without its own format runs the session's pair.
+        Func<TSession, IEnumerable<EffectiveWorkout>> effectiveWorkouts = parent =>
+            workoutsSelector(parent).Select(workout => new EffectiveWorkout(
+                workoutFormatSelector(workout) ?? sessionFormatSelector(parent),
+                workoutFormatSelector(workout) is null ? sessionConfigSelector(parent) : workoutConfigSelector(workout),
+                exercisesSelector(workout).Select(toFormatExercise).ToList()));
+
+        session.RuleForEach(s => effectiveWorkouts(s))
+            .ChildRules(effective => Apply(
+                effective,
+                w => w.Format,
+                w => w.FormatConfig,
+                _ => null,
+                _ => null,
+                w => w.Exercises))
+            .OverridePropertyName("Workouts");
+    }
+
+    /// <summary>
+    /// Rejects slots, a superset group and a goal on an exercise that sits outside any workout.
+    /// </summary>
+    public static void ApplyStandaloneExerciseBans<TExercise>(
+        AbstractValidator<TExercise> exercise,
+        Expression<Func<TExercise, List<int>?>> slotsSelector,
+        Expression<Func<TExercise, int?>> supersetGroupSelector,
+        Expression<Func<TExercise, string?>> goalSelector)
+    {
+        exercise.RuleFor(slotsSelector)
+            .Must(slots => slots is not { Count: > 0 })
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithMessage("Slots are only allowed inside EMOM and Tabata workouts.");
+
+        exercise.RuleFor(supersetGroupSelector)
+            .Null()
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithMessage("Supersets are only allowed inside Standard workouts.");
+
+        exercise.RuleFor(goalSelector)
+            .Must(string.IsNullOrWhiteSpace)
+            .WithErrorCode(ErrorCodes.WorkoutFormatFieldNotAllowed)
+            .WithMessage("Goal is only allowed inside Tabata workouts.");
+    }
+
+    /// <summary>
     /// Adds the rep-range rules for one set: <c>RepsMax</c> needs <c>Reps</c>, must be greater
     /// than it and at most 1000.
     /// </summary>
@@ -233,4 +292,7 @@ public static class WorkoutFormatRules
 
         return true;
     }
+
+    private sealed record EffectiveWorkout(
+        WorkoutFormat? Format, WodConfig? FormatConfig, List<WorkoutFormatExercise> Exercises);
 }

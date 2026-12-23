@@ -53,14 +53,14 @@ const REPS_UP_TO = 'Ranged 0, set 1: reps up to';
 const [CRUMB, ABOVE, BELOW, TEMPLATES] = ['Eva Svobodová', 'above the grid', 'below the grid', 'template list'];
 
 describe('TrainingPlanEditorShell', () => {
-  it('offers the rep-max input of a kept document', async () => {
-    const { user } = renderShell({ planFields: 'keep', initialDoc: rangedDoc(8, 12) });
+  it('offers the rep-max input by default, as the template editor relies on it', async () => {
+    const { user } = renderShell({ initialDoc: rangedDoc(8, 12) });
     await editFirstBlock(user);
     expect(screen.getByRole('textbox', { name: REPS_UP_TO })).toHaveValue('12');
   });
 
   it('has no rep-max input when the plan fields are dropped', async () => {
-    const { user } = renderShell({ initialDoc: rangedDoc(8, 12) });
+    const { user } = renderShell({ planFields: 'drop', initialDoc: rangedDoc(8, 12) });
     await editFirstBlock(user);
     expect(screen.getByRole('textbox', { name: 'Ranged 0, set 1: reps' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: REPS_UP_TO })).not.toBeInTheDocument();

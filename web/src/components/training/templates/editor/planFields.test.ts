@@ -175,7 +175,7 @@ describe('editing a session with plan fields', () => {
     const kept = editNote('keep', inheriting);
     expect(kept.workouts?.[0]?.format).toBeUndefined();
     expect(kept.workouts?.[0]?.formatConfig).toBeUndefined();
-    // Templates keep writing the resolved format, as before.
+    // Drop mode keeps writing the resolved format, as before.
     expect(editNote('drop', inheriting).workouts?.[0]?.format).toBe(WorkoutFormat.Tabata);
   });
 });

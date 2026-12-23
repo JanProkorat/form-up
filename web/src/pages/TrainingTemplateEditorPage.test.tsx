@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { LibraryVisibility } from '@/api/generated';
+import { LibraryVisibility, SetType } from '@/api/generated';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
 import { renderWithProviders } from '@/test/render';
-import { TEMPLATE_ID, serveTemplateEditorApi, templateDetail, templateProblem } from '@/test/trainingTemplateEditor';
+import { TEMPLATE_ID, exercise, serveTemplateEditorApi, session, templateDetail, templateProblem } from '@/test/trainingTemplateEditor';
 import { useToastStore } from '@/stores/toast';
 
 const trainer = { auth: { roles: ['Trainer'] } };
@@ -143,6 +143,40 @@ describe('TrainingTemplateEditorPage', () => {
     // The edit is still on screen and still unsaved.
     expect(screen.getByTestId('week-3')).toBeInTheDocument();
     expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
+  });
+
+  it('keeps slots, supersets, goals and rep ranges when a session is edited and saved', async () => {
+    const ranged = (name: string, order: number) => ({
+      ...exercise(name, order),
+      supersetGroup: 1,
+      slots: [1],
+      goal: 'Leave two reps',
+      sets: [{ setNumber: 1, type: SetType.Normal, reps: 6, repsMax: 8, weightKg: 40 }],
+    });
+    const supersets = session('s-super', 'Supersets', 1, 1);
+    supersets.workouts![0]!.exercises = [ranged('Press', 1), ranged('Row', 2)];
+    const api = serveTemplateEditorApi(
+      templateDetail({ weeks: [{ weekNumber: 1, days: [{ dayOfWeek: 1, sessions: [supersets] }] }], weekCount: 1 }),
+    );
+    // The editing rows look up each exercise's muscles.
+    server.use(http.get(apiUrl('/exercises/:exerciseId'), () => HttpResponse.json({})));
+    const { user } = renderEditor();
+
+    await user.click(await screen.findByRole('button', { name: 'Open Supersets' }));
+    const popover = await screen.findByTestId('session-popover');
+    await user.click(within(popover).getByRole('button', { name: 'Edit block A' }));
+    const weight = within(popover).getByRole('textbox', { name: 'Weight in kg for Press' });
+    await user.clear(weight);
+    await user.type(weight, '45');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(api.updates).toHaveLength(1));
+    const sent = api.updates[0]!.weeks[0]!.days![0]!.sessions![0]!.workouts![0]!.exercises!;
+    expect(sent.map((item) => [item.supersetGroup, item.slots, item.goal, item.sets![0]!.repsMax])).toEqual([
+      [1, [1], 'Leave two reps', 8],
+      [1, [1], 'Leave two reps', 8],
+    ]);
+    expect(sent[0]!.sets![0]!.weightKg).toBe(45);
   });
 
   it('blocks Save before the request when the guard fails', async () => {

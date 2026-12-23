@@ -79,6 +79,9 @@ internal static class TemplateRequestMapper
         MovementType = exercise.MovementType,
         Format = exercise.Format,
         FormatConfig = exercise.FormatConfig,
+        Slots = exercise.Slots is { Count: > 0 } ? exercise.Slots.Order().ToList() : null,
+        SupersetGroup = exercise.SupersetGroup,
+        Goal = TrimToNull(exercise.Goal),
         Sets = exercise.Sets.Select(ToSet).ToList()
     };
 
@@ -87,6 +90,7 @@ internal static class TemplateRequestMapper
         SetNumber = set.SetNumber,
         Type = set.Type,
         Reps = set.Reps,
+        RepsMax = set.RepsMax,
         WeightKg = set.WeightKg,
         DurationSeconds = set.DurationSeconds,
         Rpe = set.Rpe,
@@ -103,7 +107,7 @@ internal static class TemplateRequestMapper
         id is null || id == Guid.Empty ? Guid.NewGuid() : id.Value;
 
     /// <summary>
-    /// Trims a week or day note; a blank one is stored as no note.
+    /// Trims a note or goal; a blank one is stored as none.
     /// </summary>
     private static string? TrimToNull(string? note) =>
         string.IsNullOrWhiteSpace(note) ? null : note.Trim();

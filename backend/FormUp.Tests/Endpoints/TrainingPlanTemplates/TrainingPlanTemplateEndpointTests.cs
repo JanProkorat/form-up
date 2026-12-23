@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using FormUp.Application.Domain.Documents;
 using FormUp.Application.Domain.Enums;
 using FormUp.Application.Infrastructure.Data;
@@ -505,6 +506,109 @@ public class TrainingPlanTemplateEndpointTests(FitnessApiFactory factory)
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         body.Should().Contain("TRAINING_DUPLICATE_SESSION_ORDER");
+    }
+
+    // ── exercise structure round trip (#2735) ────────────────────────────────
+
+    /// <summary>
+    /// One day with an EMOM and a Tabata workout using slots (the Tabata one with a goal) and a
+    /// Standard superset with a rep range.
+    /// </summary>
+    private static object[] StructuredWeeks(int[] slots, string goal, int supersetGroup, int repsMax)
+    {
+        static object Exercise(
+            int order, int[]? slotList = null, string? goalText = null, int? group = null, int? max = null) =>
+            new
+            {
+                ExerciseExternalId = Guid.NewGuid(),
+                ExerciseName = "Exercise",
+                Order = order,
+                Slots = slotList,
+                Goal = goalText,
+                SupersetGroup = group,
+                Sets = new[] { new { SetNumber = 1, Reps = 8, RepsMax = max } }
+            };
+
+        var session = new
+        {
+            Name = "Mixed",
+            Order = 1,
+            Workouts = new object[]
+            {
+                new
+                {
+                    Order = 1,
+                    Name = "Emom",
+                    Format = "EMOM",
+                    FormatConfig = new { IntervalSeconds = 60, TotalRounds = 4 },
+                    Exercises = new[] { Exercise(1, slots) }
+                },
+                new
+                {
+                    Order = 2,
+                    Name = "Tabata",
+                    Format = "Tabata",
+                    FormatConfig = new { WorkSeconds = 20, RestSeconds = 10, TotalRounds = 4 },
+                    Exercises = new[] { Exercise(1, slots, goal) }
+                },
+                new
+                {
+                    Order = 3,
+                    Name = "Strength",
+                    Exercises = new[]
+                    {
+                        Exercise(1, group: supersetGroup, max: repsMax), Exercise(2, group: supersetGroup)
+                    }
+                }
+            }
+        };
+
+        return [new { WeekNumber = 1, Days = new[] { new { DayOfWeek = 1, Sessions = new[] { session } } } }];
+    }
+
+    private static async Task AssertStructureAsync(
+        HttpClient client, Guid templateId, int[] slots, string goal, int supersetGroup, int repsMax)
+    {
+        using var document = JsonDocument.Parse(await client.GetStringAsync(
+            $"/training/plan-templates/{templateId}", TestContext.Current.CancellationToken));
+        var workouts = document.RootElement.GetProperty("weeks")[0].GetProperty("days")[0]
+            .GetProperty("sessions")[0].GetProperty("workouts");
+        JsonElement First(int workout) => workouts[workout].GetProperty("exercises")[0];
+
+        foreach (var slotted in new[] { First(0), First(1) })
+        {
+            slotted.GetProperty("slots").EnumerateArray().Select(s => s.GetInt32()).Should().Equal(slots);
+        }
+
+        First(1).GetProperty("goal").GetString().Should().Be(goal);
+        workouts[2].GetProperty("exercises").EnumerateArray()
+            .Select(e => e.GetProperty("supersetGroup").GetInt32()).Should().Equal(supersetGroup, supersetGroup);
+        First(2).GetProperty("sets")[0].GetProperty("repsMax").GetInt32().Should().Be(repsMax);
+    }
+
+    [Fact]
+    public async Task CreateThenPut_KeepsSlotsSupersetGroupGoalAndRepsMax()
+    {
+        var (owner, _) = await RegisterAsync("Trainer", "owner-structure");
+
+        var created = await owner.PostAsJsonAsync(
+            "/training/plan-templates",
+            new { Name = "Structured", Weeks = StructuredWeeks([3, 1], "  Max reps ", 1, 10) },
+            TestContext.Current.CancellationToken);
+
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        var templateId = (await created.Content.ReadFromJsonAsync<TemplateSummaryDto>(
+            cancellationToken: TestContext.Current.CancellationToken))!.TemplateId;
+        await AssertStructureAsync(owner, templateId, [1, 3], "Max reps", 1, 10);
+
+        var stored = await FetchTemplateAsync(templateId);
+        var put = await owner.PutAsJsonAsync(
+            $"/training/plan-templates/{templateId}",
+            new { Name = "Structured", Weeks = StructuredWeeks([2, 4], "Max distance", 2, 12), stored!.Version },
+            TestContext.Current.CancellationToken);
+
+        put.StatusCode.Should().Be(HttpStatusCode.OK);
+        await AssertStructureAsync(owner, templateId, [2, 4], "Max distance", 2, 12);
     }
 
     // ── detail: UsedByClientCount + ExerciseBodyParts ────────────────────────
