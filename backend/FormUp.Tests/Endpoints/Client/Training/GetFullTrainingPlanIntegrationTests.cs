@@ -2179,6 +2179,7 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         workout.Exercises.Single().IsCompleted.Should().Be(expectedCompleted, $"raw: {rawBody}");
         workout.IsCompleted.Should().Be(expectedCompleted, $"raw: {rawBody}");
         session.CompletedExerciseCount.Should().Be(expectedCompleted ? 1 : 0, $"raw: {rawBody}");
+        session.IsCompleted.Should().Be(expectedCompleted, "logged sets alone finish the session");
     }
 
     // ── Local response DTOs (per slice rules — not shared across features) ────────
