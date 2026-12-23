@@ -31,7 +31,7 @@ function draftPlan(overrides: Partial<GetTrainingPlanResponse> = {}): GetTrainin
 
 const published = (plan: GetTrainingPlanResponse, weekNumber: number, status = WeekStatus.Published): GetTrainingPlanResponse => ({
   ...plan,
-  version: 9,
+  version: (plan.version ?? 0) + 1,
   weeks: plan.weeks!.map((week) => (week.weekNumber === weekNumber ? { ...week, status } : week)),
 });
 
@@ -41,9 +41,19 @@ interface Sent {
   completeVersions: number[];
 }
 
-/** The plan endpoint with every plan action; each answer can be replaced by a problem. */
-function serveActions(start = draftPlan(), fail: Partial<Record<'put' | 'publish' | 'unpublish' | 'complete' | 'delete', () => Response>> = {}) {
+/**
+ * The plan endpoint with every plan action; each answer can be replaced by a problem. `savedElsewhere` puts another
+ * tab's save just before a publish or unpublish, so its answer is two versions ahead. A save of a stale version is
+ * refused like on the server, and `hold` delays an answer after its change is already made.
+ */
+function serveActions(
+  start = draftPlan(),
+  fail: Partial<Record<'put' | 'publish' | 'unpublish' | 'complete' | 'delete', () => Response>> = {},
+  { savedElsewhere = false, hold = {} as Partial<Record<'put' | 'publish', Promise<void>>> } = {},
+) {
   let plan = start;
+  const weekAnswer = (weekNumber: number, status?: WeekStatus) =>
+    published(savedElsewhere ? { ...plan, version: (plan.version ?? 0) + 1 } : plan, weekNumber, status);
   const sent: Sent = { order: [], updates: [], completeVersions: [] };
   serveTrainingEditorApi({ planResponder: () => HttpResponse.json(plan) });
   const answer = (action: keyof typeof fail, change: () => GetTrainingPlanResponse) => () => {
@@ -57,14 +67,20 @@ function serveActions(start = draftPlan(), fail: Partial<Record<'put' | 'publish
   };
   server.use(
     http.put(apiUrl(`/training/plans/${PLAN_ID}`), async ({ request }) => {
-      sent.updates.push((await request.json()) as UpdateTrainingPlanRequest);
-      return answer('put', () => ({ ...plan, version: 8 }))();
+      const body = (await request.json()) as UpdateTrainingPlanRequest;
+      sent.updates.push(body);
+      const stale = body.version !== plan.version;
+      const response = stale ? planProblem(409, 'PLAN_VERSION_CONFLICT') : answer('put', () => ({ ...plan, version: (plan.version ?? 0) + 1 }))();
+      await hold.put;
+      return response;
     }),
-    http.post(apiUrl(`/training/plans/${PLAN_ID}/weeks/:week/publish`), ({ params }) =>
-      answer('publish', () => published(plan, Number(params.week)))(),
-    ),
+    http.post(apiUrl(`/training/plans/${PLAN_ID}/weeks/:week/publish`), async ({ params }) => {
+      const response = answer('publish', () => weekAnswer(Number(params.week)))();
+      await hold.publish;
+      return response;
+    }),
     http.post(apiUrl(`/training/plans/${PLAN_ID}/weeks/:week/unpublish`), ({ params }) =>
-      answer('unpublish', () => published(plan, Number(params.week), WeekStatus.Draft))(),
+      answer('unpublish', () => weekAnswer(Number(params.week), WeekStatus.Draft))(),
     ),
     http.post(apiUrl(`/training/plans/${PLAN_ID}/complete`), async ({ request }) => {
       sent.completeVersions.push(((await request.json()) as { version: number }).version);
@@ -78,8 +94,8 @@ function serveActions(start = draftPlan(), fail: Partial<Record<'put' | 'publish
   return sent;
 }
 
-async function open(plan?: GetTrainingPlanResponse, fail?: Parameters<typeof serveActions>[1]) {
-  const sent = serveActions(plan, fail);
+async function open(plan?: GetTrainingPlanResponse, fail?: Parameters<typeof serveActions>[1], options?: Parameters<typeof serveActions>[2]) {
+  const sent = serveActions(plan, fail, options);
   const rendered = renderTrainingEditor();
   await loaded();
   return { sent, ...rendered };
@@ -123,8 +139,10 @@ describe('ClientTrainingPlanEditorPage, publishing', () => {
 
     await user.click(screen.getByRole('button', { name: 'Publish week 3' }));
 
-    await waitFor(() => expect(sent.order).toEqual(['put', 'publish']));
+    await waitFor(() => expect(toastMessages()).toContain('Week 3 is published.'));
+    expect(sent.order).toEqual(['put', 'publish']);
     expect(sent.updates[0]!.name).toBe('Base block II');
+    expect(screen.queryByRole('button', { name: 'Load the latest version' })).not.toBeInTheDocument();
   });
 
   it('publishes nothing when that save fails', async () => {
@@ -285,6 +303,107 @@ describe('ClientTrainingPlanEditorPage, plan actions', () => {
 
     await waitFor(() => expect(toastMessages()).toEqual(["This plan can't be deleted because a published week has already started."]));
     expect(screen.getByTestId('week-1')).toBeInTheDocument();
+  });
+});
+
+describe('ClientTrainingPlanEditorPage, version after publishing and unpublishing', () => {
+  const banner = () => screen.queryByRole('button', { name: 'Load the latest version' });
+  const actions = [
+    {
+      action: 'publish',
+      start: draftPlan,
+      run: (user: Rendered['user']) => user.click(screen.getByRole('button', { name: 'Publish week 3' })),
+      toast: 'Week 3 is published.',
+      publishButtons: 0,
+    },
+    {
+      action: 'unpublish',
+      start: () => published(draftPlan(), 3),
+      run: async (user: Rendered['user']) => {
+        await choosePlanAction(user, 'Unpublish week 3');
+        await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Back to draft' }));
+      },
+      toast: 'Week 3 is unpublished.',
+      publishButtons: 1,
+    },
+  ];
+  /** Finishing saves the edit first, which shows the version the editor now holds. */
+  async function saveAnEdit(user: Rendered['user']) {
+    await editName(user);
+    await choosePlanAction(user, 'Finish plan');
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Finish plan' }));
+  }
+
+  it.each(actions)('keeps the old version and shows the conflict when another tab saved before $action', async ({ start, run, toast, publishButtons }) => {
+    const plan = start();
+    const { user, sent } = await open(plan, { put: () => planProblem(409, 'PLAN_VERSION_CONFLICT') }, { savedElsewhere: true });
+
+    await run(user);
+
+    await waitFor(() => expect(toastMessages()).toEqual([toast]));
+    expect(banner()).toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: 'Publish week 3' })).toHaveLength(publishButtons);
+
+    await saveAnEdit(user);
+
+    await waitFor(() => expect(sent.updates).toHaveLength(1));
+    expect(sent.updates[0]!.version).toBe(plan.version);
+    expect(screen.getByRole('textbox', { name: /Plan name/ })).toHaveValue('Base block II');
+  });
+
+  it.each(actions)('takes the new version when $action was the only change', async ({ start, run, toast }) => {
+    const plan = start();
+    const { user, sent } = await open(plan);
+
+    await run(user);
+
+    await waitFor(() => expect(toastMessages()).toEqual([toast]));
+    expect(banner()).not.toBeInTheDocument();
+
+    await saveAnEdit(user);
+
+    await waitFor(() => expect(sent.updates).toHaveLength(1));
+    expect(sent.updates[0]!.version).toBe(plan.version! + 1);
+  });
+});
+
+describe('ClientTrainingPlanEditorPage, overlapping saves and actions', () => {
+  const banner = () => screen.queryByRole('button', { name: 'Load the latest version' });
+  function held() {
+    let release = () => {};
+    const promise = new Promise<void>((resolve) => (release = resolve));
+    return { promise, release };
+  }
+
+  it('publishes after a save still in flight, without a false conflict', async () => {
+    const put = held();
+    const { user, sent } = await open(undefined, undefined, { hold: { put: put.promise } });
+    await editName(user);
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(sent.updates).toHaveLength(1));
+    await user.click(screen.getByRole('button', { name: 'Publish week 3' }));
+    put.release();
+
+    await waitFor(() => expect(toastMessages()).toEqual(['Week 3 is published.']));
+    expect(sent.updates.map((update) => update.version)).toEqual([7, 8]);
+    expect(banner()).not.toBeInTheDocument();
+  });
+
+  it('saves after a publish still in flight, without a false conflict', async () => {
+    const publish = held();
+    const { user, sent } = await open(undefined, undefined, { hold: { publish: publish.promise } });
+
+    await user.click(screen.getByRole('button', { name: 'Publish week 3' }));
+    await waitFor(() => expect(sent.order).toEqual(['publish']));
+    await editName(user);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    publish.release();
+
+    await waitFor(() => expect(sent.updates.map((update) => update.version)).toEqual([8]));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled());
+    expect(sent.order).toEqual(['publish', 'put']);
+    expect(banner()).not.toBeInTheDocument();
   });
 });
 

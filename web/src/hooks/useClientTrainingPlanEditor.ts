@@ -14,6 +14,7 @@ export function useClientTrainingPlanEditor(plan: GetTrainingPlanResponse, clien
   const [initial] = useState(() => docFromPlan(plan));
   // A ref, so an action right after a save sends the version that save returned.
   const version = useRef(plan.version ?? 0);
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
   const [published, setPublished] = useState(() => publishedWeeksOf(plan));
   const [savedStartDate, setSavedStartDate] = useState(initial.startDate);
   const [bodyParts, setBodyParts] = useState(plan.exerciseBodyParts);
@@ -29,27 +30,58 @@ export function useClientTrainingPlanEditor(plan: GetTrainingPlanResponse, clien
 
   function adopt(answer: GetTrainingPlanResponse) {
     version.current = answer.version ?? version.current + 1;
+    showPublished(answer);
+  }
+
+  function showPublished(answer: GetTrainingPlanResponse) {
     setPublished(publishedWeeksOf(answer));
     reload();
   }
 
+  /**
+   * Publishing and unpublishing are not version-checked and raise the version by one. A different step means someone
+   * else saved in between: the old version is kept, so the next save cannot overwrite theirs. Returns false then.
+   */
+  function adoptUnchecked(answer: GetTrainingPlanResponse): boolean {
+    const ownStepOnly = answer.version === version.current + 1;
+    if (ownStepOnly) {
+      version.current += 1;
+    }
+    showPublished(answer);
+    return ownStepOnly;
+  }
+
+  /**
+   * Runs the requests that depend on the version one at a time, each after the previous answer is adopted. Overlapping
+   * ones would send or compare a version already outdated by our own request and report a false conflict.
+   */
+  function inTurn<T>(request: () => Promise<T>): Promise<T> {
+    const result = pending.current.then(request);
+    pending.current = result.catch(() => undefined);
+    return result;
+  }
+
   const mutation = useMutation({
-    mutationFn: (doc: ClientPlanDoc) => apiClient.updateTrainingPlanEndpoint(planId, buildPlanUpdateRequest(doc, version.current)),
+    mutationFn: (doc: ClientPlanDoc) =>
+      inTurn(async () => {
+        const saved = await apiClient.updateTrainingPlanEndpoint(planId, buildPlanUpdateRequest(doc, version.current));
+        adopt(saved);
+        return saved;
+      }),
   });
 
   async function save(doc: ClientPlanDoc): Promise<ClientPlanDoc> {
     const saved = await mutation.mutateAsync(doc);
     const next = docFromPlan(saved);
-    adopt(saved);
     setSavedStartDate(next.startDate);
     setBodyParts(saved.exerciseBodyParts);
     return next;
   }
 
   const actions = {
-    publish: async (weekNumber: number) => adopt(await apiClient.publishTrainingWeekEndpoint(planId, weekNumber)),
-    unpublish: async (weekNumber: number) => adopt(await apiClient.unpublishTrainingWeekEndpoint(planId, weekNumber)),
-    complete: () => apiClient.completeTrainingPlanEndpoint(planId, { version: version.current }),
+    publish: (weekNumber: number) => inTurn(async () => adoptUnchecked(await apiClient.publishTrainingWeekEndpoint(planId, weekNumber))),
+    unpublish: (weekNumber: number) => inTurn(async () => adoptUnchecked(await apiClient.unpublishTrainingWeekEndpoint(planId, weekNumber))),
+    complete: () => inTurn(() => apiClient.completeTrainingPlanEndpoint(planId, { version: version.current })),
     remove: () => apiClient.deleteTrainingPlanEndpoint(planId),
     /** Fetches the plan again after a refused action. */
     reload,

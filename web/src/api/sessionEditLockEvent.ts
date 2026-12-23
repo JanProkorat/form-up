@@ -6,9 +6,8 @@
  * auto-generated and write-locked.
  *
  * Source of truth:
- *   backend/FormUp.Application/Features/TrainingPlans/ (emitted at
- *   call sites: StartWorkout, CompleteWorkout, Unlock/Relock, UpdateTrainingPlan,
- *   PublishTrainingWeek)
+ *   backend/FormUp.Application/Features/SessionExecutions/ (emitted by
+ *   GoLive, CompleteWorkout and AbandonWorkout)
  *
  * SignalR event name: "sessioneditlockchanged"  (hub convention: lowercase)
  *
