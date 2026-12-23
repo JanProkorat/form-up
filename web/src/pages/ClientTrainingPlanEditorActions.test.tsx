@@ -43,12 +43,13 @@ interface Sent {
 
 /**
  * The plan endpoint with every plan action; each answer can be replaced by a problem. `savedElsewhere` puts another
- * tab's save just before a publish or unpublish, so its answer is two versions ahead.
+ * tab's save just before a publish or unpublish, so its answer is two versions ahead. A save of a stale version is
+ * refused like on the server, and `hold` delays an answer after its change is already made.
  */
 function serveActions(
   start = draftPlan(),
   fail: Partial<Record<'put' | 'publish' | 'unpublish' | 'complete' | 'delete', () => Response>> = {},
-  { savedElsewhere = false } = {},
+  { savedElsewhere = false, hold = {} as Partial<Record<'put' | 'publish', Promise<void>>> } = {},
 ) {
   let plan = start;
   const weekAnswer = (weekNumber: number, status?: WeekStatus) =>
@@ -66,12 +67,18 @@ function serveActions(
   };
   server.use(
     http.put(apiUrl(`/training/plans/${PLAN_ID}`), async ({ request }) => {
-      sent.updates.push((await request.json()) as UpdateTrainingPlanRequest);
-      return answer('put', () => ({ ...plan, version: 8 }))();
+      const body = (await request.json()) as UpdateTrainingPlanRequest;
+      sent.updates.push(body);
+      const stale = body.version !== plan.version;
+      const response = stale ? planProblem(409, 'PLAN_VERSION_CONFLICT') : answer('put', () => ({ ...plan, version: (plan.version ?? 0) + 1 }))();
+      await hold.put;
+      return response;
     }),
-    http.post(apiUrl(`/training/plans/${PLAN_ID}/weeks/:week/publish`), ({ params }) =>
-      answer('publish', () => weekAnswer(Number(params.week)))(),
-    ),
+    http.post(apiUrl(`/training/plans/${PLAN_ID}/weeks/:week/publish`), async ({ params }) => {
+      const response = answer('publish', () => weekAnswer(Number(params.week)))();
+      await hold.publish;
+      return response;
+    }),
     http.post(apiUrl(`/training/plans/${PLAN_ID}/weeks/:week/unpublish`), ({ params }) =>
       answer('unpublish', () => weekAnswer(Number(params.week), WeekStatus.Draft))(),
     ),
@@ -357,6 +364,46 @@ describe('ClientTrainingPlanEditorPage, version after publishing and unpublishin
 
     await waitFor(() => expect(sent.updates).toHaveLength(1));
     expect(sent.updates[0]!.version).toBe(plan.version! + 1);
+  });
+});
+
+describe('ClientTrainingPlanEditorPage, overlapping saves and actions', () => {
+  const banner = () => screen.queryByRole('button', { name: 'Load the latest version' });
+  function held() {
+    let release = () => {};
+    const promise = new Promise<void>((resolve) => (release = resolve));
+    return { promise, release };
+  }
+
+  it('publishes after a save still in flight, without a false conflict', async () => {
+    const put = held();
+    const { user, sent } = await open(undefined, undefined, { hold: { put: put.promise } });
+    await editName(user);
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(sent.updates).toHaveLength(1));
+    await user.click(screen.getByRole('button', { name: 'Publish week 3' }));
+    put.release();
+
+    await waitFor(() => expect(toastMessages()).toEqual(['Week 3 is published.']));
+    expect(sent.updates.map((update) => update.version)).toEqual([7, 8]);
+    expect(banner()).not.toBeInTheDocument();
+  });
+
+  it('saves after a publish still in flight, without a false conflict', async () => {
+    const publish = held();
+    const { user, sent } = await open(undefined, undefined, { hold: { publish: publish.promise } });
+
+    await user.click(screen.getByRole('button', { name: 'Publish week 3' }));
+    await waitFor(() => expect(sent.order).toEqual(['publish']));
+    await editName(user);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    publish.release();
+
+    await waitFor(() => expect(sent.updates.map((update) => update.version)).toEqual([8]));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled());
+    expect(sent.order).toEqual(['publish', 'put']);
+    expect(banner()).not.toBeInTheDocument();
   });
 });
 

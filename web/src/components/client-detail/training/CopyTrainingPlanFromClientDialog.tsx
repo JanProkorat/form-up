@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import OutsidePlanPaywallDialog from '@/components/client-detail/OutsidePlanPaywallDialog';
 import CopyPlanFromClientDialog from '@/components/client-detail/plan-tab/CopyPlanFromClientDialog';
-import { formatShortDate, parseCalendarDate } from '@/components/client-detail/nutrition/nutritionPlanView';
+import { formatShortDate, parseCalendarDate } from '@/components/client-detail/plan-tab/planView';
 import { planEndDate } from '@/components/client-plan-editor/clientPlanDates';
 import { getTrainingPlans } from '@/api/training-plans';
 import type { TrainingPlanSummary } from '@/api/training-plan-types';
