@@ -3,12 +3,11 @@
  * week row. Dropped onto another weekday or week it copies (a copy onto filled sessions asks Replace or Append); dropped
  * in the gap between two it moves, and an insertion line shows where. No modifier key is involved.
  *
- * Each test builds the same start: Monday of week 1 holds sessions A and B, Friday holds C (library sessions of the
- * seeded trainer). Real pointer moves.
+ * Each test starts the same: Monday of week 1 holds sessions A and B, Friday holds C. Real pointer moves.
  */
 import type { Page } from '@playwright/test';
 import { trainerTest as test, expect } from '../fixtures/auth';
-import { centerOf, chipNames, createTemplate, dragTo, gapBetween, pointAt, recordSlides } from '../fixtures/template-drag';
+import { centerOf, chipNames, dragTo, gapBetween, openTemplate, pointAt, recordSlides, type SeedSession } from '../fixtures/template-drag';
 
 // The whole grid fits: near the edge of a scrollable grid a held drag scrolls it, and another day slides under the pointer.
 test.use({ viewport: { width: 1920, height: 1080 } });
@@ -16,22 +15,20 @@ test.use({ viewport: { width: 1920, height: 1080 } });
 /** How far @dnd-kit moves a keyboard drag per arrow press. */
 const KEY_STEP_PX = 10;
 
-async function seed(page: Page, name: string) {
-  await createTemplate(page, name);
-  const tiles = page.getByTestId('library-session');
-  const handle = (index: number) => tiles.nth(index).locator('[aria-label^="Drag "]');
-  const nameOf = async (index: number) => ((await handle(index).getAttribute('aria-label')) ?? '').replace(/^Drag (.*) onto a day$/, '$1');
-  const names = [await nameOf(0), await nameOf(1), await nameOf(2)];
+async function seed(page: Page, baseURL: string | undefined, name: string, extra: SeedSession[] = []) {
+  const names = ['Session A', 'Session B', 'Session C'] as const;
+  await openTemplate(page, baseURL, name, [
+    { week: 1, day: 1, name: names[0] },
+    { week: 1, day: 1, name: names[1] },
+    { week: 1, day: 5, name: names[2] },
+    ...extra,
+  ]);
   const monday = page.getByTestId('day-1-1');
   const friday = page.getByTestId('day-1-5');
-  await dragTo(page, handle(0), monday, centerOf(monday));
-  await expect(monday.getByTestId('template-session-chip')).toHaveCount(1);
-  await dragTo(page, handle(1), monday, centerOf(monday.getByTestId('template-session-chip').first(), 0.9));
-  await expect(monday.getByTestId('template-session-chip')).toHaveCount(2);
-  await dragTo(page, handle(2), friday, centerOf(friday));
-  await expect(friday.getByTestId('template-session-chip')).toHaveCount(1);
   const open = names.map((item) => `Open ${item}`);
-  return { handle, open, monday, friday };
+  await expect.poll(() => chipNames(monday)).toEqual([open[0], open[1]]);
+  await expect.poll(() => chipNames(friday)).toEqual([open[2]]);
+  return { open, monday, friday };
 }
 
 const header = (page: Page, day: number) => page.getByTestId(`day-header-${day}`);
@@ -39,8 +36,8 @@ const header = (page: Page, day: number) => page.getByTestId(`day-header-${day}`
 const grip = (page: Page, day: number) => header(page, day).getByRole('button', { name: /column: drag/ });
 const weekGrip = (page: Page, week: number) => page.getByLabel(new RegExp(`^Week ${week}: drag`));
 
-test('a header dropped between two weekdays moves it, the line shows and no weekday is filled', async ({ page }) => {
-  const { open, monday, friday } = await seed(page, 'Column move template');
+test('a header dropped between two weekdays moves it, the line shows and no weekday is filled', async ({ page, baseURL }) => {
+  const { open, monday, friday } = await seed(page, baseURL, 'Column move template');
   const slides = await recordSlides(page);
 
   // The gap between Wednesday and Thursday: Monday lands on Wednesday and the ones in between shift left.
@@ -61,8 +58,8 @@ test('a header dropped between two weekdays moves it, the line shows and no week
   await expect(page.getByTestId('move-line-column')).toHaveCount(0);
 });
 
-test('a header dropped on the left quarter of the first weekday moves it to position 1', async ({ page }) => {
-  const { open, monday, friday } = await seed(page, 'Column move first template');
+test('a header dropped on the left quarter of the first weekday moves it to position 1', async ({ page, baseURL }) => {
+  const { open, monday, friday } = await seed(page, baseURL, 'Column move first template');
 
   await dragTo(page, grip(page, 5), header(page, 1), pointAt(header(page, 1), 0.1), {
     line: page.getByTestId('move-line-column'),
@@ -77,8 +74,8 @@ test('a header dropped on the left quarter of the first weekday moves it to posi
   expect(await chipNames(friday)).toEqual([]);
 });
 
-test('a header dropped onto an empty weekday copies it at once, in every week, without a dialog', async ({ page }) => {
-  const { open, monday } = await seed(page, 'Column copy template');
+test('a header dropped onto an empty weekday copies it at once, in every week, without a dialog', async ({ page, baseURL }) => {
+  const { open, monday } = await seed(page, baseURL, 'Column copy template');
 
   await dragTo(page, grip(page, 1), header(page, 3), centerOf(header(page, 3)), {
     whileHeld: async () => {
@@ -94,8 +91,8 @@ test('a header dropped onto an empty weekday copies it at once, in every week, w
   await expect(page.getByTestId('template-copy-dialog')).toHaveCount(0);
 });
 
-test('a header dropped onto a filled weekday asks, and Append puts the copies after its sessions', async ({ page }) => {
-  const { open, monday, friday } = await seed(page, 'Column append template');
+test('a header dropped onto a filled weekday asks, and Append puts the copies after its sessions', async ({ page, baseURL }) => {
+  const { open, monday, friday } = await seed(page, baseURL, 'Column append template');
 
   await dragTo(page, grip(page, 1), header(page, 5), centerOf(header(page, 5)));
 
@@ -108,11 +105,10 @@ test('a header dropped onto a filled weekday asks, and Append puts the copies af
   expect(await chipNames(monday)).toEqual([open[0], open[1]]);
 });
 
-test('a week dropped onto a filled week asks, and Replace makes it a copy of the source', async ({ page }) => {
-  const { open, handle, monday, friday } = await seed(page, 'Week copy template');
-  // Week 2 gets a session on Tuesday that the copy must replace.
+test('a week dropped onto a filled week asks, and Replace makes it a copy of the source', async ({ page, baseURL }) => {
+  // Week 2 has a session on Tuesday that the copy must replace.
+  const { open, monday, friday } = await seed(page, baseURL, 'Week copy template', [{ week: 2, day: 2, name: 'Session D' }]);
   const tuesdayTwo = page.getByTestId('day-2-2');
-  await dragTo(page, handle(2), tuesdayTwo, centerOf(tuesdayTwo));
   await expect(tuesdayTwo.getByTestId('template-session-chip')).toHaveCount(1);
 
   const weekTwo = page.getByTestId('week-2');
@@ -141,8 +137,8 @@ test('a week dropped onto a filled week asks, and Replace makes it a copy of the
   expect(await chipNames(friday)).toEqual([open[2]]);
 });
 
-test('a week dropped onto an empty week copies it at once, without a dialog', async ({ page }) => {
-  const { open, monday } = await seed(page, 'Week copy empty template');
+test('a week dropped onto an empty week copies it at once, without a dialog', async ({ page, baseURL }) => {
+  const { open, monday } = await seed(page, baseURL, 'Week copy empty template');
 
   const weekThree = page.getByTestId('week-3');
   await dragTo(page, weekGrip(page, 1), weekThree, centerOf(weekThree));
@@ -152,8 +148,8 @@ test('a week dropped onto an empty week copies it at once, without a dialog', as
   await expect(page.getByTestId('template-copy-dialog')).toHaveCount(0);
 });
 
-test('a week dropped between two weeks moves it, the line shows and no week is filled', async ({ page }) => {
-  const { open, monday, friday } = await seed(page, 'Week move template');
+test('a week dropped between two weeks moves it, the line shows and no week is filled', async ({ page, baseURL }) => {
+  const { open, monday, friday } = await seed(page, baseURL, 'Week move template');
   const slides = await recordSlides(page);
 
   // The dragged row itself, not the placeholder copy the drag library leaves in its old place.
@@ -181,8 +177,8 @@ test('a week dropped between two weeks moves it, the line shows and no week is f
   await expect(page.getByTestId('move-line-week')).toHaveCount(0);
 });
 
-test('a header dragged with the keyboard shows the line in a gap and moves there on drop', async ({ page }) => {
-  const { open, monday } = await seed(page, 'Column keyboard template');
+test('a header dragged with the keyboard shows the line in a gap and moves there on drop', async ({ page, baseURL }) => {
+  const { open, monday } = await seed(page, baseURL, 'Column keyboard template');
 
   // Space picks Monday up; arrows carry it right past Tuesday's middle into the Tuesday-Wednesday gap.
   await grip(page, 1).focus();

@@ -36,7 +36,8 @@ function seedPassword(): string {
 }
 
 async function login(api: APIRequestContext, email: string): Promise<Record<string, string>> {
-  const response = await api.post('/auth/login', { data: { email, password: seedPassword() } });
+  // On CI the first connection to the API port is sometimes closed without an answer, and this file has no test retries.
+  const response = await api.post('/auth/login', { data: { email, password: seedPassword() }, maxRetries: 2 });
   expect(response.status(), `POST /auth/login for ${email}`).toBe(200);
   const { accessToken } = (await response.json()) as LoginBody;
   return { Authorization: `Bearer ${accessToken}` };

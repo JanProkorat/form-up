@@ -382,7 +382,7 @@ test.describe('invite review drawer (#1906)', () => {
     await expect(waitingDrawer.getByRole('button', { name: 'Decline' })).toHaveCount(0);
     await waitingDrawer.getByRole('button', { name: 'Withdraw proposal' }).click();
 
-    expect(state.withdrawCalls).toBe(1);
+    await expect.poll(() => state.withdrawCalls).toBe(1);
     // The withdrawal folds into the proposal card, not into the request card, which is Pending again.
     await expect(proposal).toHaveAttribute('data-status', 'Cancelled');
     await expect(proposal.getByRole('button')).toHaveCount(0);
