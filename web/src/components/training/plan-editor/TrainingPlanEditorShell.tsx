@@ -810,8 +810,10 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
           }
           // The open popover takes workouts and exercises on its drop zone and reorders its own blocks.
           const popoverId = targetSessionId();
-          if (popoverId && target && readDropTarget(target.id) === null) {
-            sessionActions.current.get(popoverId)?.drop(source?.data, target.id);
+          // A block or row drag stays inside the popover, so only a library drag needs the target under the pointer.
+          const dropId = readWorkoutDrag(source?.data) || readLibraryDrag(source?.data) ? targetUnderPointer(manager) : target?.id;
+          if (popoverId && dropId !== undefined && readDropTarget(dropId) === null) {
+            sessionActions.current.get(popoverId)?.drop(source?.data, dropId);
             return;
           }
           // A grid day hidden under the popover never takes a drop: workouts and exercises join the popover's session, the rest is ignored.
