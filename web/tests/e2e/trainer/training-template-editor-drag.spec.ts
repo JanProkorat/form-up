@@ -6,12 +6,14 @@
  * third dropped over a chip, then the last chip dragged above the first.
  */
 import { trainerTest as test, expect } from '../fixtures/auth';
-import { centerOf, chipNames, createTemplate, dragTo } from '../fixtures/template-drag';
+import { centerOf, chipNames, createTemplate, dragTo, openTemplate } from '../fixtures/template-drag';
 
 const WEEK = 1;
 const DAY = 3;
 
 test('library sessions land under the pointer and a chip reorders inside its day', async ({ page }) => {
+  // The one journey through the real New template drawer, with four drags after it.
+  test.slow();
   await createTemplate(page, 'Drag order template');
 
   const day = page.getByTestId(`day-${WEEK}-${DAY}`);
@@ -49,19 +51,18 @@ test.describe('with the session popover open', () => {
   // Room for a visible day beside the popover.
   test.use({ viewport: { width: 1920, height: 1080 } });
 
-  test('an exercise joins the session when dropped on the popover, and lands on the day when flicked past it', async ({ page }) => {
-    await createTemplate(page, 'Popover drop template');
+  test('an exercise joins the session when dropped on the popover, and lands on the day when flicked past it', async ({ page, baseURL }) => {
+    await openTemplate(page, baseURL, 'Popover drop template', [{ week: 1, day: 1, name: 'Session A' }]);
     const monday = page.getByTestId('day-1-1');
     const sunday = page.getByTestId('day-1-7');
-    await dragTo(page, page.getByTestId('library-session').first().locator('[aria-label^="Drag "]'), monday, centerOf(monday));
     const chip = monday.getByTestId('template-session-chip');
-    await expect(chip).toContainText('2 blocks');
+    await expect(chip).toContainText('1 block');
     await chip.click();
     await page.getByRole('button', { name: 'Exercises', exact: true }).or(page.getByRole('tab', { name: 'Exercises', exact: true })).click();
     const exercise = page.getByTestId('library-exercise').first();
     const zone = page.getByTestId('popover-drop');
     await dragTo(page, exercise, zone, centerOf(zone), { line: page.locator('[data-testid="popover-drop"].border-training') });
-    await expect(chip).toContainText('3 blocks');
+    await expect(chip).toContainText('2 blocks');
 
     // A slow page and a quick hand: the last target @dnd-kit rendered is still a block of the popover at the release.
     const cdp = await page.context().newCDPSession(page);
@@ -91,6 +92,6 @@ test.describe('with the session popover open', () => {
       },
     });
     await expect(sunday.getByTestId('template-session-chip')).toContainText('1 block');
-    await expect(chip).toContainText('3 blocks');
+    await expect(chip).toContainText('2 blocks');
   });
 });

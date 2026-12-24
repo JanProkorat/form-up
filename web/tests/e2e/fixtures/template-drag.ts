@@ -1,6 +1,11 @@
 /** Helpers for the training template editor's drag specs: real pointer moves, a new template, chip names. */
-import type { Locator, Page } from '@playwright/test';
-import { expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { expect, request as apiRequest, type Locator, type Page } from '@playwright/test';
+
+const TRAINER_EMAIL = 'qa.trainer@formup.test';
+const WEEK_COUNT = 8;
+/** The editor's first load takes over 5 s on a slow machine. */
+const EDITOR_LOAD_MS = 20_000;
 
 export interface DragOptions {
   /** Holds Alt from before the press until after the release, so a session chip drop copies. */
@@ -118,7 +123,61 @@ export async function createTemplate(page: Page, name: string): Promise<void> {
   await page.getByRole('textbox', { name: /^Name/ }).fill(name);
   await page.getByRole('radio', { name: 'Strength' }).click();
   await page.getByRole('button', { name: 'Create & open editor' }).click();
-  await expect(page.getByTestId('library-session').nth(2)).toBeVisible();
+  await expect(page.getByTestId('library-session').nth(2)).toBeVisible({ timeout: EDITOR_LOAD_MS });
+}
+
+/** A session to start with: where it is and its name. Each gets one exercise. */
+export interface SeedSession {
+  week: number;
+  day: number;
+  name: string;
+}
+
+function buildWeeks(sessions: SeedSession[]) {
+  return Array.from({ length: WEEK_COUNT }, (_, weekIndex) => ({
+    weekNumber: weekIndex + 1,
+    days: Array.from({ length: 7 }, (_, dayIndex) => ({
+      dayOfWeek: dayIndex + 1,
+      sessions: sessions
+        .filter((session) => session.week === weekIndex + 1 && session.day === dayIndex + 1)
+        .map((session, index) => ({
+          name: session.name,
+          order: index + 1,
+          workouts: [],
+          standaloneExercises: [
+            { exerciseExternalId: randomUUID(), exerciseName: 'Squat', order: 1, sets: [{ setNumber: 1, reps: 5 }] },
+          ],
+        })),
+    })),
+  }));
+}
+
+/**
+ * Creates a training template over the API, already holding `sessions`, and opens its editor. Building the start with
+ * real drags cost more time than the drag under test and ran into the test timeout on a slow machine.
+ */
+export async function openTemplate(page: Page, baseURL: string | undefined, name: string, sessions: SeedSession[] = []): Promise<void> {
+  const password = process.env['QA_SEED_PASSWORD'];
+  if (!password) {
+    throw new Error('[template-drag] QA_SEED_PASSWORD is not set. Copy .env.test.example to .env.test and fill it in.');
+  }
+  const api = await apiRequest.newContext({ baseURL });
+  let templateId: string;
+  try {
+    const login = await api.post('/auth/login', { data: { email: TRAINER_EMAIL, password } });
+    expect(login.status(), 'POST /auth/login').toBe(200);
+    const { accessToken } = (await login.json()) as { accessToken: string };
+    const created = await api.post('/training/plan-templates', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      data: { name, goal: 'Strength', weeks: buildWeeks(sessions) },
+    });
+    expect(created.status(), await created.text()).toBe(201);
+    ({ templateId } = (await created.json()) as { templateId: string });
+  } finally {
+    await api.dispose();
+  }
+  await page.goto(`/training-templates/${templateId}`);
+  await expect(page.getByTestId('library-session').nth(2)).toBeVisible({ timeout: EDITOR_LOAD_MS });
 }
 
 /**
