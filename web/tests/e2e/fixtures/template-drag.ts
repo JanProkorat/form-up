@@ -17,18 +17,14 @@ export interface DragOptions {
  * the path crosses other drop zones, so an immediate release can still hold one of those.
  */
 export async function dragTo(page: Page, source: Locator, target: Locator, point: () => Promise<{ x: number; y: number }>, options: DragOptions = {}) {
-  const box = await source.boundingBox();
-  if (!box) {
-    throw new Error('The drag source has no box');
-  }
+  // Under load the previous drop takes a while to settle, and a highlight still on screen would pass for this drag's.
+  await expect(page.locator('[data-dnd-dragging]')).toHaveCount(0);
+  await expect(page.locator('[data-drop-hint]')).toHaveCount(0);
   if (options.alt) {
     await page.keyboard.down('Alt');
   }
   try {
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    // Past the 5 px activation distance first, so the drag has started before it travels.
-    await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2 + 12, { steps: 4 });
+    await startDrag(page, source);
     const destination = await point();
     await page.mouse.move(destination.x, destination.y, { steps: 20 });
     // Under load @dnd-kit can miss the last moves: nudge the pointer a pixel to re-run its collision check.
@@ -55,6 +51,23 @@ export async function dragTo(page: Page, source: Locator, target: Locator, point
       await page.keyboard.up('Alt');
     }
   }
+}
+
+/** Presses on `source` and moves past the 5 px activation distance. @dnd-kit ignores a press that comes too soon after a drop. */
+async function startDrag(page: Page, source: Locator) {
+  await expect(async () => {
+    const box = await source.boundingBox();
+    if (!box) {
+      throw new Error('The drag source has no box');
+    }
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.up();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 12, y + 12, { steps: 4 });
+    await expect(page.locator('[data-dnd-dragging]')).toHaveCount(1, { timeout: 2000 });
+  }).toPass();
 }
 
 /** A point on a locator: its horizontal centre and `fraction` of its height. */
@@ -106,4 +119,24 @@ export async function createTemplate(page: Page, name: string): Promise<void> {
   await page.getByRole('radio', { name: 'Strength' }).click();
   await page.getByRole('button', { name: 'Create & open editor' }).click();
   await expect(page.getByTestId('library-session').nth(2)).toBeVisible();
+}
+
+/**
+ * Records which day cells ("week:day") a session slides into from now on. A slide lasts 400 ms, so looking for a running
+ * animation after the drop misses it on a slow machine.
+ */
+export async function recordSlides(page: Page): Promise<() => Promise<string[]>> {
+  const slides = await page.evaluateHandle(() => {
+    const cells: string[] = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const cell = this.matches('[data-chip-slot]') ? this.closest<HTMLElement>('[data-day-cell]')?.dataset.dayCell : undefined;
+      if (cell) {
+        cells.push(cell);
+      }
+      return animate.apply(this, args);
+    };
+    return cells;
+  });
+  return () => slides.evaluate((cells) => [...cells]);
 }

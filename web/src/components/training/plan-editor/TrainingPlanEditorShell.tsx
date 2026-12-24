@@ -161,6 +161,18 @@ interface Props<D extends WeeksDoc> {
 
 const NO_LOCKS: PlanLocks = {};
 
+interface CollisionSource {
+  collisionObserver: { computeCollisions: () => readonly { id: unknown }[] };
+}
+
+/**
+ * The drop target under the pointer right now. `operation.target` waits for React to render each target change, so on
+ * a slow page it still names a day the drag has already left.
+ */
+function targetUnderPointer(manager: CollisionSource): unknown {
+  return manager.collisionObserver.computeCollisions()[0]?.id;
+}
+
 /**
  * The week-grid plan editor shared by the training template and client plan pages. The host owns loading, saving and
  * server facts; the document is local until it is saved.
@@ -558,7 +570,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
   }
 
   /** Follows the pointer over the Program grid: the day and slot a placing drag would land on, or none. */
-  function updateDropHint(operation: { source?: { data?: unknown } | null; target?: { id?: unknown } | null; position: { current: { x: number; y: number } } }) {
+  function updateDropHint(operation: { source?: { data?: unknown } | null; position: { current: { x: number; y: number } } }, manager: CollisionSource) {
     let next: DropHint | null = null;
     let nextAxis: AxisMeasure | null = null;
     if (!readOnly && state.view === 'program') {
@@ -569,7 +581,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
       } else {
         const popoverId = targetSessionId();
         if (!(popoverId && releasedOverPopover(position))) {
-          const plan = planAt(operation.source?.data, operation.target?.id, altRef.current, position.y);
+          const plan = planAt(operation.source?.data, targetUnderPointer(manager), altRef.current, position.y);
           if (isPlacementPlan(plan)) {
             next = { weekNumber: plan.weekNumber, dayOfWeek: plan.dayOfWeek, index: plan.index ?? 0 };
           }
@@ -770,9 +782,9 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
         sensors={DRAG_SENSORS}
         plugins={(defaults) => defaults.map((plugin) => (plugin === Feedback ? Feedback.configure({ dropAnimation: null }) : plugin))}
         onDragStart={(event) => startAxisTracking(event.operation.source?.data, event.nativeEvent)}
-        onDragMove={(event) => updateDropHint(event.operation)}
-        onDragOver={(event) => updateDropHint(event.operation)}
-        onDragEnd={(event) => {
+        onDragMove={(event, manager) => updateDropHint(event.operation, manager)}
+        onDragOver={(event, manager) => updateDropHint(event.operation, manager)}
+        onDragEnd={(event, manager) => {
           const tracking = axisTrackingRef.current;
           axisTrackingRef.current = null;
           tracking?.stop();
@@ -809,7 +821,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
             }
             return;
           }
-          void runPlan(planAt(source?.data, target?.id, alt, event.operation.position.current.y));
+          void runPlan(planAt(source?.data, targetUnderPointer(manager), alt, event.operation.position.current.y));
         }}
       >
         <div className="flex h-full min-h-0">

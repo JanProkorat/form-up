@@ -8,7 +8,13 @@
  */
 import type { Page } from '@playwright/test';
 import { trainerTest as test, expect } from '../fixtures/auth';
-import { centerOf, chipNames, createTemplate, dragTo, gapBetween, pointAt } from '../fixtures/template-drag';
+import { centerOf, chipNames, createTemplate, dragTo, gapBetween, pointAt, recordSlides } from '../fixtures/template-drag';
+
+// The whole grid fits: near the edge of a scrollable grid a held drag scrolls it, and another day slides under the pointer.
+test.use({ viewport: { width: 1920, height: 1080 } });
+
+/** How far @dnd-kit moves a keyboard drag per arrow press. */
+const KEY_STEP_PX = 10;
 
 async function seed(page: Page, name: string) {
   await createTemplate(page, name);
@@ -35,6 +41,7 @@ const weekGrip = (page: Page, week: number) => page.getByLabel(new RegExp(`^Week
 
 test('a header dropped between two weekdays moves it, the line shows and no weekday is filled', async ({ page }) => {
   const { open, monday, friday } = await seed(page, 'Column move template');
+  const slides = await recordSlides(page);
 
   // The gap between Wednesday and Thursday: Monday lands on Wednesday and the ones in between shift left.
   await dragTo(page, grip(page, 1), header(page, 4), gapBetween(header(page, 3), header(page, 4), true), {
@@ -46,10 +53,8 @@ test('a header dropped between two weekdays moves it, the line shows and no week
     },
   });
 
-  // The moved sessions slide from Monday to Wednesday instead of jumping there. A session slot, not any slide key: the
-  // empty cell's "+" carries one too and is there before the move lands.
-  const sliding = await page.getByTestId('day-1-3').locator('[data-chip-slot]').first().evaluate((slot) => slot.getAnimations().length);
-  expect(sliding).toBeGreaterThan(0);
+  // The moved sessions slide from Monday to Wednesday instead of jumping there.
+  await expect.poll(slides).toContain('1:3');
   await expect.poll(() => chipNames(page.getByTestId('day-1-3'))).toEqual([open[0], open[1]]);
   expect(await chipNames(monday)).toEqual([]);
   expect(await chipNames(friday)).toEqual([open[2]]);
@@ -149,6 +154,7 @@ test('a week dropped onto an empty week copies it at once, without a dialog', as
 
 test('a week dropped between two weeks moves it, the line shows and no week is filled', async ({ page }) => {
   const { open, monday, friday } = await seed(page, 'Week move template');
+  const slides = await recordSlides(page);
 
   // The dragged row itself, not the placeholder copy the drag library leaves in its old place.
   const weekOneLeft = () =>
@@ -166,9 +172,8 @@ test('a week dropped between two weeks moves it, the line shows and no week is f
     },
   });
 
-  // The moved sessions slide from week 1 down to week 2 instead of jumping there (a session slot, as above).
-  const sliding = await page.getByTestId('day-2-1').locator('[data-chip-slot]').first().evaluate((slot) => slot.getAnimations().length);
-  expect(sliding).toBeGreaterThan(0);
+  // The moved sessions slide from week 1 down to week 2 instead of jumping there.
+  await expect.poll(slides).toContain('2:1');
   await expect.poll(() => chipNames(page.getByTestId('day-2-1'))).toEqual([open[0], open[1]]);
   expect(await chipNames(page.getByTestId('day-2-5'))).toEqual([open[2]]);
   expect(await chipNames(monday)).toEqual([]);
@@ -183,11 +188,12 @@ test('a header dragged with the keyboard shows the line in a gap and moves there
   await grip(page, 1).focus();
   await page.keyboard.press('Space');
   const line = page.getByTestId('move-line-column');
-  // @dnd-kit applies a key move on a later frame: wait two frames after each press, or the loop overshoots the gap.
-  const settle = () => page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-  for (let step = 0; step < 60 && (await line.count()) === 0; step += 1) {
+  const start = await centerOf(page.locator('[data-dnd-dragging]'))();
+  const gap = await gapBetween(header(page, 2), header(page, 3), true)();
+  // Counted, not pressed until the line shows: on a slow machine it shows late and the loop overshoots the gap.
+  const presses = Math.round((gap.x - start.x) / KEY_STEP_PX);
+  for (let press = 0; press < presses; press += 1) {
     await page.keyboard.press('ArrowRight');
-    await settle();
   }
   await expect(line).toBeVisible();
   await expect(page.getByTestId('day-1-3')).not.toHaveAttribute('data-drop-hint');
