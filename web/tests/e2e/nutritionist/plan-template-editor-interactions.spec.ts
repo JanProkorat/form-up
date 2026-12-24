@@ -436,6 +436,53 @@ test.describe('plan template editor interactions', () => {
     }
   });
 
+  test('a recipe released right after the last move lands on the cell under the pointer, not the one before', async ({
+    page,
+    baseURL,
+  }) => {
+    const origin = baseURL ?? 'http://localhost:5173';
+    const stamp = Date.now();
+    const recipeName = `QA Flick Recipe ${stamp}`;
+    const recipeId = await createRecipe(origin, recipeName);
+    const templateId = await createTemplate(origin, `QA Flick ${stamp}`);
+    try {
+      await page.goto(`/plan-templates/${templateId}`);
+      await page.getByLabel('Search recipes…').fill(recipeName);
+      const card = libraryCard(page, recipeName);
+      await expect(card).toHaveCount(1);
+      await expect(libraryPanel(page).getByTestId('library-card').filter({ hasNotText: recipeName })).toHaveCount(0);
+
+      /** Holds the card over Tuesday lunch, then sends the move to `to` and the release back to back. */
+      const flick = async (to: Locator) => {
+        const from = await settledBox(card);
+        const over = await settledBox(cell(page, 2, 1));
+        const end = await settledBox(to);
+        if (!from || !over || !end) {
+          throw new Error('[plan-template-editor-interactions] drag source or target is not visible.');
+        }
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2 + 12, { steps: 4 });
+        await expect(page.locator('[data-dnd-dragging]')).toHaveCount(1);
+        await page.mouse.move(over.x + over.width / 2, over.y + over.height / 2, { steps: 5 });
+        await Promise.all([page.mouse.move(end.x + end.width / 2, end.y + end.height / 2), page.mouse.up()]);
+        await expect(page.locator('[data-dnd-dragging]')).toHaveCount(0);
+      };
+
+      // Released outside the grid: nothing lands, not even on the cell the card just left.
+      await flick(libraryPanel(page).getByRole('tablist', { name: 'Recipes and ingredients' }));
+      await expect(cell(page, 2, 1)).toContainText('Empty');
+      await expect(page.getByTestId('save-status')).toHaveText('Saved');
+
+      await flick(cell(page, 1, 0));
+      await expect(cell(page, 1, 0)).toContainText(recipeName);
+      await expect(cell(page, 2, 1)).toContainText('Empty');
+    } finally {
+      await deleteTemplate(origin, templateId);
+      await deleteRecipe(origin, recipeId);
+    }
+  });
+
   test('the info popover of an ingredient shows values per 100 g and no ingredient list', async ({ page, baseURL }) => {
     const origin = baseURL ?? 'http://localhost:5173';
     const templateId = await createTemplate(origin, `QA Info Ingredient ${Date.now()}`);
