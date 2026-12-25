@@ -1871,7 +1871,12 @@ export default function PlanEditor({
           return;
         }
         const item = readItem(event.operation.source?.data);
-        const cell = readCell(event.operation.target?.data);
+        // @dnd-kit ends a drag without its last queued pointer move, so its target can be the cell the card just left.
+        if (event.nativeEvent instanceof PointerEvent) {
+          manager.dragOperation.position.current = { x: event.nativeEvent.clientX, y: event.nativeEvent.clientY };
+        }
+        const targetId = manager.collisionObserver.computeCollisions()[0]?.id;
+        const cell = targetId === undefined ? null : readCell(manager.registry.droppables.get(targetId)?.data);
         if (item && cell) {
           setSelected(cell);
           addToCell(item, cell);

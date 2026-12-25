@@ -231,6 +231,8 @@ test.describe('plan template editor', () => {
       await page.getByLabel('Search recipes…').fill(recipeName);
       const recipeCard = page.getByTestId('library-card').filter({ hasText: recipeName });
       await expect(recipeCard).toHaveCount(1);
+      // The search filters after a pause and moves the card up: wait until the other recipes are gone.
+      await expect(page.getByTestId('library-card').filter({ hasNotText: recipeName })).toHaveCount(0);
       await dragTo(page, recipeCard, cell(page, 1, 0));
       await expect(cell(page, 1, 0)).toContainText(recipeName);
       await expect(page.getByTestId('day-total').first()).not.toContainText(/^0 kcal/);
