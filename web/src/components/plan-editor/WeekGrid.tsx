@@ -49,6 +49,7 @@ import {
   gridFaceKey,
   MOVE_KEY_SHORTCUTS,
   moveDirection,
+  pointerOnMeal,
   sideDirection,
   tileSurfaceClass,
   type GridDragView,
@@ -138,6 +139,7 @@ function MealCell({
   const { ref: dropRef, isDropTarget } = useDroppable({
     id: `cell:${weekIndex}:${dayOfWeek}:${rowIndex}`,
     data: { weekIndex, dayOfWeek, rowIndex },
+    collisionDetector: pointerOnMeal,
     // Meal tiles and labels are dropped by position (see the editor), so no cell takes a drop while they are dragged.
     // A locked meal and a past day take nothing at all.
     disabled: readOnly || drag !== null || locked || pastDay,

@@ -14,6 +14,7 @@ import {
   MEAL_CARD_SENSORS,
   MOVE_KEY_SHORTCUTS,
   moveDirection,
+  pointerOnMeal,
   type GridDragView,
 } from '@/components/plan-editor/plan-editor-library';
 import {
@@ -127,6 +128,7 @@ export default function MealBlock({
   const { ref: dropRef, isDropTarget } = useDroppable({
     id: `cell:${weekIndex}:${dayOfWeek}:${rowIndex}`,
     data: { weekIndex, dayOfWeek, rowIndex },
+    collisionDetector: pointerOnMeal,
     // A meal card is dropped by position (see the editor), so no card takes a drop while one is dragged.
     disabled: frozen || drag !== null,
   });
