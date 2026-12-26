@@ -1,3 +1,4 @@
+import { CollisionPriority, CollisionType, type CollisionDetector } from '@dnd-kit/abstract';
 import { PointerActivationConstraints, PointerSensor } from '@dnd-kit/dom';
 import type { FoodSummary, RecipeSummaryDto } from '@/api/generated';
 import {
@@ -193,6 +194,24 @@ export const GRID_CELL_SENSORS = [
 
 /** Row and day labels: pointer only, so a focused label never starts a keyboard drag; Alt+Arrow moves it instead. */
 export const LABEL_SENSORS = GRID_CELL_SENSORS;
+
+/**
+ * A meal takes a library card only while the pointer is on it. The @dnd-kit default falls back to any open
+ * target the card overlaps, so a card held over a locked meal would land on the open meal beside it.
+ */
+export const pointerOnMeal: CollisionDetector = ({ dragOperation, droppable }) => {
+  const pointer = dragOperation.position.current;
+  if (!droppable.shape?.containsPoint(pointer)) {
+    return null;
+  }
+  const { center } = droppable.shape;
+  return {
+    id: droppable.id,
+    value: 1 / Math.hypot(center.x - pointer.x, center.y - pointer.y),
+    type: CollisionType.PointerIntersection,
+    priority: CollisionPriority.High,
+  };
+};
 
 /** A library recipe as a one-serving plan item (values divided by the recipe's servings). */
 export function recipeToItem(recipe: RecipeSummaryDto): LibraryItem {

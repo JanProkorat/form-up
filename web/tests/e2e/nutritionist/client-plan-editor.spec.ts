@@ -5,12 +5,13 @@
  * - Open the seeded plan from the client detail Nutrition tab (read only: never saved or published).
  * - Edit a meal of a fresh plan, Save, reload and see the edit survive.
  * - Publish week 1 of a fresh, future-dated plan.
+ * - Drop an ingredient on a locked meal: the plan is real, only its lock fields are rewritten on the way to the page.
  *
  * Every plan the specs create is archived in `finally`, and leftovers of a crashed run are archived
  * before a new one is created. Publishing makes a plan the client's newest Active plan, which
  * client-detail-meal-plan reads, so this file runs in the serial `nutritionist-chat` project after it.
  */
-import { request as apiRequest, type APIRequestContext, type Page } from '@playwright/test';
+import { request as apiRequest, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { nutritionistTest as test, expect } from '../fixtures/auth';
 
 const NUTRITIONIST_EMAIL = 'qa.nutri@formup.test';
@@ -235,6 +236,69 @@ async function expectEditorLoaded(page: Page, name: string): Promise<void> {
   await expect(page.getByTestId('meal-cell').first()).toBeVisible();
 }
 
+interface LockFields {
+  clientToday: string;
+  mealLocks: Record<string, unknown>[];
+}
+
+/** Rewrites the lock fields of the plan response, so a locked meal does not depend on the weekday the test runs on. */
+async function withLocks(page: Page, planId: string, locksOf: (mondayBreakfastId: string) => LockFields): Promise<void> {
+  await page.route(
+    (url) => url.pathname === `/nutrition/plans/${planId}`,
+    async (route) => {
+      if (route.request().method() !== 'GET') {
+        await route.continue();
+        return;
+      }
+      const response = await route.fetch();
+      const body = (await response.json()) as { weeks: { days: { meals: { mealId: string }[] }[] }[] };
+      const breakfastId = body.weeks[0]?.days[0]?.meals[0]?.mealId;
+      if (!breakfastId) {
+        throw new Error('[client-plan-editor] the plan has no Monday breakfast.');
+      }
+      await route.fulfill({ response, json: { ...body, ...locksOf(breakfastId) } });
+    },
+  );
+}
+
+/** `days` after `date`, both YYYY-MM-DD. */
+function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Finds the Apple card in the library. */
+async function findAppleCard(page: Page, foodName: string): Promise<Locator> {
+  const library = page.getByRole('complementary', { name: 'Library' });
+  await library.getByRole('tab', { name: 'Ingredients' }).click();
+  await page.getByLabel('Search ingredients…').fill(foodName);
+  const card = library
+    .getByTestId('library-card')
+    .filter({ has: page.getByRole('button', { name: `Add ${foodName} to the selected meal`, exact: true }) })
+    .first();
+  await expect(card).toBeVisible();
+  return card;
+}
+
+async function boxOf(locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await locator.boundingBox();
+  if (!box) {
+    throw new Error('[client-plan-editor] a drag source or target is not visible.');
+  }
+  return box;
+}
+
+/** Drags the card by its top left corner, so its box reaches right of and below the point it is released on. */
+async function dropByCorner(page: Page, card: Locator, to: { x: number; y: number }): Promise<void> {
+  const from = await boxOf(card);
+  await page.mouse.move(from.x + 8, from.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 20, from.y + 20, { steps: 4 });
+  await expect(page.locator('[data-dnd-dragging]')).toHaveCount(1);
+  await page.mouse.move(to.x, to.y, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.locator('[data-dnd-dragging]')).toHaveCount(0);
+}
+
 test.describe('client plan editor', () => {
   test('"Open editor" on the Nutrition tab opens the seeded plan in the editor', async ({ page }) => {
     await page.goto(`/clients/${CLIENT_PROFILE_ID}/nutrition`);
@@ -392,6 +456,91 @@ test.describe('client plan editor', () => {
       await page.getByRole('button', { name: 'Undo' }).click();
       await expect(lunch).toContainText('2 items');
       await expect(breakfast).not.toContainText('items');
+    } finally {
+      await archivePlan(origin, planId);
+    }
+  });
+
+  test('an ingredient dropped on a past day or between two days does not land on the open day beside it', async ({
+    page,
+    baseURL,
+  }) => {
+    const origin = baseURL ?? 'http://localhost:5173';
+    const startDate = futureMonday();
+    const { planId, name, food } = await createPlan(origin, 'Past day drop', startDate);
+    try {
+      // The client's today is Thursday, so Wednesday is locked and Thursday is open.
+      await withLocks(page, planId, () => ({ clientToday: addDays(startDate, 3), mealLocks: [] }));
+      await page.goto(editorUrl(planId));
+      await expectEditorLoaded(page, name);
+      const day = (dayOfWeek: number) => page.locator(`[data-testid="meal-cell"][data-day="${dayOfWeek}"][data-row="0"]`);
+      await expect(day(3)).toHaveAttribute('data-past', 'true');
+      await expect(day(4)).not.toHaveAttribute('data-past', 'true');
+      const card = await findAppleCard(page, food.name);
+
+      const wednesday = await boxOf(day(3));
+      await dropByCorner(page, card, { x: wednesday.x + wednesday.width - 10, y: wednesday.y + wednesday.height / 2 });
+      await expect(day(4)).not.toContainText(food.name);
+      await expect(page.getByTestId('save-status')).toHaveText('Saved');
+
+      const thursday = await boxOf(day(4));
+      const friday = await boxOf(day(5));
+      await dropByCorner(page, card, {
+        x: (thursday.x + thursday.width + friday.x) / 2,
+        y: thursday.y + thursday.height / 2,
+      });
+      await expect(day(4)).not.toContainText(food.name);
+      await expect(day(5)).not.toContainText(food.name);
+      await expect(page.getByTestId('save-status')).toHaveText('Saved');
+
+      // The same drag, released on the open day itself, still lands.
+      await dropByCorner(page, card, { x: thursday.x + thursday.width / 2, y: thursday.y + thursday.height / 2 });
+      await expect(day(4)).toContainText(food.name);
+    } finally {
+      await archivePlan(origin, planId);
+    }
+  });
+
+  test('an ingredient dropped on an eaten meal in the Day view does not land on the meal below it', async ({ page, baseURL }) => {
+    const origin = baseURL ?? 'http://localhost:5173';
+    const startDate = futureMonday();
+    const { planId, name, food } = await createPlan(origin, 'Eaten meal drop', startDate, 1);
+    try {
+      await withLocks(page, planId, (mealId) => ({
+        clientToday: startDate,
+        mealLocks: [
+          {
+            mealId,
+            weekNumber: 1,
+            dayOfWeek: 1,
+            date: startDate,
+            isLocked: true,
+            lockState: 'Eaten',
+            isRemovedFromPlan: false,
+            mealKind: 'Breakfast',
+            eatenItemIds: [],
+            eatenSnapshot: [],
+          },
+        ],
+      }));
+      await page.goto(editorUrl(planId));
+      await expectEditorLoaded(page, name);
+      await page.getByRole('button', { name: 'Day', exact: true }).click();
+      const meals = page.getByTestId('meal-block');
+      await expect(meals).toHaveCount(2);
+      await expect(meals.nth(0).getByTestId('meal-lock-icon')).toBeVisible();
+      await expect(meals.nth(1).getByTestId('meal-item')).toHaveCount(1);
+      const card = await findAppleCard(page, food.name);
+
+      const breakfast = await boxOf(meals.nth(0));
+      await dropByCorner(page, card, { x: breakfast.x + breakfast.width / 2, y: breakfast.y + breakfast.height - 6 });
+      await expect(meals.nth(1).getByTestId('meal-item')).toHaveCount(1);
+      await expect(page.getByTestId('save-status')).toHaveText('Saved');
+
+      // The same drag, released on the open meal itself, still lands.
+      const lunch = await boxOf(meals.nth(1));
+      await dropByCorner(page, card, { x: lunch.x + lunch.width / 2, y: lunch.y + lunch.height / 2 });
+      await expect(meals.nth(1).getByTestId('meal-item')).toHaveCount(2);
     } finally {
       await archivePlan(origin, planId);
     }
