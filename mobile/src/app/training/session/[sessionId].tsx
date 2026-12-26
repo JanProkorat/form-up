@@ -37,6 +37,7 @@ export default function SessionDetailScreen() {
 
   const { session, planId, sessionId } = target;
   const readOnly = isPlanReadOnly(target.runsUntil);
+  const finished = session.done && !session.running;
   const busy = actions.start.isPending || actions.live.isPending;
   const kind = t(`training.kind.${sessionKind(session)}`);
   const weekday = session.dayOfWeek ? t(`today.areaBlocks.weekday.${session.dayOfWeek}`) : '';
@@ -105,10 +106,18 @@ export default function SessionDetailScreen() {
             {t('training.session.readOnly')}
           </Text>
         ) : null}
+        {finished ? (
+          <View style={styles.done} accessible accessibilityLabel={t('common.stepDone')}>
+            <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.done} size={theme.sizes.mixChevron} />
+            <Text variant="mixSubStrong" color="done">
+              {t('common.stepDone')}
+            </Text>
+          </View>
+        ) : null}
 
         <SessionRows session={session} />
       </Screen>
-      {readOnly ? null : (
+      {readOnly || finished ? null : (
         <FooterBar>
           <Button
             size="full"
@@ -149,6 +158,12 @@ const makeStyles = (theme: Theme) =>
       marginLeft: theme.spacing.sm,
     },
     notes: {
+      paddingHorizontal: theme.spacing.xxs,
+    },
+    done: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.snug,
       paddingHorizontal: theme.spacing.xxs,
     },
   });
