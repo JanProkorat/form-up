@@ -54,12 +54,12 @@ export default function SessionDetailScreen() {
         router.push({ pathname: '/training/summary/[logId]', params: { logId, planId, sessionId } });
         return;
       }
-      if (!existing.exercises?.length) emptyLogId = logId;
+      if (!existing.exercises?.length && !existing.wodResult) emptyLogId = logId;
       await actions.live.mutateAsync(logId);
       router.push({ pathname: '/training/workout/[sessionId]', params: { sessionId, planId, logId } });
     } catch (error) {
       if (emptyLogId) {
-        // Going live can fail after the server took the lock: release it, unless exercises are already logged.
+        // Going live can fail after the server took the lock: release it, unless something is already logged.
         await actions.abandon.mutateAsync(emptyLogId).catch(() => undefined);
       }
       Alert.alert(t('training.errors.title'), t(`training.errors.${trainingFailure(error)}`));
