@@ -216,12 +216,13 @@ const toLoggedSets = (found: WorkoutExercise | undefined, exercise: PlannedExerc
  * The inverse of `buildRequest`: maps the exercises of a stored draft back onto the steps by exercise id, in order,
  * so two steps with the same exercise each take one stored entry. The stored sets carry no step key, only the
  * exercise id; stored entries that match no step are dropped. A timed result is restored from the first exercise of
- * its workout; a result saved on the session itself (workout without exercises) is not part of the log response,
- * so that step starts fresh. `stepIndex` is the first step not yet complete (the last one when all are, then `allLogged` is true).
+ * its workout, or from the session for a workout without exercises. The session holds one result only, so with two
+ * such workouts the first takes it and the second starts fresh. `stepIndex` is the first step not yet complete (the last one when all are, then `allLogged` is true).
  */
 export function restoreLog(steps: LiveStep[], stored: WorkoutLogDetail | undefined): RestoredLog {
   const log: LiveLog = { sets: {}, wod: {} };
   const pending = [...(stored?.exercises ?? [])];
+  let sessionResult = stored?.wodResult;
   const take = (matches: (exercise: WorkoutExercise) => boolean): WorkoutExercise | undefined => {
     const at = pending.findIndex(matches);
     return at < 0 ? undefined : pending.splice(at, 1)[0];
@@ -240,8 +241,13 @@ export function restoreLog(steps: LiveStep[], stored: WorkoutLogDetail | undefin
       }
     } else {
       const first = step.workout.exercises[0];
-      const found = first ? take((e) => e.exerciseExternalId === first.externalId && e.wodResult !== undefined) : undefined;
-      if (found?.wodResult) log.wod[step.key] = found.wodResult;
+      if (first) {
+        const found = take((e) => e.exerciseExternalId === first.externalId && e.wodResult !== undefined);
+        if (found?.wodResult) log.wod[step.key] = found.wodResult;
+      } else if (sessionResult) {
+        log.wod[step.key] = sessionResult;
+        sessionResult = undefined;
+      }
     }
   }
 

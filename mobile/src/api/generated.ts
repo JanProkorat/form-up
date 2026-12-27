@@ -12035,7 +12035,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("Invalid request, or a published week was removed or the start date is invalid", status, _responseText, _headers, result400);
+            return throwException("Invalid request, a completed or archived plan (PLAN_NOT_ACTIVE), a published week was removed, or the start date is invalid", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -12325,7 +12325,7 @@ export class ApiClient {
             let result400: any = null;
             let resultData400  = _responseText;
             result400 = JSON.parse(resultData400);
-            return throwException("The week is missing or already published, or the start date is unset or the week starts in the past", status, _responseText, _headers, result400);
+            return throwException("The plan is completed or archived (PLAN_NOT_ACTIVE), the week is missing or already published, or the start date is unset or the week starts in the past", status, _responseText, _headers, result400);
 
         } else if (status === 401) {
             const _responseText = response.data;
@@ -28226,6 +28226,13 @@ null or empty. */
     format?: WorkoutFormat | undefined;
     /** Per-exercise format configuration. Null when Format is null or Standard. */
     formatConfig?: WodConfig | undefined;
+    /** EMOM minutes or Tabata rounds (1-based) the exercise runs in. Only inside an EMOM or
+Tabata workout. */
+    slots?: number[] | undefined;
+    /** Superset group number. Only inside a Standard workout. */
+    supersetGroup?: number | undefined;
+    /** Free-text goal. Only inside a Tabata workout. */
+    goal?: string | undefined;
     /** Planned sets for this exercise. */
     sets?: TemplateExerciseSetRequest[];
 }
@@ -28238,6 +28245,8 @@ export interface TemplateExerciseSetRequest {
     type?: SetType;
     /** Target number of repetitions. */
     reps?: number | undefined;
+    /** Upper bound of a rep range; needs Reps and must be greater than it. */
+    repsMax?: number | undefined;
     /** Target weight in kilograms. */
     weightKg?: number | undefined;
     /** Target duration in seconds. */
@@ -31010,6 +31019,8 @@ export interface WorkoutLogDetail {
     notes?: string | undefined;
     /** Whether the workout is completed. */
     isCompleted?: boolean;
+    /** Score of a workout without exercises; saved on the session itself, one per session. */
+    wodResult?: WodResult | undefined;
     /** Exercises performed. */
     exercises?: WorkoutExercise[];
     /** Whether any set in this workout is a PR. */
