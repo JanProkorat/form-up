@@ -59,11 +59,10 @@ function isAsPlanned(planned: ExerciseSet | undefined, actual: LoggedSetDto): bo
 export function sessionResult(session: TrainingSession, execution: SessionExecutionDto | undefined): SessionResult {
   const doneIds = new Set(execution?.doneExerciseInstanceIds ?? []);
 
-  function exerciseResult(exercise: SessionExercise, workoutId: string | undefined): ExerciseResult {
+  function exerciseResult(exercise: SessionExercise): ExerciseResult {
     const externalId = exercise.exerciseExternalId ?? '';
     const planned = [...(exercise.sets ?? [])].sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0));
-    const sets =
-      (workoutId ? execution?.loggedSetsByWorkoutAndExercise?.[`${workoutId}:${externalId}`] : execution?.loggedSetsByExercise?.[externalId]) ?? [];
+    const sets = execution?.loggedSetsByExerciseInstance?.[exercise.exerciseId ?? ''] ?? [];
     return {
       key: exercise.exerciseId ?? externalId,
       name: exercise.exerciseName ?? '',
@@ -86,7 +85,7 @@ export function sessionResult(session: TrainingSession, execution: SessionExecut
       score: execution?.workoutResults?.find((result) => result.workoutId === workout.workoutId)?.wodResult ?? undefined,
       exercises: [...(workout.exercises ?? [])]
         .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-        .map((exercise) => exerciseResult(exercise, workout.workoutId)),
+        .map((exercise) => exerciseResult(exercise)),
     })),
     ...(session.standaloneExercises ?? []).map((exercise) => ({
       order: exercise.order ?? 0,
@@ -95,7 +94,7 @@ export function sessionResult(session: TrainingSession, execution: SessionExecut
       format: exercise.format ?? WorkoutFormat.Standard,
       formatConfig: (exercise.formatConfig as WodConfig | null | undefined) ?? undefined,
       score: undefined,
-      exercises: [exerciseResult(exercise, undefined)],
+      exercises: [exerciseResult(exercise)],
     })),
   ].sort((a, b) => a.order - b.order);
   const exercises = blocks.flatMap((block) => block.exercises);

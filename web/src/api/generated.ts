@@ -28555,6 +28555,12 @@ in two workouts, only the last-encountered workout's data appears here. */
 the string "{workoutId}:{exerciseId}"; value = list of LoggedSetDto.
 Use this in preference to LoggedSetsByExercise for multi-workout sessions. */
     loggedSetsByWorkoutAndExercise?: { [key: string]: LoggedSetDto[]; };
+    /** Completed set numbers per planned exercise. Key = ExerciseId, so two blocks of
+the same exercise in one workout stay apart. */
+    completedSetsByExerciseInstance?: { [key: string]: number[]; };
+    /** Logged sets per planned exercise. Key = ExerciseId, so two blocks of the same
+exercise in one workout stay apart. */
+    loggedSetsByExerciseInstance?: { [key: string]: LoggedSetDto[]; };
     /** True when at least one set in any exercise under this session has IsModified == true.
 The web layer uses this to show the upraveno badge at the session-header level.
 Always false when the session has no WorkoutLog (or all logs are legacy without snapshots). */
@@ -34938,13 +34944,10 @@ WorkoutExercise (the live-training-assistant side of
 Performance) carries only
 ExerciseExternalId plus its containing
 WorkoutId — no instance id — so attribution goes through
-ResolveMatchedPlacements: a
-fully-logged exercise is attributed to the ONE placement its containing workout resolves to
-when unambiguous; fanned out across every TIED instance when the same catalog exercise is
-placed twice under the same workout (or twice standalone) — genuinely unresolvable, since
-WorkoutExercise carries neither an instance id nor an order; and fanned out
-across every sibling instance sharing the catalog id ONLY when attribution is genuinely
-impossible (no workout in the session matches the logged placement at all). Concretely: if a
+MatchLoggedBlocks: a fully-logged
+exercise is attributed to the one placement it matches. Repeated blocks in one workout are
+matched by position, and only a log that cannot be matched to a workout is attributed to
+every instance sharing the catalog id. Concretely: if a
 session holds catalog exercise X both standalone and nested in a REAL workout, and the
 client fully logs X against that real workout via the live-training assistant, only the
 NESTED instance id appears here — the standalone placement is a different, unambiguous

@@ -16,7 +16,8 @@ public class PrDetectionService(IMongoContext mongo) : IPrDetectionService
     {
         var prDescriptions = new List<string>();
 
-        foreach (var exercise in execution.Exercises)
+        // Repeated blocks of one exercise share a running best, so a later block has to beat the earlier ones.
+        foreach (var blocks in execution.Exercises.GroupBy(e => e.ExerciseExternalId))
         {
             // Get all previous completed session executions (that actually carry Performance
             // data — checkbox-only completions have no set-by-set history to compare against)
@@ -32,7 +33,7 @@ public class PrDetectionService(IMongoContext mongo) : IPrDetectionService
             // Previous best: the heaviest set over every block of this exercise, then the most reps at that weight.
             var bestSet = previousExecutions
                 .SelectMany(prev => prev.Exercises)
-                .Where(e => e.ExerciseExternalId == exercise.ExerciseExternalId)
+                .Where(e => e.ExerciseExternalId == blocks.Key)
                 .SelectMany(e => e.Sets)
                 .Where(s => s.CompletedAt.HasValue && s.WeightKg.HasValue)
                 .OrderByDescending(s => s.WeightKg)
@@ -42,7 +43,8 @@ public class PrDetectionService(IMongoContext mongo) : IPrDetectionService
             var bestReps = bestSet?.Reps;
 
             // Check current sets for PRs — a set the client never completed cannot be a record.
-            foreach (var set in exercise.Sets.Where(s => s.CompletedAt.HasValue))
+            foreach (var (exercise, set) in blocks.SelectMany(
+                         block => block.Sets.Where(s => s.CompletedAt.HasValue), (block, set) => (block, set)))
             {
                 var isPR = false;
 
@@ -68,7 +70,7 @@ public class PrDetectionService(IMongoContext mongo) : IPrDetectionService
                     var repsStr = set.Reps.HasValue ? $"× {set.Reps.Value}" : "";
                     prDescriptions.Add($"{exercise.ExerciseName}: {weightStr} {repsStr}".Trim());
 
-                    // Update best for subsequent sets in the same exercise
+                    // Update best for subsequent sets of the same exercise
                     if (set.WeightKg.HasValue)
                         bestWeight = set.WeightKg.Value;
                     if (set.Reps.HasValue)

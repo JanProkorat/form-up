@@ -163,6 +163,18 @@ public class SessionExecutionDto
     public Dictionary<string, List<LoggedSetDto>> LoggedSetsByWorkoutAndExercise { get; set; } = new();
 
     /// <summary>
+    /// Completed set numbers per planned exercise. Key = <see cref="SessionExercise.ExerciseId"/>, so two blocks of
+    /// the same exercise in one workout stay apart.
+    /// </summary>
+    public Dictionary<Guid, List<int>> CompletedSetsByExerciseInstance { get; set; } = new();
+
+    /// <summary>
+    /// Logged sets per planned exercise. Key = <see cref="SessionExercise.ExerciseId"/>, so two blocks of the same
+    /// exercise in one workout stay apart.
+    /// </summary>
+    public Dictionary<Guid, List<LoggedSetDto>> LoggedSetsByExerciseInstance { get; set; } = new();
+
+    /// <summary>
     /// True when at least one set in any exercise under this session has IsModified == true.
     /// The web layer uses this to show the upraveno badge at the session-header level.
     /// Always false when the session has no WorkoutLog (or all logs are legacy without snapshots).
