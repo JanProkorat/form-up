@@ -390,6 +390,94 @@ public class UpdateWorkoutSectionKeyingTests
             Arg.Any<CancellationToken>());
     }
 
+    // ── Same exercise repeated in one stored workout ─────────────────────────────
+
+    /// <summary>
+    /// Two blocks of one exercise keep their own planned values, also when a timed result of that
+    /// exercise (an entry without sets) lands between them.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task HandleAsync_ExerciseRepeatedInOneWorkout_PlannedSnapshotFrozenPerBlock(bool sendsWorkoutId)
+    {
+        var exerciseId = Guid.NewGuid();
+        var workoutId = Guid.NewGuid();
+        var storedLog = WorkoutLogTestHelpers.CreateLog(externalId: Guid.NewGuid(), clientId: _clientId);
+        storedLog.Performance!.Workouts =
+        [
+            StoredWorkout(workoutId, StoredBlock(exerciseId, 60m), StoredBlock(exerciseId, 100m))
+        ];
+        var timedResult = RequestBlock(exerciseId, sendsWorkoutId ? workoutId : null);
+        timedResult.Sets = [];
+        timedResult.WodResult = new WodResult { RoundsCompleted = 5 };
+
+        var plannedWeights = await SaveAndReadPlannedWeightsAsync(
+            storedLog,
+            RequestBlock(exerciseId, sendsWorkoutId ? workoutId : null),
+            timedResult,
+            RequestBlock(exerciseId, sendsWorkoutId ? workoutId : null));
+
+        plannedWeights.Should().Equal(60m, 100m);
+    }
+
+    /// <summary>
+    /// The app stops sending workout ids once a standalone exercise is logged, so stored workouts
+    /// collapse into one. Planned values must follow their blocks through that save.
+    /// </summary>
+    [Fact]
+    public async Task HandleAsync_StoredWorkoutsCollapseIntoOne_PlannedSnapshotFollowsEachBlock()
+    {
+        var exerciseId = Guid.NewGuid();
+        var storedLog = WorkoutLogTestHelpers.CreateLog(externalId: Guid.NewGuid(), clientId: _clientId);
+        storedLog.Performance!.Workouts =
+        [
+            StoredWorkout(Guid.NewGuid(), StoredBlock(exerciseId, 60m)),
+            StoredWorkout(Guid.NewGuid(), StoredBlock(exerciseId, 100m))
+        ];
+
+        var plannedWeights = await SaveAndReadPlannedWeightsAsync(
+            storedLog,
+            RequestBlock(exerciseId, null),
+            RequestBlock(exerciseId, null),
+            RequestBlock(Guid.NewGuid(), null));
+
+        plannedWeights.Should().Equal(60m, 100m, StalePlannedWeight);
+    }
+
+    private const decimal StalePlannedWeight = 999m;
+
+    private static LoggedWorkout StoredWorkout(Guid workoutId, params WorkoutExercise[] exercises) =>
+        new() { WorkoutId = workoutId, Name = "Hlavní", Exercises = [.. exercises] };
+
+    private static WorkoutExercise StoredBlock(Guid exerciseId, decimal plannedWeight) => new()
+    {
+        ExerciseExternalId = exerciseId,
+        ExerciseName = "Squat",
+        Sets = [new WorkoutSet { SetNumber = 1, Reps = 5, PlannedWeightKg = plannedWeight }]
+    };
+
+    private static UpdateWorkoutExerciseRequest RequestBlock(Guid exerciseId, Guid? workoutId) => new()
+    {
+        WorkoutId = workoutId,
+        ExerciseExternalId = exerciseId,
+        ExerciseName = "Squat",
+        Sets = [new UpdateWorkoutSetRequest { SetNumber = 1, Reps = 5, PlannedWeightKg = StalePlannedWeight }]
+    };
+
+    private async Task<List<decimal?>> SaveAndReadPlannedWeightsAsync(
+        SessionExecution storedLog, params UpdateWorkoutExerciseRequest[] exercises)
+    {
+        var ep = CreateEndpoint(WorkoutLogTestHelpers.CreateMockMongo(logs: [storedLog]));
+
+        await ep.HandleAsync(
+            new UpdateWorkoutRequest { LogId = storedLog.ExternalId, Exercises = [.. exercises] },
+            TestContext.Current.CancellationToken);
+
+        ep.HttpContext.Response.StatusCode.Should().Be(200);
+        return ep.Response.Exercises.SelectMany(e => e.Sets).Select(s => s.PlannedWeightKg).ToList();
+    }
+
     // ── Legacy path: no WorkoutId → single-section fallback ──────────────────────
 
     /// <summary>

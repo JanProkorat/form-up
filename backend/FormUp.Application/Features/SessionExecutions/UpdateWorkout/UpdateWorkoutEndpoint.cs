@@ -71,35 +71,21 @@ public class UpdateWorkoutEndpoint(
 
         var performance = log.Performance!;
 
-        // ── Snapshot previously-completed sets BEFORE we overwrite them ──────────
-        // Key: (workoutId, exerciseExternalId, setNumber) → true if already completed.
-        // Used downstream to determine which sets are *newly* completed this call.
-        var previouslyCompleted = performance.Workouts
-            .SelectMany(workout => workout.Exercises
-                .SelectMany(e => e.Sets
-                    .Where(s => s.CompletedAt.HasValue)
-                    .Select(s => (workout.WorkoutId, e.ExerciseExternalId, s.SetNumber))))
-            .ToHashSet();
-
-        // ── Build snapshot lookup from the existing stored sets ──────────────────
-        // Key: (WorkoutId, ExerciseExternalId, SetNumber) → stored WorkoutSet.
-        // Used below to freeze Planned* fields on re-PUT: once a Planned* field has
-        // a non-null value in the database it is immutable; later requests cannot
-        // overwrite it even if they supply different planned values.
-        //
-        // Keying includes WorkoutId so that the same exercise repeated in two
-        // different workouts (e.g. standard + AMRAP) gets independent snapshots.
-        var storedSetLookup = performance.Workouts
-            .SelectMany(workout => workout.Exercises
-                .SelectMany(e => e.Sets.Select(s => (workout.WorkoutId, e.ExerciseExternalId, s))))
-            .ToDictionary(
-                x => (x.WorkoutId, x.ExerciseExternalId, x.s.SetNumber),
-                x => x.s);
-
         // ── Determine whether all request exercises carry WorkoutId ───────────────
         // Legacy clients (no WorkoutId) → single-workout fallback for backward compat.
         var allHaveWorkoutId = req.Exercises.Count > 0
                                && req.Exercises.All(e => e.WorkoutId.HasValue);
+
+        // Snapshot of the stored sets, taken before they are replaced. Used to freeze Planned* fields
+        // and to tell which sets are newly completed by this call.
+        // A set number sent twice inside one exercise entry keeps the first, so it cannot block later saves.
+        var storedSets = KeySets(performance.Workouts, allHaveWorkoutId)
+            .DistinctBy(x => x.Key)
+            .ToDictionary(x => x.Key, x => x.Set);
+        var previouslyCompleted = storedSets
+            .Where(x => x.Value.CompletedAt.HasValue)
+            .Select(x => x.Key)
+            .ToHashSet();
 
         performance.Mood = req.Mood;
         performance.Notes = req.Notes?.Trim();
@@ -129,27 +115,7 @@ public class UpdateWorkoutEndpoint(
                     ExerciseExternalId = re.ExerciseExternalId,
                     ExerciseName = re.ExerciseName,
                     WodResult = re.WodResult,
-                    Sets = re.Sets.Select(rs =>
-                    {
-                        storedSetLookup.TryGetValue(
-                            (workout.WorkoutId, re.ExerciseExternalId, rs.SetNumber), out var stored);
-
-                        return new WorkoutSet
-                        {
-                            SetNumber = rs.SetNumber,
-                            Reps = rs.Reps,
-                            WeightKg = rs.WeightKg,
-                            Rpe = rs.Rpe,
-                            DurationSeconds = rs.DurationSeconds,
-                            DistanceMeters = rs.DistanceMeters,
-                            CompletedAt = rs.CompletedAt,
-                            PlannedReps = stored?.PlannedReps ?? rs.PlannedReps,
-                            PlannedWeightKg = stored?.PlannedWeightKg ?? rs.PlannedWeightKg,
-                            PlannedRpe = stored?.PlannedRpe ?? rs.PlannedRpe,
-                            PlannedDurationSeconds = stored?.PlannedDurationSeconds ?? rs.PlannedDurationSeconds,
-                            PlannedDistanceMeters = stored?.PlannedDistanceMeters ?? rs.PlannedDistanceMeters
-                        };
-                    }).ToList()
+                    Sets = re.Sets.Select(ToWorkoutSet).ToList()
                 }).ToList();
             }
 
@@ -172,21 +138,7 @@ public class UpdateWorkoutEndpoint(
                         ExerciseExternalId = re.ExerciseExternalId,
                         ExerciseName = re.ExerciseName,
                         WodResult = re.WodResult,
-                        Sets = re.Sets.Select(rs => new WorkoutSet
-                        {
-                            SetNumber = rs.SetNumber,
-                            Reps = rs.Reps,
-                            WeightKg = rs.WeightKg,
-                            Rpe = rs.Rpe,
-                            DurationSeconds = rs.DurationSeconds,
-                            DistanceMeters = rs.DistanceMeters,
-                            CompletedAt = rs.CompletedAt,
-                            PlannedReps = rs.PlannedReps,
-                            PlannedWeightKg = rs.PlannedWeightKg,
-                            PlannedRpe = rs.PlannedRpe,
-                            PlannedDurationSeconds = rs.PlannedDurationSeconds,
-                            PlannedDistanceMeters = rs.PlannedDistanceMeters
-                        }).ToList()
+                        Sets = re.Sets.Select(ToWorkoutSet).ToList()
                     }).ToList()
                 });
             }
@@ -207,30 +159,7 @@ public class UpdateWorkoutEndpoint(
                 ExerciseExternalId = re.ExerciseExternalId,
                 ExerciseName = re.ExerciseName,
                 WodResult = re.WodResult,
-                Sets = re.Sets.Select(rs =>
-                {
-                    // For the legacy path, try the stored workout's WorkoutId first,
-                    // then fall back to any workout that has this exercise+set pair
-                    // (handles the rare case of a workout-keyed lookup on a legacy client call).
-                    storedSetLookup.TryGetValue(
-                        (fallbackWorkoutId, re.ExerciseExternalId, rs.SetNumber), out var stored);
-
-                    return new WorkoutSet
-                    {
-                        SetNumber = rs.SetNumber,
-                        Reps = rs.Reps,
-                        WeightKg = rs.WeightKg,
-                        Rpe = rs.Rpe,
-                        DurationSeconds = rs.DurationSeconds,
-                        DistanceMeters = rs.DistanceMeters,
-                        CompletedAt = rs.CompletedAt,
-                        PlannedReps = stored?.PlannedReps ?? rs.PlannedReps,
-                        PlannedWeightKg = stored?.PlannedWeightKg ?? rs.PlannedWeightKg,
-                        PlannedRpe = stored?.PlannedRpe ?? rs.PlannedRpe,
-                        PlannedDurationSeconds = stored?.PlannedDurationSeconds ?? rs.PlannedDurationSeconds,
-                        PlannedDistanceMeters = stored?.PlannedDistanceMeters ?? rs.PlannedDistanceMeters
-                    };
-                }).ToList()
+                Sets = re.Sets.Select(ToWorkoutSet).ToList()
             }).ToList();
 
             if (performance.Workouts.Count == 1)
@@ -250,6 +179,21 @@ public class UpdateWorkoutEndpoint(
                     }
                 ];
             }
+        }
+
+        // A Planned* value already stored is immutable: later requests cannot overwrite it.
+        foreach (var (key, _, set) in KeySets(performance.Workouts, allHaveWorkoutId))
+        {
+            if (!storedSets.TryGetValue(key, out var stored))
+            {
+                continue;
+            }
+
+            set.PlannedReps = stored.PlannedReps ?? set.PlannedReps;
+            set.PlannedWeightKg = stored.PlannedWeightKg ?? set.PlannedWeightKg;
+            set.PlannedRpe = stored.PlannedRpe ?? set.PlannedRpe;
+            set.PlannedDurationSeconds = stored.PlannedDurationSeconds ?? set.PlannedDurationSeconds;
+            set.PlannedDistanceMeters = stored.PlannedDistanceMeters ?? set.PlannedDistanceMeters;
         }
 
         log.DateUpdated = DateTime.UtcNow;
@@ -272,7 +216,7 @@ public class UpdateWorkoutEndpoint(
         try
         {
             var prFlagsChanged = await DetectAndPersistPRsAsync(
-                log, clientId, previouslyCompleted, notifier, ct);
+                log, clientId, previouslyCompleted, allHaveWorkoutId, notifier, ct);
 
             // If any IsPR flags were set on the in-memory log object, persist them
             // back with a second replace so the response and DB stay consistent.
@@ -292,6 +236,46 @@ public class UpdateWorkoutEndpoint(
         await Send.OkAsync(WorkoutLogDetail.FromDocument(log), ct);
     }
 
+    /// <summary>
+    /// Identifies a logged set. <c>Occurrence</c> tells apart repeated entries of one exercise.
+    /// </summary>
+    private readonly record struct SetKey(Guid? WorkoutId, Guid ExerciseExternalId, int Occurrence, int SetNumber);
+
+    /// <summary>
+    /// Lists every set with its key. Without <paramref name="perWorkout"/> repeats are counted across the
+    /// whole log, because a request without workout ids collapses all workouts into one.
+    /// Entries without sets (timed results) are not counted, so adding one does not shift later blocks.
+    /// </summary>
+    private static IEnumerable<(SetKey Key, string ExerciseName, WorkoutSet Set)> KeySets(
+        IEnumerable<LoggedWorkout> workouts, bool perWorkout) =>
+        workouts
+            .SelectMany(workout => workout.Exercises
+                .Where(e => e.Sets.Count > 0)
+                .Select(e => (WorkoutId: perWorkout ? workout.WorkoutId : (Guid?)null, Exercise: e)))
+            .GroupBy(x => (x.WorkoutId, x.Exercise.ExerciseExternalId))
+            .SelectMany(repeats => repeats.SelectMany((x, occurrence) => x.Exercise.Sets.Select(s =>
+                (new SetKey(x.WorkoutId, x.Exercise.ExerciseExternalId, occurrence, s.SetNumber),
+                    x.Exercise.ExerciseName, s))));
+
+    /// <summary>
+    /// Maps a requested set onto a new stored set.
+    /// </summary>
+    private static WorkoutSet ToWorkoutSet(UpdateWorkoutSetRequest set) => new()
+    {
+        SetNumber = set.SetNumber,
+        Reps = set.Reps,
+        WeightKg = set.WeightKg,
+        Rpe = set.Rpe,
+        DurationSeconds = set.DurationSeconds,
+        DistanceMeters = set.DistanceMeters,
+        CompletedAt = set.CompletedAt,
+        PlannedReps = set.PlannedReps,
+        PlannedWeightKg = set.PlannedWeightKg,
+        PlannedRpe = set.PlannedRpe,
+        PlannedDurationSeconds = set.PlannedDurationSeconds,
+        PlannedDistanceMeters = set.PlannedDistanceMeters
+    };
+
     // ── PR detection — inline helper, lives entirely within this slice ────────────
     // Returns true when at least one WorkoutSet.IsPR flag was flipped to true
     // (so the caller knows to persist the updated log).
@@ -299,23 +283,20 @@ public class UpdateWorkoutEndpoint(
     private async Task<bool> DetectAndPersistPRsAsync(
         SessionExecution log,
         Guid clientId,
-        HashSet<(Guid WorkoutId, Guid ExerciseExternalId, int SetNumber)> previouslyCompleted,
+        HashSet<SetKey> previouslyCompleted,
+        bool perWorkout,
         IRealtimeNotifier realtimeNotifier,
         CancellationToken ct)
     {
         // Collect newly-completed sets (CompletedAt moved null → non-null),
         // only for sets with both weight and reps recorded (required for comparison).
-        // Key lookup uses (WorkoutId, ExerciseExternalId, SetNumber) to match the updated snapshot.
-        var newlyCompletedByExercise = log.Performance!.Workouts
-            .SelectMany(workout => workout.Exercises
-                .SelectMany(e => e.Sets
-                    .Where(s =>
-                        s.CompletedAt.HasValue &&
-                        s.WeightKg.HasValue &&
-                        s.Reps.HasValue &&
-                        !previouslyCompleted.Contains((workout.WorkoutId, e.ExerciseExternalId, s.SetNumber)))
-                    .Select(s => (Exercise: e, Set: s))))
-            .GroupBy(x => x.Exercise.ExerciseExternalId)
+        var newlyCompletedByExercise = KeySets(log.Performance!.Workouts, perWorkout)
+            .Where(x =>
+                x.Set.CompletedAt.HasValue &&
+                x.Set.WeightKg.HasValue &&
+                x.Set.Reps.HasValue &&
+                !previouslyCompleted.Contains(x.Key))
+            .GroupBy(x => x.Key.ExerciseExternalId)
             .ToList();
 
         if (newlyCompletedByExercise.Count == 0)
@@ -342,7 +323,7 @@ public class UpdateWorkoutEndpoint(
         foreach (var exerciseGroup in newlyCompletedByExercise)
         {
             var exerciseExternalId = exerciseGroup.Key;
-            var exercise = exerciseGroup.First().Exercise;
+            var exerciseName = exerciseGroup.First().ExerciseName;
 
             // ── 1. Historical max from prior COMPLETED session executions ─────────
             decimal runningBestWeight = 0m;
@@ -441,7 +422,7 @@ public class UpdateWorkoutEndpoint(
                     ExternalId = Guid.NewGuid(),
                     ClientId = clientId,
                     ExerciseExternalId = exerciseExternalId,
-                    ExerciseName = exercise.ExerciseName,
+                    ExerciseName = exerciseName,
                     WeightKg = setWeight,
                     Reps = setReps,
                     AchievedAt = newSet.CompletedAt!.Value,
