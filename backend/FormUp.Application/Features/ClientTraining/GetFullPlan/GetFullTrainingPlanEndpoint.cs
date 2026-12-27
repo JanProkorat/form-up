@@ -123,7 +123,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
         }
 
         // ── 4. Fetch all SessionExecution docs for this client + plan's sessions (#841) ──
-        // Walk them once to build a lookup keyed by (sessionId, exerciseExternalId, setNumber).
+        // Walk them once to build a lookup keyed by (planned exercise, setNumber).
         // A set is "completed" when it has a CompletedAt value in WorkoutSet (Performance data),
         // OR when the checkbox completion flags mark the exercise/set done (folded in below).
         // We prefer the earliest non-null CompletedAt per set if multiple executions exist for
@@ -155,7 +155,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
             .Where(e => e.SessionId.HasValue)
             .ToLookup(e => e.SessionId!.Value);
 
-        // Every placement of every exercise across the plan's sessions, paired with the WorkoutId
+        // Every placement of every exercise across the plan's sessions, in session order, paired with the WorkoutId
         // of its containing TrainingWorkout (null for a standalone placement). The live-log write
         // path (UpdateWorkoutEndpoint / FinishSessionEndpoint) carries a WorkoutId per logged
         // workout but no per-instance exercise id, so WorkoutId is the only signal available to
@@ -172,8 +172,12 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
             .ToDictionary(
                 s => s.SessionId,
                 s => s.Workouts
-                    .SelectMany(w => w.Exercises.Select(e => (Instance: e, WorkoutId: (Guid?)w.WorkoutId)))
-                    .Concat(s.StandaloneExercises.Select(e => (Instance: e, WorkoutId: (Guid?)null)))
+                    .SelectMany(w => w.Exercises
+                        .OrderBy(e => e.Order)
+                        .Select(e => (Instance: e, WorkoutId: (Guid?)w.WorkoutId, SessionOrder: w.Order)))
+                    .Concat(s.StandaloneExercises
+                        .Select(e => (Instance: e, WorkoutId: (Guid?)null, SessionOrder: e.Order)))
+                    .OrderBy(p => p.SessionOrder)
                     .ToList());
 
         var nestedWorkoutIdsBySession = placementsBySession.ToDictionary(
@@ -197,18 +201,43 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                 ? loggedWorkoutId
                 : null;
 
-        // Key: (sessionId, workoutId, exerciseExternalId, setNumber) → completedAt. workoutId
-        // disambiguates two placements of the same catalog exercise within one session (#885) —
-        // null means a standalone placement. If a session was logged more than once we take the
-        // earliest non-null completedAt per set so accidental duplicate logs don't wipe
-        // completion state.
-        var completedSets = new Dictionary<(Guid sessionId, Guid? workoutId, Guid exerciseId, int setNumber), DateTime>();
+        // Pairs every logged set with the planned placement it belongs to. A log carries no placement id, so
+        // repeated blocks of one exercise in a workout are matched by position, as the app does when it restores a log.
+        IEnumerable<(SessionExercise Placement, WorkoutSet Set)> MatchLoggedSets(SessionExecution log)
+        {
+            var sessionId = log.SessionId!.Value;
 
-        // Extended lookup: (sessionId, workoutId, exerciseId, setNumber) → WorkoutSet for
-        // actual+planned values. We prefer the most-recently-updated execution per session
-        // (mirrors the dedup logic used elsewhere). If two executions for the same session have
-        // the set, the "best" one wins.
-        var loggedSets = new Dictionary<(Guid sessionId, Guid? workoutId, Guid exerciseId, int setNumber), WorkoutSet>();
+            return log.Performance!.Workouts
+                .SelectMany(workout => workout.Exercises
+                    .Where(e => e.Sets.Count > 0)
+                    .Select(e => (WorkoutKey: ResolveWorkoutKey(sessionId, workout.WorkoutId), Exercise: e)))
+                .GroupBy(x => (x.WorkoutKey, x.Exercise.ExerciseExternalId))
+                .SelectMany(blocks =>
+                {
+                    var inSession = placementsBySession[sessionId]
+                        .Where(p => p.Instance.ExerciseExternalId == blocks.Key.ExerciseExternalId)
+                        .ToList();
+                    var inWorkout = inSession.Where(p => p.WorkoutId == blocks.Key.WorkoutKey).ToList();
+
+                    // A save without workout ids puts the whole session into one logged workout.
+                    var isWholeSession = log.Performance.Workouts.Count == 1 && blocks.Count() > inWorkout.Count;
+
+                    return blocks
+                        .Zip(isWholeSession ? inSession : inWorkout)
+                        .SelectMany(pair => pair.First.Exercise.Sets.Select(set => (pair.Second.Instance, set)));
+                });
+        }
+
+        // Key: (planned exercise, setNumber) → completedAt. The planned exercise is compared by reference, which
+        // tells apart placements of the same catalog exercise within one session (#885). If a session was
+        // logged more than once we take the earliest non-null completedAt per set so accidental
+        // duplicate logs don't wipe completion state.
+        var completedSets = new Dictionary<(SessionExercise Placement, int SetNumber), DateTime>();
+
+        // Extended lookup: (planned exercise, setNumber) → WorkoutSet for actual+planned values. We
+        // prefer the most-recently-updated execution per session (mirrors the dedup logic used
+        // elsewhere). If two executions for the same session have the set, the "best" one wins.
+        var loggedSets = new Dictionary<(SessionExercise Placement, int SetNumber), WorkoutSet>();
 
         // Deduplicate executions per sessionId: prefer most-recently-updated FINALISED, else most-recent.
         var bestLogBySession = executionsWithPerformance
@@ -224,42 +253,22 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
             })
             .ToList();
 
-        foreach (var log in bestLogBySession)
+        foreach (var (placement, set) in bestLogBySession.SelectMany(MatchLoggedSets))
         {
-            var sessionId = log.SessionId!.Value;
-            foreach (var workout in log.Performance!.Workouts)
-            {
-                var workoutKey = ResolveWorkoutKey(sessionId, workout.WorkoutId);
-                foreach (var ex in workout.Exercises)
-                {
-                    foreach (var set in ex.Sets)
-                    {
-                        var key = (sessionId, workoutKey, ex.ExerciseExternalId, set.SetNumber);
-                        loggedSets[key] = set;
-                    }
-                }
-            }
+            loggedSets[(placement, set.SetNumber)] = set;
         }
 
-        foreach (var log in executionsWithPerformance)
+        foreach (var (placement, set) in executionsWithPerformance.Where(l => l.SessionId.HasValue).SelectMany(MatchLoggedSets))
         {
-            if (log.SessionId is null) continue;
-            var sessionId = log.SessionId.Value;
-
-            foreach (var workout in log.Performance!.Workouts)
+            if (set.CompletedAt is null)
             {
-                var workoutKey = ResolveWorkoutKey(sessionId, workout.WorkoutId);
-                foreach (var ex in workout.Exercises)
-                {
-                    foreach (var set in ex.Sets)
-                    {
-                        if (set.CompletedAt is null) continue;
+                continue;
+            }
 
-                        var key = (sessionId, workoutKey, ex.ExerciseExternalId, set.SetNumber);
-                        if (!completedSets.ContainsKey(key) || set.CompletedAt < completedSets[key])
-                            completedSets[key] = set.CompletedAt.Value;
-                    }
-                }
+            var key = (placement, set.SetNumber);
+            if (!completedSets.ContainsKey(key) || set.CompletedAt < completedSets[key])
+            {
+                completedSets[key] = set.CompletedAt.Value;
             }
         }
 
@@ -323,7 +332,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
 
                 foreach (var set in placement.Instance.Sets)
                 {
-                    var key = (sessionId, placement.WorkoutId, placement.Instance.ExerciseExternalId, set.SetNumber);
+                    var key = (placement.Instance, set.SetNumber);
                     if (!completedSets.ContainsKey(key) || stampedAt < completedSets[key])
                         completedSets[key] = stampedAt;
                 }
@@ -362,7 +371,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
         // Shared by a workout's nested exercises AND a session's standalone exercises (#857
         // phase 3a) — both are SessionExercise instances with identical completion/enrichment
         // rules, so the mapping lives in one place rather than being duplicated per call site.
-        ExerciseDto BuildExerciseDto(SessionExercise ex, Guid sessionId, Guid? workoutId)
+        ExerciseDto BuildExerciseDto(SessionExercise ex, Guid sessionId)
         {
             var muscleGroups = muscleGroupMap.TryGetValue(ex.ExerciseExternalId, out var mg)
                 ? mg
@@ -370,7 +379,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
 
             var setDtos = ex.Sets.Select(set =>
             {
-                var key = (sessionId, workoutId, ex.ExerciseExternalId, set.SetNumber);
+                var key = (ex, set.SetNumber);
                 completedSets.TryGetValue(key, out var completedAt);
                 loggedSets.TryGetValue(key, out var loggedSet);
 
@@ -414,7 +423,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                 ? planSession.RequiredLoggedSets(ex)
                 : 0;
             var loggedCompleteSets = requiredLoggedSets > 0
-                ? completedSets.Keys.Count(k => k.sessionId == sessionId && k.workoutId == workoutId && k.exerciseId == ex.ExerciseExternalId)
+                ? completedSets.Keys.Count(k => k.Placement == ex)
                 : 0;
             var isCompleted = instanceCompleted
                 || (setDtos.Count > 0 && setDtos.All(s => s.CompletedAt is not null) && loggedCompleteSets >= requiredLoggedSets);
@@ -464,7 +473,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                 var workoutComponents = session.Workouts.OrderBy(workout => workout.Order).Select(workout =>
                 {
                     var workoutExerciseDtos = workout.Exercises
-                        .Select(ex => BuildExerciseDto(ex, session.SessionId, workout.WorkoutId))
+                        .Select(ex => BuildExerciseDto(ex, session.SessionId))
                         .ToList();
 
                     var workoutIsCompleted = workoutExerciseDtos.Count > 0
@@ -493,7 +502,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                 // Workouts, sharing the same shared Order sequence (see UpdateTrainingPlanValidator's
                 // cross-list duplicate-Order check).
                 var standaloneComponents = session.StandaloneExercises
-                    .Select(ex => (ex.Order, ExerciseDto: BuildExerciseDto(ex, session.SessionId, null)))
+                    .Select(ex => (ex.Order, ExerciseDto: BuildExerciseDto(ex, session.SessionId)))
                     .ToList();
 
                 var standaloneExerciseDtos = standaloneComponents.Select(c => c.ExerciseDto).ToList();

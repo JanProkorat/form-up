@@ -11,6 +11,7 @@ using FormUp.Tests.Infrastructure;
 using FormUp.Tests.Endpoints.TrainingPlans;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Driver;
 
 namespace FormUp.Tests.Endpoints.Client.Training;
 
@@ -2218,6 +2219,64 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         var session = plan.GetProperty("weeks")[0].GetProperty("sessions")[0];
         session.GetProperty("completedExerciseCount").GetInt32().Should().Be(4);
         session.GetProperty("isCompleted").GetBoolean().Should().Be(expectedCompleted);
+    }
+
+    /// <summary>
+    /// A session plans the same exercise twice. Each planned block shows its own logged sets, both when the blocks
+    /// share a workout and when a save without workout ids put a workout's block and a standalone one together.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GetFullPlan_ExercisePlannedTwice_EachBlockShowsItsOwnLoggedSets(bool secondBlockIsStandalone)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var world = await FinishSessionFixture.CreateAsync(factory);
+        var secondBlock = new SessionExercise
+        {
+            ExerciseId = Guid.NewGuid(),
+            ExerciseExternalId = world.Bench.ExerciseExternalId,
+            ExerciseName = world.Bench.ExerciseName,
+            Order = 5,
+            Sets = [new ExerciseSet { SetNumber = 1, Reps = 5 }, new ExerciseSet { SetNumber = 2, Reps = 5 }]
+        };
+        (secondBlockIsStandalone ? world.Session.StandaloneExercises : world.Strength.Exercises).Add(secondBlock);
+        await factory.Services.GetRequiredService<IMongoContext>().TrainingPlans
+            .ReplaceOneAsync(
+                Builders<TrainingPlan>.Filter.Eq(p => p.ExternalId, world.Plan.ExternalId), world.Plan, cancellationToken: ct);
+
+        var startedAt = DateTime.UtcNow.AddMinutes(-10);
+        await world.SeedAsync(startedAt, performance: new SessionExecutionPerformance
+        {
+            StartedAt = startedAt,
+            Workouts =
+            [
+                new LoggedWorkout
+                {
+                    WorkoutId = secondBlockIsStandalone ? Guid.NewGuid() : world.Strength.WorkoutId,
+                    Exercises =
+                    [
+                        FinishSessionFixture.Logged(world.Bench, 60, startedAt.AddMinutes(1), startedAt.AddMinutes(2)),
+                        FinishSessionFixture.Logged(secondBlock, 100, startedAt.AddMinutes(3), null)
+                    ]
+                }
+            ]
+        });
+
+        var plan = await world.Client.Http.GetFromJsonAsync<JsonElement>(
+            $"/client/training/plans/{world.Plan.ExternalId}", ct);
+
+        var exercises = plan.GetProperty("weeks")[0].GetProperty("sessions")[0].GetProperty("allExercises");
+        List<(decimal? Weight, bool Done)> SetsOf(SessionExercise placement) => exercises.EnumerateArray()
+            .Single(e => e.GetProperty("exerciseId").GetGuid() == placement.ExerciseId)
+            .GetProperty("sets").EnumerateArray()
+            .Select(s => (
+                s.GetProperty("actualWeightKg").Deserialize<decimal?>(),
+                s.GetProperty("completedAt").ValueKind != JsonValueKind.Null))
+            .ToList();
+
+        SetsOf(world.Bench).Should().Equal((60m, true), (60m, true));
+        SetsOf(secondBlock).Should().Equal((100m, true), (100m, false));
     }
 
     // ── Local response DTOs (per slice rules — not shared across features) ────────
