@@ -2038,7 +2038,7 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
     /// <summary>
     /// A 3-round Standard circuit with one planned set per exercise logs one set per round
     /// (set number = round). Round 1 alone fills the planned set but must not complete the
-    /// exercise, workout or session; all 3 rounds must.
+    /// exercise or workout; all 3 rounds must. The session stays open until the log is finished.
     /// </summary>
     [Theory]
     [InlineData(1, false)]
@@ -2179,7 +2179,45 @@ public class GetFullTrainingPlanIntegrationTests(FitnessApiFactory factory)
         workout.Exercises.Single().IsCompleted.Should().Be(expectedCompleted, $"raw: {rawBody}");
         workout.IsCompleted.Should().Be(expectedCompleted, $"raw: {rawBody}");
         session.CompletedExerciseCount.Should().Be(expectedCompleted ? 1 : 0, $"raw: {rawBody}");
-        session.IsCompleted.Should().Be(expectedCompleted, "logged sets alone finish the session");
+        session.IsCompleted.Should().BeFalse("logged sets alone never finish the session");
+    }
+
+    /// <summary>
+    /// Every exercise has a completed set, so each reads as done, but the session waits for the log to be finished.
+    /// </summary>
+    [Theory]
+    [InlineData(SessionExecutionStatus.Partial, false)]
+    [InlineData(SessionExecutionStatus.Completed, true)]
+    public async Task GetFullPlan_EveryExerciseLogged_SessionCompletedOnlyWhenLogIsFinished(
+        SessionExecutionStatus status, bool expectedCompleted)
+    {
+        var world = await FinishSessionFixture.CreateAsync(factory);
+        var startedAt = DateTime.UtcNow.AddMinutes(-10);
+        LoggedWorkout OneSetEach(Guid workoutId, params SessionExercise[] placements) => new()
+        {
+            WorkoutId = workoutId,
+            Exercises = placements.Select(p => FinishSessionFixture.Logged(p, 40, startedAt.AddMinutes(1))).ToList()
+        };
+        await world.SeedAsync(
+            startedAt,
+            status: status,
+            performance: new SessionExecutionPerformance
+            {
+                StartedAt = startedAt,
+                Workouts =
+                [
+                    OneSetEach(world.Strength.WorkoutId, world.Bench, world.Press),
+                    OneSetEach(world.Amrap.WorkoutId, world.PushUp),
+                    OneSetEach(Guid.NewGuid(), world.Dips)
+                ]
+            });
+
+        var plan = await world.Client.Http.GetFromJsonAsync<JsonElement>(
+            $"/client/training/plans/{world.Plan.ExternalId}", TestContext.Current.CancellationToken);
+
+        var session = plan.GetProperty("weeks")[0].GetProperty("sessions")[0];
+        session.GetProperty("completedExerciseCount").GetInt32().Should().Be(4);
+        session.GetProperty("isCompleted").GetBoolean().Should().Be(expectedCompleted);
     }
 
     // ── Local response DTOs (per slice rules — not shared across features) ────────

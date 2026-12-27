@@ -37,14 +37,13 @@ export default function SessionDetailScreen() {
 
   const { session, planId, sessionId } = target;
   const readOnly = isPlanReadOnly(target.runsUntil);
-  const finished = session.done && !session.running;
   const busy = actions.start.isPending || actions.live.isPending;
   const kind = t(`training.kind.${sessionKind(session)}`);
   const weekday = session.dayOfWeek ? t(`today.areaBlocks.weekday.${session.dayOfWeek}`) : '';
   const caption = [weekday, kind, trainer].filter(Boolean).join(' · ');
 
   const start = async () => {
-    let draftLogId: string | undefined;
+    let emptyLogId: string | undefined;
     try {
       const started = await actions.start.mutateAsync({ planId, sessionId });
       const logId = started.logId;
@@ -55,13 +54,13 @@ export default function SessionDetailScreen() {
         router.push({ pathname: '/training/summary/[logId]', params: { logId, planId, sessionId } });
         return;
       }
-      draftLogId = logId;
+      if (!existing.exercises?.length) emptyLogId = logId;
       await actions.live.mutateAsync(logId);
       router.push({ pathname: '/training/workout/[sessionId]', params: { sessionId, planId, logId } });
     } catch (error) {
-      if (draftLogId) {
-        // The draft was created but the lock was refused: drop the draft so it does not linger.
-        await actions.abandon.mutateAsync(draftLogId).catch(() => undefined);
+      if (emptyLogId) {
+        // Going live can fail after the server took the lock: release it, but never for a resumed workout.
+        await actions.abandon.mutateAsync(emptyLogId).catch(() => undefined);
       }
       Alert.alert(t('training.errors.title'), t(`training.errors.${trainingFailure(error)}`));
     }
@@ -106,7 +105,7 @@ export default function SessionDetailScreen() {
             {t('training.session.readOnly')}
           </Text>
         ) : null}
-        {finished ? (
+        {session.done ? (
           <View style={styles.done} accessible accessibilityLabel={t('common.stepDone')}>
             <SymbolView name="checkmark" weight="bold" tintColor={theme.colors.done} size={theme.sizes.mixChevron} />
             <Text variant="mixSubStrong" color="done">
@@ -117,7 +116,7 @@ export default function SessionDetailScreen() {
 
         <SessionRows session={session} />
       </Screen>
-      {readOnly || finished ? null : (
+      {readOnly || session.done ? null : (
         <FooterBar>
           <Button
             size="full"

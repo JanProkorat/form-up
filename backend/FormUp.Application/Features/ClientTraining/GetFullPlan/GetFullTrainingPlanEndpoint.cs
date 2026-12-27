@@ -513,11 +513,8 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                 var completedExerciseCount = exerciseDtos.Count(e => e.IsCompleted);
                 var sessionHasModifications = exerciseDtos.Any(e => e.HasModifications);
 
-                // IsSessionComplete ignores logged sets, so fully logged content counts as finished too.
-                var sessionIsCompleted = executionsBySession[session.SessionId].Any(e => e.IsSessionComplete(session))
-                    || ((workoutDtos.Count > 0 || standaloneExerciseDtos.Count > 0)
-                        && workoutDtos.All(w => w.IsCompleted)
-                        && standaloneExerciseDtos.All(e => e.IsCompleted));
+                // Same rule as the coach's view: logged sets alone never finish a session, the log must be finished.
+                var sessionIsCompleted = executionsBySession[session.SessionId].Any(e => e.IsSessionComplete(session));
 
                 // Resolve lock state for this session (Stable if no active lock doc).
                 var sessionLockState = "Stable";
