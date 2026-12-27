@@ -393,27 +393,22 @@ public class GetTodaySessionEndpoint(
                 var loggedSetsForExercise = new Dictionary<Guid, List<LoggedSetDto>>();
                 var sessionHasModifications = false;
 
-                // Per-instance accumulators (#885/#938) — additive alongside the catalog-keyed ones
-                // above; fanned out via the shared placement-exact resolution rule (placement-exact,
-                // tied-instance, or session-wide-fallback — see
-                // SessionExecutionExtensions.ResolveMatchedPlacements) rather than unconditionally
-                // to every sibling sharing the catalog id.
+                // Per-instance accumulators (#885/#938) — additive alongside the catalog-keyed ones above.
                 var completedSetsByInstance = new Dictionary<Guid, List<int>>();
                 var loggedSetsByInstance = new Dictionary<Guid, List<LoggedSetDto>>();
 
                 sessionLookup.TryGetValue(log.SessionId.Value, out var performanceSession);
+                var placementsByLoggedBlock = performanceSession?
+                    .MatchLoggedBlocks(log.Performance!)
+                    .ToDictionary(match => match.Logged, match => match.Placements);
 
                 foreach (var workout in log.Performance!.Workouts)
                 {
-                    var workoutKey = performanceSession?.ResolveLoggedWorkoutKey(workout.WorkoutId);
-
                     foreach (var ex in workout.Exercises)
                     {
                         if (ex.Sets.Count == 0) continue;
 
-                        IReadOnlyList<SessionExercise> matchedInstances = performanceSession is not null
-                            ? performanceSession.ResolveMatchedPlacements(workoutKey, ex.ExerciseExternalId)
-                            : [];
+                        var matchedInstances = placementsByLoggedBlock?.GetValueOrDefault(ex) ?? [];
 
                         // A circuit also needs a logged set per round (same rule as
                         // ResolveCompletedInstanceIds); 0 for non-circuit placements.
@@ -423,13 +418,7 @@ public class GetTodaySessionEndpoint(
                         {
                             set.Add(ex.ExerciseExternalId);
 
-                            // Source 2 of the per-instance field (#877, placement-exact since #938):
-                            // Performance carries no instance id (see WorkoutExercise), so a
-                            // fully-logged catalog exercise is attributed to the placement(s)
-                            // resolved above — exactly one for an unambiguous placement, every tied
-                            // instance when the same catalog exercise is placed twice under the same
-                            // container, or a session-wide catalog fan-out only when attribution is
-                            // genuinely impossible. See GetTodaySessionResponse's XML docs above.
+                            // Source 2 of the per-instance field (#877): the placement(s) matched above.
                             if (matchedInstances.Count > 0)
                             {
                                 if (!completedInstancesBySession.TryGetValue(log.SessionId.Value, out var instanceSet))
@@ -473,10 +462,8 @@ public class GetTodaySessionEndpoint(
                         if (loggedSetDtos.Any(s => s.IsModified))
                             sessionHasModifications = true;
 
-                        // Per-instance attribution (#885/#938): fans out across every placement
-                        // resolved above so a tied or session-wide-fallback placement never renders
-                        // ticked with an empty set list — the same resolution feeds
-                        // completedInstancesBySession above, so the two stay in agreement.
+                        // Per-instance attribution (#885/#938): the same match feeds completedInstancesBySession
+                        // above, so a placement never renders ticked with an empty set list.
                         foreach (var matchedInstance in matchedInstances)
                         {
                             if (completedSetNumbers.Count > 0)

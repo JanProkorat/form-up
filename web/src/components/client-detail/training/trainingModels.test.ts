@@ -70,4 +70,21 @@ describe('buildProgress', () => {
     expect(progress?.delta).toBeUndefined();
     expect(progress?.weeks.map((w) => w.logged)).toEqual([60, undefined, undefined]);
   });
+
+  it('counts the heavier block when a workout repeats an exercise', () => {
+    const plan = activePlan();
+    const workout = plan.weeks![0]!.days![0]!.sessions![0]!.workouts![0]!;
+    workout.exercises = [...workout.exercises!, { ...workout.exercises![0]!, exerciseId: 'w1-i2', order: 2 }];
+    const [first, ...rest] = plan.sessionExecutions!;
+    const lighter = { setNumber: 1, actualReps: 5, actualWeightKg: 40, plannedWeightKg: 40 };
+    plan.sessionExecutions = [
+      {
+        ...first,
+        completedSetsByExerciseInstance: { ...first!.completedSetsByExerciseInstance, 'w1-i2': [1] },
+        loggedSetsByExerciseInstance: { ...first!.loggedSetsByExerciseInstance, 'w1-i2': [lighter] },
+      },
+      ...rest,
+    ];
+    expect(buildProgress(plan, TODAY)?.weeks[0]?.logged).toBe(60);
+  });
 });

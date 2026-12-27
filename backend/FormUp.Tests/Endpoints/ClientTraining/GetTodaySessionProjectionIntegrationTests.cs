@@ -695,21 +695,15 @@ public class GetTodaySessionProjectionIntegrationTests(FitnessApiFactory factory
     }
 
     /// <summary>
-    /// #938 branch 2 (tied-instance fan-out): the SAME catalog exercise is placed TWICE inside the
-    /// SAME workout — genuinely unresolvable, since <see cref="WorkoutExercise"/> carries neither
-    /// an instance id nor an order. Both tied instance ids must appear in
-    /// <c>CompletedExerciseInstanceIdsBySession</c> AND both must carry the same per-instance
-    /// logged-sets entry (<c>CompletedSetsByExerciseInstanceBySession</c>) — this is exactly what
-    /// <c>GetFullTrainingPlanEndpoint</c> already does for the same scenario (its
-    /// <c>(sessionId, workoutId, exerciseExternalId, setNumber)</c> key collapses both placements
-    /// onto one shared set-key), so this test is what makes the two read models agree.
+    /// One workout holds the same exercise twice and only one block is logged: the log belongs to the first block,
+    /// so the second is neither ticked nor given logged sets.
     /// </summary>
     [Fact]
-    public async Task GetTodaySession_TiedPlacementInSameWorkout_PerformanceCompletesCatalogExercise_FansOutToBothTiedInstances()
+    public async Task GetTodaySession_RepeatedExerciseLoggedOnce_CompletesOnlyTheFirstBlock()
     {
         var httpClient = factory.CreateClient();
         var email = UniqueEmail();
-        await TestHelpers.RegisterAsync(httpClient, email, "TestPass1!", "Tied", "Perf", "Client");
+        await TestHelpers.RegisterAsync(httpClient, email, "TestPass1!", "Repeated", "Perf", "Client");
         var (accessToken, _) = await TestHelpers.LoginAsync(httpClient, email, "TestPass1!");
 
         Guid clientUserId;
@@ -723,8 +717,8 @@ public class GetTodaySessionProjectionIntegrationTests(FitnessApiFactory factory
         var todayDow = TodayDow();
         var startDate = StartOfCurrentWeek();
         var catalogExerciseId = Guid.NewGuid();
-        var firstTiedInstanceId = Guid.NewGuid();
-        var secondTiedInstanceId = Guid.NewGuid();
+        var firstInstanceId = Guid.NewGuid();
+        var secondInstanceId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var workoutId = Guid.NewGuid();
         var planId = Guid.NewGuid();
@@ -734,7 +728,7 @@ public class GetTodaySessionProjectionIntegrationTests(FitnessApiFactory factory
             ExternalId = planId,
             ClientId = clientUserId,
             TrainerId = Guid.NewGuid(),
-            Name = "Tied Placement Today Plan",
+            Name = "Repeated Exercise Today Plan",
             Status = TrainingPlanStatus.Active,
             StartDate = startDate,
             Version = 1,
@@ -749,7 +743,7 @@ public class GetTodaySessionProjectionIntegrationTests(FitnessApiFactory factory
                     Days = TrainingPlanTestHelpers.MaterializeDays((todayDow, new TrainingSession
                     {
                         SessionId = sessionId,
-                        Name = "Tied Placement Session",
+                        Name = "Repeated Exercise Session",
                         Order = 1,
                         Workouts =
                         [
@@ -762,7 +756,7 @@ public class GetTodaySessionProjectionIntegrationTests(FitnessApiFactory factory
                                 [
                                     new SessionExercise
                                     {
-                                        ExerciseId = firstTiedInstanceId,
+                                        ExerciseId = firstInstanceId,
                                         ExerciseExternalId = catalogExerciseId,
                                         ExerciseName = "Wall Ball",
                                         Order = 1,
@@ -770,7 +764,7 @@ public class GetTodaySessionProjectionIntegrationTests(FitnessApiFactory factory
                                     },
                                     new SessionExercise
                                     {
-                                        ExerciseId = secondTiedInstanceId,
+                                        ExerciseId = secondInstanceId,
                                         ExerciseExternalId = catalogExerciseId,
                                         ExerciseName = "Wall Ball",
                                         Order = 2,
@@ -841,15 +835,10 @@ public class GetTodaySessionProjectionIntegrationTests(FitnessApiFactory factory
         body.Should().NotBeNull($"raw response was: {rawBody}");
         body!.CompletedExerciseInstanceIdsBySession.Should().ContainKey(sessionId, $"raw response was: {rawBody}");
         body.CompletedExerciseInstanceIdsBySession[sessionId].Should().BeEquivalentTo(
-            [firstTiedInstanceId, secondTiedInstanceId],
-            "both tied instances share the same (workoutId, catalogId) key and are genuinely unresolvable, so both must be reported complete");
+            [firstInstanceId]);
 
         body.CompletedSetsByExerciseInstanceBySession.Should().ContainKey(sessionId, $"raw response was: {rawBody}");
-        var completedByInstance = body.CompletedSetsByExerciseInstanceBySession[sessionId];
-        completedByInstance.Should().ContainKey(firstTiedInstanceId,
-            "the per-instance sets map must fan out to every tied instance too, or a tied placement would render ticked with an empty set list");
-        completedByInstance.Should().ContainKey(secondTiedInstanceId,
-            "the per-instance sets map must fan out to every tied instance too, or a tied placement would render ticked with an empty set list");
+        body.CompletedSetsByExerciseInstanceBySession[sessionId].Keys.Should().BeEquivalentTo([firstInstanceId]);
     }
 
     /// <summary>

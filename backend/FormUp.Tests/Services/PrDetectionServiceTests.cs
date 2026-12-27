@@ -32,6 +32,29 @@ public class PrDetectionServiceTests
         descriptions.Should().HaveCount(expectedRecord ? 1 : 0);
     }
 
+    /// <summary>
+    /// With an earlier best of 60 kg × 5, a later block counts as a record only when it beats the block before it.
+    /// </summary>
+    [Theory]
+    [InlineData(80, 5, false)]
+    [InlineData(100, 5, false)]
+    [InlineData(100, 8, true)]
+    [InlineData(110, 5, true)]
+    public async Task DetectAndMarkPRsAsync_CurrentSessionRepeatsExercise_CarriesBestIntoNextBlock(
+        int weight, int reps, bool expectedRecord)
+    {
+        var exerciseId = Guid.NewGuid();
+        var earlierSession = LogWithBlocks(exerciseId, (60, 5));
+        var currentSession = LogWithBlocks(exerciseId, (100, 5), (weight, reps));
+        var service = new PrDetectionService(WorkoutLogTestHelpers.CreateMockMongo(logs: [earlierSession]));
+
+        var descriptions = await service.DetectAndMarkPRsAsync(currentSession, TestContext.Current.CancellationToken);
+
+        currentSession.Exercises[0].Sets[0].IsPR.Should().BeTrue();
+        currentSession.Exercises[1].Sets[0].IsPR.Should().Be(expectedRecord);
+        descriptions.Should().HaveCount(expectedRecord ? 2 : 1);
+    }
+
     private static SessionExecution LogWithBlocks(Guid exerciseId, params (int Weight, int Reps)[] blocks)
     {
         var log = WorkoutLogTestHelpers.CreateLog(isCompleted: true);

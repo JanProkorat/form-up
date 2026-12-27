@@ -180,17 +180,17 @@ public class SessionExecutionExtensionsTests
     }
 
     [Fact]
-    public void ResolveCompletedInstanceIds_TiedPlacementInSameWorkout_FansOutToBothTiedInstancesOnly()
+    public void ResolveCompletedInstanceIds_RepeatedExerciseLoggedOnce_CompletesOnlyTheFirstBlock()
     {
         var catalogExerciseId = Guid.NewGuid();
-        var firstTiedInstanceId = Guid.NewGuid();
-        var secondTiedInstanceId = Guid.NewGuid();
+        var firstInstanceId = Guid.NewGuid();
+        var secondInstanceId = Guid.NewGuid();
         var workoutId = Guid.NewGuid();
 
         var session = new TrainingSession
         {
             SessionId = Guid.NewGuid(),
-            Name = "Tied Placement Session",
+            Name = "Repeated Exercise Session",
             Order = 1,
             Workouts =
             [
@@ -203,7 +203,7 @@ public class SessionExecutionExtensionsTests
                     [
                         new SessionExercise
                         {
-                            ExerciseId = firstTiedInstanceId,
+                            ExerciseId = firstInstanceId,
                             ExerciseExternalId = catalogExerciseId,
                             ExerciseName = "Wall Ball",
                             Order = 1,
@@ -211,7 +211,7 @@ public class SessionExecutionExtensionsTests
                         },
                         new SessionExercise
                         {
-                            ExerciseId = secondTiedInstanceId,
+                            ExerciseId = secondInstanceId,
                             ExerciseExternalId = catalogExerciseId,
                             ExerciseName = "Wall Ball",
                             Order = 2,
@@ -225,8 +225,33 @@ public class SessionExecutionExtensionsTests
 
         var result = execution.ResolveCompletedInstanceIds(session);
 
-        result.Should().BeEquivalentTo([firstTiedInstanceId, secondTiedInstanceId],
-            "the same catalog exercise placed twice in the SAME workout is genuinely unresolvable, so both tied instances are reported complete");
+        result.Should().BeEquivalentTo([firstInstanceId],
+            "the first logged block belongs to the first planned block");
+    }
+
+    [Fact]
+    public void ResolveCompletedInstanceIds_RepeatedExerciseBothLogged_CompletesOnlyTheFinishedBlock()
+    {
+        var catalogExerciseId = Guid.NewGuid();
+        var unfinishedInstanceId = Guid.NewGuid();
+        var finishedInstanceId = Guid.NewGuid();
+        var workoutId = Guid.NewGuid();
+        var session = BuildDualPlacementSession(catalogExerciseId, finishedInstanceId, unfinishedInstanceId, workoutId);
+        var secondBlock = session.StandaloneExercises.Single();
+        secondBlock.Order = 2;
+        session.StandaloneExercises.Clear();
+        session.Workouts[0].Exercises.Add(secondBlock);
+        var execution = BuildFullyLoggedExecution(catalogExerciseId, loggedWorkoutId: workoutId);
+        execution.Performance!.Workouts[0].Exercises.Insert(0, new WorkoutExercise
+        {
+            ExerciseExternalId = catalogExerciseId,
+            ExerciseName = "Wall Ball",
+            Sets = [new WorkoutSet { SetNumber = 1, Reps = 20 }]
+        });
+
+        var result = execution.ResolveCompletedInstanceIds(session);
+
+        result.Should().BeEquivalentTo([finishedInstanceId]);
     }
 
     [Fact]

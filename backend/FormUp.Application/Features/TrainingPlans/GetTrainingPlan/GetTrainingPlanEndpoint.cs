@@ -126,7 +126,7 @@ public class GetTrainingPlanEndpoint(
         response.Completions = GetTrainingPlanCompletionBuilders.BuildCompletions(executions, sessionLookup);
 
         // ── 2. Performance fold-in — builds SessionExecutionDto entries ──────────
-        response.SessionExecutions = GetTrainingPlanCompletionBuilders.BuildSessionExecutions(executions);
+        response.SessionExecutions = GetTrainingPlanCompletionBuilders.BuildSessionExecutions(executions, sessionLookup);
 
         // ── 3. Checkbox-completion-based finished state fold-in ──────────────────
         // The mobile "mark whole day complete" checkbox writes completion flags but may leave

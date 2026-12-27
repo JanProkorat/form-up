@@ -100,20 +100,8 @@ public static class SessionExecutionExtensions
     }
 
     /// <summary>
-    /// The canonical placement-exact completion rule (#938). Resolves every
-    /// <see cref="SessionExercise.ExerciseId"/> placement considered complete for
-    /// <paramref name="execution"/> against <paramref name="session"/>, unioning two signals:
-    /// <list type="number">
-    /// <item>The raw checkbox path — <see cref="SessionExecution.CompletedExerciseInstanceIds"/>
-    /// already holds instance ids verbatim, carried straight through.</item>
-    /// <item>Performance data — a fully-logged catalog exercise (every
-    /// <see cref="WorkoutSet.CompletedAt"/> non-null) is attributed via
-    /// <see cref="ResolveMatchedPlacements"/>: placement-exact when its containing
-    /// <see cref="LoggedWorkout.WorkoutId"/> resolves to exactly one instance, a tied-instance
-    /// fan-out when it resolves to more than one (the same catalog exercise placed twice under the
-    /// same workout, or twice standalone), or a session-wide catalog fan-out when attribution is
-    /// genuinely impossible.</item>
-    /// </list>
+    /// Every planned placement (<see cref="SessionExercise.ExerciseId"/>) the client completed: those ticked by
+    /// hand, plus those whose matched logged block (<see cref="MatchLoggedBlocks"/>) has every set completed.
     /// </summary>
     /// <param name="execution">The execution document to resolve. Must not be null.</param>
     /// <param name="session">The session definition. Must not be null.</param>
@@ -126,25 +114,16 @@ public static class SessionExecutionExtensions
             return completedInstanceIds;
         }
 
-        foreach (var workout in execution.Performance.Workouts)
+        foreach (var (logged, placements) in session.MatchLoggedBlocks(execution.Performance))
         {
-            var workoutKey = session.ResolveLoggedWorkoutKey(workout.WorkoutId);
-
-            foreach (var exercise in workout.Exercises)
+            if (logged.Sets.Any(s => s.CompletedAt is null))
             {
-                if (exercise.Sets.Count == 0 || !exercise.Sets.All(s => s.CompletedAt is not null))
-                {
-                    continue;
-                }
-
-                foreach (var placement in session.ResolveMatchedPlacements(workoutKey, exercise.ExerciseExternalId))
-                {
-                    if (exercise.Sets.Count >= session.RequiredLoggedSets(placement))
-                    {
-                        completedInstanceIds.Add(placement.ExerciseId);
-                    }
-                }
+                continue;
             }
+
+            completedInstanceIds.UnionWith(placements
+                .Where(placement => logged.Sets.Count >= session.RequiredLoggedSets(placement))
+                .Select(placement => placement.ExerciseId));
         }
 
         return completedInstanceIds;
@@ -171,7 +150,7 @@ public static class SessionExecutionExtensions
 
     /// <summary>
     /// Resolves a Performance-side <see cref="LoggedWorkout.WorkoutId"/> to the key used by
-    /// <see cref="ResolveMatchedPlacements"/>: the same id when it matches a real nested
+    /// <see cref="MatchLoggedBlocks"/>: the same id when it matches a real nested
     /// <see cref="TrainingWorkout"/> in <paramref name="session"/>, else <c>null</c> — the shape the
     /// legacy single-workout fallback id (<c>UpdateWorkoutEndpoint</c>'s WorkoutId assigned when the
     /// client sends none) takes.
@@ -180,42 +159,47 @@ public static class SessionExecutionExtensions
         session.Workouts.Any(w => w.WorkoutId == loggedWorkoutId) ? loggedWorkoutId : null;
 
     /// <summary>
-    /// Resolves the <see cref="SessionExercise"/> placement(s) a Performance-logged
-    /// (<paramref name="workoutKey"/>, <paramref name="catalogExerciseExternalId"/>) pair
-    /// attributes to. Three outcomes, in order:
-    /// <list type="number">
-    /// <item><b>Placement-exact</b> — exactly one instance shares this key (the common case:
-    /// a workout's exercise, or a standalone exercise, that appears nowhere else under the same
-    /// container).</item>
-    /// <item><b>Tied-instance fan-out</b> — 2+ instances share this key (the same catalog exercise
-    /// placed twice in the SAME workout, or twice standalone — genuinely unresolvable, since
-    /// <see cref="WorkoutExercise"/> carries neither an instance id nor an order). Every tied
-    /// instance is returned, never just the whole session.</item>
-    /// <item><b>Unattributable session-wide fan-out</b> — no instance shares this exact key at all
-    /// (e.g. <paramref name="workoutKey"/> is the legacy single-workout fallback id and the catalog
-    /// exercise has no standalone placement either). Falls back to every
-    /// <see cref="TrainingSession.AllExercises"/> instance sharing the catalog id — today's
-    /// behaviour, unchanged for this genuinely-ambiguous case.</item>
-    /// </list>
+    /// Pairs every logged block that has sets with the planned placement(s) it belongs to. A log carries no
+    /// placement id, so repeated blocks of one exercise are matched by position, as the app does when it restores a
+    /// log. When the logged workout is unknown and some copies are missing, a block belongs to every copy.
     /// </summary>
-    public static IReadOnlyList<SessionExercise> ResolveMatchedPlacements(
-        this TrainingSession session, Guid? workoutKey, Guid catalogExerciseExternalId)
+    public static IEnumerable<(WorkoutExercise Logged, IReadOnlyList<SessionExercise> Placements)> MatchLoggedBlocks(
+        this TrainingSession session, SessionExecutionPerformance performance)
     {
-        var exactMatches = session.Workouts
-            .SelectMany(w => w.Exercises.Select(e => (WorkoutKey: (Guid?)w.WorkoutId, Instance: e)))
-            .Concat(session.StandaloneExercises.Select(e => (WorkoutKey: (Guid?)null, Instance: e)))
-            .Where(placement => placement.WorkoutKey == workoutKey && placement.Instance.ExerciseExternalId == catalogExerciseExternalId)
-            .Select(placement => placement.Instance)
+        var placements = session.Workouts
+            .SelectMany(w => w.Exercises
+                .OrderBy(e => e.Order)
+                .Select(e => (Exercise: e, WorkoutId: (Guid?)w.WorkoutId, SessionOrder: w.Order)))
+            .Concat(session.StandaloneExercises
+                .Select(e => (Exercise: e, WorkoutId: (Guid?)null, SessionOrder: e.Order)))
+            .OrderBy(p => p.SessionOrder)
             .ToList();
 
-        if (exactMatches.Count > 0)
-        {
-            return exactMatches;
-        }
+        return performance.Workouts
+            .SelectMany(workout => workout.Exercises
+                .Where(e => e.Sets.Count > 0)
+                .Select(e => (WorkoutKey: session.ResolveLoggedWorkoutKey(workout.WorkoutId), Exercise: e)))
+            .GroupBy(x => (x.WorkoutKey, x.Exercise.ExerciseExternalId), x => x.Exercise)
+            .SelectMany(blocks =>
+            {
+                var inSession = placements.Where(p => p.Exercise.ExerciseExternalId == blocks.Key.ExerciseExternalId).ToList();
+                var inWorkout = inSession.Where(p => p.WorkoutId == blocks.Key.WorkoutKey).ToList();
+                var blockCount = blocks.Count();
 
-        return session.AllExercises
-            .Where(e => e.ExerciseExternalId == catalogExerciseExternalId)
-            .ToList();
+                if (inWorkout.Count == 0 && blockCount < inSession.Count)
+                {
+                    IReadOnlyList<SessionExercise> everyCopy = inSession.Select(p => p.Exercise).ToList();
+                    return blocks.Select(block => (block, everyCopy));
+                }
+
+                // A save without workout ids puts the whole session into one logged workout.
+                var isWholeSession = inWorkout.Count == 0
+                                     || (performance.Workouts.Count == 1 && blockCount > inWorkout.Count);
+
+                return blocks.Zip(
+                    isWholeSession ? inSession : inWorkout,
+                    (block, placement) => (block, (IReadOnlyList<SessionExercise>)[placement.Exercise]));
+            });
     }
 
     /// <summary>

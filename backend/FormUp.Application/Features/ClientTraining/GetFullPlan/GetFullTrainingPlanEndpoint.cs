@@ -155,78 +155,22 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
             .Where(e => e.SessionId.HasValue)
             .ToLookup(e => e.SessionId!.Value);
 
-        // Every placement of every exercise across the plan's sessions, in session order, paired with the WorkoutId
-        // of its containing TrainingWorkout (null for a standalone placement). The live-log write
-        // path (UpdateWorkoutEndpoint / FinishSessionEndpoint) carries a WorkoutId per logged
-        // workout but no per-instance exercise id, so WorkoutId is the only signal available to
-        // disambiguate two placements of the same catalog exercise within one session — one
-        // standalone and one nested, or nested in two different workouts (#885). Backs two
-        // needs below: (a) recognizing whether a Performance-side LoggedWorkout.WorkoutId
-        // corresponds to a real nested workout in a given session (vs. a fallback id
-        // UpdateWorkoutEndpoint's legacy single-workout path assigns when the client sends no
-        // WorkoutId — the shape a standalone exercise's log takes), and (b) resolving a specific
-        // checkbox-completed exercise INSTANCE back to its containing workout.
-        var placementsBySession = plan.Weeks
-            .SelectMany(w => w.Days)
-            .SelectMany(d => d.Sessions)
-            .ToDictionary(
-                s => s.SessionId,
-                s => s.Workouts
-                    .SelectMany(w => w.Exercises
-                        .OrderBy(e => e.Order)
-                        .Select(e => (Instance: e, WorkoutId: (Guid?)w.WorkoutId, SessionOrder: w.Order)))
-                    .Concat(s.StandaloneExercises
-                        .Select(e => (Instance: e, WorkoutId: (Guid?)null, SessionOrder: e.Order)))
-                    .OrderBy(p => p.SessionOrder)
-                    .ToList());
-
-        var nestedWorkoutIdsBySession = placementsBySession.ToDictionary(
-            kv => kv.Key,
-            kv => kv.Value.Where(p => p.WorkoutId.HasValue).Select(p => p.WorkoutId!.Value).ToHashSet());
-
+        // Resolves a checkbox-completed exercise instance to its planned exercise.
         // GroupBy+First (not a plain ToDictionary) defensively collapses a duplicate
         // ExerciseId — e.g. legacy/test data that leaves it at its Guid.Empty default on more
         // than one placement — to a first-occurrence-wins read rather than throwing.
-        var instancesBySession = placementsBySession.ToDictionary(
+        var instancesBySession = sessionLookup.ToDictionary(
             kv => kv.Key,
-            kv => kv.Value
-                .GroupBy(p => p.Instance.ExerciseId)
+            kv => kv.Value.AllExercises
+                .GroupBy(e => e.ExerciseId)
                 .ToDictionary(g => g.Key, g => g.First()));
 
-        // Resolves a Performance-side LoggedWorkout.WorkoutId to the key used below: the real
-        // WorkoutId when it matches a nested TrainingWorkout in this session, else null (treated
-        // as a standalone placement — see remarks above).
-        Guid? ResolveWorkoutKey(Guid sessionId, Guid loggedWorkoutId) =>
-            nestedWorkoutIdsBySession.TryGetValue(sessionId, out var nestedIds) && nestedIds.Contains(loggedWorkoutId)
-                ? loggedWorkoutId
-                : null;
-
-        // Pairs every logged set with the planned placement it belongs to. A log carries no placement id, so
-        // repeated blocks of one exercise in a workout are matched by position, as the app does when it restores a log.
-        IEnumerable<(SessionExercise Placement, WorkoutSet Set)> MatchLoggedSets(SessionExecution log)
-        {
-            var sessionId = log.SessionId!.Value;
-
-            return log.Performance!.Workouts
-                .SelectMany(workout => workout.Exercises
-                    .Where(e => e.Sets.Count > 0)
-                    .Select(e => (WorkoutKey: ResolveWorkoutKey(sessionId, workout.WorkoutId), Exercise: e)))
-                .GroupBy(x => (x.WorkoutKey, x.Exercise.ExerciseExternalId))
-                .SelectMany(blocks =>
-                {
-                    var inSession = placementsBySession[sessionId]
-                        .Where(p => p.Instance.ExerciseExternalId == blocks.Key.ExerciseExternalId)
-                        .ToList();
-                    var inWorkout = inSession.Where(p => p.WorkoutId == blocks.Key.WorkoutKey).ToList();
-
-                    // A save without workout ids puts the whole session into one logged workout.
-                    var isWholeSession = log.Performance.Workouts.Count == 1 && blocks.Count() > inWorkout.Count;
-
-                    return blocks
-                        .Zip(isWholeSession ? inSession : inWorkout)
-                        .SelectMany(pair => pair.First.Exercise.Sets.Select(set => (pair.Second.Instance, set)));
-                });
-        }
+        // Pairs every logged set with the planned placement(s) it belongs to.
+        IEnumerable<(SessionExercise Placement, WorkoutSet Set)> MatchLoggedSets(SessionExecution log) =>
+            sessionLookup[log.SessionId!.Value]
+                .MatchLoggedBlocks(log.Performance!)
+                .SelectMany(match => match.Placements.SelectMany(
+                    placement => match.Logged.Sets.Select(set => (placement, set))));
 
         // Key: (planned exercise, setNumber) → completedAt. The planned exercise is compared by reference, which
         // tells apart placements of the same catalog exercise within one session (#885). If a session was
@@ -290,7 +234,7 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
         // Per-instance completion lookup, via the canonical placement-exact rule (#938):
         // SessionExecutionExtensions.ResolveCompletedInstanceIds unions the raw checkbox path
         // (CompletedExerciseInstanceIds, already instance-precise) with Performance-derived
-        // completion attributed placement-exact / tied-instance / session-wide-fallback — no
+        // completion attributed to the matched placement — no
         // longer a separate, endpoint-local reimplementation of that rule. Drives
         // BuildExerciseDto's instance-resolved IsCompleted below.
         var completedInstanceIdsBySession = executions
@@ -330,9 +274,9 @@ public class GetFullTrainingPlanEndpoint(IMongoContext mongo, IApplicationDbCont
                 if (!instanceLookup.TryGetValue(instanceId, out var placement))
                     continue;
 
-                foreach (var set in placement.Instance.Sets)
+                foreach (var set in placement.Sets)
                 {
-                    var key = (placement.Instance, set.SetNumber);
+                    var key = (placement, set.SetNumber);
                     if (!completedSets.ContainsKey(key) || stampedAt < completedSets[key])
                         completedSets[key] = stampedAt;
                 }

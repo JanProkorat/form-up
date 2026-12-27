@@ -203,9 +203,9 @@ export const partlyExecution = (sessionId: string): SessionExecutionDto => ({
   doneExerciseInstanceIds: ['i-Press', 'i-Row'],
   doneExerciseCount: 2,
   totalExerciseCount: 3,
-  loggedSetsByWorkoutAndExercise: {
-    [`${sessionId}-w:e-Press`]: [{ setNumber: 1, actualReps: 7, actualWeightKg: 40 }],
-    [`${sessionId}-w:e-Row`]: [{ setNumber: 1, actualReps: 5, actualWeightKg: 40 }],
+  loggedSetsByExerciseInstance: {
+    'i-Press': [{ setNumber: 1, actualReps: 7, actualWeightKg: 40 }],
+    'i-Row': [{ setNumber: 1, actualReps: 5, actualWeightKg: 40 }],
   },
   workoutResults: [{ workoutId: `${sessionId}-w`, wodResult: { roundsCompleted: 5, extraReps: 4 } }],
   mood: 3,

@@ -125,7 +125,9 @@ internal static class GetTrainingPlanCompletionBuilders
     /// that carry Performance data (a live-training-assistant log) — a checkbox-only execution has
     /// nothing to build set-level DTOs from.
     /// </summary>
-    internal static List<SessionExecutionDto> BuildSessionExecutions(List<SessionExecution> executions)
+    internal static List<SessionExecutionDto> BuildSessionExecutions(
+        List<SessionExecution> executions,
+        Dictionary<Guid, TrainingSession> sessionLookup)
     {
         var executionsWithPerformance = executions.Where(e => e.Performance is not null).ToList();
 
@@ -163,11 +165,17 @@ internal static class GetTrainingPlanCompletionBuilders
                 // and the new workout-aware maps (keyed by "{workoutId}:{exerciseId}").
                 // The flat maps are kept for backward compatibility but are unreliable when
                 // the same exercise appears in two workouts — in that case the last-encountered
-                // workout wins in the flat map. The workout-aware maps are authoritative.
+                // workout wins in the flat map. The workout-aware maps still merge repeated blocks of one
+                // exercise in a workout, so the per-instance maps are authoritative.
                 var completedSetsByExercise = new Dictionary<Guid, List<int>>();
                 var completedSetsByWorkoutAndExercise = new Dictionary<string, List<int>>();
                 var loggedSetsByExercise = new Dictionary<Guid, List<LoggedSetDto>>();
                 var loggedSetsByWorkoutAndExercise = new Dictionary<string, List<LoggedSetDto>>();
+                var completedSetsByInstance = new Dictionary<Guid, List<int>>();
+                var loggedSetsByInstance = new Dictionary<Guid, List<LoggedSetDto>>();
+                var placementsByLoggedBlock = sessionLookup.GetValueOrDefault(log.SessionId!.Value)?
+                    .MatchLoggedBlocks(log.Performance!)
+                    .ToDictionary(match => match.Logged, match => match.Placements);
                 var sessionHasModifications = false;
 
                 foreach (var workout in log.Performance!.Workouts)
@@ -215,6 +223,16 @@ internal static class GetTrainingPlanCompletionBuilders
                             loggedSetsByWorkoutAndExercise[workoutKey] = loggedSetDtos;
                         }
 
+                        foreach (var placement in placementsByLoggedBlock?.GetValueOrDefault(ex) ?? [])
+                        {
+                            loggedSetsByInstance[placement.ExerciseId] = loggedSetDtos;
+
+                            if (completedSetNumbers.Count > 0)
+                            {
+                                completedSetsByInstance[placement.ExerciseId] = completedSetNumbers;
+                            }
+                        }
+
                         if (loggedSetDtos.Any(s => s.IsModified))
                             sessionHasModifications = true;
                     }
@@ -228,6 +246,8 @@ internal static class GetTrainingPlanCompletionBuilders
                     CompletedSetsByWorkoutAndExercise = completedSetsByWorkoutAndExercise,
                     LoggedSetsByExercise = loggedSetsByExercise,
                     LoggedSetsByWorkoutAndExercise = loggedSetsByWorkoutAndExercise,
+                    CompletedSetsByExerciseInstance = completedSetsByInstance,
+                    LoggedSetsByExerciseInstance = loggedSetsByInstance,
                     HasModifications = sessionHasModifications
                 };
             })

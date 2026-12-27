@@ -1,4 +1,4 @@
-import type { GetTrainingPlanResponse, LoggedSetDto } from '@/api/generated';
+import type { GetTrainingPlanResponse, LoggedSetDto, TrainingSession } from '@/api/generated';
 import { currentWeekNumber, parseCalendarDate } from '@/components/client-detail/plan-tab/planView';
 import {
   executionsBySession,
@@ -25,7 +25,7 @@ export interface Progress {
 
 interface ExerciseLog {
   name: string;
-  /** Completed sets with a weight: one list per session, by week number. */
+  /** Completed sets with a weight: one list per planned exercise, by week number. */
   weeks: Map<number, LoggedSetDto[][]>;
 }
 
@@ -34,17 +34,18 @@ const max = (values: (number | undefined)[]) => {
   return known.length > 0 ? Math.max(...known) : undefined;
 };
 
+const sessionExercises = (session: TrainingSession) => [
+  ...(session.workouts ?? []).flatMap((workout) => workout.exercises ?? []),
+  ...(session.standaloneExercises ?? []),
+];
+
 function exerciseLogs(plan: GetTrainingPlanResponse, shown: number[]): ExerciseLog[] {
   const entries = executionsBySession(plan);
   const names = new Map<string, string>();
   const weeks = planWeeks(plan);
   for (const week of weeks) {
     for (const { session } of weekSessions(week)) {
-      const exercises = [
-        ...(session.workouts ?? []).flatMap((workout) => workout.exercises ?? []),
-        ...(session.standaloneExercises ?? []),
-      ];
-      for (const exercise of exercises) {
+      for (const exercise of sessionExercises(session)) {
         names.set(exercise.exerciseExternalId ?? '', exercise.exerciseName ?? '');
       }
     }
@@ -54,10 +55,11 @@ function exerciseLogs(plan: GetTrainingPlanResponse, shown: number[]): ExerciseL
   for (const week of weeks.filter((w) => shown.includes(w.weekNumber))) {
     for (const { session } of weekSessions(week)) {
       const entry = entries.get(session.sessionId ?? '');
-      for (const [key, sets] of Object.entries(entry?.loggedSetsByWorkoutAndExercise ?? {})) {
-        const exerciseId = key.slice(key.indexOf(':') + 1);
+      for (const exercise of sessionExercises(session)) {
+        const exerciseId = exercise.exerciseExternalId ?? '';
         const name = names.get(exerciseId);
-        const completed = entry?.completedSetsByWorkoutAndExercise?.[key] ?? [];
+        const sets = entry?.loggedSetsByExerciseInstance?.[exercise.exerciseId ?? ''] ?? [];
+        const completed = entry?.completedSetsByExerciseInstance?.[exercise.exerciseId ?? ''] ?? [];
         const counted = sets.filter((set) => completed.includes(set.setNumber ?? 0) && set.actualWeightKg != null);
         if (name === undefined || counted.length === 0) {
           continue;

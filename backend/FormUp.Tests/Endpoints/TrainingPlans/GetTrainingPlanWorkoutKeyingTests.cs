@@ -270,6 +270,40 @@ public class GetTrainingPlanSectionKeyingTests
         exec.HasModifications.Should().BeTrue();
     }
 
+    /// <summary>
+    /// One workout holds the same exercise twice: each planned block carries the sets logged for it.
+    /// </summary>
+    [Fact]
+    public async Task SessionExecution_SameExerciseTwiceInOneWorkout_KeepsValuesPerBlock()
+    {
+        var workoutId = Guid.NewGuid();
+        var exerciseId = Guid.NewGuid();
+        var plan = BuildPlanWithTwoSections(workoutId, Guid.NewGuid(), exerciseId);
+        var workouts = plan.Weeks[0].Days.SelectMany(d => d.Sessions).Single().Workouts;
+        var firstBlock = workouts[0].Exercises[0];
+        var secondBlock = workouts[1].Exercises[0];
+        firstBlock.ExerciseId = Guid.NewGuid();
+        secondBlock.ExerciseId = Guid.NewGuid();
+        secondBlock.Order = 1;
+        workouts[0].Exercises.Add(secondBlock);
+        workouts.RemoveAt(1);
+
+        var execution = BuildTwoSectionExecution(workoutId, Guid.NewGuid(), exerciseId,
+            standardWeight: 100m, amrapWeight: 80m);
+        var logged = execution.Performance!.Workouts;
+        logged[0].Exercises.Add(logged[1].Exercises[0]);
+        logged[1].Exercises[0].Sets[0].CompletedAt = null;
+        logged.RemoveAt(1);
+
+        var response = await ExecuteAsync(plan, [execution]);
+
+        var result = response!.SessionExecutions.Single();
+        result.LoggedSetsByExerciseInstance[firstBlock.ExerciseId].Single().ActualWeightKg.Should().Be(100m);
+        result.LoggedSetsByExerciseInstance[secondBlock.ExerciseId].Single().ActualWeightKg.Should().Be(80m);
+        result.CompletedSetsByExerciseInstance.Keys.Should().BeEquivalentTo([firstBlock.ExerciseId]);
+        result.DoneExerciseInstanceIds.Should().BeEquivalentTo([firstBlock.ExerciseId]);
+    }
+
     // ── #469 READ: all exercises in a section appear in the map ──────────────────
 
     /// <summary>

@@ -70,32 +70,32 @@ function weeks(): TrainingWeek[] {
   ];
 }
 
-/** A squat workout's log: two completed sets of five at `kg`, planned the same. */
-function squatLog(workoutId: string, kg: number) {
+/** A planned squat's log: two completed sets of five at `kg`, planned the same. */
+function squatLog(instanceId: string, kg: number) {
   const set = (setNumber: number) => ({ setNumber, actualReps: 5, actualWeightKg: kg, plannedWeightKg: kg });
   return {
-    completed: { [`${workoutId}:ex-squat`]: [1, 2] },
-    logged: { [`${workoutId}:ex-squat`]: [set(1), set(2)] },
+    completed: { [instanceId]: [1, 2] },
+    logged: { [instanceId]: [set(1), set(2)] },
   };
 }
 
-function weekLog(sessionId: string, workoutId: string, kg: number, completedDate: string): SessionExecutionDto {
-  const { completed, logged } = squatLog(workoutId, kg);
+function weekLog(sessionId: string, instanceId: string, kg: number, completedDate: string): SessionExecutionDto {
+  const { completed, logged } = squatLog(instanceId, kg);
   return {
     sessionId,
     status: SessionResultStatus.Done,
     completedDate,
-    doneExerciseInstanceIds: [sessionId.replace('-mon', '-i1')],
-    completedSetsByWorkoutAndExercise: completed,
-    loggedSetsByWorkoutAndExercise: logged,
+    doneExerciseInstanceIds: [instanceId],
+    completedSetsByExerciseInstance: completed,
+    loggedSetsByExerciseInstance: logged,
   };
 }
 
 function executions(): SessionExecutionDto[] {
-  const upper = squatLog('w3-wo', 70);
+  const upper = squatLog('i1', 70);
   return [
-    weekLog('w1-mon', 'w1-wo', 60, '2026-11-02'),
-    weekLog('w2-mon', 'w2-wo', 65, '2026-11-09'),
+    weekLog('w1-mon', 'w1-i1', 60, '2026-11-02'),
+    weekLog('w2-mon', 'w2-i1', 65, '2026-11-09'),
     {
       sessionId: 'upper',
       // Closed by the client with one exercise skipped.
@@ -104,10 +104,10 @@ function executions(): SessionExecutionDto[] {
       doneExerciseInstanceIds: ['i1'],
       doneExerciseCount: 1,
       totalExerciseCount: 2,
-      completedSetsByWorkoutAndExercise: upper.completed,
+      completedSetsByExerciseInstance: upper.completed,
       // The third set is logged but never ticked, so it must not count.
-      loggedSetsByWorkoutAndExercise: {
-        'w3-wo:ex-squat': [...upper.logged['w3-wo:ex-squat'], { setNumber: 3, actualReps: 1, actualWeightKg: 200 }],
+      loggedSetsByExerciseInstance: {
+        i1: [...upper.logged.i1, { setNumber: 3, actualReps: 1, actualWeightKg: 200 }],
       },
       notes: 'Squats & lunges felt light <b>today</b>.',
       mood: 4,
