@@ -196,7 +196,7 @@ export function buildRequest(steps: LiveStep[], log: LiveLog, notes?: string): U
 }
 
 /** A draft log read back into live state. */
-export type RestoredLog = { log: LiveLog; stepIndex: number };
+export type RestoredLog = { log: LiveLog; stepIndex: number; allLogged: boolean };
 
 /** True when the step has everything it needs logged: all planned sets, or a timed result. */
 function stepComplete(step: LiveStep, log: LiveLog): boolean {
@@ -217,7 +217,7 @@ const toLoggedSets = (found: WorkoutExercise | undefined, exercise: PlannedExerc
  * so two steps with the same exercise each take one stored entry. The stored sets carry no step key, only the
  * exercise id; stored entries that match no step are dropped. A timed result is restored from the first exercise of
  * its workout; a result saved on the session itself (workout without exercises) is not part of the log response,
- * so that step starts fresh. `stepIndex` is the first step not yet complete (the last one when all are).
+ * so that step starts fresh. `stepIndex` is the first step not yet complete (the last one when all are, then `allLogged` is true).
  */
 export function restoreLog(steps: LiveStep[], stored: WorkoutLogDetail | undefined): RestoredLog {
   const log: LiveLog = { sets: {}, wod: {} };
@@ -246,7 +246,8 @@ export function restoreLog(steps: LiveStep[], stored: WorkoutLogDetail | undefin
   }
 
   const firstOpen = steps.findIndex((step) => !stepComplete(step, log));
-  return { log, stepIndex: firstOpen < 0 ? Math.max(0, steps.length - 1) : firstOpen };
+  const allLogged = steps.length > 0 && firstOpen < 0;
+  return { log, stepIndex: allLogged ? steps.length - 1 : Math.max(0, firstOpen), allLogged };
 }
 
 /** Whole seconds since the draft started; 0 when the start is missing or unreadable. Pauses are not accounted for. */
