@@ -38,6 +38,9 @@ public class WorkoutLogDetail
     /// <summary>Whether the workout is completed.</summary>
     public bool IsCompleted { get; set; }
 
+    /// <summary>Score of a workout without exercises; saved on the session itself, one per session.</summary>
+    public WodResult? WodResult { get; set; }
+
     /// <summary>Exercises performed.</summary>
     public List<WorkoutExercise> Exercises { get; set; } = [];
 
@@ -61,6 +64,7 @@ public class WorkoutLogDetail
         Mood = execution.Performance?.Mood,
         Notes = execution.Performance?.Notes,
         IsCompleted = execution.Performance?.CompletedAt is not null,
+        WodResult = execution.Performance?.WodResult,
         Exercises = execution.Exercises.ToList(),
         HasPR = execution.Exercises.Any(e => e.Sets.Any(s => s.IsPR))
     };
