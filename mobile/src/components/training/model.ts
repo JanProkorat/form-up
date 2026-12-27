@@ -60,6 +60,8 @@ export type PlannedSession = {
   /** The server's estimate; absent while the backend has none. */
   durationMinutes?: number;
   done: boolean;
+  /** The client's own workout is still running; `done` can already be true mid-workout. */
+  running?: boolean;
   workouts: PlannedWorkout[];
   standalone: PlannedExercise[];
 };
@@ -127,6 +129,7 @@ export function fromSessionDto(session: SessionDto): PlannedSession {
     // Null while unknown and 0 for an empty session: both hide the duration.
     durationMinutes: session.estimatedDurationMinutes ? session.estimatedDurationMinutes : undefined,
     done: isSessionDone(session),
+    running: session.lockState === 'Live' && session.lockHolder === 'Client',
     workouts: (session.workouts ?? []).map((workout: WorkoutDto) => ({
       id: workout.workoutId ?? '',
       order: workout.order ?? 0,
