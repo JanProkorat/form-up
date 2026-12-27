@@ -404,6 +404,48 @@ public class WorkoutLogCompletionUniquenessTests(WorkoutLogUniquenessFactory fac
             cancellationToken: ct))
             .Should().Be(3, "all three ad-hoc executions coexist on the same calendar day");
     }
+
+    /// <summary>
+    /// A database that still has the old per-set record index accepts one record per block after startup,
+    /// and still refuses the same block and set twice.
+    /// </summary>
+    [Fact]
+    public async Task PersonalRecordIndex_OldIndexPresent_IsReplacedByPerBlockIndex()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var db = new MongoClient(sharedContainers.MongoConnectionString)
+            .GetDatabase(SharedTestContainers.CreateMongoDatabaseName("pr_index"));
+        var mongo = new IndexInitMongoContext(db);
+        await mongo.PersonalRecords.Indexes.CreateOneAsync(
+            new CreateIndexModel<PersonalRecord>(
+                Builders<PersonalRecord>.IndexKeys
+                    .Ascending(r => r.WorkoutLogId)
+                    .Ascending(r => r.ExerciseExternalId)
+                    .Ascending(r => r.SetNumber),
+                new CreateIndexOptions { Name = "idx_pr_workoutLogId_exerciseExternalId_setNumber", Unique = true }),
+            cancellationToken: ct);
+
+        await new MongoIndexInitializer(mongo, NullLogger<MongoIndexInitializer>.Instance).StartAsync(ct);
+
+        var logId = Guid.NewGuid();
+        var exerciseId = Guid.NewGuid();
+        Task InsertAsync(int occurrence) => mongo.PersonalRecords.InsertOneAsync(
+            new PersonalRecord
+            {
+                ExternalId = Guid.NewGuid(),
+                WorkoutLogId = logId,
+                ExerciseExternalId = exerciseId,
+                Occurrence = occurrence,
+                SetNumber = 1
+            },
+            cancellationToken: ct);
+
+        await InsertAsync(0);
+        await InsertAsync(1);
+
+        var insertAgain = () => InsertAsync(1);
+        await insertAgain.Should().ThrowAsync<MongoWriteException>();
+    }
 }
 
 // ── Minimal IMongoContext for index-creation tests ────────────────────────────

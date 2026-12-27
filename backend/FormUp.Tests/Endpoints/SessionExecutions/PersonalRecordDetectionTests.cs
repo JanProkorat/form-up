@@ -455,26 +455,99 @@ public class PersonalRecordDetectionTests(FitnessApiFactory factory)
         var (http, clientId, logId) = await SetupClientWithLogAsync();
         var exerciseId = Guid.NewGuid();
 
-        object Block(params decimal[] weights) => new
-        {
-            ExerciseExternalId = exerciseId,
-            ExerciseName = "Squat",
-            Sets = weights.Select((weight, index) => new
-            {
-                SetNumber = index + 1,
-                Reps = 5,
-                WeightKg = weight,
-                CompletedAt = DateTime.UtcNow
-            }).ToArray()
-        };
-
         object[][] saves =
         [
-            [Block(80m, 80m)],
-            [Block(80m, 80m), Block(80m)],
-            [Block(80m, 80m), Block(80m, 100m)]
+            [Block(exerciseId, null, 80m, 80m)],
+            [Block(exerciseId, null, 80m, 80m), Block(exerciseId, null, 80m)],
+            [Block(exerciseId, null, 80m, 80m), Block(exerciseId, null, 80m, 100m)]
         ];
 
+        await SaveEachAsync(http, logId, saves);
+
+        using var scope = factory.Services.CreateScope();
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+        var records = await GetPrRecordsAsync(mongo, clientId, exerciseId, TestContext.Current.CancellationToken);
+
+        records.Select(r => (r.SetNumber, r.WeightKg)).Should().BeEquivalentTo([(1, 80m), (2, 100m)]);
+    }
+
+    /// <summary>
+    /// Set 1 of the first block and set 1 of a later block are both records, so both are stored, and saving
+    /// the same state again adds nothing.
+    /// </summary>
+    [Theory]
+    [InlineData("no workout ids")]
+    [InlineData("one workout")]
+    [InlineData("two workouts")]
+    public async Task RepeatedExercise_SameSetNumberBeatsBestInBothBlocks_CreatesPrPerBlock(string layout)
+    {
+        var (http, clientId, logId) = await SetupClientWithLogAsync();
+        var exerciseId = Guid.NewGuid();
+        Guid? firstWorkoutId = layout == "no workout ids" ? null : Guid.NewGuid();
+        var secondWorkoutId = layout == "two workouts" ? Guid.NewGuid() : firstWorkoutId;
+
+        object[] bothBlocks = [Block(exerciseId, firstWorkoutId, 80m), Block(exerciseId, secondWorkoutId, 100m)];
+
+        await SaveEachAsync(http, logId, [[Block(exerciseId, firstWorkoutId, 80m)], bothBlocks, bothBlocks]);
+
+        using var scope = factory.Services.CreateScope();
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+        var records = await GetPrRecordsAsync(mongo, clientId, exerciseId, TestContext.Current.CancellationToken);
+
+        records.Select(r => (r.SetNumber, r.WeightKg)).Should().BeEquivalentTo([(1, 80m), (1, 100m)]);
+    }
+
+    /// <summary>
+    /// The best so far counts every block of an earlier session, not only the first one.
+    /// </summary>
+    [Fact]
+    public async Task RepeatedExerciseInEarlierSession_LaterBlockWasHeavier_NoPrCreated()
+    {
+        var (http, clientId, logId) = await SetupClientWithLogAsync();
+        var exerciseId = Guid.NewGuid();
+        var yesterday = DateTime.UtcNow.AddDays(-1);
+        var earlierSession = WorkoutLogTestHelpers.CreateLog(clientId: clientId, isCompleted: true, startedAt: yesterday);
+        earlierSession.Performance!.Workouts =
+        [
+            new LoggedWorkout
+            {
+                WorkoutId = Guid.NewGuid(),
+                Exercises = new[] { 60m, 100m }.Select(weight => new WorkoutExercise
+                {
+                    ExerciseExternalId = exerciseId,
+                    ExerciseName = "Squat",
+                    Sets = [new WorkoutSet { SetNumber = 1, Reps = 5, WeightKg = weight, CompletedAt = yesterday }]
+                }).ToList()
+            }
+        ];
+
+        using var scope = factory.Services.CreateScope();
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+        await mongo.SessionExecutions.InsertOneAsync(
+            earlierSession, cancellationToken: TestContext.Current.CancellationToken);
+
+        await SaveEachAsync(http, logId, [[Block(exerciseId, null, 80m)]]);
+
+        var records = await GetPrRecordsAsync(mongo, clientId, exerciseId, TestContext.Current.CancellationToken);
+        records.Should().BeEmpty("80 kg is below the 100 kg lifted in the second block of the earlier session");
+    }
+
+    private static object Block(Guid exerciseId, Guid? workoutId, params decimal[] weights) => new
+    {
+        WorkoutId = workoutId,
+        ExerciseExternalId = exerciseId,
+        ExerciseName = "Squat",
+        Sets = weights.Select((weight, index) => new
+        {
+            SetNumber = index + 1,
+            Reps = 5,
+            WeightKg = weight,
+            CompletedAt = DateTime.UtcNow
+        }).ToArray()
+    };
+
+    private static async Task SaveEachAsync(HttpClient http, Guid logId, object[][] saves)
+    {
         foreach (var exercises in saves)
         {
             var response = await http.PutAsJsonAsync(
@@ -484,12 +557,6 @@ public class PersonalRecordDetectionTests(FitnessApiFactory factory)
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
         }
-
-        using var scope = factory.Services.CreateScope();
-        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
-        var records = await GetPrRecordsAsync(mongo, clientId, exerciseId, TestContext.Current.CancellationToken);
-
-        records.Select(r => (r.SetNumber, r.WeightKg)).Should().BeEquivalentTo([(1, 80m), (2, 100m)]);
     }
 
     // ── Local response DTOs (per slice rules — never imported across features) ────

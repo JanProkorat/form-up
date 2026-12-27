@@ -29,29 +29,17 @@ public class PrDetectionService(IMongoContext mongo) : IPrDetectionService
             var cursor = await mongo.SessionExecutions.FindAsync(filter, cancellationToken: ct);
             var previousExecutions = await cursor.ToListAsync(ct);
 
-            // Find previous best weight and reps for this exercise
-            decimal? bestWeight = null;
-            int? bestReps = null;
-
-            foreach (var prev in previousExecutions)
-            {
-                var prevExercise = prev.Exercises
-                    .FirstOrDefault(e => e.ExerciseExternalId == exercise.ExerciseExternalId);
-
-                if (prevExercise is null) continue;
-
-                foreach (var set in prevExercise.Sets.Where(s => s.CompletedAt.HasValue))
-                {
-                    if (set.WeightKg.HasValue && (bestWeight is null || set.WeightKg.Value > bestWeight.Value))
-                        bestWeight = set.WeightKg.Value;
-
-                    if (set.Reps.HasValue && set.WeightKg.HasValue && set.WeightKg.Value == bestWeight)
-                    {
-                        if (bestReps is null || set.Reps.Value > bestReps.Value)
-                            bestReps = set.Reps.Value;
-                    }
-                }
-            }
+            // Previous best: the heaviest set over every block of this exercise, then the most reps at that weight.
+            var bestSet = previousExecutions
+                .SelectMany(prev => prev.Exercises)
+                .Where(e => e.ExerciseExternalId == exercise.ExerciseExternalId)
+                .SelectMany(e => e.Sets)
+                .Where(s => s.CompletedAt.HasValue && s.WeightKg.HasValue)
+                .OrderByDescending(s => s.WeightKg)
+                .ThenByDescending(s => s.Reps)
+                .FirstOrDefault();
+            var bestWeight = bestSet?.WeightKg;
+            var bestReps = bestSet?.Reps;
 
             // Check current sets for PRs — a set the client never completed cannot be a record.
             foreach (var set in exercise.Sets.Where(s => s.CompletedAt.HasValue))

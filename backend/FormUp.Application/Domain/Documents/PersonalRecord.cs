@@ -63,14 +63,26 @@ public class PersonalRecord
 
     /// <summary>
     /// ExternalId of the WorkoutLog that contains this PR set.
-    /// Used for the idempotency guard on (WorkoutLogId, ExerciseExternalId, SetNumber).
+    /// Used for the idempotency guard on (WorkoutLogId, WorkoutId, ExerciseExternalId, Occurrence, SetNumber).
     /// </summary>
     [BsonElement("workoutLogId")]
     public Guid WorkoutLogId { get; set; }
 
     /// <summary>
+    /// The workout inside the log that holds the set. Null when the app saved the log without workout ids.
+    /// </summary>
+    [BsonElement("workoutId")]
+    public Guid? WorkoutId { get; set; }
+
+    /// <summary>
+    /// 0-based position among repeated blocks of the same exercise in that workout.
+    /// </summary>
+    [BsonElement("occurrence")]
+    public int Occurrence { get; set; }
+
+    /// <summary>
     /// 1-based set number within the exercise that achieved the PR.
-    /// Part of the idempotency guard triple.
+    /// Part of the idempotency guard.
     /// </summary>
     [BsonElement("setNumber")]
     public int SetNumber { get; set; }

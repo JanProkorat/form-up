@@ -331,12 +331,12 @@ public class UpdateWorkoutEndpoint(
 
             foreach (var priorLog in priorLogs)
             {
-                var priorEx = priorLog.Exercises
-                    .FirstOrDefault(e => e.ExerciseExternalId == exerciseExternalId);
+                // One session can hold several blocks of the exercise.
+                var priorSets = priorLog.Exercises
+                    .Where(e => e.ExerciseExternalId == exerciseExternalId)
+                    .SelectMany(e => e.Sets);
 
-                if (priorEx is null) continue;
-
-                foreach (var s in priorEx.Sets.Where(
+                foreach (var s in priorSets.Where(
                     s => s.CompletedAt.HasValue && s.WeightKg.HasValue && s.Reps.HasValue))
                 {
                     if (s.WeightKg!.Value > runningBestWeight ||
@@ -390,14 +390,15 @@ public class UpdateWorkoutEndpoint(
                 if (!isPR)
                     continue;
 
-                // In-app idempotency check: if a PR row already exists for this
-                // (workoutLogId, exerciseExternalId, setNumber) triple, the set was
+                // In-app idempotency check: if a PR row already exists for this set of this log, the set was
                 // already processed — skip the insert but still honour the running max.
-                // The unique Mongo index on the same triple provides the final atomicity
+                // The unique Mongo index on the same fields provides the final atomicity
                 // guarantee in case of a race between concurrent requests.
                 var idempotencyFilter = Builders<PersonalRecord>.Filter.And(
                     Builders<PersonalRecord>.Filter.Eq(r => r.WorkoutLogId, log.ExternalId),
+                    Builders<PersonalRecord>.Filter.Eq(r => r.WorkoutId, item.Key.WorkoutId),
                     Builders<PersonalRecord>.Filter.Eq(r => r.ExerciseExternalId, exerciseExternalId),
+                    Builders<PersonalRecord>.Filter.Eq(r => r.Occurrence, item.Key.Occurrence),
                     Builders<PersonalRecord>.Filter.Eq(r => r.SetNumber, newSet.SetNumber));
 
                 using var dupCursor = await mongo.PersonalRecords.FindAsync(
@@ -427,6 +428,8 @@ public class UpdateWorkoutEndpoint(
                     Reps = setReps,
                     AchievedAt = newSet.CompletedAt!.Value,
                     WorkoutLogId = log.ExternalId,
+                    WorkoutId = item.Key.WorkoutId,
+                    Occurrence = item.Key.Occurrence,
                     SetNumber = newSet.SetNumber,
                     Version = 1,
                     DateCreated = DateTime.UtcNow

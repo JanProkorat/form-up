@@ -276,16 +276,21 @@ public class MongoIndexInitializer : IHostedService
                 .Ascending(r => r.ExerciseExternalId),
             new CreateIndexOptions { Name = "idx_pr_clientId_exerciseExternalId" });
 
-        // Idempotency guard: unique compound index on (workoutLogId, exerciseExternalId, setNumber)
+        // The previous guard could not tell two blocks of one exercise apart and would still reject the second.
+        await TryDropIndexAsync(indexes, "idx_pr_workoutLogId_exerciseExternalId_setNumber", ct);
+
+        // Idempotency guard: one PR row per logged set.
         // Ensures a second call to updateWorkout with the same state cannot double-insert a PR row.
         var idempotencyIndex = new CreateIndexModel<PersonalRecord>(
             Builders<PersonalRecord>.IndexKeys
                 .Ascending(r => r.WorkoutLogId)
+                .Ascending(r => r.WorkoutId)
                 .Ascending(r => r.ExerciseExternalId)
+                .Ascending(r => r.Occurrence)
                 .Ascending(r => r.SetNumber),
             new CreateIndexOptions
             {
-                Name = "idx_pr_workoutLogId_exerciseExternalId_setNumber",
+                Name = "idx_pr_workoutLogId_workoutId_exerciseExternalId_occurrence_setNumber",
                 Unique = true
             });
 
