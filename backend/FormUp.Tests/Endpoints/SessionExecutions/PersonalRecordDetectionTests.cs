@@ -445,6 +445,53 @@ public class PersonalRecordDetectionTests(FitnessApiFactory factory)
         recordsB[0].ExerciseExternalId.Should().Be(exerciseBId);
     }
 
+    /// <summary>
+    /// Two blocks of one exercise share exercise id and set numbers. Every save must succeed, and a
+    /// second-block set must count as newly completed although the first block already has that number.
+    /// </summary>
+    [Fact]
+    public async Task RepeatedExercise_SecondBlockSetBeatsBest_SavesAndCreatesPr()
+    {
+        var (http, clientId, logId) = await SetupClientWithLogAsync();
+        var exerciseId = Guid.NewGuid();
+
+        object Block(params decimal[] weights) => new
+        {
+            ExerciseExternalId = exerciseId,
+            ExerciseName = "Squat",
+            Sets = weights.Select((weight, index) => new
+            {
+                SetNumber = index + 1,
+                Reps = 5,
+                WeightKg = weight,
+                CompletedAt = DateTime.UtcNow
+            }).ToArray()
+        };
+
+        object[][] saves =
+        [
+            [Block(80m, 80m)],
+            [Block(80m, 80m), Block(80m)],
+            [Block(80m, 80m), Block(80m, 100m)]
+        ];
+
+        foreach (var exercises in saves)
+        {
+            var response = await http.PutAsJsonAsync(
+                $"/client/training/logs/{logId}",
+                new { Exercises = exercises },
+                TestContext.Current.CancellationToken);
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        using var scope = factory.Services.CreateScope();
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+        var records = await GetPrRecordsAsync(mongo, clientId, exerciseId, TestContext.Current.CancellationToken);
+
+        records.Select(r => (r.SetNumber, r.WeightKg)).Should().BeEquivalentTo([(1, 80m), (2, 100m)]);
+    }
+
     // ── Local response DTOs (per slice rules — never imported across features) ────
 
     private record LogResponse(

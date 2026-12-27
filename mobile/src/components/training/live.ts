@@ -242,7 +242,7 @@ export function restoreLog(steps: LiveStep[], stored: WorkoutLogDetail | undefin
     } else {
       const first = step.workout.exercises[0];
       if (first) {
-        const found = take((e) => e.exerciseExternalId === first.externalId && e.wodResult !== undefined);
+        const found = take((e) => e.exerciseExternalId === first.externalId && !!e.wodResult);
         if (found?.wodResult) log.wod[step.key] = found.wodResult;
       } else if (sessionResult) {
         log.wod[step.key] = sessionResult;
