@@ -303,7 +303,7 @@ export function weekSessions(week: WeekDto | undefined): SessionDto[] {
   );
 }
 
-/** The server's flag: true once finished, also with exercises skipped; never while the workout is unfinished. */
+/** The server's flag: finished, or every exercise ticked off; logged sets alone never count. */
 export const isSessionDone = (session: SessionDto): boolean => session.isCompleted === true;
 
 /** The week the plan is in now. */

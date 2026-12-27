@@ -101,6 +101,11 @@ function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
     // A restored draft is what the summary adds its note to, as after a normal save.
     if (hasLogged(seed.log)) rememberDraft(logId, buildRequest(steps, seed.log));
   }, [logId, seed, steps]);
+  const sessionId = session.id;
+  useEffect(() => {
+    // Nothing left to log: only the summary was still open. Runs after the draft above is remembered.
+    if (seed.allLogged) router.replace({ pathname: '/training/summary/[logId]', params: { logId, planId, sessionId } });
+  }, [logId, planId, router, seed, sessionId]);
   const saving = actions.save.isPending;
 
   const toSummary = () => router.replace({ pathname: '/training/summary/[logId]', params: { logId, planId, sessionId: session.id } });
@@ -183,6 +188,7 @@ function LiveWorkoutBody({ session, planId, logId, seed }: BodyProps) {
   if (!step) {
     return null;
   }
+  if (seed.allLogged) return <TrainingState kind="pending" />;
   const next = steps[stepIndex + 1];
   const nextName = next ? (next.kind === 'strength' ? next.exercise.name : next.workout.name) : undefined;
 

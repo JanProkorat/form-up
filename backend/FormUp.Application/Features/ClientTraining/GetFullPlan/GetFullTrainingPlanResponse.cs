@@ -104,7 +104,7 @@ public class SessionDto
     /// <summary>Total number of exercises in this session.</summary>
     public int TotalExerciseCount { get; set; }
 
-    /// <summary>Finished as a whole, also when exercises were skipped; false while a workout is unfinished.</summary>
+    /// <summary>Finished as a whole, also when exercises were skipped.</summary>
     public bool IsCompleted { get; set; }
 
     /// <summary>

@@ -59,7 +59,7 @@ export default function SessionDetailScreen() {
       router.push({ pathname: '/training/workout/[sessionId]', params: { sessionId, planId, logId } });
     } catch (error) {
       if (emptyLogId) {
-        // Going live can fail after the server took the lock: release it, but never for a resumed workout.
+        // Going live can fail after the server took the lock: release it, unless exercises are already logged.
         await actions.abandon.mutateAsync(emptyLogId).catch(() => undefined);
       }
       Alert.alert(t('training.errors.title'), t(`training.errors.${trainingFailure(error)}`));
