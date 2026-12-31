@@ -188,7 +188,7 @@ export function buildTimelineBars(
     const base = { planId: plan.planId, name: plan.name ?? '', status, start };
     if (status === 'Completed' || status === 'Archived') {
       const end = parseCalendarDate(plan.periodEnd);
-      if (end && end.getTime() > start.getTime()) {
+      if (end && end.getTime() >= start.getTime()) {
         const adjusted = addDays(end, 1);
         bars.push({
           ...base,

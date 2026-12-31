@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ClientPlanItem } from '@/api/generated';
 import { planLastPlanWalk, resolveLastPlan, type LastPlanCandidate } from '@/components/client-detail/plan-tab/lastPlan';
 import {
+  buildTimelineBars,
   buildTimelineModel,
   formatDayMonth,
   formatDayRange,
@@ -94,6 +95,22 @@ describe('resolveLastPlan', () => {
 
   it('falls back with the known end even when it precedes the start', () => {
     expect(resolve([candidate('a', '2026-10-19', '2026-10-12')])).toEqual(['ready', 'a', '2026-10-12']);
+  });
+});
+
+describe('buildTimelineBars', () => {
+  it('gives a plan completed on its first day a one-day bar, with the open gap from the next day', () => {
+    const bars = buildTimelineBars([item('one-day', 'Completed', '2026-11-02', '2026-11-02')], {}, TODAY);
+
+    expect(bars.map((b) => [b.planId, iso(b.start), iso(b.end), b.weeks])).toEqual([
+      ['one-day', '2026-11-02', '2026-11-03', 1],
+    ]);
+    const gap = buildTimelineModel(bars, TODAY, 0, day('2026-11-02'))?.items.find((i) => i.kind === 'gap' && i.open);
+    expect([iso(gap?.start), iso(gap?.end)]).toEqual(['2026-11-03', '2026-11-19']);
+  });
+
+  it('gives no bar to a plan that ended before its start', () => {
+    expect(buildTimelineBars([item('never-ran', 'Completed', '2026-11-02', '2026-11-01')], {}, TODAY)).toEqual([]);
   });
 });
 
