@@ -123,6 +123,42 @@ public class ComplianceService : IComplianceService
     }
 
     /// <inheritdoc />
+    public async Task<PlanMealCompliance> CalculatePlanMealComplianceAsync(
+        NutritionPlan plan, DateTime lastDay, CancellationToken ct)
+    {
+        if (plan.StartDate is not { } startDate)
+        {
+            return new PlanMealCompliance(0, 0m);
+        }
+
+        var firstDayUtc = DateTime.SpecifyKind(startDate.Date, DateTimeKind.Utc);
+        var lastDayUtc = DateTime.SpecifyKind(lastDay.Date, DateTimeKind.Utc);
+        var filter = MealLogDayFilter.BuildRange(
+            plan.ClientId, plan.ExternalId, firstDayUtc, lastDayUtc, firstDayUtc, lastDayUtc.AddDays(1));
+
+        using var cursor = await _mongo.MealLogs.FindAsync(filter, cancellationToken: ct);
+        var rows = await cursor.ToListAsync(ct);
+
+        var shares = MealLogMerger.MergeForPlan(rows, plan)
+            .ToDictionary(meal => (meal.DayUtc, meal.MealId), meal => meal.Share);
+
+        var plannedMeals = 0;
+        var eatenShare = 0m;
+
+        // Only planned slots count, so a log of a removed meal or an unpublished week is left out.
+        for (var day = firstDayUtc; day <= lastDayUtc; day = day.AddDays(1))
+        {
+            foreach (var meal in PlannedMealCounter.GetPlannedMealsForDate(plan, day))
+            {
+                plannedMeals++;
+                eatenShare += shares.GetValueOrDefault((day, meal.MealId));
+            }
+        }
+
+        return new PlanMealCompliance(plannedMeals, eatenShare);
+    }
+
+    /// <inheritdoc />
     public Task<int> CalculateStreakAsync(Guid clientId, CancellationToken ct)
         => CalculateStreakInternalAsync(clientId, ComplianceDiscipline.Both, DateOnly.FromDateTime(DateTime.UtcNow), null, ct);
 

@@ -226,20 +226,9 @@ public class ListClientPlansTests
             .With(measurementEnd)
             .Build();
 
-        // Regression guard for #840 (supersedes #650): ListClientPlansEndpoint must call
-        // CalculateComplianceAsync with clientProfile.UserId, not clientProfile.PublicId.
-        // NutritionPlan/MealLog/TrainingCompletion collections all key ClientId on UserId now.
-        // This substitute is configured ONLY for UserId — a call made with PublicId (the
-        // now-stale identifier) would hit no matching setup and return
-        // default(ComplianceResult) == null, causing a NullReferenceException.
         _complianceService
-            .CalculateComplianceAsync(clientProfile.UserId, planStart, planEnd, Arg.Any<CancellationToken>(), Arg.Any<Guid?>())
-            .Returns(new ComplianceResult
-            {
-                NutritionCompliancePercent = 87.5m,
-                TrainingCompliancePercent = 60m,
-                CompliancePercent = 87.5m
-            });
+            .CalculatePlanMealComplianceAsync(nutritionPlan, planEnd, Arg.Any<CancellationToken>())
+            .Returns(new PlanMealCompliance(8, 7m));
 
         var mongo = BuildMongo(
             nutritionPlans: [nutritionPlan],
@@ -257,53 +246,6 @@ public class ListClientPlansTests
         planItem.ResultSummary.WeightDeltaKg.Should().BeApproximately(-4.5m, 0.01m);
         planItem.ResultSummary.TotalTrainings.Should().BeNull();
         planItem.ResultSummary.PrCount.Should().BeNull();
-    }
-
-    /// <summary>
-    /// Regression guard for #840 (supersedes #650): asserts the exact argument passed to
-    /// <see cref="IComplianceService.CalculateComplianceAsync"/> is
-    /// <c>ApplicationUser.Id</c>, not <c>ClientProfile.PublicId</c>. Prior to #840,
-    /// ListClientPlansEndpoint called with <c>clientPublicId</c> — this test's
-    /// <c>Received()</c> assertion on <c>UserId</c> fails against that old code, and its
-    /// <c>DidNotReceive()</c> assertion on <c>PublicId</c> fails too (the old code called
-    /// with PublicId). Both assertions pass only once the argument is UserId.
-    /// </summary>
-    [Fact]
-    public async Task List_NutritionPlan_CallsComplianceServiceWithUserId_NotPublicId()
-    {
-        var (db, clientProfile) = BuildLinkedClientSetup();
-        var clientPublicId = clientProfile.PublicId;
-        var clientUserId = clientProfile.UserId;
-
-        var planStart = new DateTime(2025, 1, 6, 0, 0, 0, DateTimeKind.Utc);
-        var planEnd = new DateTime(2025, 3, 31, 0, 0, 0, DateTimeKind.Utc);
-
-        var nutritionPlan = CreateNutritionPlan(clientUserId, startDate: planStart, dateCompleted: planEnd, name: "Adhered Plan");
-        var mongo = BuildMongo(nutritionPlans: [nutritionPlan], executions: [], personalRecords: []);
-
-        _complianceService
-            .CalculateComplianceAsync(clientUserId, planStart, planEnd, Arg.Any<CancellationToken>(), Arg.Any<Guid?>())
-            .Returns(new ComplianceResult
-            {
-                NutritionCompliancePercent = 92.0m,
-                TrainingCompliancePercent = 80.0m,
-                CompliancePercent = 85.0m
-            });
-
-        var ep = CreateEndpoint(db, mongo, _trainerId, setupDefaultCompliance: false);
-
-        await ep.HandleAsync(new ListClientPlansRequest { ClientId = clientProfile.PublicId },
-            TestContext.Current.CancellationToken);
-
-        ep.HttpContext.Response.StatusCode.Should().Be(200);
-        var planItem = ep.Response.Plans.Single();
-        planItem.ResultSummary.CompliancePercent.Should().Be(92.0m,
-            "nutrition compliance must be non-zero when the client adheres to the plan");
-
-        await _complianceService.Received(1).CalculateComplianceAsync(
-            clientUserId, planStart, planEnd, Arg.Any<CancellationToken>(), Arg.Any<Guid?>());
-        await _complianceService.DidNotReceive().CalculateComplianceAsync(
-            clientPublicId, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(), Arg.Any<Guid?>());
     }
 
     [Fact]
@@ -427,11 +369,11 @@ public class ListClientPlansTests
         var nutritionPlan = CreateNutritionPlan(clientPublicId, startDate: planStart, name: "Faulting Plan");
         var mongo = BuildMongo(nutritionPlans: [nutritionPlan], executions: [], personalRecords: []);
 
-        // Force CalculateComplianceAsync to throw a domain-specific exception
+        // Force CalculatePlanMealComplianceAsync to throw a domain-specific exception
         var expected = new InvalidOperationException("compliance-db-error");
         _complianceService
-            .CalculateComplianceAsync(Arg.Any<Guid>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(), Arg.Any<Guid?>())
-            .Returns<ComplianceResult>(_ => throw expected);
+            .CalculatePlanMealComplianceAsync(Arg.Any<NutritionPlan>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns<PlanMealCompliance>(_ => throw expected);
 
         var ep = CreateEndpoint(db, mongo, _trainerId, setupDefaultCompliance: false);
 
@@ -635,12 +577,8 @@ public class ListClientPlansTests
         if (setupDefaultCompliance)
         {
             _complianceService
-                .CalculateComplianceAsync(Arg.Any<Guid>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(), Arg.Any<Guid?>())
-                .Returns(new ComplianceResult
-                {
-                    NutritionCompliancePercent = 0m,
-                    CompliancePercent = 0m
-                });
+                .CalculatePlanMealComplianceAsync(Arg.Any<NutritionPlan>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+                .Returns(new PlanMealCompliance(0, 0m));
         }
 
         return Factory.Create<ListClientPlansEndpoint>(

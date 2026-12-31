@@ -14,16 +14,23 @@ public static class PlannedMealCounter
     /// A date that falls in a non-published week (or before the plan started) counts
     /// as zero planned meals.
     /// </summary>
-    public static int GetPlannedMealCountForDate(NutritionPlan plan, DateTime date)
+    public static int GetPlannedMealCountForDate(NutritionPlan plan, DateTime date) =>
+        GetPlannedMealsForDate(plan, date).Count;
+
+    /// <summary>
+    /// Gets the meals planned for a specific date, by the same rule as
+    /// <see cref="GetPlannedMealCountForDate"/>.
+    /// </summary>
+    public static IReadOnlyList<PlanMeal> GetPlannedMealsForDate(NutritionPlan plan, DateTime date)
     {
         if (!plan.StartDate.HasValue)
-            return 0;
+            return [];
 
         var startDate = plan.StartDate.Value.Date;
         var target = date.Date;
 
         if (target < startDate)
-            return 0;
+            return [];
 
         var daysSinceStart = (int)(target - startDate).TotalDays;
         var weekNumber = daysSinceStart / 7 + 1;
@@ -32,9 +39,9 @@ public static class PlannedMealCounter
 
         var week = plan.Weeks.FirstOrDefault(w => w.WeekNumber == weekNumber);
         if (week is null || week.Status != WeekStatus.Published)
-            return 0;
+            return [];
 
         var day = week.Days.FirstOrDefault(d => d.DayOfWeek == dayOfWeek);
-        return day?.Meals.Count ?? 0;
+        return day?.Meals ?? [];
     }
 }

@@ -26,6 +26,16 @@ public interface IComplianceService
         Guid clientId, DateTime from, DateTime to, CancellationToken ct, Guid? planAuthorUserId = null);
 
     /// <summary>
+    /// Scores one nutrition plan, whatever its status, from its start date through
+    /// <paramref name="lastDay"/> using only its own meals and logs.
+    /// </summary>
+    /// <param name="plan">The plan to score.</param>
+    /// <param name="lastDay">Last day scored (inclusive).</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>Planned meal count and eaten share; both zero when the plan has no start date.</returns>
+    Task<PlanMealCompliance> CalculatePlanMealComplianceAsync(NutritionPlan plan, DateTime lastDay, CancellationToken ct);
+
+    /// <summary>
     /// Calculates the current streak of consecutive compliant days for both nutrition and training plans.
     /// Equivalent to calling <see cref="CalculateStreakAsync(Guid, ComplianceDiscipline, CancellationToken, Guid?)"/>
     /// with <see cref="ComplianceDiscipline.Both"/>.

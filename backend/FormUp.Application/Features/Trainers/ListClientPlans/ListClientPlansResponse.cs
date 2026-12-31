@@ -108,14 +108,15 @@ public class ClientPlanResultSummary
     // ── Nutrition-plan fields ─────────────────────────────────────────────
 
     /// <summary>
-    /// Nutrition compliance % (0-100) over the plan period via IComplianceService.
+    /// Eaten share of the plan's own planned meals (0-100, four decimals), from its start to the day it was
+    /// completed or archived (else today), never past its last planned day. 0 when nothing was planned.
     /// Null for training plans, or when the plan has no StartDate.
     /// </summary>
     public decimal? CompliancePercent { get; set; }
 
     /// <summary>
     /// Body weight delta (kg) from the first BodyMeasurement on/after plan start
-    /// to the last BodyMeasurement on/before plan end (DateCompleted ?? now).
+    /// to the last one on or before the last day used for <see cref="CompliancePercent"/>.
     /// Positive = weight gained; negative = weight lost.
     /// Null for training plans, or when fewer than two measurements exist in the window.
     /// </summary>
