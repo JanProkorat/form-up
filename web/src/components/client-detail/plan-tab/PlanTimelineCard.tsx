@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -85,24 +85,26 @@ function TimelineRow({
           const range = item.open
             ? t(`${copyKey}.since`, { date: formatDayMonth(item.start, locale) })
             : `${formatShortDate(item.start, locale)} – ${formatShortDate(new Date(item.end.getTime() - 1), locale)}`;
-          const text = (
+          const lines = (className: string) => (
             <>
-              <span className="truncate text-body font-semibold text-muted-foreground">{label}</span>
-              <span className="truncate text-caption text-muted-foreground">{range}</span>
+              <span className={cn('truncate text-body font-semibold text-muted-foreground', className)}>{label}</span>
+              <span className={cn('truncate text-caption text-muted-foreground', className)}>{range}</span>
             </>
           );
           // A short open gap is narrower than its label, which then stands to the right of it and the today line.
-          if (item.open && diffDays(model.rangeEnd, item.end) >= MIN_DAYS_AFTER_FOR_OUTSIDE_LABEL) {
+          if (item.open && widthPct > 0 && diffDays(model.rangeEnd, item.end) >= MIN_DAYS_AFTER_FOR_OUTSIDE_LABEL) {
+            // The axis left after the gap, in % of the gap, which is what the outside label may take before wrapping.
+            const room = ((100 - leftPct - widthPct) / widthPct) * 100;
             return (
               <div
                 key={`gap-${item.start.getTime()}`}
-                style={style}
+                style={{ ...style, '--gap-room': `${room}%` } as CSSProperties}
                 title={`${label} · ${range}`}
                 className="@container absolute top-0 box-border h-full px-0.5"
               >
                 <div className="h-full rounded-lg border border-dashed border-border">
-                  <div className="flex h-full min-w-0 flex-col justify-center px-2.5 @max-[8rem]:absolute @max-[8rem]:top-0 @max-[8rem]:left-full @max-[8rem]:w-max @max-[8rem]:pr-0 @max-[8rem]:pl-2">
-                    {text}
+                  <div className="flex h-full min-w-0 flex-col justify-center px-2.5 @max-[8rem]:absolute @max-[8rem]:top-0 @max-[8rem]:left-full @max-[8rem]:w-max @max-[8rem]:max-w-(--gap-room) @max-[8rem]:pr-0 @max-[8rem]:pl-1.5">
+                    {lines('@max-[8rem]:overflow-visible @max-[8rem]:leading-[1.1] @max-[8rem]:whitespace-normal')}
                   </div>
                 </div>
               </div>
@@ -116,7 +118,7 @@ function TimelineRow({
               className="absolute top-0 box-border h-full overflow-hidden px-0.5"
             >
               <div className="flex h-full flex-col justify-center rounded-lg border border-dashed border-border px-2.5">
-                {text}
+                {lines('')}
               </div>
             </div>
           );
