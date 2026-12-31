@@ -9,7 +9,9 @@ import {
   planWeekOf,
   summarizeWeight,
 } from '@/lib/client-header-facts';
+import type { LastPlan } from '@/components/client-detail/plan-tab/lastPlan';
 import { selectPastPlansOfType } from '@/components/client-detail/plan-tab/planView';
+import { useLastNutritionPlan } from '@/components/client-detail/nutrition/useLastNutritionPlan';
 import { useLastTrainingPlan } from '@/components/client-detail/training/useLastTrainingPlan';
 import { todayCalendarDate } from '@/components/client-detail/nutrition/nutritionPlanView';
 import type { GetClientDashboardResponse, GetMeasurementsResponse, ListClientPlansResponse } from '@/api/generated';
@@ -37,6 +39,17 @@ export interface ClientHeaderFacts {
   weight: FactState<WeightFact | null>;
   mealPlan: FactState<PlanFact>;
   trainingPlan: FactState<PlanFact>;
+}
+
+/** The fact of a plan type with no open plan left. */
+function endedFact({ status, end }: LastPlan): FactState<PlanFact> {
+  if (status === 'pending') {
+    return { status: 'loading' };
+  }
+  if (status === 'error') {
+    return { status: 'error' };
+  }
+  return { status: 'ready', value: end ? { kind: 'ended', end } : { kind: 'unknown' } };
 }
 
 /**
@@ -77,6 +90,11 @@ export function useClientHeaderFacts(
     selectPastPlansOfType(plans, 'Training').length > 0 &&
     !plans?.some((p) => p.planType === 'Training' && (p.status === 'Active' || p.status === 'Draft'));
 
+  const lastNutritionPlan = useLastNutritionPlan(clientId, plans, role !== 'trainer');
+  const nutritionEnded =
+    selectPastPlansOfType(plans, 'Nutrition').length > 0 &&
+    !plans?.some((p) => p.planType === 'Nutrition' && (p.status === 'Active' || p.status === 'Draft'));
+
   let weight: ClientHeaderFacts['weight'];
   if (measurementsQuery.isPending || (oldestPage != null && oldestQuery.isPending)) {
     weight = { status: 'loading' };
@@ -109,7 +127,9 @@ export function useClientHeaderFacts(
     mealPlan = { status: 'error' };
     trainingPlan = { status: 'error' };
   } else {
-    if (!activeNutrition) {
+    if (nutritionEnded) {
+      mealPlan = endedFact(lastNutritionPlan);
+    } else if (!activeNutrition) {
       mealPlan = { status: 'ready', value: { kind: 'none' } };
     } else {
       const week = planWeekOf(activeNutrition.periodStart, activeNutrition.weekCount, today);
@@ -118,13 +138,7 @@ export function useClientHeaderFacts(
     }
 
     if (trainingEnded) {
-      const { status, end } = lastTrainingPlan;
-      trainingPlan =
-        status === 'pending'
-          ? { status: 'loading' }
-          : status === 'error'
-            ? { status: 'error' }
-            : { status: 'ready', value: end ? { kind: 'ended', end } : { kind: 'unknown' } };
+      trainingPlan = endedFact(lastTrainingPlan);
     } else if (!activeTraining) {
       trainingPlan = { status: 'ready', value: { kind: 'none' } };
     } else if (trainingDetailQuery.isPending) {

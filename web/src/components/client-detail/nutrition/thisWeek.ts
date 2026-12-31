@@ -5,6 +5,7 @@ import {
   currentWeekNumber,
   parseCalendarDate,
 } from '@/components/client-detail/nutrition/nutritionPlanView';
+import { countDayMeals, mealLogStates } from '@/components/client-detail/nutrition/mealLogState';
 
 const DAYS_PER_WEEK = 7;
 /** A finished day whose eaten share is below this is flagged as a low day. */
@@ -115,22 +116,6 @@ export function mealMacros(meal: PlanMeal): Macros {
   return sumMacros([...fromFoods, ...fromRecipes]);
 }
 
-function mealItemCount(meal: PlanMeal): number {
-  return meal.foods.length + (meal.recipes ?? []).length;
-}
-
-/** Share of a meal's items in `eatenIds`; mirrors the backend's MealItemEatenState.EatenShare. */
-function eatenItemShare(meal: PlanMeal, eatenIds: ReadonlySet<string>): number {
-  const total = mealItemCount(meal);
-  if (total === 0) {
-    return 0;
-  }
-  const eaten =
-    meal.foods.filter((food) => food.itemId && eatenIds.has(food.itemId)).length +
-    (meal.recipes ?? []).filter((recipe) => recipe.itemId && eatenIds.has(recipe.itemId)).length;
-  return eaten / total;
-}
-
 /** Macros of just the items in `eatenIds`; mirrors the backend's MealItemEatenState.EatenTotals. */
 function eatenItemMacros(meal: PlanMeal, eatenIds: ReadonlySet<string>): Macros {
   const foods = meal.foods
@@ -148,11 +133,6 @@ function eatenItemMacros(meal: PlanMeal, eatenIds: ReadonlySet<string>): Macros 
       fat: recipe.nutrientValuePerServing.fat * recipe.servings,
     }));
   return sumMacros([...foods, ...recipes]);
-}
-
-interface MealLogState {
-  state: 'NotEaten' | 'PartlyEaten' | 'Eaten';
-  eatenIds: ReadonlySet<string>;
 }
 
 function positive(value: number | null | undefined): number | undefined {
@@ -204,18 +184,7 @@ export function buildThisWeek(plan: NutritionPlanDetail, today: Date): ThisWeekM
   }
 
   const weekStart = addDays(planStart, (weekNumber - 1) * DAYS_PER_WEEK);
-  const logStates = new Map<string, MealLogState>();
-  for (const log of plan.mealLogs ?? []) {
-    const state = log.eatenState ?? (log.isEaten ? 'Eaten' : 'NotEaten');
-    logStates.set(`${log.mealId}|${log.logDate.slice(0, 10)}`, { state, eatenIds: new Set(log.eatenItemIds ?? []) });
-  }
-  /** Eaten share of one meal by item; a fully eaten meal counts 1, a meal without items only when ticked. */
-  const shareOf = (meal: PlanMeal, log: MealLogState | undefined): number => {
-    if (!log || log.state === 'NotEaten') {
-      return 0;
-    }
-    return log.state === 'Eaten' ? 1 : eatenItemShare(meal, log.eatenIds);
-  };
+  const logStates = mealLogStates(plan);
 
   const tiles: DayTile[] = [];
   const groupTotals: Record<MealGroup, { planned: number; eaten: number; partly: number }> = {
@@ -238,11 +207,7 @@ export function buildThisWeek(plan: NutritionPlanDetail, today: Date): ThisWeekM
     const meals = week.days.find((d) => d.dayOfWeek === dayOfWeek)?.meals ?? [];
     const state: DayTileState =
       date.getTime() < today.getTime() ? 'past' : date.getTime() === today.getTime() ? 'today' : 'future';
-    const iso = isoDate(date);
-    const logged = meals.map((meal) => ({ meal, log: logStates.get(`${meal.mealId}|${iso}`) }));
-    const eatenMeals = logged.filter(({ log }) => log?.state === 'Eaten');
-    const partlyMeals = logged.filter(({ log }) => log?.state === 'PartlyEaten');
-    const dayShare = logged.reduce((sum, { meal, log }) => sum + shareOf(meal, log), 0);
+    const { eaten: eatenMeals, partly: partlyMeals, share: dayShare } = countDayMeals(meals, isoDate(date), logStates);
     const low = state === 'past' && meals.length > 0 && dayShare / meals.length < LOW_DAY_RATIO;
     tiles.push({
       date,

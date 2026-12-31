@@ -80,10 +80,20 @@ export default function ClientHeaderFacts({ clientId, dashboard, role, facts }: 
       );
     }
     if (value.kind === 'ended') {
-      return (
-        <span className="text-muted-foreground">
-          {t('clientDetail.overview.header.facts.ended', { date: formatDayMonth(value.end, i18n.language) })}
-        </span>
+      const date = formatDayMonth(value.end, i18n.language);
+      const text = (
+        <span className="text-muted-foreground">{t('clientDetail.overview.header.facts.ended', { date })}</span>
+      );
+      return linkTo ? (
+        <Link
+          to={`/clients/${linkTo.clientId}/nutrition`}
+          aria-label={t('clientDetail.overview.header.facts.mealPlanEnded', { date })}
+          className={FACT_LINK_CLASS}
+        >
+          {text}
+        </Link>
+      ) : (
+        text
       );
     }
     const label = t('clientDetail.overview.header.facts.weekOf', { week: value.week, total: value.total });

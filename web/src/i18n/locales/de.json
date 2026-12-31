@@ -6731,7 +6731,8 @@
         "starts": "beginnt am {{date}}",
         "range_one": "{{range}} · {{count}} Wo.",
         "range_other": "{{range}} · {{count}} Wo.",
-        "activeRange": "{{range}} · Woche {{week}} von {{total}}"
+        "activeRange": "{{range}} · Woche {{week}} von {{total}}",
+        "since": "seit {{date}}"
       },
       "thisWeek": {
         "heading": "Diese Woche",
@@ -6835,7 +6836,13 @@
         "legendWeight": "Gewicht (Check-ins)",
         "legendKcal": "Geplante kcal pro Tag",
         "chartLabel": "Gewichts-Check-ins und geplante kcal pro Tag der letzten 8 Wochen, {{changes}} Planwechsel.",
-        "chartLabelDelta": "Gewichtsänderung {{delta}} kg in den letzten 8 Wochen, mit geplanten kcal pro Tag, {{changes}} Planwechsel."
+        "chartLabelDelta": "Gewichtsänderung {{delta}} kg in den letzten 8 Wochen, mit geplanten kcal pro Tag, {{changes}} Planwechsel.",
+        "lastPlan": {
+          "range": "Letzter Plan",
+          "during": "während des letzten Plans",
+          "chartLabel": "Gewichts-Check-ins und geplante kcal pro Tag während des letzten Plans.",
+          "chartLabelDelta": "Gewichtsänderung {{delta}} kg während des letzten Plans, mit geplanten kcal pro Tag."
+        }
       },
       "profile": {
         "heading": "Ernährungsprofil von {{name}}",
@@ -6919,6 +6926,42 @@
         "Vegetarian": "Vegetarisch",
         "Vegan": "Vegan",
         "GlutenFree": "Glutenfrei"
+      },
+      "next": {
+        "heading": "Zeit für den nächsten Plan",
+        "body": "„{{plan}}“ endete am {{date}} – {{name}} sieht jetzt keine Mahlzeiten in der App.",
+        "bodyUndated": "„{{plan}}“ ist beendet – {{name}} sieht jetzt keine Mahlzeiten in der App.",
+        "continue": {
+          "title": "An den letzten Plan anknüpfen",
+          "body": "Eine Kopie als Entwurf zum Anpassen"
+        },
+        "template": {
+          "title": "Aus einer Vorlage",
+          "body": "Ausgewählt nach Ziel, Kalorien und Ernährungsweise",
+          "dialogTitle": "Mit einer Vorlage starten"
+        },
+        "client": {
+          "title": "Von anderem Klienten",
+          "body": "Kopieren Sie einen vorhandenen Plan"
+        },
+        "scratch": {
+          "title": "Von Grund auf",
+          "body": "Ein leerer Plan"
+        }
+      },
+      "results": {
+        "heading": "So lief der letzte Plan",
+        "open": "Plan öffnen",
+        "ofPlanned_one": "von {{count}} Mahlzeit abgehakt",
+        "ofPlanned_other": "von {{count}} Mahlzeiten abgehakt",
+        "percent": "{{value}} %",
+        "partlyHeader_one": "{{count}} Mahlzeit teilweise gegessen",
+        "partlyHeader_other": "{{count}} Mahlzeiten teilweise gegessen",
+        "week": "Woche {{week}}",
+        "weekValues": "Woche {{week}}: {{done}} von {{planned}} Mahlzeiten abgehakt",
+        "weekValuesPartly": "Woche {{week}}: {{done}} von {{planned}} Mahlzeiten abgehakt, {{partly}} teilweise gegessen",
+        "weekEmpty": "Woche {{week}}: nichts geplant",
+        "empty": "In diesem Plan gibt es keine Mahlzeiten zu zählen."
       }
     },
     "writeMessage": "Schreiben",
@@ -7168,7 +7211,8 @@
           "startMealPlan": "Ernährungsplan beginnen",
           "kg": "{{value}} kg",
           "weightDown": "Gewicht seit der ersten Messung gesunken",
-          "weightUp": "Gewicht seit der ersten Messung gestiegen"
+          "weightUp": "Gewicht seit der ersten Messung gestiegen",
+          "mealPlanEnded": "Ernährungsplan beendet am {{date}}, Ernährung öffnen"
         }
       },
       "actions": {

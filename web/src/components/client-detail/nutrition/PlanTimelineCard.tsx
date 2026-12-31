@@ -7,6 +7,8 @@ interface Props {
   clientId: string;
   plans: ClientPlanItem[];
   details: Record<string, PlanDetailState>;
+  /** The last plan's last day, set once every plan has ended: adds the open gap up to today. */
+  openGapAfter?: Date;
 }
 
 const BAR_TONE: TimelineBarTone = {
@@ -17,7 +19,7 @@ const BAR_TONE: TimelineBarTone = {
 };
 
 /** The client's nutrition plans on a month axis; a bar links to the client plan editor. */
-export default function PlanTimelineCard({ clientId, plans, details }: Props) {
+export default function PlanTimelineCard({ clientId, plans, details, openGapAfter }: Props) {
   const own = useMemo(() => nutritionPlans(plans), [plans]);
   return (
     <SharedPlanTimelineCard
@@ -26,6 +28,7 @@ export default function PlanTimelineCard({ clientId, plans, details }: Props) {
       barTone={BAR_TONE}
       editorHref={(planId) => `/clients/${clientId}/nutrition/plans/${planId}`}
       copyKey="clientDetail.nutrition.timeline"
+      openGapAfter={openGapAfter}
     />
   );
 }

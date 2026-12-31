@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { PROGRESS_WEEK_COUNT, type ProgressModel } from '@/components/client-detail/nutrition/nutritionProgress';
+import type { ProgressModel } from '@/components/client-detail/nutrition/nutritionProgress';
 
 const CHART_WIDTH = 400;
 const CHART_HEIGHT = 176;
@@ -14,16 +14,13 @@ const BAR_FLOOR_RATIO = 0.75;
 const WEIGHT_PADDING_KG = 0.5;
 const MARKER_TOP = 14;
 
-const SLOT_WIDTH = (X_MAX - X_MIN) / PROGRESS_WEEK_COUNT;
-const BAR_WIDTH = SLOT_WIDTH * 0.46;
+/** About this many week labels fit; on a longer period the others are hidden. */
+const MAX_LABELS = 8;
+const BAR_SLOT_SHARE = 0.46;
 
 interface Props {
   model: ProgressModel;
   ariaLabel: string;
-}
-
-function slotCenter(index: number): number {
-  return X_MIN + SLOT_WIDTH * (index + 0.5);
 }
 
 const xPct = (x: number) => `${(x / CHART_WIDTH) * 100}%`;
@@ -35,6 +32,11 @@ const yPct = (y: number) => `${(y / CHART_HEIGHT) * 100}%`;
  */
 export default function IsItWorkingChart({ model, ariaLabel }: Props) {
   const { t } = useTranslation();
+  const slotCount = model.weeks.length;
+  const slotWidth = (X_MAX - X_MIN) / slotCount;
+  const barWidth = slotWidth * BAR_SLOT_SHARE;
+  const slotCenter = (index: number) => X_MIN + slotWidth * (index + 0.5);
+  const labelStep = Math.ceil(slotCount / MAX_LABELS);
 
   const weightPoints = model.weeks
     .map((week, index) => ({ index, weightKg: week.weightKg }))
@@ -69,9 +71,9 @@ export default function IsItWorkingChart({ model, ariaLabel }: Props) {
             <rect
               key={`bar-${week.number}`}
               data-testid="progress-bar"
-              x={slotCenter(index) - BAR_WIDTH / 2}
+              x={slotCenter(index) - barWidth / 2}
               y={BAR_BASE - barHeight(week.plannedKcal)}
-              width={BAR_WIDTH}
+              width={barWidth}
               height={barHeight(week.plannedKcal)}
               className="fill-nutrition-soft"
             />
@@ -79,7 +81,7 @@ export default function IsItWorkingChart({ model, ariaLabel }: Props) {
         )}
 
         {model.planChanges.map((index) => {
-          const x = X_MIN + SLOT_WIDTH * index;
+          const x = X_MIN + slotWidth * index;
           return (
             <line
               key={`change-${index}`}
@@ -110,8 +112,8 @@ export default function IsItWorkingChart({ model, ariaLabel }: Props) {
       </svg>
 
       {model.planChanges.map((index) => {
-        const x = X_MIN + SLOT_WIDTH * index;
-        const anchorEnd = index >= PROGRESS_WEEK_COUNT - 2;
+        const x = X_MIN + slotWidth * index;
+        const anchorEnd = index >= slotCount - 2;
         return (
           <span
             key={`change-label-${index}`}
@@ -136,7 +138,9 @@ export default function IsItWorkingChart({ model, ariaLabel }: Props) {
       {model.weeks.map((week, index) => (
         <span
           key={`label-${week.number}`}
-          className="absolute bottom-0 -translate-x-1/2 whitespace-nowrap text-caption text-muted-foreground"
+          className={`absolute bottom-0 -translate-x-1/2 whitespace-nowrap text-caption text-muted-foreground${
+            index % labelStep === 0 ? '' : ' invisible'
+          }`}
           style={{ left: xPct(slotCenter(index)) }}
         >
           {t('clientDetail.nutrition.isItWorking.weekLabel', { n: week.number })}

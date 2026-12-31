@@ -127,6 +127,42 @@ function resolveStatus(
   return { kind: 'onTrack', eta: new Date(last.time + etaDays * MS_PER_DAY) };
 }
 
+/** Weight change between the first and last weigh-in; undefined when they are too few or too close. */
+function weightChange(weighIns: WeighIn[]): { first: WeighIn; last: WeighIn; deltaKg: number } | undefined {
+  const first = weighIns[0];
+  const last = weighIns[weighIns.length - 1];
+  if (weighIns.length < 2 || last.time - first.time < MIN_SPAN_DAYS * MS_PER_DAY) {
+    return undefined;
+  }
+  return { first, last, deltaKg: Number((last.weightKg - first.weightKg).toFixed(1)) };
+}
+
+/** The seven days from `start`, with the latest weigh-in among them. */
+function progressWeek(number: number, start: Date, weighIns: WeighIn[], plan: ClientPlanItem | undefined): ProgressWeek {
+  const weekWeighIns = weighIns.filter(
+    (entry) => entry.day.getTime() >= start.getTime() && diffDays(entry.day, start) < DAYS_PER_WEEK,
+  );
+  return {
+    number,
+    start,
+    weightKg: weekWeighIns.length > 0 ? weekWeighIns[weekWeighIns.length - 1].weightKg : undefined,
+    planId: plan?.planId,
+    plannedKcal: plan?.plannedDailyKcal ?? undefined,
+  };
+}
+
+function progressModel(
+  weeks: ProgressWeek[],
+  rest: Pick<ProgressModel, 'deltaKg' | 'status' | 'planChanges'>,
+): ProgressModel {
+  return {
+    weeks,
+    ...rest,
+    hasWeights: weeks.some((week) => week.weightKg !== undefined),
+    hasBars: weeks.some((week) => week.plannedKcal !== undefined),
+  };
+}
+
 /** Builds the eight-week "Is it working?" model from the plans list and the weigh-ins. */
 export function buildProgress(
   plans: ClientPlanItem[] | undefined,
@@ -142,17 +178,7 @@ export function buildProgress(
   const weeks: ProgressWeek[] = [];
   for (let index = 0; index < PROGRESS_WEEK_COUNT; index += 1) {
     const start = addDays(currentMonday, -(PROGRESS_WEEK_COUNT - 1 - index) * DAYS_PER_WEEK);
-    const weekWeighIns = weighIns.filter(
-      (entry) => entry.day.getTime() >= start.getTime() && diffDays(entry.day, start) < DAYS_PER_WEEK,
-    );
-    const plan = planForWeek(nutrition, start, today);
-    weeks.push({
-      number: index + 1,
-      start,
-      weightKg: weekWeighIns.length > 0 ? weekWeighIns[weekWeighIns.length - 1].weightKg : undefined,
-      planId: plan?.planId,
-      plannedKcal: plan?.plannedDailyKcal ?? undefined,
-    });
+    weeks.push(progressWeek(index + 1, start, weighIns, planForWeek(nutrition, start, today)));
   }
 
   const planChanges: number[] = [];
@@ -163,22 +189,23 @@ export function buildProgress(
   }
 
   const windowStart = weeks[0].start;
-  const windowWeighIns = weighIns.filter((entry) => entry.day.getTime() >= windowStart.getTime());
-  const first = windowWeighIns[0];
-  const last = windowWeighIns[windowWeighIns.length - 1];
-  let deltaKg: number | undefined;
-  let status: TargetStatus | undefined;
-  if (first && last && windowWeighIns.length >= 2 && last.time - first.time >= MIN_SPAN_DAYS * MS_PER_DAY) {
-    deltaKg = Number((last.weightKg - first.weightKg).toFixed(1));
-    status = resolveStatus(first, last, targetKg);
-  }
+  const change = weightChange(weighIns.filter((entry) => entry.day.getTime() >= windowStart.getTime()));
+  const status = change && resolveStatus(change.first, change.last, targetKg);
 
-  return {
-    weeks,
-    deltaKg,
-    status,
-    planChanges,
-    hasWeights: weeks.some((week) => week.weightKg !== undefined),
-    hasBars: weeks.some((week) => week.plannedKcal !== undefined),
-  };
+  return progressModel(weeks, { deltaKg: change?.deltaKg, status, planChanges });
+}
+
+/** Every week of one finished plan, from `start` to `end`, with no target forecast. */
+export function buildLastPlanProgress(
+  plan: ClientPlanItem | undefined,
+  measurements: MeasurementDto[],
+  start: Date,
+  end: Date,
+): ProgressModel {
+  const weighIns = selectWeighIns(measurements).filter((entry) => entry.day >= start && entry.day <= end);
+  const weekCount = Math.ceil((diffDays(end, start) + 1) / DAYS_PER_WEEK);
+  const weeks = Array.from({ length: Math.max(0, weekCount) }, (_, index) =>
+    progressWeek(index + 1, addDays(start, index * DAYS_PER_WEEK), weighIns, plan),
+  );
+  return progressModel(weeks, { deltaKg: weightChange(weighIns)?.deltaKg, planChanges: [] });
 }
