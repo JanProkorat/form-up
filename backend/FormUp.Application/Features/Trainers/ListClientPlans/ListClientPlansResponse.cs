@@ -52,7 +52,7 @@ public class ClientPlanItem
     public DateTime? PeriodStart { get; set; }
 
     /// <summary>
-    /// When the plan was marked completed (UTC); for a training plan never later than its last planned day.
+    /// When the plan was marked completed (UTC), never later than its last planned day.
     /// Null for active/draft plans and open-ended plans.
     /// </summary>
     public DateTime? PeriodEnd { get; set; }

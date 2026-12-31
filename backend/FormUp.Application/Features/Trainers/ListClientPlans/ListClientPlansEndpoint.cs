@@ -213,7 +213,7 @@ public class ListClientPlansEndpoint(
                 PlanType = "Training",
                 Name = plan.Name,
                 PeriodStart = plan.StartDate,
-                PeriodEnd = ResolveTrainingPeriodEnd(plan),
+                PeriodEnd = ResolvePeriodEnd(plan.StartDate, plan.Weeks.Count, plan.DateCompleted),
                 Status = plan.Status.ToString(),
                 ResultSummary = new ClientPlanResultSummary
                 {
@@ -231,13 +231,13 @@ public class ListClientPlansEndpoint(
     /// <summary>
     /// The completion moment, or the last planned day when the plan was completed after it.
     /// </summary>
-    private static DateTime? ResolveTrainingPeriodEnd(Domain.Documents.TrainingPlan plan)
+    private static DateTime? ResolvePeriodEnd(DateTime? startDate, int weekCount, DateTime? dateCompleted)
     {
-        var lastPlannedDay = plan.Weeks.Count > 0
-            ? PlanProgressCalculator.ResolveEndDate(plan.StartDate, plan.Weeks.Count)
+        var lastPlannedDay = weekCount > 0
+            ? PlanProgressCalculator.ResolveEndDate(startDate, weekCount)
             : null;
 
-        return plan.DateCompleted?.Date > lastPlannedDay ? lastPlannedDay : plan.DateCompleted;
+        return dateCompleted?.Date > lastPlannedDay ? lastPlannedDay : dateCompleted;
     }
 
     /// <summary>
@@ -331,7 +331,7 @@ public class ListClientPlansEndpoint(
                     PlanType = "Nutrition",
                     Name = plan.Name,
                     PeriodStart = plan.StartDate,
-                    PeriodEnd = plan.DateCompleted,
+                    PeriodEnd = ResolvePeriodEnd(plan.StartDate, plan.Weeks.Count, plan.DateCompleted),
                     Status = plan.Status.ToString(),
                     PlannedDailyKcal = plan.GlobalSettings?.DailyKcal,
                     SourceTemplateId = plan.SourceTemplateId,

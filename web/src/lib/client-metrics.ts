@@ -1,5 +1,6 @@
 import type { MeasurementDto } from '@/api/generated';
 import type { RawTrainingPlanDetail, RawTrainingSession } from '@/api/training-plan-types';
+import { numberText } from '@/lib/figures';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -64,7 +65,9 @@ export function computeWeeklyWeightDelta(items: MeasurementDto[]): number | unde
 }
 
 export function formatSignedNumber(value: number): string {
-  return value > 0 ? `+${value}` : `${value}`;
+  // A tiny loss rounds to -0, which Intl prints as "-0".
+  const unsignedZero = value === 0 ? 0 : value;
+  return value > 0 ? `+${numberText(value)}` : numberText(unsignedZero);
 }
 
 export function daysSince(iso: string): number {
