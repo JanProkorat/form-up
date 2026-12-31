@@ -10,35 +10,66 @@ import { formatSignedNumber } from '@/lib/client-metrics';
 import IsItWorkingChart from '@/components/client-detail/nutrition/IsItWorkingChart';
 import {
   PROGRESS_WEEK_COUNT,
+  buildLastPlanProgress,
   buildProgress,
   type TargetStatus,
 } from '@/components/client-detail/nutrition/nutritionProgress';
+import { getPeriodMeasurements, periodRange } from '@/components/client-detail/nutrition/periodMeasurements';
 
 const MEASUREMENTS_PAGE_SIZE = 50;
+
+/** The finished plan the card covers instead of the last eight weeks. */
+interface EndedPeriod {
+  plan: ClientPlanItem | undefined;
+  /** First and last day the plan ran, as calendar dates. */
+  start?: Date;
+  end?: Date;
+  /** Whether the plan's end is still loading or failed to. */
+  isPending: boolean;
+  isError: boolean;
+  onRetry: () => void;
+}
 
 interface Props {
   clientId: string;
   plans: ClientPlanItem[] | undefined;
   /** Target weight from the onboarding answers. */
   targetWeightKg: number | null | undefined;
+  ended?: EndedPeriod;
 }
 
-/** "Is it working?" card of the Nutrition tab: weight change over eight weeks against the planned kcal. */
-export default function IsItWorkingCard({ clientId, plans, targetWeightKg }: Props) {
+/** "Is it working?" card of the Nutrition tab: weight change against the planned kcal. */
+export default function IsItWorkingCard({ clientId, plans, targetWeightKg, ended }: Props) {
   const { t, i18n } = useTranslation();
   const headingId = useId();
   const locale = i18n.language;
 
   const measurementsGate = useMeasurementsGate();
+  const range = periodRange(ended?.start, ended?.end);
   const measurementsQuery = useQuery({
-    queryKey: ['client-measurements', clientId],
-    queryFn: () => getClientMeasurements(clientId, 1, MEASUREMENTS_PAGE_SIZE),
-    enabled: Boolean(clientId) && measurementsGate.enabled,
+    queryKey: ended
+      ? ['client-measurements', clientId, 'period', range?.from, range?.to]
+      : ['client-measurements', clientId],
+    queryFn: () =>
+      range ? getPeriodMeasurements(clientId, range) : getClientMeasurements(clientId, 1, MEASUREMENTS_PAGE_SIZE),
+    enabled: Boolean(clientId) && measurementsGate.enabled && (!ended || range !== undefined),
     placeholderData: measurementsGate.placeholderData,
   });
 
   const items = measurementsQuery.data?.items;
-  const model = useMemo(() => buildProgress(plans, items ?? [], targetWeightKg), [plans, items, targetWeightKg]);
+  const model = useMemo(() => {
+    if (!ended) {
+      return buildProgress(plans, items ?? [], targetWeightKg);
+    }
+    return ended.start && ended.end
+      ? buildLastPlanProgress(ended.plan, items ?? [], ended.start, ended.end)
+      : undefined;
+  }, [ended, plans, items, targetWeightKg]);
+
+  // Without a period there is nothing to ask for, so the query's own state says nothing.
+  const isPending = ended ? ended.isPending || (range !== undefined && measurementsQuery.isPending) : measurementsQuery.isPending;
+  const isError = ended ? ended.isError || measurementsQuery.isError : measurementsQuery.isError;
+  const retry = () => (ended?.isError ? ended.onRetry() : void measurementsQuery.refetch());
 
   const formatNumber = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
 
@@ -64,17 +95,16 @@ export default function IsItWorkingCard({ clientId, plans, targetWeightKg }: Pro
         return { text: t('clientDetail.nutrition.isItWorking.offTrack', { kg }), className: 'text-error' };
     }
   };
-  const status = model.status ? statusText(model.status) : undefined;
+  const status = model?.status ? statusText(model.status) : undefined;
 
+  const copy = ended ? 'clientDetail.nutrition.isItWorking.lastPlan' : 'clientDetail.nutrition.isItWorking';
+  const changes = model?.planChanges.length;
   const chartLabel =
-    model.deltaKg !== undefined
-      ? t('clientDetail.nutrition.isItWorking.chartLabelDelta', {
-          delta: formatSignedNumber(model.deltaKg),
-          changes: model.planChanges.length,
-        })
-      : t('clientDetail.nutrition.isItWorking.chartLabel', { changes: model.planChanges.length });
+    model?.deltaKg !== undefined
+      ? t(`${copy}.chartLabelDelta`, { delta: formatSignedNumber(model.deltaKg), changes })
+      : t(`${copy}.chartLabel`, { changes });
 
-  const isEmpty = !model.hasWeights && !model.hasBars;
+  const isEmpty = !model || (!model.hasWeights && !model.hasBars);
 
   return (
     <section
@@ -86,33 +116,33 @@ export default function IsItWorkingCard({ clientId, plans, targetWeightKg }: Pro
           {t('clientDetail.nutrition.isItWorking.heading')}
         </h2>
         <span className="text-caption text-muted-foreground">
-          {t('clientDetail.nutrition.isItWorking.range', { count: PROGRESS_WEEK_COUNT })}
+          {t(`${copy}.range`, { count: PROGRESS_WEEK_COUNT })}
         </span>
       </div>
 
-      {measurementsQuery.isPending && (
+      {isPending && (
         <div className="flex flex-col gap-3">
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-40 w-full" />
         </div>
       )}
 
-      {measurementsQuery.isError && (
+      {isError && (
         <div className="flex flex-col items-start gap-2">
           <p className="text-caption text-muted-foreground">{t('common.dataLoadError')}</p>
-          <Button type="button" variant="outline" size="sm" onClick={() => void measurementsQuery.refetch()}>
+          <Button type="button" variant="outline" size="sm" onClick={retry}>
             {t('clients.retry')}
           </Button>
         </div>
       )}
 
-      {!measurementsQuery.isPending && !measurementsQuery.isError && isEmpty && (
+      {!isPending && !isError && isEmpty && (
         <p role="status" className="text-body text-muted-foreground">
           {t('clientDetail.nutrition.isItWorking.empty')}
         </p>
       )}
 
-      {!measurementsQuery.isPending && !measurementsQuery.isError && !isEmpty && (
+      {!isPending && !isError && !isEmpty && (
         <>
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             {model.deltaKg !== undefined ? (
@@ -120,6 +150,11 @@ export default function IsItWorkingCard({ clientId, plans, targetWeightKg }: Pro
                 <span data-testid="progress-delta" className="font-display text-stat font-semibold text-ink">
                   {t('clientDetail.nutrition.isItWorking.delta', { delta: formatSignedNumber(model.deltaKg) })}
                 </span>
+                {ended && (
+                  <span className="text-body font-semibold text-nutrition-ink">
+                    {t('clientDetail.nutrition.isItWorking.lastPlan.during')}
+                  </span>
+                )}
                 {status && (
                   <span data-testid="progress-status" className={`text-body font-semibold ${status.className}`}>
                     {status.text}

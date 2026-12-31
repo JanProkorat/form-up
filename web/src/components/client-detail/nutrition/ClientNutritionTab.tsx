@@ -4,9 +4,9 @@ import { useQuery, useQueries } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getClientPlans } from '@/api/client-plans';
-import { getPlan } from '@/api/plans';
 import type { GetClientDashboardResponse } from '@/api/generated';
 import CurrentPlanCard from '@/components/client-detail/nutrition/CurrentPlanCard';
+import EndedNutritionView from '@/components/client-detail/nutrition/EndedNutritionView';
 import IsItWorkingCard from '@/components/client-detail/nutrition/IsItWorkingCard';
 import MealPhotosNotesCard from '@/components/client-detail/nutrition/MealPhotosNotesCard';
 import NutritionEmptyState from '@/components/client-detail/nutrition/NutritionEmptyState';
@@ -20,6 +20,10 @@ import {
   selectPastPlans,
   type PlanDetailState,
 } from '@/components/client-detail/nutrition/nutritionPlanView';
+import {
+  nutritionPlanDetailQuery,
+  useLastNutritionPlan,
+} from '@/components/client-detail/nutrition/useLastNutritionPlan';
 
 interface Props {
   clientId: string;
@@ -27,10 +31,9 @@ interface Props {
 }
 
 /**
- * Nutrition tab of the client detail page: the current plan, the plan
- * timeline and past plans, or the empty state when the client has neither an
- * Active plan nor a Draft. Cards for the week, progress, photos and nutrition
- * profile are added to the marked slots later.
+ * Nutrition tab of the client detail page: the current plan, the timeline, this week, progress, past plans, photos and
+ * the nutrition profile. With neither an Active plan nor a Draft it shows what to do after the last plan, or the empty
+ * state for a client who never had one.
  */
 export default function ClientNutritionTab({ clientId, dashboard }: Props) {
   const { t } = useTranslation();
@@ -47,19 +50,18 @@ export default function ClientNutritionTab({ clientId, dashboard }: Props) {
   const currentPlan = useMemo(() => selectCurrentPlan(plans), [plans]);
   const pastPlans = useMemo(() => selectPastPlans(plans), [plans]);
 
-  const detailQueries = useQueries({
-    queries: openPlans.map((plan) => ({
-      queryKey: ['nutrition-plan-detail', plan.planId],
-      queryFn: () => getPlan(plan.planId ?? ''),
-      enabled: Boolean(plan.planId),
-    })),
-  });
+  const openPlanIds = openPlans.flatMap((p) => (p.planId ? [p.planId] : []));
+  const lastPlan = useLastNutritionPlan(clientId, plans);
+  const lastPlanId = lastPlan.plan?.planId;
+  // An Archived last plan's detail comes from `lastPlan` itself.
+  const detailIds = openPlanIds.length === 0 && lastPlanId && !lastPlan.detail ? [lastPlanId] : openPlanIds;
+  const detailQueries = useQueries({ queries: detailIds.map(nutritionPlanDetailQuery) });
 
   const details: Record<string, PlanDetailState> = {};
-  openPlans.forEach((plan, index) => {
+  detailIds.forEach((planId, index) => {
     const query = detailQueries[index];
-    if (plan.planId && query) {
-      details[plan.planId] = { plan: query.data, isPending: query.isPending, isError: query.isError };
+    if (query) {
+      details[planId] = { plan: query.data, isPending: query.isPending, isError: query.isError };
     }
   });
 
@@ -83,13 +85,40 @@ export default function ClientNutritionTab({ clientId, dashboard }: Props) {
     );
   }
 
+  const pastCard = <PastPlansCard clientId={clientId} clientFirstName={firstName} plans={pastPlans} />;
+  const profileCard = (
+    <NutritionProfileCard clientId={clientId} clientFirstName={firstName} onboarding={dashboard.onboarding} />
+  );
+  const bottomRow = (
+    <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-10">
+      <div className="xl:col-span-4">{pastCard}</div>
+      <div className="xl:col-span-3">
+        <MealPhotosNotesCard clientId={clientId} clientUserId={dashboard.clientUserId} />
+      </div>
+      <div className="xl:col-span-3 xl:col-start-8">{profileCard}</div>
+    </div>
+  );
+
+  if (!currentPlan && pastPlans.length > 0) {
+    return (
+      <EndedNutritionView
+        clientId={clientId}
+        dashboard={dashboard}
+        lastPlan={lastPlan}
+        detail={lastPlan.detail ?? details[lastPlanId ?? ''] ?? { isPending: true, isError: false }}
+        onRetry={() => (lastPlan.detail ? lastPlan.retry() : void detailQueries[0]?.refetch())}
+        bottomRow={bottomRow}
+      />
+    );
+  }
+
   if (!currentPlan) {
     return (
       <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)]">
         <NutritionEmptyState clientId={clientId} dashboard={dashboard} />
         <div className="flex flex-col gap-3.5">
-          <NutritionProfileCard clientId={clientId} clientFirstName={firstName} onboarding={dashboard.onboarding} />
-          <PastPlansCard clientId={clientId} clientFirstName={firstName} plans={pastPlans} />
+          {profileCard}
+          {pastCard}
         </div>
       </div>
     );
@@ -99,12 +128,7 @@ export default function ClientNutritionTab({ clientId, dashboard }: Props) {
     isPending: true,
     isError: false,
   };
-  const retryCurrent = () => {
-    const index = openPlans.findIndex((p) => p.planId === currentPlan.planId);
-    if (index >= 0) {
-      void detailQueries[index].refetch();
-    }
-  };
+  const retryCurrent = () => void detailQueries[detailIds.indexOf(currentPlan.planId ?? '')]?.refetch();
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -118,17 +142,7 @@ export default function ClientNutritionTab({ clientId, dashboard }: Props) {
           <IsItWorkingCard clientId={clientId} plans={plans} targetWeightKg={dashboard.onboarding?.targetWeightKg} />
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-10">
-        <div className="xl:col-span-4">
-          <PastPlansCard clientId={clientId} clientFirstName={firstName} plans={pastPlans} />
-        </div>
-        <div className="xl:col-span-3">
-          <MealPhotosNotesCard clientId={clientId} clientUserId={dashboard.clientUserId} />
-        </div>
-        <div className="xl:col-span-3 xl:col-start-8">
-          <NutritionProfileCard clientId={clientId} clientFirstName={firstName} onboarding={dashboard.onboarding} />
-        </div>
-      </div>
+      {bottomRow}
     </div>
   );
 }

@@ -4,12 +4,15 @@ import { Link } from 'react-router-dom';
 import { formatDayRange } from '@/components/client-detail/plan-tab/planView';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 export interface PlanResults {
   done: number;
   planned: number;
   percent: number;
-  weeks: { weekNumber: number; done: number; planned: number }[];
+  /** Partly eaten meals; a plan type without them leaves it out. */
+  partly?: number;
+  weeks: { weekNumber: number; done: number; planned: number; partly?: number }[];
 }
 
 interface Props {
@@ -74,6 +77,11 @@ export default function LastPlanResultsCard({
             <span className="text-subhead font-semibold text-ink">
               {t(`${copyKey}.ofPlanned`, { count: results.planned })}
             </span>
+            {Boolean(results.partly) && (
+              <span className="text-body text-muted-foreground">
+                {t(`${copyKey}.partlyHeader`, { count: results.partly })}
+              </span>
+            )}
             <span className="ml-auto text-body text-muted-foreground">
               {[start && end ? formatDayRange(start, end, i18n.language) : undefined, t(`${copyKey}.percent`, { value: results.percent })]
                 .filter(Boolean)
@@ -85,27 +93,40 @@ export default function LastPlanResultsCard({
             // The row count makes the two columns fill top to bottom.
             style={{ gridTemplateRows: `repeat(${Math.ceil(results.weeks.length / 2)}, auto)` }}
           >
-            {results.weeks.map(({ weekNumber, done, planned }) => (
+            {results.weeks.map(({ weekNumber, done, planned, partly = 0 }) => (
               <li key={weekNumber}>
                 <span className="sr-only">
                   {planned > 0
-                    ? t(`${copyKey}.weekValues`, { week: weekNumber, done, planned })
+                    ? t(`${copyKey}.${partly > 0 ? 'weekValuesPartly' : 'weekValues'}`, {
+                        week: weekNumber,
+                        done,
+                        planned,
+                        partly,
+                      })
                     : t(`${copyKey}.weekEmpty`, { week: weekNumber })}
                 </span>
                 <span
                   aria-hidden="true"
-                  className="grid grid-cols-[4rem_minmax(0,1fr)_3rem] items-center gap-2.5 text-body"
+                  className={cn(
+                    'grid items-center gap-2.5 text-body',
+                    results.partly ? 'grid-cols-[4rem_minmax(0,1fr)_4rem]' : 'grid-cols-[4rem_minmax(0,1fr)_3rem]',
+                  )}
                 >
                   <span className="truncate text-ink">{t(`${copyKey}.week`, { week: weekNumber })}</span>
-                  <span className="h-2 overflow-hidden rounded-full bg-muted">
+                  <span className={cn('h-2 overflow-hidden rounded-full bg-muted', partly > 0 && 'flex')}>
                     {planned > 0 && (
                       <span
-                        className="block h-full rounded-full bg-success"
+                        className={cn('block h-full bg-success', partly === 0 && 'rounded-full')}
                         style={{ width: `${(done / planned) * 100}%` }}
                       />
                     )}
+                    {partly > 0 && (
+                      <span className="block h-full bg-success/40" style={{ width: `${(partly / planned) * 100}%` }} />
+                    )}
                   </span>
-                  <span className="text-right text-muted-foreground">{planned > 0 ? `${done}/${planned}` : '—'}</span>
+                  <span className="text-right text-muted-foreground">
+                    {planned > 0 ? `${done}${partly > 0 ? `+${partly}` : ''}/${planned}` : '—'}
+                  </span>
                 </span>
               </li>
             ))}

@@ -6986,7 +6986,8 @@
         "range_few": "{{range}} · {{count}} týd.",
         "range_many": "{{range}} · {{count}} týd.",
         "range_other": "{{range}} · {{count}} týd.",
-        "activeRange": "{{range}} · {{week}}. týden z {{total}}"
+        "activeRange": "{{range}} · {{week}}. týden z {{total}}",
+        "since": "od {{date}}"
       },
       "thisWeek": {
         "heading": "Tento týden",
@@ -7102,7 +7103,13 @@
         "legendWeight": "Váha (kontroly)",
         "legendKcal": "Plánované kcal denně",
         "chartLabel": "Kontrolní váhy a plánované kcal denně za posledních 8 týdnů, změn plánu: {{changes}}.",
-        "chartLabelDelta": "Změna váhy {{delta}} kg za posledních 8 týdnů s plánovanými kcal denně, změn plánu: {{changes}}."
+        "chartLabelDelta": "Změna váhy {{delta}} kg za posledních 8 týdnů s plánovanými kcal denně, změn plánu: {{changes}}.",
+        "lastPlan": {
+          "range": "Poslední plán",
+          "during": "během posledního plánu",
+          "chartLabel": "Kontrolní váhy a plánované kcal denně během posledního plánu.",
+          "chartLabelDelta": "Změna váhy {{delta}} kg během posledního plánu s plánovanými kcal denně."
+        }
       },
       "profile": {
         "heading": "Výživový profil klienta {{name}}",
@@ -7188,6 +7195,46 @@
         "Vegetarian": "Vegetariánská",
         "Vegan": "Veganská",
         "GlutenFree": "Bezlepková"
+      },
+      "next": {
+        "heading": "Čas na další plán",
+        "body": "Plán „{{plan}}“ skončil {{date}} – {{name}} teď v aplikaci nemá žádná jídla.",
+        "bodyUndated": "Plán „{{plan}}“ už skončil – {{name}} teď v aplikaci nemá žádná jídla.",
+        "continue": {
+          "title": "Navázat na poslední plán",
+          "body": "Kopie jako koncept, připravená k úpravě"
+        },
+        "template": {
+          "title": "Ze šablony",
+          "body": "Vybraná podle cíle, kalorií a stravy",
+          "dialogTitle": "Začít ze šablony"
+        },
+        "client": {
+          "title": "Od jiného klienta",
+          "body": "Zkopírujte plán, který už máte"
+        },
+        "scratch": {
+          "title": "Od nuly",
+          "body": "Prázdný plán"
+        }
+      },
+      "results": {
+        "heading": "Jak dopadl poslední plán",
+        "open": "Otevřít plán",
+        "ofPlanned_one": "z {{count}} jídla odškrtnuto",
+        "ofPlanned_few": "ze {{count}} jídel odškrtnuto",
+        "ofPlanned_many": "z {{count}} jídla odškrtnuto",
+        "ofPlanned_other": "z {{count}} jídel odškrtnuto",
+        "percent": "{{value}} %",
+        "partlyHeader_one": "{{count}} jídlo částečně snězeno",
+        "partlyHeader_few": "{{count}} jídla částečně snězena",
+        "partlyHeader_many": "{{count}} jídla částečně snězeno",
+        "partlyHeader_other": "{{count}} jídel částečně snězeno",
+        "week": "{{week}}. týden",
+        "weekValues": "{{week}}. týden: odškrtnuto {{done}} z {{planned}} jídel",
+        "weekValuesPartly": "{{week}}. týden: odškrtnuto {{done}} z {{planned}} jídel, částečně snězeno {{partly}}",
+        "weekEmpty": "{{week}}. týden: nic naplánováno",
+        "empty": "V tomto plánu nejsou žádná jídla k započítání."
       }
     },
     "writeMessage": "Napsat",
@@ -7445,7 +7492,8 @@
           "startMealPlan": "Začít jídelníček",
           "kg": "{{value}} kg",
           "weightDown": "Váha klesla od prvního vážení",
-          "weightUp": "Váha stoupla od prvního vážení"
+          "weightUp": "Váha stoupla od prvního vážení",
+          "mealPlanEnded": "Jídelníček skončil {{date}}, otevřít Výživu"
         }
       },
       "actions": {

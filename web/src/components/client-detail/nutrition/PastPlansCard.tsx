@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Utensils } from 'lucide-react';
 import PastPlanRow from '@/components/client-detail/plan-tab/PastPlanRow';
 import PastPlansSection from '@/components/client-detail/plan-tab/PastPlansSection';
 import SaveAsTemplateDialog from '@/components/client-detail/nutrition/SaveAsTemplateDialog';
-import { copyNutritionPlan } from '@/api/plans';
-import { showApiError, showSuccess } from '@/lib/api-errors';
+import { useCopyNutritionPlan } from '@/hooks/useCopyNutritionPlan';
 import { formatSignedNumber } from '@/lib/client-metrics';
 import { planEndDate } from '@/components/client-plan-editor/clientPlanDates';
 import type { ClientPlanItem } from '@/api/generated';
@@ -100,26 +98,8 @@ function NutritionPastPlanRow({
 export default function PastPlansCard({ clientId, clientFirstName, plans }: Props) {
   const { t } = useTranslation();
   const [templateSource, setTemplateSource] = useState<{ planId: string; name: string } | undefined>();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
-
-  const duplicateMutation = useMutation({
-    mutationFn: (planId: string) => copyNutritionPlan(planId, { clientId }),
-    onSuccess: async (response) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['client-plans', clientId] }),
-        queryClient.invalidateQueries({ queryKey: ['client-dashboard', clientId] }),
-      ]);
-      showSuccess('clientDetail.nutrition.past.duplicateSuccess');
-      if (response.planId) {
-        navigate(`/clients/${clientId}/nutrition/plans/${response.planId}`);
-      }
-    },
-    onError: (error) => {
-      showApiError(error, 'clientDetail.nutrition.past.duplicateError');
-      void queryClient.invalidateQueries({ queryKey: ['client-plans', clientId] });
-    },
-  });
+  const duplicateMutation = useCopyNutritionPlan(clientId);
 
   return (
     <>

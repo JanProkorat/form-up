@@ -6732,7 +6732,8 @@
         "starts": "starts {{date}}",
         "range_one": "{{range}} · {{count}} wk",
         "range_other": "{{range}} · {{count}} wks",
-        "activeRange": "{{range}} · week {{week}} of {{total}}"
+        "activeRange": "{{range}} · week {{week}} of {{total}}",
+        "since": "since {{date}}"
       },
       "thisWeek": {
         "heading": "This week",
@@ -6836,7 +6837,13 @@
         "legendWeight": "Weight (check-ins)",
         "legendKcal": "Planned kcal a day",
         "chartLabel": "Weight check-ins and planned kcal a day over the last 8 weeks, {{changes}} plan changes.",
-        "chartLabelDelta": "Weight change {{delta}} kg over the last 8 weeks, with planned kcal a day, {{changes}} plan changes."
+        "chartLabelDelta": "Weight change {{delta}} kg over the last 8 weeks, with planned kcal a day, {{changes}} plan changes.",
+        "lastPlan": {
+          "range": "Last plan",
+          "during": "during the last plan",
+          "chartLabel": "Weight check-ins and planned kcal a day during the last plan.",
+          "chartLabelDelta": "Weight change {{delta}} kg during the last plan, with planned kcal a day."
+        }
       },
       "profile": {
         "heading": "{{name}}'s nutrition profile",
@@ -6920,6 +6927,42 @@
         "Vegetarian": "Vegetarian",
         "Vegan": "Vegan",
         "GlutenFree": "Gluten-free"
+      },
+      "next": {
+        "heading": "Time for the next plan",
+        "body": "“{{plan}}” ended on {{date}}. {{name}} sees no meals in the app now.",
+        "bodyUndated": "“{{plan}}” has ended. {{name}} sees no meals in the app now.",
+        "continue": {
+          "title": "Continue from the last plan",
+          "body": "A copy as a draft, ready to adjust"
+        },
+        "template": {
+          "title": "From a template",
+          "body": "Picked by goal, calories and diet",
+          "dialogTitle": "Start from a template"
+        },
+        "client": {
+          "title": "From another client",
+          "body": "Copy a plan you already made"
+        },
+        "scratch": {
+          "title": "From scratch",
+          "body": "An empty plan"
+        }
+      },
+      "results": {
+        "heading": "How the last plan went",
+        "open": "Open plan",
+        "ofPlanned_one": "of {{count}} meal ticked off",
+        "ofPlanned_other": "of {{count}} meals ticked off",
+        "percent": "{{value}} %",
+        "partlyHeader_one": "{{count}} meal partly eaten",
+        "partlyHeader_other": "{{count}} meals partly eaten",
+        "week": "Week {{week}}",
+        "weekValues": "Week {{week}}: {{done}} of {{planned}} meals ticked off",
+        "weekValuesPartly": "Week {{week}}: {{done}} of {{planned}} meals ticked off, {{partly}} partly eaten",
+        "weekEmpty": "Week {{week}}: nothing planned",
+        "empty": "There are no meals to count in this plan."
       }
     },
     "writeMessage": "Message",
@@ -7169,7 +7212,8 @@
           "startMealPlan": "Start a meal plan",
           "kg": "{{value}} kg",
           "weightDown": "Weight down since the first weigh-in",
-          "weightUp": "Weight up since the first weigh-in"
+          "weightUp": "Weight up since the first weigh-in",
+          "mealPlanEnded": "Meal plan ended {{date}}, open Nutrition"
         }
       },
       "actions": {

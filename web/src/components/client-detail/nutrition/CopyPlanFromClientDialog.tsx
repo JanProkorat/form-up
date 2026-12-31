@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import PlanCopyFromClientDialog from '@/components/client-detail/plan-tab/CopyPlanFromClientDialog';
 import { getClientPlans } from '@/api/client-plans';
-import { copyNutritionPlan } from '@/api/plans';
-import { showApiError, showSuccess } from '@/lib/api-errors';
+import { useCopyNutritionPlan } from '@/hooks/useCopyNutritionPlan';
+import { isClientOverPlanLimit } from '@/lib/subscriptionErrors';
 import {
   formatShortDate,
   parseCalendarDate,
@@ -16,30 +14,15 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   /** The client the copy is made for (ClientProfile.PublicId). */
   clientId: string;
+  /** 403 CLIENT_OVER_PLAN_LIMIT: closes the dialog and calls this instead of showing a toast. */
+  onOverPlanLimit?: () => void;
 }
 
 /** Copies another client's meal plan to this client as a Draft. */
-export default function CopyPlanFromClientDialog({ open, onOpenChange, clientId }: Props) {
+export default function CopyPlanFromClientDialog({ open, onOpenChange, clientId, onOverPlanLimit }: Props) {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-
-  const copyMutation = useMutation({
-    mutationFn: (planId: string) => copyNutritionPlan(planId, { clientId }),
-    onSuccess: async (response) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['client-plans', clientId] }),
-        queryClient.invalidateQueries({ queryKey: ['client-dashboard', clientId] }),
-      ]);
-      showSuccess('clientDetail.nutrition.past.duplicateSuccess');
-      if (response.planId) {
-        navigate(`/clients/${clientId}/nutrition/plans/${response.planId}`);
-      }
-    },
-    onError: (error) => {
-      showApiError(error, 'clientDetail.nutrition.past.duplicateError');
-    },
-  });
+  // Only a caller with a paywall also refetches the plans after a refusal.
+  const copyMutation = useCopyNutritionPlan(clientId, { onOverPlanLimit, refreshOnError: Boolean(onOverPlanLimit) });
 
   return (
     <PlanCopyFromClientDialog
@@ -71,7 +54,13 @@ export default function CopyPlanFromClientDialog({ open, onOpenChange, clientId 
               type="button"
               size="sm"
               disabled={copyMutation.isPending}
-              onClick={() => plan.planId && copyMutation.mutate(plan.planId, { onSuccess: close })}
+              onClick={() =>
+                plan.planId &&
+                copyMutation.mutate(plan.planId, {
+                  onSuccess: close,
+                  onError: (error) => onOverPlanLimit && isClientOverPlanLimit(error) && close(),
+                })
+              }
             >
               {t('clientDetail.nutrition.copyDialog.copy')}
             </Button>
