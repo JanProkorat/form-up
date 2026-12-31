@@ -6509,6 +6509,7 @@
         "empty": "Noch keine Pläne mit Termin.",
         "today": "Heute",
         "noPlan": "Kein Plan",
+        "since": "seit {{date}}",
         "starts": "beginnt am {{date}}",
         "range_one": "{{range}} · {{count}} Wo.",
         "range_other": "{{range}} · {{count}} Wo.",
@@ -6545,6 +6546,7 @@
       "progress": {
         "heading": "Wirkt es?",
         "subtitle": "Letzte 5 Wochen",
+        "lastPlan": "Letzter Plan",
         "delta": "{{value}} kg",
         "notEnough": "Noch nicht genug Daten",
         "exercise": "{{name}}",
@@ -6556,6 +6558,39 @@
         "kg": "{{value}} kg",
         "none": "nichts",
         "empty": "Noch keine Gewichte erfasst."
+      },
+      "next": {
+        "heading": "Zeit für den nächsten Plan",
+        "body": "„{{plan}}“ endete am {{date}} – {{name}} sieht jetzt kein Training in der App.",
+        "bodyUndated": "„{{plan}}“ ist beendet – {{name}} sieht jetzt kein Training in der App.",
+        "continue": {
+          "title": "An den letzten Plan anknüpfen",
+          "body": "Eine Kopie als Entwurf zum Anpassen"
+        },
+        "template": {
+          "title": "Aus einer Vorlage",
+          "body": "Ausgewählt nach Ziel und Tagen pro Woche",
+          "dialogTitle": "Mit einer Vorlage starten"
+        },
+        "client": {
+          "title": "Von anderem Klienten",
+          "body": "Kopieren Sie einen vorhandenen Plan"
+        },
+        "scratch": {
+          "title": "Von Grund auf",
+          "body": "Ein leerer Plan"
+        }
+      },
+      "results": {
+        "heading": "So lief der letzte Plan",
+        "open": "Plan öffnen",
+        "ofPlanned_one": "von {{count}} Einheit erledigt",
+        "ofPlanned_other": "von {{count}} Einheiten erledigt",
+        "percent": "{{value}} %",
+        "week": "Woche {{week}}",
+        "weekValues": "Woche {{week}}: {{done}} von {{planned}} erledigt",
+        "weekEmpty": "Woche {{week}}: nichts geplant",
+        "empty": "In diesem Plan gibt es keine Einheiten zu zählen."
       },
       "past": {
         "heading": "Frühere Pläne",
@@ -7126,6 +7161,7 @@
           "mealPlan": "Ernährungsplan",
           "trainingPlan": "Trainingsplan",
           "weekOf": "Woche {{week}} von {{total}}",
+          "ended": "Beendet am {{date}}",
           "noPlan": "Noch kein Plan",
           "openMealPlan": "Ernährungsplan öffnen",
           "openMealPlanWeek": "Ernährungsplan öffnen, Woche {{week}} von {{total}}",

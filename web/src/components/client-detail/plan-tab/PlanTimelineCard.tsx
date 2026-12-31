@@ -9,6 +9,7 @@ import {
   buildTimelineBars,
   buildTimelineModel,
   formatDateRange,
+  formatDayMonth,
   formatMonth,
   formatTimelineRange,
   formatShortDate,
@@ -29,6 +30,8 @@ interface Props {
   editorHref: (planId: string) => string;
   /** Translation key of the card's copy block. */
   copyKey: string;
+  /** The last plan's last day: adds a "No plan · since <date>" gap from there up to today. */
+  openGapAfter?: Date;
 }
 
 /** Months the arrows move the visible range by. */
@@ -76,7 +79,9 @@ function TimelineRow({
         const style = { left: `${leftPct}%`, width: `${widthPct}%` };
         if (item.kind === 'gap') {
           const label = t(`${copyKey}.noPlan`);
-          const range = `${formatShortDate(item.start, locale)} – ${formatShortDate(new Date(item.end.getTime() - 1), locale)}`;
+          const range = item.open
+            ? t(`${copyKey}.since`, { date: formatDayMonth(item.start, locale) })
+            : `${formatShortDate(item.start, locale)} – ${formatShortDate(new Date(item.end.getTime() - 1), locale)}`;
           return (
             <div
               key={`gap-${item.start.getTime()}`}
@@ -118,7 +123,7 @@ function TimelineRow({
  * "Plan timeline" card: a tab's plans laid on a month axis, with "No plan" gaps and a today marker. Active and Draft
  * plans take their length from the plan detail; Completed and Archived ones from the list's period end.
  */
-export default function PlanTimelineCard({ plans, details, barTone, editorHref, copyKey }: Props) {
+export default function PlanTimelineCard({ plans, details, barTone, editorHref, copyKey, openGapAfter }: Props) {
   const { t, i18n } = useTranslation();
   const headingId = useId();
   const locale = i18n.language;
@@ -131,8 +136,8 @@ export default function PlanTimelineCard({ plans, details, barTone, editorHref, 
       details,
       today,
     );
-    return buildTimelineModel(bars, today, offset);
-  }, [plans, details, offset]);
+    return buildTimelineModel(bars, today, offset, openGapAfter);
+  }, [plans, details, offset, openGapAfter]);
 
   const detailsPending = plans.some(
     (p) => (p.status === 'Active' || p.status === 'Draft') && p.planId && details[p.planId]?.isPending,

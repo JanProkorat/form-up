@@ -5,6 +5,11 @@ import { planToday, type TrainingPlanState } from '@/components/client-detail/tr
 import { formatSignedNumber } from '@/lib/client-metrics';
 import { cn } from '@/lib/utils';
 
+/** Beyond this many weeks the bars narrow. */
+const WIDE_WEEKS = 5;
+/** About this many week labels fit; the others are hidden. */
+const MAX_LABELS = 8;
+
 function ProgressChart({ progress }: { progress: Progress }) {
   const { t, i18n } = useTranslation();
   const format = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 });
@@ -13,8 +18,13 @@ function ProgressChart({ progress }: { progress: Progress }) {
     kg === undefined
       ? t('clientDetail.training.progress.none')
       : t('clientDetail.training.progress.kg', { value: format.format(kg) });
+  const narrow = progress.weeks.length > WIDE_WEEKS;
+  const labelStep = Math.ceil(progress.weeks.length / MAX_LABELS);
   const bar = (kg: number | undefined, className: string) => (
-    <span className={className} style={{ height: `${((kg ?? 0) / top) * 100}%` }} />
+    <span
+      className={cn('rounded-sm', narrow ? 'max-w-3.5 min-w-0 flex-1' : 'w-3.5', className)}
+      style={{ height: `${((kg ?? 0) / top) * 100}%` }}
+    />
   );
 
   return (
@@ -39,14 +49,16 @@ function ProgressChart({ progress }: { progress: Progress }) {
         </span>
       </p>
 
-      <div aria-hidden="true" className="flex items-end gap-3">
-        {progress.weeks.map((week) => (
+      <div aria-hidden="true" className={cn('flex items-end', narrow ? 'gap-1' : 'gap-3')}>
+        {progress.weeks.map((week, index) => (
           <div key={week.weekNumber} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-            <div className="flex h-36 items-end gap-1">
-              {bar(week.planned, 'w-3.5 rounded-sm bg-training-soft')}
-              {bar(week.logged, 'w-3.5 rounded-sm bg-training')}
+            <div className={cn('flex h-36 items-end', narrow ? 'w-full justify-center gap-px' : 'gap-1')}>
+              {bar(week.planned, 'bg-training-soft')}
+              {bar(week.logged, 'bg-training')}
             </div>
-            <span className="text-caption text-muted-foreground">
+            <span
+              className={cn('text-caption whitespace-nowrap text-muted-foreground', index % labelStep !== 0 && 'invisible')}
+            >
               {t('clientDetail.training.progress.week', { week: week.weekNumber })}
             </span>
           </div>
@@ -81,20 +93,24 @@ function ProgressChart({ progress }: { progress: Progress }) {
 interface Props {
   detail: TrainingPlanState;
   onRetry: () => void;
+  /** Set for a finished plan: covers every week it ran, up to `end`. */
+  ended?: { end?: Date };
 }
 
-/** "Is it working?": planned against logged top weight of one exercise over the last weeks of this plan. */
-export default function IsItWorkingCard({ detail, onRetry }: Props) {
+/** "Is it working?": planned against logged top weight of one exercise, over this plan's last weeks or its whole run. */
+export default function IsItWorkingCard({ detail, onRetry, ended }: Props) {
   const { t } = useTranslation();
   return (
     <TrainingCard
       title={t('clientDetail.training.progress.heading')}
-      subtitle={() => t('clientDetail.training.progress.subtitle')}
+      subtitle={() => t(`clientDetail.training.progress.${ended ? 'lastPlan' : 'subtitle'}`)}
       detail={detail}
       onRetry={onRetry}
     >
       {(plan) => {
-        const progress = buildProgress(plan, planToday(plan));
+        const progress = ended
+          ? ended.end && buildProgress(plan, ended.end, Number.POSITIVE_INFINITY)
+          : buildProgress(plan, planToday(plan));
         return progress ? (
           <ProgressChart progress={progress} />
         ) : (

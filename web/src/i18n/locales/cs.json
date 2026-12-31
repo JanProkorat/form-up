@@ -6746,6 +6746,7 @@
         "empty": "Zatím tu nejsou žádné plány s termínem.",
         "today": "Dnes",
         "noPlan": "Bez plánu",
+        "since": "od {{date}}",
         "starts": "začíná {{date}}",
         "range_one": "{{range}} · {{count}} týd.",
         "range_few": "{{range}} · {{count}} týd.",
@@ -6786,6 +6787,7 @@
       "progress": {
         "heading": "Funguje to?",
         "subtitle": "Posledních 5 týdnů",
+        "lastPlan": "Poslední plán",
         "delta": "{{value}} kg",
         "notEnough": "Zatím málo dat",
         "exercise": "{{name}}",
@@ -6797,6 +6799,41 @@
         "kg": "{{value}} kg",
         "none": "nic",
         "empty": "Zatím nejsou zapsané žádné váhy."
+      },
+      "next": {
+        "heading": "Čas na další plán",
+        "body": "Plán „{{plan}}“ skončil {{date}} – {{name}} teď v aplikaci nemá žádný trénink.",
+        "bodyUndated": "Plán „{{plan}}“ už skončil – {{name}} teď v aplikaci nemá žádný trénink.",
+        "continue": {
+          "title": "Navázat na poslední plán",
+          "body": "Kopie jako koncept, připravená k úpravě"
+        },
+        "template": {
+          "title": "Ze šablony",
+          "body": "Vybraná podle cíle a počtu dnů v týdnu",
+          "dialogTitle": "Začít ze šablony"
+        },
+        "client": {
+          "title": "Od jiného klienta",
+          "body": "Zkopírujte plán, který už máte"
+        },
+        "scratch": {
+          "title": "Od nuly",
+          "body": "Prázdný plán"
+        }
+      },
+      "results": {
+        "heading": "Jak dopadl poslední plán",
+        "open": "Otevřít plán",
+        "ofPlanned_one": "z {{count}} tréninku hotovo",
+        "ofPlanned_few": "ze {{count}} tréninků hotovo",
+        "ofPlanned_many": "z {{count}} tréninku hotovo",
+        "ofPlanned_other": "z {{count}} tréninků hotovo",
+        "percent": "{{value}} %",
+        "week": "{{week}}. týden",
+        "weekValues": "{{week}}. týden: hotovo {{done}} z {{planned}}",
+        "weekEmpty": "{{week}}. týden: nic naplánováno",
+        "empty": "V tomto plánu nejsou žádné tréninky k započítání."
       },
       "past": {
         "heading": "Dřívější plány",
@@ -7401,6 +7438,7 @@
           "mealPlan": "Jídelníček",
           "trainingPlan": "Tréninkový plán",
           "weekOf": "Týden {{week}} z {{total}}",
+          "ended": "Skončil {{date}}",
           "noPlan": "Zatím bez plánu",
           "openMealPlan": "Otevřít jídelníček",
           "openMealPlanWeek": "Otevřít jídelníček, týden {{week}} z {{total}}",

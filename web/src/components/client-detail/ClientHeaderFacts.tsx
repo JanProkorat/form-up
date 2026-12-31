@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatDayMonth } from '@/components/client-detail/plan-tab/planView';
 import type { ClientOverviewRole } from '@/lib/client-metrics';
 import type { ClientHeaderFacts as ClientHeaderFactsModel, FactState, PlanFact } from '@/components/client-detail/useClientHeaderFacts';
 import type { GetClientDashboardResponse } from '@/api/generated';
@@ -76,6 +77,13 @@ export default function ClientHeaderFacts({ clientId, dashboard, role, facts }: 
         </Link>
       ) : (
         text
+      );
+    }
+    if (value.kind === 'ended') {
+      return (
+        <span className="text-muted-foreground">
+          {t('clientDetail.overview.header.facts.ended', { date: formatDayMonth(value.end, i18n.language) })}
+        </span>
       );
     }
     const label = t('clientDetail.overview.header.facts.weekOf', { week: value.week, total: value.total });

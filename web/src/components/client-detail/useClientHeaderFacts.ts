@@ -9,6 +9,8 @@ import {
   planWeekOf,
   summarizeWeight,
 } from '@/lib/client-header-facts';
+import { selectPastPlansOfType } from '@/components/client-detail/plan-tab/planView';
+import { useLastTrainingPlan } from '@/components/client-detail/training/useLastTrainingPlan';
 import { todayCalendarDate } from '@/components/client-detail/nutrition/nutritionPlanView';
 import type { GetClientDashboardResponse, GetMeasurementsResponse, ListClientPlansResponse } from '@/api/generated';
 
@@ -20,11 +22,15 @@ export interface WeightFact {
   towardGoal: boolean;
 }
 
-/** `none`: no Active plan of that type; `unknown`: Active but its week cannot be worked out. */
+/**
+ * `none`: no Active plan of that type; `unknown`: Active but its week cannot be worked out, or ended on an unknown
+ * day; `ended`: no open plan, the last one ran until `end`.
+ */
 export type PlanFact =
   | { kind: 'none' }
   | { kind: 'unknown'; planId?: string }
-  | { kind: 'week'; planId?: string; week: number; total: number };
+  | { kind: 'week'; planId?: string; week: number; total: number }
+  | { kind: 'ended'; end: Date };
 
 export interface ClientHeaderFacts {
   /** `null` value: the client has no weighed measurement. */
@@ -66,6 +72,11 @@ export function useClientHeaderFacts(
     enabled: role !== 'nutritionist' && Boolean(activeTraining?.planId),
   });
 
+  const lastTrainingPlan = useLastTrainingPlan(clientId, plans, role !== 'nutritionist');
+  const trainingEnded =
+    selectPastPlansOfType(plans, 'Training').length > 0 &&
+    !plans?.some((p) => p.planType === 'Training' && (p.status === 'Active' || p.status === 'Draft'));
+
   let weight: ClientHeaderFacts['weight'];
   if (measurementsQuery.isPending || (oldestPage != null && oldestQuery.isPending)) {
     weight = { status: 'loading' };
@@ -106,7 +117,15 @@ export function useClientHeaderFacts(
       mealPlan = { status: 'ready', value: week ? { kind: 'week', planId, ...week } : { kind: 'unknown', planId } };
     }
 
-    if (!activeTraining) {
+    if (trainingEnded) {
+      const { status, end } = lastTrainingPlan;
+      trainingPlan =
+        status === 'pending'
+          ? { status: 'loading' }
+          : status === 'error'
+            ? { status: 'error' }
+            : { status: 'ready', value: end ? { kind: 'ended', end } : { kind: 'unknown' } };
+    } else if (!activeTraining) {
       trainingPlan = { status: 'ready', value: { kind: 'none' } };
     } else if (trainingDetailQuery.isPending) {
       trainingPlan = { status: 'loading' };
