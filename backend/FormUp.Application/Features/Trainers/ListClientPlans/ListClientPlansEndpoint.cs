@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FastEndpoints;
 using FormUp.Application.Domain.Constants;
 using FormUp.Application.Domain.Entities;
+using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Domain.Services;
 using FormUp.Application.Infrastructure.Data;
@@ -118,7 +119,7 @@ public class ListClientPlansEndpoint(
         // Each domain's plans, session executions, personal records, and compliance/weight
         // computations are loaded only when the caller's link grants that domain's capability
         // flag — a nutrition-only link never queries SessionExecutions/PersonalRecords, and a
-        // training-only link never queries body measurements or calls CalculateComplianceAsync.
+        // training-only link never queries body measurements or meal logs.
         var (trainingItems, trainingPlans) = effective.CanViewTrainingPlans
             ? await LoadTrainingItemsAsync(clientUserId, trainerUserId, ct)
             : ([], []);
@@ -240,6 +241,22 @@ public class ListClientPlansEndpoint(
     }
 
     /// <summary>
+    /// The last day a nutrition plan is scored over: when it was completed or archived, else today,
+    /// never past its last planned day.
+    /// </summary>
+    private static DateTime ResolveNutritionLastDay(Domain.Documents.NutritionPlan plan)
+    {
+        var stoppedAt = plan.DateCompleted
+            ?? (plan.Status == NutritionPlanStatus.Archived ? plan.DateUpdated : null)
+            ?? DateTime.UtcNow;
+        var lastPlannedDay = plan.Weeks.Count > 0
+            ? PlanProgressCalculator.ResolveEndDate(plan.StartDate, plan.Weeks.Count)
+            : null;
+
+        return stoppedAt.Date > lastPlannedDay ? lastPlannedDay.Value : stoppedAt.Date;
+    }
+
+    /// <summary>
     /// Loads nutrition plans for the client along with their per-plan result summaries
     /// (compliance %, weight delta). Only called when the caller's link grants
     /// <c>CanViewNutritionPlans</c> — body measurements are read here solely to feed
@@ -263,25 +280,25 @@ public class ListClientPlansEndpoint(
             .OrderBy(m => m.MeasuredAt)
             .ToListAsync(ct);
 
-        // Compute compliance for all nutrition plans concurrently — IComplianceService only
+        // Score every nutrition plan concurrently — IComplianceService only
         // reads from IMongoContext (IMongoCollection is thread-safe for concurrent reads);
         // it does NOT touch the EF DbContext, so Task.WhenAll is safe here.
         // Results are captured as an index-correlated array to preserve plan order.
-        // Using async lambdas so faults from CalculateComplianceAsync propagate through
-        // Task.WhenAll naturally, matching the exception-propagation behavior of the
-        // original serial loop (no ContinueWith+OnlyOnRanToCompletion swallowing).
+        // Using async lambdas so faults from the service propagate through Task.WhenAll
+        // naturally (no ContinueWith+OnlyOnRanToCompletion swallowing).
         var complianceTasks = nutritionPlans.Select(async plan =>
         {
             if (!plan.StartDate.HasValue)
                 return ((decimal?)null, (decimal?)null);
 
-            var periodEnd = plan.DateCompleted ?? DateTime.UtcNow;
+            var lastDay = ResolveNutritionLastDay(plan);
+            var windowEnd = lastDay.AddDays(1);
 
             // Weight delta computation is pure in-memory — safe to run inside the projection.
             var startMeasurement = allMeasurements
-                .FirstOrDefault(m => m.MeasuredAt >= plan.StartDate.Value && m.MeasuredAt <= periodEnd);
+                .FirstOrDefault(m => m.MeasuredAt >= plan.StartDate.Value && m.MeasuredAt < windowEnd);
             var endMeasurement = allMeasurements
-                .LastOrDefault(m => m.MeasuredAt >= plan.StartDate.Value && m.MeasuredAt <= periodEnd);
+                .LastOrDefault(m => m.MeasuredAt >= plan.StartDate.Value && m.MeasuredAt < windowEnd);
 
             decimal? weightDeltaKg = null;
             if (startMeasurement != null &&
@@ -293,9 +310,13 @@ public class ListClientPlansEndpoint(
                 weightDeltaKg = endMeasurement.WeightKg.Value - startMeasurement.WeightKg.Value;
             }
 
-            var complianceResult = await complianceService.CalculateComplianceAsync(
-                clientUserId, plan.StartDate.Value, periodEnd, ct, planAuthorUserId: trainerUserId);
-            return ((decimal?)complianceResult.NutritionCompliancePercent, weightDeltaKg);
+            var meals = await complianceService.CalculatePlanMealComplianceAsync(plan, lastDay, ct);
+
+            // Four decimals: the web rounds to a whole number, so an earlier coarse rounding could shift it.
+            var compliancePercent = meals.PlannedMeals == 0
+                ? 0m
+                : Math.Round(meals.EatenShare / meals.PlannedMeals * 100, 4);
+            return ((decimal?)compliancePercent, weightDeltaKg);
         }).ToList();
 
         var complianceResults = await Task.WhenAll(complianceTasks);

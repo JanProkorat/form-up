@@ -9,6 +9,7 @@ using FormUp.Application.Domain.Enums;
 using FormUp.Application.Domain.Interfaces;
 using FormUp.Application.Infrastructure.Data;
 using FormUp.Application.Infrastructure.Data.MongoDb;
+using FormUp.Tests.Builders;
 using FormUp.Tests.Endpoints.ClientTraining;
 using FormUp.Tests.Endpoints.NutritionPlans;
 using FormUp.Tests.Infrastructure;
@@ -23,8 +24,8 @@ namespace FormUp.Tests.Endpoints.Trainers;
 ///
 /// #840 standardised the canonical Mongo clientId on ApplicationUser.Id: NutritionPlan.ClientId
 /// and TrainingPlan.ClientId are now keyed on UserId (previously ClientProfile.PublicId, see
-/// #528/#650). ListClientPlansEndpoint filters and calls IComplianceService with
-/// clientProfile.UserId.
+/// #528/#650). ListClientPlansEndpoint filters plans by clientProfile.UserId and scores each
+/// nutrition plan from its own meal logs.
 ///
 /// These tests use real PostgreSQL + MongoDB (Testcontainers) to validate that plans are only
 /// found when ClientId == UserId — not when it equals the now-stale PublicId. A mock-based
@@ -197,11 +198,8 @@ public class ListClientPlansIntegrationTests(FitnessApiFactory factory)
     }
 
     /// <summary>
-    /// Regression guard for #840 (supersedes #650): ListClientPlansEndpoint calls
-    /// <see cref="IComplianceService.CalculateComplianceAsync"/> with
-    /// <c>clientProfile.UserId</c>. Because NutritionPlan.ClientId and MealLog.ClientId
-    /// are both now keyed on UserId, the compliance lookup finds the active plan and the
-    /// logged meal. This test seeds a real, published nutrition plan and a matching meal
+    /// Regression guard for #840 (supersedes #650): NutritionPlan.ClientId and MealLog.ClientId
+    /// are both keyed on UserId, so scoring an active plan finds the logged meal. This test seeds a real, published nutrition plan and a matching meal
     /// log — both keyed on UserId — through the real (unmocked) ComplianceService, and
     /// asserts the endpoint's HTTP response reports non-zero compliance.
     /// </summary>
@@ -267,10 +265,9 @@ public class ListClientPlansIntegrationTests(FitnessApiFactory factory)
     /// for #650 explicitly called out that <c>CalculateComplianceAsync</c> computes both
     /// nutrition and training percentages from the caller-supplied id, so passing UserId
     /// forced BOTH to 0%, not just nutrition. ListClientPlansEndpoint only surfaces
-    /// NutritionCompliancePercent in its response DTO (training-plan items never carry a
-    /// CompliancePercent), so this test calls the real, unmodified IComplianceService
-    /// directly with clientPublicId to verify the underlying computation — the same
-    /// dependency ListClientPlansEndpoint now calls correctly.
+    /// nutrition compliance in its response DTO (training-plan items never carry a
+    /// CompliancePercent), so this test calls the real IComplianceService directly with
+    /// clientPublicId to verify the underlying computation.
     /// </summary>
     [Fact]
     public async Task ComplianceService_CalledWithPublicIdAndCompletedSession_ReportsNonZeroTrainingCompliance()
@@ -313,6 +310,225 @@ public class ListClientPlansIntegrationTests(FitnessApiFactory factory)
 
         result.TrainingCompliancePercent.Should().BeGreaterThan(0m,
             "the client completed the only planned session for that day — training compliance must not be 0%");
+    }
+
+    // ── past-plan scoring ─────────────────────────────────────────────────────
+
+    /// <summary>A Monday well in the past, so every past-plan window is fixed.</summary>
+    private static readonly DateTime PlanStart = new(2025, 3, 3, 0, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public async Task CompletedPlan_ScoresItsOwnLogs_PartlyEatenByShare()
+    {
+        var (coach, client) = await SetupCoachAndClientAsync();
+        var plan = BuildPlan(coach, client, "Completed", NutritionPlanStatus.Completed, [1, 1, 1, 1, 1, 1, 1]);
+        plan.DateCompleted = PlanStart.AddDays(6).AddHours(18);
+        var halfEaten = plan.Weeks[0].Days[4].Meals[0];
+        halfEaten.Foods = [PlanTestHelpers.CreateMealFood(), PlanTestHelpers.CreateMealFood()];
+        halfEaten.Foods[0].ItemId = Guid.NewGuid();
+        halfEaten.Foods[1].ItemId = Guid.NewGuid();
+        var partly = Log(plan, dayIndex: 4);
+        partly.EatenAt = null;
+        partly.EatenItemIds = [halfEaten.Foods[0].ItemId];
+
+        await InsertAsync([plan], [Log(plan, 0), Log(plan, 1), Log(plan, 2), Log(plan, 3), partly]);
+
+        var item = (await GetPlansAsync(coach, client)).Single();
+
+        item.ResultSummary.CompliancePercent.Should().Be(64.2857m, "4.5 of 7 planned meals were eaten");
+    }
+
+    [Fact]
+    public async Task ArchivedPlanNeverCompleted_EndsAtTheArchiveDay()
+    {
+        var (coach, client) = await SetupCoachAndClientAsync();
+        var plan = BuildPlan(coach, client, "Archived", NutritionPlanStatus.Archived, [1, 1, 1, 1, 1, 1, 1]);
+        plan.DateUpdated = PlanStart.AddDays(2).AddHours(15);
+
+        await InsertAsync([plan], [Log(plan, 0), Log(plan, 1), Log(plan, 4)]);
+
+        var item = (await GetPlansAsync(coach, client)).Single();
+
+        item.ResultSummary.CompliancePercent.Should().Be(66.6667m, "3 meals were planned up to the archive day");
+        item.PeriodEnd.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task PastAndActivePlansWithOverlappingWindows_AreEachScoredFromTheirOwnMeals()
+    {
+        var (coach, client) = await SetupCoachAndClientAsync();
+        var past = BuildPlan(coach, client, "Past", NutritionPlanStatus.Completed, [1, 1, 1, 1, 1, 1, 1]);
+        past.DateCompleted = PlanStart.AddDays(6);
+        var active = BuildPlan(coach, client, "Current", NutritionPlanStatus.Active, [1, 1, 1, 1, 1, 1, 1]);
+
+        await InsertAsync(
+            [past, active],
+            [Log(past, 0), Log(past, 1), .. Enumerable.Range(0, 5).Select(day => Log(active, day))]);
+
+        var items = await GetPlansAsync(coach, client);
+
+        items.Single(p => p.Name == "Past").ResultSummary.CompliancePercent.Should().Be(28.5714m);
+        items.Single(p => p.Name == "Current").ResultSummary.CompliancePercent.Should().Be(71.4286m);
+    }
+
+    [Fact]
+    public async Task PlanCompletedLate_UsesThePlannedWindowForMealsAndWeight()
+    {
+        var (coach, client) = await SetupCoachAndClientAsync();
+        var plan = BuildPlan(coach, client, "Late", NutritionPlanStatus.Completed, [1, 1, 1, 1, 1, 1, 1]);
+        plan.DateCompleted = PlanStart.AddDays(20);
+
+        await InsertAsync([plan], [.. Enumerable.Range(0, 7).Select(day => Log(plan, day))]);
+        await InsertWeightsAsync(
+            client,
+            (PlanStart.AddHours(7), 80m),
+            (PlanStart.AddDays(6).AddHours(7), 78m),
+            (PlanStart.AddDays(12), 70m));
+
+        var item = (await GetPlansAsync(coach, client)).Single();
+
+        item.ResultSummary.CompliancePercent.Should().Be(100m);
+        item.ResultSummary.WeightDeltaKg.Should().Be(-2m);
+        item.PeriodEnd.Should().Be(PlanStart.AddDays(20));
+    }
+
+    [Fact]
+    public async Task MealAndWeighInLaterOnTheCompletionDay_BothCount()
+    {
+        var (coach, client) = await SetupCoachAndClientAsync();
+        var plan = BuildPlan(coach, client, "Same day", NutritionPlanStatus.Completed, [1, 1, 1, 1, 1, 1, 1]);
+        plan.DateCompleted = PlanStart.AddDays(2).AddHours(8);
+        // A legacy row without LogDate is found by its EatenAt alone.
+        var evening = Log(plan, 2);
+        evening.LogDate = default;
+        evening.EatenAt = PlanStart.AddDays(2).AddHours(20);
+
+        await InsertAsync([plan], [evening]);
+        await InsertWeightsAsync(client, (PlanStart.AddHours(7), 80m), (PlanStart.AddDays(2).AddHours(19), 79m));
+
+        var item = (await GetPlansAsync(coach, client)).Single();
+
+        item.ResultSummary.CompliancePercent.Should().Be(33.3333m);
+        item.ResultSummary.WeightDeltaKg.Should().Be(-1m);
+    }
+
+    [Fact]
+    public async Task Percentage_IsNotRoundedSoFarThatTheWholeNumberChanges()
+    {
+        var (coach, client) = await SetupCoachAndClientAsync();
+        var plan = BuildPlan(coach, client, "Rounding", NutritionPlanStatus.Completed, [2, 2, 2, 2, 1, 1, 1]);
+        plan.DateCompleted = PlanStart.AddDays(6);
+
+        await InsertAsync([plan], [.. Enumerable.Range(0, 5).Select(day => Log(plan, day))]);
+
+        var percent = (await GetPlansAsync(coach, client)).Single().ResultSummary.CompliancePercent;
+
+        // 5 of 11 is 45.45..., which one decimal would turn into 45.5 and the web into 46.
+        Math.Round(percent!.Value, 0, MidpointRounding.AwayFromZero).Should().Be(45m);
+    }
+
+    [Fact]
+    public async Task RemovedMealsAndUnpublishedWeeks_DoNotChangeThePercentage()
+    {
+        var (coach, client) = await SetupCoachAndClientAsync();
+        var plan = BuildPlan(
+            coach, client, "Edited", NutritionPlanStatus.Completed, [1, 1, 1, 1, 1, 1, 1], weekCount: 2);
+        plan.Weeks[1].Status = WeekStatus.Draft;
+        plan.DateCompleted = PlanStart.AddDays(13);
+        var removed = Log(plan, 3);
+        removed.MealId = Guid.NewGuid();
+        var draftWeek = Log(plan, 0);
+        draftWeek.MealId = plan.Weeks[1].Days[0].Meals[0].MealId;
+        draftWeek.LogDate = PlanStart.AddDays(7);
+        draftWeek.EatenAt = PlanStart.AddDays(7).AddHours(12);
+
+        await InsertAsync([plan], [Log(plan, 0), Log(plan, 1), Log(plan, 2), removed, draftWeek]);
+
+        var item = (await GetPlansAsync(coach, client)).Single();
+
+        item.ResultSummary.CompliancePercent.Should().Be(42.8571m, "3 of the 7 published meals were eaten");
+    }
+
+    private async Task<(Actor Coach, Actor Client)> SetupCoachAndClientAsync()
+    {
+        var coach = await TestActors.Nutritionist(factory).CreateAsync(TestContext.Current.CancellationToken);
+        var client = await TestActors.Client(factory).CreateAsync(TestContext.Current.CancellationToken);
+        await TestActors.Link(factory, coach, client)
+            .AsRole(UserRole.Nutritionist)
+            .CreateAsync(TestContext.Current.CancellationToken);
+
+        return (coach, client);
+    }
+
+    /// <summary>A published plan from <see cref="PlanStart"/> with the given number of meals on each day of a week.</summary>
+    private static NutritionPlan BuildPlan(
+        Actor coach, Actor client, string name, NutritionPlanStatus status, int[] mealsPerDay, int weekCount = 1)
+    {
+        var plan = PlanTestHelpers.CreatePlan(
+            clientId: client.UserId, nutritionistId: coach.UserId, name: name, status: status, weekCount: weekCount);
+        plan.Id = ObjectId.GenerateNewId();
+        plan.StartDate = PlanStart;
+
+        foreach (var week in plan.Weeks)
+        {
+            week.Status = WeekStatus.Published;
+
+            foreach (var day in week.Days)
+            {
+                day.Meals = Enumerable.Range(1, mealsPerDay[day.DayOfWeek - 1])
+                    .Select(order => PlanTestHelpers.CreateMeal(order: order))
+                    .ToList();
+            }
+        }
+
+        return plan;
+    }
+
+    /// <summary>A row marking the first meal of the given first-week day as eaten.</summary>
+    private static MealLog Log(NutritionPlan plan, int dayIndex) => new()
+    {
+        Id = ObjectId.GenerateNewId(),
+        ClientId = plan.ClientId,
+        PlanId = plan.ExternalId,
+        MealId = plan.Weeks[0].Days[dayIndex].Meals[0].MealId,
+        LogDate = PlanStart.AddDays(dayIndex),
+        EatenAt = PlanStart.AddDays(dayIndex).AddHours(12),
+    };
+
+    private async Task InsertAsync(NutritionPlan[] plans, MealLog[] logs)
+    {
+        using var scope = factory.Services.CreateScope();
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoContext>();
+
+        await mongo.NutritionPlans.InsertManyAsync(plans, cancellationToken: TestContext.Current.CancellationToken);
+        await mongo.MealLogs.InsertManyAsync(logs, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    private async Task InsertWeightsAsync(Actor client, params (DateTime MeasuredAt, decimal WeightKg)[] weighIns)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        db.BodyMeasurements.AddRange(weighIns.Select(weighIn => new BodyMeasurement
+        {
+            ClientProfileId = client.ProfileId,
+            MeasuredAt = weighIn.MeasuredAt,
+            WeightKg = weighIn.WeightKg,
+        }));
+
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
+    private static async Task<List<PlanItem>> GetPlansAsync(Actor coach, Actor client)
+    {
+        var response = await coach.Http.GetAsync(
+            $"/trainer/clients/{client.PublicId}/plans", TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var body = await response.Content.ReadFromJsonAsync<PlansResponse>(
+            JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+
+        return body!.Plans;
     }
 
     // ── DTOs for deserialization ──────────────────────────────────────────────
