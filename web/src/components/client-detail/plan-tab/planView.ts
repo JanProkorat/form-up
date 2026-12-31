@@ -147,7 +147,8 @@ export interface TimelineBar {
 
 export type TimelineItem =
   | ({ kind: 'plan' } & TimelineBar)
-  | { kind: 'gap'; start: Date; end: Date; days: number };
+  /** `open` marks the gap that runs from the last plan up to today. */
+  | { kind: 'gap'; start: Date; end: Date; days: number; open?: boolean };
 
 export interface TimelineModel {
   rangeStart: Date;
@@ -219,11 +220,15 @@ export function buildTimelineBars(
   return bars;
 }
 
-/** Lay bars on a month axis, inserting "no plan" gaps; undefined only when there are no bars at all. */
+/**
+ * Lay bars on a month axis, inserting "no plan" gaps; undefined only when there are no bars at all. `openGapAfter`, the
+ * last plan's last day, adds a gap from the day after it (or after a bar that ran longer) up to today.
+ */
 export function buildTimelineModel(
   bars: TimelineBar[],
   today: Date,
   offsetMonths = 0,
+  openGapAfter?: Date,
 ): TimelineModel | undefined {
   if (bars.length === 0) {
     return undefined;
@@ -254,6 +259,12 @@ export function buildTimelineModel(
     all.push({ kind: 'plan', ...bar });
     if (!cursor || bar.end.getTime() > cursor.getTime()) {
       cursor = bar.end;
+    }
+  }
+  if (openGapAfter && cursor) {
+    const start = new Date(Math.max(addDays(openGapAfter, 1).getTime(), cursor.getTime()));
+    if (start.getTime() < today.getTime()) {
+      all.push({ kind: 'gap', start, end: today, days: diffDays(today, start), open: true });
     }
   }
   const items = all.filter((i) => i.end.getTime() > rangeStart.getTime() && i.start.getTime() < rangeEnd.getTime());
@@ -304,6 +315,24 @@ export function formatDateRange(first: Date, last: Date, locale: string): string
 /** "1 Sep" style label for a calendar date (UTC midnight). */
 export function formatShortDate(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(date);
+}
+
+/** Like `formatShortDate`, with the year when it differs from today's. */
+export function formatDayMonth(date: Date, locale: string, today: Date = todayCalendarDate()): string {
+  const withYear = date.getUTCFullYear() !== today.getUTCFullYear();
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: withYear ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+/** "2 Nov – 27 Dec"; both days carry their year when either differs from today's. */
+export function formatDayRange(first: Date, last: Date, locale: string, today: Date = todayCalendarDate()): string {
+  const otherYear = [first, last].find((date) => date.getUTCFullYear() !== today.getUTCFullYear());
+  const reference = otherYear ? new Date(0) : today;
+  return `${formatDayMonth(first, locale, reference)} – ${formatDayMonth(last, locale, reference)}`;
 }
 
 /** Short month name for a calendar date (UTC midnight). */

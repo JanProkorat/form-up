@@ -76,17 +76,21 @@ function exerciseLogs(plan: GetTrainingPlanResponse, shown: number[]): ExerciseL
 const topWeight = (log: ExerciseLog) => max([...log.weeks.values()].flat(2).map((set) => set.actualWeightKg)) ?? 0;
 
 /**
- * Planned against logged top weight over the last weeks, for the plan's most often logged exercise (then the
- * heaviest). Undefined while no weight is logged.
+ * Planned against logged top weight over the last `weeksShown` weeks up to `today`, for the plan's most often logged
+ * exercise (then the heaviest). Undefined while no weight is logged.
  */
-export function buildProgress(plan: GetTrainingPlanResponse, today: Date): Progress | undefined {
+export function buildProgress(
+  plan: GetTrainingPlanResponse,
+  today: Date,
+  weeksShown = WEEKS_SHOWN,
+): Progress | undefined {
   const current = currentWeekNumber(parseCalendarDate(plan.startDate), today);
   const weekCount = planWeeks(plan).length;
   if (current === undefined || current < 1 || weekCount === 0) {
     return undefined;
   }
   const last = Math.min(current, weekCount);
-  const first = Math.max(1, last - WEEKS_SHOWN + 1);
+  const first = Math.max(1, last - weeksShown + 1);
   const shown = Array.from({ length: last - first + 1 }, (_, index) => first + index);
 
   const [log] = exerciseLogs(plan, shown).sort(

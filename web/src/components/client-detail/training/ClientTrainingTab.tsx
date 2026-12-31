@@ -15,6 +15,7 @@ import {
   selectPastPlansOfType,
   todayCalendarDate,
 } from '@/components/client-detail/plan-tab/planView';
+import EndedTrainingView from '@/components/client-detail/training/EndedTrainingView';
 import IsItWorkingCard from '@/components/client-detail/training/IsItWorkingCard';
 import SessionNotesCard from '@/components/client-detail/training/SessionNotesCard';
 import ThisWeekCard from '@/components/client-detail/training/ThisWeekCard';
@@ -28,6 +29,7 @@ import {
   trainingPlanDetailQuery,
   type TrainingPlanState,
 } from '@/components/client-detail/training/trainingPlanView';
+import { useLastTrainingPlan } from '@/components/client-detail/training/useLastTrainingPlan';
 import { weekAverageMinutes, weekDayCount } from '@/components/training/templates/editor/templateEditorModel';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -123,7 +125,8 @@ interface Props {
 
 /**
  * Training tab of the client detail page: the current plan, the timeline, this week, progress, past plans, the
- * training profile and the client's notes; or the empty state with neither an Active plan nor a Draft.
+ * training profile and the client's notes. With neither an Active plan nor a Draft it shows what to do after the last
+ * plan, or the empty state for a client who never had one.
  */
 export default function ClientTrainingTab({ clientId, dashboard }: Props) {
   const { t } = useTranslation();
@@ -142,11 +145,20 @@ export default function ClientTrainingTab({ clientId, dashboard }: Props) {
   const pastPlans = useMemo(() => selectPastPlansOfType(plans, 'Training'), [plans]);
   const currentPlan = selectCurrentTrainingPlan(plans, todayCalendarDate());
 
-  useClientTrainingRealtime(clientId, dashboard.clientUserId, openPlanIds);
+  const lastPlan = useLastTrainingPlan(clientId, plans);
+  const lastPlanId = lastPlan.plan?.planId;
+  const liveIds = useMemo(
+    () => (openPlanIds.length === 0 && lastPlanId ? [lastPlanId] : openPlanIds),
+    [openPlanIds, lastPlanId],
+  );
 
-  const detailQueries = useQueries({ queries: openPlanIds.map(trainingPlanDetailQuery) });
+  useClientTrainingRealtime(clientId, dashboard.clientUserId, liveIds);
+
+  // An Archived last plan's detail comes from `lastPlan` itself.
+  const detailIds = lastPlan.detail ? openPlanIds : liveIds;
+  const detailQueries = useQueries({ queries: detailIds.map(trainingPlanDetailQuery) });
   const details: Record<string, TrainingPlanState> = {};
-  openPlanIds.forEach((planId, index) => {
+  detailIds.forEach((planId, index) => {
     const query = detailQueries[index];
     if (query) {
       details[planId] = { plan: query.data, isPending: query.isPending, isError: query.isError };
@@ -175,6 +187,22 @@ export default function ClientTrainingTab({ clientId, dashboard }: Props) {
 
   const pastCard = <TrainingPastPlansCard clientId={clientId} clientFirstName={firstName} plans={pastPlans} />;
   const profileCard = <TrainingProfileCard clientFirstName={firstName} onboarding={dashboard.onboarding} />;
+
+  if (!currentPlan && pastPlans.length > 0) {
+    return (
+      <EndedTrainingView
+        clientId={clientId}
+        dashboard={dashboard}
+        plans={ownPlans}
+        lastPlan={lastPlan}
+        detail={lastPlan.detail ?? details[lastPlanId ?? ''] ?? { isPending: true, isError: false }}
+        onRetry={() => (lastPlan.detail ? lastPlan.retry() : void detailQueries[0]?.refetch())}
+        barTone={BAR_TONE}
+        pastCard={pastCard}
+        profileCard={profileCard}
+      />
+    );
+  }
 
   if (!currentPlan) {
     return (

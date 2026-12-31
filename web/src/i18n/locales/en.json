@@ -6510,6 +6510,7 @@
         "empty": "No dated plans to show yet.",
         "today": "Today",
         "noPlan": "No plan",
+        "since": "since {{date}}",
         "starts": "starts {{date}}",
         "range_one": "{{range}} · {{count}} wk",
         "range_other": "{{range}} · {{count}} wks",
@@ -6546,6 +6547,7 @@
       "progress": {
         "heading": "Is it working?",
         "subtitle": "Last 5 weeks",
+        "lastPlan": "Last plan",
         "delta": "{{value}} kg",
         "notEnough": "Not enough data yet",
         "exercise": "{{name}}",
@@ -6557,6 +6559,39 @@
         "kg": "{{value}} kg",
         "none": "nothing",
         "empty": "No weights logged yet."
+      },
+      "next": {
+        "heading": "Time for the next plan",
+        "body": "“{{plan}}” ended on {{date}}. {{name}} sees no training in the app now.",
+        "bodyUndated": "“{{plan}}” has ended. {{name}} sees no training in the app now.",
+        "continue": {
+          "title": "Continue from the last plan",
+          "body": "A copy as a draft, ready to adjust"
+        },
+        "template": {
+          "title": "From a template",
+          "body": "Picked by goal and days a week",
+          "dialogTitle": "Start from a template"
+        },
+        "client": {
+          "title": "From another client",
+          "body": "Copy a plan you already made"
+        },
+        "scratch": {
+          "title": "From scratch",
+          "body": "An empty plan"
+        }
+      },
+      "results": {
+        "heading": "How the last plan went",
+        "open": "Open plan",
+        "ofPlanned_one": "of {{count}} session done",
+        "ofPlanned_other": "of {{count}} sessions done",
+        "percent": "{{value}} %",
+        "week": "Week {{week}}",
+        "weekValues": "Week {{week}}: {{done}} of {{planned}} done",
+        "weekEmpty": "Week {{week}}: nothing planned",
+        "empty": "There are no sessions to count in this plan."
       },
       "past": {
         "heading": "Past plans",
@@ -7127,6 +7162,7 @@
           "mealPlan": "Meal plan",
           "trainingPlan": "Training plan",
           "weekOf": "Week {{week}} of {{total}}",
+          "ended": "Ended {{date}}",
           "noPlan": "No plan yet",
           "openMealPlan": "Open meal plan",
           "openMealPlanWeek": "Open meal plan, week {{week}} of {{total}}",

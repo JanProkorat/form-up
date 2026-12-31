@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -8,7 +8,9 @@ import { cn } from '@/lib/utils';
 import {
   buildTimelineBars,
   buildTimelineModel,
+  diffDays,
   formatDateRange,
+  formatDayMonth,
   formatMonth,
   formatTimelineRange,
   formatShortDate,
@@ -29,10 +31,14 @@ interface Props {
   editorHref: (planId: string) => string;
   /** Translation key of the card's copy block. */
   copyKey: string;
+  /** The last plan's last day: adds a "No plan · since <date>" gap from there up to today. */
+  openGapAfter?: Date;
 }
 
 /** Months the arrows move the visible range by. */
 const TIMELINE_STEP_MONTHS = 3;
+/** Axis needed after the open gap before its label may stand there; paging back can leave less. */
+const MIN_DAYS_AFTER_FOR_OUTSIDE_LABEL = 28;
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -76,7 +82,34 @@ function TimelineRow({
         const style = { left: `${leftPct}%`, width: `${widthPct}%` };
         if (item.kind === 'gap') {
           const label = t(`${copyKey}.noPlan`);
-          const range = `${formatShortDate(item.start, locale)} – ${formatShortDate(new Date(item.end.getTime() - 1), locale)}`;
+          const range = item.open
+            ? t(`${copyKey}.since`, { date: formatDayMonth(item.start, locale) })
+            : `${formatShortDate(item.start, locale)} – ${formatShortDate(new Date(item.end.getTime() - 1), locale)}`;
+          const lines = (className: string) => (
+            <>
+              <span className={cn('truncate text-body font-semibold text-muted-foreground', className)}>{label}</span>
+              <span className={cn('truncate text-caption text-muted-foreground', className)}>{range}</span>
+            </>
+          );
+          // A short open gap is narrower than its label, which then stands to the right of it and the today line.
+          if (item.open && widthPct > 0 && diffDays(model.rangeEnd, item.end) >= MIN_DAYS_AFTER_FOR_OUTSIDE_LABEL) {
+            // The axis left after the gap, in % of the gap, which is what the outside label may take before wrapping.
+            const room = ((100 - leftPct - widthPct) / widthPct) * 100;
+            return (
+              <div
+                key={`gap-${item.start.getTime()}`}
+                style={{ ...style, '--gap-room': `${room}%` } as CSSProperties}
+                title={`${label} · ${range}`}
+                className="@container absolute top-0 box-border h-full px-0.5"
+              >
+                <div className="h-full rounded-lg border border-dashed border-border">
+                  <div className="flex h-full min-w-0 flex-col justify-center px-2.5 @max-[8rem]:absolute @max-[8rem]:top-0 @max-[8rem]:left-full @max-[8rem]:w-max @max-[8rem]:max-w-(--gap-room) @max-[8rem]:pr-0 @max-[8rem]:pl-1.5">
+                    {lines('@max-[8rem]:overflow-visible @max-[8rem]:leading-[1.1] @max-[8rem]:whitespace-normal')}
+                  </div>
+                </div>
+              </div>
+            );
+          }
           return (
             <div
               key={`gap-${item.start.getTime()}`}
@@ -85,8 +118,7 @@ function TimelineRow({
               className="absolute top-0 box-border h-full overflow-hidden px-0.5"
             >
               <div className="flex h-full flex-col justify-center rounded-lg border border-dashed border-border px-2.5">
-                <span className="truncate text-body font-semibold text-muted-foreground">{label}</span>
-                <span className="truncate text-caption text-muted-foreground">{range}</span>
+                {lines('')}
               </div>
             </div>
           );
@@ -118,7 +150,7 @@ function TimelineRow({
  * "Plan timeline" card: a tab's plans laid on a month axis, with "No plan" gaps and a today marker. Active and Draft
  * plans take their length from the plan detail; Completed and Archived ones from the list's period end.
  */
-export default function PlanTimelineCard({ plans, details, barTone, editorHref, copyKey }: Props) {
+export default function PlanTimelineCard({ plans, details, barTone, editorHref, copyKey, openGapAfter }: Props) {
   const { t, i18n } = useTranslation();
   const headingId = useId();
   const locale = i18n.language;
@@ -131,8 +163,8 @@ export default function PlanTimelineCard({ plans, details, barTone, editorHref, 
       details,
       today,
     );
-    return buildTimelineModel(bars, today, offset);
-  }, [plans, details, offset]);
+    return buildTimelineModel(bars, today, offset, openGapAfter);
+  }, [plans, details, offset, openGapAfter]);
 
   const detailsPending = plans.some(
     (p) => (p.status === 'Active' || p.status === 'Draft') && p.planId && details[p.planId]?.isPending,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClientPlanItem } from '@/api/generated';
 import { SessionResultStatus, WeekStatus } from '@/api/generated';
-import { pastPlanEnd, sessionsDonePercent } from '@/components/client-detail/training/pastPlanModel';
+import { pastPlanEnd, planResults, sessionsDonePercent } from '@/components/client-detail/training/pastPlanModel';
 import { buildProgress } from '@/components/client-detail/training/progressModel';
 import { selectCurrentTrainingPlan } from '@/components/client-detail/training/trainingPlanView';
 import { activePlan } from '@/test/clientTraining';
@@ -63,7 +63,45 @@ describe('sessionsDonePercent', () => {
   });
 });
 
+describe('planResults', () => {
+  const day = (dayOfWeek: number, sessionId: string) => ({ dayOfWeek, sessions: [{ sessionId }] });
+  const week = (weekNumber: number, status = WeekStatus.Published) => ({
+    weekNumber,
+    status,
+    days: [day(1, `${weekNumber}a`), day(5, `${weekNumber}b`)],
+  });
+  const plan = (extra: object = {}) => ({
+    startDate: '2026-09-07',
+    weeks: [week(1), week(2, WeekStatus.Draft), week(3), week(4)],
+    sessionExecutions: ['1a', '1b', '3a'].map((sessionId) => ({ sessionId, status: SessionResultStatus.Done })),
+    ...extra,
+  });
+
+  it('counts each week up to an early end and keeps the percentage of past plans', () => {
+    const early = plan({ dateCompleted: '2026-09-22T10:00:00Z' });
+
+    const results = planResults(early, 'Completed');
+
+    expect(results?.weeks).toEqual([
+      { weekNumber: 1, done: 2, planned: 2 },
+      { weekNumber: 2, done: 0, planned: 0 },
+      { weekNumber: 3, done: 1, planned: 1 },
+    ]);
+    expect([results?.done, results?.planned]).toEqual([3, 3]);
+    expect(results?.percent).toBe(sessionsDonePercent(early, 'Completed'));
+  });
+
+  it('has nothing to show for a plan that ended before it started', () => {
+    expect(planResults(plan({ dateCompleted: '2026-09-01T10:00:00Z' }), 'Completed')).toBeUndefined();
+  });
+});
+
 describe('buildProgress', () => {
+  it('covers every run week of a finished plan when asked for all of them', () => {
+    const progress = buildProgress(activePlan(), new Date(Date.UTC(2026, 11, 27)), Number.POSITIVE_INFINITY);
+    expect(progress?.weeks.map((w) => w.weekNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
   it('has no change to show with a single logged week', () => {
     const all = activePlan().sessionExecutions ?? [];
     const progress = buildProgress(activePlan({ sessionExecutions: all.slice(0, 1) }), TODAY);
