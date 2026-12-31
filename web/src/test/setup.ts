@@ -47,6 +47,10 @@ Element.prototype.setPointerCapture ??= () => {};
 Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.scrollIntoView ??= () => {};
 Element.prototype.scrollTo ??= () => {};
+// The drag library animates its drag preview.
+document.getAnimations ??= () => [];
+Element.prototype.getAnimations ??= () => [];
+document.elementFromPoint ??= () => null;
 // The theme store reads the OS colour scheme when it is imported (the landing nav's theme toggle).
 window.matchMedia ??= (query: string): MediaQueryList =>
   ({

@@ -3,6 +3,7 @@
  * exercises, sets, supersets and EMOM / Tabata slots, validating, and building the update request. Numbers stay as
  * text in the draft so an empty input stays empty.
  */
+import { numberText } from '@/lib/figures';
 import {
   LibraryVisibility,
   MovementType,
@@ -98,7 +99,7 @@ export function newKey(prefix: string): string {
 
 /** The field text of a saved number; the API sends JSON null for unset numbers despite the generated types. */
 function text(value: number | null | undefined): string {
-  return value === undefined || value === null ? '' : String(value);
+  return value === undefined || value === null ? '' : numberText(value);
 }
 
 function enumValue<T extends string>(values: Record<string, T>, candidate: unknown, fallback: T): T {
@@ -507,7 +508,8 @@ function numberOrUndefined(value: string): number | undefined {
 
 const V = 'workoutsPage.editor.validation';
 
-function setIssues(exercise: DraftExercise, set: DraftSet): DraftIssue[] {
+/** The problems of one set, by field. */
+export function setIssues(exercise: DraftExercise, set: DraftSet): DraftIssue[] {
   const issues: DraftIssue[] = [];
   const add = (field: keyof DraftSet, messageKey: string) =>
     issues.push({ path: setPath(exercise.key, set.key, field), messageKey: `${V}.${messageKey}` });

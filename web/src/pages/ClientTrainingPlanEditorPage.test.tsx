@@ -292,7 +292,7 @@ describe('ClientTrainingPlanEditorPage', () => {
     await loaded();
 
     await user.click(screen.getByRole('button', { name: 'Week 1 menu' }));
-    const remove = screen.getByRole('menuitem', { name: /Remove week 1/ });
+    const remove = screen.getByRole('menuitem', { name: /Delete week 1/ });
     expect(remove).toHaveAttribute('aria-disabled', 'true');
     expect(remove).toHaveTextContent('A published week can’t be moved or removed.');
   });
@@ -392,6 +392,19 @@ describe('ClientTrainingPlanEditorPage', () => {
     expect(await within(week).findByText('Chest')).toBeInTheDocument();
   });
 
+  it('shows the body parts of an exercise the last save does not know, without saving', async () => {
+    const api = serveTrainingEditorApi();
+    server.use(
+      http.get(apiUrl('/exercises/:exerciseId'), ({ params }) =>
+        params.exerciseId === 'search' ? undefined : HttpResponse.json(params.exerciseId === 'e-Press' ? { mainMuscles: [MuscleGroup.Chest] } : {}),
+      ),
+    );
+    renderTrainingEditor();
+
+    expect(await within(await loaded()).findByText('Chest')).toBeInTheDocument();
+    expect(api.updates).toEqual([]);
+  });
+
   it('asks before leaving with unsaved edits', async () => {
     serveTrainingEditorApi();
     const { user } = renderTrainingEditor();
@@ -437,7 +450,7 @@ describe('ClientTrainingPlanEditorPage', () => {
       renderTrainingEditor();
       await loaded();
 
-      expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Saved?$/ })).not.toBeInTheDocument();
       expect(screen.queryByRole('tab', { name: 'Library' })).not.toBeInTheDocument();
       expect(screen.getByRole('tab', { name: 'Plan info' })).toBeInTheDocument();
       expect(screen.getByRole('tab', { name: 'Forms' })).toBeInTheDocument();

@@ -24,9 +24,10 @@ describe('ClientTrainingPlanEditorPage, locks and results', () => {
     renderTrainingEditor();
     await loaded();
 
-    expect(screen.getByTestId('plan-legend')).toHaveTextContent('2 published1 draft');
-    expect(within(screen.getByTestId('week-1')).getByRole('img', { name: 'Published week' })).toBeInTheDocument();
-    expect(within(screen.getByTestId('week-3')).getByRole('img', { name: 'Draft week' })).toBeInTheDocument();
+    // Neither week can be taken back any more, so the state is plain text.
+    expect(within(screen.getByTestId('week-header-1')).getByText('Published')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /: published$/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId('week-header-3')).toHaveTextContent('Draft · add a session first');
     expect(screen.getByTestId('week-2')).toHaveTextContent('This week');
     expect(screen.getByTestId('day-2-3')).toHaveTextContent('Today');
     expect(screen.getByRole('button', { name: 'Open Upper, Done, Locked' })).toHaveTextContent('Done');

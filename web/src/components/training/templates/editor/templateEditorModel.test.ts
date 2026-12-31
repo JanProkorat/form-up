@@ -660,7 +660,7 @@ describe('validateDoc', () => {
     const base = doc();
     const withSession = (item: TrainingSession): TemplateDoc => ({ ...base, weeks: [{ weekNumber: 1, days: [{ dayOfWeek: 1, sessions: [item] }] }] });
     expect(keys(withSession({ sessionId: 'e', name: 'Empty', order: 1, workouts: [], standaloneExercises: [] }))).toEqual(['sessionEmpty']);
-    expect(keys(withSession({ ...session('n', ' ', 1) }))).toContain('sessionName');
+    expect(keys(withSession({ ...session('n', ' ', 1) }))).toContain('sessionNameMissing');
     expect(keys(withSession({ ...session('n', 'x'.repeat(201), 1) }))).toContain('sessionName');
     const clash = session('c', 'Clash', 1, 2);
     expect(keys(withSession({ ...clash, workouts: clash.workouts?.map((workout) => ({ ...workout, order: 1 })) }))).toContain('sessionOrder');

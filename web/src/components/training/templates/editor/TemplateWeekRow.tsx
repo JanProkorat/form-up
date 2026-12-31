@@ -4,14 +4,14 @@ import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDragOperation, useDraggable, useDroppable } from '@dnd-kit/react';
 import { GripVertical, Lock, Minus, MoreHorizontal, Moon, Plus, TrendingDown, TrendingUp } from 'lucide-react';
 import type { MuscleGroup, TrainingDay, TrainingSession, TrainingTemplateWeek } from '@/api/generated';
-import { DarkPill, WeekStatusDot } from '@/components/training/plan-editor/PlanMarks';
+import { DarkPill } from '@/components/training/plan-editor/PlanMarks';
 import { DayNote, WeekNoteStrip } from '@/components/training/templates/editor/TemplateNotes';
 import TemplateSessionChip from '@/components/training/templates/editor/TemplateSessionChip';
 import TemplateTimeFigure from '@/components/training/templates/editor/TemplateTimeFigure';
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { DAY_ACCEPTS, WEEK_DRAG, dayCellKey, dayDropId, readChipDrag, type DropHint } from '@/components/training/templates/editor/template-editor-drag';
-import { dayEmptyFlipKey, dayNoteFlipKey, weekLoad, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
-import { useWeekGridColumns } from '@/components/training/templates/editor/useWeekGridColumns';
+import { dayEmptyFlipKey, dayNoteFlipKey, weekLoad } from '@/components/training/templates/editor/templateEditorModel';
+import { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/weekGridColumns';
 import { isSessionLocked, usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
 import { cn } from '@/lib/utils';
 
@@ -27,38 +27,31 @@ function useFormatMinutes() {
   };
 }
 
-/** The week's minutes against the week before, short on screen ("+3 min") with the full sentence as hint and for screen readers. */
+/** The week's minutes against the week before ("+3 min vs week 1"); a screen reader reads it even where it does not fit. */
 function WeekChange({ weekNumber, load, previousLoad }: { weekNumber: number; load: number; previousLoad: number | undefined }) {
   const { t } = useTranslation();
   const formatMinutes = useFormatMinutes();
   const previous = weekNumber - 1;
   if (previousLoad === undefined) {
-    return <span className="truncate text-meta text-muted-foreground">{t('trainingTemplates.editor.program.change.first')}</span>;
+    return null;
   }
   const delta = load - previousLoad;
   const minutes = formatMinutes(Math.abs(delta));
-  const full =
+  const text =
     delta > 0
       ? t('trainingTemplates.editor.program.change.up', { minutes, week: previous })
       : delta < 0
         ? t('trainingTemplates.editor.program.change.down', { minutes, week: previous })
         : t('trainingTemplates.editor.program.change.same', { week: previous });
-  const short =
-    delta > 0
-      ? t('trainingTemplates.editor.program.change.upShort', { minutes })
-      : delta < 0
-        ? t('trainingTemplates.editor.program.change.downShort', { minutes })
-        : t('trainingTemplates.editor.program.change.sameShort');
   const Icon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
   return (
-    <span
-      title={full}
-      // relative: keeps the absolute sr-only sentence inside the row, not placed against the page.
-      className={cn('relative flex min-w-0 items-center gap-1 text-meta', delta > 0 ? 'text-success-ink' : 'text-muted-foreground')}
-    >
-      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-      <span aria-hidden="true" className="truncate">{short}</span>
-      <span className="sr-only">{full}</span>
+    // Takes the room left on the line. Text wider than that wraps below the strut, where the box cuts it off whole.
+    <span className="flex h-7 w-0 grow flex-wrap overflow-hidden">
+      <span className="h-7 w-px" aria-hidden="true" />
+      <span className={cn('flex h-7 items-center gap-1 text-meta whitespace-nowrap', delta > 0 ? 'text-success-ink' : 'text-muted-foreground')}>
+        <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+        {text}
+      </span>
     </span>
   );
 }
@@ -263,7 +256,7 @@ interface Props {
   onWeekNoteDone?: () => void;
 }
 
-/** One week of the Program grid: handle, title and menu; the week's time, its change and session count; seven day cells. */
+/** One week of the Program grid: a line with its title, dates, time, state and menu; seven day cells below. */
 export default function TemplateWeekRow({
   week,
   trainingDays,
@@ -288,11 +281,9 @@ export default function TemplateWeekRow({
 }: Props) {
   const { t } = useTranslation();
   const { renderWeekMeta, renderWeekAction, decor } = usePlanEditorHost();
-  const gridColumns = useWeekGridColumns();
   const weekNumber = week.weekNumber ?? 0;
   const status = decor?.week(weekNumber);
   const weekNote = week.note ?? undefined;
-  const count = weekSessionCount(week);
   const load = weekLoad(week);
   const tinted = weekNumber % 2 === 0;
   // A closed client plan has no grip, no menu and nothing to drag.
@@ -319,52 +310,48 @@ export default function TemplateWeekRow({
       data-week-row={weekNumber}
       data-drop-hint={weekHinted ? '' : undefined}
       className={cn(
-        'grid items-stretch gap-x-2.5 rounded-xl border border-line px-2.5 py-2',
-        gridColumns,
+        'group/week relative grid items-stretch gap-x-2.5 rounded-xl border border-line px-2.5 py-2',
+        WEEK_GRID_COLUMNS,
         DROP_HINT_BASE,
         tinted ? 'bg-muted' : 'bg-card',
         weekHinted && DROP_HINT_ON,
         isDragging && 'opacity-50',
       )}
     >
-      <div
-        // Dark muted is close to the line colour; raised-line equals line in light and is stronger in dark.
-        className={cn('flex min-w-0 flex-col gap-0.5 border-r pr-1 pt-1', tinted ? 'border-raised-line' : 'border-line')}
-      >
-        {/* Handle, title and the "..." menu share one line, so the menu stays put however long the stats run. */}
-        <div className={cn('flex min-w-0 items-center', status ? 'gap-0.5' : 'gap-1')}>
-          {!closedPlan && (
-            <div
-              ref={handleRef}
-              data-testid="week-grip"
-              aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
-              className={cn('shrink-0', !readOnly && 'cursor-grab active:cursor-grabbing')}
-            >
-              <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
-            </div>
+      {!closedPlan && (
+        <div
+          ref={handleRef}
+          data-testid="week-grip"
+          aria-label={readOnly ? undefined : t('trainingTemplates.editor.weekOps.drag', { number: weekNumber })}
+          // In the row's side padding; the title keeps clear of it, level with the tiles' text. Hidden until it is needed; touch has no hover.
+          className={cn(
+            'absolute top-2 left-0.5 flex h-7 items-center rounded-xs opacity-0 outline-none transition-opacity group-hover/week:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:opacity-100',
+            !readOnly && 'cursor-grab active:cursor-grabbing',
           )}
-          {status && <WeekStatusDot published={status.published} label={status.label} />}
-          <span className={cn('min-w-0 flex-1 truncate text-copy font-bold text-ink', status && 'pl-0.5 tracking-tight')}>{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
-          {!closedPlan && (
-            <div className="shrink-0">
-              {menu ?? <MoreHorizontal data-testid="week-menu-placeholder" className="size-4 text-muted-foreground" aria-hidden="true" />}
-            </div>
-          )}
+        >
+          <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
         </div>
-        {/* The stats line up under the title, past the handle (size-3.5 + gap-1). */}
-        <div className={cn('flex min-w-0 flex-col', !closedPlan && 'pl-4.5')}>
-          {renderWeekMeta && <div className="truncate text-meta text-muted-foreground">{renderWeekMeta(weekNumber)}</div>}
-          {status?.currentLabel && (
-            <span className="mt-1 flex">
-              <DarkPill>{status.currentLabel}</DarkPill>
+      )}
+      <div
+        data-testid={`week-header-${weekNumber}`}
+        // As wide as the visible part of the grid (less the row's side padding and border), and it stays there on a sideways scroll.
+        className="sticky left-2.5 col-span-full mb-1.5 flex min-h-7 w-[min(100%,calc(100cqw-1.375rem))] items-center gap-2 pl-2"
+      >
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 text-body @max-md/program:gap-x-2 text-muted-foreground">
+          <span className="text-copy font-bold whitespace-nowrap text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
+          {status?.currentLabel && <DarkPill>{status.currentLabel}</DarkPill>}
+          {renderWeekMeta && <span className="whitespace-nowrap">{renderWeekMeta(weekNumber)}</span>}
+          {load > 0 && (
+            <span className="flex h-7 grow items-center gap-1.5">
+              <span className="text-meta @max-md/program:sr-only">{t('trainingTemplates.editor.program.total')}</span>
+              <TemplateTimeFigure total={load} testId={`load-${weekNumber}`} />
+              <WeekChange weekNumber={weekNumber} load={load} previousLoad={previousLoad} />
             </span>
           )}
-          {load > 0 && <TemplateTimeFigure total={load} testId={`load-${weekNumber}`} className="mt-1" />}
-          {load > 0 && <WeekChange weekNumber={weekNumber} load={load} previousLoad={previousLoad} />}
-          <span className={cn('truncate text-meta text-muted-foreground', load > 0 && 'mt-1.5')}>
-            {t('trainingTemplates.editor.program.sessions', { count })}
-          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           {renderWeekAction?.(weekNumber)}
+          {!closedPlan && (menu ?? <MoreHorizontal data-testid="week-menu-placeholder" className="size-4 text-muted-foreground" aria-hidden="true" />)}
         </div>
       </div>
       {(week.days ?? []).map((day) => (

@@ -7,10 +7,9 @@ import { TrainingPlanStatus, type GetTrainingPlanResponse } from '@/api/generate
 import { formatWeekRange } from '@/components/client-plan-editor/clientPlanDates';
 import PlanActionsMenu, { DeletePlanDialog, FinishPlanDialog, UnpublishWeekDialog } from '@/components/client-plan-editor/PlanActionsMenu';
 import type { ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
-import { WeekStatusDot } from '@/components/training/plan-editor/PlanMarks';
 import type { PlanEditorContext } from '@/components/training/plan-editor/TrainingPlanEditorShell';
 import type { TrainingLockModel } from '@/components/training/plan-editor/trainingLocks';
-import WeekPublishButton, { type PublishBlocker } from '@/components/training/plan-editor/WeekPublishButton';
+import WeekPublishControl, { type PublishBlocker } from '@/components/training/plan-editor/WeekPublishControl';
 import { DAYS_IN_WEEK, dayOf, weekSessionCount } from '@/components/training/templates/editor/templateEditorModel';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -203,7 +202,6 @@ export function useTrainingPlanActions({ plan, model, published, actions, client
                 const blocker = publishBlocker(doc, week);
                 return (
                   <DropdownMenuItem key={week} disabled={Boolean(blocker)} onSelect={() => publish(context, week)}>
-                    <WeekStatusDot published={false} label={t('clientTrainingEditor.week.draft')} />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-bold">{t('trainingTemplates.editor.program.week', { number: week })}</span>
                       {doc.startDate && (
@@ -256,16 +254,16 @@ export function useTrainingPlanActions({ plan, model, published, actions, client
   }
 
   function weekAction(weekNumber: number, context: Context) {
-    if (context.readOnly || published.has(weekNumber)) {
-      return null;
-    }
+    const isPublished = published.has(weekNumber);
     return (
-      <WeekPublishButton
+      <WeekPublishControl
         weekNumber={weekNumber}
-        blocker={outsidePlan ? undefined : publishBlocker(context.doc, weekNumber)}
+        published={isPublished}
+        onUnpublish={!context.readOnly && unpublishable.includes(weekNumber) ? () => setDialog({ kind: 'unpublish', week: weekNumber }) : undefined}
+        onPublish={context.readOnly ? undefined : () => publish(context, weekNumber)}
+        blocker={context.readOnly || isPublished || outsidePlan ? undefined : publishBlocker(context.doc, weekNumber)}
         locked={outsidePlan}
         busy={busy}
-        onPublish={() => publish(context, weekNumber)}
       />
     );
   }

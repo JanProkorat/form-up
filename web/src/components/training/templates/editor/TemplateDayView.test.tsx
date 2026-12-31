@@ -141,6 +141,21 @@ describe('Training template editor: Day view', () => {
     expect(pull?.workouts?.[0]?.exercises?.[0]).toMatchObject({ exerciseId: 'i-Pull day 0', sets: [{ reps: 20 }] });
   });
 
+  it('marks an RPE out of range as soon as it is typed', async () => {
+    serveTemplateEditorApi(templateDetail());
+    const { user } = renderEditor();
+
+    const view = await openDayView(user);
+    await goToDay(user, view, /Fri/);
+    const panel = within(view).getByTestId('day-session-panel');
+    await user.click(within(panel).getByRole('button', { name: 'Edit block A' }));
+    const rpe = within(panel).getByLabelText('Pull day 0, set 1: RPE');
+    await user.type(rpe, '15');
+
+    expect(rpe).toHaveAttribute('aria-invalid', 'true');
+    expect(within(panel).getByText('RPE must be between 1 and 10.')).toBeInTheDocument();
+  });
+
   it('edits the note of one session without touching the other', async () => {
     const api = serveTemplateEditorApi(templateDetail());
     const { user } = renderEditor();
@@ -299,6 +314,24 @@ describe('Training template editor: Day view', () => {
     expect(within(view).queryByTestId('day-new-session')).not.toBeInTheDocument();
     expect(within(view).getByTestId('day-empty')).toHaveTextContent('Rest day');
     expect(within(view).getByRole('button', { name: 'Add session to Tuesday' })).toBeInTheDocument();
+  });
+
+  it('removes a still unnamed new session when another new session is started', async () => {
+    serveTemplateEditorApi(templateDetail());
+    serveWorkoutDetail();
+    const { user } = renderEditor();
+
+    const view = await openDayView(user);
+    await goToDay(user, view, /Wed/);
+    await user.click(screen.getByRole('tab', { name: 'Workouts' }));
+    await user.click(await screen.findByRole('button', { name: /^Add Upper push A/ }));
+    await within(view).findByTestId('day-session-panel');
+
+    await user.click(within(view).getByRole('button', { name: 'Add session to Wednesday' }));
+
+    expect(within(view).queryByTestId('day-session-panel')).not.toBeInTheDocument();
+    expect(within(view).getByTestId('day-new-session')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
   });
 
   it('library "+" on a workout goes to the session touched last, else starts a new session on the shown day', async () => {

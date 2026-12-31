@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useSortable } from '@dnd-kit/react/sortable';
 import { ChevronDown, ChevronRight, Link2, Unlink2 } from 'lucide-react';
 import { MovementType, WorkoutFormat } from '@/api/generated';
+import { decimalText } from '@/lib/figures';
 import ExerciseCell from '@/components/training/workouts/editor/ExerciseCell';
 import { SelectField, UnitInput } from '@/components/training/workouts/editor/EditorControls';
+import SetMessages from '@/components/training/workouts/editor/SetMessages';
 import SetTable from '@/components/training/workouts/editor/SetTable';
 import {
   LIBRARY_DRAG,
@@ -85,7 +87,7 @@ function setLine(exercise: DraftExercise): string {
     return '';
   }
   const reps = first.repsMax ? `${first.reps}–${first.repsMax}` : first.reps;
-  return [`${exercise.sets.length} × ${reps || '—'}`, first.weightKg ? `${first.weightKg} kg` : ''].filter(Boolean).join(' · ');
+  return [`${exercise.sets.length} × ${reps || '—'}`, first.weightKg ? `${decimalText(first.weightKg)} kg` : ''].filter(Boolean).join(' · ');
 }
 
 interface Props {
@@ -313,6 +315,9 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
           )}
         </div>
       </div>
+      {first && !(format === WorkoutFormat.Standard && !circuit && expanded) && (
+        <SetMessages exercise={exercise} sets={format === WorkoutFormat.Standard && !circuit ? exercise.sets : [first]} invalid={invalid} className="pl-7 text-meta text-destructive" />
+      )}
       {capabilities.slots && !sessionRules && (
         <div className="pl-7">
           <SlotPicker draft={draft} exercise={exercise} readOnly={readOnly} edit={edit} />
@@ -337,7 +342,7 @@ function SortableRow(props: Props) {
     type: ROW_DRAG,
     accept: [ROW_DRAG, LIBRARY_DRAG],
     plugins: [],
-    data: { kind: 'row', key: exercise.key },
+    data: { kind: 'row', key: exercise.key, name: exercise.exerciseName },
   });
   return <RowBody {...props} sortable={sortable} />;
 }

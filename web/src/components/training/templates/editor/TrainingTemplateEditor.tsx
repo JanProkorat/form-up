@@ -49,7 +49,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
       conflictToast={`apiErrors.${VERSION_CONFLICT_CODE}`}
       onReload={onReload}
       bodyParts={serverInfo.bodyParts}
-      sideTabs={({ doc, edit, weekNumber }, library) => [
+      sideTabs={({ doc, edit, weekNumber, bodyParts }, library) => [
         {
           id: 'info',
           label: t('trainingTemplates.editor.panel.info'),
@@ -61,7 +61,7 @@ export default function TrainingTemplateEditor({ template, onReload }: Props) {
               readOnly={readOnly}
               weekNumber={weekNumber}
               usedByClientCount={serverInfo.usedByClientCount}
-              bodyParts={serverInfo.bodyParts}
+              bodyParts={bodyParts}
               visibility={serverInfo.visibility}
             />
           ),

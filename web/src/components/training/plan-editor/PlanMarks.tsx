@@ -1,5 +1,4 @@
 /** The small marks of a client plan: a session's status, a week's published state and today. */
-import { useTranslation } from 'react-i18next';
 import { Check, Contrast, Lock, X } from 'lucide-react';
 import type { SessionStatus } from '@/components/training/plan-editor/trainingLocks';
 import { cn } from '@/lib/utils';
@@ -33,67 +32,15 @@ export function StatusChip({ status, label, compact = false }: StatusChipProps) 
   );
 }
 
-/** Filled for published, hollow for draft; the label carries the state for those who can't see it. */
-export function WeekStatusDot({ published, label }: { published: boolean; label: string }) {
-  return (
-    <span
-      role="img"
-      aria-label={label}
-      title={label}
-      className={cn('size-2 shrink-0 rounded-full', published ? 'bg-success' : 'border-2 border-training')}
-    />
-  );
+export const PUBLISHED_CHIP = 'inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full bg-success-soft px-2.5 text-meta font-semibold text-success-ink';
+
+/** A week's state in words: a green chip once the client can see it, plain text for a draft. */
+export function WeekStateLabel({ published, label }: { published: boolean; label: string }) {
+  return <span className={cn('shrink-0', published ? PUBLISHED_CHIP : 'text-meta text-muted-foreground')}>{label}</span>;
 }
 
 export function DarkPill({ children }: { children: string }) {
-  return <span className="w-fit rounded-full bg-ink px-2 text-meta font-semibold text-primary-foreground">{children}</span>;
-}
-
-/** The legend's square per status, in the tile's own tint. */
-const SWATCH = {
-  done: 'border-success/25 bg-success-soft',
-  partly: 'border-caution-ink/30 bg-caution-soft',
-  missed: 'border-line bg-muted',
-} as const;
-
-interface LegendProps {
-  published: number;
-  /** Left out when undefined. */
-  draft: number | undefined;
-  sessions: boolean;
-}
-
-/** What the marks above the grid mean; the session marks show once something is locked. */
-export function PlanLegend({ published, draft, sessions }: LegendProps) {
-  const { t } = useTranslation();
-  return (
-    <div data-testid="plan-legend" className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-meta text-muted-foreground">
-      <span className="flex items-center gap-1.5">
-        <span aria-hidden="true" className="size-2 rounded-full bg-success" />
-        {t('clientTrainingEditor.legend.published', { count: published })}
-      </span>
-      {draft !== undefined && (
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-2 rounded-full border-2 border-training" />
-          {t('clientTrainingEditor.legend.draft', { count: draft })}
-        </span>
-      )}
-      {sessions && (
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 border-l border-line pl-4">
-          {(['done', 'partly', 'missed'] as const).map((status) => (
-            <span key={status} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className={cn('size-2.5 rounded-xs border', SWATCH[status])} />
-              {t(`clientTrainingEditor.status.${status}`)}
-            </span>
-          ))}
-          <span className="flex items-center gap-1">
-            <Lock className="size-3" aria-hidden="true" />
-            {t('clientTrainingEditor.status.locked')}
-          </span>
-        </span>
-      )}
-    </div>
-  );
+  return <span className="w-fit shrink-0 whitespace-nowrap rounded-full bg-ink px-2 text-meta font-semibold text-primary-foreground">{children}</span>;
 }
 
 /** The round mark beside a locked session's title: its status, or a lock when there is none. */

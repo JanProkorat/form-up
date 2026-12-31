@@ -3,6 +3,7 @@
  * workout or exercise in as a lettered block, reordering, undo/redo, validating and building the update request.
  * Numbers stay as text in the draft so an empty input stays empty.
  */
+import { numberText } from '@/lib/figures';
 import {
   ExerciseDifficulty,
   LibraryVisibility,
@@ -98,7 +99,7 @@ function toEnum<T extends string>(values: Record<string, T>, candidate: unknown,
 
 /** The field text of a saved number; the API sends JSON null for unset numbers despite the generated types. */
 function text(value: number | null | undefined): string {
-  return value === undefined || value === null ? '' : String(value);
+  return value === undefined || value === null ? '' : numberText(value);
 }
 
 function numberOrUndefined(value: string): number | undefined {

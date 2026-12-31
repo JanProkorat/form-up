@@ -6,6 +6,35 @@ import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorH
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+type SaveState = 'saved' | 'unsaved' | 'saving';
+
+const SAVE_LABELS = [
+  { state: 'unsaved', text: 'trainingTemplates.editor.header.save', icon: <span className="size-2 rounded-full bg-current" /> },
+  { state: 'saving', text: 'trainingTemplates.editor.status.saving', icon: <Loader2 className="size-4 animate-spin" /> },
+  { state: 'saved', text: 'trainingTemplates.editor.status.saved', icon: <Check className="size-4" /> },
+] as const;
+
+/** The Save button's content for each state, stacked in one cell so the button keeps the widest one's width. */
+function SaveLabel({ state }: { state: SaveState }) {
+  const { t } = useTranslation();
+  return (
+    <span className="grid">
+      {SAVE_LABELS.map((label) => (
+        <span
+          key={label.state}
+          aria-hidden={label.state !== state || undefined}
+          className={cn('col-start-1 row-start-1 flex items-center justify-center gap-1.5', label.state !== state && 'invisible')}
+        >
+          <span aria-hidden="true" className="flex size-4 items-center justify-center">
+            {label.icon}
+          </span>
+          {t(label.text)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 interface Props {
   name: string;
   view: EditorView;
@@ -57,6 +86,7 @@ export default function TemplateEditorHeader({
   const { t } = useTranslation();
   const { texts } = usePlanEditorHost();
   const views: EditorView[] = ['program', 'day'];
+  const saveState: SaveState = saving ? 'saving' : dirty ? 'unsaved' : 'saved';
   return (
     <header className="@container min-h-editor-header flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-6 py-2.5">
       <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center gap-x-3 gap-y-1">
@@ -91,20 +121,9 @@ export default function TemplateEditorHeader({
         </div>
         {readOnly && readOnlyStatus}
         {!readOnly && (
-          <span role="status" data-testid="save-status" className="flex shrink-0 items-center gap-1.5 text-body whitespace-nowrap text-muted-foreground">
-            {saving ? (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                {t('trainingTemplates.editor.status.saving')}
-              </>
-            ) : dirty ? (
-              t('trainingTemplates.editor.status.unsaved')
-            ) : (
-              <>
-                <Check className="size-4" aria-hidden="true" />
-                {t('trainingTemplates.editor.status.saved')}
-              </>
-            )}
+          // Sighted users read the state off the Save button; this announces each change.
+          <span role="status" data-testid="save-status" className="sr-only">
+            {t(`trainingTemplates.editor.status.${saveState}`)}
           </span>
         )}
       </div>
@@ -137,6 +156,7 @@ export default function TemplateEditorHeader({
                 title={t('trainingTemplates.editor.header.undo')}
                 disabled={!canUndo}
                 onClick={onUndo}
+                data-editor-history=""
               >
                 <Undo2 className="size-4" aria-hidden="true" />
               </Button>
@@ -148,6 +168,7 @@ export default function TemplateEditorHeader({
                 title={t('trainingTemplates.editor.header.redo')}
                 disabled={!canRedo}
                 onClick={onRedo}
+                data-editor-history=""
               >
                 <Redo2 className="size-4" aria-hidden="true" />
               </Button>
@@ -157,10 +178,17 @@ export default function TemplateEditorHeader({
               variant={secondarySave ? 'outline' : 'default'}
               className="h-7.5 shrink-0 px-3"
               disabled={!onSaveLocked && (!dirty || saving || saveDisabled)}
+              title={!onSaveLocked && saveState === 'unsaved' ? t('trainingTemplates.editor.status.unsaved') : undefined}
               onClick={onSaveLocked ?? onSave}
             >
-              {onSaveLocked ? <Lock aria-hidden="true" /> : <Check aria-hidden="true" />}
-              {t('trainingTemplates.editor.header.save')}
+              {onSaveLocked ? (
+                <>
+                  <Lock aria-hidden="true" />
+                  {t('trainingTemplates.editor.header.save')}
+                </>
+              ) : (
+                <SaveLabel state={saveState} />
+              )}
             </Button>
           </>
         )}

@@ -40,13 +40,15 @@ interface NoteLineProps {
   notes: string;
   readOnly: boolean;
   onChange: (notes: string) => void;
+  /** The note is a workout block's, not one exercise's. */
+  workout?: boolean;
 }
 
 /**
  * A note as the workout editor's exercise rows show it: "Add note" when empty, a chip once written, an input while
  * editing. Read-only shows the chip only.
  */
-function NoteLine({ name, notes, readOnly, onChange }: NoteLineProps) {
+function NoteLine({ name, notes, readOnly, onChange, workout = false }: NoteLineProps) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   if (editing && !readOnly) {
@@ -54,7 +56,7 @@ function NoteLine({ name, notes, readOnly, onChange }: NoteLineProps) {
       <Input
         autoFocus
         value={notes}
-        aria-label={t('workoutsPage.editor.row.noteLabel', { name })}
+        aria-label={t(`workoutsPage.editor.row.${workout ? 'workoutNoteLabel' : 'noteLabel'}`, { name })}
         placeholder={t('workoutsPage.editor.row.notePlaceholder')}
         maxLength={MAX_NOTE_LENGTH}
         className="h-7 text-body"
@@ -74,7 +76,7 @@ function NoteLine({ name, notes, readOnly, onChange }: NoteLineProps) {
       <button
         type="button"
         disabled={readOnly}
-        aria-label={t('workoutsPage.editor.row.editNote', { name })}
+        aria-label={t(`workoutsPage.editor.row.${workout ? 'editWorkoutNote' : 'editNote'}`, { name })}
         onClick={() => setEditing(true)}
         className="flex w-fit max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-left text-body text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default"
       >
@@ -89,7 +91,7 @@ function NoteLine({ name, notes, readOnly, onChange }: NoteLineProps) {
   return (
     <button
       type="button"
-      aria-label={t('workoutsPage.editor.row.addNoteFor', { name })}
+      aria-label={t(`workoutsPage.editor.row.${workout ? 'addWorkoutNoteFor' : 'addNoteFor'}`, { name })}
       onClick={() => setEditing(true)}
       className="flex w-fit items-center gap-1.5 rounded-md text-meta font-semibold text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
     >
@@ -298,7 +300,7 @@ function BlockCardBody({
         </div>
       </div>
       <div className="flex flex-col gap-2 pl-0 @min-[44rem]:pl-10">
-        {block.kind === 'workout' && <NoteLine name={block.name} notes={block.notes} readOnly={readOnly} onChange={onNoteChange} />}
+        {block.kind === 'workout' && <NoteLine workout name={block.name} notes={block.notes} readOnly={readOnly} onChange={onNoteChange} />}
         {editing && !readOnly ? (
           <EditableRows block={block} invalid={invalid} editRows={editRows} repRanges={repRanges} />
         ) : (
@@ -317,7 +319,7 @@ function SortableBlockCard(props: CardProps) {
     type: BLOCK_DRAG,
     accept: BLOCK_ACCEPTS.filter((type) => type !== ROW_DRAG),
     plugins: [],
-    data: { kind: 'block', key: props.block.key },
+    data: { kind: 'block', key: props.block.key, name: props.block.name },
   });
   return <BlockCardBody {...props} sortable={sortable} />;
 }

@@ -3316,7 +3316,7 @@
       "publishedKept_other": "<b>{{weeks}}</b> are published — {{name}} keeps them unchanged.",
       "weekCount_one": "{{count}} week",
       "weekCount_other": "{{count}} weeks",
-      "ending": ", ending {{date}}",
+      "ending": " (ending {{date}})",
       "lengthShrinks": "The template has {{template}}; the plan shortens to <b>{{result}}</b>{{ending}}.",
       "lengthGrows": "The template has {{template}}; the plan grows to <b>{{result}}</b>{{ending}}.",
       "keepLength": "Keep {{weeks}} — repeat the template to fill them",
@@ -3351,9 +3351,9 @@
     "finishWarning_one": "It is week {{week}} of {{weeks}}. {{name}} has {{count}} published session left this week and won’t see it any more.",
     "finishWarning_other": "It is week {{week}} of {{weeks}}. {{name}} has {{count}} published sessions left this week and won’t see them any more.",
     "removeWeek": {
-      "item": "Remove week {{number}}",
-      "title": "Remove week {{number}}?",
-      "body": "{{name}} can’t see week {{number}}. It is removed from the plan and the plan is saved."
+      "item": "Delete week {{number}}",
+      "title": "Delete week {{number}}?",
+      "body": "{{name}} can’t see week {{number}}. It is deleted from the plan and the plan is saved."
     },
     "copyWeek": "Copy to another week",
     "closed": {
@@ -3406,10 +3406,6 @@
       "reloadFailed": "Couldn't load the latest version. Your edits are still here."
     },
     "today": "Today",
-    "legend": {
-      "published": "{{count}} published",
-      "draft": "{{count}} draft"
-    },
     "status": {
       "done": "Done",
       "partly": "Partly done",
@@ -3418,8 +3414,14 @@
       "locked": "Locked"
     },
     "week": {
-      "published": "Published week",
-      "draft": "Draft week",
+      "published": "Published",
+      "publishedMenu": "Week {{week}}: published",
+      "draft": "Draft",
+      "draftBlocked": {
+        "noStartDate": "Draft · set the start date first",
+        "passed": "Draft · its Monday has passed",
+        "noSessions": "Draft · add a session first"
+      },
       "current": "This week"
     },
     "locks": {
@@ -3779,11 +3781,10 @@
       "program": {
         "label": "Training program",
         "week": "Week {{number}}",
-        "sessions_one": "{{count}} session",
-        "sessions_other": "{{count}} sessions",
         "minutes": "{{count, number}} min",
         "duration": { "minutes": "{{minutes}} min", "hours": "{{hours}} h", "hoursMinutes": "{{hours}} h {{minutes}} min", "hourUnit": "h", "minuteUnit": "min" },
-        "change": { "first": "Starting week", "upShort": "+{{minutes}}", "downShort": "−{{minutes}}", "sameShort": "No change", "same": "Same as week {{week}}", "up": "+{{minutes}} vs week {{week}}", "down": "−{{minutes}} vs week {{week}}" },
+        "total": "total",
+        "change": { "same": "same as week {{week}}", "up": "+{{minutes}} vs week {{week}}", "down": "−{{minutes}} vs week {{week}}" },
         "rest": "Rest",
         "addSession": "Add a session to week {{week}}, {{day}}",
         "addSessionHint": "Add a session",
@@ -3903,11 +3904,23 @@
         "days": "Week {{week}} has a duplicate day.",
         "weekSessions": "Week {{week}} has more than {{max}} sessions.",
         "sessionName": "A session in week {{week}} needs a name of at most {{max}} characters.",
+        "sessionNameMissing": "A session in week {{week}} ({{day}}) has no name.",
+        "refusedAt": "Week {{week}}, {{day}}, {{name}}: {{message}}",
+        "refusedAtExercise": "Week {{week}}, {{day}}, {{name}}, exercise {{exercise}}: {{message}}",
         "sessionEmpty": "\"{{name}}\" in week {{week}} has no workout or exercise yet.",
         "sessionWorkouts": "\"{{name}}\" in week {{week}} has more than {{max}} workouts.",
         "workoutExercises": "A workout in \"{{name}}\" (week {{week}}) has more than {{max}} exercises.",
         "sessionOrder": "\"{{name}}\" in week {{week}} has two blocks in the same place.",
         "noteLength": "A note in week {{week}} is longer than {{max}} characters."
+      },
+      "dragAnnounce": {
+        "instructions": "Press space to pick the item up, move it with the arrow keys, press space again to drop it, or press Escape to cancel.",
+        "start": "Picked up: {{item}}",
+        "over": "{{item}}, over: {{target}}",
+        "end": "Dropped: {{item}}",
+        "endOn": "Dropped: {{item}}, onto: {{target}}",
+        "cancel": "Move cancelled: {{item}}",
+        "item": "item"
       }
     },
     "filters": {
@@ -5666,6 +5679,9 @@
         "editNote": "Edit note for {{name}}",
         "addNote": "Add note",
         "addNoteFor": "Add note for {{name}}",
+        "workoutNoteLabel": "Note for the workout {{name}}",
+        "editWorkoutNote": "Edit note for the workout {{name}}",
+        "addWorkoutNoteFor": "Add note for the workout {{name}}",
         "collapse": "Collapse {{name}}",
         "expand": "Expand {{name}}"
       },
@@ -6547,6 +6563,8 @@
         "none": "none yet",
         "percent": "{{value}} %",
         "sessionsDone": "sessions done",
+        "noSessionsDone": "no sessions done",
+        "finishedBeforeStart": "Finished on {{date}}, before it started",
         "rowMenu": "Actions for {{name}}",
         "open": "Open",
         "duplicate": "Duplicate for {{name}}",

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
+import { Accessibility, Feedback, KeyboardSensor, PointerSensor } from '@dnd-kit/dom';
 import { DragDropProvider } from '@dnd-kit/react';
+import { dragAnnouncements } from '@/components/training/templates/editor/dragAnnouncements';
+import { refusedPlaces } from '@/components/training/plan-editor/refusedFields';
 import { BookOpen } from 'lucide-react';
 import type { MuscleGroup } from '@/api/generated';
 import { PopoverBoundaryContext } from '@/components/plan-editor/PopoverBoundary';
@@ -66,6 +68,7 @@ import {
 } from '@/components/training/templates/editor/templateEditorModel';
 import { sessionFromExercise } from '@/components/training/templates/editor/templateSessionAdapter';
 import { usePlanEditorState, type EditorView, type LockRules, type PlanEditorState } from '@/components/training/templates/editor/usePlanEditorState';
+import { usePlanBodyParts } from '@/components/training/plan-editor/usePlanBodyParts';
 import {
   PlanEditorHostContext,
   TEMPLATE_EDITOR_TEXTS,
@@ -82,9 +85,10 @@ import { Button } from '@/components/ui/button';
 import { sidePanelStartsOpen } from '@/hooks/useSidePanelStartsOpen';
 import { useLibrarySessionLoader, useLibraryWorkoutDetailLoader } from '@/hooks/useTrainingTemplatesQueries';
 import { useUnsavedChangesBlocker } from '@/hooks/useUnsavedChangesBlocker';
-import { showApiError } from '@/lib/api-errors';
+import { getApiErrorMessage, showApiError } from '@/lib/api-errors';
 import { useToastStore } from '@/stores/toast';
 
+const NO_SESSIONS: ReadonlySet<string> = new Set();
 const DRAG_SENSORS = [PointerSensor.configure({ activationConstraints: dragActivationConstraints }), KeyboardSensor];
 /** How long a weekday or week drag rests over a column or week before its copy outline shows. */
 const ONTO_HINT_DELAY_MS = 120;
@@ -98,6 +102,8 @@ export interface PlanEditorContext<D extends WeeksDoc> {
   view: EditorView;
   /** The week of the Day view or of the open session popover, else null. */
   weekNumber: number | null;
+  /** Main muscles per exercise external id, unsaved exercises included. */
+  bodyParts: Record<string, MuscleGroup[]>;
   /** Opens the side panel on a Library sub-tab. */
   browse: (tab: TemplateLibraryTab) => void;
   /** Saves unsaved edits; false when that failed, so nothing that depends on them may run. */
@@ -137,7 +143,7 @@ interface Props<D extends WeeksDoc> {
   initialSideTab?: string;
   /** Refetches the server copy and remounts the editor on it, dropping the local edits. */
   onReload: () => void;
-  /** Main muscles per exercise external id, for the session tiles. */
+  /** Main muscles per exercise external id as of the last load or save; the shell looks up exercises added since. */
   bodyParts?: Record<string, MuscleGroup[]>;
   headerLeading?: ReactNode;
   headerActions?: (context: PlanEditorContext<D>) => ReactNode;
@@ -195,7 +201,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
   onReload,
   handleSaveError,
   initialSideTab = 'library',
-  bodyParts,
+  bodyParts: savedBodyParts,
   headerLeading,
   headerActions,
   sideTabs: hostSideTabs,
@@ -213,6 +219,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
   const navigate = useNavigate();
 
   const [conflict, setConflict] = useState(false);
+  const [refusedSessions, setRefusedSessions] = useState(NO_SESSIONS);
   const [panelOpen, setPanelOpen] = useState(sidePanelStartsOpen);
   const [sideTab, setSideTab] = useState(initialSideTab);
   const [libraryTab, setLibraryTab] = useState<TemplateLibraryTab>('sessions');
@@ -244,6 +251,12 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     frozen,
   });
   const { doc } = state;
+  // Drag announcements are built once with the drag manager, so they read the latest document from here.
+  const announcing = useRef({ doc, t });
+  useEffect(() => {
+    announcing.current = { doc, t };
+  });
+  const bodyParts = usePlanBodyParts(doc.weeks, savedBodyParts);
   const skips = lockRules?.skips;
   // The slide of the sessions when a weekday column or a week row moves; it plays in the commit that carries the new document.
   const flip = useGridFlip(scrollArea, doc, null);
@@ -694,16 +707,38 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     return messageKey;
   }
 
+  /** A refused field is named by its place, and its session tile gets the red outline; nothing is reloaded. */
+  function showSaveError(error: unknown, sent: D) {
+    const places = refusedPlaces(error, sent);
+    setRefusedSessions(new Set(places.map((place) => place.sessionId)));
+    const [first] = places;
+    if (!first) {
+      showApiError(error, texts.saveFailed);
+      return;
+    }
+    const message = t(`trainingTemplates.editor.errors.${first.exercise ? 'refusedAtExercise' : 'refusedAt'}`, {
+      week: first.weekNumber,
+      day: t(`trainingTemplates.editor.sessionView.dayLong.${first.dayOfWeek}`),
+      name: first.name,
+      exercise: first.exercise,
+      message: getApiErrorMessage(first.problem, texts.saveFailed),
+    });
+    useToastStore.getState().addToast(message, 'error');
+  }
+
   async function save(): Promise<boolean> {
     const sent = state.getDoc();
     const first = validateDoc(sent, planFields)[0];
     if (first) {
-      useToastStore.getState().addToast(t(issueKey(first.messageKey), first.params), 'error');
+      const day = first.params?.day;
+      const params = day === undefined ? first.params : { ...first.params, day: t(`trainingTemplates.editor.sessionView.dayLong.${day}`) };
+      useToastStore.getState().addToast(t(issueKey(first.messageKey), params), 'error');
       return false;
     }
     try {
       state.markSaved(await onSave(sent), sent);
       setConflict(false);
+      setRefusedSessions(NO_SESSIONS);
       return true;
     } catch (error) {
       if (errorCodes(error).includes(versionConflictCode)) {
@@ -714,7 +749,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
         return false;
       }
       if (!handleSaveError?.(error)) {
-        showApiError(error, texts.saveFailed);
+        showSaveError(error, sent);
       }
       return false;
     }
@@ -739,6 +774,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     dirty,
     view: state.view,
     weekNumber: shownWeekNumber,
+    bodyParts,
     browse,
     flush,
     leaveWithoutPrompt,
@@ -749,6 +785,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
     planFields,
     locks,
     decor: decorate?.(doc, state.replace),
+    refusedSessions,
     renderWeekMeta: renderWeekMeta && ((weekNumber: number) => renderWeekMeta(weekNumber, doc)),
     renderWeekAction: renderWeekAction && ((weekNumber: number) => renderWeekAction(weekNumber, context)),
   };
@@ -780,7 +817,18 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
       <PlanEditorHostContext.Provider value={host}>
       <DragDropProvider
         sensors={DRAG_SENSORS}
-        plugins={(defaults) => defaults.map((plugin) => (plugin === Feedback ? Feedback.configure({ dropAnimation: null }) : plugin))}
+        plugins={(defaults) =>
+          defaults.map((plugin) => {
+            if (plugin === Feedback) return Feedback.configure({ dropAnimation: null });
+            if (plugin === Accessibility) {
+              return Accessibility.configure({
+                announcements: dragAnnouncements(() => announcing.current),
+                screenReaderInstructions: { draggable: t('trainingTemplates.editor.dragAnnounce.instructions') },
+              });
+            }
+            return plugin;
+          })
+        }
         onDragStart={(event) => startAxisTracking(event.operation.source?.data, event.nativeEvent)}
         onDragMove={(event, manager) => updateDropHint(event.operation, manager)}
         onDragOver={(event, manager) => updateDropHint(event.operation, manager)}
@@ -863,7 +911,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
               onSave={() => void save()}
             />
 
-            <div ref={setScrollArea} data-testid="template-editor-scroll" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-6 py-4">
+            <div ref={setScrollArea} data-testid="template-editor-scroll" className="@container/program flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-6 py-4">
               {readOnly &&
                 (readOnlyNotice ?? (
                   <p role="note" className="rounded-xl border border-line bg-muted px-3.5 py-2.5 text-body text-foreground">

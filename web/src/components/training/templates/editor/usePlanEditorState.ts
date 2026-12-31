@@ -8,6 +8,7 @@ import {
   copyDay as copyDayOp,
   copyLastWeek as copyLastWeekOp,
   copyWeek as copyWeekOp,
+  dayOf,
   moveDay as moveDayOp,
   type CopyMode,
   type LockSkips,
@@ -166,6 +167,15 @@ function firstShownDay(doc: WeeksDoc): SelectedDay {
   return { weekNumber: doc.weeks[0]?.weekNumber ?? 1, dayOfWeek: 1 };
 }
 
+/** Corrects a slot of a day that was worked out before a session left that day. */
+type SlotFix = (weekNumber: number, dayOfWeek: number, at: number | undefined) => number | undefined;
+const KEEP_SLOT: SlotFix = (_week, _day, at) => at;
+
+function daySessionIds(doc: WeeksDoc, weekNumber: number, dayOfWeek: number): (string | undefined)[] {
+  const week = doc.weeks.find((candidate) => candidate.weekNumber === weekNumber);
+  return ((week && dayOf(week, dayOfWeek)?.sessions) ?? []).map((session) => session.sessionId);
+}
+
 /** Local editing state of an editable document: a capped snapshot undo stack, the saved baseline and the view state. */
 export function usePlanEditorState<D extends WeeksDoc>(
   initial: D,
@@ -279,17 +289,46 @@ export function usePlanEditorState<D extends WeeksDoc>(
     return result.ok ? refusal(docRef.current, result.doc) : undefined;
   }, [refusal]);
 
+  /**
+   * Leaves the unnamed session: one still without a name goes away, with everything done to it since the drop.
+   * Returns how to correct a slot worked out before that, since a removal moves the sessions below it up.
+   */
+  const finishNaming = useCallback((): SlotFix => {
+    if (!naming) {
+      return KEEP_SLOT;
+    }
+    setNaming(null);
+    const found = locateSession(docRef.current, naming.sessionId);
+    if (found && (found.session.name ?? '').trim() === '') {
+      const removedAt = daySessionIds(docRef.current, found.weekNumber, found.dayOfWeek).indexOf(naming.sessionId);
+      const action = { type: 'rollback' as const, to: naming.before, fallback: (doc: D) => removeSessionOp(doc, naming.sessionId), pin: guardRef.current.lock?.pin };
+      // A change made in the same event must start from the rolled-back document, not from the one on screen.
+      historyRef.current = editorReducer(historyRef.current, action);
+      docRef.current = historyRef.current.doc;
+      dispatch(action);
+      return (weekNumber, dayOfWeek, at) =>
+        at !== undefined && at > removedAt && weekNumber === found.weekNumber && dayOfWeek === found.dayOfWeek ? at - 1 : at;
+    }
+    return KEEP_SLOT;
+  }, [naming]);
+
   const addSession = useCallback<PlanEditorState<D>['addSession']>(
-    (weekNumber, dayOfWeek, session, at) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session, at)),
-    [apply],
+    (weekNumber, dayOfWeek, session, at) => {
+      const slot = finishNaming()(weekNumber, dayOfWeek, at);
+      return apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session, slot));
+    },
+    [apply, finishNaming],
   );
   const moveSession = useCallback<PlanEditorState<D>['moveSession']>(
     (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => moveSessionOp(doc, sessionId, weekNumber, dayOfWeek, at)),
     [apply],
   );
   const copySession = useCallback<PlanEditorState<D>['copySession']>(
-    (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek, at, planFields)),
-    [apply, planFields],
+    (sessionId, weekNumber, dayOfWeek, at) => {
+      const slot = sessionId === naming?.sessionId ? at : finishNaming()(weekNumber, dayOfWeek, at);
+      return apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek, slot, planFields));
+    },
+    [apply, planFields, naming, finishNaming],
   );
   const addWorkoutToSession = useCallback<PlanEditorState<D>['addWorkoutToSession']>(
     (sessionId, workout) => apply((doc) => addWorkoutOp(doc, sessionId, workout)),
@@ -350,24 +389,13 @@ export function usePlanEditorState<D extends WeeksDoc>(
     ? shownDay
     : { weekNumber: state.doc.weeks[0]?.weekNumber ?? 1, dayOfWeek: shownDay.dayOfWeek };
 
-  /** Leaves the unnamed session: one still without a name goes away, with everything done to it since the drop. */
-  const finishNaming = useCallback(() => {
-    if (!naming) {
-      return;
-    }
-    setNaming(null);
-    const found = locateSession(docRef.current, naming.sessionId);
-    if (found && (found.session.name ?? '').trim() === '') {
-      dispatch({ type: 'rollback', to: naming.before, fallback: (doc) => removeSessionOp(doc, naming.sessionId), pin: guardRef.current.lock?.pin });
-    }
-  }, [naming]);
   const addUnnamedSession = useCallback<PlanEditorState<D>['addUnnamedSession']>(
     (weekNumber, dayOfWeek, session, at) => {
-      finishNaming();
+      const slot = finishNaming()(weekNumber, dayOfWeek, at);
       const before = docRef.current;
       const sessionId = session.sessionId ?? '';
       // Shares its key with the name typing below, so one Undo takes back the drop and its name together.
-      const placed = apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, { ...session, name: '' }, at), `session-name:${sessionId}`);
+      const placed = apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, { ...session, name: '' }, slot), `session-name:${sessionId}`);
       if (placed) {
         setNaming({ sessionId, before });
         if (view === 'program') {
@@ -440,12 +468,13 @@ export function usePlanEditorState<D extends WeeksDoc>(
   );
   const clearPendingEdit = useCallback(() => setPendingEdit(null), []);
   const startCustomSession = useCallback((weekNumber: number, dayOfWeek: number) => {
+    finishNaming();
     setShownDay({ weekNumber, dayOfWeek });
     setDraft({ weekNumber, dayOfWeek, sessionId: newDraftSessionId() });
     setSelectedSessionId(null);
     setActiveSessionId(null);
     setViewState('day');
-  }, []);
+  }, [finishNaming]);
   const commitDraft = useCallback(
     (session: TrainingSession): boolean => {
       if (!draft) {
