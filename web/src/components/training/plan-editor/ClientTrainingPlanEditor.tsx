@@ -15,7 +15,6 @@ import BlankPlanCard from '@/components/training/plan-editor/BlankPlanCard';
 import { clientTrainingBackPath, isClosedTrainingPlan, type ClientPlanDoc } from '@/components/training/plan-editor/clientPlanDoc';
 import ClientTrainingInfoPanel from '@/components/training/plan-editor/ClientTrainingInfoPanel';
 import { CLIENT_EDITOR_TEXTS } from '@/components/training/plan-editor/planEditorHost';
-import { PlanLegend } from '@/components/training/plan-editor/PlanMarks';
 import { useClientPlanLocks } from '@/components/training/plan-editor/useClientPlanLocks';
 import TrainingPlanEditorShell, { type PlanEditorContext } from '@/components/training/plan-editor/TrainingPlanEditorShell';
 import { trainingCriteria } from '@/components/training/plan-editor/trainingTemplateMatching';
@@ -195,14 +194,8 @@ export default function ClientTrainingPlanEditor({ plan, clientId, firstName, la
           </div>
         }
         aboveGrid={({ doc, readOnly: closed }) => {
-          const publishedCount = doc.weeks.filter((week) => published.has(week.weekNumber ?? 0)).length;
           const over = ended && doc.startDate !== undefined && planEndDate(doc.startDate.slice(0, 10), doc.weeks.length) < (model.today ?? '');
-          return (
-            <>
-              {!closed && over && <PlanEndedBanner neutral disabled={planActions.busy} onFinish={planActions.askToFinish} />}
-              <PlanLegend published={publishedCount} draft={closed && publishedCount === doc.weeks.length ? undefined : doc.weeks.length - publishedCount} sessions={model.hasLocks} />
-            </>
-          );
+          return !closed && over ? <PlanEndedBanner neutral disabled={planActions.busy} onFinish={planActions.askToFinish} /> : null;
         }}
         renderWeekMeta={renderWeekMeta}
         backTo={backPath}

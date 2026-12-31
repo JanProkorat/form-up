@@ -28,10 +28,13 @@ interface Props {
 function rowFigures(plan: ClientPlanItem, detail: GetTrainingPlanResponse | undefined) {
   const start = parseCalendarDate(detail?.startDate ?? plan.periodStart);
   const end = detail ? pastPlanEnd(detail, plan.status) : parseCalendarDate(plan.periodEnd);
+  // A plan can be finished before it starts; then there is no range and no length.
+  const endedBeforeStart = Boolean(start && end && end < start);
   return {
     start,
     end,
-    weeks: start && end ? Math.max(1, Math.ceil((diffDays(end, start) + 1) / 7)) : undefined,
+    endedBeforeStart,
+    weeks: start && end && !endedBeforeStart ? Math.max(1, Math.ceil((diffDays(end, start) + 1) / 7)) : undefined,
     percent: detail ? sessionsDonePercent(detail, plan.status) : undefined,
   };
 }
@@ -70,9 +73,13 @@ export default function TrainingPastPlansCard({ clientId, clientFirstName, plans
         }
       >
         {shown.map((plan, index) => {
-          const { start, end, weeks, percent } = rowFigures(plan, details[index]?.data);
+          const { start, end, endedBeforeStart, weeks, percent } = rowFigures(plan, details[index]?.data);
           const dates =
-            start && end ? `${formatShortDate(start, locale)} – ${formatShortDate(end, locale)}` : undefined;
+            start && end
+              ? endedBeforeStart
+                ? t('clientDetail.training.past.finishedBeforeStart', { date: formatShortDate(end, locale) })
+                : `${formatShortDate(start, locale)} – ${formatShortDate(end, locale)}`
+              : undefined;
           const planId = plan.planId ?? '';
           return (
             <PastPlanRow
@@ -107,10 +114,15 @@ export default function TrainingPastPlansCard({ clientId, clientFirstName, plans
               ]}
             >
               <div className="flex shrink-0 flex-col items-end gap-0.5">
-                <span className="text-copy font-semibold text-ink">
-                  {percent === undefined ? '—' : t('clientDetail.training.past.percent', { value: percent })}
-                </span>
-                <span className="text-body text-muted-foreground">{t('clientDetail.training.past.sessionsDone')}</span>
+                {percent === undefined ? (
+                  // While the detail loads there is nothing to say yet.
+                  <span className="text-body text-muted-foreground">{details[index]?.data ? t('clientDetail.training.past.noSessionsDone') : '—'}</span>
+                ) : (
+                  <>
+                    <span className="text-copy font-semibold text-ink">{t('clientDetail.training.past.percent', { value: percent })}</span>
+                    <span className="text-body text-muted-foreground">{t('clientDetail.training.past.sessionsDone')}</span>
+                  </>
+                )}
               </div>
             </PastPlanRow>
           );

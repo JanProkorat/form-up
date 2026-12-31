@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, X } from 'lucide-react';
 import { MovementType, SetType } from '@/api/generated';
 import { SelectField, UnitInput } from '@/components/training/workouts/editor/EditorControls';
+import SetMessages from '@/components/training/workouts/editor/SetMessages';
 import {
   addSet,
   patchSet,
@@ -55,7 +56,8 @@ export default function SetTable({ exercise, readOnly, invalid, edit, hideRepsMa
           label: t(`workoutsPage.editor.setType.${type}`),
         }));
         return (
-          <div key={set.key} className={COLUMNS}>
+          <div key={set.key} className="flex flex-col gap-1">
+          <div className={COLUMNS}>
             <span className="text-body font-semibold text-ink">{index + 1}</span>
             <SelectField
               label={label('type')}
@@ -149,6 +151,8 @@ export default function SetTable({ exercise, readOnly, invalid, edit, hideRepsMa
                 <X className="size-3.5" aria-hidden="true" />
               </button>
             )}
+          </div>
+          <SetMessages exercise={exercise} sets={[set]} invalid={invalid} />
           </div>
         );
       })}

@@ -91,11 +91,13 @@ export interface PlanDecorations {
 export interface PlanEditorHost {
   texts: PlanEditorTexts;
   planFields: PlanFields;
+  /** Sessions the last refused save named a field of. */
+  refusedSessions?: ReadonlySet<string>;
   locks: PlanLocks;
   /** Extra line of a week, shown in its grid row and in the Day view's header. */
   renderWeekMeta?: (weekNumber: number) => ReactNode;
   decor?: PlanDecorations;
-  /** A button of a week row, under its figures. */
+  /** The control at the end of a week's header line. */
   renderWeekAction?: (weekNumber: number) => ReactNode;
 }
 

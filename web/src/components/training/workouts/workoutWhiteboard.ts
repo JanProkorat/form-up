@@ -4,6 +4,7 @@
  */
 import type { TFunction } from 'i18next';
 import { MovementType, WorkoutFormat } from '@/api/generated';
+import { decimalText } from '@/lib/figures';
 import type { DraftExercise, WorkoutDraft } from '@/components/training/workouts/editor/workoutEditorModel';
 import { isCircuitDraft } from '@/components/training/workouts/editor/workoutEditorModel';
 import {
@@ -42,7 +43,7 @@ function stepText(exercise: DraftExercise, t: TFunction, setCount: number): stri
       target = typed(first.distanceMeters) === '' ? '' : t(`${S}.whiteboard.meters`, { value: typed(first.distanceMeters) });
     }
   }
-  const weight = first && typed(first.weightKg) !== '' ? t(`${S}.whiteboard.weight`, { value: typed(first.weightKg) }) : '';
+  const weight = first && typed(first.weightKg) !== '' ? t(`${S}.whiteboard.weight`, { value: decimalText(typed(first.weightKg)) }) : '';
   return [target, exercise.exerciseName, weight].filter((part) => part !== '').join(' ');
 }
 

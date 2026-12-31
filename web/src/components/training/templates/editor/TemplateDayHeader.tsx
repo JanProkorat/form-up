@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import type { TrainingTemplateWeek } from '@/api/generated';
 import DayNavigator from '@/components/plan-editor/DayNavigator';
 import { usePlanEditorHost } from '@/components/training/plan-editor/planEditorHost';
-import { StatusChip, WeekStatusDot } from '@/components/training/plan-editor/PlanMarks';
+import { StatusChip, WeekStateLabel } from '@/components/training/plan-editor/PlanMarks';
 import { DAYS_IN_WEEK, dayOf } from '@/components/training/templates/editor/templateEditorModel';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -52,7 +52,7 @@ export default function TemplateDayHeader({ weeks, weekNumber, dayOfWeek, readOn
             <Plus className="size-4" aria-hidden="true" />
           </Button>
         )}
-        {status && <WeekStatusDot published={status.published} label={status.label} />}
+        {status && <WeekStateLabel published={status.published} label={status.label} />}
         {renderWeekMeta && <div className="text-meta text-muted-foreground">{renderWeekMeta(weekNumber)}</div>}
       </div>
       <div role="tablist" aria-label={t('trainingTemplates.editor.dayView.weekdays')} className="flex flex-wrap gap-2">

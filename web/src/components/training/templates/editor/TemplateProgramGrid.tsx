@@ -5,7 +5,7 @@ import type { MuscleGroup, TrainingSession, TrainingTemplateWeek } from '@/api/g
 import TemplateAddWeekMenu from '@/components/training/templates/editor/TemplateAddWeekMenu';
 import { WeekdayNoteButton } from '@/components/training/templates/editor/TemplateNotes';
 import TemplateWeekRow from '@/components/training/templates/editor/TemplateWeekRow';
-import { useWeekGridColumns } from '@/components/training/templates/editor/useWeekGridColumns';
+import { WEEK_GRID_COLUMNS } from '@/components/training/templates/editor/weekGridColumns';
 import { DROP_HINT_BASE, DROP_HINT_ON } from '@/components/training/templates/editor/dropHintStyle';
 import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers';
 import { useDraggable } from '@dnd-kit/react';
@@ -140,7 +140,6 @@ export default function TemplateProgramGrid({
   notes,
 }: Props) {
   const { t } = useTranslation();
-  const gridColumns = useWeekGridColumns();
   // The line stays on the page once shown, so it fades out where it was and glides to the next gap.
   const [lastLine, setLastLine] = useState(moveLine);
   if (moveLine && moveLine !== lastLine) {
@@ -149,7 +148,7 @@ export default function TemplateProgramGrid({
   const line = moveLine ?? lastLine;
 
   return (
-    <div role="table" data-program-grid="" aria-label={t('trainingTemplates.editor.program.label')} className="relative flex min-w-[50rem] flex-col">
+    <div role="table" data-program-grid="" aria-label={t('trainingTemplates.editor.program.label')} className="relative flex min-w-[44rem] flex-col">
       {line && (
         <span
           // Only a shown line carries its test id: a faded one is still on the page.
@@ -164,8 +163,7 @@ export default function TemplateProgramGrid({
           style={line.axis === 'day' ? { left: line.offset } : { top: line.offset }}
         />
       )}
-      <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', gridColumns)}>
-        <span />
+      <div role="row" className={cn('grid gap-x-2.5 border-x border-transparent px-2.5 pb-2 text-center text-copy font-bold text-ink', WEEK_GRID_COLUMNS)}>
         {Array.from({ length: DAYS_IN_WEEK }, (_, index) => (
           <DayColumnHeader
             key={index}

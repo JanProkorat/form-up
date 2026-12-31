@@ -279,17 +279,41 @@ export function usePlanEditorState<D extends WeeksDoc>(
     return result.ok ? refusal(docRef.current, result.doc) : undefined;
   }, [refusal]);
 
+  /** Leaves the unnamed session: one still without a name goes away, with everything done to it since the drop. */
+  const finishNaming = useCallback(() => {
+    if (!naming) {
+      return;
+    }
+    setNaming(null);
+    const found = locateSession(docRef.current, naming.sessionId);
+    if (found && (found.session.name ?? '').trim() === '') {
+      const action = { type: 'rollback' as const, to: naming.before, fallback: (doc: D) => removeSessionOp(doc, naming.sessionId), pin: guardRef.current.lock?.pin };
+      // A change made in the same event must start from the rolled-back document, not from the one on screen.
+      historyRef.current = editorReducer(historyRef.current, action);
+      docRef.current = historyRef.current.doc;
+      dispatch(action);
+    }
+  }, [naming]);
+
   const addSession = useCallback<PlanEditorState<D>['addSession']>(
-    (weekNumber, dayOfWeek, session, at) => apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session, at)),
-    [apply],
+    (weekNumber, dayOfWeek, session, at) => {
+      finishNaming();
+      return apply((doc) => addSessionOp(doc, weekNumber, dayOfWeek, session, at));
+    },
+    [apply, finishNaming],
   );
   const moveSession = useCallback<PlanEditorState<D>['moveSession']>(
     (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => moveSessionOp(doc, sessionId, weekNumber, dayOfWeek, at)),
     [apply],
   );
   const copySession = useCallback<PlanEditorState<D>['copySession']>(
-    (sessionId, weekNumber, dayOfWeek, at) => apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek, at, planFields)),
-    [apply, planFields],
+    (sessionId, weekNumber, dayOfWeek, at) => {
+      if (sessionId !== naming?.sessionId) {
+        finishNaming();
+      }
+      return apply((doc) => copySessionOp(doc, sessionId, weekNumber, dayOfWeek, at, planFields));
+    },
+    [apply, planFields, naming, finishNaming],
   );
   const addWorkoutToSession = useCallback<PlanEditorState<D>['addWorkoutToSession']>(
     (sessionId, workout) => apply((doc) => addWorkoutOp(doc, sessionId, workout)),
@@ -350,17 +374,6 @@ export function usePlanEditorState<D extends WeeksDoc>(
     ? shownDay
     : { weekNumber: state.doc.weeks[0]?.weekNumber ?? 1, dayOfWeek: shownDay.dayOfWeek };
 
-  /** Leaves the unnamed session: one still without a name goes away, with everything done to it since the drop. */
-  const finishNaming = useCallback(() => {
-    if (!naming) {
-      return;
-    }
-    setNaming(null);
-    const found = locateSession(docRef.current, naming.sessionId);
-    if (found && (found.session.name ?? '').trim() === '') {
-      dispatch({ type: 'rollback', to: naming.before, fallback: (doc) => removeSessionOp(doc, naming.sessionId), pin: guardRef.current.lock?.pin });
-    }
-  }, [naming]);
   const addUnnamedSession = useCallback<PlanEditorState<D>['addUnnamedSession']>(
     (weekNumber, dayOfWeek, session, at) => {
       finishNaming();
@@ -440,12 +453,13 @@ export function usePlanEditorState<D extends WeeksDoc>(
   );
   const clearPendingEdit = useCallback(() => setPendingEdit(null), []);
   const startCustomSession = useCallback((weekNumber: number, dayOfWeek: number) => {
+    finishNaming();
     setShownDay({ weekNumber, dayOfWeek });
     setDraft({ weekNumber, dayOfWeek, sessionId: newDraftSessionId() });
     setSelectedSessionId(null);
     setActiveSessionId(null);
     setViewState('day');
-  }, []);
+  }, [finishNaming]);
   const commitDraft = useCallback(
     (session: TrainingSession): boolean => {
       if (!draft) {

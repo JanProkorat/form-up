@@ -19,9 +19,13 @@ import { ExerciseThumb } from '@/components/training/workouts/editor/ExerciseCel
 import {
   plansSets,
   removeExercise,
+  setIssues,
+  setPath,
   type DraftExercise,
+  type DraftSet,
   type WorkoutDraft,
 } from '@/components/training/workouts/editor/workoutEditorModel';
+import SetMessages from '@/components/training/workouts/editor/SetMessages';
 import { MEASURE_TARGET } from '@/components/training/workouts/workoutFormatModel';
 import {
   MAX_POPUP_SETS,
@@ -96,6 +100,9 @@ function EditRow({ exercise, view, coalescePrefix, editRows, onOpenDay }: EditRo
   const agree = setsAgree(exercise, [target, 'weightKg']);
   const unit = t(`trainingTemplates.editor.popover.edit.unit.${target}`);
 
+  const refused = new Set(exercise.sets.flatMap((set) => setIssues(exercise, set)).map((issue) => issue.path));
+  const bad = (...fields: (keyof DraftSet)[]) => exercise.sets.some((set) => fields.some((field) => refused.has(setPath(exercise.key, set.key, field))));
+
   function setField(field: SharedField, value: string) {
     editRows((current) => setOnAllSets(current, exercise.key, field, value), `${coalescePrefix}:${exercise.key}:${field}`);
   }
@@ -128,6 +135,7 @@ function EditRow({ exercise, view, coalescePrefix, editRows, onOpenDay }: EditRo
               inputMode="numeric"
               aria-label={t(`trainingTemplates.editor.popover.edit.${target}`, { name })}
               value={first?.[target] ?? ''}
+              aria-invalid={bad(target, ...(target === 'reps' ? (['repsMax'] as const) : []))}
               onChange={(event) => setField(target, event.target.value)}
               className={NUMBER_INPUT}
             />
@@ -136,6 +144,7 @@ function EditRow({ exercise, view, coalescePrefix, editRows, onOpenDay }: EditRo
               inputMode="decimal"
               aria-label={t('trainingTemplates.editor.popover.edit.weightKg', { name })}
               value={first?.weightKg ?? ''}
+              aria-invalid={bad('weightKg')}
               onChange={(event) => setField('weightKg', event.target.value)}
               className={cn(NUMBER_INPUT, 'ml-1.5')}
             />
@@ -152,6 +161,7 @@ function EditRow({ exercise, view, coalescePrefix, editRows, onOpenDay }: EditRo
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
       </div>
+      {hasTarget && <SetMessages exercise={exercise} sets={exercise.sets} />}
       {hasTarget && !agree && (
         <p className="text-meta text-muted-foreground">
           {t('trainingTemplates.editor.popover.edit.differs')}{' '}
@@ -262,8 +272,8 @@ function BlockRowBody({
           </>
         )}
       </div>
-      {/* The Day view's rows across the block's full width: figure, tile, name, body parts, weight and rest. One grid,
-          so the figure column fits the block's widest figure. Notes stay in the Day view, where they are edited. */}
+      {/* The Day view's rows across the block's full width: figure (weight and rest under it), tile, name, body parts.
+          One grid, so the figure column fits the block's widest figure. Notes stay in the Day view, where they are edited. */}
       {editing && (
         <div className="col-span-full flex flex-col gap-2 pl-8">
           <ul aria-label={t('trainingTemplates.editor.popover.edit.rows', { letter })} className="flex flex-col">
@@ -287,7 +297,7 @@ function BlockRowBody({
       )}
       <ul
         className={cn(
-          'col-span-full grid grid-cols-[max-content_auto_minmax(0,1fr)_auto_auto] gap-x-3',
+          'col-span-full grid grid-cols-[max-content_auto_minmax(0,1fr)_auto] gap-x-3',
           editing && 'hidden',
           // Rows start under the block letter, past the drag handle (size-5 plus gap-3), as in the Day view.
           !readOnly && 'pl-8',
@@ -302,17 +312,17 @@ function BlockRowBody({
               data-testid="popover-exercise"
               className="col-span-full grid grid-cols-subgrid items-center border-t border-line py-2 text-copy first:border-t-0"
             >
-              {/* The weight on a small line under the figure, so it stays in the figure column, never past the chips. */}
+              {/* Weight and rest on small lines under the figure, so they stay in the figure column, never past the chips. */}
               <span className="flex flex-col whitespace-nowrap tabular-nums">
                 <span className="font-bold" style={{ color }}>
                   {lead}
                 </span>
                 {weight && <span className="text-meta text-muted-foreground">{weight}</span>}
+                {rest && <span className="text-meta text-muted-foreground">{rest}</span>}
               </span>
               <ExerciseThumb />
               <span className="min-w-0 font-semibold text-ink">{exercise.exerciseName}</span>
               {rowMuscles && <RowMuscles muscles={rowMuscles} className="col-start-4 max-w-56 justify-end" />}
-              {rest && <span className="col-start-5 text-right whitespace-nowrap text-muted-foreground">{rest}</span>}
             </li>
           );
         })}
@@ -329,7 +339,7 @@ function SortableBlockRow(props: RowProps) {
     type: BLOCK_DRAG,
     accept: BLOCK_ACCEPTS.filter((type) => type !== ROW_DRAG),
     plugins: [],
-    data: { kind: 'block', key: props.block.key },
+    data: { kind: 'block', key: props.block.key, name: props.block.name },
   });
   return <BlockRowBody {...props} sortable={sortable} />;
 }

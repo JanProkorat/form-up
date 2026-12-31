@@ -81,7 +81,9 @@ export function templateDetail(overrides: Partial<TrainingPlanTemplateDetailDto>
     exerciseBodyParts: {
       'e-Full body C 0': [MuscleGroup.Quadriceps, MuscleGroup.Glutes],
       'e-Full body C 1': [MuscleGroup.Back],
+      'e-Mobility reset 0': [],
       'e-Pull day 0': [MuscleGroup.Back, MuscleGroup.Biceps],
+      'e-Pull day 1': [],
     },
     isOwnedByCurrentUser: true,
     version: 4,

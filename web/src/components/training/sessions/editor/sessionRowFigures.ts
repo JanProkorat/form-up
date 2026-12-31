@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { WorkoutFormat } from '@/api/generated';
 import type { DraftExercise } from '@/components/training/workouts/editor/workoutEditorModel';
 import { MEASURE_TARGET } from '@/components/training/workouts/workoutFormatModel';
+import { decimalText } from '@/lib/figures';
 
 /** "8" or "8–12" from the sets' typed values: one value when all are equal, else the lowest and highest as typed. */
 function rangeText(values: readonly string[]): string {
@@ -15,7 +16,7 @@ function rangeText(values: readonly string[]): string {
   }
   const low = typed.reduce((best, entry) => (entry.value < best.value ? entry : best));
   const high = typed.reduce((best, entry) => (entry.value > best.value ? entry : best));
-  return low.value === high.value ? low.text : `${low.text}–${high.text}`;
+  return low.value === high.value ? decimalText(low.text) : `${decimalText(low.text)}–${decimalText(high.text)}`;
 }
 
 /** The target of a row's sets with its unit: "10", "45 s" or "200 m", as a range when the sets (or a rep range) differ. */
@@ -52,7 +53,7 @@ export function rowFigures(
         : target;
   const range = rangeText(exercise.sets.map((set) => set.weightKg));
   const weight = range ? `${range} kg` : '';
-  const rest = standard && first?.restSeconds ? t('sessionsPage.editor.blocks.rest', { seconds: first.restSeconds }) : '';
+  const rest = standard && Number(first?.restSeconds) > 0 ? t('sessionsPage.editor.blocks.rest', { seconds: first?.restSeconds }) : '';
   // The Day view shows weight and rest together on the right; the popup puts the weight beside the lead.
   const detail = [weight, rest].filter(Boolean).join(' · ');
   return { lead, detail, weight, rest };

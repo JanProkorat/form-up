@@ -128,7 +128,7 @@ describe('ClientTrainingPlanEditorPage, publishing', () => {
 
     await waitFor(() => expect(toastMessages()).toEqual(['Week 3 is published.']));
     expect(sent.order).toEqual(['publish']);
-    expect(within(screen.getByTestId('week-3')).getByRole('img', { name: 'Published week' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Week 3: published' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Publish week 3' })).not.toBeInTheDocument();
   });
 
@@ -156,14 +156,14 @@ describe('ClientTrainingPlanEditorPage, publishing', () => {
   });
 
   it.each([
-    ['there is no session', lockedPlan(), 'Add a session first.'],
-    ['there is no start date', draftPlan({ startDate: undefined }), 'Set the start date first.'],
-    ['its Monday has passed', draftPlan({ startDate: '2020-01-06' }), 'This week’s Monday has passed.'],
-  ])('holds publishing back with a reason when %s', async (_, plan, reason) => {
+    ['there is no session', lockedPlan(), 'Add a session first.', 'Draft · add a session first'],
+    ['there is no start date', draftPlan({ startDate: undefined }), 'Set the start date first.', 'Draft · set the start date first'],
+    ['its Monday has passed', draftPlan({ startDate: '2020-01-06' }), 'This week’s Monday has passed.', 'Draft · its Monday has passed'],
+  ])('holds publishing back with a reason when %s', async (_, plan, reason, weekLine) => {
     const { user } = await open(plan);
 
-    expect(screen.getByRole('button', { name: 'Publish week 3' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Publish week 3' })).toHaveAccessibleDescription(reason);
+    expect(screen.getByTestId('week-header-3')).toHaveTextContent(weekLine);
+    expect(screen.queryByRole('button', { name: 'Publish week 3' })).not.toBeInTheDocument();
     await user.click(headerPublish());
     const item = within(screen.getByRole('menu')).getByRole('menuitem', { name: /Week 3/ });
     expect(item).toHaveTextContent(reason);
@@ -256,10 +256,15 @@ describe('ClientTrainingPlanEditorPage, plan actions', () => {
     expect(await screen.findByRole('button', { name: 'Load the latest version' })).toBeInTheDocument();
   });
 
-  it('takes a week back to draft', async () => {
+  it.each(['the plan menu', 'the week’s chip'])('takes a week back to draft from %s', async (from) => {
     const { user, sent } = await open(published(draftPlan(), 3));
 
-    await choosePlanAction(user, 'Unpublish week 3');
+    if (from === 'the plan menu') {
+      await choosePlanAction(user, 'Unpublish week 3');
+    } else {
+      await user.click(screen.getByRole('button', { name: 'Week 3: published' }));
+      await user.click(screen.getByRole('menuitem', { name: 'Back to draft' }));
+    }
     const dialog = screen.getByRole('alertdialog');
     expect(dialog).toHaveTextContent('Eva no longer sees this week until you publish it again.');
     await user.click(within(dialog).getByRole('button', { name: 'Back to draft' }));
@@ -401,7 +406,7 @@ describe('ClientTrainingPlanEditorPage, overlapping saves and actions', () => {
     publish.release();
 
     await waitFor(() => expect(sent.updates.map((update) => update.version)).toEqual([8]));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Saved' })).toBeDisabled());
     expect(sent.order).toEqual(['publish', 'put']);
     expect(banner()).not.toBeInTheDocument();
   });
@@ -412,10 +417,10 @@ describe('ClientTrainingPlanEditorPage, week menu', () => {
     const { user, sent } = await open();
 
     await user.click(screen.getByRole('button', { name: 'Week 3 menu' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Remove week 3' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Delete week 3' }));
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent('Eva can’t see week 3. It is removed from the plan and the plan is saved.');
-    await user.click(within(dialog).getByRole('button', { name: 'Remove week 3' }));
+    expect(dialog).toHaveTextContent('Eva can’t see week 3. It is deleted from the plan and the plan is saved.');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete week 3' }));
 
     await waitFor(() => expect(sent.updates).toHaveLength(1));
     expect(sent.updates[0]!.weeks!.map((week) => week.weekNumber)).toEqual([1, 2]);
@@ -475,7 +480,7 @@ describe('ClientTrainingPlanEditorPage, ended, closed and outside the plan', () 
     expect(screen.getByTestId('client-training-info')).not.toHaveTextContent('Finished on');
   });
 
-  it('gives a closed plan no drag grips, inert week rows or an empty draft count', async () => {
+  it('gives a closed plan no drag grips, inert week rows or week actions', async () => {
     const plan = lockedPlan({ status: 'Completed' });
     await open({ ...plan, weeks: plan.weeks!.slice(0, 2) });
 
@@ -483,8 +488,8 @@ describe('ClientTrainingPlanEditorPage, ended, closed and outside the plan', () 
     expect(within(week).queryByTestId('week-grip')).not.toBeInTheDocument();
     expect(within(week).queryByTestId('week-menu-placeholder')).not.toBeInTheDocument();
     expect(week.closest('[aria-disabled]')).toBeNull();
-    expect(screen.getByTestId('plan-legend')).toHaveTextContent('2 published');
-    expect(screen.getByTestId('plan-legend')).not.toHaveTextContent('draft');
+    expect(within(screen.getByTestId('week-header-1')).getByText('Published')).toBeInTheDocument();
+    expect(within(screen.getByTestId('week-header-1')).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByTestId('client-training-info')).not.toHaveTextContent('Start date cannot be changed');
   });
 

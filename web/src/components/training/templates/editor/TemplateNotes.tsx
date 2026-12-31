@@ -42,7 +42,7 @@ export function WeekNoteStrip({ weekNumber, note, readOnly, focus, onChange, onB
     <div
       data-testid={`week-note-${weekNumber}`}
       data-flip-key={weekNoteFlipKey(weekNumber)}
-      className="col-span-7 col-start-2 mt-2 flex min-w-0 items-center gap-2 rounded-lg bg-training-soft px-3 py-0.5 text-body text-training-ink"
+      className="col-span-full mt-2 flex min-w-0 items-center gap-2 rounded-lg bg-training-soft px-3 py-0.5 text-body text-training-ink"
     >
       <StickyNote className="size-4 shrink-0" aria-hidden="true" />
       {readOnly ? (

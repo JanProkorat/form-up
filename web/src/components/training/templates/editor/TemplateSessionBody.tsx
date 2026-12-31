@@ -14,7 +14,7 @@ import {
 } from '@/components/training/templates/editor/template-session-drag';
 import {
   MAX_SESSION_NAME_LENGTH,
-  repRangeIssuePaths,
+  setIssuePaths,
   sessionFromLibrary,
   type SessionDraftTarget,
   type WeeksDoc,
@@ -37,7 +37,6 @@ import { showApiError } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toast';
 
-const NO_INVALID: ReadonlySet<string> = new Set<string>();
 const NO_COPIES: never[] = [];
 const MAX_NOTE_LENGTH = 1000;
 
@@ -59,7 +58,8 @@ export function OpenSessionBody<D extends WeeksDoc>({ session, edit, readOnly, r
   const { draft, editDraft, setNote } = useSessionBlocks({ session, edit, readOnly, registry });
   const muscles = useExerciseMuscles(draft, NO_COPIES);
   // Only a kept rep range can be edited, and so be wrong.
-  const invalid = planFields === 'keep' ? new Set(draft.blocks.flatMap(repRangeIssuePaths)) : NO_INVALID;
+  // Marked while typing, not only when the server refuses the save.
+  const invalid = new Set(draft.blocks.flatMap(setIssuePaths));
   // The popover's edit icon opens its block in edit mode once, on mount.
   const [editingKey, setEditingKey] = useState<string | null>(() => (autoEditIndex === undefined ? null : (draft.blocks[autoEditIndex]?.key ?? null)));
   useEffect(() => {

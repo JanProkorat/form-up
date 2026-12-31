@@ -6,6 +6,7 @@ import { MovementType, SetType, WorkoutFormat, type SessionExercise } from '@/ap
 import SessionBlocks from '@/components/training/sessions/editor/SessionBlocks';
 import { buildUpdateRequest, draftFromDetail, type SessionDraft } from '@/components/training/sessions/editor/sessionEditorModel';
 import { sessionDetail } from '@/test/msw/sessions';
+import i18n from '@/i18n';
 import { renderWithProviders } from '@/test/render';
 
 function exercise(name: string, overrides: Partial<SessionExercise> = {}): SessionExercise {
@@ -108,6 +109,29 @@ describe('SessionBlocks row numbers and detail', () => {
     expect(row).not.toHaveTextContent('sets');
   });
 
+  it('shows no rest text for a rest of zero', () => {
+    const draft = draftOf({
+      standaloneExercises: [exercise('Squat', { sets: [{ setNumber: 1, type: SetType.Normal, reps: 10, weightKg: 20, restSeconds: 0 }] })],
+    });
+    renderWithProviders(<Harness initial={draft} />);
+    expect(rowOf('Squat')).toHaveTextContent('20 kg');
+    expect(rowOf('Squat')).not.toHaveTextContent('rest');
+  });
+
+  it('writes a weight with the locale\'s decimal separator and still sends the number', async () => {
+    await i18n.changeLanguage('cs');
+    try {
+      const draft = draftOf({
+        standaloneExercises: [exercise('Squat', { sets: [{ setNumber: 1, type: SetType.Normal, reps: 10, weightKg: 32.5 }] })],
+      });
+      renderWithProviders(<Harness initial={draft} />, { language: 'cs' });
+      expect(rowOf('Squat')).toHaveTextContent('32,5 kg');
+      expect(buildUpdateRequest(draft, 1).standaloneExercises?.[0]?.sets?.[0]?.weightKg).toBe(32.5);
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
   it('shows ranges when the sets differ, with the unit once', () => {
     const draft = draftOf({
       workouts: [
@@ -171,29 +195,29 @@ describe('SessionBlocks workout block note', () => {
 
   it('adds a note to the workout block and sends it with the save', async () => {
     const { user } = renderWithProviders(<Harness initial={workoutDraft()} />);
-    await user.click(screen.getByRole('button', { name: 'Add note for Finisher' }));
-    await user.type(screen.getByRole('textbox', { name: 'Note for Finisher' }), 'Go heavy');
+    await user.click(screen.getByRole('button', { name: 'Add note for the workout Finisher' }));
+    await user.type(screen.getByRole('textbox', { name: 'Note for the workout Finisher' }), 'Go heavy');
     expect(latest.blocks[0]?.notes).toBe('Go heavy');
     expect(buildUpdateRequest(latest, 1).workouts?.[0]?.notes).toBe('Go heavy');
   });
 
   it('edits a saved block note from its chip', async () => {
     const { user } = renderWithProviders(<Harness initial={workoutDraft('Go heavy')} />);
-    await user.click(screen.getByRole('button', { name: 'Edit note for Finisher' }));
-    await user.type(screen.getByRole('textbox', { name: 'Note for Finisher' }), '!');
+    await user.click(screen.getByRole('button', { name: 'Edit note for the workout Finisher' }));
+    await user.type(screen.getByRole('textbox', { name: 'Note for the workout Finisher' }), '!');
     expect(latest.blocks[0]?.notes).toBe('Go heavy!');
   });
 
   it('shows the chip read-only, without editing or an add button', () => {
     renderWithProviders(<Harness initial={workoutDraft('Go heavy')} readOnly />);
-    expect(screen.getByRole('button', { name: 'Edit note for Finisher' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Edit note for the workout Finisher' })).toBeDisabled();
     expect(screen.getByText('Go heavy')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Add note/ })).not.toBeInTheDocument();
   });
 
   it('shows nothing for a read-only block without a note', () => {
     renderWithProviders(<Harness initial={workoutDraft()} readOnly />);
-    expect(screen.queryByRole('button', { name: 'Add note for Finisher' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add note for the workout Finisher' })).not.toBeInTheDocument();
   });
 
   it('has no block-level note line on an exercise block', () => {

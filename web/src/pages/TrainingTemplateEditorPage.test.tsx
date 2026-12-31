@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { LibraryVisibility, SetType } from '@/api/generated';
+import { LibraryVisibility, MuscleGroup, SetType } from '@/api/generated';
 import { HttpResponse, apiUrl, http } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import TrainingTemplateEditorPage from '@/pages/TrainingTemplateEditorPage';
@@ -35,7 +35,6 @@ describe('TrainingTemplateEditorPage', () => {
 
     const weekOne = screen.getByTestId('week-1');
     expect(within(weekOne).getByText('Week 1')).toBeInTheDocument();
-    expect(within(weekOne).getByText('3 sessions')).toBeInTheDocument();
     // Monday holds two stacked sessions; Tuesday is not a training day, so it reads as rest.
     expect(within(screen.getByTestId('day-1-1')).getAllByTestId('template-session-chip')).toHaveLength(2);
     expect(within(screen.getByTestId('day-1-2')).getByText('Rest')).toBeInTheDocument();
@@ -43,9 +42,22 @@ describe('TrainingTemplateEditorPage', () => {
     expect(within(screen.getByTestId('day-1-3')).getByRole('button', { name: 'Add a session to week 1, Wed' })).toBeInTheDocument();
     expect(screen.getByTestId('load-1')).toHaveTextContent('5 min');
     expect(screen.getByTestId('load-2')).toHaveTextContent('2 min');
-    expect(within(weekOne).getByText('Starting week')).toBeInTheDocument();
     expect(within(screen.getByTestId('week-2')).getByText('−3 min vs week 1')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add week' })).toBeInTheDocument();
+  });
+
+  it('counts an exercise the last save does not know in the week\'s body parts', async () => {
+    const user = userEvent.setup();
+    serveTemplateEditorApi(templateDetail({ exerciseBodyParts: {} }));
+    server.use(
+      http.get(apiUrl('/exercises/:exerciseId'), ({ params }) =>
+        params.exerciseId === 'search' ? undefined : HttpResponse.json(params.exerciseId === 'e-Pull day 0' ? { mainMuscles: [MuscleGroup.Biceps] } : {}),
+      ),
+    );
+    renderEditor();
+
+    await user.click(await screen.findByRole('tab', { name: 'Template info' }));
+    expect(await within(await screen.findByRole('list', { name: 'Body parts trained' })).findByText('Biceps')).toBeInTheDocument();
   });
 
   it('shows a tile\'s workout bar, totals and body parts, and a hovered workout\'s details', async () => {
@@ -62,6 +74,8 @@ describe('TrainingTemplateEditorPage', () => {
 
     await user.hover(within(tile!).getAllByTestId('session-bar-segment')[1]!);
     const popup = await screen.findByTestId('session-bar-popup');
+    // The card never catches the pointer, its popper wrapper included, so leaving the segment always closes it.
+    expect(popup.closest('[data-radix-popper-content-wrapper]')).toHaveStyle({ pointerEvents: 'none' });
     expect(popup).toHaveTextContent('Block 2');
     expect(popup).toHaveTextContent('1 min');
     expect(within(popup).getByText('Back')).toBeInTheDocument();
@@ -74,12 +88,15 @@ describe('TrainingTemplateEditorPage', () => {
     const api = serveTemplateEditorApi(templateDetail());
     const { user } = renderEditor();
 
+    // The Save button names the state itself: "Saved" until there is something to save, then "Save".
+    expect(await screen.findByRole('button', { name: 'Saved' })).toBeDisabled();
     await user.click(await screen.findByRole('button', { name: 'Add week' }));
     await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
     expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save', description: 'Unsaved changes' }));
 
     await waitFor(() => expect(screen.getByTestId('save-status')).toHaveTextContent('Saved'));
+    expect(screen.getByRole('button', { name: 'Saved' })).toBeDisabled();
     expect(api.updates).toHaveLength(1);
     const body = api.updates[0];
     expect(body).toMatchObject({ name: 'Strength base — 8 weeks', trainingDays: [1, 3, 5], version: 4, goal: 'Performance' });
@@ -194,13 +211,69 @@ describe('TrainingTemplateEditorPage', () => {
     expect(api.updates).toHaveLength(0);
   });
 
+  it('says a session name is missing, with its week and day', async () => {
+    const api = serveTemplateEditorApi(templateDetail({ weeks: [{ weekNumber: 1, days: [{ dayOfWeek: 3, sessions: [session('s', '', 1)] }] }], weekCount: 1, exerciseBodyParts: { 'e- 0': [] } }));
+    const { user } = renderEditor();
+
+    await user.click(await screen.findByRole('button', { name: 'Add week' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(useToastStore.getState().toasts).toHaveLength(1));
+    expect(useToastStore.getState().toasts[0]?.message).toBe('A session in week 1 (Wednesday) has no name.');
+    expect(api.updates).toHaveLength(0);
+  });
+
+  it('names the place of a field the server refuses and outlines its tile, without reloading', async () => {
+    const api = serveTemplateEditorApi(templateDetail(), {
+      updateResponder: (call) =>
+        call === 1
+          ? HttpResponse.json(
+              { status: 400, errors: [{ name: 'weeks[0].days[0].sessions[1].workouts[0].exercises[0].sets[0].rpe', reason: 'RPE must be between 1 and 10.', code: 'OUT_OF_RANGE' }] },
+              { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+            )
+          : undefined,
+    });
+    const { user } = renderEditor();
+
+    await user.click(await screen.findByRole('button', { name: 'Add week' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Empty week/ }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual([
+        'Week 1, Monday, Mobility reset, exercise Mobility reset 0: Value is out of the allowed range.',
+      ]),
+    );
+    const tiles = () => within(screen.getByTestId('day-1-1')).getAllByTestId('template-session-chip');
+    expect(tiles().map((tile) => tile.closest('[data-conflict]') !== null)).toEqual([false, true]);
+    expect(api.detailRequests.count).toBe(1);
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.getByTestId('save-status')).toHaveTextContent('Saved'));
+    expect(tiles().some((tile) => tile.closest('[data-conflict]') !== null)).toBe(false);
+  });
+
+  it('announces a keyboard drag in words, without ids', async () => {
+    serveTemplateEditorApi(templateDetail());
+    const { user } = renderEditor();
+
+    const handle = await screen.findByRole('button', { name: /^Week 1: drag/ });
+    expect(document.body).toHaveTextContent('Press space to pick the item up');
+    handle.focus();
+    await user.keyboard(' ');
+    await waitFor(() => expect(document.querySelector('[id^="dnd-kit-announcement"]')).toHaveTextContent('Picked up: Week 1'));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('[id^="dnd-kit-announcement"]')).toHaveTextContent('Move cancelled: Week 1'));
+  });
+
   it('opens read-only for a template the caller does not own', async () => {
     serveTemplateEditorApi(templateDetail({ isOwnedByCurrentUser: false, visibility: LibraryVisibility.Public }));
     renderEditor();
 
     expect(await screen.findByRole('heading', { name: 'Strength base — 8 weeks' })).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent("another trainer's template");
-    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Saved?$/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add week' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Add a session to week/ })).not.toBeInTheDocument();

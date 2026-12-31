@@ -97,6 +97,12 @@ describe('Training template editor: session popover', () => {
     await user.click(within(popover).getByRole('button', { name: 'Remove block B' }));
     expect(within(popover).getAllByTestId('popover-block')).toHaveLength(1);
 
+    // Undo and Redo sit outside the popover, which stays open for them.
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(within(screen.getByTestId('session-popover')).getAllByTestId('popover-block')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Redo' }));
+    expect(within(popover).getAllByTestId('popover-block')).toHaveLength(1);
+
     await user.type(within(popover).getByRole('textbox', { name: 'Note for the client' }), 'Warm up first');
     expect(screen.getByTestId('save-status')).toHaveTextContent('Unsaved changes');
 
@@ -187,6 +193,13 @@ describe('Training template editor: session popover', () => {
     await user.clear(reps);
     await user.type(reps, '5');
     const weight = within(popover).getByRole('textbox', { name: 'Weight in kg for Pull day 1' });
+    await user.clear(reps);
+    await user.type(reps, '0');
+    expect(reps).toHaveAttribute('aria-invalid', 'true');
+    expect(within(popover).getByText('Reps must be a whole number from 1 to 1000.')).toBeInTheDocument();
+    await user.clear(reps);
+    await user.type(reps, '5');
+    expect(reps).not.toHaveAttribute('aria-invalid', 'true');
     await user.clear(weight);
     await user.type(weight, '45');
 
@@ -257,7 +270,7 @@ describe('Training template editor: session popover', () => {
     expect(screen.getByRole('button', { name: /^Open Back day/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Undo' }));
-    // Undo is outside the popover, so it also closes it; the tile is back to its old name.
+    // The tile and the open popover are back to the old name.
     await waitFor(() => expect(screen.getByRole('button', { name: /^Open Pull day/ })).toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
   });

@@ -3315,7 +3315,7 @@
       "publishedKept_other": "<b>{{weeks}}</b> sind veröffentlicht — {{name}} behält sie unverändert.",
       "weekCount_one": "{{count}} Woche",
       "weekCount_other": "{{count}} Wochen",
-      "ending": ", Ende {{date}}",
+      "ending": " (Ende {{date}})",
       "lengthShrinks": "Die Vorlage hat {{template}}; der Plan wird auf <b>{{result}}</b> gekürzt{{ending}}.",
       "lengthGrows": "Die Vorlage hat {{template}}; der Plan wächst auf <b>{{result}}</b>{{ending}}.",
       "keepLength": "{{weeks}} beibehalten — die Vorlage wiederholen, um sie zu füllen",
@@ -3350,9 +3350,9 @@
     "finishWarning_one": "Es ist Woche {{week}} von {{weeks}}. {{name}} hat diese Woche noch {{count}} veröffentlichte Einheit und sieht sie dann nicht mehr.",
     "finishWarning_other": "Es ist Woche {{week}} von {{weeks}}. {{name}} hat diese Woche noch {{count}} veröffentlichte Einheiten und sieht sie dann nicht mehr.",
     "removeWeek": {
-      "item": "Woche {{number}} entfernen",
-      "title": "Woche {{number}} entfernen?",
-      "body": "{{name}} kann Woche {{number}} nicht sehen. Sie wird aus dem Plan entfernt und der Plan wird gespeichert."
+      "item": "Woche {{number}} löschen",
+      "title": "Woche {{number}} löschen?",
+      "body": "{{name}} kann Woche {{number}} nicht sehen. Sie wird aus dem Plan gelöscht und der Plan wird gespeichert."
     },
     "copyWeek": "In eine andere Woche kopieren",
     "closed": {
@@ -3405,10 +3405,6 @@
       "reloadFailed": "Die neueste Version konnte nicht geladen werden. Ihre Änderungen sind noch da."
     },
     "today": "Heute",
-    "legend": {
-      "published": "{{count}} veröffentlicht",
-      "draft": "{{count}} im Entwurf"
-    },
     "status": {
       "done": "Erledigt",
       "partly": "Teilweise erledigt",
@@ -3417,8 +3413,14 @@
       "locked": "Gesperrt"
     },
     "week": {
-      "published": "Veröffentlichte Woche",
-      "draft": "Wochenentwurf",
+      "published": "Veröffentlicht",
+      "publishedMenu": "Woche {{week}}: veröffentlicht",
+      "draft": "Entwurf",
+      "draftBlocked": {
+        "noStartDate": "Entwurf · legen Sie zuerst das Startdatum fest",
+        "passed": "Entwurf · der Montag ist vorbei",
+        "noSessions": "Entwurf · fügen Sie zuerst eine Einheit hinzu"
+      },
       "current": "Diese Woche"
     },
     "locks": {
@@ -3465,7 +3467,7 @@
       "experience": "Erfahrung",
       "injuries": "Verletzungen",
       "frequency": "Kann trainieren",
-      "finished": "Abgeschlossen am {{date}}.",
+      "finished": "Abschlussdatum: {{date}}",
       "finishedAll_one": "Abgeschlossen am {{date}}, nach der einzigen Woche.",
       "finishedAll_other": "Abgeschlossen am {{date}}, nach allen {{count}} Wochen.",
       "finishedEarly": "Abgeschlossen am {{date}}, nach Woche {{week}} von {{weeks}}.",
@@ -3763,26 +3765,25 @@
       },
       "copyDrop": {
         "columnDrag": "Spalte {{day}}: auf eine andere Spalte ziehen, um sie in allen Wochen zu kopieren, zwischen Spalten, um sie zu verschieben",
-        "title": "Auf {{to}} kopieren",
-        "bodyDay": "Sie kopieren <b>{{from}}</b> auf <b>{{to}}</b>, wo in manchen Wochen schon Einheiten sind.",
-        "bodyWeek": "Sie kopieren <b>{{from}}</b> auf <b>{{to}}</b>, wo schon Einheiten sind.",
+        "title": "Kopierziel: {{to}}",
+        "bodyDay": "Quelle: <b>{{from}}</b>, Ziel: <b>{{to}}</b>. Am Ziel sind in manchen Wochen schon Einheiten.",
+        "bodyWeek": "Quelle: <b>{{from}}</b>, Ziel: <b>{{to}}</b>. Am Ziel sind schon Einheiten.",
         "replaceLabel": "Ersetzen",
         "appendLabel": "Anhängen",
-        "replaceBody": "{{to}} wird zu einer Kopie von {{from}}; die vorhandenen Einheiten werden entfernt.",
-        "appendBody": "Die Kopien von {{from}} kommen nach den Einheiten, die schon auf {{to}} sind.",
+        "replaceBody": "{{to}}: Die vorhandenen Einheiten werden entfernt und durch eine Kopie ({{from}}) ersetzt.",
+        "appendBody": "{{to}}: Die Kopien ({{from}}) kommen nach den vorhandenen Einheiten.",
         "skippedAppend": "Anhängen lässt {{weeks}} aus: es würde {{max}} Einheiten überschreiten.",
         "skippedReplace": "Ersetzen lässt {{weeks}} aus: es würde {{max}} Einheiten überschreiten.",
-        "appendBlocked": "Anhängen ist nicht möglich: {{to}} würde {{max}} Einheiten überschreiten.",
+        "appendBlocked": "Anhängen ist nicht möglich ({{to}}): Es wären mehr als {{max}} Einheiten.",
         "skippedToast": "Ausgelassen, weil sie {{max}} Einheiten überschreiten würden: {{weeks}}."
       },
       "program": {
         "label": "Trainingsprogramm",
         "week": "Woche {{number}}",
-        "sessions_one": "{{count}} Einheit",
-        "sessions_other": "{{count}} Einheiten",
         "minutes": "{{count, number}} Min.",
         "duration": { "minutes": "{{minutes}} Min.", "hours": "{{hours}} Std.", "hoursMinutes": "{{hours}} Std. {{minutes}} Min.", "hourUnit": "Std.", "minuteUnit": "Min." },
-        "change": { "first": "Ausgangswoche", "upShort": "+{{minutes}}", "downShort": "−{{minutes}}", "sameShort": "Unverändert", "same": "Wie Woche {{week}}", "up": "+{{minutes}} ggü. Woche {{week}}", "down": "−{{minutes}} ggü. Woche {{week}}" },
+        "total": "gesamt",
+        "change": { "same": "wie Woche {{week}}", "up": "+{{minutes}} ggü. Woche {{week}}", "down": "−{{minutes}} ggü. Woche {{week}}" },
         "rest": "Ruhe",
         "addSession": "Einheit zu Woche {{week}}, {{day}} hinzufügen",
         "addSessionHint": "Einheit hinzufügen",
@@ -3803,7 +3804,7 @@
         "exerciseCount_one": "{{count}} Übung",
         "exerciseCount_other": "{{count}} Übungen",
         "note": "Notiz für den Kunden",
-        "copyTo": "Diese Einheit auf {{day}} der Woche kopieren",
+        "copyTo": "Diese Einheit auf denselben Tag ({{day}}) in Woche kopieren",
         "copy": "Kopieren",
         "openDay": "{{day}} in der Tagesansicht öffnen",
         "edit": {
@@ -3902,11 +3903,23 @@
         "days": "Woche {{week}} enthält einen doppelten Tag.",
         "weekSessions": "Woche {{week}} hat mehr als {{max}} Einheiten.",
         "sessionName": "Eine Einheit in Woche {{week}} braucht einen Namen mit höchstens {{max}} Zeichen.",
+        "sessionNameMissing": "Einer Einheit in Woche {{week}} ({{day}}) fehlt der Name.",
+        "refusedAt": "Woche {{week}}, {{day}}, {{name}}: {{message}}",
+        "refusedAtExercise": "Woche {{week}}, {{day}}, {{name}}, Übung {{exercise}}: {{message}}",
         "sessionEmpty": "„{{name}}“ in Woche {{week}} hat noch kein Workout und keine Übung.",
         "sessionWorkouts": "„{{name}}“ in Woche {{week}} hat mehr als {{max}} Workouts.",
         "workoutExercises": "Ein Workout in „{{name}}“ (Woche {{week}}) hat mehr als {{max}} Übungen.",
         "sessionOrder": "„{{name}}“ in Woche {{week}} hat zwei Blöcke an derselben Stelle.",
         "noteLength": "Eine Notiz in Woche {{week}} ist länger als {{max}} Zeichen."
+      },
+      "dragAnnounce": {
+        "instructions": "Drücken Sie die Leertaste, um das Element aufzunehmen, bewegen Sie es mit den Pfeiltasten, legen Sie es mit der Leertaste ab oder brechen Sie mit Escape ab.",
+        "start": "Aufgenommen: {{item}}",
+        "over": "{{item}}, über: {{target}}",
+        "end": "Abgelegt: {{item}}",
+        "endOn": "Abgelegt: {{item}}, Ziel: {{target}}",
+        "cancel": "Verschieben abgebrochen: {{item}}",
+        "item": "Element"
       }
     },
     "filters": {
@@ -5665,6 +5678,9 @@
         "editNote": "Notiz zu {{name}} bearbeiten",
         "addNote": "Notiz hinzufügen",
         "addNoteFor": "Notiz zu {{name}} hinzufügen",
+        "workoutNoteLabel": "Notiz zum Workout {{name}}",
+        "editWorkoutNote": "Notiz zum Workout {{name}} bearbeiten",
+        "addWorkoutNoteFor": "Notiz zum Workout {{name}} hinzufügen",
         "collapse": "{{name}} einklappen",
         "expand": "{{name}} ausklappen"
       },
@@ -6518,7 +6534,7 @@
         },
         "byFormat": "Nach Format",
         "notActive": "Dieser Plan ist noch nicht aktiv.",
-        "notStarted": "Der Plan beginnt am {{date}}.",
+        "notStarted": "Planbeginn: {{date}}",
         "notScheduled": "Der Plan hat noch kein Startdatum.",
         "ended": "Dieser Plan ist beendet.",
         "unpublished": "Woche {{week}} ist noch nicht veröffentlicht.",
@@ -6546,6 +6562,8 @@
         "none": "noch keine",
         "percent": "{{value}} %",
         "sessionsDone": "Einheiten erledigt",
+        "noSessionsDone": "keine Einheiten erledigt",
+        "finishedBeforeStart": "Am {{date}} abgeschlossen, noch vor dem Beginn",
         "rowMenu": "Aktionen für {{name}}",
         "open": "Öffnen",
         "duplicate": "Für {{name}} duplizieren",

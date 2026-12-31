@@ -1004,11 +1004,16 @@ export interface TemplateIssue {
 
 const KEY = 'trainingTemplates.editor.errors';
 
-/** The paths of the rep ranges in a block's rows that the workout editor's rule refuses. */
-export function repRangeIssuePaths(block: SessionBlock): string[] {
+/** The paths of the set fields in a block's rows that the workout editor's rules refuse. */
+export function setIssuePaths(block: SessionBlock): string[] {
   return validateDraft(blockView(block))
-    .filter((issue) => issue.path.startsWith('set:') && issue.path.endsWith(':repsMax'))
+    .filter((issue) => issue.path.startsWith('set:'))
     .map((issue) => issue.path);
+}
+
+/** The refused rep ranges, the one set rule Save checks before the request. */
+function repRangeIssuePaths(block: SessionBlock): string[] {
+  return setIssuePaths(block).filter((path) => path.endsWith(':repsMax'));
 }
 
 /** What the server's validator would refuse, so Save can say so before the request. */
@@ -1035,11 +1040,13 @@ export function validateDoc(doc: WeeksDoc, planFields: PlanFields = 'drop'): Tem
     if ([week.note, ...days.map((day) => day.note)].some((note) => (note ?? '').length > MAX_NOTE_LENGTH)) {
       issues.push({ messageKey: `${KEY}.noteLength`, params: { week: number, max: MAX_NOTE_LENGTH } });
     }
-    for (const session of days.flatMap((day) => day.sessions ?? [])) {
+    for (const { dayOfWeek, session } of days.flatMap((day) => (day.sessions ?? []).map((session) => ({ dayOfWeek: day.dayOfWeek ?? 1, session })))) {
       const params = { week: number, name: session.name ?? '' };
       const workouts = session.workouts ?? [];
       const standalone = session.standaloneExercises ?? [];
-      if ((session.name ?? '').trim() === '' || (session.name ?? '').length > MAX_SESSION_NAME_LENGTH) {
+      if ((session.name ?? '').trim() === '') {
+        issues.push({ messageKey: `${KEY}.sessionNameMissing`, params: { week: number, day: dayOfWeek } });
+      } else if ((session.name ?? '').length > MAX_SESSION_NAME_LENGTH) {
         issues.push({ messageKey: `${KEY}.sessionName`, params: { week: number, max: MAX_SESSION_NAME_LENGTH } });
       }
       if (workouts.length === 0 && standalone.length === 0) {

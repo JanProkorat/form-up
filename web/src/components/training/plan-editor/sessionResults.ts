@@ -1,4 +1,5 @@
 /** A locked session's plan next to what the client logged, block by block. */
+import { numberText } from '@/lib/figures';
 import {
   WorkoutFormat,
   type LoggedSetDto,
@@ -127,11 +128,11 @@ export function setMeasure(sets: readonly SetNumbers[]): SetMeasure {
 export function setFigure(set: SetNumbers, measure: SetMeasure): string {
   const value = set[measure];
   if (value == null) return '–';
-  return measure === 'reps' && set.repsMax != null && set.repsMax !== value ? `${value}–${set.repsMax}` : String(value);
+  return measure === 'reps' && set.repsMax != null && set.repsMax !== value ? `${value}–${set.repsMax}` : numberText(value);
 }
 
 /** The distinct weights in order, "40 · 45", or undefined without any. */
 export function weightFigure(weights: readonly (number | null | undefined)[]): string | undefined {
   const distinct = [...new Set(weights.filter((weight): weight is number => weight != null))];
-  return distinct.length > 0 ? distinct.join(' · ') : undefined;
+  return distinct.length > 0 ? distinct.map(numberText).join(' · ') : undefined;
 }

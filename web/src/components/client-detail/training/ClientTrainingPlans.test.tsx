@@ -161,6 +161,24 @@ describe('Training tab: past plans', () => {
   });
 });
 
+describe('Training tab: a plan finished before its start', () => {
+  it('says so instead of a backwards range, and that no sessions were done', async () => {
+    const state = emptyState();
+    addTrainingPlan(
+      state,
+      { planId: PAST_ID, name: 'Onboarding block', status: 'Completed', periodStart: '2026-09-07', periodEnd: '2026-09-02' },
+      () => ({ ...finishedPlan(), dateCompleted: '2026-09-02T12:00:00Z', sessionExecutions: [] }),
+    );
+    serve(state);
+    renderTrainingTab();
+
+    const past = await screen.findByRole('region', { name: 'Past plans' });
+    expect(await within(past).findByText('no sessions done')).toBeInTheDocument();
+    expect(within(past).getByText('Finished on Sep 2, before it started')).toBeInTheDocument();
+    expect(within(past).queryByText('—')).not.toBeInTheDocument();
+  });
+});
+
 describe('Training tab: a plan finished after its last week', () => {
   it('ends on the planned day in the list and on the timeline', async () => {
     const state = emptyState();

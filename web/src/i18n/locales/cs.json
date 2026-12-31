@@ -3454,7 +3454,7 @@
       "weekCount_few": "{{count}} týdny",
       "weekCount_many": "{{count}} týdne",
       "weekCount_other": "{{count}} týdnů",
-      "ending": ", konec {{date}}",
+      "ending": " (konec {{date}})",
       "lengthShrinks": "Šablona má {{template}}; plán se zkrátí na <b>{{result}}</b>{{ending}}.",
       "lengthGrows": "Šablona má {{template}}; plán se prodlouží na <b>{{result}}</b>{{ending}}.",
       "keepLength": "Zachovat {{weeks}} — šablonu zopakovat, aby je vyplnila",
@@ -3491,9 +3491,9 @@
     "finishWarning_many": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývá {{count}} publikovaného tréninku, který už nebude vidět.",
     "finishWarning_other": "Je {{week}}. týden z {{weeks}}. {{name}}: tento týden zbývá {{count}} publikovaných tréninků, které už nebudou vidět.",
     "removeWeek": {
-      "item": "Odstranit týden {{number}}",
-      "title": "Odstranit týden {{number}}?",
-      "body": "{{name}} týden {{number}} nevidí. Odstraní se z plánu a plán se uloží."
+      "item": "Smazat týden {{number}}",
+      "title": "Smazat týden {{number}}?",
+      "body": "{{name}} týden {{number}} nevidí. Smaže se z plánu a plán se uloží."
     },
     "copyWeek": "Zkopírovat do jiného týdne",
     "closed": {
@@ -3546,10 +3546,6 @@
       "reloadFailed": "Nejnovější verzi se nepodařilo načíst. Vaše úpravy zůstaly zachované."
     },
     "today": "Dnes",
-    "legend": {
-      "published": "Publikováno: {{count}}",
-      "draft": "Koncepty: {{count}}"
-    },
     "status": {
       "done": "Hotovo",
       "partly": "Částečně hotovo",
@@ -3558,8 +3554,14 @@
       "locked": "Uzamčeno"
     },
     "week": {
-      "published": "Publikovaný týden",
-      "draft": "Koncept týdne",
+      "published": "Publikováno",
+      "publishedMenu": "Týden {{week}}: publikováno",
+      "draft": "Koncept",
+      "draftBlocked": {
+        "noStartDate": "Koncept · nejprve nastavte datum začátku",
+        "passed": "Koncept · pondělí už uplynulo",
+        "noSessions": "Koncept · nejprve přidejte trénink"
+      },
       "current": "Tento týden"
     },
     "locks": {
@@ -3610,7 +3612,7 @@
       "experience": "Zkušenosti",
       "injuries": "Zranění",
       "frequency": "Může trénovat",
-      "finished": "Dokončeno {{date}}.",
+      "finished": "Datum dokončení: {{date}}",
       "finishedAll_one": "Dokončeno {{date}}, po jediném týdnu.",
       "finishedAll_few": "Dokončeno {{date}}, po všech {{count}} týdnech.",
       "finishedAll_many": "Dokončeno {{date}}, po všech {{count}} týdnech.",
@@ -3936,28 +3938,25 @@
       },
       "copyDrop": {
         "columnDrag": "Sloupec {{day}}: přetažením na jiný sloupec ho zkopírujete ve všech týdnech, mezi sloupce ho přesunete",
-        "title": "Kopírovat na {{to}}",
-        "bodyDay": "Kopírujete <b>{{from}}</b> na <b>{{to}}</b>, kde už v některých týdnech jsou tréninky.",
-        "bodyWeek": "Kopírujete <b>{{from}}</b> na <b>{{to}}</b>, kde už jsou tréninky.",
+        "title": "Cíl kopírování: {{to}}",
+        "bodyDay": "Zdroj: <b>{{from}}</b>, cíl: <b>{{to}}</b>. V cíli už v některých týdnech jsou tréninky.",
+        "bodyWeek": "Zdroj: <b>{{from}}</b>, cíl: <b>{{to}}</b>. V cíli už jsou tréninky.",
         "replaceLabel": "Nahradit",
         "appendLabel": "Připojit",
-        "replaceBody": "{{to}} se stane kopií {{from}}; jeho vlastní tréninky se odstraní.",
-        "appendBody": "Kopie z {{from}} přijdou za tréninky, které už na {{to}} jsou.",
+        "replaceBody": "{{to}}: dosavadní tréninky se odstraní a nahradí je kopie ({{from}}).",
+        "appendBody": "{{to}}: kopie ({{from}}) přijdou za tréninky, které tam už jsou.",
         "skippedAppend": "Připojení vynechá {{weeks}}: přesáhlo by {{max}} tréninků.",
         "skippedReplace": "Nahrazení vynechá {{weeks}}: přesáhlo by {{max}} tréninků.",
-        "appendBlocked": "Připojit nejde: {{to}} by přesáhl {{max}} tréninků.",
+        "appendBlocked": "Připojit nejde ({{to}}): počet tréninků by přesáhl {{max}}.",
         "skippedToast": "Vynecháno, protože by to přesáhlo {{max}} tréninků: {{weeks}}."
       },
       "program": {
         "label": "Tréninkový program",
         "week": "Týden {{number}}",
-        "sessions_one": "{{count}} trénink",
-        "sessions_few": "{{count}} tréninky",
-        "sessions_many": "{{count}} tréninku",
-        "sessions_other": "{{count}} tréninků",
         "minutes": "{{count, number}} min",
         "duration": { "minutes": "{{minutes}} min", "hours": "{{hours}} h", "hoursMinutes": "{{hours}} h {{minutes}} min", "hourUnit": "h", "minuteUnit": "min" },
-        "change": { "first": "Výchozí týden", "upShort": "+{{minutes}}", "downShort": "−{{minutes}}", "sameShort": "Beze změny", "same": "Stejně jako týden {{week}}", "up": "+{{minutes}} proti týdnu {{week}}", "down": "−{{minutes}} proti týdnu {{week}}" },
+        "total": "celkem",
+        "change": { "same": "stejně jako týden {{week}}", "up": "+{{minutes}} proti týdnu {{week}}", "down": "−{{minutes}} proti týdnu {{week}}" },
         "rest": "Volno",
         "addSession": "Přidat trénink do týdne {{week}}, {{day}}",
         "addSessionHint": "Přidat trénink",
@@ -3982,9 +3981,9 @@
         "exerciseCount_many": "{{count}} cviku",
         "exerciseCount_other": "{{count}} cviků",
         "note": "Poznámka pro klienta",
-        "copyTo": "Zkopírovat tento trénink na {{day}} týdne",
+        "copyTo": "Zkopírovat tento trénink na stejný den ({{day}}) v týdnu",
         "copy": "Kopírovat",
-        "openDay": "Otevřít {{day}} v zobrazení Den",
+        "openDay": "Otevřít v zobrazení Den: {{day}}",
         "edit": {
           "done": "Hotovo",
           "doneLabel": "Dokončit úpravy bloku {{letter}}",
@@ -4017,7 +4016,7 @@
         "sessionCount_other": "{{count}} tréninků",
         "dragSession": "Přetažením změníte pořadí: {{name}}",
         "removeSession": "Odebrat {{name}} z tohoto dne",
-        "addSessionTo": "Přidat trénink na {{day}}",
+        "addSessionTo": "Přidat trénink: {{day}}",
         "empty": "Tento den zatím nemá žádný trénink."
       },
       "sessionView": {
@@ -4083,11 +4082,23 @@
         "days": "Týden {{week}} má zdvojený den.",
         "weekSessions": "Týden {{week}} má víc než {{max}} tréninků.",
         "sessionName": "Trénink v týdnu {{week}} potřebuje název dlouhý nejvýše {{max}} znaků.",
+        "sessionNameMissing": "Tréninku v týdnu {{week}} ({{day}}) chybí název.",
+        "refusedAt": "Týden {{week}}, {{day}}, {{name}}: {{message}}",
+        "refusedAtExercise": "Týden {{week}}, {{day}}, {{name}}, cvik {{exercise}}: {{message}}",
         "sessionEmpty": "„{{name}}“ v týdnu {{week}} zatím nemá workout ani cvik.",
         "sessionWorkouts": "„{{name}}“ v týdnu {{week}} má víc než {{max}} workoutů.",
         "workoutExercises": "Workout v tréninku „{{name}}“ (týden {{week}}) má víc než {{max}} cviků.",
         "sessionOrder": "„{{name}}“ v týdnu {{week}} má dva bloky na stejném místě.",
         "noteLength": "Poznámka v týdnu {{week}} je delší než {{max}} znaků."
+      },
+      "dragAnnounce": {
+        "instructions": "Položku zvednete mezerníkem, šipkami ji přesunete, dalším stiskem mezerníku ji položíte a klávesou Escape přesun zrušíte.",
+        "start": "Zvednuto: {{item}}",
+        "over": "{{item}}, nad cílem: {{target}}",
+        "end": "Položeno: {{item}}",
+        "endOn": "Položeno: {{item}}, cíl: {{target}}",
+        "cancel": "Přesun zrušen: {{item}}",
+        "item": "položka"
       }
     },
     "filters": {
@@ -5886,6 +5897,9 @@
         "editNote": "Upravit poznámku ke cviku {{name}}",
         "addNote": "Přidat poznámku",
         "addNoteFor": "Přidat poznámku ke cviku {{name}}",
+        "workoutNoteLabel": "Poznámka k workoutu {{name}}",
+        "editWorkoutNote": "Upravit poznámku k workoutu {{name}}",
+        "addWorkoutNoteFor": "Přidat poznámku k workoutu {{name}}",
         "collapse": "Sbalit {{name}}",
         "expand": "Rozbalit {{name}}"
       },
@@ -6759,7 +6773,7 @@
         },
         "byFormat": "Podle formátu",
         "notActive": "Tento plán zatím není aktivní.",
-        "notStarted": "Plán začíná {{date}}.",
+        "notStarted": "Začátek plánu: {{date}}",
         "notScheduled": "Plán zatím nemá datum začátku.",
         "ended": "Tento plán už skončil.",
         "unpublished": "{{week}}. týden zatím není zveřejněný.",
@@ -6789,6 +6803,8 @@
         "none": "zatím žádné",
         "percent": "{{value}} %",
         "sessionsDone": "tréninků hotovo",
+        "noSessionsDone": "žádné hotové tréninky",
+        "finishedBeforeStart": "Dokončeno {{date}}, ještě před začátkem",
         "rowMenu": "Akce pro {{name}}",
         "open": "Otevřít",
         "duplicate": "Duplikovat pro {{name}}",
