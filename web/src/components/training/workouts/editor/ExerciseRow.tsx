@@ -316,7 +316,7 @@ function RowBody({ draft, exercise, index, readOnly, invalid, superset, edit, co
         </div>
       </div>
       {first && !(format === WorkoutFormat.Standard && !circuit && expanded) && (
-        <SetMessages exercise={exercise} sets={[first]} invalid={invalid} className="pl-7 text-meta text-destructive" />
+        <SetMessages exercise={exercise} sets={format === WorkoutFormat.Standard && !circuit ? exercise.sets : [first]} invalid={invalid} className="pl-7 text-meta text-destructive" />
       )}
       {capabilities.slots && !sessionRules && (
         <div className="pl-7">

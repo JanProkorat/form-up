@@ -721,7 +721,7 @@ export default function TrainingPlanEditorShell<D extends WeeksDoc>({
       day: t(`trainingTemplates.editor.sessionView.dayLong.${first.dayOfWeek}`),
       name: first.name,
       exercise: first.exercise,
-      message: getApiErrorMessage(error, texts.saveFailed),
+      message: getApiErrorMessage(first.problem, texts.saveFailed),
     });
     useToastStore.getState().addToast(message, 'error');
   }

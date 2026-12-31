@@ -8,13 +8,15 @@ export interface RefusedPlace {
   name: string;
   /** Set when the refused field belongs to one exercise. */
   exercise?: string;
+  /** The server's error for this place, as a problem body of its own. */
+  problem: { errors: unknown[] };
 }
 
 // A template's path goes through `days[d]`; a client plan's numbers the week's sessions across its days.
 const SESSION_PATH = /^weeks\[(\d+)\](?:\.days\[(\d+)\])?\.sessions\[(\d+)\](.*)$/i;
 const EXERCISE_PATH = /^(?:\.workouts\[(\d+)\])?\.(?:standaloneExercises|exercises)\[(\d+)\]/i;
 
-function placeOf(path: string, sent: WeeksDoc): RefusedPlace | undefined {
+function placeOf(path: string, sent: WeeksDoc): Omit<RefusedPlace, 'problem'> | undefined {
   const match = SESSION_PATH.exec(path);
   if (!match) {
     return undefined;
@@ -46,6 +48,6 @@ export function refusedPlaces(error: unknown, sent: WeeksDoc): RefusedPlace[] {
   return (errors as unknown[]).flatMap((entry) => {
     const name = typeof entry === 'object' && entry !== null ? (entry as { name?: unknown }).name : undefined;
     const place = typeof name === 'string' ? placeOf(name, sent) : undefined;
-    return place ? [place] : [];
+    return place ? [{ ...place, problem: { errors: [entry] } }] : [];
   });
 }

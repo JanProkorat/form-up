@@ -57,102 +57,102 @@ export default function SetTable({ exercise, readOnly, invalid, edit, hideRepsMa
         }));
         return (
           <div key={set.key} className="flex flex-col gap-1">
-          <div className={COLUMNS}>
-            <span className="text-body font-semibold text-ink">{index + 1}</span>
-            <SelectField
-              label={label('type')}
-              value={set.type}
-              disabled={readOnly}
-              options={typeOptions}
-              onChange={(value) => {
-                const type = Object.values(SetType).find((candidate) => candidate === value);
-                if (type) {
-                  patch(set, { type });
-                }
-              }}
-            />
-            {target === 'reps' ? (
-              <div className="flex min-w-0 items-center gap-1">
+            <div className={COLUMNS}>
+              <span className="text-body font-semibold text-ink">{index + 1}</span>
+              <SelectField
+                label={label('type')}
+                value={set.type}
+                disabled={readOnly}
+                options={typeOptions}
+                onChange={(value) => {
+                  const type = Object.values(SetType).find((candidate) => candidate === value);
+                  if (type) {
+                    patch(set, { type });
+                  }
+                }}
+              />
+              {target === 'reps' ? (
+                <div className="flex min-w-0 items-center gap-1">
+                  <UnitInput
+                    label={label('reps')}
+                    value={set.reps}
+                    disabled={readOnly}
+                    invalid={bad('reps')}
+                    onChange={(value) => patch(set, { reps: value })}
+                  />
+                  {!hideRepsMax && (
+                    <>
+                      <span className="text-muted-foreground" aria-hidden="true">
+                        –
+                      </span>
+                      <UnitInput
+                        label={label('repsMax')}
+                        value={set.repsMax}
+                        disabled={readOnly}
+                        invalid={bad('repsMax')}
+                        onChange={(value) => patch(set, { repsMax: value })}
+                      />
+                    </>
+                  )}
+                </div>
+              ) : target === 'durationSeconds' ? (
                 <UnitInput
-                  label={label('reps')}
-                  value={set.reps}
+                  label={label('time')}
+                  value={set.durationSeconds}
+                  unit="s"
                   disabled={readOnly}
-                  invalid={bad('reps')}
-                  onChange={(value) => patch(set, { reps: value })}
+                  invalid={bad('durationSeconds')}
+                  onChange={(value) => patch(set, { durationSeconds: value })}
                 />
-                {!hideRepsMax && (
-                  <>
-                    <span className="text-muted-foreground" aria-hidden="true">
-                      –
-                    </span>
-                    <UnitInput
-                      label={label('repsMax')}
-                      value={set.repsMax}
-                      disabled={readOnly}
-                      invalid={bad('repsMax')}
-                      onChange={(value) => patch(set, { repsMax: value })}
-                    />
-                  </>
-                )}
-              </div>
-            ) : target === 'durationSeconds' ? (
+              ) : (
+                <UnitInput
+                  label={label('distance')}
+                  value={set.distanceMeters}
+                  unit="m"
+                  disabled={readOnly}
+                  invalid={bad('distanceMeters')}
+                  onChange={(value) => patch(set, { distanceMeters: value })}
+                />
+              )}
               <UnitInput
-                label={label('time')}
-                value={set.durationSeconds}
+                label={label('weight')}
+                value={set.weightKg}
+                unit="kg"
+                inputMode="decimal"
+                disabled={readOnly}
+                invalid={bad('weightKg')}
+                onChange={(value) => patch(set, { weightKg: value })}
+              />
+              <UnitInput
+                label={label('rpe')}
+                value={set.rpe}
+                inputMode="decimal"
+                disabled={readOnly}
+                invalid={bad('rpe')}
+                onChange={(value) => patch(set, { rpe: value })}
+              />
+              <UnitInput
+                label={label('rest')}
+                value={set.restSeconds}
                 unit="s"
                 disabled={readOnly}
-                invalid={bad('durationSeconds')}
-                onChange={(value) => patch(set, { durationSeconds: value })}
+                invalid={bad('restSeconds')}
+                onChange={(value) => patch(set, { restSeconds: value })}
               />
-            ) : (
-              <UnitInput
-                label={label('distance')}
-                value={set.distanceMeters}
-                unit="m"
-                disabled={readOnly}
-                invalid={bad('distanceMeters')}
-                onChange={(value) => patch(set, { distanceMeters: value })}
-              />
-            )}
-            <UnitInput
-              label={label('weight')}
-              value={set.weightKg}
-              unit="kg"
-              inputMode="decimal"
-              disabled={readOnly}
-              invalid={bad('weightKg')}
-              onChange={(value) => patch(set, { weightKg: value })}
-            />
-            <UnitInput
-              label={label('rpe')}
-              value={set.rpe}
-              inputMode="decimal"
-              disabled={readOnly}
-              invalid={bad('rpe')}
-              onChange={(value) => patch(set, { rpe: value })}
-            />
-            <UnitInput
-              label={label('rest')}
-              value={set.restSeconds}
-              unit="s"
-              disabled={readOnly}
-              invalid={bad('restSeconds')}
-              onChange={(value) => patch(set, { restSeconds: value })}
-            />
-            {readOnly ? (
-              <span />
-            ) : (
-              <button
-                type="button"
-                aria-label={label('remove')}
-                onClick={() => edit((draft) => removeSet(draft, exercise.key, set.key))}
-                className="flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <SetMessages exercise={exercise} sets={[set]} invalid={invalid} />
+              {readOnly ? (
+                <span />
+              ) : (
+                <button
+                  type="button"
+                  aria-label={label('remove')}
+                  onClick={() => edit((draft) => removeSet(draft, exercise.key, set.key))}
+                  className="flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <SetMessages exercise={exercise} sets={[set]} invalid={invalid} />
           </div>
         );
       })}

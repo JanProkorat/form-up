@@ -229,7 +229,7 @@ describe('TrainingTemplateEditorPage', () => {
       updateResponder: (call) =>
         call === 1
           ? HttpResponse.json(
-              { status: 400, errors: [{ name: 'weeks[0].days[0].sessions[1].workouts[0].exercises[0].sets[0].rpe', reason: 'RPE must be between 1 and 10.', code: 'OUT_OF_RANGE' }] },
+              { status: 400, errors: [{ name: 'name', reason: 'Required.', code: 'REQUIRED' }, { name: 'weeks[0].days[0].sessions[1].workouts[0].exercises[0].sets[0].rpe', reason: 'RPE must be between 1 and 10.', code: 'OUT_OF_RANGE' }] },
               { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
             )
           : undefined,

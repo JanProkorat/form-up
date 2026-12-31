@@ -351,6 +351,23 @@ describe('WorkoutEditorPage', () => {
       expect(api.updates.bodies).toHaveLength(0);
     });
 
+    it('says what is wrong with a later set while the row is collapsed', async () => {
+      const sets = [1, 2].map((setNumber) => ({ setNumber, type: SetType.Normal, reps: 6, weightKg: 80 }));
+      serveWorkoutEditorApi(detail({ defaultExercises: [exercise('Bench', { order: 1, sets })] }));
+      const { user } = renderEditor();
+
+      const rpe = await screen.findByRole('textbox', { name: 'Bench, set 2: RPE' });
+      await user.type(rpe, '15');
+      await save(user);
+      // The page's own error line repeats the message, so only the exercise's row counts here.
+      const row = within(rpe.closest('li')!);
+      const message = 'RPE must be between 1 and 10.';
+      expect(await row.findByText(message)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Collapse Bench' }));
+      expect(screen.queryByRole('textbox', { name: 'Bench, set 2: RPE' })).not.toBeInTheDocument();
+      expect(row.getByText(message)).toBeInTheDocument();
+    });
+
     it('blocks the save when a rest value is above 600 seconds', async () => {
       const api = serveWorkoutEditorApi(detail());
       const { user } = renderEditor();
