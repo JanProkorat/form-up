@@ -17,5 +17,6 @@ describe('formatSignedNumber', () => {
     expect(formatSignedNumber(-1.1)).toBe(loss);
     expect(formatSignedNumber(2.5)).toBe(gain);
     expect(formatSignedNumber(0)).toBe('0');
+    expect(formatSignedNumber(-0)).toBe('0');
   });
 });

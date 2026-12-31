@@ -65,7 +65,9 @@ export function computeWeeklyWeightDelta(items: MeasurementDto[]): number | unde
 }
 
 export function formatSignedNumber(value: number): string {
-  return value > 0 ? `+${numberText(value)}` : numberText(value);
+  // A tiny loss rounds to -0, which Intl prints as "-0".
+  const unsignedZero = value === 0 ? 0 : value;
+  return value > 0 ? `+${numberText(value)}` : numberText(unsignedZero);
 }
 
 export function daysSince(iso: string): number {
