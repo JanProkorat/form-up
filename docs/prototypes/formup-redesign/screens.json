@@ -402,6 +402,12 @@
   "h": 900
  },
  {
+  "html": "web/17-03-page-client-nutrition-after-plan-c.html",
+  "png": "web/17-03-page-client-nutrition-after-plan-c.png",
+  "w": 1440,
+  "h": 1340
+ },
+ {
   "html": "web/18-01-page-client-nutrition-d.html",
   "png": "web/18-01-page-client-nutrition-d.png",
   "w": 1440,
@@ -412,6 +418,12 @@
   "png": "web/18-02-page-client-nutrition-empty-d.png",
   "w": 1440,
   "h": 900
+ },
+ {
+  "html": "web/18-03-page-client-nutrition-after-plan-d.html",
+  "png": "web/18-03-page-client-nutrition-after-plan-d.png",
+  "w": 1440,
+  "h": 1340
  },
  {
   "html": "web/19-01-page-client-photos-c.html",
@@ -888,6 +900,12 @@
   "h": 900
  },
  {
+  "html": "web/35-26-page-client-training-after-plan-c.html",
+  "png": "web/35-26-page-client-training-after-plan-c.png",
+  "w": 1440,
+  "h": 1530
+ },
+ {
   "html": "web/36-01-page-client-training-d.html",
   "png": "web/36-01-page-client-training-d.png",
   "w": 1440,
@@ -1036,6 +1054,12 @@
   "png": "web/36-25-page-client-training-outside-plan-d.png",
   "w": 1440,
   "h": 900
+ },
+ {
+  "html": "web/36-26-page-client-training-after-plan-d.html",
+  "png": "web/36-26-page-client-training-after-plan-d.png",
+  "w": 1440,
+  "h": 1530
  },
  {
   "html": "web/37-01-page-inbox-c.html",
