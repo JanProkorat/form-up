@@ -389,7 +389,7 @@ public class ListClientPlansIntegrationTests(FitnessApiFactory factory)
 
         item.ResultSummary.CompliancePercent.Should().Be(100m);
         item.ResultSummary.WeightDeltaKg.Should().Be(-2m);
-        item.PeriodEnd.Should().Be(PlanStart.AddDays(20));
+        item.PeriodEnd.Should().Be(PlanStart.AddDays(6), "a plan never ends after its last planned day");
     }
 
     [Fact]
@@ -410,6 +410,7 @@ public class ListClientPlansIntegrationTests(FitnessApiFactory factory)
 
         item.ResultSummary.CompliancePercent.Should().Be(33.3333m);
         item.ResultSummary.WeightDeltaKg.Should().Be(-1m);
+        item.PeriodEnd.Should().Be(PlanStart.AddDays(2).AddHours(8), "a plan finished early ends when it was completed");
     }
 
     [Fact]
