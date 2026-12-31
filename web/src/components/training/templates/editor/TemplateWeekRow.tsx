@@ -27,7 +27,7 @@ function useFormatMinutes() {
   };
 }
 
-/** The week's minutes against the week before, short on screen ("+3 min") with the full sentence as hint and for screen readers. */
+/** The week's minutes against the week before ("+3 min vs week 1"); a screen reader reads it even where it does not fit. */
 function WeekChange({ weekNumber, load, previousLoad }: { weekNumber: number; load: number; previousLoad: number | undefined }) {
   const { t } = useTranslation();
   const formatMinutes = useFormatMinutes();
@@ -45,9 +45,13 @@ function WeekChange({ weekNumber, load, previousLoad }: { weekNumber: number; lo
         : t('trainingTemplates.editor.program.change.same', { week: previous });
   const Icon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
   return (
-    <span className={cn('flex items-center gap-1 text-meta whitespace-nowrap', delta > 0 ? 'text-success-ink' : 'text-muted-foreground')}>
-      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-      {text}
+    // Takes the room left on the line. Text wider than that wraps below the strut, where the box cuts it off whole.
+    <span className="flex h-7 w-0 grow flex-wrap overflow-hidden">
+      <span className="h-7 w-px" aria-hidden="true" />
+      <span className={cn('flex h-7 items-center gap-1 text-meta whitespace-nowrap', delta > 0 ? 'text-success-ink' : 'text-muted-foreground')}>
+        <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+        {text}
+      </span>
     </span>
   );
 }
@@ -328,21 +332,24 @@ export default function TemplateWeekRow({
           <GripVertical className="size-3.5 text-muted-foreground" aria-hidden="true" />
         </div>
       )}
-      <div data-testid={`week-header-${weekNumber}`} className="col-span-full mb-1.5 flex min-h-7 min-w-0 items-center gap-2 pl-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5 text-body text-muted-foreground">
-          <span className="text-copy font-bold text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
+      <div
+        data-testid={`week-header-${weekNumber}`}
+        // As wide as the visible part of the grid (less the row's side padding and border), and it stays there on a sideways scroll.
+        className="sticky left-2.5 col-span-full mb-1.5 flex min-h-7 w-[min(100%,calc(100cqw-1.375rem))] items-center gap-2 pl-2"
+      >
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 text-body @max-md/program:gap-x-2 text-muted-foreground">
+          <span className="text-copy font-bold whitespace-nowrap text-ink">{t('trainingTemplates.editor.program.week', { number: weekNumber })}</span>
           {status?.currentLabel && <DarkPill>{status.currentLabel}</DarkPill>}
           {renderWeekMeta && <span className="whitespace-nowrap">{renderWeekMeta(weekNumber)}</span>}
           {load > 0 && (
-            <span className="flex items-center gap-1.5">
-              <span className="text-meta">{t('trainingTemplates.editor.program.total')}</span>
+            <span className="flex h-7 grow items-center gap-1.5">
+              <span className="text-meta @max-md/program:sr-only">{t('trainingTemplates.editor.program.total')}</span>
               <TemplateTimeFigure total={load} testId={`load-${weekNumber}`} />
               <WeekChange weekNumber={weekNumber} load={load} previousLoad={previousLoad} />
             </span>
           )}
         </div>
-        {/* On a narrow screen the grid scrolls sideways; the week's actions stay in view, over the figures. */}
-        <div className={cn('sticky right-2.5 flex shrink-0 items-center gap-2 pl-2', tinted ? 'bg-muted' : 'bg-card')}>
+        <div className="flex shrink-0 items-center gap-2">
           {renderWeekAction?.(weekNumber)}
           {!closedPlan && (menu ?? <MoreHorizontal data-testid="week-menu-placeholder" className="size-4 text-muted-foreground" aria-hidden="true" />)}
         </div>
