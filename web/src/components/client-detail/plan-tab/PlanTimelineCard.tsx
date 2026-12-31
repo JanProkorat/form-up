@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import {
   buildTimelineBars,
   buildTimelineModel,
+  diffDays,
   formatDateRange,
   formatDayMonth,
   formatMonth,
@@ -36,6 +37,8 @@ interface Props {
 
 /** Months the arrows move the visible range by. */
 const TIMELINE_STEP_MONTHS = 3;
+/** Axis needed after the open gap before its label may stand there; paging back can leave less. */
+const MIN_DAYS_AFTER_FOR_OUTSIDE_LABEL = 28;
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -82,6 +85,29 @@ function TimelineRow({
           const range = item.open
             ? t(`${copyKey}.since`, { date: formatDayMonth(item.start, locale) })
             : `${formatShortDate(item.start, locale)} – ${formatShortDate(new Date(item.end.getTime() - 1), locale)}`;
+          const text = (
+            <>
+              <span className="truncate text-body font-semibold text-muted-foreground">{label}</span>
+              <span className="truncate text-caption text-muted-foreground">{range}</span>
+            </>
+          );
+          // A short open gap is narrower than its label, which then stands to the right of it and the today line.
+          if (item.open && diffDays(model.rangeEnd, item.end) >= MIN_DAYS_AFTER_FOR_OUTSIDE_LABEL) {
+            return (
+              <div
+                key={`gap-${item.start.getTime()}`}
+                style={style}
+                title={`${label} · ${range}`}
+                className="@container absolute top-0 box-border h-full px-0.5"
+              >
+                <div className="h-full rounded-lg border border-dashed border-border">
+                  <div className="flex h-full min-w-0 flex-col justify-center px-2.5 @max-[8rem]:absolute @max-[8rem]:top-0 @max-[8rem]:left-full @max-[8rem]:w-max @max-[8rem]:pr-0 @max-[8rem]:pl-2">
+                    {text}
+                  </div>
+                </div>
+              </div>
+            );
+          }
           return (
             <div
               key={`gap-${item.start.getTime()}`}
@@ -90,8 +116,7 @@ function TimelineRow({
               className="absolute top-0 box-border h-full overflow-hidden px-0.5"
             >
               <div className="flex h-full flex-col justify-center rounded-lg border border-dashed border-border px-2.5">
-                <span className="truncate text-body font-semibold text-muted-foreground">{label}</span>
-                <span className="truncate text-caption text-muted-foreground">{range}</span>
+                {text}
               </div>
             </div>
           );
